@@ -1118,6 +1118,8 @@ label.tg{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .dpbar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:8px 12px;margin:0 0 8px;border-color:var(--warn)}
 .dpbar b{color:var(--warn);font-size:14px}
 .dpbar .b{width:auto;margin-left:auto;min-height:44px;padding:0 14px}
+.dpbar .dpx{flex:none;width:44px;height:44px;margin:0 -6px 0 0;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer;border-radius:50%}.dpbar .dpx:hover,.dpbar .dpx:focus-visible{color:var(--tx);background:var(--line)}
+@media(max-width:480px){.dpbar{flex-wrap:nowrap;gap:8px}.dpbar .mut{display:none}.dpbar b{font-size:13px;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpbar .b{flex:none;margin-left:0;padding:0 10px;font-size:14px}.dpbar .dpx{position:relative;width:32px;margin:0 -6px 0 -2px}.dpbar .dpx::before{content:"";position:absolute;inset:0 -6px}}
 .lk-relief #depWrap .dpbar{margin:0 0 6px;padding:6px 10px}
 .dpm{align-items:flex-end;z-index:45}
 .dpm.kbt>div{overflow:hidden!important}
@@ -2127,6 +2129,7 @@ Marée indisponible pour le moment (hors ligne ou hors couverture) : saisis-la �
 Vitesse|Snelheid|Speed|Geschwindigkeit|Velocidad
 Installation électrique|Elektrische installatie|Electrical system|Elektrische Anlage|Instalación eléctrica
 Démonstration : données fictives. Appuie pour changer la vitesse.|Demonstratie: fictieve gegevens. Tik om de snelheid te wijzigen.|Demo: fictitious data. Tap to change the speed.|Demo: fiktive Daten. Tippen, um die Geschwindigkeit zu ändern.|Demostración: datos ficticios. Toca para cambiar la velocidad.
+Masquer ce rappel|Deze herinnering verbergen|Hide this reminder|Diese Erinnerung ausblenden|Ocultar este recordatorio
 fond {1}° · dérive {2}° {3}|grond {1}° · drift {2}° {3}|track {1}° · leeway {2}° {3}|Kurs {1}° · Abdrift {2}° {3}|fondo {1}° · deriva {2}° {3}
 layline bâbord|layline bakboord|port layline|Layline Backbord|layline babor
 layline tribord|layline stuurboord|starboard layline|Layline Steuerbord|layline estribor
@@ -6032,7 +6035,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.8-b';
+const APP_VERSION='3.0',APP_BUILD='30.8-c';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -10702,11 +10705,12 @@ async function depSave(t,w,opts){
 /* bandeaux « Fiche de départ à compléter » (Direct et Logbook) : réécrits seulement si leur contenu change */
 let depBarHtml='';
 function depBanner(){
-  const st=cur&&depAskOn()?depState(cur):null,h=st&&!st.ok?`<b>Fiche de départ à compléter</b><span class="mut">${esc(tr(depNTxt(st.n)))}</span><button class="b" data-depopen="1" type="button">Ouvrir la fiche</button>`:'';
+  const st=cur&&depAskOn()&&!cur.depHide?depState(cur):null,h=st&&!st.ok?`<b>Fiche de départ à compléter</b><span class="mut">${esc(tr(depNTxt(st.n)))}</span><button class="b" data-depopen="1" type="button">Ouvrir la fiche</button><button class="dpx" data-depx="1" type="button" aria-label="${esc(tr('Masquer ce rappel'))}" title="${esc(tr('Masquer ce rappel'))}">×</button>`:'';
   if(h===depBarHtml)return;depBarHtml=h;
   ['#depBar','#depBarLb'].forEach(s=>{const e=$(s);if(!e)return;e.innerHTML=h;e.classList.toggle('hide',!h)});
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-depopen]');if(!b)return;
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-depx]');if(x){if(cur){cur.depHide=true;try{db.put('trips',cur)}catch(_){}}depBanner();return}
+  const b=e.target.closest&&e.target.closest('[data-depopen]');if(!b)return;
   const id=b.dataset.depopen;if(id==='1'){if(cur)depOpen('edit',cur);return}
   db.all('trips').then(a=>{const t=(cur&&cur.id===id)?cur:a.find(x=>x.id===id);if(t)depOpen('edit',t)})});
 /* démarrage manuel : la fiche s'ouvre avant (sauf en démo ou si le réglage est coupé) */
