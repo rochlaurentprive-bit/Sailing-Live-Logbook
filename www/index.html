@@ -491,11 +491,241 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 }
 @media(min-width:1000px) and (min-height:760px){.lk-relief canvas#map{height:72vh}}
 /* @@L1 : mise en page Direct, Carte, Logbook, Énergie (ne rien écrire sous cette ligne sauf le bloc L1) */
-
-
-
-
-
+/* --- L1 : socle « écran fixe » (en-tête, onglets, hauteur utile) --- */
+.lk-relief{--vh:100vh;--hh:104px;--navr:94px;--sab:env(safe-area-inset-bottom,0px)}
+@supports(height:100dvh){.lk-relief{--vh:100dvh}}
+.lk-relief header{padding:calc(var(--sat) + 8px) 14px 6px!important;gap:4px 10px!important}
+.lk-relief header h1 small{display:none}
+.lk-relief header h1{font-size:19px}
+.lk-relief .icon{width:44px!important;height:44px!important}
+.lk-relief .hpills{gap:6px;flex-wrap:nowrap;min-width:0;overflow:hidden}
+.lk-relief .hpills .pill{flex:none;white-space:nowrap;font-size:12px;padding:3px 9px}
+.lk-relief #v-live.on,.lk-relief #v-map.on,.lk-relief #v-trips.on,.lk-relief #v-energy.on{height:max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px);margin-bottom:-30px;padding-top:8px!important;padding-bottom:0!important;overflow:hidden}
+/* --- Direct : mobile, un seul écran + volet « Plus de données » --- */
+.lvmore{display:none}
+@media(max-width:999px){
+ .lk-relief{--lvh:calc(max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px) - 8px)}
+ .lk-relief #v-live.on{overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;overscroll-behavior:contain}
+ .lk-relief #v-live .live{display:block}
+ .lk-relief #v-live .dialbox{position:static;height:var(--lvh);scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;grid-template-rows:repeat(11,auto) minmax(0,1fr) auto auto;column-gap:8px;grid-auto-rows:0;overflow:hidden;
+  grid-template-areas:"bar bar bar" "demo demo demo" "al al al" "anc anc anc" "nb nb nb" "top top top" "stage stage stage" "dots dots dots" "name name name" "leg leg leg" "prov prov prov" "keys keys keys" "mob rec more" "info info info"}
+ .lk-relief #v-live .dialbox{grid-template-rows:auto auto auto auto auto auto minmax(110px,1fr) auto auto auto auto auto auto auto;overflow-y:auto}
+ #dashBar{grid-area:bar}#demoBar{grid-area:demo}#alBar{grid-area:al}#ancStLive{grid-area:anc}#noBoat{grid-area:nb}#dialTop{grid-area:top}#dialStage{grid-area:stage}#dialDots{grid-area:dots}#dialName{grid-area:name}#dialLegend{grid-area:leg}#provBar{grid-area:prov}.dialbox>#dashKeys{grid-area:keys}#mobBtn{grid-area:mob}#btnRec{grid-area:rec}#lvDown{grid-area:more}#recInfo{grid-area:info}
+ .lk-relief .dbar{overflow:visible;flex-wrap:nowrap;gap:4px;padding:0 0 6px;margin:0}
+ .lk-relief .dbp{flex:1 1 auto;min-width:44px;padding:0 4px;font-size:13px;min-height:44px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ @media(max-width:380px){.lk-relief .dbp{font-size:12px;padding:0 3px}.lk-relief .dbar{gap:3px}}
+ .lk-relief #demoBar{margin:0 0 6px;padding:4px 10px!important}
+ .lk-relief #demoBar b{font-size:13px!important}
+ .lk-relief #demoBar .b{min-height:40px;padding:0 10px;min-width:44px}
+ .lk-relief #alBar>.card{margin:0 0 6px;padding:8px 12px}
+ .lk-relief #ancStLive{margin:0 0 6px!important;padding:6px 10px!important;max-height:60px;overflow:hidden}
+ .lk-relief #dialTop{margin:0 0 2px;min-height:0}
+ .lk-relief #dialStage{flex:none;width:auto;height:100%;max-width:100%;min-height:0;aspect-ratio:380/316;align-self:center;justify-self:center;margin:0}
+ .lk-relief #dialStage .dial{height:100%;width:100%;max-width:none}
+ .lk-relief .dots{margin:0}.lk-relief .dots button{padding:6px 5px}
+ .lk-relief .dname{margin:0;font-size:14px;line-height:1.2}
+ .lk-relief #dialLegend,.lk-relief #provBar{display:none}
+ .lk-relief .dialbox>#dashKeys{margin:4px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lk-relief .dialbox>#dashKeys .dkc{padding:3px 8px 2px;border-radius:14px}.lk-relief .dialbox>#dashKeys .dkc small{font-size:10.5px}.lk-relief .dialbox>#dashKeys .dkc b{font-size:22px!important;line-height:1.1}.lk-relief .dialbox>#dashKeys .dkc b i{font-size:11px;margin-left:2px}.lk-relief .dialbox>#dashKeys .ill{display:none}
+ .lk-relief #mobBtn{margin:6px 0 0;padding:0 6px;min-height:52px;height:52px;border-radius:16px;gap:6px}
+ .lk-relief #mobBtn span{display:none}.lk-relief #mobBtn b{font-size:24px}.lk-relief #mobBtn em{bottom:2px;font-size:10px}
+ .lk-relief #btnRec{margin:6px 0 0;padding:0 6px;min-height:52px;height:52px;font-size:14px;border-radius:16px;line-height:1.15}
+ .lk-relief #recInfo{margin:3px 0 0;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lk-relief .lvmore{display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;height:52px;margin:6px 0 0;padding:0;border-radius:16px;border:1px solid var(--rl-bd);background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));color:var(--tx);box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in);font:600 12px/1.1 system-ui;text-align:center;flex-direction:column;cursor:pointer}
+ .lk-relief #lvDown{font-size:12px}.lk-relief #lvDown span{font-size:18px;line-height:1}
+ .lk-relief #tiles{padding-top:8px}
+ .lk-relief #liveMore{padding:4px 0 8px}
+ .lk-relief .lvup{flex-direction:row;width:100%;height:44px;min-height:44px;margin:0 0 10px;font-size:14px}
+ .lk-relief #liveMore>.card{margin-bottom:8px}
+}
+/* --- Direct : écran large, deux colonnes sans défilement --- */
+@media(min-width:1000px){
+ .lk-relief{--navr:28px;--sab:0px}
+ .lk-relief #v-live.on,.lk-relief #v-map.on,.lk-relief #v-trips.on,.lk-relief #v-energy.on{margin-bottom:0;padding:10px 16px 0!important}
+ .lk-relief header{flex-wrap:nowrap!important;padding:6px 18px!important;align-items:center}
+ .lk-relief header h1{order:1;flex:0 1 auto;max-width:36%}.lk-relief header h1 small{display:block}
+ .lk-relief .hpills{order:2;flex:1 1 0;margin-left:10px}
+ .lk-relief header .icon{order:3}
+ .lk-relief #v-live .live{height:100%;grid-template-columns:minmax(320px,440px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 22px;align-items:stretch}
+ .lk-relief #v-live .dialbox{grid-column:1;grid-row:1/span 3;position:static;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;min-height:0;overflow:hidden;
+  grid-template-areas:"bar bar" "demo demo" "al al" "anc anc" "nb nb" "top top" "stage stage" "dots dots" "name name" "leg leg" "prov prov" "keys keys" "mob rec" "info info";
+  grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto auto auto auto auto auto auto;grid-auto-rows:0}
+ #dashBar{grid-area:bar}#demoBar{grid-area:demo}#alBar{grid-area:al}#ancStLive{grid-area:anc}#noBoat{grid-area:nb}#dialTop{grid-area:top}#dialStage{grid-area:stage}#dialDots{grid-area:dots}#dialName{grid-area:name}#dialLegend{grid-area:leg}#provBar{grid-area:prov}#mobBtn{grid-area:mob}#btnRec{grid-area:rec}#recInfo{grid-area:info}
+ .lk-relief .dbar{overflow:visible;flex-wrap:wrap;gap:6px;padding:0 0 6px;margin:0}
+ .lk-relief .dbp{flex:1 1 auto;min-width:44px;padding:0 6px;font-size:13px;min-height:44px}
+ .lk-relief #demoBar{margin:0 0 6px;padding:4px 10px!important}
+ .lk-relief #demoBar .b{min-height:40px}
+ .lk-relief #alBar>.card{margin:0 0 6px;padding:8px 12px}
+ .lk-relief #ancStLive{margin:0 0 6px!important}
+ .lk-relief #dialTop{margin:0 0 2px}
+ .lk-relief #dialStage{flex:none;width:auto;height:100%;max-width:100%;min-height:0;aspect-ratio:380/316;align-self:center;justify-self:center;margin:0}
+ .lk-relief #dialStage .dial{height:100%;width:100%;max-width:none}
+ .lk-relief .dots{margin:0}.lk-relief .dots button{padding:6px 5px}
+ .lk-relief .dname{margin:0}
+ .lk-relief #dialLegend{margin:0 0 4px}
+ .lk-relief #mobBtn{margin:6px 0 0;padding:0 8px;min-height:54px;height:54px;gap:8px}.lk-relief #mobBtn span{font-size:12px}.lk-relief #mobBtn b{font-size:24px}
+ .lk-relief #btnRec{margin:6px 0 0;padding:0 8px;min-height:54px;height:54px}
+ .lk-relief #recInfo{margin:3px 0 0;font-size:12px}
+ .lk-relief #v-live .live>#dashKeys{grid-column:2;grid-row:1;margin:0 0 8px}
+ .lk-relief #v-live .live>#tiles{grid-column:2;grid-row:2;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;align-content:start}
+ .lk-relief #v-live .live>#tiles .grp{margin:0 0 6px;grid-column:span 2;min-width:0}
+ .lk-relief #v-live .live>#tiles .grp:first-child,.lk-relief #v-live .live>#tiles .grp:has(#t-bat),.lk-relief #v-live .live>#tiles .grp:has(#t-pos){grid-column:span 4}
+ .lk-relief #v-live .live>#tiles .grp h3{margin:0 0 6px;padding-bottom:5px}
+ .lk-relief #v-live .live>#tiles .cells{grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+ .lk-relief #v-live .live>#tiles .tile{min-height:0;padding:8px 10px 10px}
+ .lk-relief #v-live .live>#tiles .tile:nth-child(odd){padding-right:12px}
+ .lk-relief #v-live .live>#tiles .tile b{font-size:clamp(24px,2.2vw,40px);white-space:nowrap}
+ .lk-relief #v-live .live>#tiles .tile i{font-size:12px;margin-left:3px}
+ .lk-relief #liveMore{grid-column:2;grid-row:3;align-self:start;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;align-items:start}
+ .lk-relief #liveMore>.card{margin:0}.lk-relief .lvup{display:none!important}
+}
+/* --- Carte : la carte occupe toute la hauteur utile ; pastilles, panneaux et boutons rangés sans chevauchement --- */
+.lk-relief #v-map.on{display:flex;flex-direction:column;padding:8px 10px 0!important}
+.lk-relief #v-map #mapStage{flex:1 1 0;min-height:0;position:relative}
+.lk-relief #v-map #mapTilt{height:100%}
+.lk-relief #v-map #mapStage canvas#map{height:100%!important;min-height:0}
+.lk-relief #mapBtns{position:absolute;right:8px;top:8px;z-index:4;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,44px);grid-auto-columns:44px;gap:4px}
+.lk-relief #mapStage #mapBtns>.b{width:44px!important;min-height:44px;height:44px;padding:0!important;font-size:17px!important;display:flex;align-items:center;justify-content:center;border-radius:14px}
+.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
+.lk-relief #mapOv::before{content:"";order:5;flex:1 1 0;min-height:0}
+.lk-relief #mapOv>*{pointer-events:auto;flex:none;min-width:0}
+.lk-relief #mapOv [hidden]{display:none!important}
+.lk-relief #mapTL{order:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;max-width:100%}
+.lk-relief #mapTL>*{position:static!important;left:auto!important;top:auto!important;max-width:100%!important;margin:0!important;pointer-events:none}
+.lk-relief #mapTL #rpOpen{pointer-events:auto}
+.lk-relief #mapTL>*:not(.hide){display:block}
+.lk-relief #mapTL #ancStMap{display:flex}
+.lk-relief #mapTL #mapName,.lk-relief #mapTL #fxMini,.lk-relief #mapTL #isoMsg,.lk-relief #mapTL #ancStMap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-relief #mapTL #rpBan{white-space:normal}
+.lk-relief #mapOv>#mobBar{order:-1;position:static;left:auto;right:auto;top:auto}
+.lk-relief #mapOv>.card{order:1;position:static!important;inset:auto!important;max-height:calc(100% - 8px);overflow:auto;margin:0!important;width:auto}
+.lk-relief #mapOv>#aisInfo{order:8}.lk-relief #mapOv>#aisFavs{order:9;display:flex;flex-direction:column;gap:5px}.lk-relief #aisFavs:empty{display:none}
+.lk-relief #mapOv>#mapInfo{order:10;align-self:flex-start;max-width:100%;padding:4px 10px;border-radius:12px;font-size:12px;line-height:1.3;background:var(--dock);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--rl-nav-bd);color:var(--tx);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;pointer-events:none}
+.lk-relief #mapOv>#mapInfo:empty{display:none}
+.lk-relief #mapStage>#wpSheet{max-width:calc(100% - var(--bw,100px) - 24px)}
+.lk-relief #mapSide{flex:0 1 auto;max-height:52%;overflow-y:auto;overflow-x:hidden;margin-top:8px;padding-bottom:2px}
+.lk-relief #mapSide:not(:has(>:not(.hide))){display:none}
+.lk-relief #mapSide>*{margin:0 0 8px!important;position:static!important}
+.lk-relief body.rpOn #mapSide #rpBar{max-height:none;box-shadow:none;position:static}
+.lk-relief #mapSide #wpPanel .row .b,.lk-relief #mapSide .row .b{min-height:44px}
+.lk-relief #mapSide #wpGo{margin-top:8px!important;padding:12px!important}
+@media(min-width:1000px){
+ .lk-relief #v-map.on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .lk-relief #v-map #mapStage{grid-column:1;grid-row:1}
+ .lk-relief #mapSide{grid-column:2;grid-row:1;width:360px;max-height:100%;margin:0 0 0 12px}
+ .lk-relief #mapSide #rpCv{height:140px!important}
+ .lk-relief #mapSide #rpVals{flex-wrap:wrap}
+}
+/* --- Logbook : liste et détail dans leur propre cadre défilant --- */
+.lk-relief #v-trips.on{display:flex;flex-direction:column;padding:8px 14px 0!important}
+.lk-relief #v-trips>#wlLogRow{flex:none;margin:0 0 8px!important}
+.lk-relief #v-trips:has(#tripDetail:not(.hide))>#wlLogRow{display:none}
+.lk-relief #tripList{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 10px}
+.lk-relief #tripList>.card{overflow:hidden}
+.lk-relief #tripList .tcard h3{margin:8px 0 4px;overflow-wrap:anywhere}
+.lk-relief #tripDetail:not(.hide){flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 10px}
+.lk-relief #tripDetail .tdTop{position:sticky;top:-2px;z-index:3;padding:2px 0 8px;margin:0!important;background:linear-gradient(var(--bg) 80%,transparent)}
+.lk-relief #tripDetail .tdBot{margin-top:6px}
+.lk-relief #tripDetail input,.lk-relief #tripDetail textarea{max-width:100%}
+.lk-relief #tripDetail .scroll{max-width:100%;overflow-x:auto}
+@media(min-width:1000px){
+ .lk-relief #v-trips.on{padding:10px 16px 0!important}
+ .lk-relief #tripList{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-content:start}
+ .lk-relief #tripList>.card{margin:0}
+ .lk-relief #tripDetail:not(.hide){display:flex;flex-direction:column;overflow:hidden;padding:0}
+ .lk-relief #tripDetail .tdTop{position:static;background:none;flex:none;padding:0 0 8px}
+ .lk-relief #tripDetail .tdG{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px}
+ .lk-relief #tripDetail .tdL,.lk-relief #tripDetail .tdR{min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 6px 10px 2px}
+ .lk-relief #tripDetail .tdBot{flex:none;padding-top:8px}
+}
+/* --- Énergie : trois sous-vues tenant dans l'écran, cadres internes quand la liste est longue --- */
+.lk-relief #v-energy.on{display:flex;flex-direction:column;padding:8px 14px 0!important}
+.lk-relief #enBox{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.lk-relief #enBox .enTabs{flex:none;margin-bottom:8px!important}
+.lk-relief #enBox .enTabs .spb{min-height:44px;font-size:14px}
+.lk-relief #enBox .spb{min-height:40px}
+.lk-relief #enBox .spn button{min-width:44px;width:44px;height:44px}
+.lk-relief #enBox .enBody{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 10px}
+.lk-relief #enBox .enBody>.card,.lk-relief #enBox .enc-row .card{margin:0 0 10px}
+.lk-relief #enBox .enc-row,.lk-relief #enBox .enc-c1,.lk-relief #enBox .enc-c2,.lk-relief #enBox .enc-c3{display:contents}
+.lk-relief #enBox .stats{margin:0}
+.lk-relief #enBox .scroll{overflow-x:auto;max-width:100%}
+.lk-relief #enBox svg{max-width:100%}
+.lk-relief #enBox .enGrid{margin:0 0 10px;gap:8px}
+.lk-relief #enBox .engg{padding:6px 4px 4px;min-width:0}
+.lk-relief #enBox .engl{margin-top:-4px;font-size:12px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+/* passage : champs sur une grille, unité à droite du champ */
+.lk-relief #enBox .enp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start}
+.lk-relief #enBox .enp-f label{margin:0 0 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-relief #enBox .enp-i{display:flex;align-items:center;gap:8px}
+.lk-relief #enBox .enp-i input{width:100%;max-width:120px;min-height:44px;text-align:right;padding-right:10px;flex:1 1 auto}
+.lk-relief #enBox .enp-u{flex:none;min-width:1.6ch;color:var(--mut);font-size:14px}
+.lk-relief #enBox .enp-h{display:block;margin-top:3px;font-size:11px;line-height:1.25}
+.lk-relief #enBox #pa_fc{width:auto;min-height:0}
+.lk-relief #enBox .enp-out label{display:flex;align-items:center;gap:10px;margin:0;min-height:44px;color:var(--tx)}
+@media(max-width:999px){
+ .lk-relief #enBox .en-live{display:flex;flex-direction:column;gap:8px}
+ .lk-relief #enBox .en-live>.card{flex:1 0 170px;margin:0;padding:6px!important;display:flex;align-items:center;min-height:0}
+ .lk-relief #enBox .en-live #enSvg{width:100%;height:100%;max-height:300px}
+ .lk-relief #enBox .en-live .enGrid{flex:none;margin:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .lk-relief #enBox .engg{padding:4px 2px 2px}
+ .lk-relief #enBox .engl{font-size:10.5px;margin-top:-2px}
+ .lk-relief #enBox .en-pas .enp-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+ .lk-relief #v-energy.on{padding:10px 16px 0!important}
+ .lk-relief #enBox .enBody{overflow:hidden;padding:2px}
+ .lk-relief #enBox .en-live{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+ .lk-relief #enBox .en-live>.card{margin:0;min-height:0;display:flex;align-items:center;padding:6px!important}
+ .lk-relief #enBox .en-live #enSvg{width:100%;height:100%}
+ .lk-relief #enBox .en-live .enGrid{margin:0;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+ .lk-relief #enBox .engg,.lk-relief #enBox .engg>div{display:flex;flex-direction:column;min-height:0}
+ .lk-relief #enBox .engg>div{flex:1 1 0}
+ .lk-relief #enBox .engg svg{flex:1 1 0;min-height:0;width:100%;height:100%}
+ .lk-relief .engc{display:none!important}
+ /* analyse */
+ .lk-relief #enBox .en-ana{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px}
+ .lk-relief #enBox .en-ana>.card,.lk-relief #enBox .en-ana .enc-row .card{margin:0}
+ .lk-relief #enBox .enc-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 14px}
+ .lk-relief #enBox .enc-ctrl>*{margin:0!important}
+ .lk-relief #enBox .enc-ctrl .spn{flex:1 1 260px;min-width:240px}
+ .lk-relief #enBox .enc-kpi .stats{grid-template-columns:repeat(6,minmax(0,1fr));border-radius:12px}
+ .lk-relief #enBox .enc-kpi .stats div{padding:6px 10px}.lk-relief #enBox .enc-kpi .stats b{font-size:20px}
+ .lk-relief #enBox .enc-kpi{padding:8px}
+ .lk-relief #enBox .enc-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.1fr);gap:10px;min-height:0}
+ .lk-relief #enBox .enc-c1,.lk-relief #enBox .enc-c2,.lk-relief #enBox .enc-c3{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;overflow:hidden}
+ .lk-relief #enBox .enc-c1>.card,.lk-relief #enBox .enc-c2>.card,.lk-relief #enBox .enc-c3>.card{display:flex;flex-direction:column;min-height:0;padding:10px 12px}
+ .lk-relief #enBox .enc-bar,.lk-relief #enBox .enc-sc,.lk-relief #enBox .enc-tab{flex:1 1 0}
+ .lk-relief #enBox .enc-ins{flex:none}
+ .lk-relief #enBox .enc-bar svg,.lk-relief #enBox .enc-sc svg{flex:1 1 0;min-height:0;width:100%;height:100%}
+ .lk-relief #enBox .enc-tab .scroll{flex:1 1 0;min-height:0;overflow:auto}
+ .lk-relief #enBox .enc-ins ul{font-size:13px;line-height:1.35!important}
+ .lk-relief #enBox .enc-c1>.card,.lk-relief #enBox .enc-c2>.card{overflow:auto}
+ .lk-relief #enBox .enc-tab table{font-size:11.5px}.lk-relief #enBox .enc-tab th,.lk-relief #enBox .enc-tab td{padding:4px 3px}
+ .lk-relief #enBox .enc-sc .mut{font-size:11px}
+ /* passage */
+ .lk-relief #enBox .en-pas{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px;align-items:stretch}
+ .lk-relief #enBox .en-pas>.card{margin:0;min-height:0;overflow:auto}
+ .lk-relief #enBox .enp-out{display:flex;flex-direction:column}
+ .lk-relief #enBox .enp-out svg{flex:1 1 0;min-height:140px;width:100%}
+}
+.lk-relief #tripDetail .rings{grid-template-columns:repeat(3,minmax(0,1fr))}.lk-relief #tripDetail .rg small{overflow-wrap:anywhere;padding:0 2px}
+.lk-relief .lb-h>div{line-height:1.05}
+.lk-relief .lb-h .big{display:inline-block;line-height:1}
+@media(min-width:1000px) and (max-height:820px){
+ .lk-relief #enBox .en-ana{display:block;overflow-y:auto;overflow-x:hidden}
+ .lk-relief #enBox .en-ana>.card{margin-bottom:10px}
+ .lk-relief #enBox .enc-row{display:grid}
+ .lk-relief #enBox .enc-c1,.lk-relief #enBox .enc-c2,.lk-relief #enBox .enc-c3{overflow:visible}
+ .lk-relief #enBox .enc-c1>.card,.lk-relief #enBox .enc-c2>.card,.lk-relief #enBox .enc-c3>.card{overflow:visible;flex:none}
+ .lk-relief #enBox .enc-bar svg,.lk-relief #enBox .enc-sc svg{flex:none;height:200px}
+ .lk-relief #enBox .enc-tab .scroll{flex:none;overflow:auto}
+}
+@media(max-width:999px){
+ .lk-relief #mapStage.mpo #mapBtns{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,44px);grid-template-rows:none;grid-auto-rows:44px;justify-content:end;left:8px;right:8px}
+ .lk-relief #mapStage.mpo #mapOv{right:8px;top:calc(var(--bh,56px) + 16px)}
+ .lk-relief #mapStage.mpo #mapOv>.card{max-height:100%}
+}
+@media(min-width:1000px){.lk-relief #mapOv>.card{max-width:440px}}
 /* @@L2 : mise en page Routage, Météo, Notes, Stats, Aide, Réglages (bloc L2 sous cette ligne) */
 </style>
 </head>
@@ -526,8 +756,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
       <button class="mobbtn" id="mobBtn"><i></i><b>MOB</b><span>Homme à la mer</span><em>Maintenir 1 seconde</em></button>
       <button class="recbtn" id="btnRec">Démarrer un trajet</button>
       <div id="recInfo"></div>
+      <button type="button" class="lvmore" id="lvDown" aria-label="Afficher les autres données">Plus<span aria-hidden="true">▾</span></button>
     </div>
     <div id="tiles"></div>
+    <div id="liveMore"><button type="button" class="lvmore lvup" id="lvUp" aria-label="Revenir au cadran"><span aria-hidden="true">▴</span> Cadran</button></div>
   </div>
 </section>
 
@@ -543,13 +775,13 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <div id="map3dFog"></div><div id="map3dBoat"></div>
     <div id="mobBar" class="mobbar hide"><span id="mobBarTx">MOB</span><button id="mobBarOpen">Ouvrir</button></div>
     <div id="wpSheet" class="sheet hide"></div>
-    <div id="selCard" class="card hide" style="position:absolute;left:6px;right:54px;top:6px;z-index:5;margin:0;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.4)"><select id="mapSel" style="width:100%"></select></div>
-    <div id="mapName" style="position:absolute;left:8px;top:8px;z-index:3;max-width:calc(100% - 70px);padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-    <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3">
+    <div id="selCard" class="card hide" style="margin:0;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.4)"><select id="mapSel" style="width:100%"></select></div>
+    <div id="mapName" style="padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    <div id="mapBtns">
       <button class="b" id="wpToggle" style="width:40px;padding:6px;font-size:18px" title="Tracer une route">📍</button><button class="b sec" id="mSel" style="width:40px;padding:6px;font-size:18px" title="Trajet affiché">🗂</button><button class="b sec" id="mZin" style="width:40px;padding:6px">+</button><button class="b sec" id="mZout" style="width:40px;padding:6px">−</button><button class="b sec" id="mBoat" style="width:40px;padding:6px;font-size:18px" title="Centrer sur le bateau" aria-label="Centrer sur le bateau">⛵</button><button class="b sec" id="mFit" style="width:40px;padding:6px" title="Recentrer">⌖</button><button class="b sec" id="mWx" style="width:40px;padding:6px;font-size:18px" aria-pressed="false" title="Météo animée">💨</button><button class="b sec" id="mRw" style="width:40px;padding:6px;font-size:18px" aria-pressed="false" title="Météo du parcours">🌦</button><button class="b sec" id="mOff" style="width:40px;padding:6px;font-size:18px" title="Cartes hors ligne">💾</button><button class="b sec" id="mAis" style="width:40px;padding:6px;font-weight:700;font-size:12px" aria-pressed="true" title="AIS">AIS</button><button class="b sec" id="m3d" style="width:40px;padding:6px;font-weight:700" aria-pressed="false" title="Vue 3D">3D</button>
     </div>
-    <div style="position:absolute;left:6px;right:54px;bottom:6px;z-index:3;max-height:62%;overflow:auto;display:flex;flex-direction:column;gap:5px;pointer-events:none"><div id="aisInfo" hidden style="pointer-events:auto"></div><div id="aisFavs" hidden style="display:flex;flex-direction:column;gap:5px;pointer-events:auto"></div></div>
-  <div class="card hide" id="fxCard" style="position:absolute;left:6px;right:54px;top:6px;z-index:4;margin:0;padding:10px;max-height:78%;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.4)">
+    <div id="mapOv"><div id="mapTL"></div><div id="aisInfo" hidden></div><div id="aisFavs" hidden></div><div class="mut" id="mapInfo"></div></div>
+  <div class="card hide" id="fxCard" style="margin:0;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.4)">
     <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fxZone" style="width:auto"> Météo de la zone affichée (sans routage)</label>
     <div id="fxZoneRow" class="hide" style="margin-bottom:10px"><div class="row"><button class="b sec" id="fxReload">Charger cette zone</button></div><div class="mut" id="fxZst" style="margin-top:4px">Utilise les modèles choisis dans l'onglet Routage.</div></div>
     <div class="row"><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option></select>
@@ -567,7 +799,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
       <div id="rwSum" class="mut" style="margin-top:4px"></div>
       <div class="row" id="rwAct" style="margin-top:6px"></div>
     </div>
-    <div id="offCard" class="card hide" style="position:absolute;left:6px;right:54px;top:6px;z-index:4;margin:0;padding:10px;max-height:80%;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.4)"><b>💾 Carte hors ligne</b>
+    <div id="offCard" class="card hide" style="margin:0;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.4)"><b>💾 Carte hors ligne</b>
       <div class="mut" style="margin:4px 0 8px">Enregistre la zone affichée (fonds de carte et couches actives) pour l'utiliser sans connexion.</div>
       <label>Niveau de détail maximum (zoom)</label><select id="offZ"></select>
       <div id="offInfo" style="margin-top:6px;font-weight:600"></div><div id="offWarn" style="color:var(--bad);font-size:12px"></div>
@@ -575,8 +807,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
       <div class="row" style="margin-top:8px"><button class="b" id="offGo" style="flex:1">Télécharger cette zone</button><button class="b sec hide" id="offStop">Arrêter</button></div>
       <label class="ckrow" style="margin-top:8px"><input type="checkbox" id="offDepth" checked style="width:auto"> Inclure les profondeurs (routage et mesure au toucher)</label>
       <div id="offList" style="margin-top:8px"></div><button class="b sec hide" id="offDel" style="margin-top:6px">Supprimer les cartes hors ligne</button></div>
-    <div id="fxMini" class="hide" style="position:absolute;left:8px;top:34px;z-index:3;padding:3px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none"></div>
+    <div id="fxMini" class="hide" style="padding:3px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none"></div>
   </div>
+  <div id="mapSide">
   <div class="card hide" id="wpPanel" style="margin-top:8px">
     <div class="row" style="justify-content:space-between"><b>Ma route</b><span class="mut" id="wpTot"></span></div>
     <div class="mut" id="wpHint" style="margin:4px 0 6px"></div>
@@ -586,7 +819,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <button class="b sec" id="wpRw" style="width:100%;margin-top:6px">🌦 Météo de ce parcours</button>
     <div class="mut" id="wpStat" style="margin-top:6px"></div>
   </div>
-    <div class="mut" id="mapInfo" style="margin-top:6px"></div>
+  </div>
 </section>
 
 <section id="v-route">
@@ -938,6 +1171,9 @@ Apparence|Uiterlijk|Appearance|Darstellung|Apariencia
 Relief|Reliëf|Relief|Relief|Relieve
 Classique|Klassiek|Classic|Klassisch|Clásico
 Logbook|Logboek|Logbook|Logbuch|Bitácora
+Cadran|Wijzerplaat|Dial|Instrument|Esfera
+Afficher les autres données|Overige gegevens tonen|Show more data|Weitere Daten anzeigen|Mostrar más datos
+Revenir au cadran|Terug naar de wijzerplaat|Back to the dial|Zurück zum Instrument|Volver a la esfera
 Carte|Kaart|Chart|Karte|Mapa
 Afficher le rendement polaire dans « Direct » pendant un trajet|Toon het poolrendement in "Live" tijdens een reis|Show polar performance in "Live" during a trip|Polarleistung in „Live“ während einer Fahrt anzeigen|Mostrar el rendimiento polar en «En vivo» durante un viaje
 Analyse en cours…|Analyse bezig…|Analysing…|Analyse läuft …|Analizando…
@@ -4224,6 +4460,26 @@ window.DASH=DASH;
   const k=document.createElement('div');k.id='dashKeys';k.className='dkg hide';k.setAttribute('data-notr','');$('#dialLegend').after(k);
   const mq=matchMedia('(min-width:1000px)'),place=()=>{try{const wide=mq.matches&&document.documentElement.classList.contains('lk-relief'),t=$('#tiles');if(wide&&t&&t.parentNode)t.parentNode.insertBefore(k,t);else $('#dialLegend').after(k)}catch(e){}};place();try{mq.addEventListener('change',place)}catch(e){}window.dashPlace=place;
   DASH.renderBar();DASH.renderKeys();DASH.renderCfg();GOX.push(v=>{if(v==='set')DASH.renderCfg()})})();
+/* L1 : cartes — éléments flottants regroupés dans #mapOv (pastilles #mapTL en haut, panneaux dessous, AIS / info en bas) */
+(()=>{const ov=$('#mapOv'),tl=$('#mapTL'),ai=$('#aisInfo');if(!ov||!tl)return;
+  ['mobBar','selCard','fxCard','offCard'].forEach(id=>{const e=$('#'+id);if(e)ov.insertBefore(e,ai)});
+  ['mapName','fxMini'].forEach(id=>{const e=$('#'+id);if(e)tl.appendChild(e)});
+  try{new ResizeObserver(()=>{try{scheduleDraw()}catch(e){}}).observe($('#map'))}catch(e){}
+  // boutons de la carte : colonnes calculées d'après la hauteur disponible, marge des pastilles/panneaux d'après leur largeur
+  const bt=$('#mapBtns'),stg=$('#mapStage');
+  const lay=()=>{try{const n=bt.children.length;if(!n||!stg.clientHeight)return;const mpo=innerWidth<1000&&!!$('#mapOv').querySelector(':scope>.card:not(.hide)');stg.classList.toggle('mpo',mpo);
+    if(mpo){bt.style.gridTemplateRows='';bt.style.gridAutoColumns=''}else{const fit=Math.max(3,Math.floor((stg.clientHeight-16+4)/48)),cols=Math.max(2,Math.ceil(n/fit)),rows=Math.ceil(n/cols);bt.style.gridTemplateRows='repeat('+rows+',44px)';bt.style.gridAutoColumns='44px'}
+    requestAnimationFrame(()=>{stg.style.setProperty('--bw',bt.offsetWidth+'px');stg.style.setProperty('--bh',bt.offsetHeight+'px')})}catch(e){}};
+  try{new ResizeObserver(lay).observe(stg);new MutationObserver(lay).observe(bt,{childList:true});new MutationObserver(lay).observe($('#mapOv'),{subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}GOX.push(v=>{if(v==='map')setTimeout(lay,60)});lay();
+  const nm=$('#mapName');if(nm)try{new MutationObserver(()=>{nm.title=nm.textContent}).observe(nm,{childList:true,characterData:true,subtree:true})}catch(e){}
+})();
+/* L1 : mise en page « écran fixe » (hauteur de l'en-tête exposée en CSS, volet « Plus de données » du Direct mobile) */
+(()=>{const h=document.querySelector('header'),set=()=>{try{document.documentElement.style.setProperty('--hh',Math.ceil(h.getBoundingClientRect().height)+'px')}catch(e){}};set();try{new ResizeObserver(set).observe(h)}catch(e){addEventListener('resize',set)}addEventListener('load',set);
+  const sec=document.getElementById('v-live'),go2=(el)=>{try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){el.scrollIntoView()}};
+  const dn=document.getElementById('lvDown'),up=document.getElementById('lvUp');
+  if(dn)dn.onclick=()=>{const t=sec.querySelector('#tiles');sec.scrollTo({top:sec.scrollTop+t.getBoundingClientRect().top-sec.getBoundingClientRect().top-2,behavior:'smooth'})};
+  if(up)up.onclick=()=>sec.scrollTo({top:0,behavior:'smooth'});
+  GOX.push(v=>{if(v==='live')sec.scrollTop=0})})();
 const aisId=id=>/^(ais|prx|lost|sos):/.test(id);
 function alBeep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();g.gain.setValueAtTime(.12,a.currentTime+.18);g.gain.setValueAtTime(0,a.currentTime+.2);o.frequency.setValueAtTime(660,a.currentTime+.2);g.gain.setValueAtTime(.12,a.currentTime+.4);o.stop(a.currentTime+.6)}catch(e){}}
 function alCheck(){
@@ -4395,24 +4651,27 @@ async function showTrip(id){
     tl+=logCard(e,x,phOf(e.id))});
   $('#tripList').classList.add('hide');$('#tripDetail').classList.remove('hide');
   $('#tripDetail').innerHTML=`
-  <div class="row noprint" style="margin-bottom:8px"><button class="b sec" id="tBack">← Retour</button><button class="b sec" id="tMap">Voir sur la carte</button>${t.points.length>1?'<button class="b sec" id="tRelire">Relire</button>':''}</div>
-  <div class="card"><input id="tName" value="${esc(t.name)}" aria-label="Nom du trajet" style="font:600 20px var(--num);background:transparent;border:0;padding:0 0 6px;border-bottom:1px solid var(--line);border-radius:0">
+  <div class="row noprint tdTop" style="margin-bottom:8px"><button class="b sec" id="tBack">← Retour</button><button class="b sec" id="tMap">Voir sur la carte</button>${t.points.length>1?'<button class="b sec" id="tRelire">Relire</button>':''}</div>
+  <div class="tdG"><div class="tdL">
+  <div class="card"><input id="tName" value="${esc(t.name)}" title="${esc(t.name)}" aria-label="Nom du trajet" maxlength="80" style="font:600 19px var(--num);text-overflow:ellipsis">
    <div class="lb-h"><div><span class="big">${num(s.dist)}</span><small>NM</small></div><div><span class="big">${fmtDur(s.dur)}</span></div></div>
    <div class="mut">Départ ${fmtDT(t.start)}${t.end?' · Arrivée '+fmtDT(t.end):' · en cours'}</div>
-   <label>Équipage / remarques</label><input id="tCrew" value="${esc(t.crew)}" placeholder="Skipper, équipiers…">
+   <label>Équipage / remarques</label><textarea id="tCrew" rows="2" placeholder="Skipper, équipiers…" style="resize:vertical;min-height:64px">${esc(t.crew)}</textarea>
    ${S.stats?`<div class="rings"><div class="rg"><div class="r" style="--p:${pct(s.avg,Math.max(1,s.maxS))}"><b>${num(s.avg)}</b></div><small>vitesse moy. (max ${num(s.maxS)} nds)</small></div>
     <div class="rg"><div class="r" style="--p:${pct(s.maxW,40)};--c:var(--wind)"><b>${s.maxW?num(s.maxW,0):'--'}</b></div><small>vent max (nds)</small></div>
     <div class="rg"><div class="r" style="--p:${engPct||0};--c:var(--bad)"><b>${engPct!=null?engPct+'%':'--'}</b></div><small>au moteur (${fmtDur(s.eng)})</small></div></div>`:''}</div>
   ${(()=>{const e=enStats(t);if(!e)return'';const d=(a,b)=>a!=null&&b!=null?(b-a>0?'+':'')+num(b-a,0)+' pts':'';return`<div class="card"><b>Énergie du trajet</b><div class="rings" style="margin-top:8px">${e.a0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.a1)};--c:var(--ok)"><b>${Math.round(e.a1)}%</b></div><small>batterie : ${Math.round(e.a0)} % → ${Math.round(e.a1)} %</small></div>`:''}${e.f0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.f1)};--c:var(--warn)"><b>${Math.round(e.f1)}%</b></div><small>gasoil : ${Math.round(e.f0)} % → ${Math.round(e.f1)} % (${num(e.f0-e.f1,0)} pts)</small></div>`:''}</div><div class="mut" style="margin-top:8px">${e.ahOut||e.ahIn?`Consommé ${num(e.ahOut,1)} Ah · rechargé ${num(e.ahIn,1)} Ah`:''}${e.wh?` · solaire ${num(e.wh/1000,2)} kWh`:''}</div></div>`})()}
   ${S.map&&t.points.length>1?`<div class="card"><b>Tracé</b><div class="mut" style="margin-bottom:6px">Couleur = vitesse (bleu lent, rouge rapide). Touche un point blanc pour voir l'entrée du log.</div>${miniMap(t,true)}</div>`:''}
   ${S.charts?CHARTS.filter(c=>F.includes(c[0])).map(c=>chart(t,c[1],c[2],c[3],c[4],c[5])).join(''):''}
+  </div><div class="tdR">
   ${typeof wlTable==='function'?wlTable(t,log):''}
   <div class="row noprint" style="justify-content:space-between;margin:14px 0 8px"><b style="font:600 20px var(--num)">Journal de bord</b><button class="b" id="tAdd">＋ Entrée</button></div>
   <div class="tl">${tl||'<div class="card mut">Pas encore d\'entrée. Une entrée est ajoutée automatiquement toutes les '+cfg.logMin+' minutes pendant un trajet.</div>'}</div>
   ${notes.length?`<div class="card"><b>Notes</b>${notes.map(n=>`<div style="margin-top:6px"><span class="mut">${fmtT(n.t)} · ${esc(n.type)}</span><br>${esc(n.text)}</div>`).join('')}</div>`:''}
   <details class="card"><summary>Relevé horaire détaillé (tableau)</summary><div class="scroll"><table><tr><th>Heure</th><th>Position</th><th>Cap</th><th>SOG</th><th>Vent</th><th>Prof.</th></tr>
   ${(()=>{const rows=[];let next=t.start;t.points.forEach(p=>{if(p.t>=next){rows.push(p);next=p.t+3600000}});return rows.map(p=>`<tr><td>${fmtT(p.t)}</td><td>${fmtPos(p.lat,p.lon)}</td><td>${num(p.cog,0)}°</td><td>${num(p.sog)}</td><td>${p.tws!=null?num(p.tws,0)+' nds':'--'}</td><td>${p.depth!=null?num(p.depth):'--'}</td></tr>`).join('')})()}</table></div></details>
-  <div class="row noprint"><button class="b sec" id="tGpx">GPX</button><button class="b sec" id="tCsv">CSV trace</button><button class="b sec" id="tLog">CSV journal</button><button class="b sec" id="tXlsx">Excel</button><button class="b sec" id="tPdf">PDF</button><button class="b sec" id="tPrint">Imprimer</button><button class="b red" id="tDel">Supprimer</button></div>`;
+  </div></div>
+  <div class="row noprint tdBot"><button class="b sec" id="tGpx">GPX</button><button class="b sec" id="tCsv">CSV trace</button><button class="b sec" id="tLog">CSV journal</button><button class="b sec" id="tXlsx">Excel</button><button class="b sec" id="tPdf">PDF</button><button class="b sec" id="tPrint">Imprimer</button><button class="b red" id="tDel">Supprimer</button></div>`;
   $('#tBack').onclick=()=>{openTrip=null;$('#tripDetail').classList.add('hide');$('#tripList').classList.remove('hide');renderTrips()};
   $('#tName').onchange=async e=>{const o=t.name;t.name=e.target.value;await db.put('trips',t);if(o!==t.name)audit('trip_edit',t,null,[{label:'Nom du trajet',from:o,to:t.name,text:true}])};
   $('#tCrew').onchange=async e=>{const o=t.crew||'';t.crew=e.target.value;await db.put('trips',t);if(o!==t.crew)audit('trip_edit',t,null,[{label:'Équipage / remarques',from:o||null,to:t.crew||null,text:true}])};
@@ -5046,7 +5305,7 @@ function rwChart(){
   g.fillStyle=tx;g.beginPath();g.arc(cx,tp-4,3.5,0,7);g.fill();
 }
 (function(){
-  $('#mapStage').insertAdjacentElement('afterend',$('#rwCard'));
+  $('#mapSide').appendChild($('#rwCard'));
   const c=$('#rwCv');let dn=false;
   const at=e=>{const S=RW.samples;if(!S||S.length<2)return;const r=c.getBoundingClientRect(),pl=26,w=r.width-pl-4,f=Math.max(0,Math.min(1,(e.clientX-r.left-pl)/w)),t=S[0].t+f*(S[S.length-1].t-S[0].t);
     let k=0;while(k<S.length-1&&S[k+1].t<=t)k++;if(k<S.length-1&&t-S[k].t>S[k+1].t-t)k++;RW.cur=k;rwChart();rwRead();scheduleDraw()};
@@ -5656,18 +5915,18 @@ async function enAnalyse(){
      ${row('Production',prod,pr2,fmt,true)}${row('Consommation',tot.cons,t2.cons,fmt,false)}${row('Solaire',tot.sol,t2.sol,fmt,true)}${row('Moteur (h)',tot.mot/3600,t2.mot/3600,v=>v.toFixed(1),false)}${row('Navigation (h)',tot.nav/3600,t2.nav/3600,v=>v.toFixed(1),true)}${t2.socMin!=null&&tot.socMin!=null?row('Charge mini (%)',tot.socMin,t2.socMin,v=>Math.round(v),true):''}</table></div>
      <svg viewBox="0 0 340 134" width="100%" style="margin-top:8px"><line x1="20" y1="${Y(0).toFixed(1)}" x2="330" y2="${Y(0).toFixed(1)}" stroke="var(--line)"/>${ln(c2,'var(--mut)',1)}${ln(c1,'#F2994A')}</svg>
      <div class="mut" style="font-size:12px">Bilan cumulé (production − consommation) : <span style="color:#F2994A">― ${esc(p.label)}</span> · <span>- - ${esc(p2.label)}</span></div></div>`}
-  return `<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">${modes.map(([k,l])=>`<button type="button" data-em="${k}" class="spb${EN.mode===k?' on':''}">${l}</button>`).join('')}</div>
+  return `<div class="card enc-ctrl"><div class="enc-modes" style="display:flex;gap:6px;flex-wrap:wrap">${modes.map(([k,l])=>`<button type="button" data-em="${k}" class="spb${EN.mode===k?' on':''}">${l}</button>`).join('')}</div>
    <div class="spn" style="margin-top:12px"><button type="button" data-en="-1" aria-label="Période précédente">‹</button><div style="text-align:center;flex:1"><b style="font:600 20px var(--num);text-transform:capitalize">${esc(p.label)}</b><div class="mut" style="font-size:13px">${esc(p.sub)}</div></div><button type="button" data-en="1" aria-label="Période suivante">›</button></div>
    <div style="text-align:center;margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button type="button" data-ec="1" class="spb">Période en cours</button><button type="button" data-ex="csv" class="spb">CSV</button><button type="button" data-ex="pdf" class="spb">PDF</button></div><div style="display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="mut" style="font-size:13px">Comparer :</span>${[['off','Non'],['prev','Précédente'],['year','Un an avant']].map(([k,l])=>`<button type="button" data-cmp="${k}" class="spb${(EN.cmp||'off')===k?' on':''}">${l}</button>`).join('')}</div>${cfg.src==='demo'?'<div class="mut" style="font-size:12px;text-align:center;margin-top:6px">Données de démonstration (non enregistrées).</div>':''}</div>
-  ${hrs<.05?`<div class="card mut">Pas encore de mesures d'énergie sur cette période. L'historique s'enregistre tout seul dès que l'appli reçoit des données de batterie, de solaire ou de consommation (Cerbo GX, Signal K ou NMEA 2000), même sans trajet en cours.</div>`:`
-  <div class="card"><div class="stats">${kpi('Production',fmt(prod),'#F2994A')}${kpi('Consommation',fmt(tot.cons),'#B07CF2')}${kpi('Bilan',(prod-tot.cons>=0?'+':'−')+fmt(Math.abs(prod-tot.cons)),prod>=tot.cons?'var(--ok)':'var(--bad)')}${kpi('Solaire',fmt(tot.sol),'#F2994A')}${kpi('Alternateur · quai',fmt(tot.alt)+' · '+fmt(tot.shore))}
+  ${hrs<.05?`<div class="card mut enc-none">Pas encore de mesures d'énergie sur cette période. L'historique s'enregistre tout seul dès que l'appli reçoit des données de batterie, de solaire ou de consommation (Cerbo GX, Signal K ou NMEA 2000), même sans trajet en cours.</div>`:`
+  <div class="card enc-kpi"><div class="stats">${kpi('Production',fmt(prod),'#F2994A')}${kpi('Consommation',fmt(tot.cons),'#B07CF2')}${kpi('Bilan',(prod-tot.cons>=0?'+':'−')+fmt(Math.abs(prod-tot.cons)),prod>=tot.cons?'var(--ok)':'var(--bad)')}${kpi('Solaire',fmt(tot.sol),'#F2994A')}${kpi('Alternateur · quai',fmt(tot.alt)+' · '+fmt(tot.shore))}
    ${kpi('Charge mini',tot.socMin!=null?Math.round(tot.socMin)+' %':'--')}${kpi('Charge moyenne',tot.socN?Math.round(tot.socS/tot.socN)+' %':'--')}${kpi('En navigation',(tot.nav/3600).toFixed(1)+' h')}${kpi('Au mouillage',Math.max(0,hrs-tot.nav/3600).toFixed(0)+' h')}${kpi('Moteur',(tot.mot/3600).toFixed(1)+' h')}
    ${fu!=null?kpi('Gasoil utilisé',(fu>0?Math.round(fu):0)+' pts'+(fuelL()?' ≈ '+Math.round(fuelL()*Math.max(0,fu)/100)+' L':'')):''}${wa!=null?kpi('Eau douce utilisée',(wa>0?Math.round(wa):0)+' pts'+(waterL()?' ≈ '+Math.round(waterL()*Math.max(0,wa)/100)+' L':'')):''}</div></div>
-  <div class="card"><b>Production et consommation</b>${enBarChart(ser,EN.mode)}</div>
-  ${cmpHtml}
-  ${ins.length?`<div class="card"><b>Ce que disent tes données</b><ul style="margin:8px 0 0 18px;padding:0;line-height:1.5">${ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-  ${EN.mode!=='day'&&dd.length>=5?`<div class="card"><b>Soleil contre ciel couvert</b>${enScatter(dd)}</div>`:''}
-  ${EN.mode!=='day'&&dd.length?`<div class="card"><b>Jour par jour</b><div class="scroll"><table style="width:100%;font-size:12px"><tr><th>Jour</th><th>Prod.</th><th>Conso</th><th>Bilan</th><th>Ciel</th><th>Nav.</th><th>Moteur</th><th>Mini</th></tr>${dd.slice(-60).reverse().map(d=>{const pr=d.s.sol+d.s.alt+d.s.shore,bl=pr-d.s.cons;return`<tr><td>${new Date(d.t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}</td><td>${Math.round(pr)}</td><td>${Math.round(d.s.cons)}</td><td style="color:${bl>=0?'var(--ok)':'var(--bad)'}">${bl>=0?'+':''}${Math.round(bl)}</td><td>${d.s.clN?Math.round(d.s.cl/d.s.clN*100)+'%':'–'}</td><td>${(d.s.nav/3600).toFixed(1)} h</td><td>${(d.s.mot/3600).toFixed(1)} h</td><td>${d.s.socMin!=null?Math.round(d.s.socMin)+'%':'–'}</td></tr>`}).join('')}</table></div><div class="mut" style="font-size:11px">Wh par jour. Ciel : nébulosité moyenne (prévision Windy ou démo).</div></div>`:''}`}`;
+  <div class="enc-row"><div class="enc-c1"><div class="card enc-bar"><b>Production et consommation</b>${enBarChart(ser,EN.mode)}</div>
+  ${cmpHtml}</div><div class="enc-c2">
+  ${ins.length?`<div class="card enc-ins"><b>Ce que disent tes données</b><ul style="margin:8px 0 0 18px;padding:0;line-height:1.5">${ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  ${EN.mode!=='day'&&dd.length>=5?`<div class="card enc-sc"><b>Soleil contre ciel couvert</b>${enScatter(dd)}</div>`:''}
+  </div><div class="enc-c3">${EN.mode!=='day'&&dd.length?`<div class="card enc-tab"><b>Jour par jour</b><div class="scroll"><table style="width:100%;font-size:12px"><tr><th>Jour</th><th>Prod.</th><th>Conso</th><th>Bilan</th><th>Ciel</th><th>Nav.</th><th>Moteur</th><th>Mini</th></tr>${dd.slice(-60).reverse().map(d=>{const pr=d.s.sol+d.s.alt+d.s.shore,bl=pr-d.s.cons;return`<tr><td>${new Date(d.t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}</td><td>${Math.round(pr)}</td><td>${Math.round(d.s.cons)}</td><td style="color:${bl>=0?'var(--ok)':'var(--bad)'}">${bl>=0?'+':''}${Math.round(bl)}</td><td>${d.s.clN?Math.round(d.s.cl/d.s.clN*100)+'%':'–'}</td><td>${(d.s.nav/3600).toFixed(1)} h</td><td>${(d.s.mot/3600).toFixed(1)} h</td><td>${d.s.socMin!=null?Math.round(d.s.socMin)+'%':'–'}</td></tr>`}).join('')}</table></div><div class="mut" style="font-size:11px">Wh par jour. Ciel : nébulosité moyenne (prévision Windy ou démo).</div></div>`:''}</div></div>`}`;
 }
 
 function enRows(){
@@ -5726,10 +5985,10 @@ async function enPassage(){
   const end=tr[tr.length-1],miss=Math.max(0,(res-min)/100*capWh),extra=miss>0?Math.ceil(miss/altW*10)/10:0,ok=min>=res;
   const W=340,H=150,X=i=>20+i/(tr.length-1||1)*310,Y=v=>H-8-Math.max(0,Math.min(100,v))/100*(H-24);
   const chart=`<svg viewBox="0 0 340 ${H+14}" width="100%"><rect x="20" y="${Y(res)}" width="310" height="${H-8-Y(res)}" fill="var(--bad)" fill-opacity=".08"/><line x1="20" y1="${Y(res)}" x2="330" y2="${Y(res)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="326" y="${Y(res)-4}" text-anchor="end" style="font:9px system-ui;fill:var(--bad)">réserve ${res} %</text><polyline points="${tr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${ok?'#2FB67C':'#E5484D'}" stroke-width="3" stroke-linejoin="round" style="filter:drop-shadow(0 0 3px ${ok?'#2FB67C':'#E5484D'})"/><text x="20" y="${H+8}" style="font:9px system-ui;fill:var(--mut)">départ ${String(P.start).padStart(2,'0')} h</text><text x="330" y="${H+8}" text-anchor="end" style="font:9px system-ui;fill:var(--mut)">+${P.h} h</text><text x="2" y="${Y(100)+3}" style="font:9px system-ui;fill:var(--mut)">100</text><text x="2" y="${Y(0)+3}" style="font:9px system-ui;fill:var(--mut)">0</text></svg>`;
-  const inp=(id,l,v,u,step)=>`<div style="flex:1;min-width:120px"><label>${l}</label><input id="pa_${id}" type="number" inputmode="decimal" value="${v}" step="${step||1}" style="margin-top:2px"><span class="mut" style="font-size:11px">${u}</span></div>`;
-  return `<div class="card"><b>Mon passage</b><div class="mut" style="font-size:13px;margin:2px 0 8px">Simule la charge de tes batteries pendant une traversée et vérifie que tu arrives avec ta réserve.</div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">${inp('h','Durée',P.h,'heures')}${inp('start','Heure de départ',P.start,'0 à 23 h')}${inp('soc','Charge au départ',soc0,'%')}${inp('cons','Consommation moyenne',cons,navW?'W (ton historique en navigation : '+Math.round(navW)+' W)':'W')}${inp('cl','Nébulosité prévue',cl,cl0!=null?'% (prévision : '+cl0+' %)':'% de ciel couvert')}${inp('mot','Moteur prévu',P.mot,'heures (recharge ≈ '+Math.round(altW)+' W)')}</div></div>
-  <div class="card" style="border-color:${ok?'var(--ok)':'var(--bad)'}"><b style="font-size:18px;color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✔ Passage tenable':'✖ Réserve non tenue'}</b>
+  const inp=(id,l,v,u,step,hint)=>`<div class="enp-f"><label for="pa_${id}" title="${l}">${l}</label><div class="enp-i"><input id="pa_${id}" type="number" inputmode="decimal" value="${v}" step="${step||1}"><span class="enp-u">${u}</span></div>${hint?`<span class="mut enp-h">${hint}</span>`:''}</div>`;
+  return `<div class="card enp-in"><b>Mon passage</b><div class="mut" style="font-size:13px;margin:2px 0 8px">Simule la charge de tes batteries pendant une traversée et vérifie que tu arrives avec ta réserve.</div>
+   <div class="enp-g">${inp('h','Durée',P.h,'h')}${inp('start','Heure de départ',P.start,'h','1','0 à 23')}${inp('soc','Charge au départ',soc0,'%')}${inp('cons','Consommation moyenne',cons,'W','1',navW?'ton historique en navigation : '+Math.round(navW)+' W':'')}${inp('cl','Nébulosité prévue',cl,'%','1',cl0!=null?'prévision : '+cl0+' %':'de ciel couvert')}${inp('mot','Moteur prévu',P.mot,'h','1','recharge ≈ '+Math.round(altW)+' W')}</div></div>
+  <div class="card enp-out" style="border-color:${ok?'var(--ok)':'var(--bad)'}"><b style="font-size:18px;color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✔ Passage tenable':'✖ Réserve non tenue'}</b>
    <div style="margin-top:6px;line-height:1.5">Arrivée avec <b>${Math.round(Math.max(0,end))} %</b> · point bas <b>${Math.round(Math.max(0,min))} %</b> (réserve ${res} %).${min<=0?' <b>Batteries vides avant l’arrivée.</b>':''}${ok?'':` Il manque environ <b>${Math.round(miss)} Wh</b> : prévois <b>${extra.toFixed(1)} h de moteur</b> en plus, ou réduis la consommation d'environ <b>${Math.round(miss/Math.max(1,P.h))} W</b>.`}</div>
    ${chart}<div class="mut" style="font-size:12px">Production solaire attendue : ${Math.round(daily)} Wh par jour (${src}).${useFc?` Prévision Windy utilisée heure par heure (nébulosité moyenne ${Math.round(fcSum/Math.max(1,P.h))} %).`:''} Batteries : ${cfg.batAh||200} Ah (réglable dans les Réglages).</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label style="display:flex;gap:6px;align-items:center;color:var(--tx);font-size:13px"><input type="checkbox" id="pa_fc" style="width:auto" ${useFc?'checked':''} ${fcOk?'':'disabled'}> Utiliser la prévision Windy${fcOk?'':' (indisponible : clé Windy Point Forecast et position GPS requises)'}</label></div>
@@ -5743,7 +6002,7 @@ async function renderEnergy(){
   else if(EN.sub==='ana')body=await enAnalyse();
   else body=await enPassage();
   box.innerHTML=`<style>.spb{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 13px system-ui}.spb.on{background:var(--acc);border-color:var(--acc);color:#fff}.spn{display:flex;align-items:center;justify-content:space-between;gap:8px}.spn button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:20px}.enGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.engg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px 6px;text-align:center}.engl{font:600 11px system-ui;color:var(--mut);margin-top:-8px;line-height:1.15}</style>
-  <div style="display:flex;gap:6px;margin-bottom:10px">${subs.map(([k,l])=>`<button type="button" data-es="${k}" class="spb${EN.sub===k?' on':''}" style="flex:1">${l}</button>`).join('')}</div>${body}`;
+  <div class="enTabs" style="display:flex;gap:6px;margin-bottom:10px">${subs.map(([k,l])=>`<button type="button" data-es="${k}" class="spb${EN.sub===k?' on':''}" style="flex:1">${l}</button>`).join('')}</div><div class="enBody en-${EN.sub}">${body}</div>`;
   $$('#enBox [data-es]').forEach(b=>b.onclick=()=>{EN.sub=b.dataset.es;renderEnergy()});
   $$('#enBox [data-em]').forEach(b=>b.onclick=()=>{EN.mode=b.dataset.em;EN.anchor=null;EN.sy=null;renderEnergy()});
   $$('#enBox [data-en]').forEach(b=>b.onclick=()=>{const d=+b.dataset.en,m=EN.mode;if(m==='season')EN.sy=seasonEff(EN)+d;else{const A=new Date(EN.anchor||NOW());if(m==='month')A.setMonth(A.getMonth()+d);else if(m==='quarter')A.setMonth(A.getMonth()+3*d);else if(m==='year')A.setFullYear(A.getFullYear()+d);else A.setDate(A.getDate()+d*(m==='week'?7:1));EN.anchor=+A}renderEnergy()});
@@ -7336,7 +7595,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   function card(){
     if(!cd){cd=document.createElement('div');cd.id='plLive';cd.className='card hide';cd.setAttribute('data-notr','');cd.style.cssText='padding:10px 12px;margin:0 0 12px';
       cd.innerHTML=`<div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center"><div style="flex:1"><div class="mut" style="font-size:12px" id="plLt"></div><div style="font-size:26px;font-weight:700;color:var(--num,var(--tx))" id="plLv">--</div><div class="mut" style="font-size:13px" id="plLs"></div></div><button class="b sec" id="plLx" style="min-width:44px;min-height:44px" aria-label="">✕</button></div>`;
-      const ri=$('#recInfo');if(ri)ri.after(cd);
+      $('#liveMore').appendChild(cd);
       cd.querySelector('#plLx').onclick=()=>{cfg.plLive=false;saveCfg();card();const c=$('#plrLive');if(c)c.checked=false};
       cd.querySelector('#plLx').setAttribute('aria-label',tr('Masquer'))}
     const on=!!cur&&cfg.plLive!==false;cd.classList.toggle('hide',!on);if(!on)return;
@@ -7457,7 +7716,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   function build(){
     const mb=$('#mBoat'),stage=$('#mapStage');if(!mb||!stage)return;
     const b=document.createElement('button');b.className='b sec';b.id='mAnc';b.style.cssText='width:40px;padding:6px;font-size:18px';b.title='Veille au mouillage';b.setAttribute('aria-label','Veille au mouillage');b.setAttribute('aria-pressed','false');b.textContent='⚓';mb.after(b);
-    const cd=document.createElement('div');cd.className='card hide';cd.id='ancCard';cd.style.cssText='position:absolute;left:6px;right:54px;top:6px;z-index:4;margin:0;padding:10px;max-height:80%;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.4)';
+    const cd=document.createElement('div');cd.className='card hide';cd.id='ancCard';cd.style.cssText='margin:0;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.4)';
     cd.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>⚓ Veille au mouillage</b><button class="b sec" id="ancX" style="width:auto;padding:4px 10px;min-height:44px">Fermer</button></div>
       <label style="margin-top:6px">Rayon d’évitage</label>
       <div class="row" style="align-items:center;gap:8px"><button class="b sec" id="ancRm" style="width:52px;min-height:44px;font-size:20px">−</button><b id="ancCR" style="flex:1;text-align:center;font-size:18px">40 m</b><button class="b sec" id="ancRp" style="width:52px;min-height:44px;font-size:20px">+</button></div>
@@ -7466,7 +7725,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
       <div class="mut" id="ancMsg" style="margin-top:6px;min-height:16px"></div>
       <div class="row" style="margin-top:6px"><button class="b" id="ancDrop" style="flex:1;min-height:48px">Poser l’ancre</button><button class="b sec hide" id="ancLift" style="flex:1;min-height:48px">Lever l’ancre</button></div>
       <div class="mut" style="margin-top:8px;font-size:12px">Aide à la décision : la veille ne remplace ni une vigie ni le contrôle du mouillage. Les alarmes dépendent du GPS, du vent et de la sonde reçus.</div>`;
-    stage.appendChild(cd);stage.appendChild(stMap);
+    $('#mapOv').insertBefore(cd,$('#aisInfo'));$('#mapTL').appendChild(stMap);
     const al=$('#alBar');if(al)al.after(stLive);
     b.onclick=()=>{cd.classList.toggle('hide');fill();ui()};
     $('#ancX').onclick=()=>cd.classList.add('hide');
@@ -9090,7 +9349,7 @@ function wlTick(){
    <div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:center"><div><small class="mut">Prochain tour d’horizon</small><div class="wlcd" id="wlCd">--</div></div><button class="b" type="button" id="wlDone">Tour d’horizon fait</button></div>
    <div id="wlSt" style="margin:8px 0"></div>
    <div class="row"><button class="b sec" type="button" id="wlRel">Relève</button><button class="b sec" type="button" id="wlAdd">＋ Ligne de journal</button><button class="b sec" type="button" id="wlHdgNow">Cap actuel = consigne</button></div></div>`;
-  const rec=$('#btnRec');rec.parentNode.insertBefore(card,rec);
+  $('#liveMore').appendChild(card);
   const row=document.createElement('div');row.id='wlLogRow';row.className='row noprint hide';row.style.marginBottom='8px';
   row.innerHTML='<button class="b" type="button" id="wlAdd2">＋ Ligne de journal</button>';
   const tl=$('#tripList');tl.parentNode.insertBefore(row,tl);
@@ -9586,9 +9845,9 @@ const RP=(()=>{
   bar.innerHTML=`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="b rpb" id="rpPlay" aria-label="Lecture">▶</button>${SPEEDS.map(s=>`<button class="b sec rpb" data-sp="${s}" aria-label="Vitesse de lecture ×${s}">×${s}</button>`).join('')}<label class="ckrow" style="display:flex;gap:5px;align-items:center;color:var(--tx);font-size:13px;margin:0 0 0 4px"><input type="checkbox" id="rpFol" style="width:auto"> Suivre le bateau</label><button class="b sec rpb" id="rpX" style="margin-left:auto" aria-label="Fermer la relecture">✕</button></div>
   <div class="row" style="align-items:center;gap:8px;margin-top:6px"><input type="range" id="rpSl" min="0" max="1000" step="1" value="0" style="flex:1;padding:0;min-height:44px" aria-label="Instant de la relecture"><b id="rpClk" style="font:600 15px var(--num);min-width:92px;text-align:right"></b></div>
   <div id="rpVals" aria-live="off"></div><div id="rpLg" class="mut"></div><canvas id="rpCv" aria-label="Frise du trajet"></canvas>`;
-  $('#mapStage').after(bar);
-  const ban=document.createElement('div');ban.id='rpBan';ban.className='hide';ban.textContent='Relecture — pas la position actuelle';$('#mapStage').appendChild(ban);
-  const ob=document.createElement('button');ob.id='rpOpen';ob.className='b hide';ob.textContent='▶ Relire';$('#mapStage').appendChild(ob);
+  $('#mapSide').appendChild(bar);
+  const ban=document.createElement('div');ban.id='rpBan';ban.className='hide';ban.textContent='Relecture — pas la position actuelle';$('#mapTL').appendChild(ban);
+  const ob=document.createElement('button');ob.id='rpOpen';ob.className='b hide';ob.textContent='▶ Relire';$('#mapTL').appendChild(ob);
   const rf=(a,b,f)=>a+(b-a)*f,angL=(a,b,f)=>{const d=((b-a+540)%360)-180;return a+d*f};
   const nrm=a=>((a%360)+360)%360;
   const bearing=(a,b)=>nrm(Math.atan2((b.lon-a.lon)*Math.cos((a.lat+b.lat)/2*D2R),b.lat-a.lat)*R2D);
@@ -9792,7 +10051,7 @@ async function isoLoad(){
   if(!G){setIsoMsg(tr('Isobathes indisponibles (hors ligne ?)'),4000);ISO.G=null;ISO.segs=null;return}
   ISO.G=G;ISO.segs=isoBuild(G);ISO.gz=MV.z;setIsoMsg('');scheduleDraw();
 }
-function setIsoMsg(t,ms){let e=$('#isoMsg');if(!e){e=document.createElement('div');e.id='isoMsg';e.style.cssText='position:absolute;left:8px;top:60px;z-index:3;padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none';$('#mapStage').appendChild(e)}e.textContent=t;e.hidden=!t;if(ms)setTimeout(()=>{if(e.textContent===t)e.hidden=true},ms)}
+function setIsoMsg(t,ms){let e=$('#isoMsg');if(!e){e=document.createElement('div');e.id='isoMsg';e.style.cssText='position:absolute;left:8px;top:60px;z-index:3;padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none';$('#mapTL').appendChild(e)}e.textContent=t;e.hidden=!t;if(ms)setTimeout(()=>{if(e.textContent===t)e.hidden=true},ms)}
 const isoCol=L=>L<=5?'#ff7a45':L<=10?'#ffb300':L<=20?'#29b6f6':L<=50?'#1e88e5':'#5c6bc0';
 function isoCovers(){const v=viewBBox(),b=ISO.G&&ISO.G.bb;return b&&v.s>=b.s-0.001&&v.n<=b.n+0.001&&v.w>=b.w-0.001&&v.e<=b.e+0.001}
 function isoDraw(g,P,W,H){
