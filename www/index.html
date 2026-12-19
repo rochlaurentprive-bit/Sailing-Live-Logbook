@@ -1260,6 +1260,9 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <section id="v-stats">
   <div id="statsBox"></div>
 </section>
+<section id="v-climat">
+  <div id="clBox"></div>
+</section>
 
 <section id="v-set">
   <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
@@ -1335,6 +1338,7 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
     <div class="savebar"><button class="b saveb">Enregistrer</button></div>
   </div></details>
   <details class="sg" data-g="equip"><summary>Batteries et réservoirs</summary><div class="sgb"><div id="eqCfg" style="margin:4px 0"></div></div></details>
+  <details class="sg" data-g="climat"><summary>Climat à bord</summary><div class="sgb" id="clSet"></div></details>
   <details class="sg" data-g="hap"><summary>Retour haptique (vibration)</summary><div class="sgb">
     <label>Intensité du retour haptique</label>
     <select id="sHapLvl"><option value="0">Désactivé</option><option value="1">Léger</option><option value="2">Moyen</option><option value="3">Fort</option></select>
@@ -1535,6 +1539,7 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   <button data-v="wx"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.2A3.4 3.4 0 0117 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg>Météo</button>
   <button data-v="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Notes</button>
   <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
+  <button data-v="climat" class="cl-navb"><svg viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>Climat</button>
   <button id="navMore" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor"/></svg>Plus</button>
 </nav>
 <div id="moreBack"></div>
@@ -1545,6 +1550,7 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   <button type="button" data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
   <button type="button" data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/></svg>Aide</button>
   <button type="button" data-go="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Réglages</button>
+  <div role="button" tabindex="0" class="cl-mb" data-go="climat"><svg viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>Climat</div>
 </div></div>
 <button id="navShow" class="navfab" aria-label="Déployer le menu" hidden>☰ ›</button>
 
@@ -2007,6 +2013,124 @@ dernière il y a|laatste |last one |letzte vor|última hace
 Connecté mais aucune trame NMEA reçue|Verbonden maar geen NMEA-frames ontvangen|Connected but no NMEA frame received|Verbunden, aber keine NMEA-Frames empfangen|Conectado pero ninguna trama NMEA recibida
 octets|bytes|bytes|Bytes|bytes
 Bus éteint ? Serveur TCP / protocole RAW ?|Bus uit? TCP-server / RAW-protocol?|Bus off? TCP server / RAW protocol?|Bus aus? TCP-Server / RAW-Protokoll?|¿Bus apagado? ¿Servidor TCP / protocolo RAW?
+10 capteurs au maximum|Maximaal 10 sensoren|10 sensors maximum|Höchstens 10 Sensoren|Máximo 10 sensores
+Aide|Hulp|Help|Hilfe|Ayuda
+Ajouter|Toevoegen|Add|Hinzufügen|Añadir
+Ajouter un capteur|Een sensor toevoegen|Add a sensor|Sensor hinzufügen|Añadir un sensor
+Alarmes du climat|Klimaatalarmen|Climate alarms|Klima-Alarme|Alarmas del clima
+Android : cette version de l'appli ne contient pas l'extension Bluetooth ; utilise le Cerbo ou Signal K.|Android: deze versie van de app bevat de Bluetooth-extensie niet; gebruik de Cerbo of Signal K.|Android: this version of the app does not include the Bluetooth plugin; use the Cerbo or Signal K.|Android: Diese Version der App enthält die Bluetooth-Erweiterung nicht; nutze den Cerbo oder Signal K.|Android: esta versión de la app no incluye la extensión Bluetooth; usa el Cerbo o Signal K.
+Android : lecture directe possible si l'extension Bluetooth est présente dans cette version de l'appli.|Android: rechtstreeks lezen kan als de Bluetooth-extensie in deze versie van de app zit.|Android: direct reading is possible if the Bluetooth plugin is included in this version of the app.|Android: direktes Lesen ist möglich, wenn die Bluetooth-Erweiterung in dieser App-Version enthalten ist.|Android: la lectura directa es posible si la extensión Bluetooth está incluida en esta versión de la app.
+Annuler|Annuleren|Cancel|Abbrechen|Cancelar
+Associer automatiquement|Automatisch koppelen|Associate automatically|Automatisch zuordnen|Asociar automáticamente
+Associer les capteurs|Sensoren koppelen|Associate the sensors|Sensoren zuordnen|Asociar los sensores
+Au-dessus de|Boven|Above|Über|Por encima de
+Aucun capteur détecté pour le moment (Cerbo non connecté, rien reçu en Bluetooth).|Nog geen sensor gevonden (Cerbo niet verbonden, niets ontvangen via Bluetooth).|No sensor detected yet (Cerbo not connected, nothing received over Bluetooth).|Noch kein Sensor erkannt (Cerbo nicht verbunden, nichts per Bluetooth empfangen).|Ningún sensor detectado por ahora (Cerbo no conectado, nada recibido por Bluetooth).
+Aucun capteur n'est encore associé|Er is nog geen sensor gekoppeld|No sensor is associated yet|Noch kein Sensor zugeordnet|Todavía no hay ningún sensor asociado
+Aucun capteur.|Geen sensoren.|No sensors.|Keine Sensoren.|Ningún sensor.
+Aucune mesure reçue|Nog geen meting ontvangen|No reading received|Keine Messung empfangen|Ninguna medida recibida
+Autre|Overig|Other|Sonstiges|Otro
+Bluetooth direct|Directe Bluetooth|Direct Bluetooth|Direktes Bluetooth|Bluetooth directo
+Bluetooth direct : « Écouter les Ruuvi » dans Réglages › Climat à bord (selon l'appareil).|Directe Bluetooth: “Ruuvi's beluisteren” in Instellingen › Klimaat aan boord (afhankelijk van het toestel).|Direct Bluetooth: “Listen for Ruuvi” in Settings › Onboard climate (depending on the device).|Direktes Bluetooth: „Ruuvi abhören“ unter Einstellungen › Klima an Bord (je nach Gerät).|Bluetooth directo: «Escuchar los Ruuvi» en Ajustes › Clima a bordo (según el dispositivo).
+Cabine|Kajuit|Cabin|Kajüte|Cabina
+Cabine arrière bâbord|Achterkajuit bakboord|Aft cabin, port|Achterkajüte Backbord|Camarote de popa, babor
+Cabine avant|Voorkajuit|Forward cabin|Vorschiffskajüte|Camarote de proa
+Cale|Kimmen|Bilge|Bilge|Sentina
+Cale chaude|Warm motorruim|Warm bilge|Warmer Raum|Sentina caliente
+Cale moteur|Motorruim|Engine bilge|Motorraum|Sentina del motor
+Cale moteur (sous la descente)|Motorruim (onder het afdalen)|Engine bilge (under the companionway)|Motorraum (unter dem Niedergang)|Sentina del motor (bajo la escalera)
+Capteur|Sensor|Sensor|Sensor|Sensor
+Capteur Bluetooth (adresse MAC)|Bluetooth-sensor (MAC-adres)|Bluetooth sensor (MAC address)|Bluetooth-Sensor (MAC-Adresse)|Sensor Bluetooth (dirección MAC)
+Capteur Cerbo (numéro d'instance)|Cerbo-sensor (instantienummer)|Cerbo sensor (instance number)|Cerbo-Sensor (Instanznummer)|Sensor del Cerbo (número de instancia)
+Capteur Signal K (nom)|Signal K-sensor (naam)|Signal K sensor (name)|Signal-K-Sensor (Name)|Sensor Signal K (nombre)
+Capteur muet|Sensor stil|Silent sensor|Sensor stumm|Sensor mudo
+Capteurs|Sensoren|Sensors|Sensoren|Sensores
+Capteurs de température et d'humidité (Ruuvi) à bord : lus par le Cerbo GX (MQTT), par Signal K ou par Bluetooth direct. Les valeurs proposées par défaut sont des propositions.|Temperatuur- en vochtigheidssensoren (Ruuvi) aan boord: gelezen via de Cerbo GX (MQTT), Signal K of directe Bluetooth. De standaardwaarden zijn voorstellen.|Temperature and humidity sensors (Ruuvi) on board: read by the Cerbo GX (MQTT), by Signal K or by direct Bluetooth. The default values are suggestions.|Temperatur- und Feuchtesensoren (Ruuvi) an Bord: gelesen über den Cerbo GX (MQTT), Signal K oder direktes Bluetooth. Die Standardwerte sind Vorschläge.|Sensores de temperatura y humedad (Ruuvi) a bordo: leídos por el Cerbo GX (MQTT), por Signal K o por Bluetooth directo. Los valores por defecto son propuestas.
+Capteurs détectés|Gevonden sensoren|Detected sensors|Erkannte Sensoren|Sensores detectados
+Carré|Salon|Saloon|Salon|Salón
+Ce navigateur ne sait pas lire le Bluetooth ; utilise le Cerbo ou Signal K.|Deze browser kan geen Bluetooth lezen; gebruik de Cerbo of Signal K.|This browser cannot read Bluetooth; use the Cerbo or Signal K.|Dieser Browser kann kein Bluetooth lesen; nutze den Cerbo oder Signal K.|Este navegador no sabe leer Bluetooth; usa el Cerbo o Signal K.
+Cerbo GX : saisis son adresse dans « Bateau et connexion », puis active le MQTT sur le Cerbo. Les Ruuvi doivent être appairés au Cerbo.|Cerbo GX: voer het adres in bij “Boot en verbinding” en schakel MQTT in op de Cerbo. De Ruuvi's moeten met de Cerbo gekoppeld zijn.|Cerbo GX: enter its address in “Boat and connection”, then enable MQTT on the Cerbo. The Ruuvi tags must be paired with the Cerbo.|Cerbo GX: Adresse unter „Boot und Verbindung“ eintragen, dann MQTT am Cerbo aktivieren. Die Ruuvi müssen mit dem Cerbo gekoppelt sein.|Cerbo GX: indica su dirección en «Barco y conexión» y activa el MQTT en el Cerbo. Los Ruuvi deben estar emparejados con el Cerbo.
+Climat|Klimaat|Climate|Klima|Clima
+Climat à bord|Klimaat aan boord|Onboard climate|Klima an Bord|Clima a bordo
+Comparer tous les capteurs|Alle sensoren vergelijken|Compare all sensors|Alle Sensoren vergleichen|Comparar todos los sensores
+Congélateur|Diepvries|Freezer|Gefrierfach|Congelador
+Courbe de température et d'humidité|Grafiek van temperatuur en vochtigheid|Temperature and humidity curve|Temperatur- und Feuchtekurve|Curva de temperatura y humedad
+Dernière mesure|Laatste meting|Last reading|Letzte Messung|Última medida
+Délai|Vertraging|Delay|Verzögerung|Retardo
+Effacer l'historique|Geschiedenis wissen|Clear the history|Verlauf löschen|Borrar el historial
+Effacer tout l'historique du climat ?|De hele klimaatgeschiedenis wissen?|Clear the whole climate history?|Den gesamten Klimaverlauf löschen?|¿Borrar todo el historial del clima?
+Enregistrer|Opslaan|Save|Speichern|Guardar
+Exporter 90 jours (CSV)|90 dagen exporteren (CSV)|Export 90 days (CSV)|90 Tage exportieren (CSV)|Exportar 90 días (CSV)
+Exporter en CSV|Exporteren als CSV|Export as CSV|Als CSV exportieren|Exportar a CSV
+Exporter l'historique (CSV)|Geschiedenis exporteren (CSV)|Export the history (CSV)|Verlauf exportieren (CSV)|Exportar el historial (CSV)
+Extérieur|Buiten|Outside|Außen|Exterior
+Fais glisser chaque capteur à sa place sur le plan.|Sleep elke sensor naar zijn plaats op het plan.|Drag each sensor to its place on the plan.|Ziehe jeden Sensor an seinen Platz im Plan.|Arrastra cada sensor a su sitio en el plano.
+Fermer|Sluiten|Close|Schließen|Cerrar
+Frigo|Koelkast|Fridge|Kühlschrank|Nevera
+Frigo (cuisine bâbord)|Koelkast (kombuis bakboord)|Fridge (galley, port)|Kühlschrank (Pantry Backbord)|Nevera (cocina de babor)
+Historique|Geschiedenis|History|Verlauf|Historial
+Historique effacé|Geschiedenis gewist|History cleared|Verlauf gelöscht|Historial borrado
+Humidité|Vochtigheid|Humidity|Feuchte|Humedad
+Humidité élevée|Hoge vochtigheid|High humidity|Hohe Feuchte|Humedad alta
+Humidité élevée durable|Aanhoudend hoge vochtigheid|Lasting high humidity|Anhaltend hohe Feuchte|Humedad alta prolongada
+Mac : Web Bluetooth ; la réception des annonces dépend de la version d'Electron.|Mac: Web Bluetooth; het ontvangen van advertenties hangt af van de Electron-versie.|Mac: Web Bluetooth; receiving advertisements depends on the Electron version.|Mac: Web Bluetooth; der Empfang der Advertisements hängt von der Electron-Version ab.|Mac: Web Bluetooth; la recepción de los anuncios depende de la versión de Electron.
+Menu du climat|Klimaatmenu|Climate menu|Klima-Menü|Menú del clima
+Modifier|Aanpassen|Edit|Bearbeiten|Modificar
+Modifier ce capteur|Deze sensor aanpassen|Edit this sensor|Diesen Sensor bearbeiten|Modificar este sensor
+Navigateur : Web Bluetooth (Chrome, Edge) ; la réception des annonces dépend de la version et des réglages du navigateur.|Browser: Web Bluetooth (Chrome, Edge); het ontvangen van advertenties hangt af van de versie en de instellingen van de browser.|Browser: Web Bluetooth (Chrome, Edge); receiving advertisements depends on the browser version and settings.|Browser: Web Bluetooth (Chrome, Edge); der Empfang der Advertisements hängt von Version und Einstellungen des Browsers ab.|Navegador: Web Bluetooth (Chrome, Edge); la recepción de los anuncios depende de la versión y de los ajustes del navegador.
+Nom|Naam|Name|Name|Nombre
+Normal|Normaal|Normal|Normal|Normal
+Ouvrir l'écran Climat|Klimaatscherm openen|Open the Climate screen|Klima-Bildschirm öffnen|Abrir la pantalla Clima
+Pas de mesure depuis|Geen meting sinds|No reading for|Keine Messung seit|Sin medida desde hace
+Pas encore d'historique pour ce capteur.|Nog geen geschiedenis voor deze sensor.|No history yet for this sensor.|Noch kein Verlauf für diesen Sensor.|Aún no hay historial de este sensor.
+Pas encore d'historique à exporter.|Nog geen geschiedenis om te exporteren.|No history to export yet.|Noch kein Verlauf zum Exportieren.|Aún no hay historial que exportar.
+Pile du capteur|Batterij van de sensor|Sensor battery|Sensorbatterie|Pila del sensor
+Pile faible|Batterij zwak|Low battery|Batterie schwach|Pila baja
+Placer les capteurs sur le plan|Sensoren op het plan plaatsen|Place the sensors on the plan|Sensoren im Plan platzieren|Colocar los sensores en el plano
+Plan du bateau, étrave en haut, avec la température de chaque zone|Plattegrond van de boot, voorsteven boven, met de temperatuur van elke zone|Boat plan, bow at the top, with the temperature of each zone|Bootsplan, Bug oben, mit der Temperatur jeder Zone|Plano del barco, proa arriba, con la temperatura de cada zona
+Point de rosée|Dauwpunt|Dew point|Taupunkt|Punto de rocío
+Pression|Druk|Pressure|Druck|Presión
+Proche du gel|Bijna vorst|Near freezing|Fast Frost|Casi helada
+Puis touche un capteur du plan et choisis son identifiant.|Tik daarna op een sensor op het plan en kies zijn identificatie.|Then tap a sensor on the plan and choose its identifier.|Tippe dann auf einen Sensor im Plan und wähle seine Kennung.|Luego toca un sensor del plano y elige su identificador.
+Période|Periode|Period|Zeitraum|Periodo
+Remettre par défaut|Standaard herstellen|Reset to default|Standard wiederherstellen|Restablecer
+Risque de gel|Kans op vorst|Frost risk|Frostgefahr|Riesgo de helada
+Réglages du climat|Klimaatinstellingen|Climate settings|Klima-Einstellungen|Ajustes del clima
+Seuil|Drempel|Threshold|Schwelle|Umbral
+Seuils et alarmes de ce capteur|Drempels en alarmen van deze sensor|Thresholds and alarms for this sensor|Schwellen und Alarme dieses Sensors|Umbrales y alarmas de este sensor
+Signal|Signaal|Signal|Signal|Señal
+Source|Bron|Source|Quelle|Fuente
+Sous le seuil de|Onder de drempel van|Below the threshold of|Unter der Schwelle von|Por debajo del umbral de
+Supprimer|Verwijderen|Delete|Löschen|Eliminar
+Supprimer ce capteur et son historique ?|Deze sensor en zijn geschiedenis verwijderen?|Delete this sensor and its history?|Diesen Sensor und seinen Verlauf löschen?|¿Eliminar este sensor y su historial?
+Température|Temperatuur|Temperature|Temperatur|Temperatura
+Température haute|Hoge temperatuur|High temperature|Hohe Temperatur|Temperatura alta
+Terminé|Klaar|Done|Fertig|Terminado
+Un point toutes les 5 minutes pendant 7 jours, puis un point par heure pendant 90 jours (min, moyenne, max), tant que l'appli tourne. Inclus dans la sauvegarde JSON.|Een punt per 5 minuten gedurende 7 dagen, daarna een punt per uur gedurende 90 dagen (min, gemiddelde, max), zolang de app draait. Opgenomen in de JSON-back-up.|One point every 5 minutes for 7 days, then one point per hour for 90 days (min, average, max), while the app is running. Included in the JSON backup.|Alle 5 Minuten ein Punkt für 7 Tage, dann ein Punkt pro Stunde für 90 Tage (Min, Mittel, Max), solange die App läuft. In der JSON-Sicherung enthalten.|Un punto cada 5 minutos durante 7 días, luego un punto por hora durante 90 días (mín., media, máx.), mientras la app está abierta. Incluido en la copia JSON.
+Unité de température|Temperatuureenheid|Temperature unit|Temperatureinheit|Unidad de temperatura
+Valeurs d'exemple, générées par le mode démo.|Voorbeeldwaarden, gegenereerd door de demomodus.|Example values generated by the demo mode.|Beispielwerte aus dem Demomodus.|Valores de ejemplo generados por el modo demo.
+Valeurs fictives (démo)|Fictieve waarden (demo)|Fictitious values (demo)|Fiktive Werte (Demo)|Valores ficticios (demo)
+Valeurs proposées par défaut selon la zone : à adapter à ton bateau.|Standaard voorgestelde waarden per zone: pas ze aan je boot aan.|Default values suggested for the zone: adapt them to your boat.|Je nach Zone vorgeschlagene Standardwerte: passe sie an dein Boot an.|Valores propuestos por defecto según la zona: adáptalos a tu barco.
+Zone|Zone|Zone|Zone|Zona
+annonces|advertenties|advertisements|Advertisements|anuncios
+aucune mesure depuis|geen meting sinds|no reading for|keine Messung seit|ninguna medida desde hace
+capteur(s) associé(s)|sensor(en) gekoppeld|sensor(s) associated|Sensor(en) zugeordnet|sensor(es) asociado(s)
+capteurs|sensoren|sensors|Sensoren|sensores
+depuis|gedurende|for|seit|durante
+déjà utilisé|al in gebruik|already used|bereits verwendet|ya utilizado
+démo (fictif)|demo (fictief)|demo (fictitious)|Demo (fiktiv)|demo (ficticio)
+en direct (fictif)|live (fictief)|live (fictitious)|live (fiktiv)|en directo (ficticio)
+humidité|vochtigheid|humidity|Feuchte|humedad
+maintenant|nu|now|jetzt|ahora
+max|max|max|max|máx.
+min|min|min|min|mín.
+pile du capteur|batterij van de sensor|sensor battery|Sensorbatterie|pila del sensor
+risque de condensation et de moisissure|kans op condensatie en schimmel|risk of condensation and mould|Gefahr von Kondensation und Schimmel|riesgo de condensación y moho
+risque de gel|kans op vorst|frost risk|Frostgefahr|riesgo de helada
+seuil|drempel|threshold|Schwelle|umbral
+watchAdvertisements() n'est pas disponible dans ce navigateur|watchAdvertisements() is niet beschikbaar in deze browser|watchAdvertisements() is not available in this browser|watchAdvertisements() ist in diesem Browser nicht verfügbar|watchAdvertisements() no está disponible en este navegador
+Écouter les Ruuvi|Ruuvi's beluisteren|Listen for Ruuvi|Ruuvi abhören|Escuchar los Ruuvi
+Étrave en haut, bâbord à gauche.|Voorsteven boven, bakboord links.|Bow at the top, port on the left.|Bug oben, Backbord links.|Proa arriba, babor a la izquierda.
+à l'écoute|luistert mee|listening|hört zu|a la escucha
 Saisis d'abord l'adresse du Cerbo.|Vul eerst het adres van de Cerbo in.|Enter the Cerbo address first.|Gib zuerst die Adresse des Cerbo ein.|Introduce primero la dirección del Cerbo.
 Adresse invalide|Ongeldig adres|Invalid address|Ungültige Adresse|Dirección no válida
 Pas de réponse en 5 s|Geen antwoord binnen 5 s|No answer within 5 s|Keine Antwort in 5 s|Sin respuesta en 5 s
@@ -3770,6 +3894,7 @@ function cerbo(tp,v){
   try{
     let m;
     if(v==null)return;
+    if(k.startsWith('temperature/')&&window.CLIMAT)CLIMAT.cerbo(k,v);
     if(k==='system/0/Dc/Battery/Voltage')S('electrical.batteries.Servitude.voltage',v);
     else if(k==='system/0/Dc/Battery/Current')S('electrical.batteries.Servitude.current',v);
     else if(k==='system/0/Dc/Battery/Soc')S('electrical.batteries.Servitude.capacity.stateOfCharge',v/100);
@@ -7404,11 +7529,11 @@ $('#sSave').onclick=()=>{
 };
 $('#bExport').onclick=async()=>{
   const photos=[];for(const p of await db.all('photos'))photos.push({...p,blob:await blobToData(p.blob)});
-  download('carnet-sauvegarde.json',JSON.stringify({v:2,trips:await db.all('trips'),notes:await db.all('notes'),photos,audit:await db.all('audit'),chk:CHKS,maint:MNT,fills:FILLS}),'application/json');
+  download('carnet-sauvegarde.json',JSON.stringify({v:2,trips:await db.all('trips'),notes:await db.all('notes'),photos,audit:await db.all('audit'),chk:CHKS,maint:MNT,fills:FILLS,climat:window.CLIMAT?CLIMAT.exportBackup():undefined}),'application/json');
 };
 $('#bImport').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());for(const t of j.trips||[])await db.put('trips',t);for(const n of j.notes||[])await db.put('notes',n);for(const p of j.photos||[])await db.put('photos',{...p,blob:await dataToBlob(p.blob)});for(const a of j.audit||[])await db.put('audit',a);if(j.chk&&j.chk.lists){CHKS=j.chk;ckSave()}if(Array.isArray(j.maint)){MNT=j.maint;mnSave()}if(Array.isArray(j.fills)){const ids=new Set(FILLS.map(f=>f.id));j.fills.forEach(f=>{if(f&&f.id&&!ids.has(f.id))FILLS.push(f)});fiSave()}updAuditSummary();alert('Import terminé.');renderTrips();renderNotes();renderStats()}catch(err){alert('Fichier invalide.')}
+  try{const j=JSON.parse(await f.text());for(const t of j.trips||[])await db.put('trips',t);for(const n of j.notes||[])await db.put('notes',n);for(const p of j.photos||[])await db.put('photos',{...p,blob:await dataToBlob(p.blob)});for(const a of j.audit||[])await db.put('audit',a);if(j.chk&&j.chk.lists){CHKS=j.chk;ckSave()}if(Array.isArray(j.maint)){MNT=j.maint;mnSave()}if(j.climat&&window.CLIMAT)CLIMAT.importBackup(j.climat);if(Array.isArray(j.fills)){const ids=new Set(FILLS.map(f=>f.id));j.fills.forEach(f=>{if(f&&f.id&&!ids.has(f.id))FILLS.push(f)});fiSave()}updAuditSummary();alert('Import terminé.');renderTrips();renderNotes();renderStats()}catch(err){alert('Fichier invalide.')}
 };
 
 /* ---------- Routage météo : moteur de calcul (sans DOM) ---------- */
@@ -11893,6 +12018,706 @@ window.L2={select,top,wxGroup};
   try{new MutationObserver(apply).observe(bt,{childList:true});new MutationObserver(dot).observe(sh,{subtree:true,attributes:true,attributeFilter:['aria-pressed','class','style']})}catch(e){}
   addEventListener('resize',apply);try{new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}try{GOX.push(v=>{if(v==='map'){close();setTimeout(()=>{apply();wake()},80)}else close()})}catch(e){}
   apply();wake();
+})();
+</script>
+<style id="clStyle">
+/* @@CLIMAT : écran « Climat à bord » (bloc dédié ; ne rien écrire sous cette ligne sauf le bloc CLIMAT) */
+#v-climat{--cl-d1:#14324D;--cl-d2:#091A2A;--cl-t1:#173650;--cl-t2:#22486A;--cl-glow:#4FB3E8;--cl-c1:#3F7FB0;--cl-c2:#22507A;--cl-cs:#8FC1E6;--cl-cl:#6FA3C9;--cl-pil:#CFE3F2;--cl-wall:#8FB7D6;--cl-w1:#7A5236;--cl-w2:#C59A72;--cl-lamp:#9CC4E0;--cl-lamps:#DDEAF3;--cl-g1:#1F5C8F;--cl-sk:#EAF6FF;--cl-sks:#1F6FA8;--cl-h:#E6EDF2;--cl-bw:#FFFFFF;--cl-bws:#5B7C93;--cl-hull:#DDEAF3;--cl-heat:#F2B134;--cl-frost:#FFFFFF}
+[data-theme=day] #v-climat{--cl-d1:#EAF3FA;--cl-d2:#CFE0EC;--cl-t1:#D3E1EB;--cl-t2:#BCD0DE;--cl-glow:#4FB3E8;--cl-c1:#79B1D8;--cl-c2:#4F8DBA;--cl-cs:#2E6A99;--cl-cl:#3E78A3;--cl-pil:#FFFFFF;--cl-wall:#4F7FA3;--cl-w1:#B98862;--cl-w2:#7A5236;--cl-lamp:#CFE3F2;--cl-lamps:#2E6A99;--cl-g1:#3C7DB3;--cl-sk:#F4FAFF;--cl-sks:#1F6FA8;--cl-h:#F7FAFC;--cl-bw:#FFFFFF;--cl-bws:#5B7C93;--cl-hull:#1B4D73;--cl-heat:#D9730D;--cl-frost:#2E6A99}
+[data-theme=red] #v-climat{--cl-d1:#2A0A08;--cl-d2:#120303;--cl-t1:#1E0807;--cl-t2:#33100D;--cl-glow:#FF3B2F;--cl-c1:#8A2A20;--cl-c2:#5A1812;--cl-cs:#D9604C;--cl-cl:#A8402F;--cl-pil:#C77A6E;--cl-wall:#B8503F;--cl-w1:#6B2A18;--cl-w2:#B5604A;--cl-lamp:#7A2A20;--cl-lamps:#D9604C;--cl-g1:#7A2A20;--cl-sk:#B5655A;--cl-sks:#E0806C;--cl-h:#9A4A40;--cl-bw:#C98277;--cl-bws:#E0806C;--cl-hull:#FF8C75;--cl-heat:#FF7A5C;--cl-frost:#FF9A85}
+#v-climat h2{margin:0;font:700 20px/1.15 var(--num);letter-spacing:.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-relief #clBox{height:100%}
+.cl{display:flex;flex-direction:column;gap:8px;min-height:0;height:100%}
+.cl-top{display:flex;align-items:center;gap:8px;min-height:44px;flex:none}
+.cl-pill{flex:0 1 auto;min-width:0;max-width:60%;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px}
+.cl-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.cl-pill.ok{color:var(--ok)}
+.cl-ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rl-bd,var(--line));background:var(--rl-mid,var(--card));color:var(--tx);font:700 22px/1 system-ui;cursor:pointer;display:grid;place-items:center;padding:0}
+.cl-pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--tx);border:1px dashed var(--acc);border-radius:14px;padding:6px 10px;flex:none}
+.cl-pbar span{flex:1 1 150px}.cl-pbar .b{min-height:44px;width:auto;flex:none;margin:0}
+.cl-main{position:relative;display:flex;gap:8px;flex:1 1 0;min-height:240px}
+.cl-plan{flex:none;height:100%}
+.cl-plan svg{width:100%;height:100%;display:block;overflow:visible}
+.cl-tiles{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;padding:2px 2px 2px 16px;scrollbar-width:thin}
+.cl-lead{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:1}
+.cl-lead .flow{animation:clFlow 1s linear infinite}
+.cl-tile{flex:1 1 0;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;padding:6px 12px;border-radius:16px;min-width:0;border:1px solid var(--rl-bd,var(--line));background:linear-gradient(180deg,var(--rl-hi,var(--card)),var(--rl-mid,var(--card)));color:var(--tx);font:inherit;cursor:pointer;box-shadow:var(--rl-in,none);position:relative;z-index:2}
+.cl-tile[aria-pressed=true]{border:2px solid var(--tc,var(--acc));padding:5px 11px;box-shadow:0 0 14px color-mix(in srgb,var(--tc,var(--acc)) 45%,transparent),var(--rl-in,none)}
+.cl-tile .n{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;line-height:1.15;color:var(--mut);min-width:0}
+.cl-tile .n i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cl-tile .n em{font:600 10px/1.3 system-ui;font-style:normal;border:1px solid var(--line);border-radius:6px;padding:0 5px;flex:none;color:var(--mut)}
+.cl-tile .v{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.cl-tile .v b{font:700 24px/1 var(--num);color:var(--tt,var(--tx))}
+.cl-tile .v span{font-size:13px;color:var(--mut)}
+.cl-tile .s{font-size:11px;line-height:1.2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.cl-tile .s[data-k=ok]{color:var(--ok)}.cl-tile .s[data-k=warn]{color:var(--warn)}.cl-tile .s[data-k=bad]{color:var(--bad)}
+.cl-tile.off{opacity:.8}.cl-tile.off .v b{color:var(--mut)}
+.cl-det{flex:none;margin:0!important;padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cl-dh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cl-dn{min-width:0;display:flex;flex-direction:column}
+.cl-dn b{font:700 16px/1.2 var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-dn small{font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-dn small[data-k=ok]{color:var(--ok)}.cl-dn small[data-k=warn]{color:var(--warn)}.cl-dn small[data-k=bad]{color:var(--bad)}
+.cl-rg,.cl-ser{display:flex;gap:4px;flex:none}
+.cl-rg button,.cl-ser button{min-width:44px;min-height:44px;border-radius:14px;border:1px solid var(--rl-bd,var(--line));background:var(--rl-mid,var(--card));color:var(--mut);font:600 13px system-ui;cursor:pointer;padding:0 6px}
+.cl-rg button[aria-pressed=true],.cl-ser button[aria-pressed=true]{color:var(--tx);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cl-db{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.cl-ser{margin-left:auto}
+.cl-big{font:700 44px/1 var(--num);letter-spacing:-.01em;white-space:nowrap}
+.cl-side{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mut);flex:1 1 140px;min-width:0}
+.cl-side span{overflow:hidden;text-overflow:ellipsis}
+.cl-ex{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11.5px;color:var(--tx)}
+.cl-ex i{font-style:normal;color:var(--mut)}
+.cl-ch{height:76px;min-height:60px;position:relative}
+.cl-ch svg{display:block;touch-action:pan-y}
+.cl-tx{font:500 11px system-ui;fill:var(--mut)}.cl-tx.hi{fill:var(--tx)}.cl-tx.h{fill:var(--wind)}.cl-tx.lg{fill:var(--tx);font-size:11px}
+.cl-gr{stroke:var(--line);stroke-width:1;fill:none}.cl-gr.v{stroke-dasharray:2 4;opacity:.7}
+.cl-hl{stroke:var(--wind)}.cl-tl{stroke:var(--mut);stroke-width:1;fill:none}.cl-tt{font:600 11px system-ui;fill:var(--tx)}
+.cl-ch .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:clDraw 1.1s ease-out forwards}
+.cl-ch .cl-hl.dr{stroke-dasharray:5 4;stroke-dashoffset:0;animation:clFade 1.2s ease-out}
+.cl-det.off .cl-big{color:var(--mut)}
+.cl-how{gap:8px}.cl-how ol{margin:0;padding-left:20px;font-size:13px;color:var(--mut)}.cl-how li{margin:3px 0}.cl-how .row .b{min-height:44px;width:auto}
+.cl-foot{flex:none;font-size:11px;color:var(--mut);text-align:center;line-height:1.2}
+.cl-empty .cl-plan svg{filter:saturate(.35);opacity:.8}
+/* plan */
+#v-climat .p-glow{stroke:var(--cl-glow);opacity:.55}
+#v-climat .p-cush{fill:url(#clCush);stroke:var(--cl-cs);stroke-width:1.2}
+#v-climat .p-ln{fill:none;stroke:var(--cl-cl);stroke-width:1}
+#v-climat .p-pil{fill:var(--cl-pil)}
+#v-climat .p-wall{fill:none;stroke:var(--cl-wall);stroke-width:2.4}
+#v-climat .p-wall2{fill:none;stroke:var(--cl-wall);stroke-width:2}
+#v-climat .p-wood{fill:var(--cl-w1);stroke:var(--cl-w2);stroke-width:1.2}
+#v-climat .p-woodl{fill:none;stroke:var(--cl-w2);stroke-width:1.2}
+#v-climat .p-lamp{fill:var(--cl-lamp);stroke:var(--cl-lamps);stroke-width:1}
+#v-climat .p-gal{fill:var(--cl-g1);stroke:var(--cl-cl);stroke-width:1.2}
+#v-climat .p-sink{fill:var(--cl-sk);stroke:var(--cl-sks);stroke-width:1.4}
+#v-climat .p-sinkx{fill:none;stroke:var(--cl-sks);stroke-width:1.6}
+#v-climat .p-burn{fill:none;stroke:var(--cl-pil);stroke-width:1.3}
+#v-climat .p-head{fill:var(--cl-h);stroke:var(--cl-cl);stroke-width:1.2}
+#v-climat .p-bowl{fill:var(--cl-bw);stroke:var(--cl-bws);stroke-width:1.2}
+#v-climat .p-basin{fill:none;stroke:var(--cl-bws);stroke-width:1.2}
+#v-climat .p-hull{stroke:var(--cl-hull);stroke-width:2.2}
+#v-climat .halo{animation:clBreathe 3.2s ease-in-out infinite alternate}#v-climat .halo.b{animation-duration:4.1s}#v-climat .halo.c{animation-duration:2.4s}
+#v-climat .cl-hg{transition:opacity .6s}
+#v-climat .cl-heat,#v-climat .cl-frost{display:none}#v-climat .cl-heat.on,#v-climat .cl-frost.on{display:inline}
+#v-climat .heat{fill:none;stroke:var(--cl-heat);stroke-width:1.6;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:clHeat 2.6s ease-out infinite}
+#v-climat .heat.d{animation-delay:1.3s}
+#v-climat .frost{fill:none;stroke:var(--cl-frost);stroke-width:1;opacity:.8;transform-origin:0 0;animation:clFrost 14s linear infinite}
+#v-climat .pin{stroke:var(--bg);stroke-width:2.2;transition:fill .6s}
+#v-climat .ping{opacity:0;transform-box:fill-box;transform-origin:center}
+#v-climat .cl-pg.on .ping{animation:clPing 1.8s ease-out infinite}
+#v-climat .cl-pg.off .ping{animation:none}
+#v-climat .hit{fill:transparent;cursor:pointer}
+#v-climat .cl-pg{pointer-events:all}
+.cl-place .cl-pg .hit{cursor:grab}.cl-place .cl-pg{touch-action:none}.cl-place .cl-pg.drag .hit{cursor:grabbing}
+.cl-place .cl-pg .pin{stroke:var(--acc);stroke-dasharray:3 2;stroke-width:2.6}
+.cl-place .cl-plan svg{touch-action:none}
+@keyframes clPing{from{transform:scale(1);opacity:.7}to{transform:scale(2.4);opacity:0}}
+@keyframes clBreathe{from{opacity:.55}to{opacity:1}}
+@keyframes clHeat{from{transform:scale(1);opacity:.8}to{transform:scale(5);opacity:0}}
+@keyframes clFlow{to{stroke-dashoffset:-12}}
+@keyframes clFrost{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes clDraw{to{stroke-dashoffset:0}}
+@keyframes clFade{from{opacity:0}to{opacity:1}}
+.cl-eco .ping,.cl-eco .heat,.cl-eco .frost,.cl-eco .halo,.cl-eco .flow{animation:none!important}
+.cl-eco .heat{opacity:.5}.cl-eco .cl-ch .dr{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+.cl-pause *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#v-climat *,#v-climat *::before{animation:none!important;transition:none!important}#v-climat .heat{opacity:.5}#v-climat .cl-ch .dr{stroke-dasharray:none;stroke-dashoffset:0}#v-climat .cl-ch .cl-hl.dr{stroke-dasharray:5 4}}
+/* réglages et fenêtres */
+.cl-sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cl-sr b{display:block;font-size:15px}.cl-sr small{display:block;color:var(--mut);font-size:12px}
+.cl-sr .b{width:auto;flex:none;min-height:44px;margin:0}
+#clSet .row .b,.cl-modal .row .b{width:auto;min-height:44px}
+.cl-modal>div{display:block}.cl-modal input,.cl-modal select{min-height:44px}
+.cl-f2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cl-f2 input{width:90px!important}.cl-f2 span{color:var(--mut);font-size:13px}
+.cl-mn{display:grid;gap:8px;margin-top:10px}.cl-mn .b{min-height:48px;width:100%}
+#clToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--card);color:var(--tx);border:1px solid var(--acc);border-radius:14px;padding:10px 16px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+#clToast.on{opacity:1}
+/* navigation : entrée « Climat » (menu latéral sur grand écran, feuille « Plus » sur smartphone) */
+nav .cl-navb{display:none}
+.lk-relief #moreSheet .cl-mb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border-radius:20px;border:1px solid var(--rl-bd);background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));color:var(--tx);font:600 14px system-ui;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in)}
+.lk-relief #moreSheet .cl-mb svg{width:28px;height:28px;stroke:var(--rl-lit);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lk-relief #moreSheet .cl-mb:active{box-shadow:var(--rl-hole-sh)}
+.lk-relief #moreSheet .cl-mb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* mise en page : un seul écran, sans défilement de page */
+#v-climat{padding-top:6px}
+#v-climat .cl-main{flex:none;height:min(460px,52vh)}
+.lk-relief #v-climat.on{height:max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px);margin-bottom:-30px;padding-top:6px!important;padding-bottom:0!important;overflow-x:hidden;overflow-y:auto}
+.lk-relief #v-climat .cl-main{flex:1 1 0;height:auto}
+@media(max-width:999px){.cl-foot{display:none}.cl-place .cl-det{display:none}.cl-how ol{font-size:12px;margin:0}.cl-how li:nth-child(3){display:none}.cl-how{padding:10px 12px}.cl-pbar{font-size:12px;padding:4px 8px}.cl-pill{font-size:11px;padding:3px 8px;max-width:52%}.cl-det{min-height:0;padding:8px 12px 10px;gap:4px}
+ .cl-ser [data-ser=t],.cl-ser [data-ser=c]{display:none}.cl-big{font-size:38px}.cl-ex{font-size:11px;gap:0 12px;line-height:1.35}.cl-ch{height:72px}.cl-db{gap:10px}
+ .cl-rg button{min-width:44px}.cl-tile{padding:4px 10px}.cl-tile[aria-pressed=true]{padding:3px 9px}.cl-tiles{padding-left:14px}}
+@media(min-width:1000px){
+ .lk-relief nav button.cl-navb{display:flex;order:9}
+ .lk-relief #v-climat.on{overflow:hidden;margin-bottom:0}
+ .cl{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 20px;height:100%}
+ .cl.cl-place{grid-template-rows:auto auto minmax(0,1fr) auto}
+ .cl-top,.cl-pbar,.cl-foot{grid-column:1/-1}
+ .cl-main{grid-column:1;min-height:0;height:100%!important}
+ .cl-det{grid-column:2;height:100%;min-height:0;padding:16px 20px;gap:10px}
+ .cl-tiles{flex:none;width:clamp(200px,17vw,260px);padding-left:22px}
+ .cl-tile{min-height:64px;max-height:132px}.cl-tiles{justify-content:center}.cl-tile .n{font-size:13px}.cl-tile .s{font-size:12px}
+ .cl-tile .v b{font-size:26px}
+ .cl-dn b{font-size:22px}.cl-dn small{font-size:14px}
+ .cl-big{font-size:72px}
+ .cl-side{font-size:16px;gap:4px}
+ .cl-ex{font-size:13px;gap:4px 22px}
+ .cl-ch{flex:1 1 0;height:auto;min-height:150px}
+ .cl-how{justify-content:center}.cl-how b{font-size:20px}.cl-how ol{font-size:15px}
+ #v-climat h2{font-size:26px}
+}
+@media(min-width:1000px) and (max-height:760px){.cl-big{font-size:56px}}
+</style>
+<script>
+/* @@CLIMAT-JS : écran « Climat à bord » — capteurs Ruuvi (Cerbo GX / Venus OS, Signal K, Bluetooth), plan du bateau, historique, alarmes
+   Données : cfg.clim = {v:1,unit:'C'|'F',alOn,sel,sensors:[{id,name,zone,x,y,cerbo,ble,sk,al:{…}}]} ; plan en unités 190 × 480 (étrave en haut, bâbord à gauche).
+   Historique : IndexedDB « carnet-climat » (magasin « h », une ligne par capteur : f = pas de 5 min sur 7 j, h = pas de 1 h sur 90 j ; [t,tmin,tmoy,tmax,hmin,hmoy,hmax,nT,nH]).
+   Sources : CLIMAT.cerbo(topic,valeur) (appelé par cerbo()), CLIMAT.feedBle(mac,octets,rssi), Signal K via D.temps. Tests : CLIMAT.* */
+(()=>{
+'use strict';
+const T=s=>{try{return tr(s)}catch(e){return s}};
+const X5=a=>{try{return X(a)}catch(e){return a[0]}};
+const q=(s,r)=>(r||document).querySelector(s), qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+const E=s=>esc(s);
+const MAXAGE=300000;                                   // au-delà : « pas de mesure depuis… »
+const UI={on:false,dirty:0,place:false,rng:'24h',ser:{t:1,h:innerWidth>=1000?1:0},cmp:false,ckey:'',ct:0,cols:{},vis(){}};
+/* ---------- Zones : type → libellé, rayon du halo, seuils proposés par défaut (propositions, réglables par capteur) ---------- */
+const Z={
+ cabin:{n:'Cabine',r:70,fr:2,hum:[70,6]},
+ salon:{n:'Carré',r:62,fr:2,hum:[70,6]},
+ engine:{n:'Cale moteur',r:44,hi:[70,2]},
+ fridge:{n:'Frigo',r:34,hi:[8,20]},
+ freezer:{n:'Congélateur',r:34,hi:[-12,30]},
+ bilge:{n:'Cale',r:46,fr:2,hum:[80,6]},
+ outside:{n:'Extérieur',r:50,fr:2},
+ other:{n:'Autre',r:50,fr:2}};
+const ZORDER=['cabin','salon','engine','fridge','freezer','bilge','outside','other'];
+const DEFS=[
+ {id:'av',name:'Cabine avant',zone:'cabin',x:85,y:88},
+ {id:'car',name:'Carré',zone:'salon',x:118,y:205},
+ {id:'frigo',name:'Frigo (cuisine bâbord)',zone:'fridge',x:34,y:266},
+ {id:'mot',name:'Cale moteur (sous la descente)',zone:'engine',x:85,y:318},
+ {id:'arr',name:'Cabine arrière bâbord',zone:'cabin',x:45,y:395}];
+const MAXS=10;
+/* ---------- Réglages ---------- */
+function C(){let c=cfg.clim;
+  if(!c||typeof c!=='object'||!Array.isArray(c.sensors)){c=cfg.clim={v:1,unit:'C',alOn:true,sel:'av',sensors:DEFS.map(d=>({...d,cerbo:'',ble:'',sk:''}))}}
+  return c}
+const save=()=>{try{saveCfg()}catch(e){}};
+const sensors=()=>C().sensors;
+const byId=id=>sensors().find(s=>s.id===id);
+const unitF=()=>C().unit==='F';
+/* ---------- Calculs ---------- */
+/* Point de rosée : formule de Magnus (b = 17,62 ; c = 243,12 °C, constantes de Sonntag 1990, valables de −45 à +60 °C). */
+function dew(t,h){if(t==null||h==null||!(h>0)||h>100||isNaN(t)||isNaN(h))return null;
+  const b=17.62,c=243.12,g=Math.log(h/100)+b*t/(c+t);return c*g/(b-g)}
+/* Décodeur Ruuvi, format de données 5 « RAWv2 » (docs.ruuvi.com) : 24 octets, grand-boutiste, fabricant 0x0499. Valeurs invalides → null. */
+function bytesOf(x){if(x==null)return null;
+  if(typeof x==='string'){const h=x.replace(/[^0-9a-fA-F]/g,'');if(h.length%2)return null;const o=[];for(let i=0;i<h.length;i+=2)o.push(parseInt(h.substr(i,2),16));return Uint8Array.from(o)}
+  if(x instanceof DataView)return new Uint8Array(x.buffer,x.byteOffset,x.byteLength);
+  if(x instanceof ArrayBuffer)return new Uint8Array(x);
+  if(ArrayBuffer.isView(x))return new Uint8Array(x.buffer,x.byteOffset,x.byteLength);
+  if(Array.isArray(x))return Uint8Array.from(x);return null}
+function decodeRuuvi(raw){
+  let b=bytesOf(raw);if(!b)return null;
+  if(b.length===26&&b[0]===0x99&&b[1]===0x04)b=b.slice(2);       // avec l'identifiant fabricant devant
+  if(b.length<24||b[0]!==5)return null;
+  const s16=o=>{const v=(b[o]<<8)|b[o+1];return v&0x8000?v-0x10000:v},u16=o=>(b[o]<<8)|b[o+1];
+  const t=s16(1),h=u16(3),p=u16(5),ax=s16(7),ay=s16(9),az=s16(11),pw=u16(13),mv=b[15],sq=u16(16);
+  const bv=pw>>5,tx=pw&31,mac=[...b.slice(18,24)];
+  return{fmt:5,
+    t:t===-32768?null:+(t*0.005).toFixed(3),
+    h:h===0xFFFF?null:+(h*0.0025).toFixed(4),
+    p:p===0xFFFF?null:p+50000,                                 // pascals
+    ax:ax===-32768?null:ax/1000,ay:ay===-32768?null:ay/1000,az:az===-32768?null:az/1000,   // g
+    bv:bv===2047?null:+((bv+1600)/1000).toFixed(3),            // volts
+    tx:tx===31?null:tx*2-40,                                   // dBm
+    mv:mv===255?null:mv,seq:sq===0xFFFF?null:sq,
+    mac:mac.every(v=>v===255)?null:mac.map(v=>v.toString(16).padStart(2,'0')).join(':').toUpperCase()}}
+/* ---------- Données en direct, par clé de source (« cerbo:21 », « ble:CB:B8:… ») ---------- */
+const LIVE={};
+function feedCerbo(k,v){
+  const m=/^temperature\/(\d+)\/(\w+)$/.exec(k);if(!m||v==null)return;
+  const key='cerbo:'+m[1],o=LIVE[key]=LIVE[key]||{inst:m[1],name:'',tc:null,h:null,p:null,bv:null,ts:0,seq:null},f=m[2],n=Date.now();
+  if(f==='CustomName'||f==='ProductName'){if(f==='CustomName'||!o.name)o.name=String(v||'');return}
+  if(f==='Temperature'&&typeof v==='number'){o.tc=v;if(o.seq==null)o.ts=n}                          // sans compteur de séquence : l'âge est celui du message
+  else if(f==='Humidity'&&typeof v==='number')o.h=v;
+  else if(f==='Pressure'&&typeof v==='number')o.p=v<200?v*10:v;                                    // Venus OS : hPa (certaines versions : kPa)
+  else if(f==='BatteryVoltage'&&typeof v==='number')o.bv=v;
+  else if(f==='TxPower'&&typeof v==='number')o.tx=v;
+  else if(f==='Status')o.status=v;
+  else if(f==='SeqNo'&&typeof v==='number'){if(o.seq!==v){o.seq=v;o.ts=n}}                         // Venus republie tout toutes les 30 s : seul un nouveau numéro prouve une mesure neuve
+  if(UI.on)UI.dirty=1}
+/* Bluetooth : feedBle(mac, octets, rssi) — octets = données fabricant 0x0499 (24 octets, avec ou sans le préfixe 99 04), tableau, Uint8Array, DataView ou texte hexa */
+function feedBle(mac,raw,rssi){
+  const d=decodeRuuvi(raw);if(!d||d.t==null)return null;
+  const id=String(d.mac||mac||'').toUpperCase();if(!id)return null;
+  const key='ble:'+id,o=LIVE[key]=LIVE[key]||{mac:id,name:'Ruuvi '+id.slice(-5)};
+  o.tc=d.t;o.h=d.h;o.p=d.p!=null?d.p/100:null;o.bv=d.bv;o.tx=d.tx;o.mv=d.mv;o.seq=d.seq;o.rssi=rssi!=null?rssi:o.rssi;o.ts=Date.now();
+  if(UI.on)UI.dirty=1;return d}
+function skList(){const cn=new Set(Object.values((typeof CER!=='undefined'&&CER.names)||{}));
+  return Object.entries(D.temps||{}).filter(([n,x])=>x&&x.c!=null&&!cn.has(n)&&!/^Capteur \d+$/.test(n)).map(([n,x])=>({n,x}))}
+/* ---------- Mode démo : capteurs fictifs, calculés (jamais enregistrés) ---------- */
+const isDemo=()=>cfg.src==='demo';
+const DEMO={te:null,t:0};
+function dModel(z,t,i){const d=new Date(t),hh=d.getHours()+d.getMinutes()/60,ph=Math.sin((hh-9)/24*2*Math.PI);
+  switch(z){
+   case'fridge':{const per=40*60000,u=((t%per)+per)%per/per;return 3.4+2.6*Math.pow(u<.8?u/.8:(1-u)/.2,1.4)+Math.sin(t/7e6)*.3}
+   case'engine':{const a=18+3*ph,on=(hh>=8.5&&hh<10)||(hh>=16&&hh<17.6);if(!on)return a;const e=hh<12?hh-8.5:hh-16;return a+28*(1-Math.exp(-e/.5))}
+   case'salon':return 19.5+1.8*ph+.2*Math.sin(t/9e5+i);
+   case'outside':return 14+4*ph;
+   default:return 16.8+1.5*ph+.15*Math.sin(t/1.1e6+i)}}
+function dHum(z,t,i){switch(z){case'fridge':return 70+3*Math.sin(t/9e6);case'engine':return 38+5*Math.sin(t/12e6);case'salon':return 55+4*Math.sin(t/11e6+i);default:return 71+3*Math.sin(t/13.7e6+i)}}
+function demoRead(s,i){const n=NOW(),z=s.zone;let tc=dModel(z,n,i);
+  if(z==='engine'){const dt=DEMO.t?Math.min(600,Math.max(0,(n-DEMO.t)/1000)):0;DEMO.t=n;
+    const run=typeof DM!=='undefined'&&DM&&DM.motor,tgt=run?46:dModel('cabin',n,0)+1;
+    if(DEMO.te==null)DEMO.te=run?30:tc;DEMO.te+=(tgt-DEMO.te)*(1-Math.exp(-dt/(run?900:2400)));tc=DEMO.te}
+  return{tc,h:dHum(z,n,i),p:1015+3*Math.sin(n/9e6),bv:2.95-0.01*i,rssi:-58-7*i+Math.round(3*Math.sin(n/1e5+i)),tx:4,src:'demo',age:0,fict:true,ts:Date.now()}}
+/* ---------- Lecture d'un capteur : Cerbo d'abord, puis Bluetooth, puis Signal K ---------- */
+const SRCN={cerbo:'Cerbo GX',ble:'Bluetooth',sk:'Signal K',demo:'démo (fictif)'};
+function reading(s){
+  if(isDemo()){const i=Math.max(0,sensors().indexOf(s));return demoRead(s,i)}
+  const a=[];
+  if(s.cerbo&&LIVE['cerbo:'+s.cerbo])a.push(['cerbo',LIVE['cerbo:'+s.cerbo]]);
+  if(s.ble&&LIVE['ble:'+s.ble.toUpperCase()])a.push(['ble',LIVE['ble:'+s.ble.toUpperCase()]]);
+  if(s.sk){const x=(D.temps||{})[s.sk];if(x&&x.c!=null)a.push(['sk',{tc:x.c,h:x.h,ts:Date.now()-(NOW()-x.t)/(CLK.k||1)}])}
+  const n=Date.now();let best=null;
+  for(const k of a){if(k[1].tc!=null&&k[1].ts&&n-k[1].ts<MAXAGE){best=k;break}}
+  if(best){const k=best[0],o=best[1];return{tc:o.tc,h:o.h!=null?o.h:null,p:o.p!=null?o.p:null,bv:o.bv!=null?o.bv:null,rssi:o.rssi!=null?o.rssi:null,tx:o.tx,src:k,age:n-o.ts,ts:o.ts}}
+  let last=0;a.forEach(k=>{if(k[1].ts>last)last=k[1].ts});
+  return{tc:null,h:null,p:null,bv:null,rssi:null,src:a.length?a[0][0]:'',age:last?n-last:null,never:!last,stale:true,ts:last}}
+/* ---------- Mise en forme ---------- */
+const loc=()=>{try{return LOC()}catch(e){return undefined}};
+const nf=(v,d=1)=>v==null||isNaN(v)?'--':(+v).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const cv=c=>unitF()?c*9/5+32:c;
+const fT=c=>c==null?'--':nf(cv(c),1)+(unitF()?' °F':' °C');
+const fT0=c=>{const v=cv(c);return nf(v,Math.abs(v-Math.round(v))<.05?0:1)+(unitF()?' °F':' °C')};
+const fTn=c=>c==null?'--':nf(cv(c),1);
+const fH=h=>h==null?'--':nf(h,0)+' %';
+function fAge(ms){if(ms==null)return'';const s=Math.round(ms/1000);if(s<90)return s+' s';const m=Math.round(s/60);if(m<90)return m+' min';const h=Math.floor(m/60);if(h<48)return h+' h '+String(m%60).padStart(2,'0');return Math.round(h/24)+' '+X5(['j','d','d','T','d'])}
+/* échelle de couleur froid → chaud ; thème rouge : monochrome (pas de bleu, pour garder la vision de nuit) */
+const SC=[[-20,[232,246,255]],[0,[191,233,255]],[10,[108,196,245]],[17,[95,208,192]],[21,[61,220,151]],[26,[183,220,74]],[32,[242,177,52]],[48,[232,116,42]],[75,[255,107,93]]];
+const SCR=[[-20,[110,28,22]],[0,[140,38,28]],[15,[180,55,40]],[25,[222,84,58]],[45,[255,120,84]],[75,[255,160,120]]];
+const theme=()=>document.documentElement.dataset.theme||'night';
+function scaleCol(t,sc){let i=1;while(i<sc.length-1&&t>sc[i][0])i++;const a=sc[i-1],b=sc[i],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*u))}
+function tcol(t,txt){if(t==null)return'var(--mut)';let c=scaleCol(t,theme()==='red'?SCR:SC);
+  if(txt&&theme()==='day')c=c.map(v=>Math.round(v*.55));return'rgb('+c.join(',')+')'}
+/* ---------- Seuils et alarmes ---------- */
+function alp(s){const z=Z[s.zone]||Z.other,o=s.al||{};
+  return{hiOn:o.hiOn!==undefined?!!o.hiOn:!!z.hi,hi:o.hi!=null?+o.hi:(z.hi?z.hi[0]:30),hiMin:o.hiMin!=null?+o.hiMin:(z.hi?z.hi[1]:10),
+   frOn:o.frOn!==undefined?!!o.frOn:z.fr!=null,fr:o.fr!=null?+o.fr:(z.fr!=null?z.fr:2),
+   humOn:o.humOn!==undefined?!!o.humOn:!!z.hum,hum:o.hum!=null?+o.hum:(z.hum?z.hum[0]:70),humH:o.humH!=null?+o.humH:(z.hum?z.hum[1]:6),
+   batOn:o.batOn!==false,bat:o.bat!=null?+o.bat:2.4,muOn:o.muOn!==false,mu:o.mu!=null?+o.mu:30}}
+const ALN={hi:'Température haute',fr:'Risque de gel',hum:'Humidité élevée',bat:'Pile faible',mu:'Capteur muet'};
+const ALS={};            // état des alarmes par capteur : {type:true}
+const SINCE={};          // depuis quand la condition est vraie (délai)
+const LOGGED={};
+function alCond(id,bad,min,now){if(!bad){delete SINCE[id];return false}if(SINCE[id]==null)SINCE[id]=now;return now-SINCE[id]>=min*60000}
+function climAlarms(chk,now){
+  if(isDemo()||C().alOn===false)return;
+  sensors().forEach(s=>{const p=alp(s),r=reading(s),nm=T(s.name),P='clim:'+s.id+':';ALS[s.id]=ALS[s.id]||{};
+    const has=r.tc!=null;if(!(s.cerbo||s.ble||s.sk))return;
+    const run=(t,msg,bad,clr)=>{chk(P+t,msg,bad,clr);const on=!!AL.act[P+t];ALS[s.id][t]=on;
+      if(on&&!LOGGED[P+t]){LOGGED[P+t]=1;if(typeof cur!=='undefined'&&cur&&!window.PIBOX){try{addLog('event',msg)}catch(e){}}}
+      if(!on)delete LOGGED[P+t]};
+    if(p.hiOn)run('hi',`${nm} : ${fT(r.tc)} (${T('seuil')} ${fT(p.hi)}, ${p.hiMin} min)`,has&&alCond(P+'hi',r.tc>p.hi,p.hiMin,now),!has||r.tc<p.hi-1.0);
+    if(p.frOn)run('fr',`${nm} : ${fT(r.tc)} — ${T('risque de gel')} (${T('seuil')} ${fT(p.fr)})`,has&&alCond(P+'fr',r.tc<p.fr,1,now),!has||r.tc>p.fr+1.0);
+    if(p.humOn)run('hum',`${nm} : ${T('humidité')} ${fH(r.h)} ${T('depuis')} ${p.humH} h (${T('seuil')} ${p.hum} %) — ${T('risque de condensation et de moisissure')}`,has&&r.h!=null&&alCond(P+'hum',r.h>p.hum,p.humH*60,now),!has||r.h==null||r.h<p.hum-5);
+    if(p.batOn)run('bat',`${nm} : ${T('pile du capteur')} ${nf(r.bv,2)} V (${T('seuil')} ${nf(p.bat,1)} V)`,has&&r.bv!=null&&alCond(P+'bat',r.bv<p.bat,1,now),!has||r.bv==null||r.bv>p.bat+0.1);
+    if(p.muOn){const mute=!has&&r.age!=null&&r.age>p.mu*60000;
+      run('mu',`${nm} : ${T('aucune mesure depuis')} ${fAge(r.age)}`,mute,has||(r.age!=null&&r.age<p.mu*30000))}
+  })}
+try{AL.extra.push(climAlarms)}catch(e){}
+/* ---------- Historique : IndexedDB « carnet-climat » (indépendante de la base du carnet) ---------- */
+const HI={d:{},ready:false,dirty:false,q:[],db:null,err:''};
+const STEP5=300000,STEP1=3600000,K5=2016,K1=2160;
+const hget=id=>HI.d[id]||(HI.d[id]={f:[],h:[]});
+function bump(arr,step,keep,ts,tc,h){const t0=Math.floor(ts/step)*step;let r=arr[arr.length-1];
+  if(!r||r[0]!==t0){
+    if(r&&r[0]>t0){r=arr.find(x=>x[0]===t0);if(!r)return}
+    else{r=[t0,null,null,null,null,null,null,0,0];arr.push(r);if(arr.length>keep)arr.splice(0,arr.length-keep)}}
+  if(tc!=null&&!isNaN(tc)){r[1]=r[1]==null?tc:Math.min(r[1],tc);r[3]=r[3]==null?tc:Math.max(r[3],tc);r[2]=r[7]?(r[2]*r[7]+tc)/(r[7]+1):tc;r[7]++}
+  if(h!=null&&!isNaN(h)){r[4]=r[4]==null?h:Math.min(r[4],h);r[6]=r[6]==null?h:Math.max(r[6],h);r[5]=r[8]?(r[5]*r[8]+h)/(r[8]+1):h;r[8]++}}
+function addSample(id,ts,tc,h){
+  if(!HI.ready){HI.q.push([id,ts,tc,h]);return}
+  const d=hget(id);bump(d.f,STEP5,K5,ts,tc,h);bump(d.h,STEP1,K1,ts,tc,h);HI.dirty=true}
+const LASTTS={};
+function sampleAll(){if(isDemo())return;const n=Date.now();
+  sensors().forEach(s=>{const r=reading(s);if(r.tc!=null&&LASTTS[s.id]!==r.ts){LASTTS[s.id]=r.ts;addSample(s.id,n,r.tc,r.h)}})}
+const rnd=v=>v==null?null:Math.round(v*100)/100;
+function packRows(a){return a.map(r=>[r[0],rnd(r[1]),rnd(r[2]),rnd(r[3]),rnd(r[4]),rnd(r[5]),rnd(r[6]),r[7],r[8]])}
+function idbOpen(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('carnet-climat',1);r.onupgradeneeded=()=>{r.result.createObjectStore('h',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})}
+async function hLoad(){
+  try{HI.db=await idbOpen();const rows=await new Promise((ok,ko)=>{const rq=HI.db.transaction('h').objectStore('h').getAll();rq.onsuccess=()=>ok(rq.result);rq.onerror=()=>ko(rq.error)});
+    rows.forEach(r=>{HI.d[r.id]={f:r.f||[],h:r.h||[]}})}catch(e){HI.err=String(e&&e.message||e)}
+  HI.ready=true;HI.q.splice(0).forEach(a=>addSample(...a))}
+async function hSave(){if(!HI.dirty||!HI.db)return;HI.dirty=false;
+  try{const tx=HI.db.transaction('h','readwrite'),st=tx.objectStore('h');Object.entries(HI.d).forEach(([id,d])=>st.put({id,f:packRows(d.f),h:packRows(d.h)}));
+    await new Promise((ok,ko)=>{tx.oncomplete=ok;tx.onerror=()=>ko(tx.error)})}catch(e){HI.dirty=true;HI.err=String(e&&e.message||e)}}
+const histLoaded=hLoad();
+setInterval(()=>{try{sampleAll()}catch(e){}},5000);
+setInterval(()=>{hSave()},120000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hSave();UI.vis()});
+addEventListener('pagehide',()=>{hSave()});
+function mergeRows(rows){if(!rows.length)return null;let t=0,nt=0,h=0,nh=0,tmin=null,tmax=null,hmin=null,hmax=null;
+  rows.forEach(r=>{if(r[7]){t+=r[2]*r[7];nt+=r[7];tmin=tmin==null?r[1]:Math.min(tmin,r[1]);tmax=tmax==null?r[3]:Math.max(tmax,r[3])}
+    if(r[8]){h+=r[5]*r[8];nh+=r[8];hmin=hmin==null?r[4]:Math.min(hmin,r[4]);hmax=hmax==null?r[6]:Math.max(hmax,r[6])}});
+  return[rows[0][0],tmin,nt?t/nt:null,tmax,hmin,nh?h/nh:null,hmax,nt,nh]}
+const RNG={'24h':[864e5,'f',1],'7d':[7*864e5,'f',6],'30d':[30*864e5,'h',1]};
+function series(id,rng){const g=RNG[rng]||RNG['24h'],span=g[0],src=g[1],grp=g[2],n=Date.now(),t0=n-span;
+  if(isDemo()){const s=byId(id);if(!s)return[];const i=Math.max(0,sensors().indexOf(s)),step=rng==='24h'?STEP5:rng==='7d'?1800000:STEP1,out=[],off=NOW()-n;
+    for(let t=Math.ceil(t0/step)*step;t<=n;t+=step){const tv=t+off,v=dModel(s.zone,tv,i),w=s.zone==='fridge'?.6:s.zone==='engine'?.8:.12,hv=dHum(s.zone,tv,i);out.push([t,v-w,v,v+w,hv-1,hv,hv+1,1,1])}return out}
+  const d=HI.d[id];if(!d)return[];const rows=d[src].filter(r=>r[0]>=t0);if(grp===1)return rows;
+  const out=[];for(let i=0;i<rows.length;i+=grp){const m=mergeRows(rows.slice(i,i+grp));if(m)out.push(m)}return out}
+function csvOf(ids,rng){const out=['date_heure;capteur;zone;temp_min;temp_moy;temp_max;hum_min;hum_moy;hum_max;mesures'];
+  (ids||sensors().map(s=>s.id)).forEach(id=>{const s=byId(id);if(!s)return;const d=HI.d[id];if(!d)return;const rows=rng==='30d'||rng==='90d'?d.h:d.f;
+    rows.forEach(r=>out.push([new Date(r[0]).toISOString(),'"'+s.name.replace(/"/g,'""')+'"',s.zone,...r.slice(1,7).map(v=>v==null?'':+(+v).toFixed(2)),r[7]].join(';')))});
+  return out.join('\n')}
+/* ---------- Plan du bateau (SVG 190 × 480, étrave en haut, bâbord à gauche) ---------- */
+const HULL='M85 3 C 121 60, 160 150, 164 262 C 166 342, 160 420, 148 464 Q 85 480, 22 464 C 10 420, 4 342, 6 262 C 10 150, 49 60, 85 3 Z';
+const PLAN=`
+<path class="p-glow" d="${HULL}" fill="none" stroke-width="6" filter="url(#clGlow)"/>
+<path class="p-deck" d="${HULL}" fill="url(#clDeck)"/>
+<g clip-path="url(#clHull)">
+<rect x="0" y="150" width="170" height="175" fill="url(#clTeak)"/>
+<path class="p-cush" d="M85 30 C 104 60, 122 95, 132 138 H38 C 48 95, 66 60, 85 30 Z"/>
+<path class="p-ln" d="M85 34 V138"/>
+<rect class="p-pil" x="50" y="116" width="30" height="18" rx="5"/><rect class="p-pil" x="90" y="116" width="30" height="18" rx="5"/>
+<path class="p-wall" d="M0 150 H170"/>
+<path class="p-cush" d="M10 158 H52 a8 8 0 0 1 8 8 V176 H30 V240 H10 Z"/>
+<path class="p-ln" d="M30 176 V240 M10 198 H30 M10 220 H30 M38 158 V176"/>
+<rect class="p-cush" x="140" y="160" width="22" height="80" rx="7"/>
+<path class="p-ln" d="M140 187 H162 M140 213 H162"/>
+<rect class="p-wood" x="62" y="180" width="40" height="56" rx="5"/>
+<circle class="p-lamp" cx="82" cy="168" r="5"/>
+<path class="p-wall" d="M0 246 H60 M112 246 H170"/>
+<rect class="p-gal" x="8" y="250" width="52" height="62" rx="4"/>
+<rect class="p-sink" x="14" y="255" width="40" height="22" rx="3"/>
+<path class="p-sinkx" d="M34 259 V273 M27 266 H41"/>
+<circle class="p-burn" cx="25" cy="294" r="6.5"/><circle class="p-burn" cx="43" cy="294" r="6.5"/>
+<rect class="p-head" x="112" y="250" width="50" height="62" rx="4"/>
+<ellipse class="p-bowl" cx="146" cy="268" rx="9" ry="11"/>
+<circle class="p-basin" cx="127" cy="296" r="8"/><path class="p-basin" d="M127 290 V302 M121 296 H133"/>
+<rect class="p-wood" x="68" y="292" width="34" height="52" rx="4"/>
+<path class="p-woodl" d="M68 304 H102 M68 314 H102 M68 324 H102"/>
+<path class="p-wall" d="M0 322 H68 M102 322 H170"/>
+<path class="p-cush" d="M10 332 H80 V452 C 50 452, 22 446, 16 430 Z"/>
+<path class="p-cush" d="M160 332 H90 V452 C 120 452, 148 446, 154 430 Z"/>
+<path class="p-wall2" d="M85 344 V456"/>
+<rect class="p-pil" x="16" y="338" width="26" height="17" rx="5"/><rect class="p-pil" x="48" y="338" width="26" height="17" rx="5"/>
+<rect class="p-pil" x="96" y="338" width="26" height="17" rx="5"/><rect class="p-pil" x="128" y="338" width="26" height="17" rx="5"/>
+@@HALOS@@
+</g>
+<path class="p-hull" d="${HULL}" fill="none"/>`;
+function planSvg(S){
+  const defs=`<defs><clipPath id="clHull"><path d="${HULL}"/></clipPath>
+  <filter id="clGlow" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+  <linearGradient id="clCush" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--cl-c1)"/><stop offset="1" style="stop-color:var(--cl-c2)"/></linearGradient>
+  <linearGradient id="clDeck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--cl-d1)"/><stop offset="1" style="stop-color:var(--cl-d2)"/></linearGradient>
+  <pattern id="clTeak" width="170" height="7" patternUnits="userSpaceOnUse"><rect width="170" height="7" style="fill:var(--cl-t1)"/><rect width="170" height="1" style="fill:var(--cl-t2)"/></pattern>
+  ${S.map(v=>`<radialGradient id="clg-${v.s.id}"><stop offset="0" style="stop-color:var(--mut);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--mut);stop-opacity:0"/></radialGradient>`).join('')}</defs>`;
+  const halos=S.map((v,i)=>{const z=v.s.zone,R=(Z[z]||Z.other).r;
+    return`<g class="cl-hg" data-id="${E(v.s.id)}" transform="translate(${v.s.x} ${v.s.y})"><circle class="halo ${['a','b','c'][i%3]}" r="${R}" fill="url(#clg-${v.s.id})"/>`+
+      (z==='engine'?`<g class="cl-heat"><circle r="8" class="heat"/><circle r="8" class="heat d"/></g>`:'')+
+      (z==='fridge'||z==='freezer'?`<g class="cl-frost"><g class="frost"><path d="M0 -18 V18 M-18 0 H18 M-13 -13 L13 13 M13 -13 L-13 13" stroke-dasharray="3 12"/></g></g>`:'')+`</g>`}).join('');
+  const pins=S.map(v=>`<g class="cl-pg" data-id="${E(v.s.id)}" transform="translate(${v.s.x} ${v.s.y})"><circle class="ping" r="9" fill="none" stroke-width="2"/><circle class="pin" r="6"/><circle class="hit" r="22"/></g>`).join('');
+  return`<svg viewBox="0 0 190 480" role="img" aria-label="${E(T('Plan du bateau, étrave en haut, avec la température de chaque zone'))}" preserveAspectRatio="xMidYMid meet">${defs}${PLAN.replace('@@HALOS@@',halos)}${pins}</svg>`}
+/* ---------- État de l'écran ---------- */
+function status(s,r){
+  const p=alp(s),al=ALS[s.id]||{},act=Object.keys(al).find(k=>al[k]);
+  if(r.tc==null)return{k:'off',t:(r.never||r.age==null)?T('Aucune mesure reçue'):T('Pas de mesure depuis')+' '+fAge(r.age)};
+  if(act)return{k:'bad',t:T(ALN[act])};
+  if(p.humOn&&r.h!=null&&r.h>p.hum)return{k:'warn',t:T('Humidité élevée')};
+  if(p.batOn&&r.bv!=null&&r.bv<p.bat)return{k:'warn',t:T('Pile faible')};
+  if(s.zone==='fridge'||s.zone==='freezer')return p.hiOn?(r.tc<=p.hi?{k:'ok',t:T('Sous le seuil de')+' '+fT0(p.hi)}:{k:'warn',t:T('Au-dessus de')+' '+fT0(p.hi)}):{k:'ok',t:T('Normal')};
+  if(s.zone==='engine'&&r.tc>=35)return{k:'warn',t:T('Cale chaude')};
+  if(p.frOn&&r.tc<p.fr+1)return{k:'warn',t:T('Proche du gel')};
+  return{k:'ok',t:T('Normal')}}
+function view(){return sensors().map(s=>{const r=reading(s);return{s,r,col:r.tc!=null?tcol(r.tc):'var(--mut)',st:status(s,r)}}).sort((a,b)=>a.s.y-b.s.y||a.s.x-b.s.x)}
+const ZN=z=>T((Z[z]||Z.other).n);
+const SRCT=k=>k==='demo'?T('démo (fictif)'):SRCN[k]||'';
+const SRCB={cerbo:'Cerbo',ble:'BT',sk:'SK',demo:'démo'};
+/* ---------- Interface ---------- */
+const sec=()=>q('#v-climat');
+const shown=()=>{const s=sec();return!!(s&&s.classList.contains('on'))};
+function selId(){const c=C();if(!byId(c.sel))c.sel=(sensors()[0]||{}).id||'';return c.sel}
+function srcPill(S){if(isDemo())return T('Valeurs fictives (démo)');
+  const ok=S.filter(v=>v.r.tc!=null),srcs=[...new Set(ok.map(v=>SRCN[v.r.src]))];
+  return`${ok.length} / ${S.length} ${T('capteurs')}`+(ok.length?' · '+srcs.join(', '):'')}
+function build(){
+  const box=q('#clBox');if(!box)return;
+  const S=view(),empty=!isDemo()&&!sensors().some(s=>s.cerbo||s.ble||s.sk);
+  sec().classList.toggle('cl-eco',cfg.fluid==='eco');UI.ckey='';
+  box.innerHTML=`<div class="cl${empty?' cl-empty':''}${UI.place?' cl-place':''}" id="cl">
+   <div class="cl-top"><h2>${T('Climat à bord')}</h2><span class="cl-pill" id="clPill"></span>
+     <button type="button" class="cl-ib" id="clMenu" aria-label="${E(T('Menu du climat'))}" title="${E(T('Menu du climat'))}">⋯</button></div>
+   ${UI.place?`<div class="cl-pbar"><span>${T('Fais glisser chaque capteur à sa place sur le plan.')}</span><button type="button" class="b sec" id="clPReset">${T('Remettre par défaut')}</button><button type="button" class="b" id="clPDone">${T('Terminé')}</button></div>`:''}
+   <div class="cl-main" id="clMain">
+     <div class="cl-plan" id="clPlan">${planSvg(S)}</div>
+     <div class="cl-tiles" id="clTiles">${S.map(v=>`<button type="button" class="cl-tile" data-id="${E(v.s.id)}" aria-pressed="false"><span class="n"><i data-f="nm"></i><em data-f="sb"></em></span><span class="v"><b data-f="t"></b><span data-f="h"></span></span><span class="s" data-f="st"></span></button>`).join('')}</div>
+     <svg class="cl-lead" id="clLead" aria-hidden="true"></svg>
+   </div>
+   ${empty?howCard():detCard()}
+   <div class="cl-foot">${E(T('Étrave en haut, bâbord à gauche.'))}${isDemo()?' '+E(T('Valeurs d\'exemple, générées par le mode démo.')):''}</div></div>`;
+  wirePlan();fit();upd()}
+function detCard(){const dl=l=>X5([l,l.replace('j','d'),l.replace('j','d'),l.replace('j','T'),l.replace('j','d')]);
+  return`<div class="cl-det card" id="clDet">
+   <div class="cl-dh"><div class="cl-dn"><b data-f="dn"></b><small data-f="ds"></small></div>
+     <div class="cl-rg" role="group" aria-label="${E(T('Période'))}">${[['24h','24 h'],['7d','7 j'],['30d','30 j']].map(([k,l])=>`<button type="button" data-rng="${k}" aria-pressed="${UI.rng===k}">${E(dl(l))}</button>`).join('')}</div></div>
+   <div class="cl-db"><div class="cl-big" data-f="big"></div><div class="cl-side"><span data-f="dh"></span><span data-f="dd"></span></div>
+     <div class="cl-ser" role="group"><button type="button" data-ser="t" aria-pressed="${!!UI.ser.t}" title="${E(T('Température'))}" aria-label="${E(T('Température'))}">T°</button><button type="button" data-ser="h" aria-pressed="${!!UI.ser.h}" title="${E(T('Humidité'))}" aria-label="${E(T('Humidité'))}">%</button><button type="button" data-ser="c" class="cmpb" aria-pressed="${UI.cmp}" title="${E(T('Comparer tous les capteurs'))}" aria-label="${E(T('Comparer tous les capteurs'))}">⇄</button></div></div>
+   <div class="cl-ex" data-f="ex"></div>
+   <div class="cl-ch" id="clCh"></div></div>`}
+function howCard(){const det=detected();
+  return`<div class="cl-det card cl-how" id="clDet"><b>${T('Aucun capteur n\'est encore associé')}</b>
+   <ol><li>${T('Cerbo GX : saisis son adresse dans « Bateau et connexion », puis active le MQTT sur le Cerbo. Les Ruuvi doivent être appairés au Cerbo.')}</li>
+   <li>${T('Bluetooth direct : « Écouter les Ruuvi » dans Réglages › Climat à bord (selon l\'appareil).')}</li>
+   <li>${T('Puis touche un capteur du plan et choisis son identifiant.')}</li></ol>
+   <div class="row"><button type="button" class="b" id="clHowAdd">${T('Associer les capteurs')}</button>${det.some(d=>!d.used)?`<button type="button" class="b sec" id="clHowAuto">${T('Associer automatiquement')} (${det.filter(d=>!d.used).length})</button>`:''}</div></div>`}
+function fit(){const m=q('#clMain'),p=q('#clPlan');if(!m||!p)return;const r=m.getBoundingClientRect();if(r.height<50)return;
+  p.style.width=Math.round(Math.min(r.height*190/480,r.width*.6))+'px';lead()}
+function lead(){const L=q('#clLead'),m=q('#clMain'),sv=q('#clPlan svg');if(!L||!m||!sv)return;
+  const mr=m.getBoundingClientRect(),ctm=sv.getScreenCTM();if(!ctm||mr.width<10)return;
+  L.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);L.setAttribute('width',mr.width);L.setAttribute('height',mr.height);
+  const pr=q('#clPlan').getBoundingClientRect(),tl=q('#clTiles'),tr0=tl.getBoundingClientRect(),sid=selId(),out=[];
+  qa('.cl-tile',tl).forEach(t=>{const id=t.dataset.id,s=byId(id);if(!s)return;
+    const pt=sv.createSVGPoint();pt.x=s.x;pt.y=s.y;const P=pt.matrixTransform(ctm),r=t.getBoundingClientRect();
+    const px=P.x-mr.left,py=P.y-mr.top,ty=Math.max(tr0.top+8,Math.min(tr0.bottom-8,r.top+r.height/2))-mr.top,tx=r.left-mr.left,ex=pr.right-mr.left+4;
+    const v=UI.cols[id]||'var(--mut)',on=id===sid;
+    out.push(`<path class="${on?'flow':''}" d="M${px.toFixed(1)} ${py.toFixed(1)} L${ex.toFixed(1)} ${ty.toFixed(1)} H${tx.toFixed(1)}" fill="none" stroke="${v}" stroke-width="${on?2.2:1.2}" stroke-dasharray="${on?'6 6':'3 3'}" opacity="${on?1:.75}"/>`)});
+  L.innerHTML=out.join('')}
+function setF(root,f,t,col){const e=q('[data-f="'+f+'"]',root);if(!e)return;if(e.textContent!==t)e.textContent=t;if(col!==undefined)e.style.color=col}
+function upd(){
+  const box=q('#cl');if(!box)return;const S=view(),sid=selId(),sel=S.find(v=>v.s.id===sid)||S[0];UI.cols={};
+  const pill=q('#clPill');if(pill){pill.textContent=srcPill(S);pill.classList.toggle('ok',S.some(v=>v.r.tc!=null))}
+  S.forEach(v=>{const s=v.s,id=s.id,on=id===sid,has=v.r.tc!=null,col=v.col;UI.cols[id]=has?col:'var(--mut)';
+    const t=q('.cl-tile[data-id="'+id+'"]');
+    if(t){t.setAttribute('aria-pressed',on);t.classList.toggle('off',!has);t.style.setProperty('--tc',has?col:'var(--mut)');t.style.setProperty('--tt',has?tcol(v.r.tc,true):'var(--mut)');
+      setF(t,'nm',T(s.name));setF(t,'sb',v.r.fict?SRCB.demo:(v.r.src?SRCB[v.r.src]:''));setF(t,'t',has?fTn(v.r.tc)+(unitF()?'°F':'°C'):'--');
+      setF(t,'h',has&&v.r.h!=null?fH(v.r.h):'');const st=q('[data-f="st"]',t);if(st){st.textContent=v.st.t;st.dataset.k=v.st.k}}
+    const pg=q('.cl-pg[data-id="'+id+'"]'),hg=q('.cl-hg[data-id="'+id+'"]');
+    if(pg){pg.classList.toggle('on',on);pg.classList.toggle('off',!has);const pin=q('.pin',pg),pn=q('.ping',pg);pin.style.fill=has?col:'var(--mut)';pn.style.stroke=has?col:'var(--mut)';pin.setAttribute('r',on?8:6)}
+    if(hg){hg.style.opacity=has?1:0;const g=q('#clg-'+id);if(g)qa('stop',g).forEach(e=>{e.style.stopColor=has?col:'var(--mut)'});
+      const heat=q('.cl-heat',hg),fr=q('.cl-frost',hg);
+      if(heat)heat.classList.toggle('on',has&&v.r.tc>=35);
+      if(fr)fr.classList.toggle('on',has&&v.r.tc<=(s.zone==='freezer'?-5:7))}});
+  const d=q('#clDet');if(sel&&d&&!d.classList.contains('cl-how'))detail(sel);
+  lead();UI.dirty=0}
+function detail(v){const d=q('#clDet'),s=v.s,r=v.r,has=r.tc!=null;
+  setF(d,'dn',T(s.name)+(T(s.name).toLowerCase().includes(ZN(s.zone).toLowerCase())?'':' · '+ZN(s.zone)));setF(d,'ds',v.st.t);q('[data-f="ds"]',d).dataset.k=v.st.k;
+  setF(d,'big',has?fT(r.tc):'--',has?tcol(r.tc,true):'var(--mut)');
+  const dp=has?dew(r.tc,r.h):null;
+  setF(d,'dh',T('Humidité')+' '+(has?fH(r.h):'--'));setF(d,'dd',T('Point de rosée')+' '+(dp!=null?fT(dp):'--'));
+  const ex=[['Source',r.src?SRCT(r.src):'—'],['Dernière mesure',has?(r.fict?T('en direct (fictif)'):fAge(r.age)):(r.age!=null?fAge(r.age):'—')]];
+  if(r.p!=null)ex.push(['Pression',nf(r.p,0)+' hPa']);if(r.bv!=null)ex.push(['Pile du capteur',nf(r.bv,2)+' V']);
+  if(r.rssi!=null)ex.push(['Signal',Math.round(r.rssi)+' dBm']);
+  const e=q('[data-f="ex"]',d),h=ex.map(a=>`<span><i>${E(T(a[0]))}</i> ${E(a[1])}</span>`).join('');if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}
+  d.classList.toggle('off',!has);chartMaybe(v)}
+function chartMaybe(v){const c=q('#clCh');if(!c)return;const w=c.clientWidth,h=c.clientHeight,n=Date.now();
+  const key=[v.s.id,UI.rng,UI.ser.t,UI.ser.h,UI.cmp,w,h,theme(),unitF(),I18N.lang].join('|');
+  if(key===UI.ckey&&n-UI.ct<30000)return;const anim=key!==UI.ckey;UI.ckey=key;UI.ct=n;
+  if(w<60||h<30)return;c.innerHTML=chartSvg(w,h,v,anim);wireChart(c,v)}
+const PAL=['#6CC4F5','#3DDC97','#F2B134','#FF6B5D','#B58CFF','#E6E36A','#5FD0C0','#FF9AD0','#9AA8B5','#E8742A'],PALR=['#FF9A85','#FFC2B0','#D8493B','#FFD7C9','#B02A1E','#FF7A5C','#E8806C','#C2574A','#FFB199','#9A3C30'];
+function xLabels(rng,t0,n){const out=[];
+  if(rng==='24h'){const st=4*3600000;for(let t=Math.ceil(t0/st)*st;t<=n;t+=st)out.push([t,new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})])}
+  else if(rng==='7d'){const d=new Date(t0);d.setHours(0,0,0,0);for(let t=d.getTime()+864e5;t<=n;t+=864e5)out.push([t,new Date(t).toLocaleDateString(loc(),{weekday:'short'})])}
+  else{const d=new Date(t0);d.setHours(0,0,0,0);for(let t=d.getTime()+864e5;t<=n;t+=7*864e5)out.push([t,new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})])}
+  return out}
+function chartSvg(W,H,v,anim){
+  const rng=UI.rng,span=RNG[rng][0],n=Date.now(),t0=n-span,red=theme()==='red',cmp=UI.cmp;
+  const ids=cmp?sensors().map(s=>s.id):[v.s.id],data=ids.map(id=>({id,rows:series(id,rng)}));
+  const showH=!cmp&&UI.ser.h,L=cmp?40:36,Rg=showH?36:8,Tp=cmp?8:18,B=20,pw=W-L-Rg,ph=H-Tp-B,X=t=>L+(t-t0)/span*pw;
+  const tv=[],hv=[];data.forEach(d=>d.rows.forEach(r=>{if(r[1]!=null)tv.push(cv(r[1]));if(r[3]!=null)tv.push(cv(r[3]));if(r[4]!=null)hv.push(r[4]);if(r[6]!=null)hv.push(r[6])}));
+  if(!tv.length)return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" class="cl-tx">${E(T('Pas encore d\'historique pour ce capteur.'))}</text></svg>`;
+  let a=Math.min(...tv),b=Math.max(...tv);const mn=unitF()?7:4;if(b-a<mn){const m=(a+b)/2;a=m-mn/2;b=m+mn/2}const pad=(b-a)*.12;a-=pad;b+=pad;
+  const Y=x=>Tp+ph-(cv(x)-a)/(b-a)*ph;
+  let ha=0,hb=100;if(hv.length){ha=Math.min(...hv);hb=Math.max(...hv);if(hb-ha<10){const m=(ha+hb)/2;ha=m-5;hb=m+5}const hp=(hb-ha)*.12;ha=Math.max(0,ha-hp);hb=Math.min(100,hb+hp)}
+  const YH=x=>Tp+ph-(x-ha)/(hb-ha)*ph,stepOf=rng==='24h'?STEP5:rng==='7d'?STEP5*6:STEP1,gap=stepOf*3.5;
+  const line=(rows,f,k)=>{let d='',prev=null;rows.forEach(r=>{if(r[k]==null)return;d+=(prev==null||r[0]-prev>gap?'M':'L')+X(r[0]+stepOf/2).toFixed(1)+' '+f(r[k]).toFixed(1)+' ';prev=r[0]});return d.trim()};
+  const area=rows=>{let seg=[],out='',prev=null;const px=r=>X(r[0]+stepOf/2).toFixed(1);
+    const flush=()=>{if(seg.length>1)out+='M'+seg.map(r=>px(r)+' '+Y(r[3]).toFixed(1)).join(' L')+' L'+seg.slice().reverse().map(r=>px(r)+' '+Y(r[1]).toFixed(1)).join(' L')+' Z ';seg=[]};
+    rows.forEach(r=>{if(r[1]==null)return;if(prev!=null&&r[0]-prev>gap)flush();seg.push(r);prev=r[0]});flush();return out};
+  let g='';const grid=H<120?2:4;
+  for(let i=0;i<=grid;i++){const y=Tp+ph*i/grid,val=b-(b-a)*i/grid;g+=`<path class="cl-gr" d="M${L} ${y.toFixed(1)} H${W-Rg}"/><text class="cl-tx" x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${nf(val,b-a<8?1:0)}</text>`;
+    if(showH&&hv.length)g+=`<text class="cl-tx h" x="${W-Rg+6}" y="${(y+4).toFixed(1)}">${nf(hb-(hb-ha)*i/grid,0)}%</text>`}
+  xLabels(rng,t0,n).forEach(([t,l])=>{if(X(t)<L+14||X(t)>W-Rg-72)return;g+=`<path class="cl-gr v" d="M${X(t).toFixed(1)} ${Tp} V${Tp+ph}"/><text class="cl-tx" x="${X(t).toFixed(1)}" y="${H-5}" text-anchor="middle">${E(l)}</text>`});
+  g+=`<text class="cl-tx" x="${W-Rg}" y="${H-5}" text-anchor="end">${E(T('maintenant'))}</text>`;
+  let body='',lab='';
+  if(!cmp){const d=data[0].rows,col=v.r.tc!=null?tcol(v.r.tc):'var(--mut)';
+ if(UI.ser.t&&d.length<4)d.forEach(r=>{if(r[2]!=null)body+=`<circle cx="${X(r[0]+stepOf/2).toFixed(1)}" cy="${Y(r[2]).toFixed(1)}" r="3.5" fill="${col}"/>`});
+    if(UI.ser.t)body+=`<path d="${area(d)}" fill="${col}" opacity=".18"/><path class="${anim?'dr':''}" pathLength="1" d="${line(d,Y,2)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(showH&&hv.length)body+=`<path class="${anim?'dr ':''}cl-hl" pathLength="1" d="${line(d,YH,5)}" fill="none" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+    const lo=d.filter(r=>r[1]!=null).map(r=>r[1]),hi=d.filter(r=>r[3]!=null).map(r=>r[3]);
+    if(lo.length)lab=`<text class="cl-tx hi" x="${W-Rg}" y="11" text-anchor="end">${E(T('min')+' '+fT(Math.min(...lo))+' · '+T('max')+' '+fT(Math.max(...hi)))}</text>`}
+  else data.forEach((dd,i)=>{const s=byId(dd.id),col=(red?PALR:PAL)[i%10];
+    body+=`<path class="${anim?'dr':''}" pathLength="1" d="${line(dd.rows,Y,2)}" fill="none" stroke="${col}" stroke-width="${dd.id===v.s.id?2.6:1.6}" ${red&&i%2?'stroke-dasharray="6 3"':''} stroke-linejoin="round"/>`;
+    lab+=`<g transform="translate(${L+6+Math.floor(i/5)*(W-L-Rg)/2} ${Tp+8+(i%5)*14})"><rect width="10" height="3" y="-2" rx="1.5" fill="${col}"/><text class="cl-tx lg" x="14" y="3">${E(s.name.slice(0,22))}</text></g>`});
+  return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${E(T('Courbe de température et d\'humidité'))}" data-l="${L}" data-pw="${pw}" data-t0="${t0}" data-sp="${span}" data-h="${H}">${g}${body}${lab}<g class="cl-tip" style="display:none"><path class="cl-tl" d="M0 0"/><text class="cl-tt" x="0" y="${Tp+12}"></text></g></svg>`}
+function wireChart(c,v){const sv=q('svg',c);if(!sv||!sv.dataset.l)return;const L=+sv.dataset.l,pw=+sv.dataset.pw,t0=+sv.dataset.t0,sp=+sv.dataset.sp,H=+sv.dataset.h,tip=q('.cl-tip',sv);
+  const rows=series(v.s.id,UI.rng);
+  const mv=e=>{const r=sv.getBoundingClientRect(),x=e.clientX-r.left,t=t0+(x-L)/pw*sp;if(x<L||x>L+pw||!rows.length){tip.style.display='none';return}
+    let best=rows[0];rows.forEach(w=>{if(Math.abs(w[0]-t)<Math.abs(best[0]-t))best=w});
+    const px=L+(best[0]-t0)/sp*pw,txt=new Date(best[0]).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+(best[2]!=null?fT(best[2]):'--')+(best[5]!=null?' · '+fH(best[5]):'');
+    tip.style.display='';q('.cl-tl',tip).setAttribute('d',`M${px} 14 V${H-20}`);const tt=q('.cl-tt',tip);tt.textContent=txt;tt.setAttribute('x',Math.max(L,Math.min(px-70,L+pw-200)))};
+  sv.addEventListener('pointermove',mv);sv.addEventListener('pointerleave',()=>{tip.style.display='none'});sv.addEventListener('pointerdown',mv)}
+/* ---------- Plan : sélection et déplacement des capteurs ---------- */
+function wirePlan(){
+  const main=q('#clMain');
+  main.addEventListener('click',e=>{const t=e.target.closest('.cl-tile');if(t)pick(t.dataset.id)});
+  qa('.cl-pg',main).forEach(g=>{
+    g.addEventListener('click',()=>{if(!UI.place)pick(g.dataset.id)});
+    g.addEventListener('pointerdown',e=>{if(!UI.place)return;e.preventDefault();const id=g.dataset.id,s=byId(id),sv=q('#clPlan svg');
+      try{g.setPointerCapture(e.pointerId)}catch(er){}pick(id);g.classList.add('drag');
+      const mv=ev=>{const pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const P=pt.matrixTransform(sv.getScreenCTM().inverse());
+        const x=Math.round(Math.max(8,Math.min(182,P.x))),y=Math.round(Math.max(8,Math.min(470,P.y)));
+        let inside=true;try{inside=q('.p-deck',sv).isPointInFill(new DOMPoint(x,y))}catch(er){}
+        if(!inside)return;s.x=x;s.y=y;placeAt(id);lead()};
+      const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);g.classList.remove('drag');save();build()};
+      g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})});
+  const b=(id,f)=>{const e=q(id);if(e)e.onclick=f};
+  b('#clMenu',menu);b('#clPDone',()=>{UI.place=false;build()});
+  b('#clPReset',()=>{sensors().forEach(s=>{const d=DEFS.find(x=>x.id===s.id);if(d){s.x=d.x;s.y=d.y}});save();build()});
+  b('#clHowAdd',()=>openSettings());b('#clHowAuto',()=>{const n=autoAssoc();toast(n+' '+T('capteur(s) associé(s)'));build()});
+  const det=q('#clDet');
+  if(det)det.addEventListener('click',e=>{const r=e.target.closest('[data-rng]'),s=e.target.closest('[data-ser]');
+    if(r){UI.rng=r.dataset.rng;qa('[data-rng]',det).forEach(x=>x.setAttribute('aria-pressed',x===r));upd()}
+    if(s){const k=s.dataset.ser;if(k==='c')UI.cmp=!UI.cmp;else{UI.ser[k]=UI.ser[k]?0:1;if(!UI.ser.t&&!UI.ser.h)UI.ser[k]=1}
+      qa('[data-ser]',det).forEach(x=>x.setAttribute('aria-pressed',x.dataset.ser==='c'?UI.cmp:!!UI.ser[x.dataset.ser]));upd()}})}
+function placeAt(id){const s=byId(id);qa('[data-id="'+id+'"]',q('#clPlan')).forEach(g=>{if(g.classList.contains('cl-pg')||g.classList.contains('cl-hg'))g.setAttribute('transform',`translate(${s.x} ${s.y})`)})}
+function pick(id){const c=C();if(c.sel!==id){c.sel=id;save()}upd()}
+/* ---------- Capteurs détectés et association ---------- */
+function detected(){const out=[],used=(k,v)=>sensors().some(s=>String(s[k]||'').toUpperCase()===String(v).toUpperCase());
+  Object.entries(LIVE).forEach(([k,o])=>{if(k.startsWith('cerbo:'))out.push({src:'cerbo',id:o.inst,name:o.name||(T('Capteur')+' '+o.inst),o,used:used('cerbo',o.inst),label:`${o.name||T('Capteur')+' '+o.inst} (Cerbo n°${o.inst})`+(o.tc!=null?' · '+fT(o.tc):'')});
+    else if(k.startsWith('ble:'))out.push({src:'ble',id:o.mac,name:o.name,o,used:used('ble',o.mac),label:`${o.name} (${o.mac})`+(o.tc!=null?' · '+fT(o.tc):'')+(o.rssi!=null?' · '+o.rssi+' dBm':'')})});
+  skList().forEach(({n,x})=>out.push({src:'sk',id:n,name:n,o:{tc:x.c},used:used('sk',n),label:`${n} (Signal K) · ${fT(x.c)}`}));
+  return out}
+function guessZone(name){const n=String(name||'').toLowerCase();
+  if(/cong|freez|vries/.test(n))return'freezer';if(/frigo|fridge|koel|refrig/.test(n))return'fridge';if(/moteur|engine|motor|machine/.test(n))return'engine';
+  if(/carr|salon|saloon|messe/.test(n))return'salon';if(/cale|bilge/.test(n))return'bilge';if(/ext|outside|dehors|buiten|cockpit/.test(n))return'outside';
+  if(/cabin|cabine|kajuit|avant|arri|bow|aft|stern|vooruit|achter|chambre/.test(n))return'cabin';return'other'}
+function guessId(name){const n=String(name||'').toLowerCase();if(/avant|bow|voor|v-?berth/.test(n))return'av';if(/arri|aft|stern|achter/.test(n))return'arr';return null}
+function assignTo(d){const z=guessZone(d.name),gid=guessId(d.name);
+  const free=s=>s&&!s.cerbo&&!s.ble&&!s.sk;let s=free(byId(gid))?byId(gid):sensors().find(x=>x.zone===z&&free(x));
+  if(!s)return null;s[d.src]=String(d.id);return s}
+function autoAssoc(){let k=0;detected().filter(d=>!d.used).forEach(d=>{if(assignTo(d)){d.used=true;k++}});save();return k}
+function newId(){return'x'+Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,4)}
+function freePos(){const c=[[85,200],[50,200],[120,160],[120,360],[50,360],[85,150],[130,300],[40,300],[85,420],[85,250]];
+  return c.find(p=>sensors().every(s=>Math.hypot(s.x-p[0],s.y-p[1])>30))||[85,240]}
+function addSensor(o){if(sensors().length>=MAXS){toast(T('10 capteurs au maximum'));return null}
+  o=o||{};const pos=freePos(),z=o.zone||'other',s={id:newId(),name:o.name||(T(Z[z].n)+' '+(sensors().length+1)),zone:z,x:pos[0],y:pos[1],cerbo:o.cerbo||'',ble:o.ble||'',sk:o.sk||''};
+  sensors().push(s);C().sel=s.id;save();return s}
+function delSensor(id){const c=C();c.sensors=c.sensors.filter(s=>s.id!==id);delete HI.d[id];if(HI.db){try{HI.db.transaction('h','readwrite').objectStore('h').delete(id)}catch(e){}}if(c.sel===id)c.sel=(c.sensors[0]||{}).id||'';save()}
+/* ---------- Fenêtres : menu, éditeur de capteur ---------- */
+function toast(t){let e=q('#clToast');if(!e){e=document.createElement('div');e.id='clToast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3200)}
+function modal(html){const m=document.createElement('div');m.className='modal cl-modal';m.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m)m.remove()});m.addEventListener('keydown',e=>{if(e.key==='Escape')m.remove()});
+  const f=q('button,input,select',m);if(f)f.focus();return m}
+function menu(){const m=modal(`<b>${T('Climat à bord')}</b><div class="cl-mn">
+   <button type="button" class="b sec" data-a="edit">${T('Modifier ce capteur')}</button>
+   <button type="button" class="b sec" data-a="add">${T('Ajouter un capteur')}</button>
+   <button type="button" class="b sec" data-a="place">${T('Placer les capteurs sur le plan')}</button>
+   <button type="button" class="b sec" data-a="csv">${T('Exporter l\'historique (CSV)')}</button>
+   <button type="button" class="b sec" data-a="set">${T('Réglages du climat')}</button>
+   <button type="button" class="b sec" data-a="help">${T('Aide')}</button>
+   <button type="button" class="b" data-a="x">${T('Fermer')}</button></div>`);
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;m.remove();
+    if(a==='edit'&&selId())editor(selId());else if(a==='add'){const s=addSensor();if(s){build();editor(s.id)}}
+    else if(a==='place'){UI.place=true;build()}else if(a==='csv')exportCsv();else if(a==='set')openSettings();
+    else if(a==='help'&&typeof openHelp==='function')openHelp()})}
+function exportCsv(ids){const csv=csvOf(ids,UI.rng);if(csv.split('\n').length<2){toast(T('Pas encore d\'historique à exporter.'));return}
+  download('climat-'+new Date().toISOString().slice(0,10)+'.csv',csv,'text/csv')}
+function openSettings(){go('set');const d=q('#v-set details[data-g="climat"]');if(d){d.open=true;renderSettings();setTimeout(()=>{try{d.scrollIntoView({block:'start'})}catch(e){}},50)}}
+function editor(id){const s=byId(id);if(!s)return;const p=alp(s),det=detected(),u=unitF()?'°F':'°C',cvv=v=>nf(cv(v),1).replace(',','.'),dl=src=>det.filter(d=>d.src===src).map(d=>`<option value="${E(d.id)}">${E(d.label)}</option>`).join('');
+  const m=modal(`<b>${T('Capteur')} : ${E(s.name)}</b>
+   <label for="cdN">${T('Nom')}</label><input id="cdN" value="${E(s.name)}" maxlength="40">
+   <label for="cdZ">${T('Zone')}</label><select id="cdZ">${ZORDER.map(z=>`<option value="${z}"${z===s.zone?' selected':''}>${E(T(Z[z].n))}</option>`).join('')}</select>
+   <label for="cdC">${T('Capteur Cerbo (numéro d\'instance)')}</label><input id="cdC" list="cdCl" value="${E(s.cerbo)}" inputmode="numeric" placeholder="21"><datalist id="cdCl">${dl('cerbo')}</datalist>
+   <label for="cdB">${T('Capteur Bluetooth (adresse MAC)')}</label><input id="cdB" list="cdBl" value="${E(s.ble)}" placeholder="AA:BB:CC:DD:EE:FF"><datalist id="cdBl">${dl('ble')}</datalist>
+   <label for="cdK">${T('Capteur Signal K (nom)')}</label><input id="cdK" list="cdKl" value="${E(s.sk)}"><datalist id="cdKl">${dl('sk')}</datalist>
+   <details class="sg" style="margin-top:12px"><summary>${T('Seuils et alarmes de ce capteur')}</summary><div class="sgb">
+    <div class="mut">${T('Valeurs proposées par défaut selon la zone : à adapter à ton bateau.')}</div>
+    <label class="tg"><span>${T('Température haute')}</span><input type="checkbox" id="aHi"${p.hiOn?' checked':''}></label><div class="cl-f2"><input id="aHiV" type="number" step="0.5" value="${cvv(p.hi)}" aria-label="${E(T('Seuil'))} ${u}"><span>${u}</span><input id="aHiM" type="number" min="0" value="${p.hiMin}" aria-label="${E(T('Délai'))}"><span>min</span></div>
+    <label class="tg"><span>${T('Risque de gel')}</span><input type="checkbox" id="aFr"${p.frOn?' checked':''}></label><div class="cl-f2"><input id="aFrV" type="number" step="0.5" value="${cvv(p.fr)}" aria-label="${E(T('Seuil'))} ${u}"><span>${u}</span></div>
+    <label class="tg"><span>${T('Humidité élevée durable')}</span><input type="checkbox" id="aHum"${p.humOn?' checked':''}></label><div class="cl-f2"><input id="aHumV" type="number" min="0" max="100" value="${p.hum}" aria-label="${E(T('Seuil'))} %"><span>%</span><input id="aHumH" type="number" min="0" step="0.5" value="${p.humH}" aria-label="${E(T('Délai'))}"><span>h</span></div>
+    <label class="tg"><span>${T('Pile faible')}</span><input type="checkbox" id="aBat"${p.batOn?' checked':''}></label><div class="cl-f2"><input id="aBatV" type="number" step="0.1" value="${p.bat}" aria-label="${E(T('Seuil'))} V"><span>V</span></div>
+    <label class="tg"><span>${T('Capteur muet')}</span><input type="checkbox" id="aMu"${p.muOn?' checked':''}></label><div class="cl-f2"><input id="aMuV" type="number" min="1" value="${p.mu}" aria-label="${E(T('Délai'))}"><span>min</span></div></div></details>
+   <div class="row" style="margin-top:14px"><button type="button" class="b" id="cdOk">${T('Enregistrer')}</button><button type="button" class="b sec" id="cdNo">${T('Annuler')}</button><button type="button" class="b danger" id="cdDel">${T('Supprimer')}</button></div>`);
+  const g=i=>q('#'+i,m),toC=v=>unitF()?(+v-32)*5/9:+v;
+  g('cdNo').onclick=()=>m.remove();
+  g('cdDel').onclick=()=>{if(confirm(T('Supprimer ce capteur et son historique ?'))){delSensor(id);m.remove();build();renderSettings()}};
+  g('cdOk').onclick=()=>{s.name=g('cdN').value.trim()||s.name;s.zone=g('cdZ').value;s.cerbo=g('cdC').value.trim();s.ble=g('cdB').value.trim().toUpperCase();s.sk=g('cdK').value.trim();
+    const all={hiOn:g('aHi').checked,hi:+toC(g('aHiV').value).toFixed(2),hiMin:+g('aHiM').value||0,frOn:g('aFr').checked,fr:+toC(g('aFrV').value).toFixed(2),humOn:g('aHum').checked,hum:+g('aHumV').value,humH:+g('aHumH').value,batOn:g('aBat').checked,bat:+g('aBatV').value,muOn:g('aMu').checked,mu:+g('aMuV').value||30};
+    const def=alp({zone:s.zone,al:{}});s.al={};Object.keys(all).forEach(k=>{if(all[k]!==def[k]&&!(typeof all[k]==='number'&&Math.abs(all[k]-def[k])<0.01))s.al[k]=all[k]});     // seuls les écarts avec les valeurs de la zone sont mémorisés
+    save();m.remove();build();renderSettings()}
+  g('cdZ').onchange=()=>{const d=alp({zone:g('cdZ').value,al:{}});g('aHi').checked=d.hiOn;g('aHiV').value=cvv(d.hi);g('aHiM').value=d.hiMin;g('aFr').checked=d.frOn;g('aFrV').value=cvv(d.fr);g('aHum').checked=d.humOn;g('aHumV').value=d.hum;g('aHumH').value=d.humH}}
+/* ---------- Bluetooth direct ---------- */
+const BLE={mode:'',n:0,err:'',on:false};
+function bleCap(r){try{const md=r&&r.manufacturerData&&(r.manufacturerData['1177']||r.manufacturerData[1177]);if(md){const d=feedBle(r.device&&r.device.deviceId,md,r.rssi);if(d)BLE.n++}}catch(e){}}
+function bleInfo(){
+  if(NATIVE){try{plug('BluetoothLe');return{k:'android',t:T('Android : lecture directe possible si l\'extension Bluetooth est présente dans cette version de l\'appli.')}}catch(e){return{k:'none',t:T('Android : cette version de l\'appli ne contient pas l\'extension Bluetooth ; utilise le Cerbo ou Signal K.')}}}
+  if(typeof navigator!=='undefined'&&navigator.bluetooth&&navigator.bluetooth.requestDevice)return{k:'web',t:MAC?T('Mac : Web Bluetooth ; la réception des annonces dépend de la version d\'Electron.'):T('Navigateur : Web Bluetooth (Chrome, Edge) ; la réception des annonces dépend de la version et des réglages du navigateur.')};
+  return{k:'none',t:T('Ce navigateur ne sait pas lire le Bluetooth ; utilise le Cerbo ou Signal K.')}}
+async function bleStart(){BLE.err='';
+  try{if(NATIVE){const B=plug('BluetoothLe');await B.initialize({androidNeverForLocation:true});await B.addListener('onScanResult',bleCap);await B.requestLEScan({allowDuplicates:true});BLE.mode='android';BLE.on=true;C().bleOn=true;save()}
+    else if(navigator.bluetooth&&navigator.bluetooth.requestDevice){const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalManufacturerData:[0x0499]});
+      if(typeof dev.watchAdvertisements!=='function')throw new Error(T('watchAdvertisements() n\'est pas disponible dans ce navigateur'));
+      dev.addEventListener('advertisementreceived',ev=>{const md=ev.manufacturerData&&ev.manufacturerData.get(0x0499);if(md&&feedBle(dev.id,md,ev.rssi))BLE.n++});
+      await dev.watchAdvertisements();BLE.mode='web';BLE.on=true}
+    else throw new Error(bleInfo().t)}
+  catch(e){BLE.err=String(e&&e.message||e)}
+  renderSettings();UI.dirty=1;return BLE}
+if(NATIVE&&C().bleOn)setTimeout(()=>{bleStart().catch(()=>{})},4000);
+/* ---------- Réglages › Climat à bord ---------- */
+function renderSettings(){const box=q('#clSet');if(!box)return;const c=C(),det=detected(),bi=bleInfo();
+  const row=s=>{const r=reading(s);return`<div class="cl-sr"><div><b>${E(T(s.name))}</b><small>${E(ZN(s.zone))} · ${r.tc!=null?E(fT(r.tc))+' · '+E(SRCT(r.src)):E(status(s,r).t)}</small></div><button type="button" class="b sec" data-ed="${E(s.id)}">${T('Modifier')}</button></div>`};
+  box.innerHTML=`<div class="mut" style="margin:4px 0 8px">${T('Capteurs de température et d\'humidité (Ruuvi) à bord : lus par le Cerbo GX (MQTT), par Signal K ou par Bluetooth direct. Les valeurs proposées par défaut sont des propositions.')}</div>
+   <label for="clUnit">${T('Unité de température')}</label><select id="clUnit"><option value="C"${c.unit!=='F'?' selected':''}>°C</option><option value="F"${c.unit==='F'?' selected':''}>°F</option></select>
+   <label class="tg"><span>${T('Alarmes du climat')}</span><input type="checkbox" id="clAl"${c.alOn!==false?' checked':''}></label>
+   <div class="fst">${T('Capteurs')} (${c.sensors.length} / ${MAXS})</div>${c.sensors.map(row).join('')||'<div class="mut">'+T('Aucun capteur.')+'</div>'}
+   <div class="row" style="margin-top:10px"><button type="button" class="b" id="clAdd">${T('Ajouter un capteur')}</button><button type="button" class="b sec" id="clPlace">${T('Placer les capteurs sur le plan')}</button><button type="button" class="b sec" id="clOpen">${T('Ouvrir l\'écran Climat')}</button></div>
+   <div class="fst">${T('Capteurs détectés')}</div>
+   ${det.length?det.map(d=>`<div class="cl-sr"><div><b>${E(d.name)}</b><small>${E(SRCN[d.src])} · ${E(String(d.id))}${d.o&&d.o.tc!=null?' · '+E(fT(d.o.tc)):''}${d.used?' · '+E(T('déjà utilisé')):''}</small></div>${d.used?'':`<button type="button" class="b sec" data-add="${E(d.src+'|'+d.id)}">${T('Ajouter')}</button>`}</div>`).join(''):'<div class="mut">'+T('Aucun capteur détecté pour le moment (Cerbo non connecté, rien reçu en Bluetooth).')+'</div>'}
+   ${det.some(d=>!d.used)?`<div class="row" style="margin-top:8px"><button type="button" class="b sec" id="clAuto">${T('Associer automatiquement')}</button></div>`:''}
+   <div class="fst">${T('Bluetooth direct')}</div><div class="mut">${E(bi.t)}</div>
+   <div class="row" style="margin-top:8px"><button type="button" class="b sec" id="clBle"${bi.k==='none'?' disabled':''}>${T('Écouter les Ruuvi')}</button><span class="mut" id="clBleSt">${BLE.on?E(T('à l\'écoute'))+' · '+BLE.n+' '+T('annonces'):''}${BLE.err?' · '+E(BLE.err):''}</span></div>
+   <div class="fst">${T('Historique')}</div><div class="mut">${T('Un point toutes les 5 minutes pendant 7 jours, puis un point par heure pendant 90 jours (min, moyenne, max), tant que l\'appli tourne. Inclus dans la sauvegarde JSON.')}</div>
+   <div class="row" style="margin-top:8px"><button type="button" class="b sec" id="clCsv">${T('Exporter en CSV')}</button><button type="button" class="b sec" id="clCsv30">${T('Exporter 90 jours (CSV)')}</button><button type="button" class="b danger" id="clClr">${T('Effacer l\'historique')}</button></div>`;
+  const b=(i,f)=>{const e=q(i,box);if(e)e.onclick=f};
+  qa('[data-ed]',box).forEach(x=>x.onclick=()=>editor(x.dataset.ed));
+  qa('[data-add]',box).forEach(x=>x.onclick=()=>{const k=x.dataset.add,i=k.indexOf('|'),src=k.slice(0,i),id=k.slice(i+1),d=det.find(z=>z.src===src&&String(z.id)===id);if(!d)return;
+    if(!assignTo(d))addSensor({name:d.name,zone:guessZone(d.name),[src]:String(d.id)});save();renderSettings();if(shown())build()});
+  b('#clAdd',()=>{const s=addSensor();if(s){renderSettings();editor(s.id)}});b('#clPlace',()=>{UI.place=true;go('climat')});b('#clOpen',()=>go('climat'));
+  b('#clAuto',()=>{const n=autoAssoc();toast(n+' '+T('capteur(s) associé(s)'));renderSettings()});b('#clBle',()=>bleStart());
+  b('#clCsv',()=>{UI.rng='7d';exportCsv()});b('#clCsv30',()=>{UI.rng='30d';exportCsv()});
+  b('#clClr',()=>{if(confirm(T('Effacer tout l\'historique du climat ?'))){HI.d={};HI.dirty=false;if(HI.db){try{HI.db.transaction('h','readwrite').objectStore('h').clear()}catch(e){}}UI.ckey='';toast(T('Historique effacé'))}});
+  const u=q('#clUnit',box);if(u)u.onchange=()=>{c.unit=u.value;save();UI.ckey='';renderSettings();if(shown())build()};
+  const al=q('#clAl',box);if(al)al.onchange=()=>{c.alOn=al.checked;save()}}
+/* ---------- Sauvegarde ---------- */
+function exportBackup(){const h={};Object.entries(HI.d).forEach(([id,d])=>{h[id]={f:packRows(d.f),h:packRows(d.h)}});return{v:1,cfg:JSON.parse(JSON.stringify(C())),hist:h}}
+function importBackup(b){if(!b||typeof b!=='object')return 0;let n=0;
+  if(b.cfg&&Array.isArray(b.cfg.sensors)&&b.cfg.sensors.length&&b.cfg.sensors.length<=MAXS){cfg.clim=b.cfg;save()}
+  Object.entries(b.hist||{}).forEach(([id,d])=>{const o=hget(id);['f','h'].forEach(k=>{const have=new Set(o[k].map(r=>r[0]));(d[k]||[]).forEach(r=>{if(!have.has(r[0])){o[k].push(r.slice());n++}});o[k].sort((a,b)=>a[0]-b[0])})});
+  HI.dirty=true;hSave();return n}
+/* ---------- Aide (5 langues) ---------- */
+const HELP_CL=[["Climat à bord (capteurs Ruuvi)","Klimaat aan boord (Ruuvi-sensoren)","Onboard climate (Ruuvi sensors)","Klima an Bord (Ruuvi-Sensoren)","Clima a bordo (sensores Ruuvi)"],[
+ ["L'onglet « Climat » (menu latéral sur grand écran, « Plus » sur smartphone) montre le plan du bateau vu de dessus, étrave en haut et bâbord à gauche, avec la température et l'humidité de chaque capteur Ruuvi. Touche un capteur pour voir son détail et ses courbes (24 h, 7 j, 30 j). « ⋯ » permet de modifier, ajouter, placer les capteurs en les faisant glisser, exporter en CSV.","Het tabblad “Klimaat” (zijmenu op een groot scherm, “Meer” op een smartphone) toont het bovenaanzicht van de boot, voorsteven boven en bakboord links, met temperatuur en vochtigheid van elke Ruuvi-sensor. Tik op een sensor voor details en grafieken (24 u, 7 d, 30 d). Met “⋯” pas je aan, voeg je toe, plaats je sensoren door te slepen en exporteer je naar CSV.","The “Climate” tab (side menu on a large screen, under “More” on a phone) shows the boat from above, bow at the top and port on the left, with the temperature and humidity of each Ruuvi sensor. Tap a sensor for its details and curves (24 h, 7 d, 30 d). “⋯” lets you edit, add, place sensors by dragging them, and export to CSV.","Der Reiter „Klima“ (Seitenmenü auf großem Bildschirm, unter „Mehr“ am Smartphone) zeigt das Boot von oben, Bug oben und Backbord links, mit Temperatur und Feuchte jedes Ruuvi-Sensors. Tippe auf einen Sensor für Details und Kurven (24 h, 7 T, 30 T). Mit „⋯“ bearbeitest, ergänzt und platzierst du Sensoren per Ziehen und exportierst als CSV.","La pestaña «Clima» (menú lateral en pantalla grande, en «Más» en el móvil) muestra el barco visto desde arriba, proa arriba y babor a la izquierda, con la temperatura y la humedad de cada sensor Ruuvi. Toca un sensor para ver su detalle y sus curvas (24 h, 7 d, 30 d). «⋯» permite modificar, añadir, colocar los sensores arrastrándolos y exportar a CSV."],
+ ["Sources, par priorité : 1) le Cerbo GX (Venus OS 2.80 ou plus), lu en MQTT sur WebSocket avec l'adresse saisie dans « Bateau et connexion » : il ne relaie QUE les Ruuvi qu'il a lui-même appairés, et Victron signale que le Bluetooth intégré du Cerbo n'est pas assez fiable pour les Ruuvi (adaptateur USB conseillé) ; 2) le Bluetooth direct (annonces Ruuvi, format 5 « RAWv2 »), si l'appareil le permet ; 3) Signal K (chemins environment.inside.*). La source utilisée est affichée pour chaque capteur.","Bronnen, op volgorde van voorrang: 1) de Cerbo GX (Venus OS 2.80 of hoger), gelezen via MQTT over WebSocket met het adres uit “Boot en verbinding”: hij geeft ALLEEN de Ruuvi's door die hij zelf heeft gekoppeld, en Victron meldt dat de ingebouwde Bluetooth van de Cerbo niet betrouwbaar genoeg is voor Ruuvi (USB-adapter aanbevolen); 2) directe Bluetooth (Ruuvi-advertenties, formaat 5 “RAWv2”), als het toestel dat toelaat; 3) Signal K (paden environment.inside.*). De gebruikte bron staat bij elke sensor.","Sources, in priority order: 1) the Cerbo GX (Venus OS 2.80 or later), read over MQTT on WebSocket with the address entered in “Boat and connection”: it ONLY relays the Ruuvi tags it has paired itself, and Victron notes that the Cerbo's built-in Bluetooth is not reliable enough for Ruuvi (a USB adapter is advised); 2) direct Bluetooth (Ruuvi advertisements, format 5 “RAWv2”), if the device allows it; 3) Signal K (environment.inside.* paths). The source in use is shown for each sensor.","Quellen in dieser Rangfolge: 1) der Cerbo GX (Venus OS 2.80 oder neuer), gelesen per MQTT über WebSocket mit der Adresse aus „Boot und Verbindung“: Er gibt NUR die Ruuvi weiter, die er selbst gekoppelt hat, und Victron weist darauf hin, dass das eingebaute Bluetooth des Cerbo für Ruuvi nicht zuverlässig genug ist (USB-Adapter empfohlen); 2) direktes Bluetooth (Ruuvi-Advertisements, Format 5 „RAWv2“), wenn das Gerät es erlaubt; 3) Signal K (Pfade environment.inside.*). Die verwendete Quelle steht bei jedem Sensor.","Fuentes, por prioridad: 1) el Cerbo GX (Venus OS 2.80 o superior), leído por MQTT sobre WebSocket con la dirección indicada en «Barco y conexión»: SOLO retransmite los Ruuvi que él mismo ha emparejado, y Victron advierte de que el Bluetooth integrado del Cerbo no es lo bastante fiable para Ruuvi (se aconseja un adaptador USB); 2) Bluetooth directo (anuncios Ruuvi, formato 5 «RAWv2»), si el dispositivo lo permite; 3) Signal K (rutas environment.inside.*). La fuente usada se muestra en cada sensor."],
+ ["Une mesure de plus de 5 minutes est considérée comme absente : la tuile est grisée avec « Pas de mesure depuis… » et aucune valeur n'est inventée. Un Ruuvi posé dans un frigo métallique (cage de Faraday) émet mal : place-le près de la porte ou du joint, ou dans un compartiment plastique.","Een meting ouder dan 5 minuten geldt als afwezig: de tegel wordt grijs met “Geen meting sinds…” en er wordt nooit een waarde verzonnen. Een Ruuvi in een metalen koelkast (kooi van Faraday) zendt slecht uit: plaats hem bij de deur of de rubber, of in een kunststof vak.","A reading older than 5 minutes counts as missing: the tile turns grey with “No reading for…” and no value is ever invented. A Ruuvi inside a metal fridge (a Faraday cage) transmits poorly: put it near the door or the seal, or in a plastic compartment.","Eine Messung, die älter als 5 Minuten ist, gilt als fehlend: Die Kachel wird grau mit „Keine Messung seit…“, und es wird nie ein Wert erfunden. Ein Ruuvi in einem Metallkühlschrank (Faradayscher Käfig) sendet schlecht: Lege ihn nahe an Tür oder Dichtung oder in ein Kunststofffach.","Una medida de más de 5 minutos se considera ausente: la tarjeta se pone gris con «Sin medida desde…» y nunca se inventa un valor. Un Ruuvi dentro de una nevera metálica (jaula de Faraday) emite mal: colócalo cerca de la puerta o de la junta, o en un compartimento de plástico."],
+ ["Point de rosée (formule de Magnus, constantes b = 17,62 et c = 243,12 °C) : γ = ln(HR/100) + b·T/(c+T), Td = c·γ/(b−γ). Une surface plus froide que le point de rosée se couvre de condensation : c'est l'indicateur utile pour la moisissure en cabine.","Dauwpunt (formule van Magnus, constanten b = 17,62 en c = 243,12 °C): γ = ln(RV/100) + b·T/(c+T), Td = c·γ/(b−γ). Een oppervlak dat kouder is dan het dauwpunt beslaat: dat is de nuttige indicator voor schimmel in de kajuit.","Dew point (Magnus formula, constants b = 17.62 and c = 243.12 °C): γ = ln(RH/100) + b·T/(c+T), Td = c·γ/(b−γ). A surface colder than the dew point gets condensation: it is the useful indicator for mould in the cabin.","Taupunkt (Magnus-Formel, Konstanten b = 17,62 und c = 243,12 °C): γ = ln(rF/100) + b·T/(c+T), Td = c·γ/(b−γ). Eine Fläche, die kälter als der Taupunkt ist, beschlägt: der nützliche Indikator für Schimmel in der Kajüte.","Punto de rocío (fórmula de Magnus, constantes b = 17,62 y c = 243,12 °C): γ = ln(HR/100) + b·T/(c+T), Td = c·γ/(b−γ). Una superficie más fría que el punto de rocío se cubre de condensación: es el indicador útil para el moho en la cabina."],
+ ["Alarmes (Réglages › Climat à bord, ou « ⋯ › Modifier ce capteur ») : frigo au-dessus de 8 °C pendant 20 min, cale moteur au-dessus de 70 °C, humidité de cabine au-dessus de 70 % pendant 6 h, gel sous 2 °C, pile sous 2,4 V, capteur muet depuis 30 min. Ce sont des PROPOSITIONS, à adapter à ton bateau ; chaque alarme a un délai et une hystérésis pour éviter les fausses alertes, et peut être désactivée. Les alarmes ne sont pas actives en mode démo. C'est une aide à la décision : elle ne garantit ni la conservation des aliments ni la sécurité du bateau.","Alarmen (Instellingen › Klimaat aan boord, of “⋯ › Deze sensor aanpassen”): koelkast boven 8 °C gedurende 20 min, motorruim boven 70 °C, kajuitvochtigheid boven 70 % gedurende 6 u, vorst onder 2 °C, batterij onder 2,4 V, sensor stil sinds 30 min. Dit zijn VOORSTELLEN, pas ze aan je boot aan; elke alarm heeft een vertraging en hysterese tegen valse meldingen en kan worden uitgezet. Alarmen zijn niet actief in demomodus. Dit is een beslissingshulp: het garandeert noch de houdbaarheid van voedsel noch de veiligheid van de boot.","Alarms (Settings › Onboard climate, or “⋯ › Edit this sensor”): fridge above 8 °C for 20 min, engine bilge above 70 °C, cabin humidity above 70 % for 6 h, frost below 2 °C, battery below 2.4 V, sensor silent for 30 min. These are SUGGESTIONS, adapt them to your boat; each alarm has a delay and hysteresis to avoid false alerts, and can be turned off. Alarms are not active in demo mode. This is a decision aid: it guarantees neither food preservation nor the safety of the boat.","Alarme (Einstellungen › Klima an Bord, oder „⋯ › Diesen Sensor bearbeiten“): Kühlschrank über 8 °C für 20 Min., Motorraum über 70 °C, Kajütenfeuchte über 70 % für 6 Std., Frost unter 2 °C, Batterie unter 2,4 V, Sensor stumm seit 30 Min. Das sind VORSCHLÄGE, passe sie an dein Boot an; jeder Alarm hat Verzögerung und Hysterese gegen Fehlalarme und lässt sich abschalten. Im Demomodus sind die Alarme nicht aktiv. Dies ist eine Entscheidungshilfe: Sie garantiert weder die Haltbarkeit von Lebensmitteln noch die Sicherheit des Bootes.","Alarmas (Ajustes › Clima a bordo, o «⋯ › Modificar este sensor»): nevera por encima de 8 °C durante 20 min, sentina del motor por encima de 70 °C, humedad de cabina por encima del 70 % durante 6 h, helada por debajo de 2 °C, pila por debajo de 2,4 V, sensor mudo desde hace 30 min. Son PROPUESTAS, adáptalas a tu barco; cada alarma tiene un retardo y una histéresis para evitar falsas alertas, y puede desactivarse. Las alarmas no están activas en modo demo. Es una ayuda a la decisión: no garantiza ni la conservación de los alimentos ni la seguridad del barco."],
+ ["Historique : un point toutes les 5 minutes pendant 7 jours, puis un point par heure pendant 90 jours (minimum, moyenne, maximum), enregistré sur cet appareil tant que l'appli tourne (rien n'est enregistré quand elle est fermée). Il est inclus dans la sauvegarde JSON ; l'export CSV est dans « ⋯ ». Pas de synchronisation avec le Raspberry Pi pour l'instant.","Geschiedenis: een punt per 5 minuten gedurende 7 dagen, daarna een punt per uur gedurende 90 dagen (minimum, gemiddelde, maximum), op dit toestel opgeslagen zolang de app draait (niets wordt opgeslagen als ze gesloten is). Opgenomen in de JSON-back-up; CSV-export staat onder “⋯”. Voorlopig geen synchronisatie met de Raspberry Pi.","History: one point every 5 minutes for 7 days, then one point per hour for 90 days (minimum, average, maximum), stored on this device while the app is running (nothing is recorded when it is closed). It is included in the JSON backup; CSV export is under “⋯”. No synchronisation with the Raspberry Pi for now.","Verlauf: alle 5 Minuten ein Punkt für 7 Tage, danach ein Punkt pro Stunde für 90 Tage (Minimum, Mittel, Maximum), auf diesem Gerät gespeichert, solange die App läuft (bei geschlossener App wird nichts aufgezeichnet). Er ist in der JSON-Sicherung enthalten; der CSV-Export steht unter „⋯“. Vorerst keine Synchronisierung mit dem Raspberry Pi.","Historial: un punto cada 5 minutos durante 7 días, luego un punto por hora durante 90 días (mínimo, media, máximo), guardado en este dispositivo mientras la app está abierta (no se registra nada cuando está cerrada). Se incluye en la copia JSON; la exportación CSV está en «⋯». Sin sincronización con la Raspberry Pi por ahora."]]];
+try{HELP.splice(Math.max(1,HELP.length-1),0,HELP_CL)}catch(e){}
+/* ---------- Branchement dans l'appli ---------- */
+function tick(){if(!shown()||document.hidden)return;if(!q('#cl'))build();else upd()}
+UI.vis=()=>{const s=sec();if(s)s.classList.toggle('cl-pause',document.hidden)};
+try{GOX.push(v=>{UI.on=(v==='climat');if(v==='climat')build();if(v==='set')renderSettings()})}catch(e){}
+try{LOOK_MORE.push('climat')}catch(e){}
+{const mb=q('#moreSheet [data-go="climat"]');if(mb){const go_=()=>{try{moreClose()}catch(e){}go('climat')};mb.onclick=go_;mb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go_()}}}}
+setInterval(tick,2000);
+try{new ResizeObserver(()=>{if(shown()){fit();UI.ckey='';upd()}}).observe(document.documentElement)}catch(e){addEventListener('resize',()=>{if(shown()){fit();upd()}})}
+try{new MutationObserver(()=>{if(shown()){UI.ckey='';upd()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+{const d=q('#v-set details[data-g="climat"]');if(d)d.addEventListener('toggle',()=>{if(d.open)renderSettings()});renderSettings()}
+window.CLIMAT={decodeRuuvi,dew,feedBle,cerbo:feedCerbo,feedCerbo,addSample,series,csvOf,reading,view,status,alp,sensors,addSensor,delSensor,detected,autoAssoc,guessZone,exportBackup,importBackup,bleStart,bleCap,bleInfo,
+  LIVE,HI,UI,Z,ALS,climAlarms,sampleAll,histLoaded,build,upd,renderSettings,editor,menu,tcol,fAge,flush:hSave,mergeRows,bytesOf,C,BLE};
 })();
 </script>
 </body>
