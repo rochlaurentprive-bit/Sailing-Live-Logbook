@@ -1908,6 +1908,7 @@ Ligne de fond (route réelle, tient compte de la dérive)|Grondkoerslijn (werkel
 Laylines (selon la polaire et le vent vrai)|Laylines (volgens polaire en ware wind)|Laylines (from the polar and true wind)|Laylines (nach Polare und wahrem Wind)|Laylines (según polar y viento real)
 Longueur des lignes (minutes de navigation)|Lengte van de lijnen (minuten varen)|Line length (minutes of sailing)|Länge der Linien (Segelminuten)|Longitud de las líneas (minutos de navegación)
 Vue 3D inclinée (suit le bateau, cap en haut, bateau 3D)|Gekantelde 3D-weergave (volgt de boot, koers boven, 3D-boot)|Tilted 3D view (follows the boat, heading up, 3D boat)|Geneigte 3D-Ansicht (folgt dem Boot, Kurs oben, 3D-Boot)|Vista 3D inclinada (sigue al barco, rumbo arriba, barco 3D)
+Plus de fonctions|Meer functies|More functions|Weitere Funktionen|Más funciones
 fond {1}° · dérive {2}° {3}|grond {1}° · drift {2}° {3}|track {1}° · leeway {2}° {3}|Kurs {1}° · Abdrift {2}° {3}|fondo {1}° · deriva {2}° {3}
 layline bâbord|layline bakboord|port layline|Layline Backbord|layline babor
 layline tribord|layline stuurboord|starboard layline|Layline Steuerbord|layline estribor
@@ -5448,7 +5449,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.4-b';
+const APP_VERSION='3.0',APP_BUILD='30.5-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -10721,6 +10722,56 @@ function foldInit(){qa('#v-set .sgb.ms').forEach(m=>{if(m.dataset.fold)return;m.
 foldInit();
 top();setSync();wxGroup();
 window.L2={select,top,wxGroup};
+})();
+</script>
+<style>
+/* @@MC : carte sur petit écran — 3 petits boutons translucides, le reste dans un bandeau « … » */
+#mapMore{display:none}
+#mMore{display:none!important}
+@media(max-width:999px){
+ #mapStage #mapBtns.mc{display:flex!important;flex-direction:column;gap:8px;right:6px;top:8px;left:auto;transition:opacity .4s}
+ #mapStage #mapBtns.mc.idle{opacity:.5}
+ #mapStage #mapBtns.mc>.b{display:none!important}
+ #mapStage #mapBtns.mc>.b.mkeep{display:flex!important;position:relative;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;font-size:15px!important;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 78%,transparent)!important;border:1px solid var(--line)!important;box-shadow:0 1px 4px rgba(0,0,0,.25)!important;color:var(--tx)!important;backdrop-filter:blur(3px)}
+ #mapStage #mapBtns.mc>.b.mkeep::after{content:"";position:absolute;inset:-4px}
+ #mapStage #mapBtns.mc>.b.mkeep[aria-pressed=true]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+ #mMore.mdot::before{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:1.5px solid var(--card)}
+ #mapStage.mpo #mapBtns.mc{left:auto;right:6px}
+ .lk-relief #mapStage.mpo:has(#mapBtns.mc) #mapOv{top:8px;right:52px}
+ #mapMore{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.35);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 2px}
+ #mapMore.open{display:grid}
+ #mapMore .mmC{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+ #mapMore .mmC>.b{width:48px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:18px!important;border-radius:12px!important;display:flex;align-items:center;justify-content:center;margin:0!important}
+ #mapMore .mmC>.b[aria-pressed=true],#mapMore .mmC>.b.on{outline:2px solid var(--acc)}
+ #mapMore .mmC>span{font-size:11px;line-height:1.15;color:var(--mut);text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+</style>
+<script>
+/* @@MC-JS : boutons de carte discrets sur petit écran */
+(()=>{const bt=document.getElementById('mapBtns'),stg=document.getElementById('mapStage');if(!bt||!stg)return;
+  const KEEP=['mBoat','mAnc','mMore'],DROP=['mZin','mZout'],ORDER=[];let busy=false,idleT=0;
+  const more=document.createElement('button');more.className='b sec mkeep';more.id='mMore';more.textContent='⋯';more.setAttribute('aria-expanded','false');bt.appendChild(more);
+  const sh=document.createElement('div');sh.id='mapMore';stg.appendChild(sh);
+  const lab=b=>{let t=b.getAttribute('title')||b.getAttribute('aria-label')||b.textContent||'';try{t=tr(t)}catch(e){}return t};
+  const small=()=>innerWidth<1000&&document.documentElement.classList.contains('lk-relief');
+  const note=()=>{[...bt.children].forEach((b,i,a)=>{if(b.id&&!ORDER.includes(b.id)){const pv=a[i-1]&&a[i-1].id,k=pv?ORDER.indexOf(pv):-1;ORDER.splice(k<0?ORDER.length:k+1,0,b.id)}})};
+  const dot=()=>{const on=[...sh.querySelectorAll('.b')].some(b=>b.id!=='mAis'&&(b.getAttribute('aria-pressed')==='true'||b.classList.contains('on')||b.style.outline));more.classList.toggle('mdot',on)};
+  const close=()=>{sh.classList.remove('open');more.setAttribute('aria-expanded','false');more.textContent='⋯'};
+  const open=()=>{sh.querySelectorAll('.mmC').forEach(c=>{const b=c.firstElementChild;c.lastElementChild.textContent=lab(b);c.style.display=b.classList.contains('hide')?'none':''});sh.classList.add('open');more.setAttribute('aria-expanded','true');more.textContent='✕';wake()};
+  const wake=()=>{bt.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(!sh.classList.contains('open'))bt.classList.add('idle')},5000)};
+  const apply=()=>{if(busy)return;busy=true;try{note();const sm=small();bt.classList.toggle('mc',sm);
+    try{more.title=tr('Plus de fonctions');more.setAttribute('aria-label',more.title)}catch(e){}
+    if(sm){[...bt.children].forEach(b=>{if(!b.id||KEEP.includes(b.id)){b.classList.add('mkeep');return}if(DROP.includes(b.id))return;
+        const c=document.createElement('div');c.className='mmC';const sp=document.createElement('span');c.append(b,sp);sh.appendChild(c)});
+      [...sh.children].sort((a,b)=>ORDER.indexOf(a.firstElementChild.id)-ORDER.indexOf(b.firstElementChild.id)).forEach(c=>sh.appendChild(c))}
+    else{close();const back=[...sh.querySelectorAll('.mmC>.b')];if(back.length){back.forEach(b=>bt.appendChild(b));sh.innerHTML='';ORDER.forEach(id=>{const b=document.getElementById(id);if(b&&b.parentNode===bt)bt.appendChild(b)})}bt.classList.remove('idle')}
+    dot()}catch(e){}busy=false};
+  more.addEventListener('click',e=>{e.stopPropagation();sh.classList.contains('open')?close():open()});
+  sh.addEventListener('click',e=>{if(e.target.closest('.b'))setTimeout(()=>{close();dot()},0)});
+  stg.addEventListener('pointerdown',e=>{wake();if(sh.classList.contains('open')&&!e.target.closest('#mapMore,#mapBtns'))close()},true);
+  try{new MutationObserver(apply).observe(bt,{childList:true});new MutationObserver(dot).observe(sh,{subtree:true,attributes:true,attributeFilter:['aria-pressed','class','style']})}catch(e){}
+  addEventListener('resize',apply);try{new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}try{GOX.push(v=>{if(v==='map'){close();setTimeout(()=>{apply();wake()},80)}else close()})}catch(e){}
+  apply();wake();
 })();
 </script>
 </body>
