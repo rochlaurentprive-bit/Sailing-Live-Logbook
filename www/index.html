@@ -525,8 +525,26 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapIso" style="width:auto"> Lignes isobathes calculées (courbes de profondeur de 2 m à 2000 m, d'après les données EMODnet : indicatives, hauteur de marée non corrigée)</label>
     <label>Niveaux des isobathes (mètres, séparés par des virgules)</label><input id="isoLv" placeholder="2,5,10,20,30,50,100,200,500,1000,2000">
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="aisOn" style="width:auto"> Cibles AIS (bateaux reçus par l'AIS raccordé au réseau NMEA 2000) · touche une cible pour le détail</label>
-    <label>Alerte collision : distance de passage (CPA) inférieure à (NM)</label><input id="aisCpa" type="number" min="0.1" step="0.1">
+<details class="sg" style="margin:6px 0"><summary style="font-weight:600;color:var(--tx);cursor:pointer">Alarmes et affichage AIS</summary>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisAlarm" data-t="b" style="width:auto"> Alarme collision (bannière + son). Coupée : la cible reste rouge mais sans alarme</label>
+    <label>Distance de sécurité (CPA) : alarme si la cible passe plus près que</label><select data-ak="aisCpa" data-t="n"><option value="0.1">0,1 NM</option><option value="0.2">0,2 NM</option><option value="0.5">0,5 NM (défaut)</option><option value="1">1 NM</option><option value="2">2 NM</option></select>
+    <label>Temps avant ce passage (TCPA) : alarme si moins de</label><select data-ak="aisTcpa" data-t="n"><option value="3">3 min</option><option value="6">6 min</option><option value="12">12 min (défaut)</option><option value="20">20 min</option></select>
+    <label>Ignorer les cibles plus lentes que (bateaux au port ou au mouillage)</label><select data-ak="aisSlow" data-t="n"><option value="0">Ne pas ignorer</option><option value="0.5">0,5 nœud</option><option value="1">1 nœud (défaut)</option><option value="2">2 nœuds</option></select>
+    <label>Ignorer l'alarme quand mon bateau va moins vite que</label><select data-ak="aisOwn" data-t="n"><option value="0">Ne pas ignorer</option><option value="0.8">0,8 nœud (défaut)</option><option value="2">2 nœuds</option></select>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisProx" data-t="b" style="width:auto"> Alarme de proximité (distance simple, sans calcul de trajectoire)</label>
+    <label>Distance de proximité</label><select data-ak="aisProxD" data-t="n"><option value="0.1">0,1 NM</option><option value="0.25">0,25 NM (défaut)</option><option value="0.5">0,5 NM</option><option value="1">1 NM</option></select>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisLost" data-t="b" style="width:auto"> Alarme cible perdue (une cible proche cesse d’émettre)</label>
+    <label>Cible perdue : portée surveillée</label><select data-ak="aisLostR" data-t="n"><option value="1">1 NM</option><option value="2">2 NM (défaut)</option><option value="5">5 NM</option></select>
+    <label>Cible perdue : silence radio au bout de</label><select data-ak="aisLostMin" data-t="n"><option value="2">2 min</option><option value="3">3 min (défaut)</option><option value="5">5 min</option></select>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisSos" data-t="b" style="width:auto"> Toujours alerter pour une balise de détresse AIS (homme à la mer, EPIRB, SART)</label>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisSnd" data-t="b" style="width:auto"> Son et vibration à chaque alarme AIS</label>
+    <label>Durée du silence après « Silence »</label><select data-ak="aisSnz" data-t="n"><option value="5">5 min</option><option value="10">10 min (défaut)</option><option value="15">15 min</option></select>
+    <label>Mon MMSI (9 chiffres) : évite une alarme avec moi-même</label><input data-ak="aisMe" data-t="s" inputmode="numeric" maxlength="9" placeholder="ex. 227123456">
     <label>Masquer les cibles muettes depuis (minutes)</label><input id="aisMin" type="number" min="1" step="1">
+    <label>Longueur du vecteur de route des cibles</label><select data-ak="aisVec" data-t="n"><option value="0">Aucun</option><option value="0.5">0,5 min</option><option value="1">1 min</option><option value="3">3 min</option><option value="6">6 min (défaut)</option></select>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisRing" data-t="b" style="width:auto"> Afficher le cercle de sécurité autour de mon bateau</label>
+    <div class="muted" style="font-size:12px">Les favoris (☆) sont toujours alertés, même s'ils sont lents. Aide à la veille uniquement : elle ne remplace pas la vigie.</div>
+  </details>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="map3dCb" style="width:auto"> Vue 3D inclinée (suit le bateau, cap en haut, bateau 3D)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnHdg" style="width:auto"> Ligne de cap (là où pointe le bateau)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnCog" style="width:auto"> Ligne de fond (route réelle, tient compte de la dérive)</label>
@@ -3443,6 +3461,7 @@ function renderLive(){
 /* ---------- Signal bateau et provenance des valeurs ---------- */
 /* ---------- Alarmes d'installation : batterie, gasoil, eau, frigo ---------- */
 const AL={act:{},snz:{},shown:{}};
+const aisId=id=>/^(ais|prx|lost|sos):/.test(id);
 function alBeep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();g.gain.setValueAtTime(.12,a.currentTime+.18);g.gain.setValueAtTime(0,a.currentTime+.2);o.frequency.setValueAtTime(660,a.currentTime+.2);g.gain.setValueAtTime(.12,a.currentTime+.4);o.stop(a.currentTime+.6)}catch(e){}}
 function alCheck(){
   const bar=$('#alBar');if(!bar)return;
@@ -3462,14 +3481,24 @@ function alCheck(){
         chk('enwatch',`Passage : à ce rythme la charge tombera à ${Math.max(0,Math.round(proj))} % avant l'arrivée (réserve ${res} %). Réduis la conso ou prévois le moteur.`,proj<res,proj>res+3)}}
     if(tm!=null&&tm!==''&&!isNaN(+tm))Object.entries(D.temps).forEach(([n,x])=>{if(now-x.t>300000||x.c==null||!/frigo|fridge|koel|cong|freez|vries/i.test(n))return;chk('tmp:'+n,`${n} : ${x.c.toFixed(1)} °C (max ${tm} °C)`,x.c>+tm,x.c<+tm-1)});
   }
+  if(aisOn()){   // alarmes AIS : collision, proximité, cible perdue, détresse
+    const nm=a=>a.name||('MMSI '+a.mmsi),me=String(aisC('aisMe')),lostMs=aisC('aisLostMin')*60000;
+    Object.values(AIS.t).forEach(a=>{if(a.lat==null||String(a.mmsi)===me)return;const c=aisCalc(a),age=now-a.seen;
+      if(aisC('aisSos')&&aisSos(a.mmsi)&&age<600000){chk('sos:'+a.mmsi,`DÉTRESSE AIS : ${nm(a)} (${c?c.dist.toFixed(1)+' NM':'position reçue'})`,true,true);return}
+      if(!c||age>180000)return;
+      chk('ais:'+a.mmsi,`AIS ${nm(a)} : passage à ${c.cpa.toFixed(2)} NM dans ${Math.max(0,Math.round(c.tcpa||0))} min`,!!c.alarm,!c.danger||!c.alarm);
+      if(aisC('aisProx')){const lim=aisC('aisProxD'),slow=(a.sog||0)<aisC('aisSlow')&&!aisIsFav(a.mmsi);
+        chk('prx:'+a.mmsi,`AIS ${nm(a)} à ${c.dist.toFixed(2)} NM`,!slow&&c.dist<lim,c.dist>lim*1.2||slow)}});
+    if(aisC('aisLost'))Object.values(AIS.t).forEach(a=>{if(!a.ses||a.lat==null||String(a.mmsi)===me)return;const c=aisCalc(a),age=now-a.seen;
+      chk('lost:'+a.mmsi,`AIS ${nm(a)} : plus de signal depuis ${Math.round(age/60000)} min`,!!c&&c.dist<aisC('aisLostR')&&age>lostMs&&age<aisC('aisMin')*60000,age<lostMs)})}
   Object.keys(AL.act).forEach(id=>{if(!cond.find(c=>c.id===id))delete AL.act[id]});
   const vis=cond.filter(c=>!(AL.snz[c.id]>Date.now()));
-  vis.forEach(c=>{if(!AL.shown[c.id]){AL.shown[c.id]=1;hap('strong',[200,100,200,100,400]);alBeep()}});
+  vis.forEach(c=>{if(!AL.shown[c.id]){AL.shown[c.id]=1;if(!aisId(c.id)||aisC('aisSnd')||c.id[0]==='s'){hap('strong',[200,100,200,100,400]);alBeep()}}});
   Object.keys(AL.shown).forEach(id=>{if(!AL.act[id])delete AL.shown[id]});
   bar.classList.toggle('hide',!vis.length);
-  bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(c.msg)}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence 30 min</button></div>`).join('');
+  bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(c.msg)}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence ${aisId(c.id)?aisC('aisSnz'):30} min</button></div>`).join('');
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-al]');if(b){AL.snz[b.dataset.al]=Date.now()+30*60e3;delete AL.shown[b.dataset.al];alCheck()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-al]');if(b){AL.snz[b.dataset.al]=Date.now()+(aisId(b.dataset.al)?aisC('aisSnz'):30)*60e3;delete AL.shown[b.dataset.al];alCheck()}});
 setInterval(()=>{try{alCheck()}catch(e){}},4000);
 function updNoBoat(){
   const e=$('#noBoat');if(!e)return;
@@ -4068,7 +4097,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.14-a';
+const APP_VERSION='2.6.1',APP_BUILD='22.15-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -7365,7 +7394,7 @@ const aisIsFav=m=>aisFav().includes(m);
 function aisSaveFav(){try{const o={};aisFav().forEach(m=>{const a=AIS.t[m];if(a)o[m]={mmsi:a.mmsi,cls:a.cls,name:a.name,type:a.type,len:a.len,lat:a.lat,lon:a.lon,cog:a.cog,sog:a.sog,hdg:a.hdg,nav:a.nav,seen:a.seen}});localStorage.setItem('aisFavD',JSON.stringify(o))}catch(e){}}
 try{const o=JSON.parse(localStorage.getItem('aisFavD')||'{}');Object.values(o).forEach(a=>{AIS.t[a.mmsi]=a})}catch(e){}
 const aisStr=(b,o,n)=>{let s='';for(let i=o;i<o+n&&i<b.length;i++){const c=b[i];if(c===0||c===0xFF||c===0x40)break;s+=String.fromCharCode(c)}return s.trim()};
-function aisUpd(mmsi,o){if(!mmsi)return;const a=AIS.t[mmsi]||(AIS.t[mmsi]={mmsi,cls:'B'});Object.keys(o).forEach(k=>{if(o[k]!=null)a[k]=o[k]});a.seen=NOW();
+function aisUpd(mmsi,o){if(!mmsi)return;const a=AIS.t[mmsi]||(AIS.t[mmsi]={mmsi,cls:'B'});Object.keys(o).forEach(k=>{if(o[k]!=null)a[k]=o[k]});a.seen=NOW();a.ses=1;
   if(aisIsFav(mmsi)&&NOW()-(aisUpd.sv||0)>20000){aisUpd.sv=NOW();aisSaveFav()}
   try{if(aisOn()&&$('#v-map').classList.contains('on'))scheduleDraw()}catch(e){}}
 const AISP={
@@ -7379,6 +7408,9 @@ const AISP={
 };
 const aisType=c=>c==null?'':c===30?tr('Pêche'):c===36?tr('Voilier'):c===37?tr('Plaisance'):c===50?tr('Pilote'):c===51?tr('Secours'):c===52||c===31||c===32?tr('Remorqueur'):c===35?tr('Militaire'):c>=60&&c<70?tr('Passagers'):c>=70&&c<80?tr('Cargo'):c>=80&&c<90?tr('Pétrolier'):'';
 const AISNAV=()=>[tr('En route au moteur'),tr('Au mouillage'),tr('Non maître de sa manœuvre'),tr('Manœuvre restreinte'),tr('Contraint par son tirant d\'eau'),tr('Amarré'),tr('Échoué'),tr('Pêche'),tr('En route à la voile')];
+const AISC={aisAlarm:true,aisCpa:0.5,aisTcpa:12,aisSlow:1,aisOwn:0.8,aisProx:false,aisProxD:0.25,aisLost:false,aisLostR:2,aisLostMin:3,aisMin:10,aisMe:'',aisSnd:true,aisSnz:10,aisRing:false,aisVec:6,aisSos:true};
+const aisC=k=>cfg[k]??AISC[k];
+const aisSos=m=>/^(970|972|974)/.test(String(m));
 function aisCalc(a){   // distance, relèvement, CPA / TCPA par rapport à notre bateau
   if(!fresh('lat')||!fresh('lon'))return null;
   const dy=(a.lat-D.lat)*60,dx=(a.lon-D.lon)*Math.cos(D.lat*D2R)*60,dist=Math.hypot(dx,dy),brg=(Math.atan2(dx,dy)*R2D+360)%360;
@@ -7386,8 +7418,10 @@ function aisCalc(a){   // distance, relèvement, CPA / TCPA par rapport à notre
   const vx=st*Math.sin(ct*D2R)-so*Math.sin(co*D2R),vy=st*Math.cos(ct*D2R)-so*Math.cos(co*D2R),v2=vx*vx+vy*vy;
   let tcpa=null,cpa=dist;
   if(v2>0.01){const t=-(dx*vx+dy*vy)/v2;if(t>0){tcpa=t*60;cpa=Math.hypot(dx+vx*t,dy+vy*t)}}
-  const danger=tcpa!=null&&tcpa<=(cfg.aisTcpa||20)&&cpa<(cfg.aisCpa??0.5)&&dist<8;
-  return{dist,brg,cpa,tcpa,danger};
+  const danger=tcpa!=null&&tcpa<=aisC('aisTcpa')&&cpa<aisC('aisCpa')&&dist<12;
+  /* l'alarme (son + bannière) a ses propres filtres ; le rouge à l'écran n'en dépend pas */
+  const alarm=danger&&aisC('aisAlarm')&&String(a.mmsi)!==String(aisC('aisMe'))&&(aisIsFav(a.mmsi)||(st>=aisC('aisSlow')&&so>=aisC('aisOwn')));
+  return{dist,brg,cpa,tcpa,danger,alarm};
 }
 const aisList=()=>{const lim=NOW()-(cfg.aisMin||10)*60000;return Object.values(AIS.t).filter(a=>a.lat!=null&&(a.seen>=lim||aisIsFav(a.mmsi)))};
 /* Étiquette AIS : posée à côté de la cible, fond translucide, suit la cible */
@@ -7444,13 +7478,15 @@ function aisShip(g,a){
 function aisDraw(g,P,W,H){
   if(!aisOn())return;const L=aisList(),z=MV.z;if(!L.length)return;
   const blink=Math.floor(Date.now()/450)%2;let nd=0;const labs=[];AIS.box=null;
+  if(aisC('aisRing')&&fresh('lat')&&fresh('lon')){const o=P({lat:D.lat,lon:D.lon}),q=P({lat:D.lat+aisC('aisCpa')/60,lon:D.lon}),r=Math.hypot(q[0]-o[0],q[1]-o[1]);
+    if(r>4){g.save();g.strokeStyle='rgba(255,59,48,.85)';g.fillStyle='rgba(255,59,48,.07)';g.lineWidth=1.5;g.setLineDash([6,5]);g.beginPath();g.arc(o[0],o[1],r,0,6.2832);g.fill();g.stroke();g.restore()}}
   g.save();g.textBaseline='middle';
   L.forEach(a=>{
     const[x,y]=P(a);if(x<-60||y<-60||x>W+60||y>H+60)return;
     const c=aisCalc(a),old=NOW()-a.seen>180000,mv=(a.sog||0)>0.3,dg=c&&c.danger;if(dg)nd++;
     const col=dg?'#ff3b30':a.cls==='A'?'#ffd23f':'#4dd0e1';
     g.globalAlpha=old?.45:1;
-    if(mv){const nm=(a.sog*6/60)/60,ang=(a.cog||0)*D2R,q=P({lat:a.lat+nm*Math.cos(ang),lon:a.lon+nm*Math.sin(ang)/Math.cos(a.lat*D2R)});
+    if(mv&&aisC('aisVec')>0){const nm=(a.sog*aisC('aisVec')/60)/60,ang=(a.cog||0)*D2R,q=P({lat:a.lat+nm*Math.cos(ang),lon:a.lon+nm*Math.sin(ang)/Math.cos(a.lat*D2R)});
       g.strokeStyle=col;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(x,y);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])}
     g.save();g.translate(x,y);
     g.fillStyle=col;g.strokeStyle=AIS.sel===a.mmsi?'#fff':'#000';g.lineWidth=AIS.sel===a.mmsi?2.5:1.2;
@@ -7520,7 +7556,9 @@ function aisDemo(lat,lon,cog,dt){
 {const cb=$('#aisOn'),b=$('#mAis'),sync=()=>{cb.checked=aisOn();b.setAttribute('aria-pressed',aisOn());b.style.opacity=aisOn()?1:.45};
   const set=v=>{cfg.aisOn=v;saveCfg();sync();if(!v){AIS.sel=null;aisPanel()}scheduleDraw()};
   cb.onchange=()=>set(cb.checked);b.onclick=()=>set(!aisOn());sync();
-  $('#aisCpa').value=cfg.aisCpa??0.5;$('#aisCpa').onchange=e=>{cfg.aisCpa=Math.max(0.1,+e.target.value||0.5);saveCfg()};
+  document.querySelectorAll('[data-ak]').forEach(el=>{const k=el.dataset.ak,t=el.dataset.t,v=aisC(k);
+    if(t==='b')el.checked=!!v;else{if(t==='n'&&![...el.options].some(o=>+o.value===+v)){const o=document.createElement('option');o.value=v;o.textContent=String(v).replace('.',',');el.add(o)}el.value=v}
+    el.onchange=()=>{cfg[k]=t==='b'?el.checked:t==='n'?+el.value:el.value.replace(/\D/g,'');saveCfg();scheduleDraw();try{alCheck()}catch(e){}}});
   $('#aisMin').value=cfg.aisMin||10;$('#aisMin').onchange=e=>{cfg.aisMin=Math.max(1,+e.target.value||10);saveCfg()}}
 
 /* ---------- Check-lists et carnet d'entretien ---------- */
