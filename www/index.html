@@ -639,6 +639,19 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label>Sections de la fiche trajet</label><div class="chips" id="logSec"></div>
     <div class="mut" style="margin-top:8px">Chaque entrée enregistre toutes les données reçues du réseau NMEA 2000 ; ces choix ne changent que l'affichage.</div>
   </div></details>
+  <details class="sg" data-g="watch"><summary>Journal de bord et quart</summary><div class="sgb">
+    <div class="mut" style="margin:4px 0 8px">Journal de bord : une ligne est ajoutée pendant le trajet à intervalle régulier et à chaque événement détecté (virement, empannage, moteur, baromètre, force du vent). Aide à la décision : ne remplace ni la veille visuelle ni le journal papier réglementaire.</div>
+    <label>Une ligne de journal automatique toutes les</label><select id="sWlMin"><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option></select>
+    <label class="row" style="flex-wrap:nowrap;margin-top:14px"><input type="checkbox" id="sWOn" style="width:auto"><span>Assistant de quart activé</span></label>
+    <label>Minuteur de veille (tour d'horizon)</label><select id="sWTimer"><option value="0">Désactivé</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select>
+    <label>Cap à tenir (°, vide = pas de consigne)</label><input id="sWHdg" type="number" min="0" max="360" step="1" inputmode="numeric">
+    <label>Tolérance sur le cap (± degrés)</label><input id="sWTol" type="number" min="3" max="90" step="1" inputmode="numeric">
+    <label>Profondeur minimale (m, vide = pas de consigne)</label><input id="sWDepth" type="number" min="0" step="0.1" inputmode="decimal">
+    <label>Vent maximal, moyenne sur 2 min (nds, vide = pas de consigne)</label><input id="sWWind" type="number" min="0" step="1" inputmode="numeric">
+    <label>Alarme baromètre : chute d'au moins (hPa en 3 h, 0 = désactivée)</label><input id="sWBaro" type="number" min="0" step="0.5" inputmode="decimal">
+    <label>Chef de quart actuel</label><input id="sWChief" type="text" autocomplete="off">
+    <div class="mut" style="margin-top:8px">Chaque consigne est facultative. Les alarmes passent par le bandeau d'alarme habituel (son, vibration, silence).</div>
+  </div></details>
   <details class="sg" data-g="demo"><summary>Mode démo</summary><div class="sgb">
     <div class="mut" style="margin:4px 0 8px">Une navigation fictive mais réaliste : sortie de port au moteur, louvoyage, bon plein, vent arrière, calmes, gîte, marée, batteries… Les trajets créés sont marqués « démo ».</div>
     <label>Vitesse du temps</label><select id="sDemoSpd"><option value="1">×1 (temps réel)</option><option value="5">×5</option><option value="20">×20</option></select>
@@ -962,6 +975,90 @@ Liaison de données|Gegevensverbinding|Data link|Datenverbindung|Enlace de datos
 Enregistre les réglages pour reconnecter.|Sla de instellingen op om opnieuw te verbinden.|Save the settings to reconnect.|Speichere die Einstellungen, um neu zu verbinden.|Guarda los ajustes para reconectar.
 Données reçues|Ontvangen gegevens|Data received|Empfangene Daten|Datos recibidos
 trames|frames|frames|Frames|tramas
+Journal de bord et quart|Logboek en wacht|Logbook and watch|Logbuch und Wache|Diario de a bordo y guardia
+Journal de bord : une ligne est ajoutée pendant le trajet à intervalle régulier et à chaque événement détecté (virement, empannage, moteur, baromètre, force du vent). Aide à la décision : ne remplace ni la veille visuelle ni le journal papier réglementaire.|Logboek: tijdens de reis wordt op vaste intervallen en bij elke gedetecteerde gebeurtenis (overstag, gijpen, motor, barometer, windkracht) een regel toegevoegd. Hulp bij beslissingen: vervangt noch de visuele uitkijk noch het wettelijke papieren logboek.|Logbook: a line is added during the trip at regular intervals and at each detected event (tack, gybe, engine, barometer, wind force). Decision aid only: it replaces neither a visual lookout nor the official paper logbook.|Logbuch: Während der Fahrt wird in regelmäßigen Abständen und bei jedem erkannten Ereignis (Wende, Halse, Motor, Barometer, Windstärke) eine Zeile hinzugefügt. Entscheidungshilfe: ersetzt weder die visuelle Ausguckwache noch das vorgeschriebene Papierlogbuch.|Diario de a bordo: se añade una línea durante la travesía a intervalos regulares y en cada evento detectado (virada, trasluchada, motor, barómetro, fuerza del viento). Ayuda a la decisión: no sustituye la vigilancia visual ni el diario en papel reglamentario.
+Une ligne de journal automatique toutes les|Een automatische logregel elke|One automatic log line every|Eine automatische Logzeile alle|Una línea automática de diario cada
+Assistant de quart activé|Wachtassistent actief|Watch assistant on|Wachassistent aktiv|Asistente de guardia activado
+Minuteur de veille (tour d'horizon)|Uitkijktimer (rondkijken)|Lookout timer (look around)|Ausguck-Timer (Rundumblick)|Temporizador de vigía (mirada alrededor)
+Désactivé|Uitgeschakeld|Off|Aus|Desactivado
+Cap à tenir (°, vide = pas de consigne)|Te sturen koers (°, leeg = geen instructie)|Heading to hold (°, empty = no setting)|Zu haltender Kurs (°, leer = keine Vorgabe)|Rumbo a mantener (°, vacío = sin consigna)
+Tolérance sur le cap (± degrés)|Tolerantie op de koers (± graden)|Heading tolerance (± degrees)|Kurstoleranz (± Grad)|Tolerancia del rumbo (± grados)
+Profondeur minimale (m, vide = pas de consigne)|Minimale diepte (m, leeg = geen instructie)|Minimum depth (m, empty = no setting)|Mindesttiefe (m, leer = keine Vorgabe)|Profundidad mínima (m, vacío = sin consigna)
+Vent maximal, moyenne sur 2 min (nds, vide = pas de consigne)|Maximale wind, gemiddeld over 2 min (kn, leeg = geen instructie)|Maximum wind, 2 min average (kn, empty = no setting)|Maximaler Wind, Mittel über 2 Min (kn, leer = keine Vorgabe)|Viento máximo, media de 2 min (nd, vacío = sin consigna)
+Alarme baromètre : chute d'au moins (hPa en 3 h, 0 = désactivée)|Barometeralarm: daling van minstens (hPa in 3 u, 0 = uit)|Barometer alarm: fall of at least (hPa in 3 h, 0 = off)|Barometeralarm: Fall von mindestens (hPa in 3 Std, 0 = aus)|Alarma de barómetro: caída de al menos (hPa en 3 h, 0 = desactivada)
+Chef de quart actuel|Huidige wachtchef|Current watch leader|Aktueller Wachführer|Jefe de guardia actual
+Chaque consigne est facultative. Les alarmes passent par le bandeau d'alarme habituel (son, vibration, silence).|Elke instructie is optioneel. De alarmen gebruiken de gebruikelijke alarmbalk (geluid, trilling, stilte).|Each setting is optional. Alarms use the usual alarm banner (sound, vibration, silence).|Jede Vorgabe ist optional. Die Alarme erscheinen im üblichen Alarmbanner (Ton, Vibration, Stumm).|Cada consigna es opcional. Las alarmas usan la barra de alarma habitual (sonido, vibración, silencio).
+Quart|Wacht|Watch|Wache|Guardia
+inactif|inactief|inactive|inaktiv|inactivo
+actif|actief|active|aktiv|activo
+Prochain tour d’horizon|Volgende rondkijkronde|Next look-around|Nächster Rundumblick|Próxima mirada alrededor
+Tour d’horizon|Rondkijken|Look around|Rundumblick|Mirada alrededor
+Fait|Gedaan|Done|Erledigt|Hecho
+Tour d’horizon fait|Rondkijken gedaan|Look-around done|Rundumblick erledigt|Mirada alrededor hecha
+Tour d’horizon non acquitté|Rondkijken niet bevestigd|Look-around not acknowledged|Rundumblick nicht quittiert|Mirada alrededor sin confirmar
+Maintenant|Nu|Now|Jetzt|Ahora
+Relève|Aflossing|Handover|Wachwechsel|Relevo
+Relève de quart|Wachtaflossing|Watch handover|Wachwechsel|Relevo de guardia
+Valider la relève|Aflossing bevestigen|Confirm handover|Wachwechsel bestätigen|Confirmar el relevo
+Nom du nouveau chef de quart|Naam van de nieuwe wachtchef|Name of the new watch leader|Name des neuen Wachführers|Nombre del nuevo jefe de guardia
+＋ Ligne de journal|＋ Logregel|＋ Log line|＋ Logzeile|＋ Línea de diario
+Ligne de journal|Logregel|Log line|Logzeile|Línea de diario
+Ajouter la ligne|Regel toevoegen|Add the line|Zeile hinzufügen|Añadir la línea
+Position, cap, vitesses, vent, baromètre et profondeur sont renseignés automatiquement.|Positie, koers, snelheden, wind, barometer en diepte worden automatisch ingevuld.|Position, heading, speeds, wind, barometer and depth are filled in automatically.|Position, Kurs, Geschwindigkeiten, Wind, Barometer und Tiefe werden automatisch ausgefüllt.|La posición, el rumbo, las velocidades, el viento, el barómetro y la profundidad se rellenan automáticamente.
+Cap actuel = consigne|Huidige koers = instructie|Current heading = setting|Aktueller Kurs = Vorgabe|Rumbo actual = consigna
+Cap à tenir|Te sturen koers|Heading to hold|Zu haltender Kurs|Rumbo a mantener
+écart moy.|gem. afwijking|avg. deviation|mittl. Abweichung|desv. medio
+Profondeur min.|Min. diepte|Min. depth|Min. Tiefe|Prof. mín.
+Vent max (moy. 2 min)|Max. wind (gem. 2 min)|Max wind (2 min avg)|Max. Wind (Mittel 2 Min)|Viento máx. (media 2 min)
+Baromètre sur 3 h|Barometer over 3 u|Barometer over 3 h|Barometer über 3 Std|Barómetro en 3 h
+Chef de quart|Wachtchef|Watch leader|Wachführer|Jefe de guardia
+Écart de cap moyen|Gemiddelde koersafwijking|Average heading error|Mittlere Kursabweichung|Desvío medio de rumbo
+consigne|instructie|setting|Vorgabe|consigna
+minimum|minimum|minimum|Minimum|mínimo
+maximum|maximum|maximum|Maximum|máximo
+Vent moyen|Gemiddelde wind|Average wind|Mittlerer Wind|Viento medio
+Baromètre|Barometer|Barometer|Barometer|Barómetro
+en 3 h|in 3 u|in 3 h|in 3 Std|en 3 h
+Virement de bord|Overstag gaan|Tack|Wende|Virada por avante
+Empannage|Gijpen|Gybe|Halse|Trasluchada
+vent de|wind van|wind from|Wind von|viento de
+tribord|stuurboord|starboard|Steuerbord|estribor
+bâbord|bakboord|port|Backbord|babor
+Moteur démarré|Motor gestart|Engine started|Motor gestartet|Motor arrancado
+Moteur arrêté|Motor gestopt|Engine stopped|Motor gestoppt|Motor parado
+Vent|Wind|Wind|Wind|Viento
+force|kracht|force|Stärke|fuerza
+en hausse|toenemend|rising|zunehmend|en aumento
+en baisse|afnemend|falling|abnehmend|en descenso
+marche|aan|running|läuft|en marcha
+arrêt|uit|stopped|aus|parado
+Mot.|Mot.|Eng.|Mot.|Mot.
+Loch|Log|Log|Log|Corredera
+Voilure|Zeilvoering|Sails|Besegelung|Velas
+GV haute|Groot vol|Full main|Groß voll|Mayor completa
+GV 1 ris|Groot 1 rif|Main 1 reef|Groß 1 Reff|Mayor 1 rizo
+GV 2 ris|Groot 2 reven|Main 2 reefs|Groß 2 Reffs|Mayor 2 rizos
+GV 3 ris|Groot 3 reven|Main 3 reefs|Groß 3 Reffs|Mayor 3 rizos
+Génois|Genua|Genoa|Genua|Génova
+Foc|Fok|Jib|Fock|Foque
+Trinquette|Stormfok|Staysail|Sturmfock|Trinquete
+Spi|Spinaker|Spinnaker|Spinnaker|Spinnaker
+Gennaker|Gennaker|Gennaker|Gennaker|Gennaker
+Moteur|Motor|Engine|Motor|Motor
+Remarque|Opmerking|Remark|Bemerkung|Observación
+Modifier la ligne|Regel wijzigen|Edit the line|Zeile bearbeiten|Modificar la línea
+Chaque modification est enregistrée dans le journal d’audit.|Elke wijziging wordt vastgelegd in het auditlogboek.|Each change is recorded in the audit log.|Jede Änderung wird im Audit-Protokoll gespeichert.|Cada modificación se registra en el diario de auditoría.
+Enregistrer|Opslaan|Save|Speichern|Guardar
+Modifier voilure et remarque|Zeilvoering en opmerking wijzigen|Edit sails and remark|Besegelung und Bemerkung bearbeiten|Modificar velas y observación
+modifiée|gewijzigd|edited|geändert|modificada
+Journal de bord (tableau)|Logboek (tabel)|Logbook (table)|Logbuch (Tabelle)|Diario de a bordo (tabla)
+lignes|regels|lines|Zeilen|líneas
+Aucune ligne.|Geen regels.|No lines.|Keine Zeilen.|Ninguna línea.
+Cap compas|Kompaskoers|Compass heading|Kompasskurs|Rumbo de aguja
+Route fond|Koers over grond|Course over ground|Kurs über Grund|Rumbo sobre el fondo
+Loch du trajet|Log van de reis|Trip log|Reiselog|Corredera del trayecto
+Direction vent vrai|Richting ware wind|True wind direction|Wahre Windrichtung|Dirección viento real
+Événement|Gebeurtenis|Event|Ereignis|Evento
 dernière il y a|laatste |last one |letzte vor|última hace
 Connecté mais aucune trame NMEA reçue|Verbonden maar geen NMEA-frames ontvangen|Connected but no NMEA frame received|Verbunden, aber keine NMEA-Frames empfangen|Conectado pero ninguna trama NMEA recibida
 octets|bytes|bytes|Bytes|bytes
@@ -2224,7 +2321,7 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const MAC=!!window.carnetMac;                 // appli Mac (Electron) : liaison TCP directe avec le YDWG-02, comme sur Android
 const BOATLINK=NATIVE||MAC;
 const cfgHaptic=()=>{try{return JSON.parse(localStorage.getItem('cfg')||'{}').haptic!==false}catch(e){return true}};
-const DEF={noGo:40,boat:'Mon voilier',src:BOATLINK?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:15,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:''};
+const DEF={noGo:40,boat:'Mon voilier',src:BOATLINK?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:60,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:''};
 let cfg={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')};
 if(cfg.src==='sim')cfg.src='demo';
 if(NATIVE)document.body.classList.add('native');
@@ -3826,6 +3923,7 @@ function addLog(kind,note){
   if(!cur)return null;
   cur.log=cur.log||[];
   const e={id:uid(),t:NOW(),kind,note:note||'',d:fullData(),edited:false};
+  if(typeof wlHook==='function')try{wlHook(e,kind)}catch(x){}   // voilure, moteur, loch, direction du vent
   e.orig=JSON.parse(JSON.stringify({t:e.t,note:e.note,d:e.d}));
   cur.log.push(e);lastLog=e.t;db.put('trips',cur);
   if(openTrip===cur.id&&$('#v-trips').classList.contains('on'))showTrip(openTrip);
@@ -3861,7 +3959,7 @@ function logViz(id,d,x){
   }
   return'';
 }
-const KIND={start:'Départ',auto:'Entrée automatique',manual:'Entrée manuelle',end:'Arrivée',mob:'🆘 HOMME À LA MER',mobend:'MOB terminé'};
+const KIND={start:'Départ',auto:'Entrée automatique',manual:'Entrée manuelle',end:'Arrivée',mob:'🆘 HOMME À LA MER',mobend:'MOB terminé',event:'Événement'};
 function logCard(e,x,ph){
   const tiles=logFields().map(f=>logViz(f,e.d||{},x)).filter(Boolean).join('');
   return`<div class="le k-${e.kind}" data-e="${e.id}"><div class="leh"><span class="tm">${fmtT(e.t)}</span><span class="kd">${KIND[e.kind]||''}${e.edited?' · modifiée':''}</span><button data-edit="${e.id}" aria-label="Modifier l'entrée de ${fmtT(e.t)}">✎</button></div>
@@ -3932,6 +4030,7 @@ async function showTrip(id){
   ${(()=>{const e=enStats(t);if(!e)return'';const d=(a,b)=>a!=null&&b!=null?(b-a>0?'+':'')+num(b-a,0)+' pts':'';return`<div class="card"><b>Énergie du trajet</b><div class="rings" style="margin-top:8px">${e.a0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.a1)};--c:var(--ok)"><b>${Math.round(e.a1)}%</b></div><small>batterie : ${Math.round(e.a0)} % → ${Math.round(e.a1)} %</small></div>`:''}${e.f0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.f1)};--c:var(--warn)"><b>${Math.round(e.f1)}%</b></div><small>gasoil : ${Math.round(e.f0)} % → ${Math.round(e.f1)} % (${num(e.f0-e.f1,0)} pts)</small></div>`:''}</div><div class="mut" style="margin-top:8px">${e.ahOut||e.ahIn?`Consommé ${num(e.ahOut,1)} Ah · rechargé ${num(e.ahIn,1)} Ah`:''}${e.wh?` · solaire ${num(e.wh/1000,2)} kWh`:''}</div></div>`})()}
   ${S.map&&t.points.length>1?`<div class="card"><b>Tracé</b><div class="mut" style="margin-bottom:6px">Couleur = vitesse (bleu lent, rouge rapide). Touche un point blanc pour voir l'entrée du log.</div>${miniMap(t,true)}</div>`:''}
   ${S.charts?CHARTS.filter(c=>F.includes(c[0])).map(c=>chart(t,c[1],c[2],c[3],c[4],c[5])).join(''):''}
+  ${typeof wlTable==='function'?wlTable(t,log):''}
   <div class="row noprint" style="justify-content:space-between;margin:14px 0 8px"><b style="font:600 20px var(--num)">Journal de bord</b><button class="b" id="tAdd">＋ Entrée</button></div>
   <div class="tl">${tl||'<div class="card mut">Pas encore d\'entrée. Une entrée est ajoutée automatiquement toutes les '+cfg.logMin+' minutes pendant un trajet.</div>'}</div>
   ${notes.length?`<div class="card"><b>Notes</b>${notes.map(n=>`<div style="margin-top:6px"><span class="mut">${fmtT(n.t)} · ${esc(n.type)}</span><br>${esc(n.text)}</div>`).join('')}</div>`:''}
@@ -3951,13 +4050,14 @@ async function showTrip(id){
   $('#tPrint').onclick=()=>print();
   $('#tAdd').onclick=()=>addManualEntry(t);
   $$('[data-edit]').forEach(b=>b.onclick=()=>openLogEdit(t,b.dataset.edit));
+  if(typeof wlBind==='function')wlBind(t);
   $$('[data-goto]').forEach(c=>c.onclick=()=>{const el=$(`.le[data-e="${c.dataset.goto}"]`);if(!el)return;$$('.le.hl').forEach(h=>h.classList.remove('hl'));el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'})});
   $('#tDel').onclick=async()=>{if(!confirm('Supprimer ce trajet, ses entrées et ses photos ?'))return;if(cur&&cur.id===id)cur=null,updateRecUI();await deleteTrip(t);$('#tBack').click()};
 }
-const EDITF=[['lat','Latitude','°'],['lon','Longitude','°'],['cog','Cap fond','°'],['hdg','Cap compas','°'],['sog','Vitesse fond','nds'],['stw','Vitesse surface','nds'],['tws','Vent vrai','nds'],['twa','Angle vent vrai','°'],['aws','Vent apparent','nds'],['awa','Angle vent app.','°'],['depth','Profondeur','m'],['wTemp','Eau','°C'],['airT','Air','°C'],['baro','Pression','hPa'],['roll','Roulis','°'],['pitch','Tangage','°'],['rpm','Régime','tr/min'],['engT','Temp. moteur','°C'],['oilP','Huile','bar'],['fuelRate','Conso','L/h'],['engHours','Heures moteur','h'],['rudder','Barre','°']];
+const EDITF=[['lat','Latitude','°'],['lon','Longitude','°'],['cog','Cap fond','°'],['hdg','Cap compas','°'],['sog','Vitesse fond','nds'],['stw','Vitesse surface','nds'],['tws','Vent vrai','nds'],['twa','Angle vent vrai','°'],['aws','Vent apparent','nds'],['awa','Angle vent app.','°'],['depth','Profondeur','m'],['wTemp','Eau','°C'],['airT','Air','°C'],['baro','Pression','hPa'],['roll','Roulis','°'],['pitch','Tangage','°'],['rpm','Régime','tr/min'],['engT','Temp. moteur','°C'],['oilP','Huile','bar'],['fuelRate','Conso','L/h'],['engHours','Heures moteur','h'],['rudder','Barre','°'],['twd','Direction vent vrai','°'],['trip','Loch du trajet','NM']];
 function toLogCSV(t){
-  const h=['heure_iso','type','remarque',...EDITF.map(f=>f[0])].join(';');
-  return h+'\n'+(t.log||[]).slice().sort((a,b)=>a.t-b.t).map(e=>[new Date(e.t).toISOString(),e.kind,'"'+String(e.note||'').replace(/"/g,'""')+'"',...EDITF.map(f=>e.d?.[f[0]]==null?'':+(+e.d[f[0]]).toFixed(5))].join(';')).join('\n');
+  const h=['heure_iso','type','remarque',...EDITF.map(f=>f[0]),'voilure','moteur','evenement'].join(';');
+  return h+'\n'+(t.log||[]).slice().sort((a,b)=>a.t-b.t).map(e=>[new Date(e.t).toISOString(),e.kind,'"'+String(e.note||'').replace(/"/g,'""')+'"',...EDITF.map(f=>e.d?.[f[0]]==null?'':+(+e.d[f[0]]).toFixed(5)),'"'+String(e.sail||'').replace(/"/g,'""')+'"',e.eng==null?'':e.eng?1:0,e.ev||''].join(';')).join('\n');
 }
 async function addManualEntry(t){
   const isCur=cur&&cur.id===t.id;t.log=t.log||[];
@@ -8026,12 +8126,12 @@ function buildXlsx(t){
   const sum=[[{b:tr('Trajet')},t.name],[{b:tr('Départ')},{d:t.start}],[{b:tr('Arrivée')},t.end?{d:t.end}:tr('en cours')],[{b:tr('Distance (NM)')},+s.dist.toFixed(2)],
     [{b:tr('Durée')},fmtDur(s.dur)],[{b:tr('Vitesse moyenne (nds)')},+s.avg.toFixed(2)],[{b:tr('Vitesse max (nds)')},+s.maxS.toFixed(2)],[{b:tr('Vent max (nds)')},+s.maxW.toFixed(1)],
     [{b:tr('Au moteur')},fmtDur(s.eng)],[{b:tr('Équipage / remarques')},t.crew||''],[{b:tr('Entrées du journal')},log.length],[{b:tr('Points de trace')},t.points.length]];
-  const jh=[tr('Date et heure'),tr('Type'),tr('Remarque'),...EDITF.map(f=>tr(f[1])+(f[2]?' ('+f[2]+')':''))];
-  const jr=[jh,...log.map(e=>[{d:e.t},kn(e.kind),e.note||'',...EDITF.map(f=>{const v=e.d?.[f[0]];return v==null?null:+(+v).toFixed(5)})])];
+  const jh=[tr('Date et heure'),tr('Type'),tr('Remarque'),...EDITF.map(f=>tr(f[1])+(f[2]?' ('+f[2]+')':'')),tr('Voilure'),tr('Moteur'),tr('Événement')];
+  const jr=[jh,...log.map(e=>[{d:e.t},kn(e.kind),e.note||'',...EDITF.map(f=>{const v=e.d?.[f[0]];return v==null?null:+(+v).toFixed(5)}),e.sail||'',e.eng==null?'':e.eng?tr('marche'):tr('arrêt'),e.ev||''])];
   const th=[tr('Date et heure'),'Lat','Lon','SOG (nds)','COG (°)','TWS (nds)','TWA (°)','AWS (nds)','AWA (°)',tr('Profondeur')+' (m)',tr('Régime')+' (tr/min)'];
   const tk=['lat','lon','sog','cog','tws','twa','aws','awa','depth','rpm'];
   const trr=[th,...t.points.map(p=>[{d:p.t},...tk.map(k=>p[k]==null?null:+(+p[k]).toFixed(5))])];
-  const sheets=[[tr('Résumé'),xSheet(sum,[26,36],false)],[tr('Journal'),xSheet(jr,[17,22,40,...EDITF.map(()=>14)],true)],[tr('Trace'),xSheet(trr,[17,12,12,10,10,10,10,10,10,12,14],true)]];
+  const sheets=[[tr('Résumé'),xSheet(sum,[26,36],false)],[tr('Journal'),xSheet(jr,[17,22,40,...EDITF.map(()=>14),22,10,12],true)],[tr('Trace'),xSheet(trr,[17,12,12,10,10,10,10,10,10,12,14],true)]];
   return xlsxPack(sheets);
 }
 function xlsxPack(sheets){
@@ -8069,10 +8169,10 @@ function buildPdf(t){
   const dm2=(v,p,n)=>{if(v==null)return '';const a=Math.abs(v),d=Math.floor(a);return d+'°'+((a-d)*60).toFixed(2)+"'"+(v>=0?p:n)};
   const f1=(v,d=1)=>v==null?'':(+v).toFixed(d),f0=v=>v==null?'':Math.round(v)+'';
   const cols=[
-   {h:tr('Date et heure'),w:78,f:e=>fmtDT(e.t)},{h:tr('Type'),w:80,f:e=>kn(e.kind)},{h:tr('Position'),w:112,f:e=>e.d?.lat!=null?dm2(e.d.lat,'N','S')+' '+dm2(e.d.lon,'E','W'):''},
+   {h:tr('Date et heure'),w:78,f:e=>fmtDT(e.t)},{h:tr('Type'),w:60,f:e=>kn(e.kind)},{h:tr('Position'),w:100,f:e=>e.d?.lat!=null?dm2(e.d.lat,'N','S')+' '+dm2(e.d.lon,'E','W'):''},
    {h:tr('Cap fond')+' °',w:42,f:e=>f0(e.d?.cog)},{h:'SOG',w:32,f:e=>f1(e.d?.sog)},{h:tr('Vent vrai'),w:50,f:e=>e.d?.tws!=null?f0(e.d.tws)+' / '+f0(e.d.twa)+'°':''},
-   {h:tr('Vent apparent'),w:62,f:e=>e.d?.aws!=null?f0(e.d.aws)+' / '+f0(e.d.awa)+'°':''},{h:tr('Prof.')+' m',w:38,f:e=>f1(e.d?.depth)},{h:tr('Eau')+' °C',w:30,f:e=>f1(e.d?.wTemp)},
-   {h:tr('Air')+' °C',w:30,f:e=>f1(e.d?.airT)},{h:'hPa',w:34,f:e=>f0(e.d?.baro)},{h:tr('Régime'),w:34,f:e=>f0(e.d?.rpm)}
+   {h:tr('Vent apparent'),w:50,f:e=>e.d?.aws!=null?f0(e.d.aws)+' / '+f0(e.d.awa)+'°':''},{h:tr('Prof.')+' m',w:38,f:e=>f1(e.d?.depth)},{h:tr('Eau')+' °C',w:26,f:e=>f1(e.d?.wTemp)},
+   {h:tr('Air')+' °C',w:26,f:e=>f1(e.d?.airT)},{h:'hPa',w:28,f:e=>f0(e.d?.baro)},{h:tr('Régime'),w:30,f:e=>f0(e.d?.rpm)},{h:tr('Loch')+' NM',w:30,f:e=>f1(e.d?.trip)},{h:tr('Voilure'),w:58,f:e=>e.sail||''},{h:tr('Mot.'),w:26,f:e=>e.eng==null?'':e.eng?tr('marche'):tr('arrêt')}
   ].filter(c=>log.some(e=>c.f(e)!==''));
   const used=cols.reduce((a,c)=>a+c.w,0);cols.push({h:tr('Remarque'),w:PW-2*M-used,f:e=>e.note||''});
   const pages=[];let cs,y;
@@ -8287,6 +8387,243 @@ function aisDemo(lat,lon,cog,dt){
     if(t==='b')el.checked=!!v;else{if(t==='n'&&![...el.options].some(o=>+o.value===+v)){const o=document.createElement('option');o.value=v;o.textContent=String(v).replace('.',',');el.add(o)}el.value=v}
     el.onchange=()=>{cfg[k]=t==='b'?el.checked:t==='n'?+el.value:el.value.replace(/\D/g,'');saveCfg();scheduleDraw();try{alCheck()}catch(e){}}});
   $('#aisMin').value=cfg.aisMin||10;$('#aisMin').onchange=e=>{cfg.aisMin=Math.max(1,+e.target.value||10);saveCfg()}}
+
+/* ---------- Journal de bord réglementaire et assistant de quart ---------- */
+const WL_SAILS=[['GV haute','GV 1 ris','GV 2 ris','GV 3 ris'],['Génois','Foc','Trinquette','Spi','Gennaker'],['Moteur']];
+const WL_BFT=[1,4,7,11,17,22,28,34,41,48,56,64];   // limites hautes en nœuds, forces 0 à 11 ; au-delà : 12
+const wlBft=v=>{let f=0;while(f<WL_BFT.length&&v>=WL_BFT[f])f++;return f};
+const WL={bh:[],ws:[],dv:[],ring:false,ringAt:0,ringSnd:0,t0:NOW(),side:0,sideC:0,sideT:0,eng:null,engC:null,engT:0,bft:null,bftC:null,bftT:0,baroEv:0,pend:null,dirty:0};
+try{WL.bh=(JSON.parse(localStorage.getItem('wlBaro')||'[]')||[]).filter(x=>x&&x.t>NOW()-86400e3)}catch(e){}
+const wlOn=()=>!!cfg.wOn;
+const wlIv=()=>+cfg.wTimer||0;
+const wlTol=()=>cfg.wTol>0?+cfg.wTol:15;
+const wlHas=v=>v!=null&&v!==''&&!isNaN(+v);
+const wlAng=a=>((a%360)+540)%360-180;
+const wlTx=(s)=>tr(s);
+/* Hook appelé par addLog : complète chaque entrée (voilure, moteur, direction du vent, loch du trajet) sans changer le format existant */
+function wlHook(e,kind){
+  if(!cur)return;
+  const p=WL.pend;WL.pend=null;
+  if(kind==='start')cur.sail='';
+  if(p){if(p.sail!=null)cur.sail=p.sail;if(p.ev)e.ev=p.ev}
+  e.sail=cur.sail||'';
+  e.eng=fresh('rpm')?D.rpm>300:null;
+  e.d=e.d||{};
+  const twd=fresh('twd')?D.twd:(fresh('hdg')&&fresh('twa')?(D.hdg+D.twa+360)%360:null);
+  if(twd!=null)e.d.twd=Math.round(twd);
+  try{e.d.trip=+tripStats(cur).dist.toFixed(2)}catch(x){}
+}
+function wlEvent(ev,txt){if(!cur||window.PIBOX)return;WL.pend={ev};addLog('event',txt)}
+/* Détection des événements (toutes les 2 s) */
+function wlBaroDelta(now){
+  if(!fresh('baro')||!WL.bh.length)return null;
+  const tg=now-3*3600e3;let b=null;
+  WL.bh.forEach(s=>{const d=Math.abs(s.t-tg);if(d<=15*60e3&&(!b||d<Math.abs(b.t-tg)))b=s});
+  return b?D.baro-b.v:null;
+}
+function wlSample(){
+  const now=NOW();
+  if(fresh('baro')&&(!WL.bh.length||now-WL.bh[WL.bh.length-1].t>=600e3)){
+    WL.bh.push({t:now,v:D.baro});WL.bh=WL.bh.filter(x=>x.t>now-86400e3);try{localStorage.setItem('wlBaro',JSON.stringify(WL.bh))}catch(e){}}
+  if(fresh('tws'))WL.ws.push({t:now,v:D.tws});WL.ws=WL.ws.filter(x=>x.t>now-120e3);
+  const h=fresh('hdg')?D.hdg:fresh('cog')?D.cog:null;
+  if(wlHas(cfg.wHdg)&&h!=null)WL.dv.push({t:now,v:Math.abs(wlAng(h-cfg.wHdg))});
+  WL.dv=WL.dv.filter(x=>x.t>now-120e3);
+  // changement d'amure : signe de l'angle du vent apparent tenu 30 s
+  if(fresh('awa')&&Math.abs(D.awa)>=15){
+    const s=D.awa>0?1:-1;
+    if(!WL.side)WL.side=s;
+    else if(s===WL.side)WL.sideC=0;
+    else{if(WL.sideC!==s){WL.sideC=s;WL.sideT=now}
+      else if(now-WL.sideT>=30e3){const a=Math.abs(D.awa);WL.side=s;WL.sideC=0;
+        wlEvent(a<90?'tack':'gybe',(a<90?tr('Virement de bord'):tr('Empannage'))+' : '+tr('vent de')+' '+(s>0?tr('tribord'):tr('bâbord')))}}}
+  // moteur
+  if(fresh('rpm')){
+    const on=D.rpm>300;
+    if(WL.eng==null)WL.eng=on;
+    else if(on===WL.eng)WL.engC=null;
+    else{if(WL.engC!==on){WL.engC=on;WL.engT=now}
+      else if(now-WL.engT>=10e3){WL.eng=on;WL.engC=null;wlEvent(on?'engon':'engoff',on?tr('Moteur démarré'):tr('Moteur arrêté'))}}}
+  // force du vent (moyenne 60 s) : nouveau seuil Beaufort tenu 5 min
+  const w=WL.ws.filter(x=>x.t>now-60e3);
+  if(w.length>=3){
+    const m=w.reduce((a,x)=>a+x.v,0)/w.length,f=wlBft(m);
+    if(WL.bft==null)WL.bft=f;
+    else if(f===WL.bft)WL.bftC=null;
+    else{if(WL.bftC!==f){WL.bftC=f;WL.bftT=now}
+      else if(now-WL.bftT>=300e3){const up=f>WL.bft;WL.bft=f;WL.bftC=null;wlEvent('bft',tr('Vent')+' : '+tr('force')+' '+f+' Bf ('+num(m,0)+' '+tr('nds')+', '+(up?tr('en hausse'):tr('en baisse'))+')')}}}
+  // baromètre : variation d'au moins 3 hPa en 3 h
+  const bd=wlBaroDelta(now),thr=+cfg.wBaro>0?+cfg.wBaro:3;
+  if(bd!=null&&Math.abs(bd)>=thr&&now-WL.baroEv>3*3600e3){WL.baroEv=now;wlEvent('baro',tr('Baromètre')+' : '+(bd>0?'+':'')+num(bd,1)+' hPa '+tr('en 3 h'))}
+}
+const wlMean=(a,minSpan)=>a.length>=3&&a[a.length-1].t-a[0].t>=minSpan?a.reduce((s,x)=>s+x.v,0)/a.length:null;
+/* Alarmes de quart (bandeau d'alarme habituel) */
+AL.extra.push((chk,now)=>{
+  const on=wlOn();
+  chk('wwatch',tr('Tour d’horizon non acquitté'),on&&WL.ring&&now-WL.ringAt>=120e3,!on||!WL.ring);
+  const hd=wlMean(WL.dv,60e3),tol=wlTol();
+  chk('whdg',tr('Écart de cap moyen')+' '+Math.round(hd||0)+'° ('+tr('consigne')+' '+cfg.wHdg+'° ±'+tol+'°)',on&&wlHas(cfg.wHdg)&&hd!=null&&hd>tol,!on||!wlHas(cfg.wHdg)||hd==null||hd<tol*0.8);
+  chk('wdepth',tr('Profondeur')+' '+num(D.depth)+' m ('+tr('minimum')+' '+cfg.wDepth+' m)',on&&wlHas(cfg.wDepth)&&fresh('depth')&&D.depth<+cfg.wDepth,!on||!wlHas(cfg.wDepth)||!fresh('depth')||D.depth>+cfg.wDepth+0.3);
+  const wm=wlMean(WL.ws,60e3);
+  chk('wwind',tr('Vent moyen')+' '+num(wm,0)+' '+tr('nds')+' ('+tr('maximum')+' '+cfg.wWind+' '+tr('nds')+')',on&&wlHas(cfg.wWind)&&wm!=null&&wm>+cfg.wWind,!on||!wlHas(cfg.wWind)||wm==null||wm<+cfg.wWind-1);
+  const bd=wlBaroDelta(now),thr=cfg.wBaro==null||cfg.wBaro===''?3:+cfg.wBaro;
+  chk('wbaro',tr('Baromètre')+' : '+num(bd,1)+' hPa '+tr('en 3 h'),on&&thr>0&&bd!=null&&bd<=-thr,!on||thr<=0||bd==null||bd>-thr+0.5);
+});
+/* Minuteur de veille */
+function wlSoft(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=660;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.08,a.currentTime+0.15);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+0.9);o.start();o.stop(a.currentTime+1)}catch(e){}}
+function wlRing(){WL.ring=true;WL.ringAt=NOW();WL.ringSnd=NOW();hap('strong',[300,150,300]);wlSoft();wlRender()}
+function wlAck(){WL.ring=false;WL.t0=NOW();wlRender();try{alCheck()}catch(e){}}
+function wlTick(){
+  const now=NOW();
+  if(wlOn()&&wlIv()>0){
+    if(!WL.ring&&now>=WL.t0+wlIv()*60e3)wlRing();
+    else if(WL.ring&&now-WL.ringSnd>=30e3){WL.ringSnd=now;wlSoft()}
+  }else if(WL.ring){WL.ring=false}
+  wlRender();
+}
+/* Interface : carte « Quart » (onglet Direct), bandeau, bouton de ligne manuelle */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`.le.k-event::before{background:var(--warn)}
+#wlBan{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:45;background:var(--card);border:2px solid var(--warn);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#wlBan b{font-size:17px;color:var(--warn)}#wlBan .b{min-height:44px;white-space:nowrap}
+#wlCard{padding:0;margin-bottom:10px}#wlCard>summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:600}
+#wlCard>summary::-webkit-details-marker{display:none}#wlCard .wlb{padding:0 14px 14px}
+#wlCard .wlcd{font:700 30px var(--num);color:var(--num)}#wlCard .b{min-height:44px}
+#wlCard .wls{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.wlt{padding:0}.wlt>summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;font-weight:600}.wlt>summary::-webkit-details-marker{display:none}
+.wlr{border-top:1px solid var(--line)}.wlr>summary{list-style:none;cursor:pointer;padding:9px 14px;min-height:44px;display:grid;grid-template-columns:48px 1fr;gap:2px 8px;align-items:center}
+.wlr>summary::-webkit-details-marker{display:none}.wlr .tm{font:600 15px var(--num);grid-row:span 2}.wlr .hd{font-weight:600;font-size:14px}.wlr .sm{font-size:12px;color:var(--mut)}
+.wlr.k-event>summary .hd{color:var(--warn)}.wlr.k-mob>summary .hd{color:var(--bad)}
+.wlr .wlg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:2px 14px 12px;font-size:14px}.wlr .wlg small{display:block;color:var(--mut);font-size:11px}.wlr .wlg .w2{grid-column:span 2}
+.wlsail{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}`;
+  document.head.appendChild(st);
+  const ban=document.createElement('div');ban.id='wlBan';ban.className='hide';ban.setAttribute('role','alert');
+  ban.innerHTML='<b>🔭 Tour d’horizon</b><button class="b" type="button" id="wlAck">Fait</button>';
+  document.body.appendChild(ban);$('#wlAck').onclick=wlAck;
+  const card=document.createElement('details');card.id='wlCard';card.className='card hide';
+  card.innerHTML=`<summary><span>Quart</span><span class="mut" id="wlSum"></span></summary><div class="wlb">
+   <label class="chip" style="margin:4px 0 8px"><input type="checkbox" id="wlOnC"><span>Assistant de quart activé</span></label>
+   <div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:center"><div><small class="mut">Prochain tour d’horizon</small><div class="wlcd" id="wlCd">--</div></div><button class="b" type="button" id="wlDone">Tour d’horizon fait</button></div>
+   <div id="wlSt" style="margin:8px 0"></div>
+   <div class="row"><button class="b sec" type="button" id="wlRel">Relève</button><button class="b sec" type="button" id="wlAdd">＋ Ligne de journal</button><button class="b sec" type="button" id="wlHdgNow">Cap actuel = consigne</button></div></div>`;
+  const rec=$('#btnRec');rec.parentNode.insertBefore(card,rec);
+  const row=document.createElement('div');row.id='wlLogRow';row.className='row noprint hide';row.style.marginBottom='8px';
+  row.innerHTML='<button class="b" type="button" id="wlAdd2">＋ Ligne de journal</button>';
+  const tl=$('#tripList');tl.parentNode.insertBefore(row,tl);
+  $('#wlAdd').onclick=$('#wlAdd2').onclick=()=>wlManual();
+  $('#wlDone').onclick=wlAck;$('#wlRel').onclick=wlRelief;
+  $('#wlOnC').onchange=e=>{cfg.wOn=e.target.checked;if(cfg.wOn)WL.t0=NOW();saveCfg();wlSyncSet();wlRender()};
+  $('#wlHdgNow').onclick=()=>{const h=fresh('hdg')?D.hdg:fresh('cog')?D.cog:null;if(h==null)return;cfg.wHdg=Math.round(h)%360;WL.dv=[];saveCfg();wlSyncSet();wlRender()};
+})();
+function wlRender(){
+  const card=$('#wlCard');if(!card)return;
+  const show=!!cur||wlOn();card.classList.toggle('hide',!show);
+  $('#wlLogRow').classList.toggle('hide',!cur);
+  $('#wlBan').classList.toggle('hide',!(wlOn()&&WL.ring));
+  if(!show)return;
+  const on=wlOn(),iv=wlIv(),now=NOW();
+  $('#wlOnC').checked=on;
+  const left=on&&iv>0?Math.max(0,WL.t0+iv*60e3-now):null,mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  $('#wlCd').textContent=!on?'--':iv<=0?tr('Désactivé'):WL.ring?tr('Maintenant'):mm(left/1000);
+  $('#wlSum').textContent=!on?tr('inactif'):iv>0?(WL.ring?'🔭 ':'')+mm((left||0)/1000):tr('actif');
+  if(card.open){
+    const L=[],hd=wlMean(WL.dv,60e3),wm=wlMean(WL.ws,60e3),bd=wlBaroDelta(now);
+    if(wlHas(cfg.wHdg))L.push([tr('Cap à tenir'),cfg.wHdg+'° ±'+wlTol()+'°  ('+tr('écart moy.')+' '+(hd==null?'--':Math.round(hd)+'°')+')']);
+    if(wlHas(cfg.wDepth))L.push([tr('Profondeur min.'),cfg.wDepth+' m  ('+(fresh('depth')?num(D.depth)+' m':'--')+')']);
+    if(wlHas(cfg.wWind))L.push([tr('Vent max (moy. 2 min)'),cfg.wWind+' '+tr('nds')+'  ('+(wm==null?'--':num(wm,0))+')']);
+    if(!(+cfg.wBaro===0))L.push([tr('Baromètre sur 3 h'),bd==null?'--':(bd>0?'+':'')+num(bd,1)+' hPa']);
+    L.push([tr('Chef de quart'),esc(cfg.wChief||'--')]);
+    $('#wlSt').innerHTML=L.map(x=>`<div class="wls"><span class="mut">${x[0]}</span><b>${x[1]}</b></div>`).join('');
+  }
+}
+/* Ligne de journal manuelle et édition (voilure, remarque) */
+function wlSailChips(sel){
+  return WL_SAILS.map(g=>g.map(s=>`<label class="chip"><input type="checkbox" data-sl="${esc(s)}" data-sg="${WL_SAILS.indexOf(g)}"${sel.includes(s)?' checked':''}><span>${esc(tr(s))}</span></label>`).join('')).join('<span style="flex-basis:100%;height:0"></span>');
+}
+function wlSailRead(m){
+  return [...m.querySelectorAll('[data-sl]')].filter(i=>i.checked).map(i=>i.dataset.sl).join(' + ');
+}
+function wlSailBind(m){
+  m.querySelectorAll('[data-sl]').forEach(i=>i.onchange=()=>{if(i.checked&&i.dataset.sg==='0')m.querySelectorAll('[data-sl][data-sg="0"]').forEach(o=>{if(o!==i)o.checked=false})});
+}
+function wlModal(title,body,ok){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-label="${esc(title)}"><div class="row" style="justify-content:space-between"><b style="font:600 20px var(--num)">${esc(title)}</b><button class="b sec" type="button" data-x>Fermer</button></div>${body}<div class="row" style="margin-top:14px"><button class="b" type="button" data-ok style="flex:1">${esc(ok)}</button></div></div>`;
+  document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('[data-x]').onclick=()=>m.remove();return m;
+}
+function wlManual(){
+  if(!cur)return;
+  const sel=(cur.sail||'').split(' + ').filter(Boolean);
+  const m=wlModal(tr('Ligne de journal'),`<div class="mut">${esc(tr('Position, cap, vitesses, vent, baromètre et profondeur sont renseignés automatiquement.'))}</div><label>${esc(tr('Voilure'))}</label><div class="wlsail">${wlSailChips(sel)}</div><label>${esc(tr('Remarque'))}</label><textarea id="wlN" rows="3"></textarea>`,tr('Ajouter la ligne'));
+  wlSailBind(m);
+  m.querySelector('[data-ok]').onclick=()=>{const sail=wlSailRead(m),note=m.querySelector('#wlN').value.trim();m.remove();WL.pend={sail};addLog('manual',note);wlRender()};
+}
+function wlRelief(){
+  const m=wlModal(tr('Relève de quart'),`<label>${esc(tr('Nom du nouveau chef de quart'))}</label><input id="wlCh" type="text" autocomplete="off" value="${esc(cfg.wChief||'')}">`,tr('Valider la relève'));
+  m.querySelector('[data-ok]').onclick=()=>{const n=m.querySelector('#wlCh').value.trim();m.remove();cfg.wChief=n;saveCfg();wlSyncSet();
+    if(cur){WL.pend={ev:'watch'};addLog('event',tr('Relève de quart')+' : '+(n||'--'))}
+    WL.ring=false;WL.t0=NOW();wlRender();try{alCheck()}catch(e){}};
+}
+function wlEdit(t,eid){
+  const e=(t.log||[]).find(q=>q.id===eid);if(!e)return;
+  const sel=(e.sail||'').split(' + ').filter(Boolean),o={sail:e.sail||'',note:e.note||''};
+  const m=wlModal(tr('Modifier la ligne'),`<label>${esc(tr('Voilure'))}</label><div class="wlsail">${wlSailChips(sel)}</div><label>${esc(tr('Remarque'))}</label><textarea id="wlN" rows="3">${esc(e.note||'')}</textarea><div class="mut" style="margin-top:8px">${esc(tr('Chaque modification est enregistrée dans le journal d’audit.'))}</div>`,tr('Enregistrer'));
+  wlSailBind(m);
+  m.querySelector('[data-ok]').onclick=async()=>{
+    const sail=wlSailRead(m),note=m.querySelector('#wlN').value.trim(),ch=[];
+    if(sail!==o.sail)ch.push({label:'Voilure',from:o.sail||null,to:sail||null,text:true});
+    if(note!==o.note)ch.push({label:'Remarque',from:o.note||null,to:note||null,text:true});
+    m.remove();if(!ch.length)return;
+    if(!e.orig)e.orig=JSON.parse(JSON.stringify({t:e.t,note:o.note,d:e.d||{}}));
+    e.sail=sail;e.note=note;e.edited=true;
+    await db.put('trips',t);await audit('entry_edit',t,e,ch);if(openTrip===t.id)showTrip(t.id);
+  };
+}
+/* Tableau « Journal de bord » du détail d'un trajet : une ligne repliable par entrée */
+function wlLine(e){
+  const d=e.d||{},f0=v=>v==null?'--':Math.round(v),k=KIND[e.kind]||e.kind;
+  const sum=[d.cog!=null?tr('Cap fond')+' '+String(f0(d.cog)%360).padStart(3,'0')+'°':'',d.sog!=null?num(d.sog)+' '+tr('nds'):'',d.tws!=null?tr('Vent')+' '+f0(d.tws)+' '+tr('nds'):'',e.sail?tr('Voilure')+' '+e.sail.split(' + ').map(tr).join(' + '):''].filter(Boolean).join(' · ');
+  const hd=e.kind==='event'&&e.note?e.note:tr(String(k).replace(/^[^\wÀ-ÿ]+/u,'').trim())+(e.kind!=='event'&&e.note?' · '+e.note:'');
+  const c=(l,v,w)=>`<div${w?' class="w2"':''}><small>${esc(tr(l))}</small>${v}</div>`;
+  const wind=d.tws!=null?`F${wlBft(d.tws)} · ${f0(d.tws)} ${esc(tr('nds'))}${d.twd!=null?' · '+String(f0(d.twd)%360).padStart(3,'0')+'°':''}`:'--';
+  return`<details class="wlr k-${e.kind}" data-we="${e.id}"><summary><span class="tm">${fmtT(e.t)}</span><span class="hd">${esc(hd)}</span><span class="sm">${esc(sum)}</span></summary><div class="wlg">
+   ${c('Position',d.lat!=null?esc(fmtPos(d.lat,d.lon)):'--',1)}${c('Cap compas',d.hdg!=null?f0(d.hdg)+'°':'--')}${c('Route fond',d.cog!=null?f0(d.cog)+'°':'--')}
+   ${c('Vitesse fond',d.sog!=null?num(d.sog)+' '+esc(tr('nds')):'--')}${c('Vitesse surface',d.stw!=null?num(d.stw)+' '+esc(tr('nds')):'--')}
+   ${c('Loch du trajet',d.trip!=null?num(d.trip)+' NM':'--')}${c('Vent vrai',wind)}${c('Baromètre',d.baro!=null?num(d.baro,0)+' hPa':'--')}
+   ${c('Profondeur',d.depth!=null?num(d.depth)+' m':'--')}${c('Moteur',e.eng==null?'--':e.eng?esc(tr('marche'))+(d.rpm!=null?' '+f0(d.rpm)+' tr/min':''):esc(tr('arrêt')))}
+   ${c('Voilure',e.sail?esc(e.sail.split(' + ').map(tr).join(' + ')):'--',1)}${c('Remarque',e.note?esc(e.note):'--',1)}
+   <div class="w2 noprint"><button class="b sec" type="button" data-wle="${e.id}">✎ ${esc(tr('Modifier voilure et remarque'))}</button>${e.edited?' <span class="mut">'+esc(tr('modifiée'))+'</span>':''}</div></div></details>`;
+}
+function wlTable(t,log){
+  log=log||(t.log||[]).slice().sort((a,b)=>a.t-b.t);
+  return`<details class="card wlt" open><summary>${esc(tr('Journal de bord (tableau)'))} <span class="mut">· ${log.length} ${esc(tr('lignes'))}</span></summary>${log.length?log.map(wlLine).join(''):'<div class="mut" style="padding:0 14px 14px">'+esc(tr('Aucune ligne.'))+'</div>'}</details>`;
+}
+function wlBind(t){$$('[data-wle]').forEach(b=>b.onclick=ev=>{ev.preventDefault();wlEdit(t,b.dataset.wle)})}
+/* Réglages */
+function wlSyncSet(){
+  const sel=$('#sWlMin');if(!sel)return;
+  if(![...sel.options].some(o=>+o.value===+cfg.logMin)){const o=document.createElement('option');o.value=cfg.logMin;o.textContent=cfg.logMin+' min';sel.appendChild(o)}
+  sel.value=String(cfg.logMin);$('#sWOn').checked=wlOn();$('#sWTimer').value=String(wlIv());
+  $('#sWHdg').value=wlHas(cfg.wHdg)?cfg.wHdg:'';$('#sWTol').value=wlTol();$('#sWDepth').value=wlHas(cfg.wDepth)?cfg.wDepth:'';
+  $('#sWWind').value=wlHas(cfg.wWind)?cfg.wWind:'';$('#sWBaro').value=cfg.wBaro==null||cfg.wBaro===''?3:cfg.wBaro;$('#sWChief').value=cfg.wChief||'';
+  const o=$('#sLogMin');if(o)o.value=cfg.logMin;
+}
+(function(){
+  const num_=(id,k,nullable)=>$(id).onchange=e=>{const v=e.target.value.trim().replace(',','.');
+    if(nullable&&(v===''||isNaN(+v)))delete cfg[k];else if(!isNaN(+v)&&v!=='')cfg[k]=+v;
+    if(k==='wHdg')WL.dv=[];saveCfg();wlSyncSet();wlRender()};
+  $('#sWlMin').onchange=e=>{const v=+e.target.value;if(v>0){cfg.logMin=v;saveCfg()}};
+  $('#sLogMin').addEventListener('change',()=>setTimeout(wlSyncSet,0));
+  $('#sWOn').onchange=e=>{cfg.wOn=e.target.checked;if(cfg.wOn)WL.t0=NOW();saveCfg();wlRender()};
+  $('#sWTimer').onchange=e=>{cfg.wTimer=+e.target.value;WL.t0=NOW();WL.ring=false;saveCfg();wlRender()};
+  num_('#sWHdg','wHdg',true);num_('#sWTol','wTol',false);num_('#sWDepth','wDepth',true);num_('#sWWind','wWind',true);num_('#sWBaro','wBaro',false);
+  $('#sWChief').onchange=e=>{cfg.wChief=e.target.value.trim();saveCfg();wlRender()};
+  GOX.push(v=>{if(v==='set')wlSyncSet();wlRender()});
+  wlSyncSet();wlRender();
+  setInterval(()=>{try{wlSample()}catch(e){}},2000);
+  setInterval(()=>{try{wlTick()}catch(e){}},1000);
+})();
 
 /* ---------- Check-lists et carnet d'entretien ---------- */
 const CK_DEF={

@@ -1,0 +1,71 @@
+'use strict';
+/* Journal de bord réglementaire et assistant de quart : test en démo accélérée. */
+const { chromium } = require('playwright'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
+let n = 0; const ok = m => { n++; console.log('  ✓ ' + m); };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const WWW = path.join(__dirname, '..', 'www');
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(WWW, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', f.endsWith('.html') ? 'text/html' : 'text/plain'); r.end(fs.readFileSync(f)); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const U = 'http://127.0.0.1:' + srv.address().port + '/';
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await c.addInitScript(() => { localStorage.setItem('cfg', JSON.stringify({ src: 'demo', demoSpeed: 20, lang: 'fr', logMin: 1, wDepth: 100 })); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); });
+  const P = await c.newPage(); P.errs = []; P.on('pageerror', e => P.errs.push(String(e))); P.on('dialog', d => d.accept());
+  await P.goto(U); await pause(2500);
+  assert(await P.evaluate(() => DEF.logMin === 60)); ok('intervalle de journal par défaut : 60 min');
+  assert(await P.evaluate(() => !!$('[data-g="watch"]') && $('[data-g="demo"]').previousElementSibling === $('[data-g="watch"]'))); ok('groupe de réglages inséré juste avant « Mode démo »');
+  assert(await P.evaluate(() => $('#wlCard').classList.contains('hide'))); ok('carte Quart masquée sans trajet ni quart');
+  await P.evaluate(() => $('#btnRec').click()); await pause(800);
+  assert(await P.evaluate(() => !$('#wlCard').classList.contains('hide') && !$('#wlLogRow').classList.contains('hide'))); ok('trajet en cours : carte Quart et bouton de ligne visibles');
+  assert(await P.evaluate(() => cur.log.length === 1 && cur.log[0].kind === 'start' && cur.log[0].sail === '' && cur.log[0].d.trip === 0)); ok('ligne « départ » avec loch');
+  await P.evaluate(() => { cfg.wOn = true; cfg.wHdg = Math.round((D.hdg + 180) % 360); cfg.wTol = 5; cfg.wTimer = 10; saveCfg(); WL.t0 = NOW(); });
+  await pause(1500);
+  await P.evaluate(() => wlManual()); await pause(300);
+  await P.evaluate(() => { document.querySelector('[data-sl="GV 1 ris"]').click(); document.querySelector('[data-sl="Génois"]').click(); document.querySelector('#wlN').value = 'Dauphins à tribord'; document.querySelector('[data-ok]').click(); }); await pause(500);
+  assert(await P.evaluate(() => { const e = cur.log.filter(x => x.kind === 'manual').pop(); return e && e.sail === 'GV 1 ris + Génois' && e.note === 'Dauphins à tribord' && e.d.lat != null; })); ok('ligne manuelle pré-remplie avec voilure et remarque');
+  await pause(14000);
+  const kinds = await P.evaluate(() => cur.log.map(e => e.kind + (e.ev ? ':' + e.ev : '')));
+  console.log('   lignes :', kinds.join(', '));
+  assert(kinds.filter(k => k === 'auto').length >= 2); ok('lignes automatiques à intervalle régulier');
+  assert(kinds.some(k => k.startsWith('event:'))); ok('au moins un événement détecté (virement, empannage ou moteur) : ' + kinds.filter(k => k.startsWith('event')).join(' '));
+  assert(await P.evaluate(() => cur.log.filter(e => e.kind === 'auto').every(e => e.sail === 'GV 1 ris + Génois'))); ok('la voilure est reportée sur les lignes suivantes');
+  // alarmes de consigne
+  await P.evaluate(() => alCheck()); 
+  console.log('   dbg', await P.evaluate(() => JSON.stringify({h: cfg.wHdg, hd: D.hdg, n: WL.dv.length, sp: WL.dv.length ? WL.dv[WL.dv.length-1].t - WL.dv[0].t : 0, m: wlMean(WL.dv, 60e3), tol: wlTol(), act: AL.act, snz: AL.snz})));
+  let act = await P.evaluate(() => Object.keys(AL.act)); assert(act.includes('wdepth')); ok('alarme profondeur minimale : ' + act.join(','));
+  assert(act.includes('whdg')); ok('alarme écart de cap moyen sur 2 min');
+  // baromètre
+  assert(await P.evaluate(() => { const now = NOW(); T.baro = now; D.baro = 1005; WL.bh = [{ t: now - 3 * 3600e3, v: 1010 }]; WL.baroEv = 0; wlSample(); alCheck(); return AL.act.wbaro === true && cur.log.some(e => e.ev === 'baro'); })); ok('chute de 5 hPa en 3 h : alarme et ligne de journal');
+  // minuteur
+  await P.evaluate(() => { CLK.v += 11 * 60000; wlTick(); });
+  assert(await P.evaluate(() => WL.ring && !$('#wlBan').classList.contains('hide'))); ok('minuteur : bandeau « Tour d’horizon » à l’échéance');
+  await P.evaluate(() => { CLK.v += 125000; alCheck(); });
+  assert(await P.evaluate(() => AL.act.wwatch === true)); ok('sans acquittement après 2 min : alarme forte');
+  await P.evaluate(() => $('#wlAck').click()); await P.evaluate(() => alCheck());
+  assert(await P.evaluate(() => !WL.ring && !AL.act.wwatch && $('#wlBan').classList.contains('hide'))); ok('acquittement : bandeau et alarme levés, minuteur remis à zéro');
+  await P.evaluate(() => wlRelief()); await P.evaluate(() => { document.querySelector('#wlCh').value = 'Marie'; document.querySelector('[data-ok]').click(); }); await pause(300);
+  assert(await P.evaluate(() => cur.log.some(e => e.ev === 'watch' && e.note.includes('Marie')) && cfg.wChief === 'Marie')); ok('relève : ligne de journal avec le nom du chef de quart');
+  await P.evaluate(() => { cfg.wDepth = null; delete cfg.wDepth; }); 
+  await P.evaluate(() => { document.querySelector('#wlCard').open = true; go('live'); wlRender(); document.querySelector('#wlCard').scrollIntoView(); window.scrollBy(0, 300); }); await pause(300);
+  await P.screenshot({ path: '/tmp/watch-live.png' });
+  await P.evaluate(() => { $('#btnRec').click(); }); await pause(1200);
+  await P.evaluate(() => go('trips')); await pause(600);
+  await P.evaluate(async () => { const t = (await db.all('trips')).sort((a, b) => b.log.length - a.log.length)[0]; await showTrip(t.id); window.__T = t.id; }); await pause(900);
+  assert(await P.evaluate(() => document.querySelectorAll('.wlr').length >= 6)); ok('détail du trajet : tableau « Journal de bord » repliable');
+  await P.evaluate(() => { document.querySelector('.wlt').scrollIntoView(); const r = [...document.querySelectorAll('.wlr')]; r[1].open = true; r[2].open = true; });
+  await P.evaluate(() => { document.querySelector('.wlt').scrollIntoView(); }); await pause(300);
+  await P.screenshot({ path: '/tmp/watch-table.png' });
+  // édition tracée dans l'audit
+  await P.evaluate(() => document.querySelector('[data-wle]').click()); await pause(300);
+  await P.evaluate(() => { document.querySelector('[data-sl="Foc"]').click(); document.querySelector('#wlN').value = 'corrigé'; document.querySelector('[data-ok]').click(); }); await pause(900);
+  const au = await P.evaluate(async () => (await db.all('audit')).filter(a => a.action === 'entry_edit').map(a => a.changes.map(c => c.label).join('+')));
+  assert(au.some(x => x.includes('Voilure') && x.includes('Remarque'))); ok('édition de voilure et remarque tracée dans l’audit : ' + au.join(' | '));
+  const csv = await P.evaluate(async () => toLogCSV((await db.all('trips')).sort((a, b) => b.log.length - a.log.length)[0]));
+  assert(/;voilure;moteur;evenement/.test(csv.split('\n')[0]) && /GV 1 ris \+ Génois/.test(csv)); ok('export CSV du journal : colonnes voilure, moteur, événement');
+  const pdf = await P.evaluate(async () => { const u = buildPdf((await db.all('trips')).sort((a, b) => b.log.length - a.log.length)[0]); return String.fromCharCode(...u.slice(0, 8)) + ' ' + u.length; });
+  assert(pdf.startsWith('%PDF-1.4')); ok('export PDF généré (' + pdf + ' octets)');
+  await P.evaluate(() => go('set')); await P.evaluate(() => { document.querySelector('[data-g="watch"]').open = true; document.querySelector('[data-g="watch"]').scrollIntoView(); }); await pause(300);
+  await P.screenshot({ path: '/tmp/watch-set.png' });
+  assert.deepStrictEqual(P.errs, []); ok('aucune erreur JavaScript');
+  await browser.close(); srv.close(); console.log('\n' + n + ' vérifications réussies');
+})().catch(e => { console.error(e); process.exit(1); });
