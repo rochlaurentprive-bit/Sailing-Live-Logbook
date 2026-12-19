@@ -14,7 +14,7 @@ const WWW = path.join(__dirname, '..', 'www'); const pause = ms => new Promise(r
   assert.deepStrictEqual(await vis(), ['Direct', 'Carte', 'Logbook', 'Énergie', 'Plus']); console.log('5 entrées', await vis());
   await P.click('#navMore'); await pause(400);
   assert(await P.evaluate(() => document.documentElement.classList.contains('lk-more')));
-  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#moreSheet button').length), 6);
+  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#moreSheet button').length), 7);
   const h = await P.evaluate(() => Math.min(...[...document.querySelectorAll('#moreSheet button,nav button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().height))); assert(h >= 44, 'cible ' + h);
   await P.click('#moreSheet [data-go=wx]'); await pause(400);
   assert(await P.evaluate(() => document.getElementById('v-wx').classList.contains('on') && document.getElementById('navMore').classList.contains('on') && !document.documentElement.classList.contains('lk-more')));
@@ -30,7 +30,7 @@ const WWW = path.join(__dirname, '..', 'www'); const pause = ms => new Promise(r
   await P.evaluate(() => { document.querySelector('[data-g=lang]').open = true; }); await P.selectOption('#sLook', 'classic'); await pause(300);
   assert(!await P.evaluate(() => document.documentElement.classList.contains('lk-relief')));
   assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.cfg).look), 'classic');
-  assert.strictEqual((await vis()).length, 8); console.log('classique : 8 entrées');
+  assert.strictEqual((await vis()).length, 9); console.log('classique : 9 entrées');
   assert.strictEqual(errs.length, 0, errs.join('|'));
   await b.close(); srv.close(); console.log('OK look');
 })().catch(e => { console.error(e); process.exit(1); });
