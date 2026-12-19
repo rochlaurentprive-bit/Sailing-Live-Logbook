@@ -2276,7 +2276,7 @@ function n2kPgn(pgn,b){
   switch(pgn){
     case 129025:{const la=sc(nS32(b,0),1e-7),lo=sc(nS32(b,4),1e-7);if(la!=null&&lo!=null)sk('navigation.position',{latitude:la,longitude:lo});break}
     case 129026:sk('navigation.courseOverGroundTrue',sc(nU16(b,2),1e-4));sk('navigation.speedOverGround',sc(nU16(b,4),0.01));break;
-    case 130306:{const ws=sc(nU16(b,1),0.01),wa=sc(nU16(b,3),1e-4),ref=b[5]&7;
+    case 130306:{const ws=sc(nU16(b,1),0.01),wa=sc(nU16(b,3),1e-4),ref=b[5]&7;YDX.wind={b:b.slice(0,8),t:Date.now(),n:((YDX.wind&&YDX.wind.n)||0)+1};
       if(ref===2){sk('environment.wind.speedApparent',ws);sk('environment.wind.angleApparent',wa)}
       else if(ref===3||ref===4){sk('environment.wind.speedTrue',ws);sk('environment.wind.angleTrueWater',wa)}
       else sk('environment.wind.speedTrue',ws);break}                        // référence « nord » : vitesse seule, l'angle serait une direction
@@ -2395,6 +2395,11 @@ function ydVerdict(){
   if(YDX.inj)V.push('ℹ️ '+YDX.inj+' trame(s) de test injectée(s) : si « 12,3 m » s\'affiche en profondeur, le décodage et l\'affichage de l\'appli fonctionnent, le problème vient donc de la liaison ou du boîtier.');
   return V;
 }
+function ydWindTxt(){
+  const w=YDX.wind;if(!w)return 'Vent (PGN 130306) : aucune trame reçue.';
+  const b=w.b,sp=nU16(b,1),an=nU16(b,3),ref=b[5]&7,R=['vrai/nord (sol)','magnétique','apparent','vrai (surface)','vrai (bateau)','erreur','—','—'][ref];
+  return 'Vent (PGN 130306, trame n°'+w.n+', il y a '+Math.round((Date.now()-w.t)/1000)+' s) : octets '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ')+' → vitesse '+(sp==null?'n/d':(sp*0.01).toFixed(2)+' m/s = '+(sp*0.01*MS2KN).toFixed(1)+' nds')+' · angle '+(an==null?'n/d':(an*1e-4*180/Math.PI).toFixed(0)+'°')+' · référence '+ref+' ('+R+')'+'\nValeurs affichées par l\'appli : AWS '+(D.aws==null?'—':D.aws.toFixed(1))+' nds, TWS '+(D.tws==null?'—':D.tws.toFixed(1))+' nds (source TWS : '+(SRC.tws||'—')+')';
+}
 function ydReport(){
   const now=Date.now(),R=[];
   R.push('=== Rapport YDWG · carnet de bord '+(typeof APP_BUILD!=='undefined'?APP_BUILD:'?')+' · '+new Date().toISOString()+' ===');
@@ -2404,6 +2409,7 @@ function ydReport(){
   if(YDX.hexFirst)R.push('Premiers octets (hex): '+YDX.hexFirst);
   if(YDX.hexLast)R.push('Derniers octets (hex): '+YDX.hexLast);
   R.push('','--- Verdict ---',...ydVerdict());
+  R.push('','--- Vent ---',ydWindTxt());
   R.push('','--- PGN reçus ---');
   const ids=Object.keys(YDX.pgn).map(Number).sort((a,b)=>YDX.pgn[b].n-YDX.pgn[a].n);
   if(!ids.length)R.push('(aucun)');
@@ -2423,6 +2429,7 @@ function ydReport(){
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
       <button class="b" id="ydkCopy" type="button" style="flex:1">Copier le rapport</button>
       <button class="b" id="ydkSave" type="button" style="flex:1">Partager / exporter</button></div>
+    <div id="ydkW" class="muted" style="font-size:12px;white-space:pre-line;margin-bottom:8px"></div>
     <b style="font-size:13.5px">PGN reçus</b><div id="ydkP" style="font-size:12.5px;margin:4px 0 10px"></div>
     <b style="font-size:13.5px">Historique de connexion</b><pre id="ydkE" style="font-size:11.5px;white-space:pre-wrap;margin:4px 0 10px;max-height:110px;overflow:auto"></pre>
     <b style="font-size:13.5px">Flux brut (derniers messages)</b><pre id="ydkR" style="font-size:11px;white-space:pre-wrap;word-break:break-all;margin:4px 0 10px;max-height:220px;overflow:auto"></pre>
@@ -2436,6 +2443,7 @@ function ydReport(){
       q('#ydkS').textContent='État '+(YDS.st||'—')+' · '+YDX.nbytes+' octets ('+Math.round(rate)+' o/s) · '+YDX.lines+' lignes · RAW R '+YDX.r+' / T '+YDX.t+' · 0183 '+YDX.n0183+' · Actisense '+YDX.act+' · binaire '+YDX.bin+' · autres '+YDX.other+' · dernière donnée '+(YDS.last?Math.round((now-YDS.last)/1000)+' s':'jamais');
       const ids=Object.keys(YDX.pgn).map(Number).sort((a,b)=>YDX.pgn[b].n-YDX.pgn[a].n);
       q('#ydkP').innerHTML=ids.length?'<table style="width:100%;border-collapse:collapse">'+ids.slice(0,40).map(p=>{const o=YDX.pgn[p],d=N2K_SINGLE.has(p)||N2K_FAST.has(p);return `<tr><td>${p}</td><td>${YD_PGN[p]||'?'}</td><td style="text-align:right">${o.n}</td><td style="text-align:right">${Math.round((now-o.last)/1000)} s</td><td style="text-align:right;color:var(${d?'--ok,#4caf80':'--warn,#e8742a'})">${d?'décodé':'non décodé'}</td></tr>`}).join('')+'</table>':'<span class="muted">Aucun PGN reçu.</span>';
+      q('#ydkW').textContent=ydWindTxt();
       q('#ydkE').textContent=YDX.ev.slice(-25).join('\n')||'—';
       const R=q('#ydkR');R.textContent=YDX.ring.slice(-60).join('\n')||'(rien reçu)';
       if(!YDX.paused)R.scrollTop=R.scrollHeight;
@@ -3967,7 +3975,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.12-a';
+const APP_VERSION='2.6.1',APP_BUILD='22.12-b';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
