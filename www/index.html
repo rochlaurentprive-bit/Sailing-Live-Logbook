@@ -1335,6 +1335,15 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnHdg" style="width:auto"> Ligne de cap (là où pointe le bateau)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnCog" style="width:auto"> Ligne de fond (route réelle, tient compte de la dérive)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnLay" style="width:auto"> Laylines (selon la polaire et le vent vrai)</label>
+    <div id="layCfg" class="laycfg">
+      <div class="f"><label for="layMode">Angle des laylines</label><select id="layMode"><option value="polar">Polaire (meilleur gain au vent)</option><option value="actual">Angle réel du bord en cours</option><option value="manual">Angles manuels</option></select></div>
+      <div class="f laym"><label for="layUp">Angle de près (°)</label><input id="layUp" type="number" inputmode="numeric" min="15" max="70" step="1"></div>
+      <div class="f laym"><label for="layDn">Angle de portant (°)</label><input id="layDn" type="number" inputmode="numeric" min="100" max="178" step="1"></div>
+      <div class="f"><label for="layF">Lissage du vent</label><select id="layF"><option value="0">Aucun</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option></select></div>
+      <div class="f"><label for="layLim">Zone des bascules de vent</label><select id="layLim"><option value="0">Masquée</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
+      <div class="f"><label for="layLee">Dérive estimée au près (°)</label><input id="layLee" type="number" inputmode="numeric" min="0" max="20" step="1"></div>
+      <label class="layck"><input type="checkbox" id="layCur" style="width:auto"> Corriger du courant mesuré (les laylines deviennent des routes fond)</label>
+    </div>
     <label>Longueur des lignes (minutes de navigation)</label><input id="lnMin" type="number" min="5" step="5">
   </div></details>
   <details class="sg" data-g="anchor"><summary>Veille au mouillage</summary><div class="sgb">
@@ -1985,6 +1994,26 @@ Installation électrique|Elektrische installatie|Electrical system|Elektrische A
 fond {1}° · dérive {2}° {3}|grond {1}° · drift {2}° {3}|track {1}° · leeway {2}° {3}|Kurs {1}° · Abdrift {2}° {3}|fondo {1}° · deriva {2}° {3}
 layline bâbord|layline bakboord|port layline|Layline Backbord|layline babor
 layline tribord|layline stuurboord|starboard layline|Layline Steuerbord|layline estribor
+près|aan de wind|upwind|am Wind|ceñida
+portant|ruim|downwind|raum|portante
+virer dans|overstag over|tack in|Wende in|virar en
+empanner dans|gijpen over|gybe in|Halse in|trasluchar en
+marque dans|merkteken over|mark in|Marke in|marca en
+marque sur ce bord|merkteken haalbaar op deze boeg|mark on this tack|Marke auf diesem Bug|marca en este bordo
+layline atteinte : tu peux virer|layline bereikt: je kunt overstag|layline reached: you can tack|Layline erreicht: du kannst wenden|layline alcanzada: puedes virar
+layline atteinte : tu peux empanner|layline bereikt: je kunt gijpen|layline reached: you can gybe|Layline erreicht: du kannst halsen|layline alcanzada: puedes trasluchar
+Angle des laylines|Hoek van de laylines|Layline angle|Layline-Winkel|Ángulo de las laylines
+Polaire (meilleur gain au vent)|Polaire (beste VMG)|Polar (best VMG)|Polare (bestes VMG)|Polar (mejor VMG)
+Angle réel du bord en cours|Werkelijke hoek van de huidige boeg|Actual angle of the current tack|Tatsächlicher Winkel des aktuellen Bugs|Ángulo real del bordo actual
+Angles manuels|Handmatige hoeken|Manual angles|Manuelle Winkel|Ángulos manuales
+Angle de près (°)|Aan-de-windse hoek (°)|Upwind angle (°)|Am-Wind-Winkel (°)|Ángulo de ceñida (°)
+Angle de portant (°)|Ruimwindse hoek (°)|Downwind angle (°)|Raumwind-Winkel (°)|Ángulo de portante (°)
+Lissage du vent|Wind afvlakken|Wind smoothing|Windglättung|Suavizado del viento
+Aucun|Geen|None|Keine|Ninguno
+Zone des bascules de vent|Zone van windschiftingen|Wind shift zone|Bereich der Winddreher|Zona de roles de viento
+Masquée|Verborgen|Hidden|Ausgeblendet|Oculta
+Dérive estimée au près (°)|Geschatte drift aan de wind (°)|Estimated upwind leeway (°)|Geschätzte Abdrift am Wind (°)|Abatimiento estimado en ceñida (°)
+Corriger du courant mesuré (les laylines deviennent des routes fond)|Corrigeren voor gemeten stroom (laylines worden grondkoersen)|Correct for measured current (laylines become ground tracks)|Gemessenen Strom berücksichtigen (Laylines werden Kurse über Grund)|Corregir con la corriente medida (las laylines pasan a ser rumbos sobre el fondo)
 près {1}|aan de wind {1}|upwind {1}|Am Wind {1}|ceñida {1}
 ↑ au près|↑ aan de wind|↑ upwind|↑ am Wind|↑ ceñida
 ↓ portant|↓ voor de wind|↓ downwind|↓ raumschots|↓ empopada
@@ -5315,6 +5344,73 @@ function bestAngles(tws){
   for(let a=100;a<=178;a+=1){const v=-sailSpeed(cfg.cruise||6,tws,a)*Math.cos(a*D2R);if(v>vd){vd=v;d=a}}
   return{up:u,dn:d};
 }
+/* Laylines : vent lissé (tampon 30 min), angle cible (polaire / réel / manuel), courant et dérive, limites de bascule, point de virement */
+const LAY={buf:[],last:null};
+function layFeed(){
+  try{if(!fresh('tws')||!fresh('twa'))return;const h=fresh('hdg')?D.hdg:(fresh('cog')&&fresh('sog')&&D.sog>1?D.cog:null);if(h==null)return;
+    const t=NOW(),twd=(h+D.twa+360)%360,o={t,x:Math.sin(twd*D2R),y:Math.cos(twd*D2R),s:D.tws,twa:D.twa,cx:null,cy:null,nohdg:!fresh('hdg')};
+    if(fresh('stw')&&fresh('sog')&&fresh('cog')&&fresh('hdg')){const lee=layLee()*(Math.abs(D.twa)<110?1:0)*(D.twa>=0?-1:1),wc=(D.hdg+lee)*D2R;   // route surface = cap décalé sous le vent
+      o.cx=D.sog*Math.sin(D.cog*D2R)-D.stw*Math.sin(wc);o.cy=D.sog*Math.cos(D.cog*D2R)-D.stw*Math.cos(wc)}
+    const B=LAY.buf;if(B.length&&(t<B[B.length-1].t||t-B[B.length-1].t>120000))B.length=0;B.push(o);while(B.length&&t-B[0].t>1800e3)B.shift()}catch(e){}
+}
+const layLee=()=>{const v=parseFloat(cfg.layLee);return isFinite(v)?Math.max(0,Math.min(20,v)):5};
+const layCfg=()=>({mode:['polar','actual','manual'].includes(cfg.layMode)?cfg.layMode:'polar',up:Math.max(15,Math.min(70,+cfg.layUp||45)),dn:Math.max(100,Math.min(178,+cfg.layDn||150)),
+  f:[0,10,30,60].includes(+cfg.layF)?+cfg.layF:30,cur:cfg.layCur!==false,lee:layLee(),lim:[0,5,10,15,30].includes(+cfg.layLim)?+cfg.layLim:10});
+/* calcul pur (testable) : w={twd,tws,twa}, cur={x,y}|null (nœuds, est/nord), pos, T|null, o=layCfg(), dev=[min,max]|null (écarts de direction du vent, degrés) */
+function layCalc(w,cur,pos,T,o,dev){
+  const A=bestAngles(w.tws),own=Math.abs(w.twa),ownUp=own<=100;let up=A.up,dn=A.dn;
+  if(o.mode==='manual'){up=o.up;dn=o.dn}else if(o.mode==='actual'){if(ownUp)up=Math.max(25,Math.min(80,own));else dn=Math.max(100,Math.min(178,own))}
+  const C=o.cur&&cur?cur:{x:0,y:0};
+  // vecteur fond d'un bord : sd=+1 tribord amures (cap = vent − angle), −1 bâbord amures ; la dérive pousse sous le vent
+  const G=(twd,ang,sd)=>{const hdg=twd-sd*ang,lee=ang<110?o.lee:0,crs=(hdg-sd*lee)*D2R;let v=sailSpeed(cfg.cruise||6,w.tws,ang);if(!(v>0.3))v=Math.max(0.5,fresh('stw')?D.stw:(cfg.cruise||6)*0.5);
+    const x=v*Math.sin(crs)+C.x,y=v*Math.cos(crs)+C.y,sp=Math.hypot(x,y)||1e-6;return{x,y,sp,u:{x:x/sp,y:y/sp},brg:(Math.atan2(x,y)/D2R+360)%360,hdg:(hdg+360)%360}};
+  const pair=(twd,ang)=>({s:G(twd,ang,1),p:G(twd,ang,-1)});
+  const R={twd:w.twd,tws:w.tws,up,dn,ownUp,ownAng:ownUp?up:dn,own:pair(w.twd,ownUp?up:dn),cur:o.cur&&cur?{kn:Math.hypot(cur.x,cur.y),dir:(Math.atan2(cur.x,cur.y)/D2R+360)%360}:null,T:null,mk:null,lim:null,sol:null,mode:o.mode,dev:dev||null};
+  if(!T)return R;
+  const dx=(T.lon-pos.lon)*60*Math.cos(pos.lat*D2R),dy=(T.lat-pos.lat)*60,dist=Math.hypot(dx,dy),brgT=(Math.atan2(dx,dy)/D2R+360)%360,mkUp=Math.abs(angD(brgT,w.twd))<90,ang=mkUp?up:dn;
+  R.T=T;R.mkUp=mkUp;R.mk=pair(w.twd,ang);R.dist=dist;
+  if(dev&&o.lim&&(dev[1]-dev[0])>=2){const a=pair(w.twd+dev[0],ang),b=pair(w.twd+dev[1],ang);R.lim={s:[a.s.u,b.s.u],p:[a.p.u,b.p.u]};R.dev=dev}
+  // a·gs + b·gp = (dx,dy), a et b = milles fond sur chaque bord
+  const gs=R.mk.s,gp=R.mk.p,det=gs.u.x*gp.u.y-gs.u.y*gp.u.x;
+  if(Math.abs(det)>1e-3&&dist>0.02){const a=(dx*gp.u.y-dy*gp.u.x)/det,b=(gs.u.x*dy-gs.u.y*dx)/det,onS=w.twa>=0,d1=onS?a:b,d2=onS?b:a,g1=onS?gs:gp,g2=onS?gp:gs;
+    const S={a,b,onS,d1,d2,t1:d1/g1.sp*60,t2:d2/g2.sp*60};
+    if(d1>0.02&&d2>0.02){S.state='tack';S.tack={lat:pos.lat+g1.u.y*d1/60,lon:pos.lon+g1.u.x*d1/60/Math.cos(pos.lat*D2R)};S.total=S.t1+S.t2}
+    else if(d1>0.02&&d2<=0.02){S.state='fetch';S.total=dist/g1.sp*60}      // la marque passe sur ce bord
+    else if(d1<=0.02&&d2>0.02){S.state='now';S.total=S.t2}                 // layline atteinte ou dépassée
+    else S.state='none';
+    R.sol=S}
+  return R;
+}
+const layMin=m=>m<60?Math.max(1,Math.round(m))+' min':Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0');
+function layTarget(pos){
+  if(WP&&WP.length>=2){   // prochain point de route : extrémité du segment le plus proche du bateau (au-delà si on y est presque)
+    const k=Math.cos(pos.lat*D2R);let bi=1,bd=1e9;
+    for(let i=1;i<WP.length;i++){const ax=(WP[i-1].lon-pos.lon)*60*k,ay=(WP[i-1].lat-pos.lat)*60,bx=(WP[i].lon-pos.lon)*60*k,by=(WP[i].lat-pos.lat)*60,ux=bx-ax,uy=by-ay,l2=ux*ux+uy*uy;
+      let t=l2?-(ax*ux+ay*uy)/l2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*ux,ay+t*uy);if(d<bd-1e-6){bd=d;bi=i}}
+    while(bi<WP.length-1&&Math.hypot((WP[bi].lon-pos.lon)*60*k,(WP[bi].lat-pos.lat)*60)<0.05)bi++;
+    return{lat:WP[bi].lat,lon:WP[bi].lon,i:bi,n:WP.length};
+  }
+  const r=plan?.routes?.[plan.sel||0]?.route;if(r&&r.length)return{lat:r[r.length-1].la,lon:r[r.length-1].lo};
+  return null;
+}
+function layNow(){
+  const B=LAY.buf,o=layCfg(),t=NOW();if(!B.length||t-B[B.length-1].t>15000||!fresh('lat')||!fresh('lon'))return null;
+  const from=t-Math.max(1,o.f)*1000;let sx=0,sy=0,ss=0,n=0,cx=0,cy=0,cn=0;
+  for(let i=B.length-1;i>=0&&(B[i].t>=from||!n);i--){const e=B[i];sx+=e.x;sy+=e.y;ss+=e.s;n++}
+  for(let i=B.length-1;i>=0&&B[i].t>=t-60000;i--){const e=B[i];if(e.cx!=null){cx+=e.cx;cy+=e.cy;cn++}}
+  const twd=(Math.atan2(sx,sy)/D2R+360)%360,last=B[B.length-1],w={twd,tws:ss/n,twa:last.twa};
+  let cur=cn?{x:cx/cn,y:cy/cn}:null;if(cur&&Math.hypot(cur.x,cur.y)<0.2)cur={x:0,y:0};
+  let dev=null;
+  if(o.lim){const f0=t-o.lim*60000,bins=new Map();for(const e of B){if(e.t<f0)continue;const k=Math.floor(e.t/20000),b=bins.get(k)||[0,0];b[0]+=e.x;b[1]+=e.y;bins.set(k,b)}
+    if(bins.size>=6){let mn=0,mx=0;bins.forEach(b=>{const d=angD(Math.atan2(b[0],b[1])/D2R,twd);if(d<mn)mn=d;if(d>mx)mx=d});dev=[Math.max(-45,mn),Math.min(45,mx)]}}
+  const pos={lat:D.lat,lon:D.lon},R=layCalc(w,cur,pos,layTarget(pos),o,dev);R.nohdg=last.nohdg;R.nocur=o.cur&&!cn;
+  if(R.sol){const S=R.sol;
+    if(S.state==='tack'){S.txtTack=tr(R.mkUp?'virer dans':'empanner dans')+' '+layMin(S.t1)+' · '+S.d1.toFixed(1)+' NM';S.txtMark=tr('marque dans')+' '+layMin(S.total)}
+    else if(S.state==='fetch')S.txtMark=tr('marque sur ce bord')+' · '+layMin(S.total);
+    else if(S.state==='now')S.txtMark=tr(R.mkUp?'layline atteinte : tu peux virer':'layline atteinte : tu peux empanner')+' · '+layMin(S.total)}
+  return R;
+}
+setInterval(layFeed,1000);
 function mapNav(g,P,W,H){
   if($('#mapSel').value!=='live'||!fresh('lat')||!fresh('lon'))return;
   const on=k=>cfg[k]!==false,pos={lat:D.lat,lon:D.lon},hd=fresh('hdg')?D.hdg:null,cg=fresh('cog')?D.cog:null,sog=fresh('sog')?D.sog:0,mins=cfg.lnMin||30;
@@ -5322,21 +5418,23 @@ function mapNav(g,P,W,H){
   const go=(o,brg,nm)=>{const d=nm/60;return{lat:o.lat+d*Math.cos(brg*D2R),lon:o.lon+d*Math.sin(brg*D2R)/Math.cos(o.lat*D2R)}};
   const seg=(a,b,col,w,dash,al)=>{const[x0,y0]=P(a),[x1,y1]=P(b);g.save();g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.lineCap='round';g.globalAlpha=al||1;g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=3;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore()};
   const txt=(a,t,col)=>{const[x,y]=P(a);g.save();g.font='600 11px system-ui';g.fillStyle=col;g.shadowColor='#000';g.shadowBlur=4;g.textAlign='center';g.fillText(t,x,y-6);g.restore()};
-  // laylines
-  if(on('lnLay')&&fresh('tws')&&fresh('twa')){
-    const h=hd!=null?hd:cg;
-    if(h!=null){
-      const twd=(h+D.twa+360)%360,A=bestAngles(D.tws),Ln=Math.max(2,L*3);
-      const col={s:'#3ddc97',p:'#ff6b5d'};
-      let T=null;if(WP&&WP.length>=2)T=WP[WP.length-1];else{const r=plan?.routes?.[plan.sel||0]?.route;if(r&&r.length)T={lat:r[r.length-1].la,lon:r[r.length-1].lo}}
-      const toT=T?bearing(pos,T):null,upT=toT!=null&&Math.abs(angD(toT,twd))<90;
-      const ang=T?(upT?A.up:A.dn):A.up;
-      // depuis le bateau
-      [[twd-A.up,col.s],[twd+A.up,col.p]].forEach(([b,c])=>seg(pos,go(pos,b,Ln),c,1.6,[10,7],.8));
-      txt(go(pos,twd-A.up,Ln),'près '+A.up+'°','#3ddc97');
-      // depuis la marque : bord à suivre pour l'atteindre
-      if(T){[[twd-ang,col.s],[twd+ang,col.p]].forEach(([b,c])=>seg(T,go(T,b+180,Ln),c,2.2,null,.9));
-        txt(go(T,twd-ang+180,Ln*0.9),'layline tribord','#3ddc97');txt(go(T,twd+ang+180,Ln*0.9),'layline bâbord','#ff6b5d')}
+  // laylines : routes fond (courant et dérive), vent lissé, marque = prochain point de route
+  if(on('lnLay')){
+    const R=layNow();LAY.last=R;
+    if(R){
+      const col={s:'#3ddc97',p:'#ff6b5d'},Ln=Math.max(2,L*3),nm=(o,v,k)=>({lat:o.lat+v.y*k/60,lon:o.lon+v.x*k/60/Math.cos(o.lat*D2R)});
+      const poly=(pts,c)=>{g.save();g.fillStyle=c;g.globalAlpha=.14;g.beginPath();pts.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.restore()};
+      // depuis le bateau : les deux bords de l'allure en cours (près ou portant)
+      [['s',col.s],['p',col.p]].forEach(([k,c])=>seg(pos,nm(pos,R.own[k].u,Ln),c,1.6,[10,7],.8));
+      txt(nm(pos,R.own.s.u,Ln),tr(R.ownUp?'près':'portant')+' '+Math.round(R.ownAng)+'°','#3ddc97');
+      if(R.T){
+        const T=R.T;
+        if(R.lim)[['s',col.s],['p',col.p]].forEach(([k,c])=>poly([T,nm(T,R.lim[k][0],-Ln),nm(T,R.lim[k][1],-Ln)],c));
+        [['s',col.s],['p',col.p]].forEach(([k,c])=>seg(T,nm(T,R.mk[k].u,-Ln),c,2.2,null,.9));
+        txt(nm(T,R.mk.s.u,-Ln*0.9),tr('layline tribord'),'#3ddc97');txt(nm(T,R.mk.p.u,-Ln*0.9),tr('layline bâbord'),'#ff6b5d');
+        if(R.sol&&R.sol.tack){const q=R.sol.tack,[x,y]=P(q);g.save();g.fillStyle='#fff';g.strokeStyle='#0A1D2E';g.lineWidth=2;g.beginPath();g.arc(x,y,5,0,6.3);g.fill();g.stroke();g.restore();txt(q,R.sol.txtTack,'#fff')}
+        if(R.sol&&R.sol.txtMark){const[x,y]=P(T);g.save();g.font='600 12px system-ui';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4;g.textAlign='center';g.fillText(R.sol.txtMark,x,y+18);g.restore()}
+      }
     }
   }
   // ligne de fond : route réelle (courant et dérive inclus), repères toutes les 10 minutes
@@ -5662,7 +5760,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.6-c';
+const APP_VERSION='3.0',APP_BUILD='30.7-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -6793,6 +6891,11 @@ function loadSettings(){
 }
 ['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).onchange=e=>{cfg[k]=e.target.checked;saveCfg();scheduleDraw()});$('#sNoGo').onchange=e=>{cfg.noGo=Math.max(0,Math.min(80,+e.target.value||0));e.target.value=cfg.noGo;saveCfg();try{updDials()}catch(_){}};
 $('#lnMin').onchange=e=>{cfg.lnMin=Math.max(5,+e.target.value||30);saveCfg();scheduleDraw()};
+(()=>{const sync=()=>{const o=layCfg();$('#layMode').value=o.mode;$('#layUp').value=o.up;$('#layDn').value=o.dn;$('#layF').value=o.f;$('#layLim').value=o.lim;$('#layLee').value=o.lee;$('#layCur').checked=o.cur;
+    $$('#layCfg .laym').forEach(e=>e.classList.toggle('hide',o.mode!=='manual'));$('#layCfg').classList.toggle('hide',cfg.lnLay===false)};
+  [['layMode','layMode',v=>v],['layUp','layUp',v=>+v],['layDn','layDn',v=>+v],['layF','layF',v=>+v],['layLim','layLim',v=>+v],['layLee','layLee',v=>+v]].forEach(([id,k,f])=>$('#'+id).addEventListener('change',e=>{cfg[k]=f(e.target.value);saveCfg();sync();scheduleDraw()}));
+  $('#layCur').addEventListener('change',e=>{cfg.layCur=e.target.checked;saveCfg();scheduleDraw()});$('#lnLay').addEventListener('change',()=>setTimeout(sync,0));
+  try{GOX.push(v=>{if(v==='set'||v==='map')sync()})}catch(e){}sync()})();
 {let so={};try{so=JSON.parse(localStorage.getItem('setOpen')||'{}')}catch(e){}
   $$('#v-set details.sg').forEach(d=>{if(so[d.dataset.g])d.open=true;d.addEventListener('toggle',()=>{so[d.dataset.g]=d.open;try{localStorage.setItem('setOpen',JSON.stringify(so))}catch(e){}})});
   $$('#v-set .saveb').forEach(b=>b.onclick=()=>$('#sSave').click())}
@@ -8828,7 +8931,7 @@ const HELP=[
    ["Cela ne s'applique qu'aux données réelles, jamais à la démo.","Dit geldt alleen voor echte gegevens, nooit voor de demo.","This only applies to real data, never to the demo.","Das gilt nur für echte Daten, nie für die Demo.","Solo se aplica a datos reales, nunca a la demo."]]],
  [["Carte","Kaart","Chart","Karte","Mapa"],
   [["Fonds de carte, balises, profondeurs et isobathes se choisissent dans « Réglages › Carte » : « OpenStreetMap », « Carte claire (Carto) », « Satellite (Esri) » ou « Aucun fond (hors ligne) », plus les balises OpenSeaMap, les profondeurs EMODnet (touche la carte pour lire la profondeur) et des cartes marines officielles gratuites et indicatives (Pays-Bas, Belgique, Allemagne).","Achtergrondkaarten, bakens, dieptes en dieptelijnen kies je in “Instellingen › Kaart”: “OpenStreetMap”, “Lichte kaart (Carto)”, “Satelliet (Esri)” of “Geen achtergrond (offline)”, plus OpenSeaMap-bakens, EMODnet-dieptes (tik op de kaart om de diepte te lezen) en gratis, indicatieve officiële zeekaarten (Nederland, België, Duitsland).","Base maps, marks, depths and depth contours are chosen in “Settings › Chart”: “OpenStreetMap”, “Light map (Carto)”, “Satellite (Esri)” or “No background (offline)”, plus OpenSeaMap marks, EMODnet depths (tap the chart to read the depth) and free, indicative official sea charts (Netherlands, Belgium, Germany).","Hintergrundkarten, Seezeichen, Tiefen und Tiefenlinien wählst du unter „Einstellungen › Karte“: „OpenStreetMap“, „Helle Karte (Carto)“, „Satellit (Esri)“ oder „Kein Hintergrund (offline)“, dazu OpenSeaMap-Seezeichen, EMODnet-Tiefen (Karte antippen, um die Tiefe zu lesen) und kostenlose, nur indikative amtliche Seekarten (Niederlande, Belgien, Deutschland).","Los fondos de mapa, balizas, profundidades e isóbatas se eligen en «Ajustes › Mapa»: «OpenStreetMap», «Mapa claro (Carto)», «Satélite (Esri)» o «Sin fondo (sin conexión)», más balizas OpenSeaMap, profundidades EMODnet (toca el mapa para leer la profundidad) y cartas náuticas oficiales gratuitas e indicativas (Países Bajos, Bélgica, Alemania)."],
-   ["La carte montre ta position et ta trace, une ligne de cap, une ligne de fond (route réelle, avec la dérive) et les laylines (caps limites au vent, calculés avec la polaire). Le bouton 3D incline la carte en perspective et la fait suivre le bateau (option, désactivée par défaut). Sur smartphone, la carte ne garde que trois petits boutons (centrer sur le bateau, mouillage, « ⋯ ») ; « ⋯ » ouvre en bas un bandeau avec toutes les autres fonctions, et le zoom se fait en pinçant.","De kaart toont je positie en track, een koerslijn, een grondkoerslijn (werkelijke koers, met drift) en laylines (grenskoersen aan de wind, berekend met de polaire). De 3D-knop kantelt de kaart in perspectief en laat haar de boot volgen (optie, standaard uit). Op een smartphone toont de kaart maar drie kleine knoppen (centreren op de boot, ankerwacht, « ⋯ »); « ⋯ » opent onderaan een balk met alle andere functies, en zoomen doe je met twee vingers.","The chart shows your position and track, a heading line, a ground line (actual course, with drift) and laylines (limit courses to windward, computed with the polar). The 3D button tilts the chart in perspective and makes it follow the boat (option, off by default). On a phone the chart keeps only three small buttons (centre on boat, anchor watch, « ⋯ »); « ⋯ » opens a bottom bar with every other function, and you zoom by pinching.","Die Karte zeigt deine Position und Spur, eine Kurslinie, eine Grundlinie (tatsächlicher Kurs, mit Abdrift) und Laylines (Grenzkurse am Wind, mit der Polare berechnet). Die 3D-Taste kippt die Karte in Perspektive und lässt sie dem Boot folgen (Option, standardmäßig aus). Auf dem Smartphone zeigt die Karte nur drei kleine Tasten (auf Boot zentrieren, Ankerwache, « ⋯ »); « ⋯ » öffnet unten eine Leiste mit allen anderen Funktionen, gezoomt wird mit zwei Fingern.","El mapa muestra tu posición y tu traza, una línea de rumbo, una línea de fondo (ruta real, con la deriva) y las laylines (rumbos límite de ceñida, calculados con la polar). El botón 3D inclina el mapa en perspectiva y lo hace seguir al barco (opción, desactivada por defecto). En el móvil la carta solo muestra tres botones pequeños (centrar en el barco, fondeo, « ⋯ »); « ⋯ » abre abajo una barra con las demás funciones, y el zoom se hace pellizcando."],
+   ["La carte montre ta position et ta trace, une ligne de cap, une ligne de fond (route réelle, avec la dérive) et les laylines (caps limites au vent, calculés avec la polaire). Le bouton 3D incline la carte en perspective et la fait suivre le bateau (option, désactivée par défaut). Sur smartphone, la carte ne garde que trois petits boutons (centrer sur le bateau, mouillage, « ⋯ ») ; « ⋯ » ouvre en bas un bandeau avec toutes les autres fonctions, et le zoom se fait en pinçant. Les laylines sont des routes fond : elles tiennent compte du courant mesuré et d'une dérive estimée, avec un vent lissé. Elles visent le prochain point de la route ; la carte indique quand virer (ou empanner) et le temps jusqu'à la marque, et une zone ombrée montre l'effet des bascules de vent récentes. Dans Réglages › Carte, tu choisis l'angle (polaire, angle réel ou manuel), le lissage, la dérive et la durée des bascules. Ce sont des estimations : sans loch ni compas, le courant n'est pas mesuré.","De kaart toont je positie en track, een koerslijn, een grondkoerslijn (werkelijke koers, met drift) en laylines (grenskoersen aan de wind, berekend met de polaire). De 3D-knop kantelt de kaart in perspectief en laat haar de boot volgen (optie, standaard uit). Op een smartphone toont de kaart maar drie kleine knoppen (centreren op de boot, ankerwacht, « ⋯ »); « ⋯ » opent onderaan een balk met alle andere functies, en zoomen doe je met twee vingers. De laylines zijn grondkoersen: ze houden rekening met de gemeten stroom en een geschatte drift, met afgevlakte wind. Ze mikken op het volgende routepunt; de kaart toont wanneer je overstag moet (of gijpen) en de tijd tot het merkteken, en een gearceerde zone toont het effect van recente windschiftingen. In Instellingen › Kaart kies je de hoek (polaire, werkelijke hoek of handmatig), de afvlakking, de drift en de duur van de schiftingen. Het zijn schattingen: zonder log of kompas wordt de stroom niet gemeten.","The chart shows your position and track, a heading line, a ground line (actual course, with drift) and laylines (limit courses to windward, computed with the polar). The 3D button tilts the chart in perspective and makes it follow the boat (option, off by default). On a phone the chart keeps only three small buttons (centre on boat, anchor watch, « ⋯ »); « ⋯ » opens a bottom bar with every other function, and you zoom by pinching. Laylines are ground tracks: they account for the measured current and an estimated leeway, using smoothed wind. They aim at the next route point; the chart shows when to tack (or gybe) and the time to the mark, and a shaded zone shows the effect of recent wind shifts. In Settings › Chart you choose the angle (polar, actual or manual), the smoothing, the leeway and the wind-shift period. These are estimates: without a log and a compass the current is not measured.","Die Karte zeigt deine Position und Spur, eine Kurslinie, eine Grundlinie (tatsächlicher Kurs, mit Abdrift) und Laylines (Grenzkurse am Wind, mit der Polare berechnet). Die 3D-Taste kippt die Karte in Perspektive und lässt sie dem Boot folgen (Option, standardmäßig aus). Auf dem Smartphone zeigt die Karte nur drei kleine Tasten (auf Boot zentrieren, Ankerwache, « ⋯ »); « ⋯ » öffnet unten eine Leiste mit allen anderen Funktionen, gezoomt wird mit zwei Fingern. Die Laylines sind Kurse über Grund: Sie berücksichtigen den gemessenen Strom und eine geschätzte Abdrift, mit geglättetem Wind. Sie zielen auf den nächsten Routenpunkt; die Karte zeigt, wann gewendet (oder gehalst) werden sollte und die Zeit bis zur Marke, und ein schattierter Bereich zeigt die Wirkung der letzten Winddreher. Unter Einstellungen › Karte wählst du Winkel (Polare, tatsächlich oder manuell), Glättung, Abdrift und Zeitraum der Dreher. Es sind Schätzungen: ohne Logge und Kompass wird der Strom nicht gemessen.","El mapa muestra tu posición y tu traza, una línea de rumbo, una línea de fondo (ruta real, con la deriva) y las laylines (rumbos límite de ceñida, calculados con la polar). El botón 3D inclina el mapa en perspectiva y lo hace seguir al barco (opción, desactivada por defecto). En el móvil la carta solo muestra tres botones pequeños (centrar en el barco, fondeo, « ⋯ »); « ⋯ » abre abajo una barra con las demás funciones, y el zoom se hace pellizcando. Las laylines son rumbos sobre el fondo: tienen en cuenta la corriente medida y un abatimiento estimado, con viento suavizado. Apuntan al siguiente punto de la ruta; la carta indica cuándo virar (o trasluchar) y el tiempo hasta la marca, y una zona sombreada muestra el efecto de los roles de viento recientes. En Ajustes › Carta eliges el ángulo (polar, real o manual), el suavizado, el abatimiento y la duración de los roles. Son estimaciones: sin corredera ni compás no se mide la corriente."],
    ["Zoome et touche une bouée, une balise, un feu ou une épave pour ouvrir sa fiche. Pour emporter une zone sans réseau, place la carte dessus, touche 💾 et choisis le niveau de détail ; les cartes enregistrées s'affichent seules hors connexion. Les isobathes (2 à 2000 m) se calculent en quelques secondes en zoomant.","Zoom in en tik op een ton, baken, licht of wrak voor de gegevens. Om een gebied zonder netwerk mee te nemen, plaats je de kaart erop, tik je op 💾 en kies je het detailniveau; opgeslagen kaarten verschijnen vanzelf zonder verbinding. De dieptelijnen (2 tot 2000 m) worden in enkele seconden berekend bij het inzoomen.","Zoom in and tap a buoy, beacon, light or wreck to open its card. To take an area offline, place the chart on it, tap 💾 and pick the level of detail; saved charts appear by themselves without a connection. Depth contours (2 to 2000 m) are computed in a few seconds as you zoom.","Zoome hinein und tippe auf eine Tonne, ein Seezeichen, ein Feuer oder ein Wrack, um die Karte dazu zu öffnen. Um ein Gebiet offline mitzunehmen, lege die Karte darauf, tippe auf 💾 und wähle die Detailstufe; gespeicherte Karten erscheinen ohne Verbindung automatisch. Tiefenlinien (2 bis 2000 m) werden beim Zoomen in wenigen Sekunden berechnet.","Haz zoom y toca una boya, baliza, luz o naufragio para abrir su ficha. Para llevarte una zona sin red, coloca el mapa sobre ella, toca 💾 y elige el nivel de detalle; los mapas guardados se muestran solos sin conexión. Las isóbatas (2 a 2000 m) se calculan en unos segundos al hacer zoom."],
    ["Fonds, balises, profondeurs et isobathes sont indicatifs (maille grossière, marée non corrigée) : ne les utilise jamais pour franchir un haut-fond ou entrer dans un port.","Kaarten, bakens, dieptes en dieptelijnen zijn indicatief (grof raster, getij niet gecorrigeerd): gebruik ze nooit om een ondiepte over te steken of een haven binnen te varen.","Charts, marks, depths and contours are indicative (coarse grid, tide not corrected): never use them to cross a shoal or enter a harbour.","Karten, Seezeichen, Tiefen und Tiefenlinien sind nur indikativ (grobes Raster, Gezeiten nicht korrigiert): nutze sie nie, um eine Untiefe zu überqueren oder in einen Hafen einzulaufen.","Los mapas, balizas, profundidades e isóbatas son indicativos (malla gruesa, marea sin corregir): no los uses nunca para cruzar un bajo ni para entrar en un puerto."]]],
  [["AIS et alarmes AIS","AIS en AIS-alarmen","AIS and AIS alarms","AIS und AIS-Alarme","AIS y alarmas AIS"],
@@ -11241,6 +11344,10 @@ window.L2={select,top,wxGroup};
 })();
 </script>
 <style>
+.laycfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 12px;margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.laycfg .f{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}.laycfg .f label{margin:0;font-size:13px;color:var(--mut)}.laycfg select,.laycfg input[type=number]{min-height:44px;width:100%;box-sizing:border-box}
+.laycfg input[type=number]{max-width:110px}.laycfg .layck{grid-column:1/-1;display:flex;gap:8px;align-items:center;color:var(--tx);min-height:44px;margin:0}
+
 /* @@MC : carte sur petit écran — 3 petits boutons translucides, le reste dans un bandeau « … » */
 #mapMore{display:none}
 #mMore{display:none!important}
