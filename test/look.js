@@ -30,7 +30,7 @@ const WWW = path.join(__dirname, '..', 'www'); const pause = ms => new Promise(r
   await P.evaluate(() => { document.querySelector('[data-g=lang]').open = true; }); await P.selectOption('#sLook', 'classic'); await pause(300);
   assert(!await P.evaluate(() => document.documentElement.classList.contains('lk-relief')));
   assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.cfg).look), 'classic');
-  assert.strictEqual((await vis()).length, 8); console.log('classique : 8 entrées');
+  assert.strictEqual((await vis()).length, 9); console.log('classique : 9 entrées');
   assert.strictEqual(errs.length, 0, errs.join('|'));
   await b.close(); srv.close(); console.log('OK look');
 })().catch(e => { console.error(e); process.exit(1); });
