@@ -497,6 +497,259 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 
 
 /* @@L2 : mise en page Routage, Météo, Notes, Stats, Aide, Réglages (bloc L2 sous cette ligne) */
+/* bases communes (thème classique compris) */
+.row.nw{flex-wrap:nowrap;gap:8px}.row.nw>input,.row.nw>select,.row.nw>textarea{flex:1;min-width:0;width:auto}.row.nw>button{flex:none;width:auto}
+label.tg{display:flex;align-items:center;justify-content:space-between;gap:14px}label.tg input{width:auto;flex:none}
+.fst{display:block;font-weight:700;margin:14px 0 2px}.r2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}.r2.p{grid-template-columns:1fr 110px}.r2.d{grid-template-columns:110px 1fr}.btns{display:flex;gap:8px;margin-top:10px}.btns .b{flex:1}.pair{display:flex;align-items:center;gap:8px}.pair input{width:90px}.fgrid{display:grid;grid-template-columns:1fr;gap:8px}
+/* ===== L2 : Routage, Météo, Notes, Stats, Aide, Réglages — formulaires propres, aucune page qui défile sur grand écran ===== */
+.lk-relief{--l2top:104px}
+.l2sub,#setNav{display:none}
+/* ---- libellés, champs, bascules : même gabarit partout ---- */
+.lk-relief :is(#v-set,#v-route,#v-notes,#v-wx,#v-stats) :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])){min-height:44px;font-size:15px;min-width:0}
+.lk-relief :is(#v-set,#v-route,#v-notes,#v-wx,#v-stats) input[type=number],.lk-relief #v-set input.num,.lk-relief #v-route input.num{width:120px;max-width:100%}
+.lk-relief #v-set input[type=date]{width:170px;max-width:100%}
+.lk-relief #v-set select,.lk-relief #v-route select{text-overflow:ellipsis}
+.lk-relief :is(#v-set,#v-route,#v-notes,#v-wx) label:has(>input[type=checkbox]):not(.chip):not(.sw):not(.eqc){display:flex!important;align-items:center;justify-content:space-between;gap:14px;min-height:44px;margin:4px 0;color:var(--tx)!important;font-size:14px;line-height:1.3}
+.lk-relief :is(#v-set,#v-route,#v-notes,#v-wx) label:has(>input[type=checkbox]):not(.chip):not(.sw):not(.eqc)>input[type=checkbox]{order:2;margin:-8px -8px -8px auto!important}
+.lk-relief #v-set label.row:has(>input[type=checkbox]){flex-wrap:nowrap}
+.lk-relief .f>label,.lk-relief .fgrid>label:not(.tg){margin:0 0 4px}
+.lk-relief .f{min-width:0}
+.lk-relief .row.nw{flex-wrap:nowrap;gap:8px}
+.lk-relief .row.nw>input,.lk-relief .row.nw>select,.lk-relief .row.nw>textarea{flex:1;min-width:0;width:auto}
+.lk-relief .row.nw>button{flex:none;width:auto}
+.lk-relief .row.nw.top{align-items:stretch}
+.lk-relief .pair .u{flex:none;color:var(--mut);font-size:13px}
+.lk-relief .pair input{flex:none;width:100px}
+.lk-relief .mut a{color:var(--acc)}
+/* ---- Routage ---- */
+.lk-relief #v-route .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin-top:12px}
+.lk-relief #v-route .fgrid>.w2,.lk-relief #v-route .fgrid>.tg{grid-column:1/-1}
+.lk-relief #v-route .fgrid>.tg{margin:0}
+.lk-relief #v-route .fgrid>.mut:empty{display:none}
+.lk-relief #v-route .fgrid>.mut{margin:-4px 0}
+.lk-relief #v-route .fgrid>.tg{padding:0 12px;border:1px solid var(--rl-bd);border-radius:14px;background:color-mix(in srgb,var(--rl-hi) 25%,transparent)}
+.lk-relief #v-route .rtForm button.b{min-height:44px}
+.lk-relief #v-route .rtTop{display:flex;flex-direction:column;gap:8px}
+.lk-relief #v-route .rtTop .seg{margin:0}
+.lk-relief #v-route #rRoutePick{width:100%}
+.lk-relief #v-route #rVs{white-space:normal;line-height:1.2;max-width:150px}
+.lk-relief #v-route #rGo,.lk-relief #v-route #rUpd{flex:1 1 200px}
+.lk-relief #v-route .rtForm>.row{margin-top:12px}
+.lk-relief #v-route #rStat:empty,.lk-relief #v-route #rtMaskSt:empty{display:none}
+.lk-relief #v-route #rAdv .row>div{min-width:0;flex:1 1 150px}
+.lk-relief #v-route #wOv,.lk-relief #v-route #wPr{flex:1 1 140px}
+.lk-relief #v-route #windyCtl label{display:inline-flex!important;align-items:center;gap:8px;min-height:44px;margin:0 12px 0 0;font-size:14px;color:var(--tx)}
+.lk-relief #v-route #windyCtl label input[type=radio]{margin:0;flex:none}
+/* ---- cibles tactiles ---- */
+.lk-relief :is(#v-stats,#v-notes,#v-help,#v-wx,#v-route) :is(.spb,.hc,button.b){min-height:44px}
+.lk-relief :is(#v-stats,#v-notes,#v-help) :is(.spb,.hc){min-width:44px;padding-left:14px;padding-right:14px}
+.lk-relief #v-notes button.b{min-width:44px}
+.lk-relief #v-wx select{font-size:14px}
+/* ---- Notes ---- */
+.lk-relief #v-notes label.b{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0!important;padding:10px 14px!important;border-radius:14px!important;background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in);border-color:var(--rl-bd)!important;font-size:15px;font-weight:600;color:var(--tx)!important}
+.lk-relief #v-notes #nTabNotes>.card label{margin-top:12px}
+.lk-relief #v-notes #nTabNotes>.card label.b{margin-top:0!important}
+.lk-relief #v-notes #nSubs{padding:0 0 10px}
+.lk-relief #v-notes #nSubs .hc{min-height:44px}
+/* ---- Météo : champs ---- */
+.lk-relief #v-wx .seg button{min-height:44px}
+.lk-relief #v-wx .row:has(#wxMod){flex-wrap:wrap;gap:8px}
+.lk-relief #v-wx #wxMod{order:1;flex:1 1 100%!important;width:100%}
+.lk-relief #v-wx #wxWMod{order:2;flex:1 1 0!important;width:auto}
+.lk-relief #v-wx #wxRef{order:3;flex:none;width:52px!important}
+.lk-relief #isoLv,.lk-relief #stCrew{font-size:13px}
+.lk-relief #v-wx #wxLW,.lk-relief #v-wx #wxLH{width:84px}
+.lk-relief #v-wx .card .row>button.b{min-height:44px}
+.lk-relief #v-wx #wxBox>.wxcol{display:contents}
+.lk-relief #v-wx #tideBox .card>div[style*="overflow-x:auto"]{flex-wrap:wrap;overflow:visible!important}
+.lk-relief #v-wx table td,.lk-relief #v-wx table th{padding:5px 6px}
+/* ---- Réglages : groupes, champs ---- */
+.lk-relief #v-set .sg{margin:0 0 8px;scroll-margin-top:calc(var(--l2top) + 8px)}
+.lk-relief #v-set .sg>summary{min-height:52px;font-size:16px}
+.lk-relief #v-set .sg .sg{margin:10px 0 0;grid-column:1/-1}
+.lk-relief #v-set .sg .sg>summary{pointer-events:auto!important;cursor:pointer}
+.lk-relief #v-set .sg .sg>summary::after{display:block!important}
+.lk-relief #v-set .sg .sg>summary{min-height:44px;color:var(--tx)!important}
+.lk-relief #v-set .sgb>label,.lk-relief #v-set .sgb>div>label{margin-top:12px}
+.lk-relief #v-set label:not(:has(>input[type=checkbox])){font-size:14px}
+.lk-relief #v-set .sgb select,.lk-relief #v-set .sgb input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=number]):not([type=date]):not([type=password]):not([type=search]),.lk-relief #v-set .sgb textarea{width:100%}
+.lk-relief #v-set .sgb input[type=password]{width:100%}
+.lk-relief #v-set .sgb .mut,.lk-relief #v-set .sgb .muted{font-size:12.5px;line-height:1.4;color:var(--mut)}
+.lk-relief #v-set .sgb button.b{min-height:44px}
+.lk-relief #v-set .sgb .row>button.b{flex:1 1 150px}
+.lk-relief #v-set .sgb .row>div{min-width:0}
+.lk-relief #v-set #appVer{margin:10px 4px 6px}
+/* ---- Réglages : groupes en sections (.fs) ---- */
+.lk-relief .ms{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-content:start}
+.lk-relief .fs{border:1px solid var(--rl-bd);border-radius:14px;padding:12px 14px 14px;background:color-mix(in srgb,var(--rl-hi) 25%,transparent);display:flex;flex-direction:column;gap:0;min-width:0;width:100%}
+.lk-relief .fs[style*="display:none"]{display:none}
+.lk-relief .fst{display:block;font:700 14.5px/1.3 system-ui,sans-serif;color:var(--tx);margin:0 0 2px}
+.lk-relief .fs>label:not(.tg),.lk-relief .r2 label{margin:10px 0 4px;display:block}
+.lk-relief .fs>input:not([type=checkbox]),.lk-relief .fs>select,.lk-relief .fs>textarea{width:100%}
+.lk-relief .fs>input.num{width:120px}
+.lk-relief .fs>.mut,.lk-relief .fs>.muted{margin-top:6px;font-size:12.5px;line-height:1.4}
+.lk-relief .fs>button.b{margin-top:10px;width:100%}
+.lk-relief .fs>label.tg{margin:6px 0 0}
+.lk-relief .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end}
+.lk-relief .r2.p{grid-template-columns:minmax(0,1fr) 120px}
+.lk-relief .r2.d{grid-template-columns:120px minmax(0,1fr)}
+.lk-relief .r2 input:not(.num):not([type=checkbox]),.lk-relief .r2 select{width:100%}
+.lk-relief .r2 input.num{width:100%;max-width:120px}
+.lk-relief .btns{display:flex;gap:8px;margin-top:10px}.lk-relief .btns .b{flex:1 1 0;min-width:0}
+.lk-relief .savebar{display:flex}.lk-relief .savebar .b{flex:1}
+/* ---- Batteries et réservoirs (#eqCfg) ---- */
+.lk-relief #eqCfg{margin:0!important}
+.lk-relief #eqCfg .eqr{padding:12px 0!important}
+.lk-relief #eqCfg .eqr input.eqn{width:100%;min-width:0}
+.lk-relief #eqCfg .eqr{position:relative}
+.lk-relief #eqCfg .eqr .eqh{padding-right:132px}
+.lk-relief #eqCfg .eqr .eqh+div{display:block!important;margin-top:8px!important}
+.lk-relief #eqCfg .eqr .eqh+div label{position:absolute;right:0;top:12px;margin:0!important;white-space:nowrap;gap:10px;min-height:44px}
+.lk-relief #v-set #eqCfg label:has(>input.eqf){display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;min-height:38px;margin:0 6px 6px 0!important;padding:0 14px;border-radius:999px;border:1px solid var(--rl-bd);background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:var(--rl-in);font-size:13px;color:var(--tx);cursor:pointer;gap:0}
+.lk-relief #v-set #eqCfg input.eqf{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;border:0!important;pointer-events:none}
+.lk-relief #v-set #eqCfg label:has(>input.eqf:checked){background:linear-gradient(180deg,var(--rl-b1),var(--rl-b2));border-color:transparent;color:#fff;font-weight:600}
+.lk-relief #v-set #eqCfg label:has(>input.eqf:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.lk-relief #eqCfg .eqr>div:last-child{display:flex!important;flex-wrap:wrap;gap:8px 10px!important;align-items:center!important}
+.lk-relief #eqCfg input.eql,.lk-relief #eqCfg input.eqlv,.lk-relief #eqCfg input.eqc{width:72px!important;margin:0!important;flex:none}
+.lk-relief #eqCfg input.eqc{width:96px!important}
+.lk-relief #polSvg svg,.lk-relief #v-set .sgb svg.polg{max-width:440px;height:auto;margin:0 auto;display:block}
+.lk-relief #eqCfg .eqr label:has(>input.eqa){margin:0!important;gap:10px;min-height:44px;flex:none}
+/* boutons faits d'un libellé (importer un fichier) */
+.lk-relief #v-set label.b{display:flex!important;align-items:center;justify-content:center;margin:0!important;min-height:44px;padding:10px 16px!important;border-radius:14px!important;text-align:center;font-size:15px;font-weight:600;cursor:pointer;color:var(--tx)!important;background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));border:1px solid var(--rl-bd)!important;box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in)}
+.lk-relief #v-set .row>label.b{flex:1 1 150px;width:auto!important}
+/* ---- mobile ---- */
+@media(max-width:999px){
+ .lk-relief .l2sub{display:flex;margin:0 0 10px}
+ .lk-relief .l2sub button{min-height:44px;padding:8px 4px;font-size:14px}
+ .lk-relief #v-route[data-sub=prep] .rtR,.lk-relief #v-route[data-sub=res] .rtL{display:none}
+ .lk-relief #v-route .fgrid{grid-template-columns:1fr}
+ .lk-relief #v-route .fgrid>.f:nth-of-type(n){grid-column:1/-1}
+ .lk-relief #v-wx[data-sub=now] #wxBox>:not([data-wxs=now]):not([data-wxs=all]){display:none}
+ .lk-relief #v-wx[data-sub=fc] #wxBox>:not([data-wxs=fc]):not([data-wxs=all]){display:none}
+ .lk-relief #v-wx[data-sub=tide] #wxBox>:not(#tideBox):not([data-wxs=all]){display:none}
+ .lk-relief #v-wx[data-sub=tide] #tideBox>.card:nth-child(n+2){display:none}
+ .lk-relief #v-wx:is([data-sub=tide],[data-sub=cur]) #wxBox>[data-wxs=all]>:nth-child(n+3){display:none}
+ .lk-relief #v-route .card.warn.mut{font-size:12px;line-height:1.35;padding:10px 12px}
+ .lk-relief #statsBox .stats b{font-size:21px;white-space:nowrap}
+ .lk-relief #v-set .sg>summary .pill{font-size:11px;padding:2px 8px;white-space:nowrap}
+ .lk-relief #v-wx[data-sub=cur] #wxBox>:not(#tideBox):not([data-wxs=all]){display:none}
+ .lk-relief #v-wx[data-sub=cur] #tideBox>.card:first-child{display:none}
+ .lk-relief .fst{cursor:pointer;display:flex;align-items:center;min-height:36px}
+ .lk-relief .fst::after{content:"›";margin-left:auto;font-size:22px;color:var(--mut);transform:rotate(90deg);transition:transform .2s}
+ .lk-relief .fs.fold>.fst::after{transform:none}
+ .lk-relief .fs.fold>*:not(.fst){display:none!important}
+ .lk-relief .fs{border:0;border-top:1px solid var(--rl-bd);border-radius:0;background:none;padding:12px 0 6px}
+ .lk-relief .sgb.ms>.fs:first-child{border-top:0}
+ .lk-relief #v-set{padding-top:10px}
+ .lk-relief #setNav{display:block;margin:0 0 10px}
+ .lk-relief #setList{display:none}
+ .lk-relief #v-set>details.sg[data-hit="0"]{display:none}
+ .lk-relief #v-set .sgb{padding:4px 14px 14px}
+ .lk-relief #v-set .sgb>label,.lk-relief #v-set .sgb>div>label{margin-top:10px}
+}
+/* ---- grand écran : la page ne défile jamais ; chaque onglet occupe la hauteur restante ---- */
+@media(min-width:1000px){
+ .lk-relief body{padding-bottom:28px!important;overflow-x:hidden}
+ .lk-relief :is(#v-route,#v-wx,#v-notes,#v-stats,#v-help,#v-set).on{height:calc(100vh - var(--l2top) - 28px);overflow:hidden;display:grid;gap:14px;padding-top:14px;padding-bottom:0}
+ .lk-relief :is(#v-route,#v-wx,#v-notes,#v-stats,#v-help,#v-set) .card{margin-bottom:0}
+ /* Routage : formulaire à gauche, résultat et plan à droite */
+ .lk-relief #v-route.on{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:16px;row-gap:12px;padding-bottom:4px}
+ .lk-relief #v-route .rtL,.lk-relief #v-route .rtR{display:contents}
+ .lk-relief #v-route .rtForm{grid-column:1;grid-row:1/-1;min-height:0;overflow:auto;scrollbar-width:thin}
+ .lk-relief #v-route .rtL>.card.warn{grid-column:2;grid-row:1;font-size:12.5px;padding:10px 14px}
+ .lk-relief #v-route #polShort{grid-column:2;grid-row:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px}
+ .lk-relief #v-route #polShort>.mut{flex:1 1 200px}
+ .lk-relief #v-route #polShort>button{margin:0!important}
+ .lk-relief #v-route #rRes{grid-column:2;grid-row:3;min-height:0;overflow:auto;scrollbar-width:thin}
+ .lk-relief #v-route #rtWindy{grid-column:2;grid-row:4}
+ .lk-relief #v-route .rtTop{flex-direction:row;gap:10px;align-items:stretch}
+ .lk-relief #v-route .rtTop .seg{flex:0 0 220px;margin:0}
+ .lk-relief #v-route .rtTop .seg button{min-height:44px}
+ .lk-relief #v-route .rtTop #rRoutePick{flex:1;width:auto}
+ .lk-relief #v-route .fgrid>.tg{grid-column:auto}
+ .lk-relief #v-route .rtForm{padding:12px 14px 0}
+ .lk-relief #v-route .rtForm>.row:has(#rGo){position:sticky;bottom:0;margin:10px -14px 0;padding:10px 14px;background:color-mix(in srgb,var(--rl-mid) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--rl-bd);z-index:2;border-radius:0 0 14px 14px}
+ .lk-relief #v-route .fgrid{margin-top:10px;gap:8px 14px}
+ .lk-relief #v-route #rV{min-height:44px;height:44px}
+ /* Réglages : liste à gauche, groupe choisi à droite */
+ .lk-relief #v-set.on{grid-template-columns:clamp(220px,22vw,280px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:16px;row-gap:6px}
+ .lk-relief #setNav{display:flex;flex-direction:column;gap:8px;grid-area:1/1;min-height:0}
+ .lk-relief #setQ{flex:none}
+ .lk-relief #setList{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0;padding:2px 4px 6px 2px;scrollbar-width:thin}
+ .lk-relief #setList button{flex:none;text-align:left;min-height:40px;padding:6px 14px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--tx);font:600 14.5px/1.25 system-ui,sans-serif;cursor:pointer}
+ .lk-relief #setList button:hover{background:color-mix(in srgb,var(--rl-hi) 60%,transparent)}
+ .lk-relief #setList button.on{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));border-color:var(--rl-bd);box-shadow:0 5px 12px rgba(0,0,0,.22),var(--rl-in);color:var(--acc)}
+ .lk-relief #setList button[hidden]{display:none}
+ .lk-relief #setNone{padding:6px 10px}
+ .lk-relief #v-set #appVer{grid-area:2/1;margin:0;text-align:left;padding:4px 6px}
+ .lk-relief #v-set>details.sg{grid-area:1/2/3/3;display:none;margin:0}
+ .lk-relief #v-set>details.sg[open]{display:flex;flex-direction:column;min-height:0}
+ .lk-relief #v-set>details.sg>summary{pointer-events:none;cursor:default;min-height:52px;flex:none}
+ .lk-relief #v-set>details.sg>summary::after{display:none}
+ .lk-relief #v-set>details.sg[open]>.sgb{max-height:calc(100vh - var(--l2top) - 100px);overflow:auto;padding:12px 20px 18px;scrollbar-width:thin;display:grid;grid-template-columns:minmax(200px,2fr) minmax(0,3fr);column-gap:20px;row-gap:8px;align-content:start}
+ .lk-relief #v-set .sgb.nested{display:grid;grid-template-columns:minmax(200px,2fr) minmax(0,3fr);column-gap:20px;row-gap:8px;padding:12px 20px 18px}
+ .lk-relief #v-set .sgb>*{grid-column:1/-1;margin-top:0;margin-bottom:0}
+ .lk-relief #v-set .sgb>label:not(:has(>input[type=checkbox])){grid-column:1;align-self:center;margin:0}
+ .lk-relief #v-set .sgb>:is(select,input:not([type=checkbox]),textarea){grid-column:2;margin:0}
+ .lk-relief #v-set .sgb>:is(input,select,textarea,.row)+:is(.mut,.muted){grid-column:2;margin-top:-4px}
+ .lk-relief #v-set .sgb>label:has(>input[type=checkbox]){max-width:760px}
+ .lk-relief #v-set>details.sg[open]>.sgb.ms{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:14px}
+ .lk-relief #v-set .sgb.ms>.fs{grid-column:auto;margin:0;align-self:stretch}
+ .lk-relief #v-set .sgb.ms>.savebar{grid-column:1/-1;justify-content:flex-end}
+ .lk-relief #v-set .sgb.ms>.savebar .b{flex:none;width:260px}
+ .lk-relief #dashCfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+ .lk-relief #dashCfg>*{grid-column:1/-1}
+ .lk-relief #dashCfg>#dashSel,.lk-relief #dashCfg>#dashName,.lk-relief #dashCfg>.row{grid-column:1;max-width:100%}
+ .lk-relief #dashCfg>.mut:has(+#dashRd),.lk-relief #dashCfg>#dashRd{grid-column:1}
+ .lk-relief #dashCfg>.mut:has(+#dashRk),.lk-relief #dashCfg>#dashRk{grid-column:2}
+ .lk-relief #dashCfg .row{flex-wrap:wrap}
+ /* Météo : colonnes (lieu et maintenant | marée et courant | prévisions) */
+ .lk-relief #v-wx.on{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr)}
+ .lk-relief #v-wx #wxBox{display:contents}
+ .lk-relief #v-wx #wxBox>.wxcol{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding:2px 4px 14px 2px;scrollbar-width:thin}
+ .lk-relief #v-wx #wxBox>.wxcol>*{flex:none}
+ .lk-relief #v-wx #wxBox>.wxcol[hidden]{display:none}
+ .lk-relief #v-wx #wxBox>.wxcol[data-c=a] div[style*="repeat(3,1fr)"]{grid-template-columns:repeat(2,1fr)!important}
+ .lk-relief #v-wx #wxBox>.wxcol[data-c=a] svg[viewBox="0 0 100 100"]{width:80px!important;height:80px!important}
+ .lk-relief #v-wx .card>.row:has(#wxPick)>div{flex:1 1 130px!important}
+ .lk-relief #v-wx #tideBox{display:flex;flex-direction:column;gap:12px}
+ /* Notes, Stats, Aide : colonnes avec listes dans des cadres */
+ .lk-relief #v-notes.on{grid-template-rows:auto minmax(0,1fr);align-content:start}
+ .lk-relief #v-notes #nSubs{grid-row:1}
+ .lk-relief #v-notes #nTabNotes{grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.4fr);gap:14px;align-items:start}
+ .lk-relief #v-notes #nTabNotes>.card{align-self:start}
+ .lk-relief #v-notes #noteList{min-height:0;max-height:100%;overflow:auto;padding:2px 4px 14px 2px;scrollbar-width:thin}
+ .lk-relief #v-notes #nTabChk:not(.hide),.lk-relief #v-notes #nTabMnt:not(.hide){grid-row:2;min-height:0;overflow:auto;padding:2px 4px 14px 2px}
+ /* Stats : trois colonnes */
+ .lk-relief #v-stats.on{grid-template-rows:minmax(0,1fr)}
+ .lk-relief #v-stats #statsBox{min-height:0;display:grid;gap:12px;align-content:start;overflow:auto}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5)){grid-template-columns:minmax(300px,.85fr) minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr);height:100%;overflow:hidden;align-content:stretch}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5))>.card:nth-of-type(1){grid-column:1;grid-row:1}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5))>.card:nth-of-type(2){grid-column:1;grid-row:2;overflow:auto;min-height:0}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5))>.card:nth-of-type(3){grid-column:2;grid-row:1/3;overflow:auto;min-height:0;contain:size;align-self:stretch!important}
+ .lk-relief #v-stats #statsBox b{white-space:nowrap}
+ .lk-relief #v-stats #statsBox .stats b{font-size:22px}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5))>.card:nth-of-type(4){grid-column:3;grid-row:1}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5))>.card:nth-of-type(5){grid-column:3;grid-row:2;overflow:auto;min-height:0}
+ .lk-relief #v-stats #statsBox>.card{align-self:start}
+ .lk-relief #v-stats #statsBox:has(>.card:nth-of-type(5))>.card:nth-of-type(5){align-self:stretch}
+ .lk-relief #v-stats #statsBox:not(:has(>.card:nth-of-type(5))){grid-template-columns:minmax(300px,420px) minmax(0,1fr)}
+ .lk-relief #v-stats #statsBox:not(:has(>.card:nth-of-type(5)))>.card{grid-column:1}
+ .lk-relief #v-stats #statsBox:not(:has(>.card:nth-of-type(5)))>.card:nth-of-type(n+3){grid-column:2}
+ /* Aide */
+ .lk-relief #v-help.on{grid-template-rows:auto auto auto minmax(0,1fr);align-content:start;gap:8px}
+ .lk-relief #v-help #helpSubs:empty{display:none}
+ .lk-relief #v-help #helpBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(470px,1fr));gap:12px;align-items:start;align-content:start}
+ .lk-relief #v-help #helpBody>:not(.card){grid-column:1/-1}
+ .lk-relief #v-route #rRes:empty{display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--rl-bd);border-radius:var(--r);color:var(--mut);font-size:14px;text-align:center;padding:20px}
+ .lk-relief #v-route #rRes:empty::before{content:attr(data-ph)}
+ .lk-relief #v-help #helpBody{min-height:0;overflow:auto;padding:2px 6px 14px 2px;scrollbar-width:thin}
+}
+@media(min-width:1360px){
+ .lk-relief #eqCfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .lk-relief #eqCfg>*{grid-column:1/-1}
+ .lk-relief #eqCfg>.eqr{grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -590,25 +843,28 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 </section>
 
 <section id="v-route">
+  <div class="rtL">
   <div class="card warn mut">⚠️ Aide à la décision uniquement. Le routage évite la terre et les fonds inférieurs au tirant d'eau + marge d'après des données EMODnet indicatives (maille grossière, marée non prise en compte) ; il ne connaît pas les autres dangers : vérifie toujours la route sur la carte officielle et ajoute des points « Via » pour contourner les côtes.</div>
   <div class="card" id="polShort"><div class="mut" id="polLine"></div><button class="b sec" id="polGoSet" style="margin-top:8px">Polaire : importer, activer, visualiser (Réglages)</button></div>
-  <div class="card">
-    <div class="seg" role="tablist"><button id="rModeS" class="on">Simple</button><button id="rModeA">Avancé</button></div>
-    <button class="b" id="rRoutePick" style="width:100%;padding:14px">📍 Placer les points sur la carte</button>
-    <label>Départ (lat, lon en degrés décimaux)</label>
-    <div class="row"><input id="rA" placeholder="47.52, -3.05" style="flex:1"><button class="b sec" id="rAs" style="width:auto" aria-label="Chercher un lieu">🔎</button><button class="b sec" id="rHere">Ma position</button></div>
-    <label>Arrivée</label><div class="row"><input id="rB" placeholder="46.15, -1.17" style="flex:1"><button class="b sec" id="rBs" style="width:auto" aria-label="Chercher un lieu">🔎</button><button class="b sec" id="rAnch" style="width:auto" aria-label="Mouillages">⚓</button></div>
-    <label>Points « Via » (un par ligne, facultatif)</label><textarea id="rV" rows="2"></textarea><button class="b sec" id="rVs" style="margin-top:6px">🔎 Ajouter un « Via » par nom</button>
-    <label>Départ le</label><input id="rT" type="datetime-local">
-    <label>Vitesse de croisière (nœuds)</label><input id="rCruise" type="number" step="0.1">
-    <div class="mut" id="rGribNote"></div>
-    <label>Modèle météo (vent)</label><select id="rWx"></select>
-    <label>Modèle de vagues / houle</label><select id="rWave"></select>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rCur" style="width:auto"> Courants (modèle CMEMS, si inclus dans ta clé)</label>
-    <label>Moteur si vent inférieur à (nœuds, 0 = jamais)</label><input id="rMotor" type="number" step="1" value="5">
-    <label>Routage « Confort » : vent max (nœuds) / vagues max (m)</label>
-    <div class="row"><input id="rMaxW" type="number" step="1" value="22" style="flex:1"><input id="rMaxH" type="number" step="0.5" value="2" style="flex:1"></div>
-    <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="rtAvoid" style="width:auto" checked> Éviter la terre et les hauts-fonds</label>
+  <div class="card rtForm">
+    <div class="rtTop"><div class="seg" role="tablist"><button id="rModeS" class="on">Simple</button><button id="rModeA">Avancé</button></div>
+    <button class="b" id="rRoutePick">📍 Placer les points sur la carte</button></div>
+    <div class="fgrid">
+    <div class="f w2"><label for="rA">Départ (lat, lon en degrés décimaux)</label>
+    <div class="row nw"><input id="rA" placeholder="47.52, -3.05" autocomplete="off"><button class="b sec" id="rAs" aria-label="Chercher un lieu">🔎</button><button class="b sec" id="rHere">Ma position</button></div></div>
+    <div class="f w2"><label for="rB">Arrivée</label><div class="row nw"><input id="rB" placeholder="46.15, -1.17" autocomplete="off"><button class="b sec" id="rBs" aria-label="Chercher un lieu">🔎</button><button class="b sec" id="rAnch" aria-label="Mouillages">⚓</button></div></div>
+    <div class="f w2"><label for="rV">Points « Via » (un par ligne, facultatif)</label><div class="row nw top"><textarea id="rV" rows="2"></textarea><button class="b sec" id="rVs">🔎 Ajouter un « Via » par nom</button></div></div>
+    <div class="f"><label for="rT">Départ le</label><input id="rT" type="datetime-local"></div>
+    <div class="f"><label for="rCruise">Vitesse de croisière (nœuds)</label><input id="rCruise" type="number" step="0.1" class="num"></div>
+    <div class="mut w2" id="rGribNote"></div>
+    <div class="f"><label for="rWx">Modèle météo (vent)</label><select id="rWx"></select></div>
+    <div class="f"><label for="rWave">Modèle de vagues / houle</label><select id="rWave"></select></div>
+    <div class="f"><label for="rMotor">Moteur si vent inférieur à (nœuds, 0 = jamais)</label><input id="rMotor" type="number" step="1" value="5" class="num"></div>
+    <div class="f"><label for="rMaxW">Routage « Confort » : vent max (nœuds) / vagues max (m)</label>
+    <div class="row nw pair"><input id="rMaxW" type="number" step="1" value="22" class="num"><span class="u">nd</span><input id="rMaxH" type="number" step="0.5" value="2" class="num"><span class="u">m</span></div></div>
+    <label class="tg"><span>Courants (modèle CMEMS, si inclus dans ta clé)</span><input type="checkbox" id="rCur"></label>
+    <label class="tg"><span>Éviter la terre et les hauts-fonds</span><input type="checkbox" id="rtAvoid" checked></label>
+    </div>
     <div class="mut" id="rtMaskSt"></div>
     <div class="row" style="margin-top:12px"><button class="b" id="rGo">Calculer 3 routages</button><button class="b sec" id="rUpd">Mettre à jour (ma position, maintenant)</button></div>
     <div class="mut" id="rStat" style="margin-top:8px"></div>
@@ -624,8 +880,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
       <div id="wRes"></div>
     </div>
   </div>
-  <div id="rRes"></div>
-  <div class="card">
+  </div>
+  <div class="rtR">
+  <div id="rRes" data-ph=""></div>
+  <div class="card" id="rtWindy">
     <div class="row"><button class="b sec" id="wShow">Carte météo Windy</button><span class="mut">nécessite Internet</span></div>
     <div id="windyCtl" class="hide">
       <div class="row" style="margin-top:8px"><select id="wOv" style="flex:1"><option value="wind">Vent</option><option value="gust">Rafales</option><option value="waves">Vagues</option><option value="swell1">Houle</option><option value="currents">Courants</option><option value="pressure">Pression</option><option value="rain">Pluie</option></select>
@@ -637,6 +895,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     </div>
     <div id="windy" class="hide"></div>
     <div id="wLeg" class="hide"><div id="wBar"></div><div class="wlab"><span id="wLo"></span><span id="wUn"></span><span id="wHi"></span></div><div class="mut" id="wSrc"></div></div>
+  </div>
   </div>
 </section>
 
@@ -672,59 +931,71 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 </section>
 
 <section id="v-set">
-  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><select id="sLang" style="margin-top:6px"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><button class="b sec" id="setHelp" style="margin-top:10px">Ouvrir l'aide et le pense-bête</button></div></details>
-  <details class="sg" data-g="boat"><summary>Bateau et connexion</summary><div class="sgb">
-    <label>Nom du bateau</label><input id="sBoat">
-    <label>Source de données</label>
-    <select id="sSrc"><option value="demo">Mode démo (voilier fictif)</option><option value="signalk">Signal K (WebSocket)</option><option value="ydwg">YDWG-02 direct (appli Android)</option></select>
-    <label>Source du GPS (position, vitesse et cap fond)</label>
-    <select id="sGps"><option value="auto">Automatique (bateau, sinon téléphone)</option><option value="nmea">GPS du bateau uniquement (NMEA 2000)</option><option value="phone">GPS du téléphone uniquement</option></select>
-    <div class="mut" id="gpsTest" style="margin:6px 0"></div>
-    <label>Référence du vent vrai</label>
-    <select id="sWind"><option value="auto">Automatique (surface, sinon fond)</option><option value="water">Surface (vitesse surface)</option><option value="ground">Fond (vitesse fond)</option></select>
-    <div id="histBox" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#2a4658)">
-      <label>Historique InfluxDB (Raspberry Pi, lecture seule)</label>
+  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
+  <details class="sg" data-g="boat"><summary>Bateau et connexion</summary><div class="sgb ms">
+    <div class="fs"><b class="fst">Bateau</b>
+      <label for="sBoat">Nom du bateau</label><input id="sBoat" maxlength="40" autocomplete="off">
+      <label for="sCruise">Vitesse de croisière du bateau (nœuds)</label><input id="sCruise" type="number" step="0.1" class="num">
+      <label for="sHeel">Seuil d'alerte de gîte (°)</label><input id="sHeel" type="number" min="10" max="45" step="1" class="num">
+      <label class="tg"><span>Vues 3D : voiles animées (réglées selon le vent, rangées au moteur ou à l'arrêt)</span><input type="checkbox" id="b3Sail"></label>
+      <label class="tg"><span>Vues 3D : remous de l'hélice quand le moteur tourne</span><input type="checkbox" id="b3Wake"></label>
+      <label class="tg"><span>Garder l'écran allumé (Android)</span><input type="checkbox" id="sAwake"></label>
+    </div>
+    <div class="fs"><b class="fst">Source de données</b>
+      <label for="sSrc">Source de données</label>
+      <select id="sSrc"><option value="demo">Mode démo (voilier fictif)</option><option value="signalk">Signal K (WebSocket)</option><option value="ydwg">YDWG-02 direct (appli Android)</option></select>
+      <label for="sHost">Adresse Signal K (hôte:port)</label><input id="sHost" placeholder="192.168.1.50:3000" autocapitalize="off" autocorrect="off">
+      <label for="sGps">Source du GPS (position, vitesse et cap fond)</label>
+      <select id="sGps"><option value="auto">Automatique (bateau, sinon téléphone)</option><option value="nmea">GPS du bateau uniquement (NMEA 2000)</option><option value="phone">GPS du téléphone uniquement</option></select>
+      <div class="mut" id="gpsTest"></div>
+      <button class="b sec" id="gpsAsk">Autoriser / tester le GPS du téléphone</button>
+      <label for="sWind">Référence du vent vrai</label>
+      <select id="sWind"><option value="auto">Automatique (surface, sinon fond)</option><option value="water">Surface (vitesse surface)</option><option value="ground">Fond (vitesse fond)</option></select>
+    </div>
+    <div class="fs"><b class="fst">YDWG-02 (Yacht Devices)</b>
+      <div class="r2 p"><div><label for="sYdHost">Adresse (Wi-Fi du boîtier)</label><input id="sYdHost" placeholder="192.168.4.1" autocapitalize="off" autocorrect="off"></div><div><label for="sYdPort">Port TCP</label><input id="sYdPort" type="number" placeholder="1456" class="num"></div></div>
+      <div class="btns"><button class="b" id="tYd" type="button">Tester le YDWG</button><button class="b" id="tYdWeb" type="button">Page du boîtier</button></div>
+      <div class="btns"><button class="b" id="tYdCon" type="button">🔍 Console de diagnostic YDWG</button></div>
+      <div class="muted" id="tYdMsg" style="white-space:pre-line"></div>
+    </div>
+    <div class="fs"><b class="fst">Cerbo GX Victron (facultatif)</b>
+      <label for="sCerbo">Batteries, solaire, Ruuvi · adresse IP ou IP:port (9001)</label><input id="sCerbo" placeholder="192.168.4.20" autocapitalize="off" autocorrect="off">
+      <div class="muted">Sur le Cerbo : Réglages › Services › MQTT sur LAN (activé).</div>
+      <div class="btns"><button class="b" id="tCer" type="button">Tester le Cerbo</button></div>
+      <div class="muted" id="tCerMsg" style="white-space:pre-line"></div>
+    </div>
+    <div class="fs"><b class="fst">Énergie du bord</b>
+      <div class="r2"><div><label for="enAh">Batteries (Ah)</label><input id="enAh" type="number" inputmode="numeric" placeholder="200" class="num"></div><div><label for="enRes">Réserve mini (%)</label><input id="enRes" type="number" inputmode="numeric" placeholder="30" class="num"></div></div>
+      <div class="r2"><div><label for="enWc">Panneaux (Wc)</label><input id="enWc" type="number" inputmode="numeric" placeholder="400" class="num"></div></div>
+      <div class="muted">Sert aux cadrans, à l'autonomie et au planificateur de passage de l'onglet Énergie.</div>
+    </div>
+    <div class="fs"><b class="fst">Alarmes installation</b>
+      <label class="tg"><span>Alarmes installation (bandeau + vibration + bip)</span><input type="checkbox" id="alOn"></label>
+      <div class="r2"><div><label for="alSoc">Batterie sous (%)</label><input id="alSoc" type="number" inputmode="numeric" placeholder="25" class="num"></div><div><label for="alFuel">Gasoil sous (%)</label><input id="alFuel" type="number" inputmode="numeric" placeholder="15" class="num"></div></div>
+      <div class="r2"><div><label for="alWater">Eau douce sous (%)</label><input id="alWater" type="number" inputmode="numeric" placeholder="10" class="num"></div><div><label for="alTemp">Frigo au-dessus de (°C)</label><input id="alTemp" type="number" inputmode="decimal" placeholder="aucune" class="num"></div></div>
+      <div class="muted">Frigo : laisse vide pour ne pas être alarmé.</div>
+    </div>
+    <div class="fs"><b class="fst">Saison de navigation (statistiques)</b>
+      <div class="r2 d"><div><label for="seaD1">Début : jour</label><input id="seaD1" type="number" min="1" max="31" inputmode="numeric" placeholder="1" class="num"></div><div><label for="seaM1">mois</label><select id="seaM1"><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select></div></div>
+      <div class="r2 d"><div><label for="seaD2">Fin : jour</label><input id="seaD2" type="number" min="1" max="31" inputmode="numeric" placeholder="31" class="num"></div><div><label for="seaM2">mois</label><select id="seaM2"><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select></div></div>
+      <label class="tg"><span>Passage automatique à la saison suivante</span><input type="checkbox" id="seaAuto"></label>
+      <div class="muted">Par défaut : du 1er avril au 31 octobre. Décoché, les statistiques restent sur la saison choisie jusqu'à ce que tu passes à la suivante toi-même.</div>
+    </div>
+    <div id="histBox" class="fs" style="display:none"><b class="fst">Historique InfluxDB</b>
+      <div class="mut">Raspberry Pi, lecture seule</div>
       <div class="mut" id="histSt" style="margin:4px 0"></div>
-      <div class="row"><input id="histFrom" type="date" style="flex:1"><input id="histTo" type="date" style="flex:1"></div>
+      <div class="r2 eq"><div><label for="histFrom">Du</label><input id="histFrom" type="date"></div><div><label for="histTo">Au</label><input id="histTo" type="date"></div></div>
       <button class="b sec" id="histGo" style="margin-top:6px">Reconstruire les trajets depuis InfluxDB</button>
       <div class="mut" id="histRes" style="margin:6px 0"></div>
     </div>
-    <div id="syncBox" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#2a4658)">
-      <label>Synchronisation avec le Raspberry Pi</label>
+    <div id="syncBox" class="fs" style="display:none"><b class="fst">Synchronisation avec le Raspberry Pi</b>
       <div class="mut" style="margin:4px 0">Copie le journal, les notes, les photos et les routes entre le téléphone et le Pi, dans les deux sens, quand le Pi est joignable. Sans le Pi, l'appli fonctionne seule.</div>
-      <input id="syncHost" placeholder="Adresse du Pi (ex. openplotter.local:3000)">
-      <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="syncAuto" style="width:auto"> Synchroniser automatiquement quand le Pi est joignable</label>
-      <button class="b sec" id="syncGo" style="margin-top:6px">Synchroniser maintenant</button>
+      <label for="syncHost">Adresse du Pi</label><input id="syncHost" placeholder="openplotter.local:3000" autocapitalize="off" autocorrect="off">
+      <label class="tg"><span>Synchroniser automatiquement quand le Pi est joignable</span><input type="checkbox" id="syncAuto"></label>
+      <button class="b sec" id="syncGo">Synchroniser maintenant</button>
       <div class="mut" id="syncSt" style="margin:6px 0"></div>
     </div>
-    <button class="b sec" id="gpsAsk">Autoriser / tester le GPS du téléphone</button>
-    <label>Adresse Signal K (hôte:port)</label><input id="sHost" placeholder="192.168.1.50:3000">
-    <label>YDWG-02 : adresse (Wi-Fi du boîtier) et port TCP</label>
-    <div style="margin:6px 0 10px"><b>Énergie du bord</b>
-    <div class="row" style="margin-top:6px"><div style="flex:1"><label>Batteries (Ah)</label><input id="enAh" type="number" inputmode="numeric" placeholder="200"></div><div style="flex:1"><label>Réserve mini (%)</label><input id="enRes" type="number" inputmode="numeric" placeholder="30"></div></div>
-    <div class="row"><div style="flex:1"><label>Panneaux (Wc)</label><input id="enWc" type="number" inputmode="numeric" placeholder="400"></div></div>
-    <div class="muted" style="font-size:12px">Sert aux cadrans, à l'autonomie et au planificateur de passage de l'onglet Énergie.</div></div>
-    <div style="margin:6px 0 10px"><b>Saison de navigation (statistiques)</b>
-    <div class="row" style="margin-top:6px"><div style="flex:1"><label>Début : jour</label><input id="seaD1" type="number" min="1" max="31" inputmode="numeric" placeholder="1"></div><div style="flex:2"><label>mois</label><select id="seaM1"><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select></div></div>
-    <div class="row"><div style="flex:1"><label>Fin : jour</label><input id="seaD2" type="number" min="1" max="31" inputmode="numeric" placeholder="31"></div><div style="flex:2"><label>mois</label><select id="seaM2"><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select></div></div>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:6px"><input type="checkbox" id="seaAuto" style="width:auto"> Passage automatique à la saison suivante</label>
-    <div class="muted" style="font-size:12px">Par défaut : du 1er avril au 31 octobre. Décoché, les statistiques restent sur la saison choisie jusqu'à ce que tu passes à la suivante toi-même.</div></div>
-    <div style="margin:6px 0 10px"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="alOn" style="width:auto"> Alarmes installation (bandeau + vibration + bip)</label>
-    <div class="row" style="margin-top:6px"><div style="flex:1"><label>Batterie sous (%)</label><input id="alSoc" type="number" inputmode="numeric" placeholder="25"></div><div style="flex:1"><label>Gasoil sous (%)</label><input id="alFuel" type="number" inputmode="numeric" placeholder="15"></div></div>
-    <div class="row"><div style="flex:1"><label>Eau douce sous (%)</label><input id="alWater" type="number" inputmode="numeric" placeholder="10"></div><div style="flex:1"><label>Frigo au-dessus de (°C)</label><input id="alTemp" type="number" inputmode="decimal" placeholder="vide = pas d'alarme"></div></div></div>
-    <label>Cerbo GX Victron (optionnel : batteries, solaire, Ruuvi) · adresse IP ou IP:port (9001)</label><input id="sCerbo" placeholder="192.168.4.20" autocapitalize="off" autocorrect="off"><div class="muted" style="font-size:12px;margin:2px 0 8px">Sur le Cerbo : Réglages › Services › MQTT sur LAN (activé).</div>
-    <div class="row" style="margin-bottom:4px"><button class="b" id="tCer" type="button" style="flex:1">Tester le Cerbo</button></div>
-    <div class="muted" id="tCerMsg" style="font-size:13px;margin:4px 0 8px;white-space:pre-line"></div>
-    <div class="row"><input id="sYdHost" placeholder="192.168.4.1" style="flex:2"><input id="sYdPort" type="number" placeholder="1456" style="flex:1"></div>
-    <div class="row" style="margin-top:6px"><button class="b" id="tYd" type="button" style="flex:1">Tester le YDWG</button><button class="b" id="tYdWeb" type="button" style="flex:1">Page du boîtier</button></div>
-    <div class="row" style="margin-top:6px"><button class="b" id="tYdCon" type="button" style="flex:1">🔍 Console de diagnostic YDWG</button></div>
-    <div class="muted" id="tYdMsg" style="font-size:13px;margin:4px 0 8px;white-space:pre-line"></div>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="b3Sail" style="width:auto"> Vues 3D : voiles animées (réglées selon le vent, rangées au moteur ou à l'arrêt)</label>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="b3Wake" style="width:auto"> Vues 3D : remous de l'hélice quand le moteur tourne</label>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sAwake" style="width:auto"> Garder l'écran allumé (Android)</label>
-    <label>Vitesse de croisière du bateau (nœuds)</label><input id="sCruise" type="number" step="0.1">
-    <label>Seuil d'alerte de gîte (°)</label><input id="sHeel" type="number" min="10" max="45" step="1">
-<div class="row" style="margin-top:12px"><button class="b saveb">Enregistrer</button></div>
+    <div class="savebar"><button class="b saveb">Enregistrer</button></div>
   </div></details>
   <details class="sg" data-g="equip"><summary>Batteries et réservoirs</summary><div class="sgb"><div id="eqCfg" style="margin:4px 0"></div></div></details>
   <details class="sg" data-g="hap"><summary>Retour haptique (vibration)</summary><div class="sgb">
@@ -743,7 +1014,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapIso" style="width:auto"> Lignes isobathes calculées (courbes de profondeur de 2 m à 2000 m, d'après les données EMODnet : indicatives, hauteur de marée non corrigée)</label>
     <label>Niveaux des isobathes (mètres, séparés par des virgules)</label><input id="isoLv" placeholder="2,5,10,20,30,50,100,200,500,1000,2000">
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="aisOn" style="width:auto"> Cibles AIS (bateaux reçus par l'AIS raccordé au réseau NMEA 2000) · touche une cible pour le détail</label>
-<details class="sg" style="margin:6px 0"><summary style="font-weight:600;color:var(--tx);cursor:pointer">Alarmes et affichage AIS</summary>
+<details class="sg aisd"><summary>Alarmes et affichage AIS</summary><div class="sgb nested">
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisAlarm" data-t="b" style="width:auto"> Alarme collision (bannière + son). Coupée : la cible reste rouge mais sans alarme</label>
     <label>Distance de sécurité (CPA) : alarme si la cible passe plus près que</label><select data-ak="aisCpa" data-t="n"><option value="0.1">0,1 NM</option><option value="0.2">0,2 NM</option><option value="0.5">0,5 NM (défaut)</option><option value="1">1 NM</option><option value="2">2 NM</option></select>
     <label>Temps avant ce passage (TCPA) : alarme si moins de</label><select data-ak="aisTcpa" data-t="n"><option value="3">3 min</option><option value="6">6 min</option><option value="12">12 min (défaut)</option><option value="20">20 min</option></select>
@@ -762,7 +1033,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label>Longueur du vecteur de route des cibles</label><select data-ak="aisVec" data-t="n"><option value="0">Aucun</option><option value="0.5">0,5 min</option><option value="1">1 min</option><option value="3">3 min</option><option value="6">6 min (défaut)</option></select>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ak="aisRing" data-t="b" style="width:auto"> Afficher le cercle de sécurité autour de mon bateau</label>
     <div class="muted" style="font-size:12px">Les favoris (☆) sont toujours alertés, même s'ils sont lents. Aide à la veille uniquement : elle ne remplace pas la vigie.</div>
-  </details>
+  </div></details>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="map3dCb" style="width:auto"> Vue 3D inclinée (suit le bateau, cap en haut, bateau 3D)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnHdg" style="width:auto"> Ligne de cap (là où pointe le bateau)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnCog" style="width:auto"> Ligne de fond (route réelle, tient compte de la dérive)</label>
@@ -1013,6 +1284,12 @@ Frise du trajet|Tijdlijn van de reis|Trip timeline|Zeitleiste der Fahrt|Cronolog
 ▶ Relire|▶ Herbekijken|▶ Replay|▶ Wiedergabe|▶ Reproducir
 Ce trajet n’a pas assez de points pour être relu.|Deze reis heeft te weinig punten om te herbekijken.|This trip has too few points to be replayed.|Diese Fahrt hat zu wenige Punkte für die Wiedergabe.|Este trayecto tiene muy pocos puntos para reproducirlo.
 Notes|Notities|Notes|Notizen|Notas
+Rechercher un réglage…|Instelling zoeken…|Search a setting…|Einstellung suchen…|Buscar un ajuste…
+Aucun réglage trouvé.|Geen instelling gevonden.|No setting found.|Keine Einstellung gefunden.|Ningún ajuste encontrado.
+Préparer|Voorbereiden|Prepare|Vorbereiten|Preparar
+Résultat|Resultaat|Result|Ergebnis|Resultado
+Prévisions|Voorspellingen|Forecast|Vorhersage|Previsión
+Le résultat du routage (3 routes, plan de navigation) apparaîtra ici.|Het resultaat van de routering (3 routes, vaarplan) verschijnt hier.|The routing result (3 routes, passage plan) will appear here.|Das Routing-Ergebnis (3 Routen, Törnplan) erscheint hier.|El resultado del enrutamiento (3 rutas, plan de navegación) aparecerá aquí.
 Stats|Statistieken|Stats|Statistik|Estadísticas
 Réglages|Instellingen|Settings|Einstellungen|Ajustes
 Aide|Help|Help|Hilfe|Ayuda
@@ -9940,6 +10217,92 @@ window.addEventListener('resize',()=>{setKb();later(120)});
 const st=document.createElement('style');
 st.textContent='body.kbopen{padding-bottom:var(--kb,0px)}input,textarea{scroll-margin:30vh 0}';
 document.head.appendChild(st);
+})();
+</script>
+<script>
+/* @@L2-JS : mise en page des onglets Routage, Météo, Notes, Stats, Aide, Réglages (maître-détail, sous-onglets mobiles, hauteur de page) */
+(()=>{
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const T=s=>{try{return tr(s)}catch(e){return s}};
+const wide=()=>innerWidth>=1000;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const view=()=>{const s=q('section.on');return s?s.id.slice(2):''};
+/* hauteur de l'en-tête : sert à donner à chaque onglet exactement la hauteur restante de l'écran */
+function top(){const h=q('header');if(h)root.style.setProperty('--l2top',h.offsetHeight+'px')}
+/* ---- Réglages : un seul groupe ouvert à la fois ; liste à gauche sur grand écran ---- */
+const set=q('#v-set'),G=()=>qa('#v-set>details.sg'),gtitle=d=>{const s=d.querySelector(':scope>summary').cloneNode(true);s.querySelectorAll('.pill').forEach(x=>x.remove());return s.textContent.trim()};
+let sel=null;try{sel=localStorage.getItem('l2sel')||null}catch(e){}
+const nav=document.createElement('div');nav.id='setNav';
+nav.innerHTML='<input type="search" id="setQ" autocomplete="off" aria-label="" placeholder=""><div id="setList"></div><div class="mut" id="setNone" hidden></div>';
+set.insertBefore(nav,set.firstChild);
+function navBuild(){const L=q('#setList');q('#setQ').placeholder=T('Rechercher un réglage…');q('#setQ').setAttribute('aria-label',T('Rechercher un réglage…'));q('#setNone').textContent=T('Aucun réglage trouvé.');
+  L.innerHTML='';G().forEach(d=>{const b=document.createElement('button');b.type='button';b.dataset.sg=d.dataset.g;b.textContent=gtitle(d);b.onclick=()=>select(d.dataset.g,true);L.appendChild(b)});mark()}
+function mark(){qa('#setList button').forEach(b=>{const on=b.dataset.sg===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function select(g,scroll){const gs=G();if(g!=null&&!gs.some(d=>d.dataset.g===g))g=gs[0].dataset.g;sel=g;
+  gs.forEach(d=>{const o=d.dataset.g===g;if(d.open!==o)d.open=o});mark();
+  if(g)try{localStorage.setItem('l2sel',g)}catch(e){}
+  if(g&&scroll&&!wide())setTimeout(()=>{const d=gs.find(x=>x.dataset.g===g);if(d)d.scrollIntoView({block:'start',behavior:'smooth'})},60)}
+G().forEach(d=>d.addEventListener('toggle',()=>{
+  if(d.open&&sel!==d.dataset.g)select(d.dataset.g,true);
+  else if(!d.open&&sel===d.dataset.g){if(wide())d.open=true;else{sel=null;mark()}}}));
+function search(){const k=norm(q('#setQ').value.trim());let first=null,n=0;
+  G().forEach(d=>{const t=[...d.querySelectorAll('summary,label,.mut,.muted,button,legend')].map(e=>e.textContent).join(' ');const hit=!k||norm(t).includes(k);d.dataset.hit=hit?'1':'0';n+=hit;if(hit&&!first)first=d.dataset.g});
+  qa('#setList button').forEach(b=>{const d=G().find(x=>x.dataset.g===b.dataset.sg);b.hidden=d.dataset.hit==='0'});
+  q('#setNone').hidden=n>0;
+  if(k&&first&&wide()){const d=G().find(x=>x.dataset.g===sel);if(!d||d.dataset.hit==='0')select(first)}}
+q('#setQ').addEventListener('input',search);
+function setSync(){navBuild();search();
+  const gs=G();if(wide()){select(sel&&gs.some(d=>d.dataset.g===sel)?sel:'boat')}
+  else{const o=gs.filter(d=>d.open);if(o.length>1||(o.length&&sel!==o[0].dataset.g))select(sel&&gs.some(d=>d.dataset.g===sel&&d.open)?sel:o[0].dataset.g)}}
+/* ---- Routage : sous-onglets Préparer / Résultat sur mobile ---- */
+const rt=q('#v-route');let rsub='prep',rwait=0;
+const rsb=document.createElement('div');rsb.className='seg l2sub';rsb.id='rSub';
+rsb.innerHTML='<button type="button" data-s="prep"></button><button type="button" data-s="res"></button>';
+rt.insertBefore(rsb,rt.firstChild);
+function rtSub(s){rsub=s;rt.dataset.sub=s;qa('#rSub button').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s)})}
+qa('#rSub button').forEach(b=>{b.textContent=T(b.dataset.s==='prep'?'Préparer':'Résultat');b.onclick=()=>{rtSub(b.dataset.s);scrollTo(0,0)}});
+['#rGo','#rUpd','#wGo','#wShow'].forEach(i=>{const e=q(i);if(e)e.addEventListener('click',()=>{rwait=Date.now()+90000})});
+new MutationObserver(()=>{if(Date.now()<rwait&&!wide()&&q('#rRes').textContent.trim()){rwait=0;rtSub('res')}}).observe(q('#rRes'),{childList:true,subtree:true});
+q('#rRes').dataset.ph=T('Le résultat du routage (3 routes, plan de navigation) apparaîtra ici.');
+rtSub('prep');
+/* ---- Météo : colonnes sur grand écran, sous-onglets sur mobile ---- */
+const wxb=q('#wxBox'),wxs=q('#v-wx');let wsub='now',grouping=false;
+const wsb=document.createElement('div');wsb.className='seg l2sub';wsb.id='wSub';
+wsb.innerHTML=[['now','Maintenant'],['tide','Marée'],['cur','Courant'],['fc','Prévisions']].map(a=>'<button type="button" data-s="'+a[0]+'"></button>').join('');
+wxs.insertBefore(wsb,wxs.firstChild);
+function wxSub(s){wsub=s;wxs.dataset.sub=s;qa('#wSub button').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s)})}
+qa('#wSub button').forEach(b=>{b.textContent=T({now:'Maintenant',tide:'Marée',cur:'Courant',fc:'Prévisions'}[b.dataset.s]);b.onclick=()=>{wxSub(b.dataset.s);scrollTo(0,0)}});
+wxSub('now');
+function wxGroup(){if(grouping||!wxb)return;grouping=true;
+  try{qa('#wxBox>.wxcol').forEach(c=>{while(c.firstChild)wxb.insertBefore(c.firstChild,c);c.remove()});
+    const kids=[...wxb.children];if(!kids.length)return;
+    const tide=kids.find(e=>e.id==='tideBox'),loc=kids[0]&&kids[0]!==tide?kids[0]:null,rest=kids.filter(e=>e!==tide&&e!==loc);
+    const seven=rest.length===7;
+    kids.forEach(e=>{e.dataset.wx=e===loc||e===tide?(e===tide?'b':'a'):(seven?['a','a','a','c','c','c','c'][rest.indexOf(e)]:'a');
+      e.dataset.wxs=e===loc?'all':e===tide?'tide':(seven?['now','fc','fc','fc','fc','now','now'][rest.indexOf(e)]:'now')});
+    if(wide()&&root.classList.contains('lk-relief')){const cols={a:document.createElement('div'),b:document.createElement('div'),c:document.createElement('div')};
+      for(const k in cols){cols[k].className='wxcol';cols[k].dataset.c=k;wxb.appendChild(cols[k])}
+      kids.forEach(e=>cols[e.dataset.wx].appendChild(e));
+      const hasB=cols.b.children.length;cols.b.hidden=!hasB;wxb.classList.toggle('nob',!hasB)}
+  }finally{wxObs.takeRecords();grouping=false}}
+const wxObs=new MutationObserver(()=>wxGroup());wxObs.observe(wxb,{childList:true});
+/* ---- ajustement général ---- */
+let was=wide();
+function relayout(){top();const w=wide();if(w!==was){was=w;wxGroup();setSync()}}
+addEventListener('resize',relayout);
+try{new ResizeObserver(top).observe(q('header'))}catch(e){}
+GOX.push(v=>{top();if(v==='set'){setSync()}if(v==='route')rtSub(wide()?'prep':rsub);if(v==='wx')wxGroup()});
+window.addEventListener('langchange',()=>{navBuild();qa('#rSub button').forEach(b=>b.textContent=T(b.dataset.s==='prep'?'Préparer':'Résultat'));qa('#wSub button').forEach(b=>b.textContent=T({now:'Maintenant',tide:'Marée',cur:'Courant',fc:'Prévisions'}[b.dataset.s]))});
+const pg=q('#polGoSet');if(pg)pg.addEventListener('click',()=>setTimeout(()=>select('pol',true),0));
+if(!wide()){G().forEach(d=>{d.open=false});sel=null}
+/* ---- mobile : sections d'un groupe repliables (la première reste ouverte) ---- */
+function foldInit(){qa('#v-set .sgb.ms').forEach(m=>{if(m.dataset.fold)return;m.dataset.fold='1';
+  [...m.querySelectorAll(':scope>.fs')].forEach((f,i)=>{const t=f.querySelector(':scope>.fst');if(!t)return;t.setAttribute('role','button');t.tabIndex=0;
+    const ap=o=>{f.classList.toggle('fold',!o);t.setAttribute('aria-expanded',o)};ap(i===0);
+    const tg=()=>{if(!wide())ap(f.classList.contains('fold'))};t.addEventListener('click',tg);t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})})})}
+foldInit();
+top();setSync();wxGroup();
+window.L2={select,top,wxGroup};
 })();
 </script>
 </body>
