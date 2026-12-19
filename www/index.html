@@ -279,6 +279,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .rl{padding:8px 0;border-bottom:1px solid var(--line)}
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .b.danger{background:var(--bad);color:#fff}
+.dbar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 8px;margin:0 0 2px;scrollbar-width:none}.dbar::-webkit-scrollbar{display:none}
+.dbp{flex:none;min-height:44px;min-width:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 15px system-ui;scroll-snap-align:center;cursor:pointer}.dbp.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.live>.dialbox{min-width:0}.dkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.dkc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px 6px;min-width:0}.dkc small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkc b{display:block;font:600 44px/1.1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}.dkc b i{font:400 15px system-ui;color:var(--mut);margin-left:4px}.dkc.stale b{color:var(--line)}
+.dkr{display:flex;gap:6px;align-items:center;margin:2px 0}.dkr .chip{width:auto}.dkm{min-width:44px;min-height:44px;padding:0}
+#dashToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:10px 18px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .3s}#dashToast.on{opacity:1}
 .dtop{text-align:center;min-height:0;margin-bottom:4px}
 .dtop small{font-size:13px;font-weight:400;color:var(--mut);margin-right:6px}
 </style>
@@ -600,6 +606,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <button class="b" id="sDials" style="width:100%;padding:14px">Configurer les cadrans</button>
     <label style="margin-top:12px">Angle mort au près : angle minimal au vent vrai (degrés, 0 = masqué)</label><input id="sNoGo" type="number" min="0" max="80" step="1" inputmode="numeric">
     <div class="mut" style="margin-top:4px">Affiché en rouge sur l'anémomètre : en dessous de cet angle par rapport au vent vrai, le bateau ne peut plus avancer. Typiquement 30 à 45° selon le bateau.</div>
+    <div id="dashCfg"></div>
   </div></details>
   <details class="sg" data-g="logbook"><summary>Logbook</summary><div class="sgb">
     <label>Une entrée automatique toutes les (minutes)</label><input id="sLogMin" type="number" min="1" step="1" inputmode="numeric">
@@ -1698,6 +1705,35 @@ Tracer une route|Een route tekenen|Draw a route|Route zeichnen|Trazar una ruta
 Trajet affiché|Getoond traject|Displayed trip|Angezeigter Törn|Travesía mostrada
 Météo animée|Geanimeerd weer|Animated weather|Animiertes Wetter|Tiempo animado
 Chercher un lieu|Een plaats zoeken|Search for a place|Ort suchen|Buscar un lugar
+Tableaux de bord|Dashboards|Dashboards|Dashboards|Paneles
+Standard|Standaard|Standard|Standard|Estándar
+Près|Strak|Close-hauled|Am Wind|Ceñida
+Portant|Ruime wind|Downwind|Raumschots|Empopada
+Un profil = des cadrans + 4 à 6 valeurs clés affichées en gros dans « Direct ».|Een profiel = metertjes + 4 tot 6 sleutelwaarden groot weergegeven in « Direct ».|A profile = dials + 4 to 6 key values shown large in "Live".|Ein Profil = Instrumente + 4 bis 6 Schlüsselwerte, groß in « Direkt » angezeigt.|Un perfil = diales + 4 a 6 valores clave en grande en « Directo ».
+Profil|Profiel|Profile|Profil|Perfil
+Nom du profil|Naam van het profiel|Profile name|Profilname|Nombre del perfil
+Créer|Aanmaken|Create|Erstellen|Crear
+Renommer|Hernoemen|Rename|Umbenennen|Renombrar
+Dupliquer|Dupliceren|Duplicate|Duplizieren|Duplicar
+Réinitialiser|Herstellen|Reset|Zurücksetzen|Restablecer
+Monter|Omhoog|Move up|Nach oben|Subir
+Descendre|Omlaag|Move down|Nach unten|Bajar
+copie|kopie|copy|Kopie|copia
+Valeurs clés|Sleutelwaarden|Key values|Schlüsselwerte|Valores clave
+minimum 4|minimaal 4|minimum 4|mindestens 4|mínimo 4
+Le profil Standard garde les cadrans choisis avec « Configurer les cadrans », sans valeurs clés. « Créer » part de cette base.|Het profiel Standaard behoudt de met « Configurer les cadrans » gekozen metertjes, zonder sleutelwaarden. « Aanmaken » vertrekt van deze basis.|The Standard profile keeps the dials chosen with "Configure dials", with no key values. "Create" starts from this base.|Das Profil Standard behält die mit « Instrumente konfigurieren » gewählten Instrumente, ohne Schlüsselwerte. « Erstellen » geht von dieser Basis aus.|El perfil Estándar conserva los diales elegidos con « Configurar los diales », sin valores clave. « Crear » parte de esta base.
+Bascule automatique (moteur, mouillage, près, portant)|Automatisch wisselen (motor, anker, strak, ruime wind)|Automatic switch (engine, anchor, close-hauled, downwind)|Automatischer Wechsel (Motor, Anker, am Wind, raumschots)|Cambio automático (motor, fondeo, ceñida, empopada)
+Après 60 s de condition stable, jamais dans les 5 min suivant un choix manuel.|Na 60 s stabiele toestand, nooit binnen 5 min na een handmatige keuze.|After 60 s of a stable condition, never within 5 min of a manual choice.|Nach 60 s stabiler Bedingung, nie innerhalb von 5 Min. nach einer manuellen Wahl.|Tras 60 s de condición estable, nunca en los 5 min siguientes a una elección manual.
+Tableau de bord automatique|Automatisch dashboard|Automatic dashboard|Automatisches Dashboard|Panel automático
+6 valeurs clés au maximum|Maximaal 6 sleutelwaarden|6 key values maximum|Höchstens 6 Schlüsselwerte|6 valores clave como máximo
+4 valeurs clés au minimum|Minimaal 4 sleutelwaarden|4 key values minimum|Mindestens 4 Schlüsselwerte|4 valores clave como mínimo
+Garde au moins un cadran|Houd minstens één meter|Keep at least one dial|Mindestens ein Instrument behalten|Conserva al menos un dial
+Route fond|Koers over grond|Course over ground|Kurs über Grund|Rumbo fondo
+Direction vent vrai|Richting ware wind|True wind direction|Wahre Windrichtung|Dirección viento real
+Baromètre|Barometer|Barometer|Barometer|Barómetro
+Batterie servitude|Serviceaccu|House battery|Verbraucherbatterie|Batería de servicio
+Distance du trajet|Afstand van de reis|Trip distance|Reisedistanz|Distancia del trayecto
+Durée du trajet|Duur van de reis|Trip duration|Reisedauer|Duración del trayecto
 Mouillages|Ankerplaatsen|Anchorages|Ankerplätze|Fondeaderos
 Aucun trajet. Il sera enregistré automatiquement dès que le bateau avance, ou démarre-le à la main depuis « Direct ».|Geen traject. Het wordt automatisch opgenomen zodra de boot vaart maakt, of start het handmatig via “Live”.|No trip yet. It is recorded automatically as soon as the boat moves, or start it by hand from “Live”.|Noch kein Törn. Er wird automatisch aufgezeichnet, sobald das Boot Fahrt macht, oder starte ihn von Hand unter „Live“.|Aún no hay travesías. Se graba automáticamente en cuanto el barco avanza, o inícialo a mano desde «En vivo».
 Analyse|Analyse|Analysis|Analyse|Análisis
@@ -3363,7 +3399,7 @@ const DIALS={
   energy:{name:'Énergie et réservoirs',mk:mkEnergy,legend:''},
   power:{name:'Installation électrique',mk:mkPower,legend:'<span>charge · courant · solaire · consommation · températures</span>'}};
 const dialList=()=>{const o=(cfg.dialOrder||[]).filter(id=>DIALS[id]);Object.keys(DIALS).forEach(id=>{if(!o.includes(id)){const k=id==='meteo3d'?o.indexOf('attitude'):-1;if(k>=0)o.splice(k+1,0,id);else o.push(id)}});return o};
-const dialActive=()=>{const a=dialList().filter(id=>!(cfg.dialOff||[]).includes(id));return a.length?a:['wind']};
+const dialActive=()=>{const pd=window.DASH&&DASH.dials();if(pd&&pd.length)return pd;const a=dialList().filter(id=>!(cfg.dialOff||[]).includes(id));return a.length?a:['wind']};
 const saveCfg=()=>localStorage.setItem('cfg',JSON.stringify(cfg));
 
 /* carrousel circulaire : glisser à gauche / à droite, on boucle sur le premier cadran */
@@ -3392,6 +3428,7 @@ function updDials(){
   const safe=f=>{try{f()}catch(e){logErr('cadran : '+e.message)}};
   if($('#v-live').classList.contains('on'))DS.ids.forEach(id=>DS.ups[id]&&safe(DS.ups[id]));
   if(!$('#dialCfg').classList.contains('hide'))Object.values(DC.ups).forEach(safe);
+  if(window.DASH)safe(DASH.upd);
 }
 (()=>{
   const stg=$('#dialStage');let s=null;
@@ -3466,6 +3503,129 @@ function renderLive(){
 /* ---------- Alarmes d'installation : batterie, gasoil, eau, frigo ---------- */
 const AL={act:{},snz:{},shown:{},extra:[]};   // AL.extra : fonctions (chk,now)=>… ajoutées par les modules (mouillage, quart, marées…)
 const MAPX=[],GOX=[];   // MAPX : dessins ajoutés sur la carte (g,P,W,H) ; GOX : fonctions appelées à chaque changement d'onglet (v)
+/* ---------- Tableaux de bord : profils de cadrans + valeurs clés à gros chiffres ---------- */
+const DASH=(()=>{
+  const fr=a=>fresh(a);
+  const hd=()=>fr('hdg')?D.hdg:(fr('cog')?D.cog:null);
+  const deg=v=>v==null?null:[String(Math.round(((v%360)+360)%360)).padStart(3,'0'),'°'];
+  const n1=(k,u,d=1)=>()=>fr(k)?[num(D[k],d),u]:null;
+  const bankOf=()=>{const e=eqBats().filter(([,b])=>NOW()-b.t<15000&&(b.soc!=null||b.v!=null));
+    const nm=([id])=>String(eqName('b',id,id));
+    return e.find(x=>/serv|house|cabin|habit|domest|auxil/i.test(nm(x)))||e.find(x=>!/mot|eng|start|d[ée]m|crank/i.test(nm(x)))||e[0]};
+  const tripD=()=>cur?tripStats(cur):null;
+  const KEYS={
+    sog:{n:'Vitesse fond',f:n1('sog','nds')},
+    stw:{n:'Vitesse surface',f:n1('stw','nds')},
+    hdg:{n:'Cap',f:()=>{const v=hd();return v==null?null:deg(v)}},
+    cog:{n:'Route fond',f:()=>fr('cog')?deg(D.cog):null},
+    depth:{n:'Profondeur',f:n1('depth','m')},
+    aws:{n:'Vent apparent',f:n1('aws','nds')},
+    awa:{n:'Angle vent app.',f:n1('awa','°',0)},
+    tws:{n:'Vent vrai',f:n1('tws','nds')},
+    twa:{n:'Angle vent vrai',f:n1('twa','°',0)},
+    twd:{n:'Direction vent vrai',f:()=>fr('twd')?deg(D.twd):null},
+    vmg:{n:'VMG vent',f:()=>{const v=(fr('twa')?vmg():null);return v==null?null:[num(Math.abs(v)),'nds']}},
+    baro:{n:'Baromètre',f:n1('baro','hPa',0)},
+    bat:{n:'Batterie servitude',f:()=>{const x=bankOf();if(!x)return null;const b=x[1];
+      if(b.soc!=null)return[num(b.soc,0),'%'];return[num(b.v,1),'V']}},
+    fuel:{n:'Gasoil',f:()=>{const t=eqTanks().find(([,k])=>k.type==='fuel'&&NOW()-k.t<60000);return t?[num(t[1].lvl,0),'%']:null}},
+    rpm:{n:'Régime moteur',f:n1('rpm','tr/min',0)},
+    engT:{n:'Temp. moteur',f:n1('engT','°C',0)},
+    time:{n:'Heure',f:()=>[new Date(NOW()).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}),'']},
+    tdist:{n:'Distance du trajet',f:()=>{const s=tripD();return s?[num(s.dist),'NM']:null}},
+    tdur:{n:'Durée du trajet',f:()=>{const s=tripD();return s?[fmtDur((NOW()-cur.start)/1000),'']:null}}};
+  const BUILT=[
+    {id:'pres',name:'Près',dials:['wind','speed','compass','depth'],keys:['sog','stw','twa','tws','vmg','hdg']},
+    {id:'portant',name:'Portant',dials:['speed','wind','compass','depth'],keys:['sog','stw','twa','tws','cog','depth']},
+    {id:'moteur',name:'Moteur',dials:['engine','speed','depth','energy'],keys:['sog','rpm','engT','fuel','depth','bat']},
+    {id:'mouillage',name:'Mouillage',dials:['depth','wind','compass','energy'],keys:['depth','aws','tws','baro','bat','time']},
+    {id:'nuit',name:'Nuit',dials:['compass','wind','depth'],keys:['hdg','sog','depth','aws','bat','time']}];
+  const STD={id:'std',name:'Standard'};
+  const users=()=>Array.isArray(cfg.dashProfiles)?cfg.dashProfiles:(cfg.dashProfiles=[]);
+  const ov=()=>cfg.dashOv&&typeof cfg.dashOv==='object'?cfg.dashOv:(cfg.dashOv={});
+  const all=()=>[STD,...BUILT.map(b=>Object.assign({},b,ov()[b.id]||{},{b:1})),...users()];
+  const get=id=>all().find(p=>p.id===id)||STD;
+  const curId=()=>{const id=cfg.dashProf;return all().some(p=>p.id===id)?id:'std'};
+  const cleanD=p=>(p.dials||[]).filter((id,i,a)=>DIALS[id]&&a.indexOf(id)===i);
+  const cleanK=p=>(p.keys||[]).filter((id,i,a)=>KEYS[id]&&a.indexOf(id)===i).slice(0,6);
+  let manualT=-1e9,cand=null,toastT=0;
+
+  function toast(t){let e=$('#dashToast');if(!e){e=document.createElement('div');e.id='dashToast';e.setAttribute('role','status');document.body.appendChild(e)}
+    e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3500)}
+
+  function renderBar(){const bar=$('#dashBar');if(!bar)return;const c=curId();
+    bar.innerHTML=all().map(p=>`<button class="dbp${p.id===c?' on':''}" data-id="${esc(p.id)}">${esc(p.id==='std'||p.b?tr(p.name):p.name)}</button>`).join('');
+    bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{manualT=NOW();select(b.dataset.id,true)});
+    const on=bar.querySelector('.on');if(on&&on.scrollIntoView)try{bar.scrollTo({left:on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2,behavior:'smooth'})}catch(e){}}
+
+  function renderKeys(){const g=$('#dashKeys');if(!g)return;const p=get(curId()),ks=p.id==='std'?[]:cleanK(p);
+    g.classList.toggle('hide',!ks.length);
+    if(g._k!==ks.join()){g._k=ks.join();g.innerHTML=ks.map(k=>`<div class="dkc" data-k="${k}"><small>${esc(tr(KEYS[k].n))}</small><b>--<i></i></b></div>`).join('')}}
+  function upd(){const g=$('#dashKeys');if(!g||g.classList.contains('hide'))return;
+    g.querySelectorAll('.dkc').forEach(el=>{let r=null;try{r=KEYS[el.dataset.k].f()}catch(e){}
+      const b=el.querySelector('b'),t=r?r[0]:'--';
+      el.classList.toggle('stale',!r);b.innerHTML=esc(t)+(r&&r[1]?'<i>'+esc(r[1])+'</i>':'');b.style.fontSize=t.length>5?'34px':''})}
+
+  function select(id,manual){if(!all().some(p=>p.id===id))id='std';cfg.dashProf=id;saveCfg();
+    renderBar();renderKeys();try{buildStage()}catch(e){}upd();renderCfg()}
+
+  /* ----- bascule automatique ----- */
+  function target(){
+    if(fr('rpm')&&D.rpm>300&&fr('sog')&&D.sog>0.8)return'moteur';
+    if(window.ANCHOR&&window.ANCHOR.on)return'mouillage';
+    if(fr('twa')&&D.twa!=null){let a=Math.abs(((D.twa%360)+360)%360);if(a>180)a=360-a;if(a<70)return'pres';if(a>110)return'portant'}
+    return null}
+  function autoTick(){if(!cfg.dashAuto)return;const now=NOW(),t=target();
+    if(!t||t===curId()){cand=null;return}
+    if(!cand||cand.id!==t){cand={id:t,since:now};return}
+    if(now-cand.since<60000||now-manualT<300000)return;
+    cand=null;select(t,false);toast(tr('Tableau de bord automatique')+' : '+tr(get(t).name))}
+  setInterval(autoTick,5000);
+
+  /* ----- éditeur (Réglages > Cadrans) ----- */
+  const sel=()=>get(curId());
+  function writeProf(p,d,k){if(p.b){ov()[p.id]={dials:d,keys:k}}else{p.dials=d;p.keys=k}saveCfg()}
+  const uid=()=>'u'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  function rows(kind,p){
+    const cat=kind==='d'?Object.keys(DIALS):Object.keys(KEYS),nm=id=>tr(kind==='d'?DIALS[id].name:KEYS[id].n);
+    const on=kind==='d'?cleanD(p):cleanK(p),off=cat.filter(i=>!on.includes(i)),lim=kind==='d'?[1,99]:[4,6];
+    const row=(id,i,sel)=>`<div class="dkr"><label class="chip" style="flex:1;min-height:44px;align-items:center"><input type="checkbox" data-kind="${kind}" data-id="${id}" ${sel?'checked':''}><span>${esc(nm(id))}</span></label>${sel?`<button class="b sec dkm" data-kind="${kind}" data-id="${id}" data-d="-1" aria-label="${esc(tr('Monter'))}" ${i?'':'disabled'}>↑</button><button class="b sec dkm" data-kind="${kind}" data-id="${id}" data-d="1" aria-label="${esc(tr('Descendre'))}" ${i<on.length-1?'':'disabled'}>↓</button>`:''}</div>`;
+    return on.map((id,i)=>row(id,i,1)).join('')+off.map(id=>row(id,0,0)).join('')}
+  function renderCfg(){const h=$('#dashCfg');if(!h)return;const p=sel(),c=p.id;
+    const opts=all().map(x=>`<option value="${esc(x.id)}"${x.id===c?' selected':''}>${esc(x.id==='std'||x.b?tr(x.name):x.name)}</option>`).join('');
+    const user=!p.b&&p.id!=='std';
+    h.innerHTML=`<div class="mut" style="margin:16px 0 6px"><b style="color:var(--tx)">${esc(tr('Tableaux de bord'))}</b> · ${esc(tr('Un profil = des cadrans + 4 à 6 valeurs clés affichées en gros dans « Direct ».'))}</div>
+    <select id="dashSel" aria-label="${esc(tr('Profil'))}" style="width:100%;min-height:44px">${opts}</select>
+    <input id="dashName" type="text" maxlength="24" placeholder="${esc(tr('Nom du profil'))}" style="width:100%;min-height:44px;margin-top:8px" value="">
+    <div class="row" style="gap:8px;margin-top:8px"><button class="b" id="dashNew" style="min-height:44px">${esc(tr('Créer'))}</button><button class="b sec" id="dashRen" style="min-height:44px" ${user?'':'disabled'}>${esc(tr('Renommer'))}</button><button class="b sec" id="dashDup" style="min-height:44px">${esc(tr('Dupliquer'))}</button><button class="b sec" id="dashDel" style="min-height:44px" ${user||(p.b&&ov()[p.id])?'':'disabled'}>${esc(user?tr('Supprimer'):tr('Réinitialiser'))}</button></div>
+    ${c==='std'?`<div class="mut" style="margin:10px 0">${esc(tr('Le profil Standard garde les cadrans choisis avec « Configurer les cadrans », sans valeurs clés. « Créer » part de cette base.'))}</div>`:
+    `<div class="mut" style="margin:12px 0 4px"><b style="color:var(--tx)">${esc(tr('Cadrans'))}</b></div><div id="dashRd">${rows('d',p)}</div>
+    <div class="mut" style="margin:12px 0 4px"><b style="color:var(--tx)">${esc(tr('Valeurs clés'))}</b> (${cleanK(p).length}/6, ${esc(tr('minimum 4'))})</div><div id="dashRk">${rows('k',p)}</div>`}
+    <label class="chip" style="margin-top:12px;min-height:44px;align-items:center"><input type="checkbox" id="dashAuto" ${cfg.dashAuto?'checked':''}><span>${esc(tr('Bascule automatique (moteur, mouillage, près, portant)'))}</span></label>
+    <div class="mut" style="margin-top:4px">${esc(tr('Après 60 s de condition stable, jamais dans les 5 min suivant un choix manuel.'))}</div>`;
+    $('#dashSel').onchange=e=>{manualT=NOW();select(e.target.value,true)};
+    $('#dashAuto').onchange=e=>{cfg.dashAuto=e.target.checked;saveCfg();cand=null};
+    const nameV=()=>($('#dashName').value||'').trim().slice(0,24);
+    const mk=(name,d,k)=>{const q={id:uid(),name,dials:d,keys:k};users().push(q);saveCfg();manualT=NOW();select(q.id,true)};
+    $('#dashNew').onclick=()=>{const b=sel();mk(nameV()||tr('Profil')+' '+(users().length+1),b.id==='std'?dialActive():cleanD(b),b.id==='std'?['sog','stw','hdg','depth']:cleanK(b))};
+    $('#dashDup').onclick=()=>{const b=sel();mk(nameV()||(b.id==='std'?tr('Profil')+' '+(users().length+1):(b.b?tr(b.name):b.name)+' ('+tr('copie')+')'),b.id==='std'?dialActive():cleanD(b),b.id==='std'?['sog','stw','hdg','depth']:cleanK(b))};
+    $('#dashRen').onclick=()=>{const b=sel(),v=nameV();if(!v||b.b||b.id==='std')return;b.name=v;saveCfg();renderBar();renderCfg()};
+    $('#dashDel').onclick=()=>{const b=sel();if(b.b){delete ov()[b.id];saveCfg();select(b.id,true);return}
+      if(b.id==='std')return;cfg.dashProfiles=users().filter(x=>x.id!==b.id);saveCfg();select('std',true)};
+    h.querySelectorAll('input[data-kind]').forEach(i=>i.onchange=()=>edit(i.dataset.kind,i.dataset.id,i.checked?'add':'rm',i));
+    h.querySelectorAll('.dkm').forEach(i=>i.onclick=()=>edit(i.dataset.kind,i.dataset.id,+i.dataset.d))}
+  function edit(kind,id,op,el){const p=sel();if(p.id==='std')return;let d=cleanD(p),k=cleanK(p),L=kind==='d'?d:k;
+    if(op==='add'){if(kind==='k'&&L.length>=6){el.checked=false;toast(tr('6 valeurs clés au maximum'));return}L.push(id)}
+    else if(op==='rm'){if((kind==='k'&&L.length<=4)||(kind==='d'&&L.length<=1)){el.checked=true;toast(kind==='k'?tr('4 valeurs clés au minimum'):tr('Garde au moins un cadran'));return}L.splice(L.indexOf(id),1)}
+    else{const i=L.indexOf(id),j=i+op;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}
+    writeProf(p,d,k);renderCfg();renderKeys();try{buildStage()}catch(e){}upd()}
+
+  return{dials:()=>{const p=get(curId());return p.id==='std'?null:cleanD(p)},upd,renderBar,renderKeys,renderCfg,select,KEYS,all,get,target,state:()=>({cand,manualT}),setManual:t=>{manualT=t},tick:autoTick};
+})();
+window.DASH=DASH;
+(()=>{const bar=document.createElement('div');bar.id='dashBar';bar.className='dbar';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Tableaux de bord');const box=$('.dialbox');box.insertBefore(bar,box.firstChild);
+  const k=document.createElement('div');k.id='dashKeys';k.className='dkg hide';k.setAttribute('data-notr','');$('#dialLegend').after(k);
+  DASH.renderBar();DASH.renderKeys();DASH.renderCfg();GOX.push(v=>{if(v==='set')DASH.renderCfg()})})();
 const aisId=id=>/^(ais|prx|lost|sos):/.test(id);
 function alBeep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();g.gain.setValueAtTime(.12,a.currentTime+.18);g.gain.setValueAtTime(0,a.currentTime+.2);o.frequency.setValueAtTime(660,a.currentTime+.2);g.gain.setValueAtTime(.12,a.currentTime+.4);o.stop(a.currentTime+.6)}catch(e){}}
 function alCheck(){
