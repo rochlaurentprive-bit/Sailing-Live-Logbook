@@ -508,6 +508,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label>Seuil d'alerte de gîte (°)</label><input id="sHeel" type="number" min="10" max="45" step="1">
 <div class="row" style="margin-top:12px"><button class="b saveb">Enregistrer</button></div>
   </div></details>
+  <details class="sg" data-g="equip"><summary>Batteries et réservoirs</summary><div class="sgb"><div id="eqCfg" style="margin:4px 0"></div></div></details>
   <details class="sg" data-g="hap"><summary>Retour haptique (vibration)</summary><div class="sgb">
     <label>Intensité du retour haptique</label>
     <select id="sHapLvl"><option value="0">Désactivé</option><option value="1">Léger</option><option value="2">Moyen</option><option value="3">Fort</option></select>
@@ -2465,6 +2466,40 @@ function ydReport(){
   document.addEventListener('click',e=>{if(e.target&&e.target.id==='tYdCon')open()});
 })();
 
+/* ---------- Réglages › Batteries et réservoirs : tout ce qui est détecté, sa valeur, un nom et un interrupteur d'affichage ---------- */
+(()=>{
+  const box=$('#eqCfg');if(!box)return;
+  let sig='';
+  const bVals=b=>[b.v!=null?b.v.toFixed(2)+' V':'',b.i!=null?(b.i>0?'+':'')+b.i.toFixed(1)+' A':'',b.soc!=null?Math.round(b.soc)+' %':'',b.tc!=null?Math.round(b.tc)+' °C':'',b.tr!=null&&b.tr>0?'reste '+(b.tr>=48?Math.round(b.tr/24)+' j':b.tr.toFixed(1)+' h'):''].filter(Boolean).join(' · ');
+  const list=()=>{const eq=cfg.eq||{},L=[];
+    new Set([...Object.keys(D.bats),...Object.keys(eq.b||{})]).forEach(id=>L.push({k:'b',id,live:D.bats[id],def:id}));
+    new Set([...Object.keys(D.tanks),...Object.keys(eq.t||{})]).forEach(id=>{const t=D.tanks[id];L.push({k:'t',id,live:t,def:t?tkDef(id,t):id})});
+    return L};
+  const val=it=>{const l=it.live;if(!l)return'<span style="color:var(--mut)">non détecté</span>';
+    const old=NOW()-l.t>(it.k==='b'?15000:60000),txt=it.k==='b'?(bVals(l)||'—'):Math.round(l.lvl)+' %';
+    return `<span style="${old?'color:var(--mut)':''}">${esc(txt)}${old?' (ancien)':''}</span>`};
+  const row=it=>{const o=((cfg.eq||{})[it.k]||{})[it.id]||{};
+    const kind=it.k==='b'?'Batterie':(it.live?(TANKFR[it.live.type]||it.live.type):'Réservoir');
+    return `<div class="eqr" data-k="${it.k}" data-id="${esc(it.id)}" style="border-top:1px solid var(--line);padding:8px 0">
+      <div style="color:var(--mut);font-size:12.5px">${esc(kind)} · ${esc(it.id)}</div><div class="eqv" style="font:600 15px var(--num);margin-top:1px">${val(it)}</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:5px"><input class="eqn" maxlength="24" placeholder="${esc(it.def)}" value="${esc(o.n||'')}" style="flex:1;min-width:0;margin:0" autocapitalize="sentences"><label style="display:flex;gap:6px;align-items:center;white-space:nowrap;color:var(--tx);margin:0"><input type="checkbox" class="eqs" style="width:auto;margin:0"${o.s===false?'':' checked'}> Afficher</label></div></div>`};
+  const render=()=>{const L=list(),B=L.filter(x=>x.k==='b'),T=L.filter(x=>x.k==='t');
+    box.innerHTML=`<label style="color:var(--tx);font-weight:600">Batteries et réservoirs</label>
+      <div class="muted" style="font-size:12px;margin:2px 0 4px">Tout ce que le bateau envoie, avec sa valeur en direct. Choisis ce qui s'affiche dans l'appli et donne-lui un nom (cadrans, liste Énergie, alarmes).</div>`+
+      (L.length?(B.length?`<div style="font-size:13px;font-weight:600;margin-top:6px">Batteries (${B.length})</div>`+B.map(row).join(''):'')+(T.length?`<div style="font-size:13px;font-weight:600;margin-top:8px">Réservoirs (${T.length})</div>`+T.map(row).join(''):''):'<div class="muted" style="font-size:13px;padding:6px 0">Rien de détecté pour l\'instant. Connecte une source (YDWG-02, Signal K, Cerbo) ou lance la démo : les batteries et réservoirs apparaîtront ici.</div>')}
+  ;
+  const tick=()=>{const v=$('#v-set');if(!v||!v.classList.contains('on'))return;
+    const L=list(),sg=L.map(x=>x.k+x.id).join('|');
+    if(sg!==sig){if(box.contains(document.activeElement)&&sig!=='')return;sig=sg;render();return}
+    L.forEach(it=>{const r=box.querySelector(`.eqr[data-k="${it.k}"][data-id="${CSS.escape(it.id)}"] .eqv`);if(r)r.innerHTML=val(it)})};
+  const set=(e,f)=>{const r=e.target.closest('.eqr');if(!r)return;const eq=cfg.eq||(cfg.eq={b:{},t:{}}),k=r.dataset.k,id=r.dataset.id,o=((eq[k]=eq[k]||{})[id]=eq[k][id]||{});f(o);
+    if(!o.n&&o.s!==false)delete eq[k][id];saveCfg();try{scheduleDraw()}catch(x){}};
+  box.addEventListener('input',e=>{if(e.target.classList.contains('eqn'))set(e,o=>{o.n=e.target.value.trim()})});
+  box.addEventListener('change',e=>{if(e.target.classList.contains('eqs'))set(e,o=>{o.s=e.target.checked?undefined:false;if(o.s===undefined)delete o.s})});
+  setInterval(tick,1500);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav button,#v-set'))setTimeout(tick,50)});
+  render();
+})();
+
 /* ---------- Tests de connexion (Réglages) : YDWG-02 et Cerbo ---------- */
 (()=>{
   const yh=()=>$('#sYdHost').value.trim()||'192.168.4.1';
@@ -2507,7 +2542,7 @@ function ydReport(){
 /* ---------- Enregistrement des trajets ---------- */
 let cur=null, moveCnt=0, idleCnt=0, lastPt=0, lastSave=0, lastLog=0;
 function enSnap(){
-  const now=NOW(),bs=Object.values(D.bats).filter(b=>now-b.t<30000),b=bs.find(x=>x.soc!=null&&x.i!=null)||bs.find(x=>x.soc!=null)||bs[0],o={};
+  const now=NOW(),bs=eqBats().map(([,x])=>x).filter(b=>now-b.t<30000),b=bs.find(x=>x.soc!=null&&x.i!=null)||bs.find(x=>x.soc!=null)||bs[0],o={};
   if(b){if(b.soc!=null)o.soc=+b.soc.toFixed(1);if(b.i!=null)o.bi=+b.i.toFixed(2)}
   const sol=Object.values(D.sol).filter(x=>now-x.t<60000);if(sol.length)o.sw=Math.round(sol.reduce((a,x)=>a+(x.w||0),0));
   const fu=Object.values(D.tanks).find(k=>k.type==='fuel'&&now-k.t<120000);if(fu)o.fu=+fu.lvl.toFixed(1);
@@ -2681,8 +2716,8 @@ function mkWind(root){
    <g class="dNoGo"></g>${BOATTOP}<g class="dRing">${staticFace()}</g><path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>
    <defs><linearGradient id="gAwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".35" stop-color="var(--wind)"/><stop offset="1" stop-color="#14527f"/></linearGradient>
      <linearGradient id="gTwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe6ea"/><stop offset="1" stop-color="#8d9aa3"/></linearGradient></defs>
-   <g class="dAw needle" opacity="0"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 84 Q150 86 148.4 84 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 80" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><path d="M145.5 36 L150 42.5 L154.5 36" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text class="dAwL lt" x="150" y="63" text-anchor="middle" style="font-family:var(--num);font-size:12px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px">A</text></g>
-   <g class="dTw needle" opacity="0"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 80 Q150 82 148.6 80 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 76" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><path d="M146 36 L150 41.5 L154 36" fill="none" stroke="var(--tx)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text class="dTwL lt" x="150" y="60" text-anchor="middle" style="font-family:var(--num);font-size:12px;font-weight:800;fill:var(--tx)">V</text></g>
+   <g class="dAw needle" opacity="0"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 84 Q150 86 148.4 84 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 80" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px">A</text></g>
+   <g class="dTw needle" opacity="0"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 80 Q150 82 148.6 80 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 76" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)">V</text></g>
    <text x="150" y="108" text-anchor="middle" class="dlab" style="font-size:12px;fill:var(--wind)">vent apparent</text>
    <text class="dAsv dnum" x="150" y="150" text-anchor="middle" style="font-size:44px;fill:var(--wind)">--</text>
    <text x="150" y="172" text-anchor="middle" class="dlab" style="font-size:12px">vent vrai</text>
@@ -2700,7 +2735,7 @@ function mkWind(root){
     q('.dSogV').textContent=fresh('sog')?num(D.sog):'--';
     const WLt=({fr:['V','A'],en:['T','A'],nl:['W','S'],de:['W','S'],es:['R','A']})[I18N.lang]||['V','A'];
     const nd=(s,ok,ang,L,lt)=>{const e=q(s);e.setAttribute('opacity',ok?1:0);if(ok){e.style.transform=`rotate(${ang}deg)`;const t=e.querySelector('.lt');if(t){t.textContent=lt;t.setAttribute('transform',`rotate(${(-ang).toFixed(1)} 150 ${L})`)}}};
-    nd('.dAw',fresh('awa'),D.awa,59,WLt[1]);nd('.dTw',fresh('twa'),D.twa,56,WLt[0]);
+    nd('.dAw',fresh('awa'),D.awa,48,WLt[1]);nd('.dTw',fresh('twa'),D.twa,46,WLt[0]);
     const side=(ok,ang,v,sd)=>{const ev=q(v),es=q(sd);if(!ok){ev.textContent='--';ev.style.fill='var(--mut)';es.textContent='';return}
       const a=((ang%360)+540)%360-180;ev.textContent=Math.round(Math.abs(a))+'°';es.textContent=tr(a>=0?'tribord':'bâbord');const c=a>=0?'var(--stbd)':'var(--port)';ev.style.fill=c;es.style.fill=c};
     {const st=fresh('stw')?D.stw:null;q('.dStwV').textContent=st!=null?num(st):'--';
@@ -3202,6 +3237,12 @@ function mkEngine(root){
 
 /* 7. Énergie & réservoirs */
 const TANKFR={fuel:'Gazole',freshWater:'Eau douce',wasteWater:'Eaux grises',blackWater:'Eaux noires',liveWell:'Vivier',lubrication:'Huile',ballast:'Ballast'};
+/* nom personnalisé et affichage des batteries (k='b') et réservoirs (k='t') : réglés dans Réglages › Batteries et réservoirs */
+const eqShow=(k,id)=>{const o=cfg.eq&&cfg.eq[k]&&cfg.eq[k][id];return!(o&&o.s===false)};
+const eqName=(k,id,def)=>{const o=cfg.eq&&cfg.eq[k]&&cfg.eq[k][id];return(o&&o.n&&String(o.n).trim())||def};
+const tkDef=(id,t)=>{const same=Object.values(D.tanks).filter(x=>x.type===t.type).length,n=id.split('.').slice(1).join('.');return(TANKFR[t.type]||t.type)+(same>1?' '+(isNaN(+n)?n:(+n+1)):'')};
+const eqBats=()=>Object.entries(D.bats).filter(([n])=>eqShow('b',n));
+const eqTanks=()=>Object.entries(D.tanks).filter(([id])=>eqShow('t',id));
 /* 7bis. Installation électrique : charge, courant, solaire, consommation, températures */
 function mkPower(root){
   const C=2*Math.PI*80;
@@ -3215,7 +3256,7 @@ function mkPower(root){
   <g class="fl"></g><text class="none sm" x="150" y="120" text-anchor="middle">en attente des données…</text>`);
   const q=s=>root.querySelector(s);
   return()=>{
-    const now=NOW(),bs=Object.entries(D.bats).filter(([,b])=>now-b.t<15000),b=(bs.find(([,x])=>x.i!=null&&x.soc!=null)||bs.find(([,x])=>x.soc!=null)||bs[0]||[])[1];
+    const now=NOW(),bs=eqBats().filter(([,b])=>now-b.t<15000),b=(bs.find(([,x])=>x.i!=null&&x.soc!=null)||bs.find(([,x])=>x.soc!=null)||bs[0]||[])[1];
     q('.none').setAttribute('opacity',b?0:1);
     const soc=b&&b.soc!=null?b.soc:null,C2=2*Math.PI*80;
     q('.soc').textContent=soc!=null?Math.round(soc)+'%':'--';
@@ -3230,7 +3271,7 @@ function mkPower(root){
     if(sol.length||D.sys.solar!=null)rows.push(['Solaire',Math.round(D.sys.solar!=null&&!sol.length?D.sys.solar:sw)+' W'+(sy?' · '+sy.toFixed(1)+' kWh':''),'var(--warn)']);
     if(cons!=null)rows.push(['Conso',Math.round(cons)+' W','var(--wind)']);
     tm.forEach(([n,x])=>rows.push([n,x.c.toFixed(1)+'°'+(x.h!=null?' · '+Math.round(x.h)+'%':''),'var(--tx)']));
-    const fu=Object.values(D.tanks).find(k=>k.type==='fuel'&&now-k.t<60000);if(fu)rows.push(['Gazole',Math.round(fu.lvl)+' %',fu.lvl<15?'var(--bad)':'var(--tx)']);
+    const fuE=eqTanks().find(([,k])=>k.type==='fuel'&&now-k.t<60000),fu=fuE&&fuE[1];if(fu)rows.push([eqName('t',fuE[0],'Gazole'),Math.round(fu.lvl)+' %',fu.lvl<15?'var(--bad)':'var(--tx)']);
     const rs=rows.slice(0,4),y0=243,h=14;
     q('.fl').innerHTML=rs.map((r,i)=>`<text class="sm" x="30" y="${y0+i*h}" style="font-size:12px;fill:var(--mut)">${esc(String(r[0]).slice(0,14))}</text><text class="sm" x="270" y="${y0+i*h}" text-anchor="end" style="font-size:12px;fill:${r[2]}">${esc(r[1])}</text>`).join('');
   };
@@ -3241,10 +3282,10 @@ function mkEnergy(root){
   const q=s=>root.querySelector(s);
   return()=>{
     const now=NOW(),rows=[];
-    Object.entries(D.bats).forEach(([n,b])=>{if(now-b.t>15000)return;
+    eqBats().forEach(([n,b])=>{if(now-b.t>15000)return;
       const p=b.soc!=null?b.soc:(b.v!=null?Math.max(0,Math.min(100,(b.v-11.8)/(13.6-11.8)*100)):0);
-      rows.push({n,p,c:p<20?'var(--bad)':p<50?'var(--warn)':'var(--ok)',t:[b.v!=null?b.v.toFixed(2)+' V':'',b.soc!=null?Math.round(b.soc)+' %':''].filter(Boolean).join(' · ')})});
-    Object.values(D.tanks).forEach(k=>{if(now-k.t>60000)return;rows.push({n:TANKFR[k.type]||k.type,p:k.lvl,c:k.type==='fuel'||k.type==='freshWater'?(k.lvl<15?'var(--bad)':'var(--wind)'):(k.lvl>80?'var(--bad)':'var(--mut)'),t:Math.round(k.lvl)+' %'})});
+      rows.push({n:eqName('b',n,n),p,c:p<20?'var(--bad)':p<50?'var(--warn)':'var(--ok)',t:[b.v!=null?b.v.toFixed(2)+' V':'',b.soc!=null?Math.round(b.soc)+' %':''].filter(Boolean).join(' · ')})});
+    eqTanks().forEach(([id,k])=>{if(now-k.t>60000)return;rows.push({n:eqName('t',id,tkDef(id,k)),p:k.lvl,c:k.type==='fuel'||k.type==='freshWater'?(k.lvl<15?'var(--bad)':'var(--wind)'):(k.lvl>80?'var(--bad)':'var(--mut)'),t:Math.round(k.lvl)+' %'})});
     q('.none').setAttribute('opacity',rows.length?0:1);
     const rs=rows.slice(0,7),h=Math.min(38,252/Math.max(1,rs.length));
     q('.rows').innerHTML=rs.map((r,i)=>{const y=26+i*h,w=Math.max(6,82*Math.max(0,Math.min(100,r.p))/100);
@@ -3355,9 +3396,9 @@ function renderLive(){
     el.querySelector('b').innerHTML=v+'<i>'+t[2]+'</i>';
     el.querySelector('.sub').textContent=t[4]?t[4](D):'';
   });
-  const ids=Object.keys(D.bats);
+  const ids=Object.keys(D.bats).filter(i=>eqShow('b',i));
   $('#batList').innerHTML=ids.length?ids.map(i=>{const b=D.bats[i],old=NOW()-b.t>15000;
-    return `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;color:${old?'var(--line)':'var(--tx)'}"><span style="color:var(--mut)">${esc(i)}</span><b style="font:600 30px var(--num)">${b.v!=null?num(b.v,2)+'<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">V</i>':'--'}${b.soc!=null?' <span style="font:600 30px var(--num);margin-left:12px">'+num(b.soc,0)+'<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">%</i></span>':''}</b></div>`}).join(''):'--';
+    return `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;color:${old?'var(--line)':'var(--tx)'}"><span style="color:var(--mut)">${esc(eqName('b',i,i))}</span><b style="font:600 30px var(--num)">${b.v!=null?num(b.v,2)+'<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">V</i>':'--'}${b.soc!=null?' <span style="font:600 30px var(--num);margin-left:12px">'+num(b.soc,0)+'<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">%</i></span>':''}</b></div>`}).join(''):'--';
   $('#posTxt').textContent=fresh('lat')?fmtPos(D.lat,D.lon):'--';
   if(cur){const s=tripStats(cur);$('#recInfo').textContent=`${num(s.dist)} NM · ${fmtDur((NOW()-cur.start)/1000)}`}
   else $('#recInfo').textContent=moveCnt>0?`Mouvement détecté… (${Math.round(moveCnt)}/${cfg.startSec}s)`:'Démarrage auto dès que le bateau avance';
@@ -3374,10 +3415,10 @@ function alCheck(){
     if(AL.act[id])cond.push({id,msg})};
   if(cfg.alOn!==false){
     const soc=cfg.alSoc!=null?cfg.alSoc:25,fu=cfg.alFuel!=null?cfg.alFuel:15,wa=cfg.alWater!=null?cfg.alWater:10,tm=cfg.alTemp;
-    Object.entries(D.bats).forEach(([n,b])=>{if(now-b.t>30000||b.soc==null)return;chk('soc:'+n,`Batterie ${n} : ${Math.round(b.soc)} % (seuil ${soc} %)`,b.soc<soc,b.soc>soc+3)});
+    Object.entries(D.bats).forEach(([n,b])=>{if(now-b.t>30000||b.soc==null)return;chk('soc:'+n,`Batterie ${eqName('b',n,n)} : ${Math.round(b.soc)} % (seuil ${soc} %)`,b.soc<soc,b.soc>soc+3)});
     Object.entries(D.tanks).forEach(([k,t])=>{if(now-t.t>120000)return;
-      if(t.type==='fuel')chk('fuel:'+k,`Gasoil bas : ${Math.round(t.lvl)} % (seuil ${fu} %)`,t.lvl<fu,t.lvl>fu+3);
-      else if(t.type==='freshWater')chk('wat:'+k,`Eau douce basse : ${Math.round(t.lvl)} % (seuil ${wa} %)`,t.lvl<wa,t.lvl>wa+3)});
+      if(t.type==='fuel')chk('fuel:'+k,`${eqName('t',k,'Gasoil')} bas : ${Math.round(t.lvl)} % (seuil ${fu} %)`,t.lvl<fu,t.lvl>fu+3);
+      else if(t.type==='freshWater')chk('wat:'+k,`${eqName('t',k,'Eau douce')} basse : ${Math.round(t.lvl)} % (seuil ${wa} %)`,t.lvl<wa,t.lvl>wa+3)});
     const w=cfg.enWatch;if(w&&w.t0+w.h*3600e3>now&&cfg.batAh){const e=enNow(),rem=(w.t0+w.h*3600e3-now)/3600e3,res=cfg.reserve!=null?cfg.reserve:30,nt=EN.net||[];
       if(e.b&&e.b.soc!=null&&nt.length>=3&&now-nt[0].t>10*60e3){const avg=nt.reduce((a,x)=>a+x.w,0)/nt.length,proj=e.b.soc-avg*rem/(cfg.batAh*12.8)*100;
         chk('enwatch',`Passage : à ce rythme la charge tombera à ${Math.max(0,Math.round(proj))} % avant l'arrivée (réserve ${res} %). Réduis la conso ou prévois le moteur.`,proj<res,proj>res+3)}}
@@ -3989,7 +4030,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.12-j';
+const APP_VERSION='2.6.1',APP_BUILD='22.13-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -4455,7 +4496,7 @@ function enNow(){   // photographie des mesures d'énergie du moment
   const solW=sol.length?sol.reduce((a,x)=>a+(x.w||0),0):(sys.solar!=null?sys.solar:null);
   let cons=sys.consumption!=null?sys.consumption:null;const alt=sys.alternator!=null?sys.alternator:null,shore=sys.shore!=null?sys.shore:null,ac=sys.acLoad!=null?sys.acLoad:null;
   if(cons==null&&b&&b.i!=null&&b.v!=null&&shore==null)cons=Math.max(0,(solW||0)+(alt||0)-b.v*b.i);
-  const tk=t=>Object.values(D.tanks).find(k=>k.type===t&&now-k.t<120000);
+  const tk=t=>eqTanks().map(([,x])=>x).find(k=>k.type===t&&now-k.t<120000);
   return{b,solW,cons,alt,shore,ac,fuel:tk('fuel'),water:tk('freshWater'),grey:tk('wasteWater'),black:tk('blackWater')};
 }
 async function enSample(){
