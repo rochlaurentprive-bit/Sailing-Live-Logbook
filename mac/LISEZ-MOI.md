@@ -15,3 +15,12 @@
 
 ## Sans installer
 Safari (macOS 14 ou plus) : ouvrir l'adresse de l'appli > Fichier > Ajouter au Dock. Les sources réseau directes (YDWG) ne fonctionnent pas dans cette version, seulement Signal K, Cerbo et démo.
+
+## Compiler soi-même sur le Mac
+```
+git clone https://github.com/rochlaurentprive-bit/sailing-live-logbook.git
+cd sailing-live-logbook
+bash mac/build-local.sh          # construit, installe dans Applications et ouvre
+bash mac/build-local.sh --run    # ou : lancer sans installer (test rapide)
+```
+Prérequis : Node.js 20 ou plus (`brew install node`). Pour mettre à jour : `git pull` puis relancer le script.
