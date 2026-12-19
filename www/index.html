@@ -1980,6 +1980,8 @@ Recherche de la marée…|Getij opzoeken…|Looking up the tide…|Gezeiten werd
 Marée de l’appli pour {1}.|Getij uit de app voor {1}.|App tide data for {1}.|Gezeiten der App für {1}.|Marea de la app para {1}.
 Marée indisponible : pas de position ni de lieu choisi dans l’onglet Météo.|Getij niet beschikbaar: geen positie en geen plaats gekozen in het tabblad Weer.|Tide unavailable: no position and no place chosen in the Weather tab.|Gezeiten nicht verfügbar: keine Position und kein Ort im Reiter Wetter gewählt.|Marea no disponible: sin posición ni lugar elegido en la pestaña Meteo.
 Marée indisponible pour le moment (hors ligne ou hors couverture) : saisis-la à la main.|Getij nu niet beschikbaar (offline of buiten dekking): vul het met de hand in.|Tide unavailable right now (offline or outside coverage): enter it by hand.|Gezeiten derzeit nicht verfügbar (offline oder außerhalb der Abdeckung): bitte von Hand eintragen.|Marea no disponible por ahora (sin conexión o fuera de cobertura): introdúcela a mano.
+Vitesse|Snelheid|Speed|Geschwindigkeit|Velocidad
+Installation électrique|Elektrische installatie|Electrical system|Elektrische Anlage|Instalación eléctrica
 fond {1}° · dérive {2}° {3}|grond {1}° · drift {2}° {3}|track {1}° · leeway {2}° {3}|Kurs {1}° · Abdrift {2}° {3}|fondo {1}° · deriva {2}° {3}
 layline bâbord|layline bakboord|port layline|Layline Backbord|layline babor
 layline tribord|layline stuurboord|starboard layline|Layline Steuerbord|layline estribor
@@ -4768,11 +4770,11 @@ function layoutStage(dx){
     let rel=((i-DS.idx+n+h)%n)-h;if(n===2&&rel===-1&&dx<=0)rel=1;
     c.style.transition=(c._rel!=null&&Math.abs(rel-c._rel)>1)?'none':'';
     c._rel=rel;c.classList.toggle('vis',Math.abs(rel)<=1);
-    c.style.transform=`translateX(${rel*W+(Math.abs(rel)<=1?dx:0)}px)`;
+    c.style.transform=`translateX(calc(${rel*100}% + ${Math.abs(rel)<=1?dx:0}px))`;
     if(c.style.transition==='none')requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition=''}));
   });
   const id=DS.ids[DS.idx];
-  $('#dialName').textContent=DIALS[id].name;$('#dialLegend').innerHTML=DIALS[id].legend||'';
+  $('#dialName').textContent=tr(DIALS[id].name);$('#dialLegend').innerHTML=DIALS[id].legend||'';
   $$('#dialDots button').forEach((b,i)=>b.classList.toggle('on',i===DS.idx));
 }
 function buildStage(){
@@ -5660,7 +5662,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.6-b';
+const APP_VERSION='3.0',APP_BUILD='30.6-c';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
