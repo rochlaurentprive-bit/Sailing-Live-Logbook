@@ -484,7 +484,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label>YDWG-02 : adresse (Wi-Fi du boîtier) et port TCP</label>
     <div style="margin:6px 0 10px"><b>Énergie du bord</b>
     <div class="row" style="margin-top:6px"><div style="flex:1"><label>Batteries (Ah)</label><input id="enAh" type="number" inputmode="numeric" placeholder="200"></div><div style="flex:1"><label>Réserve mini (%)</label><input id="enRes" type="number" inputmode="numeric" placeholder="30"></div></div>
-    <div class="row"><div style="flex:1"><label>Panneaux (Wc)</label><input id="enWc" type="number" inputmode="numeric" placeholder="400"></div><div style="flex:1"><label>Réservoir gasoil (L)</label><input id="enFu" type="number" inputmode="numeric" placeholder="120"></div><div style="flex:1"><label>Réservoir eau (L)</label><input id="enWa" type="number" inputmode="numeric" placeholder="150"></div></div>
+    <div class="row"><div style="flex:1"><label>Panneaux (Wc)</label><input id="enWc" type="number" inputmode="numeric" placeholder="400"></div></div>
     <div class="muted" style="font-size:12px">Sert aux cadrans, à l'autonomie et au planificateur de passage de l'onglet Énergie.</div></div>
     <div style="margin:6px 0 10px"><b>Saison de navigation (statistiques)</b>
     <div class="row" style="margin-top:6px"><div style="flex:1"><label>Début : jour</label><input id="seaD1" type="number" min="1" max="31" inputmode="numeric" placeholder="1"></div><div style="flex:2"><label>mois</label><select id="seaM1"><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select></div></div>
@@ -2500,7 +2500,7 @@ function ydReport(){
   const extra=(it,o)=>{const id=it.id,ty=it.live&&it.live.type,a=eqAlarmOn(it.k,id,ty);let h='';
     if(it.k==='b'){const f=eqBF(id);
       h+=`<div style="margin-top:6px;font-size:12px;color:var(--mut)">Infos affichées</div><div>`+Object.keys(BFL).map(x=>chip('eqf',f.includes(x),BFL[x],x)).join('')+`</div>`;
-    }else{h+=`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mut)">Capacité (L), pour afficher des litres</span> <input class="eqc" type="number" inputmode="decimal" min="0" max="5000" placeholder="—" value="${o.cap||''}" style="width:80px;margin:0 0 0 6px"></div>`}
+    }else{h+=`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mut)">Capacité (L), pour afficher des litres</span> <input class="eqc" type="number" inputmode="decimal" min="0" max="5000" placeholder="${tkLeg(ty)||'—'}" value="${o.cap||''}" style="width:80px;margin:0 0 0 6px"></div>`}
     const hi=it.k==='t'&&TK_HIGH.has(ty),dl=it.k==='b'?cfg.alSoc:hi?85:(ty==='fuel'?cfg.alFuel:ty==='freshWater'?cfg.alWater:15);
     h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" class="eqa" style="width:auto;margin:0"${a?' checked':''}> Alarme</label>
       <span style="font-size:13px;color:var(--mut)">${hi?'au-dessus de':'sous'}</span><input class="eql" type="number" inputmode="decimal" min="0" max="100" placeholder="${dl??''}" value="${o.l??''}" style="width:64px;margin:0"><span style="font-size:13px;color:var(--mut)">%</span>`+
@@ -3289,7 +3289,11 @@ const batParts=(id,b)=>{const f=eqBF(id),P=[];   // [valeur, unité] des infos c
   if(f.includes('tr')&&b.tr!=null&&b.tr>0)P.push([b.tr>=48?String(Math.round(b.tr/24)):num(b.tr,1),b.tr>=48?'j':'h']);
   return P};
 const batTxt=(id,b)=>batParts(id,b).map(x=>x[0]+' '+x[1]).join(' · ');
-const tkTxt=(id,k)=>{const cap=+eqO('t',id).cap;return Math.round(k.lvl)+' %'+(cap>0?' · '+Math.round(cap*k.lvl/100)+' L':'')};
+const tkLeg=ty=>ty==='fuel'?cfg.fuelL:ty==='freshWater'?cfg.waterL:null;
+const tkCapOf=(id,t)=>+eqO('t',id).cap||+tkLeg(t&&t.type)||0;
+const tkCap=ty=>{for(const[k,t]of Object.entries(D.tanks))if(t.type===ty&&eqShow('t',k)){const c=tkCapOf(k,t);if(c>0)return c}return+tkLeg(ty)||0};
+const fuelL=()=>tkCap('fuel'),waterL=()=>tkCap('freshWater');
+const tkTxt=(id,k)=>{const cap=tkCapOf(id,k);return Math.round(k.lvl)+' %'+(cap>0?' · '+Math.round(cap*k.lvl/100)+' L':'')};
 /* alarmes par élément : activée ou non (défaut : batteries, gasoil, eau douce), seuil propre ou seuil général */
 const TK_LOW=new Set(['fuel','freshWater','lubrication']),TK_HIGH=new Set(['wasteWater','blackWater']);
 const eqAlarmOn=(k,id,type)=>{const o=eqO(k,id);return o.a!==undefined?!!o.a:(k==='b'||type==='fuel'||type==='freshWater')};
@@ -4097,7 +4101,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.15-a';
+const APP_VERSION='2.6.1',APP_BUILD='22.16-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -4662,8 +4666,8 @@ function enGauges(e){
   else if(b&&b.tr!=null&&b.tr>0)g.push(enGauge(Math.min(1,b.tr/48),b.tr<6?'var(--bad)':'var(--ok)',b.tr>=48?Math.round(b.tr/24)+' j':b.tr.toFixed(1)+' h','Autonomie (Victron)',''));
   if(e.solW!=null)g.push(enGauge(Math.min(1,e.solW/Math.max(100,cfg.solWc||600)),'var(--warn)',Math.round(e.solW)+' W','Production solaire',cfg.solWc?'sur '+cfg.solWc+' Wc':''));
   if(e.cons!=null)g.push(enGauge(Math.min(1,e.cons/400),'#B07CF2',Math.round(e.cons)+' W','Consommation',''));
-  if(e.fuel){const p=e.fuel.lvl/100,L=cfg.fuelL?Math.round(cfg.fuelL*p)+' L':'';let au='';const fr=fresh('fuelRate')&&D.fuelRate>0?D.fuelRate:null;if(fr&&cfg.fuelL)au=Math.round(cfg.fuelL*p/fr)+' h moteur';g.push(enGauge(p,p<.15?'var(--bad)':p<.3?'var(--warn)':'var(--wind)',Math.round(e.fuel.lvl)+'%','Gasoil',au||L))}
-  if(e.water){const p=e.water.lvl/100;g.push(enGauge(p,p<.15?'var(--bad)':p<.3?'var(--warn)':'#4FB3E8',Math.round(e.water.lvl)+'%','Eau douce',cfg.waterL?Math.round(cfg.waterL*p)+' L':''))}
+  if(e.fuel){const p=e.fuel.lvl/100,L=fuelL()?Math.round(fuelL()*p)+' L':'';let au='';const fr=fresh('fuelRate')&&D.fuelRate>0?D.fuelRate:null;if(fr&&fuelL())au=Math.round(fuelL()*p/fr)+' h moteur';g.push(enGauge(p,p<.15?'var(--bad)':p<.3?'var(--warn)':'var(--wind)',Math.round(e.fuel.lvl)+'%','Gasoil',au||L))}
+  if(e.water){const p=e.water.lvl/100;g.push(enGauge(p,p<.15?'var(--bad)':p<.3?'var(--warn)':'#4FB3E8',Math.round(e.water.lvl)+'%','Eau douce',waterL()?Math.round(waterL()*p)+' L':''))}
   if(e.grey)g.push(enGauge(e.grey.lvl/100,e.grey.lvl>80?'var(--bad)':'var(--mut)',Math.round(e.grey.lvl)+'%','Eaux grises',''));
   if(e.black)g.push(enGauge(e.black.lvl/100,e.black.lvl>80?'var(--bad)':'var(--mut)',Math.round(e.black.lvl)+'%','Eaux noires',''));
   Object.entries(D.temps).filter(([,x])=>NOW()-x.t<120000&&x.c!=null).slice(0,3).forEach(([n,x])=>g.push(enGauge((x.c+5)/40,x.c>8&&/frigo|fridge|koel/i.test(n)?'var(--bad)':'var(--wind)',x.c.toFixed(1)+'°',n,x.h!=null?Math.round(x.h)+' % hum.':'')));
@@ -4720,7 +4724,7 @@ async function enAnalyse(){
   ${hrs<.05?`<div class="card mut">Pas encore de mesures d'énergie sur cette période. L'historique s'enregistre tout seul dès que l'appli reçoit des données de batterie, de solaire ou de consommation (Cerbo GX, Signal K ou NMEA 2000), même sans trajet en cours.</div>`:`
   <div class="card"><div class="stats">${kpi('Production',fmt(prod),'#F2994A')}${kpi('Consommation',fmt(tot.cons),'#B07CF2')}${kpi('Bilan',(prod-tot.cons>=0?'+':'−')+fmt(Math.abs(prod-tot.cons)),prod>=tot.cons?'var(--ok)':'var(--bad)')}${kpi('Solaire',fmt(tot.sol),'#F2994A')}${kpi('Alternateur · quai',fmt(tot.alt)+' · '+fmt(tot.shore))}
    ${kpi('Charge mini',tot.socMin!=null?Math.round(tot.socMin)+' %':'--')}${kpi('Charge moyenne',tot.socN?Math.round(tot.socS/tot.socN)+' %':'--')}${kpi('En navigation',(tot.nav/3600).toFixed(1)+' h')}${kpi('Au mouillage',Math.max(0,hrs-tot.nav/3600).toFixed(0)+' h')}${kpi('Moteur',(tot.mot/3600).toFixed(1)+' h')}
-   ${fu!=null?kpi('Gasoil utilisé',(fu>0?Math.round(fu):0)+' pts'+(cfg.fuelL?' ≈ '+Math.round(cfg.fuelL*Math.max(0,fu)/100)+' L':'')):''}${wa!=null?kpi('Eau douce utilisée',(wa>0?Math.round(wa):0)+' pts'+(cfg.waterL?' ≈ '+Math.round(cfg.waterL*Math.max(0,wa)/100)+' L':'')):''}</div></div>
+   ${fu!=null?kpi('Gasoil utilisé',(fu>0?Math.round(fu):0)+' pts'+(fuelL()?' ≈ '+Math.round(fuelL()*Math.max(0,fu)/100)+' L':'')):''}${wa!=null?kpi('Eau douce utilisée',(wa>0?Math.round(wa):0)+' pts'+(waterL()?' ≈ '+Math.round(waterL()*Math.max(0,wa)/100)+' L':'')):''}</div></div>
   <div class="card"><b>Production et consommation</b>${enBarChart(ser,EN.mode)}</div>
   ${cmpHtml}
   ${ins.length?`<div class="card"><b>Ce que disent tes données</b><ul style="margin:8px 0 0 18px;padding:0;line-height:1.5">${ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
@@ -5044,7 +5048,7 @@ function loadSettings(){
   $('#boat').textContent=cfg.boat;
   $('#sBoat').value=cfg.boat;$('#sSrc').value=cfg.src;$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
   $('#sDemoSpd').value=String(cfg.demoSpeed||1);buildLogCfg();updDemoBar();
-  $('#sNoGo').value=cfg.noGo;$('#sYdHost').value=cfg.ydHost;$('#sYdPort').value=cfg.ydPort;$('#sAwake').checked=!!cfg.awake;$('#sCerbo').value=cfg.cerbo||'';$('#alOn').checked=cfg.alOn!==false;$('#seaD1').value=cfg.seaD1||1;$('#enAh').value=cfg.batAh||'';$('#enRes').value=cfg.reserve!=null?cfg.reserve:'';$('#enWc').value=cfg.solWc||'';$('#enFu').value=cfg.fuelL||'';$('#enWa').value=cfg.waterL||'';$('#seaM1').value=cfg.seaM1||4;$('#seaD2').value=cfg.seaD2||31;$('#seaM2').value=cfg.seaM2||10;$('#seaAuto').checked=cfg.seasonAuto!==false;$('#alSoc').value=cfg.alSoc!=null?cfg.alSoc:'';$('#alFuel').value=cfg.alFuel!=null?cfg.alFuel:'';$('#alWater').value=cfg.alWater!=null?cfg.alWater:'';$('#alTemp').value=cfg.alTemp!=null?cfg.alTemp:'';$('#b3Sail').checked=cfg.b3sail!==false;$('#b3Wake').checked=cfg.b3wake!==false;['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).checked=cfg[k]!==false);$('#lnMin').value=cfg.lnMin||30;$('#map3dCb').checked=M3D;$('#sAvoid').checked=cfg.avoidLand!==false;$('#sMinDepth').value=cfg.minDepth??3;$('#sHapLvl').value=String(cfg.hapLvl!=null?cfg.hapLvl:(cfg.haptic===false?0:2));$('#sCruise').value=cfg.cruise;$('#sHeel').value=cfg.heelAlert||25;$('#sKPoint').value=cfg.kPoint;$('#sKMap').value=cfg.kMap;
+  $('#sNoGo').value=cfg.noGo;$('#sYdHost').value=cfg.ydHost;$('#sYdPort').value=cfg.ydPort;$('#sAwake').checked=!!cfg.awake;$('#sCerbo').value=cfg.cerbo||'';$('#alOn').checked=cfg.alOn!==false;$('#seaD1').value=cfg.seaD1||1;$('#enAh').value=cfg.batAh||'';$('#enRes').value=cfg.reserve!=null?cfg.reserve:'';$('#enWc').value=cfg.solWc||'';$('#seaM1').value=cfg.seaM1||4;$('#seaD2').value=cfg.seaD2||31;$('#seaM2').value=cfg.seaM2||10;$('#seaAuto').checked=cfg.seasonAuto!==false;$('#alSoc').value=cfg.alSoc!=null?cfg.alSoc:'';$('#alFuel').value=cfg.alFuel!=null?cfg.alFuel:'';$('#alWater').value=cfg.alWater!=null?cfg.alWater:'';$('#alTemp').value=cfg.alTemp!=null?cfg.alTemp:'';$('#b3Sail').checked=cfg.b3sail!==false;$('#b3Wake').checked=cfg.b3wake!==false;['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).checked=cfg[k]!==false);$('#lnMin').value=cfg.lnMin||30;$('#map3dCb').checked=M3D;$('#sAvoid').checked=cfg.avoidLand!==false;$('#sMinDepth').value=cfg.minDepth??3;$('#sHapLvl').value=String(cfg.hapLvl!=null?cfg.hapLvl:(cfg.haptic===false?0:2));$('#sCruise').value=cfg.cruise;$('#sHeel').value=cfg.heelAlert||25;$('#sKPoint').value=cfg.kPoint;$('#sKMap').value=cfg.kMap;
   $('#sStartKn').value=cfg.startKn;$('#sStartSec').value=cfg.startSec;$('#sStopKn').value=cfg.stopKn;$('#sStopMin').value=cfg.stopMin;$('#sInt').value=cfg.interval;
 }
 ['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).onchange=e=>{cfg[k]=e.target.checked;saveCfg();scheduleDraw()});$('#sNoGo').onchange=e=>{cfg.noGo=Math.max(0,Math.min(80,+e.target.value||0));e.target.value=cfg.noGo;saveCfg();try{updDials()}catch(_){}};
@@ -5057,7 +5061,7 @@ $('#sHapLvl').onchange=e=>{cfg.hapLvl=+e.target.value;cfg.haptic=cfg.hapLvl>0;sa
 $('#sBoat').oninput=()=>{cfg.boat=$('#sBoat').value.trim()||DEF.boat;$('#boat').textContent=cfg.boat;saveCfg()};   // le nom change tout de suite en haut à gauche, sans attendre « Enregistrer »
 $('#sSave').onclick=()=>{
   cfg={...cfg,boat:$('#sBoat').value||DEF.boat,src:$('#sSrc').value,gpsSrc:$('#sGps').value,windRef:$('#sWind').value,host:$('#sHost').value.trim(),
-   ydHost:$('#sYdHost').value.trim()||DEF.ydHost,ydPort:+$('#sYdPort').value||DEF.ydPort,awake:$('#sAwake').checked,cerbo:$('#sCerbo').value.trim(),alOn:$('#alOn').checked,seaD1:Math.min(31,Math.max(1,+$('#seaD1').value||1)),batAh:+$('#enAh').value||null,reserve:$('#enRes').value===''?null:+$('#enRes').value,solWc:+$('#enWc').value||null,fuelL:+$('#enFu').value||null,waterL:+$('#enWa').value||null,seaM1:+$('#seaM1').value||4,seaD2:Math.min(31,Math.max(1,+$('#seaD2').value||31)),seaM2:+$('#seaM2').value||10,seasonAuto:$('#seaAuto').checked,alSoc:$('#alSoc').value===''?null:+$('#alSoc').value,alFuel:$('#alFuel').value===''?null:+$('#alFuel').value,alWater:$('#alWater').value===''?null:+$('#alWater').value,alTemp:$('#alTemp').value===''?null:+$('#alTemp').value,b3sail:$('#b3Sail').checked,b3wake:$('#b3Wake').checked,avoidLand:$('#sAvoid').checked,minDepth:Math.max(0,+$('#sMinDepth').value||0),
+   ydHost:$('#sYdHost').value.trim()||DEF.ydHost,ydPort:+$('#sYdPort').value||DEF.ydPort,awake:$('#sAwake').checked,cerbo:$('#sCerbo').value.trim(),alOn:$('#alOn').checked,seaD1:Math.min(31,Math.max(1,+$('#seaD1').value||1)),batAh:+$('#enAh').value||null,reserve:$('#enRes').value===''?null:+$('#enRes').value,solWc:+$('#enWc').value||null,seaM1:+$('#seaM1').value||4,seaD2:Math.min(31,Math.max(1,+$('#seaD2').value||31)),seaM2:+$('#seaM2').value||10,seasonAuto:$('#seaAuto').checked,alSoc:$('#alSoc').value===''?null:+$('#alSoc').value,alFuel:$('#alFuel').value===''?null:+$('#alFuel').value,alWater:$('#alWater').value===''?null:+$('#alWater').value,alTemp:$('#alTemp').value===''?null:+$('#alTemp').value,b3sail:$('#b3Sail').checked,b3wake:$('#b3Wake').checked,avoidLand:$('#sAvoid').checked,minDepth:Math.max(0,+$('#sMinDepth').value||0),
    cruise:+$('#sCruise').value||DEF.cruise,heelAlert:Math.max(10,Math.min(45,+$('#sHeel').value||25)),kPoint:$('#sKPoint').value.trim(),kMap:$('#sKMap').value.trim(),
    startKn:+$('#sStartKn').value||DEF.startKn,startSec:+$('#sStartSec').value||DEF.startSec,
    stopKn:+$('#sStopKn').value||DEF.stopKn,stopMin:+$('#sStopMin').value||DEF.stopMin,interval:Math.max(1,+$('#sInt').value||DEF.interval)};
