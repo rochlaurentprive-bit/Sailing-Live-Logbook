@@ -3979,7 +3979,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.12-d';
+const APP_VERSION='2.6.1',APP_BUILD='22.12-e';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -7331,6 +7331,27 @@ function aisLabel(g,L,W,H){
   if(sel){g.font='16px system-ui';g.textAlign='right';g.fillStyle=fv?'#ffd23f':'#cfd8e3';g.fillText(fv?'★':'☆',bx+w-5,by+py+lh/2);AIS.box={m:a.mmsi,x:bx,y:by,w,h}}
   g.restore();
 }
+/* pictogrammes de navires (vue de dessus, étrave vers le haut) selon le type AIS ; taille fixe en pixels, modeste pour rester lisible */
+function aisCat(a){const c=a.type;if(c==null)return a.cls==='B'?'plea':'gen';
+  return c===36?'sail':c===37?'plea':c===30?'fish':(c===31||c===32||c===52)?'tug':c===35||c===51||c===50?'mil':c>=60&&c<70?'pass':c>=70&&c<80?'cargo':c>=80&&c<90?'tank':c>=40&&c<50?'plea':'gen'}
+function aisHull(g,L,w,bow,sq){const B=L*w/2,y0=-L/2,y1=L/2,by=y0+L*bow,k=sq==null?.5:sq;
+  g.beginPath();g.moveTo(0,y0);g.quadraticCurveTo(B*.95,y0+L*bow*.45,B,by);g.lineTo(B,y1-L*.12);g.quadraticCurveTo(B,y1,B*(1-k*.5),y1);
+  g.lineTo(-B*(1-k*.5),y1);g.quadraticCurveTo(-B,y1,-B,y1-L*.12);g.lineTo(-B,by);g.quadraticCurveTo(-B*.95,y0+L*bow*.45,0,y0);g.closePath()}
+function aisShip(g,a){
+  const cat=aisCat(a),ln=a.len>0?Math.max(0.85,Math.min(1.2,0.75+a.len/180)):1,lw=g.lineWidth,fs=g.fillStyle,ss=g.strokeStyle;
+  const hull=(L,w,bow,sq)=>{aisHull(g,L,w,bow,sq);g.fill();g.stroke()};
+  const box=(x,y,w,h,f)=>{g.fillStyle=f||'rgba(255,255,255,.88)';g.fillRect(x,y,w,h);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=.8;g.strokeRect(x,y,w,h);g.fillStyle=fs;g.strokeStyle=ss;g.lineWidth=lw};
+  if(cat==='sail'){const L=15*ln;hull(L,.36,.5,.3);g.strokeStyle='#fff';g.lineWidth=2.2;g.beginPath();g.moveTo(0,-L*.1);g.lineTo(0,L*.4);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.3;g.beginPath();g.moveTo(0,-L*.1);g.lineTo(0,-L*.42);g.stroke();g.strokeStyle=ss;g.lineWidth=lw}
+  else if(cat==='plea'){const L=14*ln;hull(L,.4,.42,.5);box(-L*.14,-L*.04,L*.28,L*.3)}
+  else if(cat==='fish'){const L=17*ln;hull(L,.4,.38,.5);box(-L*.12,-L*.2,L*.24,L*.2);g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=1.3;g.beginPath();g.moveTo(-L*.28,L*.3);g.lineTo(L*.28,L*.3);g.moveTo(0,L*.02);g.lineTo(0,L*.3);g.stroke();g.strokeStyle=ss;g.lineWidth=lw}
+  else if(cat==='tug'){const L=13*ln;hull(L,.56,.3,.8);box(-L*.2,-L*.1,L*.4,L*.34)}
+  else if(cat==='cargo'){const L=24*ln;hull(L,.2,.2,.9);g.fillStyle='rgba(0,0,0,.28)';[-.3,-.12,.06].forEach(y=>g.fillRect(-L*.07,L*y,L*.14,L*.13));g.fillStyle=fs;box(-L*.085,L*.24,L*.17,L*.2)}
+  else if(cat==='tank'){const L=24*ln;hull(L,.2,.16,.9);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1.2;g.beginPath();g.moveTo(0,-L*.32);g.lineTo(0,L*.2);[-.2,-.02,.16].forEach(y=>{g.moveTo(-L*.07,L*y);g.lineTo(L*.07,L*y)});g.stroke();g.strokeStyle=ss;g.lineWidth=lw;box(-L*.085,L*.24,L*.17,L*.2)}
+  else if(cat==='pass'){const L=23*ln;hull(L,.27,.3,.7);box(-L*.09,-L*.26,L*.18,L*.56);g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.arc(0,L*.1,L*.03,0,6.2832);g.fill();g.fillStyle=fs}
+  else if(cat==='mil'){const L=16*ln;hull(L,.3,.4,.6);box(-L*.08,-L*.05,L*.16,L*.22,'rgba(255,255,255,.7)')}
+  else{const L=15*ln;hull(L,.32,.42,.6);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;g.beginPath();g.moveTo(0,-L*.25);g.lineTo(0,L*.3);g.stroke();g.strokeStyle=ss;g.lineWidth=lw}
+}
 function aisDraw(g,P,W,H){
   if(!aisOn())return;const L=aisList(),z=MV.z;if(!L.length)return;
   const blink=Math.floor(Date.now()/450)%2;let nd=0;const labs=[];AIS.box=null;
@@ -7344,9 +7365,10 @@ function aisDraw(g,P,W,H){
       g.strokeStyle=col;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(x,y);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])}
     g.save();g.translate(x,y);
     g.fillStyle=col;g.strokeStyle=AIS.sel===a.mmsi?'#fff':'#000';g.lineWidth=AIS.sel===a.mmsi?2.5:1.2;
-    if(mv){g.rotate(((a.hdg!=null?a.hdg:a.cog)||0)*D2R);g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath()}
-    else{g.beginPath();g.moveTo(0,-8);g.lineTo(8,0);g.lineTo(0,8);g.lineTo(-8,0);g.closePath()}
-    g.fill();g.stroke();g.restore();
+    const dir=a.hdg!=null?a.hdg:(mv&&a.cog!=null?a.cog:null);
+    if(dir==null){g.beginPath();g.arc(0,0,5,0,6.2832);g.fill();g.stroke()}   // cap inconnu : simple point
+    else{g.rotate(dir*D2R);aisShip(g,a)}
+    g.restore();
     if(dg){   // trajectoire de collision : positions de chaque bateau au moment du rapprochement maximal
       const th=c.tcpa/60,pt=(la,lo,sg,cg)=>{const r=sg*th/60,q=cg*D2R;return P({lat:la+r*Math.cos(q)/1,lon:lo+r*Math.sin(q)/Math.cos(la*D2R)})};
       const o=pt(D.lat,D.lon,fresh('sog')?D.sog:0,fresh('cog')?D.cog:0),q=pt(a.lat,a.lon,a.sog||0,a.cog||0);
