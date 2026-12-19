@@ -4010,11 +4010,11 @@ const DASH=(()=>{
     tdist:{n:'Distance du trajet',f:()=>{const s=tripD();return s?[num(s.dist),'NM']:null}},
     tdur:{n:'Durée du trajet',f:()=>{const s=tripD();return s?[fmtDur((NOW()-cur.start)/1000),'']:null}}};
   const BUILT=[
-    {id:'pres',name:'Près',dials:['wind','speed','compass','depth'],keys:['sog','stw','twa','tws','vmg','hdg']},
-    {id:'portant',name:'Portant',dials:['speed','wind','compass','depth'],keys:['sog','stw','twa','tws','cog','depth']},
-    {id:'moteur',name:'Moteur',dials:['engine','speed','depth','energy'],keys:['sog','rpm','engT','fuel','depth','bat']},
-    {id:'mouillage',name:'Mouillage',dials:['depth','wind','compass','energy'],keys:['depth','aws','tws','baro','bat','time']},
-    {id:'nuit',name:'Nuit',dials:['compass','wind','depth'],keys:['hdg','sog','depth','aws','bat','time']}];
+    {id:'pres',name:'Près',dials:['wind','meteo3d','speed','compass','depth','attitude'],keys:['sog','stw','twa','tws','vmg','hdg']},
+    {id:'portant',name:'Portant',dials:['speed','wind','meteo3d','compass','depth','attitude'],keys:['sog','stw','twa','tws','cog','depth']},
+    {id:'moteur',name:'Moteur',dials:['engine','speed','depth','energy','meteo3d'],keys:['sog','rpm','engT','fuel','depth','bat']},
+    {id:'mouillage',name:'Mouillage',dials:['depth','wind','meteo3d','compass','energy','attitude'],keys:['depth','aws','tws','baro','bat','time']},
+    {id:'nuit',name:'Nuit',dials:['compass','wind','depth','meteo3d'],keys:['hdg','sog','depth','aws','bat','time']}];
   const STD={id:'std',name:'Standard'};
   const users=()=>Array.isArray(cfg.dashProfiles)?cfg.dashProfiles:(cfg.dashProfiles=[]);
   const ov=()=>cfg.dashOv&&typeof cfg.dashOv==='object'?cfg.dashOv:(cfg.dashOv={});
@@ -4744,7 +4744,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.4-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.5-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
