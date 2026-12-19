@@ -1750,6 +1750,7 @@ Aucune note.|Geen notities.|No notes.|Keine Notizen.|Sin notas.
 {1} point|{1} punt|{1} point|{1} Punkt|{1} punto
 {1} points|{1} punten|{1} points|{1} Punkte|{1} puntos
 vert = départ, rouge = arrivée|groen = vertrek, rood = aankomst|green = start, red = arrival|grün = Start, rot = Ankunft|verde = salida, rojo = llegada
+pointillés bleus = routage prévu|blauwe stippellijn = geplande route|blue dashes = planned routing|blau gestrichelt = geplantes Routing|trazos azules = ruta prevista
 Glisser pour déplacer, +/− ou pincer pour zoomer.|Slepen om te verschuiven, +/− of knijpen om te zoomen.|Drag to move, +/− or pinch to zoom.|Ziehen zum Verschieben, +/− oder Pinch zum Zoomen.|Arrastra para mover, +/− o pellizca para ampliar.
 Pas de trace à afficher|Geen track om te tonen|No track to display|Keine Spur anzuzeigen|Sin traza que mostrar
 Carte du tracé|Kaart van de track|Track map|Streckenkarte|Mapa del trazado
@@ -5268,10 +5269,13 @@ function renderMap(){
   g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;g.shadowColor='#000';g.shadowBlur=3;
   g.beginPath();g.moveTo(12,H-24);g.lineTo(12+nm*nmPx,H-24);g.stroke();g.font='12px system-ui';g.fillText(nm+' NM',12,H-30);g.shadowBlur=0;
   const msg=[];
-  if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push('Pas de trace à afficher');else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · vert = départ, rouge = arrivée`+(MD.ov?' · pointillés bleus = routage prévu':''));
-  if(layers.length&&tileErr>0)msg.push('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».');
-  msg.push('Glisser pour déplacer, +/− ou pincer pour zoomer.');
-  $('#mapInfo').textContent=msg.join(' · ');
+  if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
+  if(layers.length&&tileErr>0)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
+  msg.push(tr('Glisser pour déplacer, +/− ou pincer pour zoomer.'));
+  {const mi=$('#mapInfo'),tx=msg.join(' · ');   // texte déjà traduit, écrit seulement s'il change : plus de clignotement à chaque redessin
+    const now=Date.now(),ext=mi._last!=null&&mi.textContent!==mi._last;   // un autre message (profondeur au toucher…) reste 12 s puis la légende revient
+    if(ext&&!mi._ext)mi._ext=now;
+    if(!(ext&&now-mi._ext<12000)&&(ext||mi._last!==tx)){mi.textContent=tx;mi._last=tx;mi._ext=0}}   //
   fxZoneUI();
 }
 (()=>{
@@ -5443,7 +5447,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.2-a';
+const APP_VERSION='3.0',APP_BUILD='30.3-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
