@@ -726,6 +726,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #mapStage.mpo #mapOv>.card{max-height:100%}
 }
 @media(min-width:1000px){.lk-relief #mapOv>.card{max-width:440px}}
+.lk-relief nav button:focus-visible{outline-offset:-3px}
+@media(min-width:1000px){.lk-relief nav button:not(.on):hover{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:var(--rl-in)}}
 /* @@L2 : mise en page Routage, Météo, Notes, Stats, Aide, Réglages (bloc L2 sous cette ligne) */
 /* bases communes (thème classique compris) */
 .row.nw{flex-wrap:nowrap;gap:8px}.row.nw>input,.row.nw>select,.row.nw>textarea{flex:1;min-width:0;width:auto}.row.nw>button{flex:none;width:auto}
@@ -5409,7 +5411,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.9-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.10-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -7087,12 +7089,40 @@ async function depthTap(g){
     const ii=G?Math.round((g.lat-G.bb.s)/G.dLa):0,jj=G?Math.round((g.lon-G.bb.w)/G.dLo):0,ld=G&&G.land&&ii>=0&&jj>=0&&ii<G.rows&&jj<G.cols?G.land[ii*G.cols+jj]:255,xy=` · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`;
     $('#mapInfo').textContent=!G||isNaN(d)?'Profondeur indisponible : '+e.message:d>0?`Terre ferme (hors ligne)${xy}`:ld===1?tr('Terre (sous le niveau de la mer : polder)')+' ('+tr('hors ligne')+(G.landSt==='wms'?'':', '+tr('estimation prudente'))+')'+xy:`Profondeur ≈ ${(-d).toFixed(1)} m (hors ligne, mesure approchée)${xy}`+(G.landSt==='wms'?'':' — '+tr(LAND_MSG))}
 }
+/* Grille de profondeur en UNE requête : serveur ERDDAP d'EMODnet (jeu bathymetry_dtm_2024, variable elevation, m par rapport à la basse mer astronomique,
+   négatif = fond, maille 1/960°). Autre serveur que le service REST (souvent saturé) ; s'il ne répond pas en 12 s ou refuse (CORS), on revient au service REST. */
+const ERDDAP_DTM='https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.json';
+function erddapGrid(j){   // réponse ERDDAP {table:{columnNames,rows}} → grille, ou null
+  const T=j&&j.table;if(!T||!Array.isArray(T.rows)||!T.rows.length)return null;
+  const cn=T.columnNames||[],iLa=cn.indexOf('latitude'),iLo=cn.indexOf('longitude'),iV=cn.indexOf('elevation');if(iLa<0||iLo<0||iV<0)return null;
+  const las=[...new Set(T.rows.map(r=>r[iLa]))].sort((a,b)=>a-b),los=[...new Set(T.rows.map(r=>r[iLo]))].sort((a,b)=>a-b),rows=las.length,cols=los.length;
+  if(rows<3||cols<3)return null;
+  const dLa=(las[rows-1]-las[0])/(rows-1),dLo=(los[cols-1]-los[0])/(cols-1),v=new Float32Array(rows*cols).fill(NaN);let n=0;
+  for(const r of T.rows){const i=Math.round((r[iLa]-las[0])/dLa),k=Math.round((r[iLo]-los[0])/dLo),x=r[iV];if(i>=0&&k>=0&&i<rows&&k<cols&&x!=null&&isFinite(x)){v[i*cols+k]=x;n++}}
+  if(n<rows*cols*0.3)return null;
+  const bb={s:las[0],n:las[rows-1],w:los[0],e:los[cols-1]};
+  return{bb,rows,cols,dLa,dLo,v,cellNM:Math.max(dLa*60,dLo*60*Math.cos((bb.s+bb.n)/2*D2R)),fail:0,src:'erddap'};
+}
+async function loadDepthGridErddap(bb,stepDeg,prog){
+  if(cfg.noErddap||bb.s<15.01||bb.n>89.9||bb.w<-35.9||bb.e>42.9)return null;
+  let st=Math.max(1,Math.round(stepDeg*960));const nLa=()=>Math.floor((bb.n-bb.s)*960/st)+1,nLo=()=>Math.floor((bb.e-bb.w)*960/st)+1;
+  while(nLa()*nLo()>36000)st++;
+  if(nLa()<3||nLo()<3)return null;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+  try{prog&&prog(tr('Profondeurs EMODnet')+' : 1/1');
+    const u=`${ERDDAP_DTM}?elevation%5B(${bb.s.toFixed(5)}):${st}:(${bb.n.toFixed(5)})%5D%5B(${bb.w.toFixed(5)}):${st}:(${bb.e.toFixed(5)})%5D`;
+    const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+    return erddapGrid(await r.json());
+  }catch(e){try{rlog('profondeurs','ERDDAP indisponible ('+(e.name==='AbortError'?'délai':e.message)+') : service REST')}catch(x){}return null}
+  finally{clearTimeout(tm)}
+}
 async function loadDepthGridNet(bb,prog,minStep){
   const spLat=Math.max(0.02,bb.n-bb.s),spLon=Math.max(0.02,bb.e-bb.w);
   let step=Math.max(minStep||0.01,Math.max(spLat,spLon)/90);
   const chunkDeg=1.2;
   for(;;){const rows=Math.ceil(spLat/step)+1,ch=Math.ceil(spLon/chunkDeg);if(rows*ch<=380||step>0.5)break;step*=1.25}
   const rows=Math.ceil(spLat/step)+1,cols=Math.ceil(spLon/step)+1,dLa=spLat/(rows-1),dLo=spLon/(cols-1);
+  {const E=await loadDepthGridErddap(bb,Math.min(dLa,dLo),prog);if(E){prog&&prog(tr('Masque terre / mer…'));await landApply(E);return E}}
   const v=new Float32Array(rows*cols).fill(NaN),per=Math.max(2,Math.floor(chunkDeg/dLo)),jobs=[];
   for(let i=0;i<rows;i++)for(let j0=0;j0<cols;j0+=per-1){const j1=Math.min(cols-1,j0+per-1);if(j1>j0)jobs.push([i,j0,j1])}
   let done=0,ok=0,fail=0;
@@ -7102,7 +7132,9 @@ async function loadDepthGridNet(bb,prog,minStep){
       const r=await fetch(`https://rest.emodnet-bathymetry.eu/depth_profile?geom=LINESTRING(${w0.toFixed(5)}%20${la.toFixed(5)},${w1.toFixed(5)}%20${la.toFixed(5)})&nSamples=${(j1-j0)*4+1}`);
       if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();
       if(Array.isArray(a)&&a.length>1){for(let j=j0;j<=j1;j++){const q=a[Math.round((j-j0)/(j1-j0)*(a.length-1))];v[i*cols+j]=q==null?NaN:q}ok++}else fail++
-    }catch(e){fail++}
+    }catch(e){   // serveur saturé : une seconde tentative après une courte pause
+      try{await new Promise(r=>setTimeout(r,700));const r=await fetch(`https://rest.emodnet-bathymetry.eu/depth_profile?geom=LINESTRING(${w0.toFixed(5)}%20${la.toFixed(5)},${w1.toFixed(5)}%20${la.toFixed(5)})&nSamples=${(j1-j0)*4+1}`);if(!r.ok)throw 0;const a=await r.json();
+        if(Array.isArray(a)&&a.length>1){for(let j=j0;j<=j1;j++){const q=a[Math.round((j-j0)/(j1-j0)*(a.length-1))];v[i*cols+j]=q==null?NaN:q}ok++}else fail++}catch(e2){fail++}}
     prog&&prog(`Profondeurs EMODnet : ${Math.min(++done,jobs.length)}/${jobs.length}`);
   });
   if(!ok||fail>jobs.length*0.5)return null;
@@ -10096,15 +10128,7 @@ async function seaQuery(g,x,y){
   const mpp=156543.03*Math.cos(g.lat*D2R)/2**MV.z,R=Math.round(Math.min(3000,Math.max(15,30*mpp)));
   const ck=[g.lat.toFixed(4),g.lon.toFixed(4),R].join('|');if(SEAQ[ck])return SEAQ[ck];
   const q=`[out:json][timeout:8];(node(around:${R},${g.lat.toFixed(6)},${g.lon.toFixed(6)})["seamark:type"];way(around:${R},${g.lat.toFixed(6)},${g.lon.toFixed(6)})["seamark:type"];);out tags center 12;`;
-  const SRV=['https://overpass-api.de/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  let last=-1;try{last=SRV.indexOf(localStorage.getItem('ovLast'))}catch(e){}if(last>0)SRV.unshift(SRV.splice(last,1)[0]);
-  let r=null,codes=[];const t0=Date.now();
-  for(const u of SRV){if(Date.now()-t0>20000)break;
-    const ac=new AbortController();let to;const dl=new Promise((_,rej)=>{to=setTimeout(()=>{ac.abort();rej(Object.assign(new Error('t'),{name:'AbortError'}))},7000)});dl.catch(()=>{});
-    try{const rr=await Promise.race([fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'*/*','User-Agent':OSM_UA},signal:ac.signal}),dl]);
-      if(rr.ok){r=await Promise.race([rr.json(),dl]);if(r&&r.remark&&/error|timed out|memory|rate/i.test(r.remark)){codes.push('surcharge');r=null;clearTimeout(to);continue}try{localStorage.setItem('ovLast',u)}catch(e){}clearTimeout(to);break}codes.push(rr.status)}
-    catch(e){codes.push(e.name==='AbortError'?'délai':'réseau')}
-    clearTimeout(to)}
+  let r=null,codes=[];try{r=await ovRace(q,codes)}catch(e){}
   if(!r){const e=new Error('seaq '+codes.join(','));e.codes=codes;throw e}
   {
     const j=r;const seen=new Set(),out=[];
@@ -10112,6 +10136,21 @@ async function seaQuery(g,x,y){
     out.sort((a,b)=>a.dist-b.dist);return SEAQ[ck]=out.slice(0,3);
   }
 
+}
+/* Overpass : plusieurs serveurs publics, souvent saturés. On part du dernier qui a répondu, puis on lance les suivants toutes les 1,5 s
+   sans attendre l'échec du précédent ; la première réponse valide gagne et annule les autres. */
+const OV_SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+function ovRace(ql,codes,opt){
+  const o=opt||{},S=OV_SRV.slice();let last=-1;try{last=S.indexOf(localStorage.getItem('ovLast'))}catch(e){}if(last>0)S.unshift(S.splice(last,1)[0]);
+  return new Promise((res,rej)=>{let done=false,left=S.length;const acs=[],tms=[];
+    const fin=(j,u)=>{if(done)return;done=true;tms.forEach(clearTimeout);acs.forEach(a=>{try{a.abort()}catch(e){}});if(j){try{localStorage.setItem('ovLast',u)}catch(e){}res(j)}else rej(new Error('overpass'))};
+    const miss=c=>{codes&&codes.push(c);if(--left<=0)fin(null)};
+    S.forEach((u,i)=>tms.push(setTimeout(async()=>{if(done)return;const ac=new AbortController();acs.push(ac);const to=setTimeout(()=>ac.abort(),o.each||9000);
+      try{const rr=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'*/*'},signal:ac.signal});
+        if(!rr.ok){miss(rr.status);return}const j=await rr.json();
+        if(j&&j.remark&&/error|timed out|memory|rate/i.test(j.remark)){miss('surcharge');return}fin(j,u)}
+      catch(e){if(!done)miss(e.name==='AbortError'?'délai':'réseau')}finally{clearTimeout(to)}},i*(o.gap||1500))));
+    tms.push(setTimeout(()=>fin(null),o.total||22000))});
 }
 function seaBubble(x,y,html,ms){
   let p=$('#seaPop');if(!p){p=document.createElement('div');p.id='seaPop';p.style.cssText='position:absolute;z-index:6;max-width:min(300px,calc(100% - 70px));background:var(--card);color:var(--tx);border:1.5px solid var(--acc);border-radius:12px;padding:8px 28px 8px 10px;font-size:12.5px;line-height:1.4;box-shadow:0 3px 14px rgba(0,0,0,.45);cursor:pointer';$('#mapStage').appendChild(p);p.onclick=seaHide}
