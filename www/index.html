@@ -3464,7 +3464,8 @@ function renderLive(){
 
 /* ---------- Signal bateau et provenance des valeurs ---------- */
 /* ---------- Alarmes d'installation : batterie, gasoil, eau, frigo ---------- */
-const AL={act:{},snz:{},shown:{}};
+const AL={act:{},snz:{},shown:{},extra:[]};   // AL.extra : fonctions (chk,now)=>… ajoutées par les modules (mouillage, quart, marées…)
+const MAPX=[],GOX=[];   // MAPX : dessins ajoutés sur la carte (g,P,W,H) ; GOX : fonctions appelées à chaque changement d'onglet (v)
 const aisId=id=>/^(ais|prx|lost|sos):/.test(id);
 function alBeep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();g.gain.setValueAtTime(.12,a.currentTime+.18);g.gain.setValueAtTime(0,a.currentTime+.2);o.frequency.setValueAtTime(660,a.currentTime+.2);g.gain.setValueAtTime(.12,a.currentTime+.4);o.stop(a.currentTime+.6)}catch(e){}}
 function alCheck(){
@@ -3495,6 +3496,7 @@ function alCheck(){
         chk('prx:'+a.mmsi,`AIS ${nm(a)} à ${c.dist.toFixed(2)} NM`,!slow&&c.dist<lim,c.dist>lim*1.2||slow)}});
     if(aisC('aisLost'))Object.values(AIS.t).forEach(a=>{if(!a.ses||a.lat==null||String(a.mmsi)===me)return;const c=aisCalc(a),age=now-a.seen;
       chk('lost:'+a.mmsi,`AIS ${nm(a)} : plus de signal depuis ${Math.round(age/60000)} min`,!!c&&c.dist<aisC('aisLostR')&&age>lostMs&&age<aisC('aisMin')*60000,age<lostMs)})}
+  AL.extra.forEach(f=>{try{f(chk,now)}catch(e){}});
   Object.keys(AL.act).forEach(id=>{if(!cond.find(c=>c.id===id))delete AL.act[id]});
   const vis=cond.filter(c=>!(AL.snz[c.id]>Date.now()));
   vis.forEach(c=>{if(!AL.shown[c.id]){AL.shown[c.id]=1;if(!aisId(c.id)||aisC('aisSnd')||c.id[0]==='s'){hap('strong',[200,100,200,100,400]);alBeep()}}});
@@ -3906,6 +3908,7 @@ function renderMap(){
   try{mobDraw(g,P)}catch(e){}
   try{isoDraw(g,P,W,H)}catch(e){}
   try{aisDraw(g,P,W,H)}catch(e){}
+  MAPX.forEach(f=>{try{f(g,P,W,H)}catch(e){}});
   try{seaDraw(g,P)}catch(e){}
   if(!$('#offCard').classList.contains('hide')&&Date.now()-(renderMap.ou||0)>400){renderMap.ou=Date.now();try{offUi()}catch(e){}}
   mapNav(g,P,W,H);
@@ -6439,6 +6442,7 @@ function go(v){
   if(v==='stats')renderStats();
   if(v==='energy')renderEnergy();
   if(v==='wx'){renderWx();wxLoad()}
+  GOX.forEach(f=>{try{f(v)}catch(e){}});
   window.scrollTo(0,0);
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
