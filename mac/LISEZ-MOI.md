@@ -1,0 +1,17 @@
+# Carnet de bord pour Mac (Apple Silicon)
+
+## Installer
+1. Télécharger `Carnet-de-bord_Mac_arm64_vX.Y.dmg` (version GitHub, ou artefact de l'exécution « Construire l'appli Mac »).
+2. Ouvrir le .dmg, glisser « Carnet de bord » dans Applications.
+3. Premier lancement : l'appli n'est pas signée par Apple, macOS la bloque. Deux solutions :
+   - clic droit sur l'appli > Ouvrir > Ouvrir ;
+   - ou dans le Terminal : `xattr -cr "/Applications/Carnet de bord.app"`.
+
+## Utiliser
+- Source « YDWG-02 direct » : le Mac doit être sur le Wi-Fi du boîtier (ou le même réseau). Aucune autre appli ne doit être connectée au port.
+- Sources Signal K / Raspberry Pi / Cerbo / démo : comme sur le téléphone.
+- Réglages > Tests de connexion et Console de diagnostic YDWG : disponibles aussi sur Mac.
+- Pas de GPS du Mac (les positions viennent du bateau). Pas de notifications système pour l'instant.
+
+## Sans installer
+Safari (macOS 14 ou plus) : ouvrir l'adresse de l'appli > Fichier > Ajouter au Dock. Les sources réseau directes (YDWG) ne fonctionnent pas dans cette version, seulement Signal K, Cerbo et démo.

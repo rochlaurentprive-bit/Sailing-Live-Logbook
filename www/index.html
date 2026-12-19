@@ -2019,7 +2019,11 @@ const nativePlug=(n,C)=>{
     if(m==='addListener')return(ev,fn)=>{const id=C.nativeCallback(n,'addListener',{eventName:ev},fn);return Promise.resolve({remove:()=>call('removeListener',{eventName:ev,callbackId:id})})};
     if(m==='watchPosition')return(o,cb)=>Promise.resolve(C.nativeCallback(n,'watchPosition',o||{},(d,e)=>cb(d,e)));
     return o=>call(m,o)}})};
+const macBoat=()=>{const M=window.carnetMac,L={lines:[],status:[],stats:[]};   // Mac (Electron) : même interface que le plugin Android BoatLink
+  M.off();['lines','status','stats'].forEach(ev=>M.on(ev,d=>L[ev].forEach(f=>f(d))));
+  return{removeAllListeners(){L.lines=[];L.status=[];L.stats=[];return Promise.resolve()},addListener(ev,f){(L[ev]||(L[ev]=[])).push(f);return Promise.resolve({remove(){}})},requestNotifications(){return Promise.resolve()},keepAwake(o){return M.keepAwake(o&&o.on)},connect(o){return M.connect(o.host,o.port)},disconnect(){return M.disconnect()}}};
 const plug=n=>{const C=window.Capacitor;
+  if(window.carnetMac&&n==='BoatLink')return macBoat();
   if(C&&typeof C.registerPlugin==='function')return C.registerPlugin(n);
   if(C&&C.Plugins&&C.Plugins[n])return C.Plugins[n];
   if(C&&(typeof C.nativePromise==='function'||typeof C.nativeCallback==='function'))return nativePlug(n,C);
@@ -2037,8 +2041,10 @@ const uid=()=>NOW().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- Réglages ---------- */
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const MAC=!!window.carnetMac;                 // appli Mac (Electron) : liaison TCP directe avec le YDWG-02, comme sur Android
+const BOATLINK=NATIVE||MAC;
 const cfgHaptic=()=>{try{return JSON.parse(localStorage.getItem('cfg')||'{}').haptic!==false}catch(e){return true}};
-const DEF={noGo:40,boat:'Mon voilier',src:NATIVE?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:15,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:''};
+const DEF={noGo:40,boat:'Mon voilier',src:BOATLINK?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:15,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:''};
 let cfg={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')};
 if(cfg.src==='sim')cfg.src='demo';
 if(NATIVE)document.body.classList.add('native');
@@ -2136,7 +2142,7 @@ function updGpsPill(){
   $('#gpsTest').innerHTML=lines.map(esc).join('<br>');
 }
 $('#gpsAsk').onclick=()=>{if(cfg.gpsSrc==='nmea'){cfg.gpsSrc='auto';$('#sGps').value='auto';saveCfg()}GPS.testing=true;GPS.err='';updGpsPill();startPhoneGps(true)};
-const updDiag=()=>{const e=$('#diag');if(!e)return;e.textContent=`Appli ${APPV} · ${NATIVE?'Android':'navigateur'} · source ${cfg.src} · Capacitor ${window.Capacitor?(typeof window.Capacitor.registerPlugin==='function'?'registerPlugin':'Plugins'):'absent'}\nDonnées reçues : vitesse ${fresh('sog')?'oui':'non'}, vent ${fresh('tws')||fresh('aws')?'oui':'non'}, cap ${fresh('cog')||fresh('hdg')?'oui':'non'} · simulation ${simT?'active':'arrêtée'}\nVibration : ${HAP.msg}\nErreurs (${ERRLOG.length}) :\n`+(ERRLOG.length?ERRLOG.slice(-8).join('\n'):'aucune')};
+const updDiag=()=>{const e=$('#diag');if(!e)return;e.textContent=`Appli ${APPV} · ${NATIVE?'Android':MAC?'Mac':'navigateur'} · source ${cfg.src} · Capacitor ${window.Capacitor?(typeof window.Capacitor.registerPlugin==='function'?'registerPlugin':'Plugins'):'absent'}\nDonnées reçues : vitesse ${fresh('sog')?'oui':'non'}, vent ${fresh('tws')||fresh('aws')?'oui':'non'}, cap ${fresh('cog')||fresh('hdg')?'oui':'non'} · simulation ${simT?'active':'arrêtée'}\nVibration : ${HAP.msg}\nErreurs (${ERRLOG.length}) :\n`+(ERRLOG.length?ERRLOG.slice(-8).join('\n'):'aucune')};
 setInterval(()=>{updGpsPill();updDiag()},2000);updDiag();
 
 
@@ -2324,7 +2330,7 @@ setInterval(()=>{if(cfg.src!=='ydwg'||YDS.st!=='connected')return;const e=$('#sr
   else if(/^YDWG-02 ·/.test(e.textContent)&&YDS.frames>0)setSrc('YDWG-02','ok')},3000);
 function startYdwg(){
   closeSrc();
-  if(!NATIVE){setSrc('appli Android requise','bad');return}
+  if(!BOATLINK){setSrc('appli Android ou Mac requise','bad');return}
   BL=BL||plug('BoatLink');
   setSrc('connexion…','');
   Promise.resolve(BL.removeAllListeners?BL.removeAllListeners():null).then(async()=>{
@@ -2365,9 +2371,9 @@ function ydInject(){   // trame de test : profondeur 12,3 m (PGN 128267) → vé
 function ydVerdict(){
   const V=[],now=Date.now(),conn=YDS.st==='connected',last=YDX.ev.length?YDX.ev[YDX.ev.length-1]:'';
   const lastDis=[...YDX.ev].reverse().find(x=>/disconnected/.test(x))||'';
-  if(!NATIVE)V.push('ℹ️ Appli Android requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.');
+  if(!BOATLINK)V.push('ℹ️ Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.');
   if(cfg.src!=='ydwg')V.push('ℹ️ La source de données choisie n\'est pas « YDWG-02 direct » (actuellement : '+(cfg.src||'—')+').');
-  if(NATIVE&&cfg.src==='ydwg'){
+  if(BOATLINK&&cfg.src==='ydwg'){
     if(!conn){
       V.push('❌ Pas de liaison TCP avec '+(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456)+' (état : '+(YDS.st||'—')+').');
       if(/refused|ECONNREFUSED/i.test(lastDis+last))V.push('→ Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.');
@@ -2403,7 +2409,7 @@ function ydWindTxt(){
 function ydReport(){
   const now=Date.now(),R=[];
   R.push('=== Rapport YDWG · carnet de bord '+(typeof APP_BUILD!=='undefined'?APP_BUILD:'?')+' · '+new Date().toISOString()+' ===');
-  R.push('Source: '+cfg.src+' · hôte: '+(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456)+' · natif: '+!!NATIVE+' · en ligne: '+navigator.onLine);
+  R.push('Source: '+cfg.src+' · hôte: '+(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456)+' · natif: '+!!NATIVE+' · mac: '+MAC+' · en ligne: '+navigator.onLine);
   R.push('État TCP: '+(YDS.st||'—')+' · connecté depuis: '+(YDS.since?Math.round((now-YDS.since)/1000)+' s':'—')+' · dernière donnée: '+(YDS.last?Math.round((now-YDS.last)/1000)+' s':'jamais'));
   R.push('Octets (natif): '+YDX.nbytes+' · lignes: '+YDX.lines+' · RAW R: '+YDX.r+' · RAW T: '+YDX.t+' · NMEA0183: '+YDX.n0183+' · Actisense: '+YDX.act+' · binaire: '+YDX.bin+' · autres: '+YDX.other);
   if(YDX.hexFirst)R.push('Premiers octets (hex): '+YDX.hexFirst);
@@ -2466,10 +2472,11 @@ function ydReport(){
   $('#tYd').onclick=async()=>{
     const out=$('#tYdMsg'),b=$('#tYd'),host=yh(),L=[];b.disabled=true;out.textContent='⏳ '+tr('Test en cours…');
     try{
-      if(!NATIVE)L.push('ℹ️ '+tr('Test complet : appli Android requise.'));
+      if(!BOATLINK)L.push('ℹ️ '+tr('Test complet : appli Android requise.'));
       else{
         let ok=false,code='';
-        try{const r=await Promise.race([fetch('http://'+host+'/',{cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),4500))]);ok=true;code=r.status}catch(e){}
+        if(MAC){try{const r=await window.carnetMac.http(host);ok=r.ok;code=r.code}catch(e){}}
+        else try{const r=await Promise.race([fetch('http://'+host+'/',{cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),4500))]);ok=true;code=r.status}catch(e){}
         L.push(ok?'✓ '+tr('Page du boîtier joignable')+` (${host}, HTTP ${code})`:'✗ '+tr('Boîtier injoignable')+` (${host}) · `+tr('Es-tu bien connecté à son Wi-Fi ou au même réseau ?'));
       }
       if(cfg.src!=='ydwg')L.push('ℹ️ '+tr('La source de données n\'est pas « YDWG-02 direct ».'));
@@ -3979,7 +3986,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.12-e';
+const APP_VERSION='2.6.1',APP_BUILD='22.12-f';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -6338,7 +6345,7 @@ function startSource(){
   buildTiles();loadSettings();syncSchedule();fillRoute();renderPolar();updAuditSummary();updateRecUI();startSource();wpRender();
   setInterval(tick,1000);
   setInterval(()=>{if($('#v-map').classList.contains('on')&&$('#mapSel').value==='live')drawMapSel('keep')},5000);
-  if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(!NATIVE&&!MAC&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 /* ====== Aide, navigation responsable, pense-bête (5 langues) ====== */
 const LI={fr:0,nl:1,en:2,de:3,es:4};
