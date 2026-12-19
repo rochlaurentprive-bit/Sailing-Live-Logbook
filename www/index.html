@@ -6979,12 +6979,13 @@ function fuFillDlg(f,done){
   });
 }
 /* ---- SVG ---- */
-const fuNice=m=>{if(!(m>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(m))),f=m/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+const fuNice=m=>{if(!(m>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(m))),f=m/e;return +((f<=1?1:f<=2?2:f<=4?4:f<=6?6:f<=8?8:10)*e).toPrecision(6)};   // maximum divisible par 4 : graduations exactes
+const fuTk=(m,i)=>{const st=m/4,d=Math.abs(st-Math.round(st))<1e-9?0:Math.abs(st*10-Math.round(st*10))<1e-9?1:2;return fN(m*i/4,d)};
 const fuSvg=(h,body,lab)=>`<svg viewBox="0 0 340 ${h}" width="100%" role="img" aria-label="${esc(lab)}" style="display:block;max-width:100%"><defs><pattern id="fuHat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--card)"/><rect width="2.2" height="5" fill="var(--warn)"/></pattern></defs>${body}</svg>`;
 function fuBars(rows,avg){
   const R=rows.filter(r=>r.c.Lh!=null).slice(-30);if(!R.length)return'';
   const W=340,H=170,L=34,B=24,T=16,mx=fuNice(Math.max(avg||0,...R.map(r=>r.c.Lh))*1.1),bw=(W-L-6)/R.length,Y=v=>H-B-v/mx*(H-B-T);
-  let s='';for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${L}" x2="${W-4}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end" style="font:9px var(--num);fill:var(--mut)">${fN(v,mx<5?1:0)}</text>`}
+  let s='';for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${L}" x2="${W-4}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end" style="font:9px var(--num);fill:var(--mut)">${fuTk(mx,i)}</text>`}
   s+=`<text x="${L}" y="9" style="font:9px system-ui;fill:var(--mut)">L/h</text>`;
   const step=Math.ceil(R.length/6);
   R.forEach((r,i)=>{const x=L+i*bw+bw*.12,w=Math.max(2,bw*.76),y=Y(r.c.Lh),ap=r.c.rel==='approximatif',tip=new Date(r.t).toLocaleDateString(LOC())+' · '+fN(r.c.Lh,1)+' L/h · '+fmtDur(r.c.engS)+' · '+tr(r.c.rel);
@@ -7001,7 +7002,7 @@ function fuMonths(rows,y){
   rows.forEach(r=>{if(!(r.c.engS>=60))return;const k=y==='all'?keys.indexOf(r.y):new Date(r.t).getMonth();if(k<0)return;H0[k]+=r.c.engS/3600;if(r.c.L!=null)L0[k]+=r.c.L});
   if(!H0.some(x=>x>0))return'';
   const W=340,H=150,L=30,Rr=32,B=22,T=16,mh=fuNice(Math.max(...H0)*1.1),ml=fuNice(Math.max(...L0,1)*1.1),n=keys.length,bw=(W-L-Rr)/n,Yh=v=>H-B-v/mh*(H-B-T),Yl=v=>H-B-v/ml*(H-B-T);
-  let s='';for(let i=0;i<=4;i++){const yy=H-B-i/4*(H-B-T);s+=`<line x1="${L}" x2="${W-Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${(yy+3).toFixed(1)}" text-anchor="end" style="font:9px var(--num);fill:var(--wind)">${fN(mh*i/4,mh<5?1:0)}</text><text x="${W-Rr+4}" y="${(yy+3).toFixed(1)}" style="font:9px var(--num);fill:var(--warn)">${fN(ml*i/4,ml<5?1:0)}</text>`}
+  let s='';for(let i=0;i<=4;i++){const yy=H-B-i/4*(H-B-T);s+=`<line x1="${L}" x2="${W-Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${(yy+3).toFixed(1)}" text-anchor="end" style="font:9px var(--num);fill:var(--wind)">${fuTk(mh,i)}</text><text x="${W-Rr+4}" y="${(yy+3).toFixed(1)}" style="font:9px var(--num);fill:var(--warn)">${fuTk(ml,i)}</text>`}
   s+=`<text x="${L}" y="9" style="font:9px system-ui;fill:var(--wind)">h</text><text x="${W-Rr+4}" y="9" style="font:9px system-ui;fill:var(--warn)">L</text>`;
   keys.forEach((k,i)=>{const x=L+i*bw,w=Math.max(2,bw*.36),th=H0[i]>0?`${y==='all'?lab[i]:MONTHS_FR[i]} · ${fN(H0[i],1)} h · ${fN(L0[i],0)} L`:'';
     s+=`<rect x="${(x+bw*.1).toFixed(1)}" y="${Yh(H0[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,H-B-Yh(H0[i])).toFixed(1)}" rx="1.5" fill="var(--wind)" data-fut="${esc(th)}"><title>${esc(th)}</title></rect><rect x="${(x+bw*.1+w+1).toFixed(1)}" y="${Yl(L0[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,H-B-Yl(L0[i])).toFixed(1)}" rx="1.5" fill="var(--warn)" data-fut="${esc(th)}"><title>${esc(th)}</title></rect><text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" style="font:9px var(--num);fill:var(--mut)">${lab[i]}</text>`});
