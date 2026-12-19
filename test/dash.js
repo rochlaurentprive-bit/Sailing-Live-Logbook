@@ -11,12 +11,12 @@ const WWW = path.join(__dirname, '..', 'www'); const pause = ms => new Promise(r
   const ids = () => P.evaluate(() => DS.ids.join());
   const std = await ids(); assert(await P.evaluate(() => $('#dashKeys').classList.contains('hide'))); console.log('std ok', std);
   await P.click('#dashBar button[data-id=pres]'); await pause(800);
-  assert.strictEqual(await ids(), 'wind,speed,compass,depth');
+  assert.strictEqual(await ids(), 'wind,meteo3d,speed,compass,depth,attitude');
   const keys = await P.evaluate(() => [...document.querySelectorAll('#dashKeys .dkc')].map(e => e.dataset.k + '=' + e.querySelector('b').textContent));
   console.log(keys); assert.strictEqual(keys.length, 6); assert(keys.some(k => /^sog=\d/.test(k)));
   const h = await P.evaluate(() => document.querySelector('#dashBar button').getBoundingClientRect().height); assert(h >= 44);
   await P.screenshot({ path: '/tmp/dash-live.png' });
-  await P.click('#dashBar button[data-id=moteur]'); await pause(500); assert.strictEqual(await ids(), 'engine,speed,depth,energy');
+  await P.click('#dashBar button[data-id=moteur]'); await pause(500); assert.strictEqual(await ids(), 'engine,speed,depth,energy,meteo3d');
   // éditeur
   await P.evaluate(() => { go('set'); document.querySelector('[data-g=dials]').open = true; }); await pause(400);
   await P.fill('#dashName', 'Régate'); await P.click('#dashDup'); await pause(500);
