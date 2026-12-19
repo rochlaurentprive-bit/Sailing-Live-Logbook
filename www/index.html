@@ -1975,6 +1975,11 @@ Laylines (selon la polaire et le vent vrai)|Laylines (volgens polaire en ware wi
 Longueur des lignes (minutes de navigation)|Lengte van de lijnen (minuten varen)|Line length (minutes of sailing)|Länge der Linien (Segelminuten)|Longitud de las líneas (minutos de navegación)
 Vue 3D inclinée (suit le bateau, cap en haut, bateau 3D)|Gekantelde 3D-weergave (volgt de boot, koers boven, 3D-boot)|Tilted 3D view (follows the boat, heading up, 3D boat)|Geneigte 3D-Ansicht (folgt dem Boot, Kurs oben, 3D-Boot)|Vista 3D inclinada (sigue al barco, rumbo arriba, barco 3D)
 Plus de fonctions|Meer functies|More functions|Weitere Funktionen|Más funciones
+Reprendre la marée de l’appli|Getij uit de app overnemen|Use the app's tide data|Gezeiten aus der App übernehmen|Usar la marea de la app
+Recherche de la marée…|Getij opzoeken…|Looking up the tide…|Gezeiten werden gesucht…|Buscando la marea…
+Marée de l’appli pour {1}.|Getij uit de app voor {1}.|App tide data for {1}.|Gezeiten der App für {1}.|Marea de la app para {1}.
+Marée indisponible : pas de position ni de lieu choisi dans l’onglet Météo.|Getij niet beschikbaar: geen positie en geen plaats gekozen in het tabblad Weer.|Tide unavailable: no position and no place chosen in the Weather tab.|Gezeiten nicht verfügbar: keine Position und kein Ort im Reiter Wetter gewählt.|Marea no disponible: sin posición ni lugar elegido en la pestaña Meteo.
+Marée indisponible pour le moment (hors ligne ou hors couverture) : saisis-la à la main.|Getij nu niet beschikbaar (offline of buiten dekking): vul het met de hand in.|Tide unavailable right now (offline or outside coverage): enter it by hand.|Gezeiten derzeit nicht verfügbar (offline oder außerhalb der Abdeckung): bitte von Hand eintragen.|Marea no disponible por ahora (sin conexión o fuera de cobertura): introdúcela a mano.
 fond {1}° · dérive {2}° {3}|grond {1}° · drift {2}° {3}|track {1}° · leeway {2}° {3}|Kurs {1}° · Abdrift {2}° {3}|fondo {1}° · deriva {2}° {3}
 layline bâbord|layline bakboord|port layline|Layline Backbord|layline babor
 layline tribord|layline stuurboord|starboard layline|Layline Steuerbord|layline estribor
@@ -5655,7 +5660,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.6-a';
+const APP_VERSION='3.0',APP_BUILD='30.6-b';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -5950,7 +5955,8 @@ function ukc(){   // eau sous la quille à la prochaine basse mer
   const off=parseFloat(cfg.tideOff)||0,dr=draftV(),dep=dp+off,wl=dep-(now.h-nx.bm.h);
   return{uk:wl-dr,wl,dep,dr,off,t:nx.bm.t,hLow:nx.bm.h,hNow:now.h,ukNow:dep-dr};
 }
-window.TIDE={at,next};
+async function ensure(){const p=plc()||(cfg.src==='demo'?{name:'Démo',lat:48,lon:-4}:null);if(!p)return{err:'lieu'};try{await load(p)}catch(e){}const nx=next();return{nx,place:p,err:nx&&(nx.pm||nx.bm)?'':(TD.err||'vide'),cached:!!(TD.data&&TD.data.cached)}}
+window.TIDE={at,next,ensure};
 AL.extra.push((chk,now)=>{
   if(cfg.tideAl!==true)return;const u=ukc();if(!u)return;const s=isFinite(parseFloat(cfg.tideMin))?parseFloat(cfg.tideMin):0.5;
   chk('tide-uk',`À la basse mer de ${hhmm(u.t)} il restera ${u.uk.toFixed(1)} m sous la quille (seuil ${s} m, estimation)`,u.uk<s,u.uk>s+0.1);
@@ -9820,7 +9826,7 @@ function depPrefill(){
   const m=depMem(),w=depFill({chef:m.chef||'',from:m.lastTo||cfg.depHome||'',shore:m.shore?{...m.shore}:null});
   if(!w.from&&fresh('lat')&&fresh('lon'))w.from=fmtPos(D.lat,D.lon);
   try{const nx=window.TIDE&&TIDE.next&&TIDE.next();if(nx&&(nx.pm||nx.bm)){const r=h=>Math.round(h*10)/10;
-    w.tide={pmT:nx.pm?nx.pm.t:null,pmH:nx.pm?r(nx.pm.h):null,bmT:nx.bm?nx.bm.t:null,bmH:nx.bm?r(nx.bm.h):null,model:true}}}catch(e){}
+    w.tide={pmT:nx.pm?nx.pm.t:null,pmH:nx.pm?r(nx.pm.h):null,bmT:nx.bm?nx.bm.t:null,bmH:nx.bm?r(nx.bm.h):null,model:true,place:(()=>{try{const p=wxPlace();return p&&p.name||''}catch(e){return''}})()}}}catch(e){}
   depDraftApply(w);return w;
 }
 /* lignes lisibles de la fiche : bloc du détail, CSV, Excel, PDF, audit (T = fonction de traduction) */
@@ -9984,7 +9990,7 @@ function depOpen(mode,t){
     ${sec('wx','Météo et marée',tog('wx','Météo consultée','SOLAS V/34','wx')+sel('wxSrc','Source de la météo','SOLAS V/34',DEP_SRC,{cls:'dpm2'})
       +`<div class="dpr" data-f="wxTxt"><label for="dp_wxTxt">${lab('Résumé de la météo','SOLAS V/34')}</label><textarea id="dp_wxTxt" data-k="wxTxt" rows="3" maxlength="400">${esc(w.wxTxt||'')}</textarea></div>`
       +`<div class="dpwx" id="dpWxInfo"></div><div class="row dpbtns" id="dpWxBtns"></div>`
-      +`<div class="dpmut">Marée : prochaine pleine mer et basse mer</div><div class="dptide">${inp('tide.pmT','Pleine mer (heure)','SOLAS V/34',{type:'datetime-local',cls:'dpm3'})}${inp('tide.pmH','hauteur (m)','SOLAS V/34',{type:'text',mode:'decimal',cls:'dps1'})}${inp('tide.bmT','Basse mer (heure)','SOLAS V/34',{type:'datetime-local',cls:'dpm3'})}${inp('tide.bmH','hauteur (m)','SOLAS V/34',{type:'text',mode:'decimal',cls:'dps1'})}</div><div class="dpmut" id="dpTideN"></div>`)}
+      +`<div class="dpmut">Marée : prochaine pleine mer et basse mer</div><div class="dptide">${inp('tide.pmT','Pleine mer (heure)','SOLAS V/34',{type:'datetime-local',cls:'dpm3'})}${inp('tide.pmH','hauteur (m)','SOLAS V/34',{type:'text',mode:'decimal',cls:'dps1'})}${inp('tide.bmT','Basse mer (heure)','SOLAS V/34',{type:'datetime-local',cls:'dpm3'})}${inp('tide.bmH','hauteur (m)','SOLAS V/34',{type:'text',mode:'decimal',cls:'dps1'})}</div><div class="row dpbtns"><button type="button" class="b sec" data-act="tideApp">Reprendre la marée de l’appli</button></div><div class="dpmut" id="dpTideN" aria-live="polite"></div>`)}
     ${sec('safe','Sécurité',DEP_SEC.map(([k,l,b])=>tog('sec.'+k,l,b,k)).join(''))}
     ${sec('lv','Niveaux au départ',DEP_LV.map(lvRow).join(''))}
     ${sec('ashore','Personne prévenue à terre et remarques',inp('shore.name','Nom','bonne pratique',{cls:'dpm2',max:60})+inp('shore.tel','Téléphone','bonne pratique',{type:'tel',mode:'tel',cls:'dpm3',max:30})
@@ -10019,13 +10025,18 @@ function depOpen(mode,t){
   };
   const upd=()=>{const miss=missCls(),s={ok:!miss.length,n:miss.length};q('#depSt').textContent=tr(depStTxt(s));q('#depSt').style.color=s.ok?'var(--ok)':'var(--warn)';
     const go=q('#depGo');if(st)go.disabled=!!miss.length;legal();
-    q('#dpTideN').textContent=w.tide&&w.tide.model?tr('Données de modèle (Open-Meteo), indicatives : à vérifier dans l’annuaire des marées.'):''};
+    q('#dpTideN').textContent=tideMsg?tr(tideMsg):w.tide&&w.tide.model?(w.tide.place?tr('Marée de l’appli pour '+w.tide.place+'.')+' ':'')+tr('Données de modèle (Open-Meteo), indicatives : à vérifier dans l’annuaire des marées.'):''};
+  let tideMsg='';
+  const tideApp=async auto=>{if(!window.TIDE||!TIDE.ensure)return;if(!auto){tideMsg='Recherche de la marée…';upd()}
+    let r=null;try{r=await TIDE.ensure()}catch(e){}if(!m.isConnected)return;
+    if(r&&r.nx&&(r.nx.pm||r.nx.bm)){const rd=h=>Math.round(h*10)/10,nx=r.nx;w.tide={pmT:nx.pm?nx.pm.t:null,pmH:nx.pm?rd(nx.pm.h):null,bmT:nx.bm?nx.bm.t:null,bmH:nx.bm?rd(nx.bm.h):null,model:true,place:r.place&&r.place.name||''};tideMsg='';fillInputs();upd()}
+    else if(!auto){tideMsg=r&&r.err==='lieu'?'Marée indisponible : pas de position ni de lieu choisi dans l’onglet Météo.':'Marée indisponible pour le moment (hors ligne ou hors couverture) : saisis-la à la main.';upd()}};
   const redraw=()=>{names();sug();info();upd()};
   /* champs : tout passe par data-k (chemin dans l'objet de travail) */
   const onIn=ev=>{const e=ev.target,k=e.dataset&&e.dataset.k;if(!k)return;let v;
     if(e.type==='checkbox')v=e.checked;else if(e.type==='datetime-local')v=e.value?new Date(e.value).getTime():null;
     else if(k==='n'||k==='kids')v=e.value===''?'':+e.value;else if(k==='tide.pmH'||k==='tide.bmH'){const x=parseFloat(String(e.value).replace(',','.'));v=isNaN(x)?null:x}else v=e.value;
-    set(k,v);if(/^tide\./.test(k)&&w.tide.model)w.tide.model=false;if(k==='wx'||k==='wxSrc'||k==='wxTxt')info();upd()};
+    set(k,v);if(/^tide\./.test(k)){tideMsg='';if(w.tide.model)w.tide.model=false}if(k==='wx'||k==='wxSrc'||k==='wxTxt')info();upd()};
   m.addEventListener('input',onIn);m.addEventListener('change',onIn);
   const addName=()=>{const i=q('#dpNm'),n=i.value.trim();if(!n)return;if(!w.names.some(x=>x.toLowerCase()===n.toLowerCase()))w.names.push(n);i.value='';names();upd();i.focus()};
   q('#dpNm').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();addName()}});
@@ -10037,6 +10048,7 @@ function depOpen(mode,t){
     else if(a==='rmName'){w.names.splice(+b.dataset.i,1);names();upd()}
     else if(a==='crew'){w.names.push(b.dataset.n);names();upd()}
     else if(a==='from'){w.from=b.dataset.v;fillInputs();upd()}
+    else if(a==='tideApp'){b.disabled=true;await tideApp(false);b.disabled=false}
     else if(a==='wxTake'){const c=depWxFromTab();if(c){w.wxc=c;w.wx=true;w.wxSrc='app';w.wxTxt=depWxText(c);fillInputs();info();upd()}}
     else if(a==='wxOpen'){depPending={mode,id:tid,w};close();go('wx')}
     else if(a==='cancel')close();
@@ -10058,7 +10070,7 @@ function depOpen(mode,t){
    B.addEventListener('click',e=>{if(e.detail===0)(MOB&&MOB.active)?mobShow():mobStart()})}
   const ab=$('#alBar'),cp=()=>{const h=ab.classList.contains('hide')?'':ab.innerHTML,e=q('#depAl');if(e.innerHTML!==h)e.innerHTML=h;e.classList.toggle('hide',!h)};
   const mo=new MutationObserver(cp);mo.observe(ab,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});cp();
-  fillInputs();redraw();setTimeout(()=>{const f=m.querySelector('#dp_chef');if(f&&!f.value&&wide)f.focus()},50);
+  fillInputs();redraw();if(st&&!(w.tide&&(w.tide.pmT||w.tide.bmT)))tideApp(true);setTimeout(()=>{const f=m.querySelector('#dp_chef');if(f&&!f.value&&wide)f.focus()},50);
 }
 let depPending=null;
 function depSyncSet(){
