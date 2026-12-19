@@ -20,7 +20,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m
   await click(P, '#btnRec'); await pause(500);
   assert(await P.evaluate(() => !!document.querySelector('#depDlg') && !cur)); ok('fiche ouverte, aucun trajet encore créé');
   assert(await P.evaluate(() => document.querySelector('#depGo').disabled)); ok('« Démarrer la navigation » inactif tant que les champs obligatoires manquent');
-  assert(await P.evaluate(() => /à compléter \(5 champs\)/.test(document.querySelector('#depSt').textContent))); ok('état « à compléter (5 champs) »');
+  assert(await P.evaluate(() => /à compléter \(7 champs\)/.test(document.querySelector('#depSt').textContent))); ok('état « à compléter (7 champs) »');
   assert(await P.evaluate(() => [...document.querySelectorAll('#depDlg input:not([type=checkbox]),#depDlg select')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 43.5))); ok('champs de saisie ≥ 44 px');
   assert(await P.evaluate(() => /mesuré par le bateau/.test(document.querySelector('#depDlg [data-f="lv_fuel"]').textContent) && !document.querySelector('#depDlg [data-k="lv.fuel"]') && !!document.querySelector('#depDlg [data-k="lv.bat"]'))); ok('niveaux gasoil / eau : affichés « mesuré par le bateau », non saisissables ; batteries (absentes du réseau) : saisie libre');
   await P.screenshot({ path: OUT + '/dep-390-haut.png' });
@@ -56,7 +56,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m
   assert.strictEqual(pre.chef, 'Marc Dupont'); assert.strictEqual(pre.from, 'Breskens'); assert(pre.crew.length === 2 && pre.n === ''); ok('seconde navigation : chef de bord, dernier lieu d’arrivée et équipiers habituels pré-remplis (le nombre de personnes reste à saisir)');
   await click(P, '[data-act="skip"]'); await pause(500);
   const r2 = await P.evaluate(() => ({ cur: !!cur, bar: !document.querySelector('#depBar').classList.contains('hide'), t: document.querySelector('#depBar').textContent, dlg: !!document.querySelector('#depDlg') }));
-  assert(r2.cur && r2.bar && !r2.dlg && /Fiche de départ à compléter/.test(r2.t) && /5 champs/.test(r2.t)); ok('« Démarrer sans la fiche » : trajet démarré, bandeau « à compléter (5 champs) » sur Direct');
+  assert(r2.cur && r2.bar && !r2.dlg && /Fiche de départ à compléter/.test(r2.t) && /7 champs/.test(r2.t)); ok('« Démarrer sans la fiche » : trajet démarré, bandeau « à compléter (7 champs) » sur Direct');
   await P.screenshot({ path: OUT + '/dep-390-bandeau.png' });
   await P.evaluate(() => go('trips')); await pause(300);
   assert(await P.evaluate(() => !document.querySelector('#depBarLb').classList.contains('hide'))); ok('bandeau aussi dans le Logbook');
@@ -64,7 +64,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m
   await click(P, '#depBarLb [data-depopen]'); await pause(400);
   assert(await P.evaluate(() => !!document.querySelector('#depDlg') && document.querySelector('#depGo').dataset.act === 'save')); ok('la fiche s’ouvre en édition (bouton « Enregistrer »)');
   await P.fill('#dp_chef', 'Marc Dupont'); await P.fill('#dp_n', '3'); await P.fill('#dp_from', 'Breskens'); await P.fill('#dp_to', 'Vlissingen'); await P.fill('#dp_shore_tel'.replace('_shore_tel', '_shore\\.tel'), '+32 470 00 00 00').catch(() => {});
-  await click(P, '[data-k="wx"]'); await click(P, '[data-act="save"]'); await pause(800);
+  await click(P, '[data-k="wx"]'); await click(P, '[data-k="sec.brief"]'); await click(P, '[data-k="sec.vest"]'); await click(P, '[data-act="save"]'); await pause(800);
   const au = await P.evaluate(async () => ({ bar: document.querySelector('#depBar').classList.contains('hide'), a: (await db.all('audit')).filter(r => r.action === 'trip_edit' && (r.changes || []).some(c => /Chef de bord|Destination/.test(c.label))).length, tel: JSON.stringify(await db.all('audit')).includes('470') }));
   assert(au.bar && au.a >= 1 && !au.tel); ok('modification après le départ : bandeau retiré, tracée dans l’audit (téléphone jamais recopié)');
   await P.evaluate(() => { cur.points.push({ t: NOW() - 5000, lat: 51.5, lon: 3.6, sog: 4 }, { t: NOW(), lat: 51.52, lon: 3.62, sog: 4 }); document.querySelector('#btnRec').click(); }); await pause(500);
@@ -131,7 +131,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m
     const g = await P.evaluate(() => { const d = document.querySelector('#depDlg>div').getBoundingClientRect(), bd = document.querySelector('#depBody'), c = [...document.querySelectorAll('#depBody>.dpc')].map(x => x.getBoundingClientRect().left); return { h: d.height, inH: d.bottom <= innerHeight, cols: c[1] > c[0] + 200, scroll: bd.scrollHeight >= bd.clientHeight, page: document.documentElement.scrollHeight <= innerHeight + 1, go: document.querySelector('#depGo').getBoundingClientRect().bottom <= innerHeight, open: [...document.querySelectorAll('#depBody details')].every(x => x.open) }; });
     assert(g.inH && g.cols && (g.page || look === 'classic') && g.go && g.open, JSON.stringify(g)); ok(look + ' : boîte de dialogue dans l’écran, deux colonnes, contenu dans son cadre, pas de défilement de page');
     await P.screenshot({ path: OUT + '/dep-1440-' + look + '.png' });
-    await P.fill('#dp_chef', 'Marc'); await P.fill('#dp_n', '2'); await P.fill('#dp_from', 'A'); await P.fill('#dp_to', 'B'); await click(P, '[data-k="wx"]'); await click(P, '#depGo'); await pause(500);
+    await P.fill('#dp_chef', 'Marc'); await P.fill('#dp_n', '2'); await P.fill('#dp_from', 'A'); await P.fill('#dp_to', 'B'); await click(P, '[data-k="wx"]'); await click(P, '[data-k="sec.brief"]'); await click(P, '[data-k="sec.vest"]'); await click(P, '#depGo'); await pause(500);
     if (look === 'relief') { await P.evaluate(() => { cur.points.push({ t: NOW() - 5000, lat: 51.5, lon: 3.6, sog: 4 }, { t: NOW(), lat: 51.52, lon: 3.62, sog: 4 }); const id = cur.id; document.querySelector('#btnRec').click(); setTimeout(() => { go('trips'); showTrip(id) }, 500) }); await pause(1500);
       assert(await P.evaluate(() => { const d = document.querySelector('#depBlk'); return !!d && d.open && document.documentElement.scrollHeight <= innerHeight + 1; })); ok('relief : bloc de la fiche dans le détail, sans défilement de page'); await P.screenshot({ path: OUT + '/dep-1440-detail.png' }); }
     assert(P.errs.length === 0, P.errs.join('|'));
