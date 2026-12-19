@@ -2476,13 +2476,23 @@ function ydReport(){
     new Set([...Object.keys(D.tanks),...Object.keys(eq.t||{})]).forEach(id=>{const t=D.tanks[id];L.push({k:'t',id,live:t,def:t?tkDef(id,t):id})});
     return L};
   const val=it=>{const l=it.live;if(!l)return'<span style="color:var(--mut)">non détecté</span>';
-    const old=NOW()-l.t>(it.k==='b'?15000:60000),txt=it.k==='b'?(bVals(l)||'—'):Math.round(l.lvl)+' %';
+    const old=NOW()-l.t>(it.k==='b'?15000:60000),txt=it.k==='b'?(bVals(l)||'—'):tkTxt(it.id,l);
     return `<span style="${old?'color:var(--mut)':''}">${esc(txt)}${old?' (ancien)':''}</span>`};
+  const chip=(c,on,t,d)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:0 10px 3px 0;white-space:nowrap;color:var(--tx);font-size:13px"><input type="checkbox" class="${c}" data-f="${d}" style="width:auto;margin:0"${on?' checked':''}> ${t}</label>`;
+  const extra=(it,o)=>{const id=it.id,ty=it.live&&it.live.type,a=eqAlarmOn(it.k,id,ty);let h='';
+    if(it.k==='b'){const f=eqBF(id);
+      h+=`<div style="margin-top:6px;font-size:12px;color:var(--mut)">Infos affichées</div><div>`+Object.keys(BFL).map(x=>chip('eqf',f.includes(x),BFL[x],x)).join('')+`</div>`;
+    }else{h+=`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mut)">Capacité (L), pour afficher des litres</span> <input class="eqc" type="number" inputmode="decimal" min="0" max="5000" placeholder="—" value="${o.cap||''}" style="width:80px;margin:0 0 0 6px"></div>`}
+    const hi=it.k==='t'&&TK_HIGH.has(ty),dl=it.k==='b'?cfg.alSoc:hi?85:(ty==='fuel'?cfg.alFuel:ty==='freshWater'?cfg.alWater:15);
+    h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" class="eqa" style="width:auto;margin:0"${a?' checked':''}> Alarme</label>
+      <span style="font-size:13px;color:var(--mut)">${hi?'au-dessus de':'sous'}</span><input class="eql" type="number" inputmode="decimal" min="0" max="100" placeholder="${dl??''}" value="${o.l??''}" style="width:64px;margin:0"><span style="font-size:13px;color:var(--mut)">%</span>`+
+      (it.k==='b'?`<span style="font-size:13px;color:var(--mut)">ou tension &lt;</span><input class="eqlv" type="number" inputmode="decimal" step="0.1" min="0" max="60" placeholder="—" value="${o.lv??''}" style="width:64px;margin:0"><span style="font-size:13px;color:var(--mut)">V</span>`:'')+`</div>`;
+    return h};
   const row=it=>{const o=((cfg.eq||{})[it.k]||{})[it.id]||{};
     const kind=it.k==='b'?'Batterie':(it.live?(TANKFR[it.live.type]||it.live.type):'Réservoir');
     return `<div class="eqr" data-k="${it.k}" data-id="${esc(it.id)}" style="border-top:1px solid var(--line);padding:8px 0">
       <div style="color:var(--mut);font-size:12.5px">${esc(kind)} · ${esc(it.id)}</div><div class="eqv" style="font:600 15px var(--num);margin-top:1px">${val(it)}</div>
-      <div style="display:flex;gap:10px;align-items:center;margin-top:5px"><input class="eqn" maxlength="24" placeholder="${esc(it.def)}" value="${esc(o.n||'')}" style="flex:1;min-width:0;margin:0" autocapitalize="sentences"><label style="display:flex;gap:6px;align-items:center;white-space:nowrap;color:var(--tx);margin:0"><input type="checkbox" class="eqs" style="width:auto;margin:0"${o.s===false?'':' checked'}> Afficher</label></div></div>`};
+      <div style="display:flex;gap:10px;align-items:center;margin-top:5px"><input class="eqn" maxlength="24" placeholder="${esc(it.def)}" value="${esc(o.n||'')}" style="flex:1;min-width:0;margin:0" autocapitalize="sentences"><label style="display:flex;gap:6px;align-items:center;white-space:nowrap;color:var(--tx);margin:0"><input type="checkbox" class="eqs" style="width:auto;margin:0"${o.s===false?'':' checked'}> Afficher</label></div>${extra(it,o)}</div>`};
   const render=()=>{const L=list(),B=L.filter(x=>x.k==='b'),T=L.filter(x=>x.k==='t');
     box.innerHTML=`<label style="color:var(--tx);font-weight:600">Batteries et réservoirs</label>
       <div class="muted" style="font-size:12px;margin:2px 0 4px">Tout ce que le bateau envoie, avec sa valeur en direct. Choisis ce qui s'affiche dans l'appli et donne-lui un nom (cadrans, liste Énergie, alarmes).</div>`+
@@ -2493,8 +2503,16 @@ function ydReport(){
     if(sg!==sig){if(box.contains(document.activeElement)&&sig!=='')return;sig=sg;render();return}
     L.forEach(it=>{const r=box.querySelector(`.eqr[data-k="${it.k}"][data-id="${CSS.escape(it.id)}"] .eqv`);if(r)r.innerHTML=val(it)})};
   const set=(e,f)=>{const r=e.target.closest('.eqr');if(!r)return;const eq=cfg.eq||(cfg.eq={b:{},t:{}}),k=r.dataset.k,id=r.dataset.id,o=((eq[k]=eq[k]||{})[id]=eq[k][id]||{});f(o);
-    if(!o.n&&o.s!==false)delete eq[k][id];saveCfg();try{scheduleDraw()}catch(x){}};
+    if(!o.n&&o.s!==false&&o.a===undefined&&o.l===undefined&&o.lv===undefined&&o.f===undefined&&o.cap===undefined)delete eq[k][id];saveCfg();try{scheduleDraw()}catch(x){}};
   box.addEventListener('input',e=>{if(e.target.classList.contains('eqn'))set(e,o=>{o.n=e.target.value.trim()})});
+  const num0=v=>{v=String(v).trim().replace(',','.');return v===''||isNaN(+v)?undefined:+v};
+  box.addEventListener('input',e=>{const c=e.target.classList;
+    if(c.contains('eql'))set(e,o=>{const v=num0(e.target.value);if(v===undefined)delete o.l;else o.l=v});
+    if(c.contains('eqlv'))set(e,o=>{const v=num0(e.target.value);if(v===undefined)delete o.lv;else o.lv=v});
+    if(c.contains('eqc'))set(e,o=>{const v=num0(e.target.value);if(v===undefined||v<=0)delete o.cap;else o.cap=v})});
+  box.addEventListener('change',e=>{const c=e.target.classList;
+    if(c.contains('eqa'))set(e,o=>{o.a=e.target.checked});
+    if(c.contains('eqf'))set(e,o=>{const r=e.target.closest('.eqr');o.f=[...r.querySelectorAll('.eqf')].filter(x=>x.checked).map(x=>x.dataset.f)})});
   box.addEventListener('change',e=>{if(e.target.classList.contains('eqs'))set(e,o=>{o.s=e.target.checked?undefined:false;if(o.s===undefined)delete o.s})});
   setInterval(tick,1500);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav button,#v-set'))setTimeout(tick,50)});
   render();
@@ -3241,6 +3259,23 @@ const TANKFR={fuel:'Gazole',freshWater:'Eau douce',wasteWater:'Eaux grises',blac
 const eqShow=(k,id)=>{const o=cfg.eq&&cfg.eq[k]&&cfg.eq[k][id];return!(o&&o.s===false)};
 const eqName=(k,id,def)=>{const o=cfg.eq&&cfg.eq[k]&&cfg.eq[k][id];return(o&&o.n&&String(o.n).trim())||def};
 const tkDef=(id,t)=>{const same=Object.values(D.tanks).filter(x=>x.type===t.type).length,n=id.split('.').slice(1).join('.');return(TANKFR[t.type]||t.type)+(same>1?' '+(isNaN(+n)?n:(+n+1)):'')};
+const eqO=(k,id)=>(cfg.eq&&cfg.eq[k]&&cfg.eq[k][id])||{};
+const BFL={v:'Tension',i:'Courant',soc:'Charge',tc:'Température',tr:'Autonomie'};
+const eqBF=id=>{const f=eqO('b',id).f;return Array.isArray(f)?f:['v','soc']};
+const trTxt=h=>h>=48?Math.round(h/24)+' j':h.toFixed(1)+' h';
+const batParts=(id,b)=>{const f=eqBF(id),P=[];   // [valeur, unité] des infos choisies pour cette batterie
+  if(f.includes('v')&&b.v!=null)P.push([num(b.v,2),'V']);
+  if(f.includes('i')&&b.i!=null)P.push([(b.i>0?'+':'')+num(b.i,1),'A']);
+  if(f.includes('soc')&&b.soc!=null)P.push([num(b.soc,0),'%']);
+  if(f.includes('tc')&&b.tc!=null)P.push([num(b.tc,0),'°C']);
+  if(f.includes('tr')&&b.tr!=null&&b.tr>0)P.push([b.tr>=48?String(Math.round(b.tr/24)):num(b.tr,1),b.tr>=48?'j':'h']);
+  return P};
+const batTxt=(id,b)=>batParts(id,b).map(x=>x[0]+' '+x[1]).join(' · ');
+const tkTxt=(id,k)=>{const cap=+eqO('t',id).cap;return Math.round(k.lvl)+' %'+(cap>0?' · '+Math.round(cap*k.lvl/100)+' L':'')};
+/* alarmes par élément : activée ou non (défaut : batteries, gasoil, eau douce), seuil propre ou seuil général */
+const TK_LOW=new Set(['fuel','freshWater','lubrication']),TK_HIGH=new Set(['wasteWater','blackWater']);
+const eqAlarmOn=(k,id,type)=>{const o=eqO(k,id);return o.a!==undefined?!!o.a:(k==='b'||type==='fuel'||type==='freshWater')};
+const eqNum=v=>(v===''||v==null||isNaN(+v))?null:+v;
 const eqBats=()=>Object.entries(D.bats).filter(([n])=>eqShow('b',n));
 const eqTanks=()=>Object.entries(D.tanks).filter(([id])=>eqShow('t',id));
 /* 7bis. Installation électrique : charge, courant, solaire, consommation, températures */
@@ -3284,14 +3319,14 @@ function mkEnergy(root){
     const now=NOW(),rows=[];
     eqBats().forEach(([n,b])=>{if(now-b.t>15000)return;
       const p=b.soc!=null?b.soc:(b.v!=null?Math.max(0,Math.min(100,(b.v-11.8)/(13.6-11.8)*100)):0);
-      rows.push({n:eqName('b',n,n),p,c:p<20?'var(--bad)':p<50?'var(--warn)':'var(--ok)',t:[b.v!=null?b.v.toFixed(2)+' V':'',b.soc!=null?Math.round(b.soc)+' %':''].filter(Boolean).join(' · ')})});
-    eqTanks().forEach(([id,k])=>{if(now-k.t>60000)return;rows.push({n:eqName('t',id,tkDef(id,k)),p:k.lvl,c:k.type==='fuel'||k.type==='freshWater'?(k.lvl<15?'var(--bad)':'var(--wind)'):(k.lvl>80?'var(--bad)':'var(--mut)'),t:Math.round(k.lvl)+' %'})});
+      rows.push({n:eqName('b',n,n),p,c:p<20?'var(--bad)':p<50?'var(--warn)':'var(--ok)',t:batTxt(n,b)})});
+    eqTanks().forEach(([id,k])=>{if(now-k.t>60000)return;rows.push({n:eqName('t',id,tkDef(id,k)),p:k.lvl,c:k.type==='fuel'||k.type==='freshWater'?(k.lvl<15?'var(--bad)':'var(--wind)'):(k.lvl>80?'var(--bad)':'var(--mut)'),t:tkTxt(id,k)})});
     q('.none').setAttribute('opacity',rows.length?0:1);
     const rs=rows.slice(0,7),h=Math.min(38,252/Math.max(1,rs.length));
-    q('.rows').innerHTML=rs.map((r,i)=>{const y=26+i*h,w=Math.max(6,82*Math.max(0,Math.min(100,r.p))/100);
+    q('.rows').innerHTML=rs.map((r,i)=>{const y=26+i*h,w=Math.max(6,60*Math.max(0,Math.min(100,r.p))/100);
       return`<text class="sm" x="20" y="${y+14}" style="font-size:13px;fill:var(--tx)">${esc(String(r.n).slice(0,12))}</text>
-      <rect x="108" y="${y}" width="82" height="18" rx="9" fill="#000" opacity=".35"/><rect x="108" y="${y}" width="${w.toFixed(1)}" height="18" rx="9" fill="${r.c}" style="filter:url(#fGlow)"/><rect x="110" y="${y+2}" width="${Math.max(2,w-4).toFixed(1)}" height="6" rx="3" fill="#fff" opacity=".3"/>
-      <text class="sm" x="282" y="${y+14}" text-anchor="end" style="font-size:13px;fill:var(--tx)">${esc(r.t)}</text>`}).join('');
+      <rect x="104" y="${y}" width="60" height="18" rx="9" fill="#000" opacity=".35"/><rect x="104" y="${y}" width="${w.toFixed(1)}" height="18" rx="9" fill="${r.c}" style="filter:url(#fGlow)"/><rect x="106" y="${y+2}" width="${Math.max(2,w-4).toFixed(1)}" height="6" rx="3" fill="#fff" opacity=".3"/>
+      <text class="sm" x="282" y="${y+14}" text-anchor="end" style="font-size:${r.t.length>22?10:r.t.length>17?11.5:13}px;fill:var(--tx)">${esc(r.t)}</text>`}).join('');
   };
 }
 
@@ -3397,8 +3432,9 @@ function renderLive(){
     el.querySelector('.sub').textContent=t[4]?t[4](D):'';
   });
   const ids=Object.keys(D.bats).filter(i=>eqShow('b',i));
-  $('#batList').innerHTML=ids.length?ids.map(i=>{const b=D.bats[i],old=NOW()-b.t>15000;
-    return `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;color:${old?'var(--line)':'var(--tx)'}"><span style="color:var(--mut)">${esc(eqName('b',i,i))}</span><b style="font:600 30px var(--num)">${b.v!=null?num(b.v,2)+'<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">V</i>':'--'}${b.soc!=null?' <span style="font:600 30px var(--num);margin-left:12px">'+num(b.soc,0)+'<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">%</i></span>':''}</b></div>`}).join(''):'--';
+  $('#batList').innerHTML=ids.length?ids.map(i=>{const b=D.bats[i],old=NOW()-b.t>15000,P=batParts(i,b),fs=P.length>2?22:30;
+    const u=x=>`<i style="font:400 14px system-ui;color:var(--mut);margin-left:4px">${x}</i>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;color:${old?'var(--line)':'var(--tx)'}"><span style="color:var(--mut)">${esc(eqName('b',i,i))}</span><b style="font:600 ${fs}px var(--num);text-align:right">${P.length?P.map((x,j)=>`<span style="${j?'margin-left:12px':''}">${x[0]}${u(x[1])}</span>`).join(''):'--'}</b></div>`}).join(''):'--';
   $('#posTxt').textContent=fresh('lat')?fmtPos(D.lat,D.lon):'--';
   if(cur){const s=tripStats(cur);$('#recInfo').textContent=`${num(s.dist)} NM · ${fmtDur((NOW()-cur.start)/1000)}`}
   else $('#recInfo').textContent=moveCnt>0?`Mouvement détecté… (${Math.round(moveCnt)}/${cfg.startSec}s)`:'Démarrage auto dès que le bateau avance';
@@ -3415,10 +3451,12 @@ function alCheck(){
     if(AL.act[id])cond.push({id,msg})};
   if(cfg.alOn!==false){
     const soc=cfg.alSoc!=null?cfg.alSoc:25,fu=cfg.alFuel!=null?cfg.alFuel:15,wa=cfg.alWater!=null?cfg.alWater:10,tm=cfg.alTemp;
-    Object.entries(D.bats).forEach(([n,b])=>{if(now-b.t>30000||b.soc==null)return;chk('soc:'+n,`Batterie ${eqName('b',n,n)} : ${Math.round(b.soc)} % (seuil ${soc} %)`,b.soc<soc,b.soc>soc+3)});
-    Object.entries(D.tanks).forEach(([k,t])=>{if(now-t.t>120000)return;
-      if(t.type==='fuel')chk('fuel:'+k,`${eqName('t',k,'Gasoil')} bas : ${Math.round(t.lvl)} % (seuil ${fu} %)`,t.lvl<fu,t.lvl>fu+3);
-      else if(t.type==='freshWater')chk('wat:'+k,`${eqName('t',k,'Eau douce')} basse : ${Math.round(t.lvl)} % (seuil ${wa} %)`,t.lvl<wa,t.lvl>wa+3)});
+    Object.entries(D.bats).forEach(([n,b])=>{if(now-b.t>30000||!eqAlarmOn('b',n))return;const o=eqO('b',n),nm=eqName('b',n,n),lim=eqNum(o.l)??soc,lv=eqNum(o.lv);
+      if(b.soc!=null)chk('soc:'+n,`Batterie ${nm} : ${Math.round(b.soc)} % (seuil ${lim} %)`,b.soc<lim,b.soc>lim+3);
+      if(lv!=null&&b.v!=null)chk('vlow:'+n,`Batterie ${nm} : ${b.v.toFixed(2)} V (seuil ${lv} V)`,b.v<lv,b.v>lv+0.2)});
+    Object.entries(D.tanks).forEach(([k,t])=>{if(now-t.t>120000||!eqAlarmOn('t',k,t.type))return;const o=eqO('t',k),nm=eqName('t',k,tkDef(k,t));
+      if(TK_HIGH.has(t.type)){const lim=eqNum(o.l)??85;chk('hi:'+k,`${nm} presque plein : ${Math.round(t.lvl)} % (seuil ${lim} %)`,t.lvl>lim,t.lvl<lim-3)}
+      else if(TK_LOW.has(t.type)||o.a===true){const lim=eqNum(o.l)??(t.type==='fuel'?fu:t.type==='freshWater'?wa:15);chk('lo:'+k,`${nm} bas : ${Math.round(t.lvl)} % (seuil ${lim} %)`,t.lvl<lim,t.lvl>lim+3)}});
     const w=cfg.enWatch;if(w&&w.t0+w.h*3600e3>now&&cfg.batAh){const e=enNow(),rem=(w.t0+w.h*3600e3-now)/3600e3,res=cfg.reserve!=null?cfg.reserve:30,nt=EN.net||[];
       if(e.b&&e.b.soc!=null&&nt.length>=3&&now-nt[0].t>10*60e3){const avg=nt.reduce((a,x)=>a+x.w,0)/nt.length,proj=e.b.soc-avg*rem/(cfg.batAh*12.8)*100;
         chk('enwatch',`Passage : à ce rythme la charge tombera à ${Math.max(0,Math.round(proj))} % avant l'arrivée (réserve ${res} %). Réduis la conso ou prévois le moteur.`,proj<res,proj>res+3)}}
@@ -4030,7 +4068,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.13-a';
+const APP_VERSION='2.6.1',APP_BUILD='22.14-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
