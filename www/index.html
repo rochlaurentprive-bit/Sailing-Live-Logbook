@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1316" id="metaTheme">
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{if((JSON.parse(localStorage.getItem('cfg')||'{}').look||'relief')!=='classic')document.documentElement.classList.add('lk-relief')}catch(e){document.documentElement.classList.add('lk-relief')}</script>
+<script>try{if((JSON.parse(localStorage.getItem('cfg')||'{}').look||'relief')!=='classic')document.documentElement.classList.add('lk-relief')}catch(e){document.documentElement.classList.add('lk-relief')};(function(){var t0=Date.now(),n=0;window.addEventListener('error',function(e){if(Date.now()-t0>20000||n++>2)return;var show=function(){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;border-radius:12px;font:600 13px system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.5)';b.textContent='Erreur au démarrage (envoie une capture de ce message) :';(document.body||document.documentElement).appendChild(b)}b.textContent+='\n'+(e.message||'erreur')+' · ligne '+(e.lineno||'?')+':'+(e.colno||'?')};if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})})()</script>
 <title>Carnet de bord</title>
 <style>
 :root,[data-theme=night]{--bg:#0A1316;--hdr:rgba(10,19,22,.86);--card:#101C20;--surf2:#0C171A;--line:#1E3238;--tx:#E6EEEE;--mut:#7F969B;--acc:#FFB224;--on-acc:#1A1100;--ok:#3DD68C;--bad:#FF5A4D;--warn:#FFB224;--port:#FF5A4D;--stbd:#3DD68C;--wind:#5CC8FF;--map:#0B171B;--grid:rgba(127,150,155,.22);--dock:rgba(16,28,32,.88)}
@@ -3039,7 +3039,7 @@ function ydReport(){
     if(c.contains('eqf'))set(e,o=>{const r=e.target.closest('.eqr');o.f=[...r.querySelectorAll('.eqf')].filter(x=>x.checked).map(x=>x.dataset.f)})});
   box.addEventListener('change',e=>{if(e.target.classList.contains('eqs'))set(e,o=>{o.s=e.target.checked?undefined:false;if(o.s===undefined)delete o.s})});
   setInterval(tick,1500);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav button,#v-set'))setTimeout(tick,50)});
-  render();
+  setTimeout(()=>{try{render()}catch(e){}},0);   // après la fin du script : les fonctions d'équipement (eqAlarmOn, tkTxt…) sont définies plus bas
 })();
 
 /* ---------- Tests de connexion (Réglages) : YDWG-02 et Cerbo ---------- */
@@ -4739,7 +4739,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.2-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.3-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
