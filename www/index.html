@@ -3168,7 +3168,19 @@ const db={h:null,
 const D={bats:{},tanks:{},sol:{},temps:{},sys:{}}, T={}; // valeurs et horodatages
 const fresh=k=>T[k]&&NOW()-T[k]<15000;
 const SRC={};let PSRC='boat',LASTBOAT=0;const APP_T0=Date.now();   // provenance de chaque valeur : boat (mesuré) | sk (calculé par Signal K) | calc (calculé par l'appli) | phone
-function set(k,v){if(v==null||isNaN(v)&&typeof v==='number')return;D[k]=v;T[k]=NOW();SRC[k]=PSRC;if(PSRC==='boat'||PSRC==='sk')LASTBOAT=NOW()}
+/* Cap stable : le compas est amorti (plus fortement à l'arrêt, où son bruit de ±1 à 2° est ignoré) et la route fond, qui n'a pas de sens sous 0,8 nœud,
+   est figée à sa dernière valeur. Données réelles seulement ; cfg.hdgDamp=false rend les valeurs brutes. */
+const DMP={h:null,t:0,cog:null};
+const atRest=()=>fresh('sog')&&D.sog<0.8;
+function dampHdg(v){const now=Date.now();D.hdgRaw=v;if(DMP.h==null||now-DMP.t>5000){DMP.h=v;DMP.t=now;return v}
+  const rest=atRest(),dt=(now-DMP.t)/1000,d=((v-DMP.h+540)%360)-180;DMP.t=now;
+  if(rest&&Math.abs(d)<2)return DMP.h;
+  DMP.h=(DMP.h+(1-Math.exp(-dt/(rest?4:0.8)))*d+360)%360;return DMP.h}
+function set(k,v){if(v==null||isNaN(v)&&typeof v==='number')return;
+  if(cfg.hdgDamp!==false&&cfg.src!=='demo'&&typeof v==='number'){
+    if(k==='hdg')v=dampHdg(v);
+    else if(k==='cog'){D.cogRaw=v;if(atRest()){if(DMP.cog==null)DMP.cog=fresh('hdg')?D.hdg:v;v=DMP.cog}else DMP.cog=v}}
+  D[k]=v;T[k]=NOW();SRC[k]=PSRC;if(PSRC==='boat'||PSRC==='sk')LASTBOAT=NOW()}
 /* ---------- Source du GPS : réseau NMEA 2000 du bateau et / ou téléphone ---------- */
 const GPS={diag:'',nmeaT:0,phone:null,watch:null,err:'',asked:false};
 let GEO=null;
@@ -3887,7 +3899,7 @@ function ringFace(){   // graduations + points cardinaux (anneau qui tourne avec
   return h;
 }
 const BOATTOP=`<g class="cl-only"><g opacity=".16"><path d="M150 92C174 118 176 170 166 214L134 214C124 170 126 118 150 92Z" fill="#fff"/><path d="M150 100V196" stroke="#000" stroke-width="2" opacity=".5"/></g></g><g class="rl-only"><path d="M153 89C168 117 171 178 162 219L144 219C135 178 138 117 153 89Z" fill="#000" opacity=".3"/><path d="M150 84C165 112 168 176 159 214L141 214C132 176 135 112 150 84Z" fill="url(#gHullR)" stroke="var(--dl-hs)" stroke-width="1.2"/><path d="M150 96V200" stroke="var(--dl-hs)" stroke-opacity=".5" stroke-width="1"/></g>`;
-const hdgNow=()=>fresh('cog')?D.cog:(fresh('hdg')?D.hdg:null);
+const hdgNow=()=>fresh('cog')&&!(atRest()&&fresh('hdg'))?D.cog:(fresh('hdg')?D.hdg:null);   // à l'arrêt, le compas plutôt que la route fond
 
 function rlWindFace(){   // cadran relief : graduations fines, repères majeurs clairs, chiffres nets (angles par rapport à l'étrave)
   let a5='',a10='',a30='';
@@ -5421,7 +5433,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.11-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.12-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
