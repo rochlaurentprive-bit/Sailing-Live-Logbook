@@ -3986,7 +3986,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.12-f';
+const APP_VERSION='2.6.1',APP_BUILD='22.12-g';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -6870,7 +6870,7 @@ recUI();
       g.fillStyle=col;g.beginPath();g.moveTo(x,H-3);g.lineTo(x-6,H-12);g.lineTo(x+6,H-12);g.closePath();g.fill();
       g.font='700 9px system-ui';g.fillStyle=col;g.textBaseline='alphabetic';g.fillText(sym,x,H-14)};
     if(fresh('twd'))mark(D.twd,cs.wind,'V');
-    if(fresh('cog')&&Math.abs(sh(D.cog,cur))>1.5)mark(D.cog,cs.acc,'F');
+    if(fresh('cog')&&fresh('sog')&&D.sog>=0.8&&Math.abs(sh(D.cog,cur))>1.5)mark(D.cog,cs.acc,'F');   // à l'arrêt la route fond du GPS est du bruit : on la masque
     g.restore();
     // pastille du cap au centre
     const t=String(Math.round(((cur%360)+360)%360)).padStart(3,'0')+'°';
