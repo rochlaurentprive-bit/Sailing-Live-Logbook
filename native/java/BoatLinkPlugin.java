@@ -206,6 +206,22 @@ public class BoatLinkPlugin extends Plugin {
         emit("status", o);
     }
 
+    private String lastErr = null;
+
+    private static String hex(byte[] b, int len) {
+        StringBuilder h = new StringBuilder();
+        for (int i = 0; i < Math.min(len, 48); i++) h.append(String.format("%02X ", b[i]));
+        return h.toString().trim();
+    }
+
+    private void stats(long bytes, String hex, String hexFirst) {
+        JSObject o = new JSObject();
+        o.put("bytes", bytes);
+        o.put("hex", hex);
+        o.put("hexFirst", hexFirst);
+        emit("stats", o);
+    }
+
     private void flush(StringBuilder out) {
         if (out.length() == 0) return;
         JSObject o = new JSObject();
@@ -233,8 +249,15 @@ public class BoatLinkPlugin extends Plugin {
                 status("connected", n != null ? "Wi-Fi du bateau" : "réseau par défaut");
                 backoff = 1000;
 
+                try {
+                    status("connected", "local " + s.getLocalSocketAddress() + " → " + s.getRemoteSocketAddress());
+                } catch (Exception ignored) {
+                }
                 InputStream in = s.getInputStream();
                 byte[] buf = new byte[4096];
+                long totalBytes = 0;
+                long lastStats = 0;
+                String hexFirst = null;
                 StringBuilder pending = new StringBuilder();
                 StringBuilder out = new StringBuilder();
                 long lastFlush = 0;
@@ -251,7 +274,14 @@ public class BoatLinkPlugin extends Plugin {
                     if (len < 0) break;
                     long now = System.currentTimeMillis();
                     lastData = now;
+                    totalBytes += len;
+                    if (hexFirst == null) hexFirst = hex(buf, len);
+                    if (now - lastStats > 1000) {
+                        lastStats = now;
+                        stats(totalBytes, hex(buf, len), hexFirst);
+                    }
                     pending.append(new String(buf, 0, len, "US-ASCII"));
+                    if (pending.length() > 16384) pending.setLength(0);   // flux sans fin de ligne (binaire) : on évite de grossir sans limite
                     int idx;
                     while ((idx = pending.indexOf("\n")) >= 0) {
                         out.append(pending, 0, idx).append('\n');
@@ -267,6 +297,7 @@ public class BoatLinkPlugin extends Plugin {
                 break;
             } catch (Exception e) {
                 // échec de connexion ou coupure : on réessaie ci-dessous
+                lastErr = e.getClass().getSimpleName() + ": " + e.getMessage();
             } finally {
                 synchronized (lock) {
                     socket = null;
@@ -279,7 +310,8 @@ public class BoatLinkPlugin extends Plugin {
                 }
             }
             if (!running) break;
-            status("disconnected", "nouvelle tentative…");
+            status("disconnected", lastErr != null ? lastErr : "nouvelle tentative…");
+            lastErr = null;
             try {
                 Thread.sleep(backoff);
             } catch (InterruptedException e) {

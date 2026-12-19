@@ -499,6 +499,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <div class="muted" id="tCerMsg" style="font-size:13px;margin:4px 0 8px;white-space:pre-line"></div>
     <div class="row"><input id="sYdHost" placeholder="192.168.4.1" style="flex:2"><input id="sYdPort" type="number" placeholder="1456" style="flex:1"></div>
     <div class="row" style="margin-top:6px"><button class="b" id="tYd" type="button" style="flex:1">Tester le YDWG</button><button class="b" id="tYdWeb" type="button" style="flex:1">Page du boîtier</button></div>
+    <div class="row" style="margin-top:6px"><button class="b" id="tYdCon" type="button" style="flex:1">🔍 Console de diagnostic YDWG</button></div>
     <div class="muted" id="tYdMsg" style="font-size:13px;margin:4px 0 8px;white-space:pre-line"></div>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="b3Sail" style="width:auto"> Vues 3D : voiles animées (réglées selon le vent, rangées au moteur ou à l'arrêt)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="b3Wake" style="width:auto"> Vues 3D : remous de l'hélice quand le moteur tourne</label>
@@ -2297,6 +2298,7 @@ function n2kPgn(pgn,b){
 }
 function n2kFrame(canId,b){
   const pf=(canId>>>16)&0xFF,ps=(canId>>>8)&0xFF,dp=(canId>>>24)&1,pgn=(dp<<16)|(pf<<8)|(pf>=240?ps:0),src=canId&0xFF;
+  ydPgn(pgn,src);
   if(N2K_FAST.has(pgn)){
     const k=src+':'+pgn,c=b[0],seq=c&0xE0,idx=c&0x1F;
     if(idx===0)N2K.fp[k]={len:b[1],data:b.slice(2),seq,next:1};
@@ -2318,7 +2320,7 @@ function parseRawLines(txt){   // format : « hh:mm:ss.mmm R 09F80115 A0 A1 … 
 let BL=null;
 const YDS={st:'',since:0,bytes:0,frames:0,last:0};
 setInterval(()=>{if(cfg.src!=='ydwg'||YDS.st!=='connected')return;const e=$('#src');if(!e)return;const q=Date.now()-Math.max(YDS.since,YDS.last);
-  if(q>15000&&YDS.frames===0)setSrc(YDS.bytes?'YDWG-02 · données illisibles':'YDWG-02 · aucune donnée','bad');
+  if(q>15000&&YDS.frames===0)setSrc((YDS.bytes||YDX.nbytes)?'YDWG-02 · données illisibles':'YDWG-02 · aucune donnée','bad');
   else if(/^YDWG-02 ·/.test(e.textContent)&&YDS.frames>0)setSrc('YDWG-02','ok')},3000);
 function startYdwg(){
   closeSrc();
@@ -2326,8 +2328,9 @@ function startYdwg(){
   BL=BL||plug('BoatLink');
   setSrc('connexion…','');
   Promise.resolve(BL.removeAllListeners?BL.removeAllListeners():null).then(async()=>{
-    await BL.addListener('lines',e=>{YDS.bytes+=String(e.data||'').length;YDS.last=Date.now();parseRawLines(e.data);onBoatData()});
-    await BL.addListener('status',e=>{YDS.st=e.state;if(e.state==='connected'){YDS.since=Date.now();YDS.bytes=0;YDS.frames=0;YDS.last=0}setSrc(e.state==='connected'?'YDWG-02':e.state==='connecting'?'connexion…':'déconnecté',e.state==='connected'?'ok':e.state==='connecting'?'':'bad')});
+    await BL.addListener('lines',e=>{YDS.bytes+=String(e.data||'').length;YDS.last=Date.now();ydIngest(e.data);parseRawLines(e.data);onBoatData()});
+    await BL.addListener('stats',e=>{YDX.nbytes=+e.bytes||0;YDX.hexLast=e.hex||'';if(!YDX.hexFirst&&e.hexFirst)YDX.hexFirst=e.hexFirst});
+    await BL.addListener('status',e=>{YDS.st=e.state;ydEv(e.state+(e.msg?' · '+e.msg:''));if(e.state==='connected')ydReset();if(e.state==='connected'){YDS.since=Date.now();YDS.bytes=0;YDS.frames=0;YDS.last=0}setSrc(e.state==='connected'?'YDWG-02':e.state==='connecting'?'connexion…':'déconnecté',e.state==='connected'?'ok':e.state==='connecting'?'':'bad')});
     try{await BL.requestNotifications()}catch(e){}
     await BL.keepAwake({on:!!cfg.awake});
     await BL.connect({host:cfg.ydHost||'192.168.4.1',port:+cfg.ydPort||1456});
@@ -2335,6 +2338,118 @@ function startYdwg(){
 }
 
 
+
+/* ---------- Console de diagnostic YDWG : trames brutes, formats, PGN, historique, verdict ---------- */
+const YDX={ring:[],lines:0,r:0,t:0,n0183:0,act:0,bin:0,other:0,pgn:{},ev:[],nbytes:0,hexLast:'',hexFirst:'',paused:false,inj:0,t0:0};
+const YD_PGN={127250:'Cap',127245:'Gouvernail',127257:'Assiette',127488:'Moteur rapide',127489:'Moteur dyn.',127505:'Niveau réservoir',127506:'Batterie DC',127508:'Batterie',128259:'Vitesse surface',128267:'Profondeur',129025:'Position rapide',129026:'COG/SOG',129029:'GNSS (position)',129033:'Heure/date',129038:'AIS A',129039:'AIS B',129283:'Écart route',129539:'DOP GNSS',129540:'Satellites',130306:'Vent',130310:'Env. (anc.)',130311:'Env.',130312:'Température',126992:'Heure système',126993:'Heartbeat',126996:'Infos produit',60928:'Adresse (claim)',59904:'Demande ISO',126208:'Groupe fonction',127251:'Taux de giration',127258:'Variation magn.',128275:'Loch',130577:'Direction données',65359:'Raymarine cap',65379:'Raymarine pilote',65384:'Raymarine',65288:'Raymarine'};
+const ydT=t=>new Date(t).toTimeString().slice(0,8);
+function ydEv(m){YDX.ev.push(ydT(Date.now())+' '+m);if(YDX.ev.length>80)YDX.ev.shift()}
+function ydReset(){YDX.ring=[];YDX.lines=YDX.r=YDX.t=YDX.n0183=YDX.act=YDX.bin=YDX.other=0;YDX.pgn={};YDX.nbytes=0;YDX.hexLast=YDX.hexFirst='';YDX.t0=Date.now()}
+function ydPgn(pgn,src){const o=YDX.pgn[pgn]||(YDX.pgn[pgn]={n:0,last:0,src:{}});o.n++;o.last=Date.now();o.src[src]=1}
+function ydIngest(txt){
+  for(const l of String(txt).split('\n')){
+    const t=l.replace(/\r$/,'');if(!t)continue;YDX.lines++;
+    let k;
+    if(/^\d\d:\d\d:\d\d\.\d+ [RT] [0-9A-Fa-f]{8}( [0-9A-Fa-f]{2})+\s*$/.test(t)){if(t.charAt(13)==='T'||/^\S+ T /.test(t))YDX.t++;else YDX.r++;k='RAW'}
+    else if(/^[$!][A-Z]{2}[A-Z]{3}/.test(t)){YDX.n0183++;k='0183'}
+    else if(/^A\d{6}\.\d+ [0-9A-Fa-f]+ [0-9A-Fa-f]+ [0-9A-Fa-f]+/.test(t)){YDX.act++;k='ACT'}
+    else if(/[\x00-\x08\x0e-\x1f\x7f-\xff]/.test(t)){YDX.bin++;k='BIN'}
+    else{YDX.other++;k='?'}
+    if(!YDX.paused){YDX.ring.push(ydT(Date.now())+' ['+k+'] '+t.slice(0,150));if(YDX.ring.length>300)YDX.ring.shift()}
+  }
+}
+function ydInject(){   // trame de test : profondeur 12,3 m (PGN 128267) → vérifie décodage + affichage sans boîtier
+  const before=YDS.frames;parseRawLines('00:00:00.000 R 0DF50B23 01 CE 04 00 00 00 00 FF\n');YDS.frames=before;YDX.inj++;onBoatData();
+  ydEv('trame de test injectée (profondeur 12,3 m)');
+}
+function ydVerdict(){
+  const V=[],now=Date.now(),conn=YDS.st==='connected',last=YDX.ev.length?YDX.ev[YDX.ev.length-1]:'';
+  const lastDis=[...YDX.ev].reverse().find(x=>/disconnected/.test(x))||'';
+  if(!NATIVE)V.push('ℹ️ Appli Android requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.');
+  if(cfg.src!=='ydwg')V.push('ℹ️ La source de données choisie n\'est pas « YDWG-02 direct » (actuellement : '+(cfg.src||'—')+').');
+  if(NATIVE&&cfg.src==='ydwg'){
+    if(!conn){
+      V.push('❌ Pas de liaison TCP avec '+(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456)+' (état : '+(YDS.st||'—')+').');
+      if(/refused|ECONNREFUSED/i.test(lastDis+last))V.push('→ Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.');
+      else if(/timed out|timeout|SocketTimeout/i.test(lastDis+last))V.push('→ Délai dépassé : le téléphone n\'est pas sur le Wi-Fi du boîtier / mauvaise adresse IP.');
+      else if(/unreachable|No route|UnknownHost/i.test(lastDis+last))V.push('→ Réseau inaccessible : rejoins le Wi-Fi du boîtier (désactive les données mobiles) ou vérifie l\'IP.');
+      else V.push('→ Vérifie le Wi-Fi du boîtier, l\'adresse IP, le port, puis « Tester le YDWG ».');
+    }else{
+      const up=Math.round((now-(YDS.since||now))/1000);
+      if(YDX.nbytes===0&&YDX.lines===0)V.push('⚠️ TCP ouvert depuis '+up+' s mais 0 octet reçu. Le boîtier ne diffuse rien : bus NMEA 2000 muet (réseau non alimenté en 12 V, aucun appareil émetteur, câble/branchement du boîtier), ou serveur du boîtier réglé sur un autre protocole/port, ou une autre appli déjà connectée.');
+      else if(YDX.nbytes>0&&YDX.lines===0)V.push('⚠️ '+YDX.nbytes+' octets reçus mais aucune ligne : flux binaire (protocole Actisense/NMEA2000 binaire ?). Dans l\'admin du boîtier, mets le serveur en protocole « RAW ».');
+      else if(YDX.r===0&&YDX.t>0)V.push('⚠️ Seulement des trames émises (T), aucune trame reçue (R) : le bus est muet.');
+      else if(YDX.r===0&&YDX.n0183>0)V.push('⚠️ Le boîtier envoie du NMEA 0183 ($…) et non du RAW. Change le protocole du serveur sur « RAW ».');
+      else if(YDX.r===0&&YDX.act>0)V.push('⚠️ Format Actisense ASCII (A…) reçu : pas encore géré. Mets le serveur en « RAW ».');
+      else if(YDX.r===0&&YDX.bin>0)V.push('⚠️ Octets non texte reçus : mauvais protocole. Mets le serveur en « RAW ».');
+      else if(YDX.r===0)V.push('⚠️ '+YDX.lines+' lignes reçues mais aucune ne ressemble à du RAW (voir « Flux brut » ci-dessous).');
+      else{
+        const ids=Object.keys(YDX.pgn).map(Number),dec=ids.filter(p=>N2K_SINGLE.has(p)||N2K_FAST.has(p));
+        V.push('✅ '+YDX.r+' trames RAW reçues, '+ids.length+' PGN différents.');
+        if(!dec.length)V.push('⚠️ Aucun PGN décodé par l\'appli (vitesse, vent, profondeur, cap, position…). Les PGN reçus sont listés ci-dessous : à me communiquer.');
+        else V.push('✅ PGN décodés : '+dec.map(p=>p+(YD_PGN[p]?' '+YD_PGN[p]:'')).join(', '));
+        const age=Math.round((now-YDS.last)/1000);if(age>10)V.push('⚠️ Dernière donnée il y a '+age+' s : flux interrompu.');
+      }
+    }
+  }
+  if(YDX.inj)V.push('ℹ️ '+YDX.inj+' trame(s) de test injectée(s) : si « 12,3 m » s\'affiche en profondeur, le décodage et l\'affichage de l\'appli fonctionnent, le problème vient donc de la liaison ou du boîtier.');
+  return V;
+}
+function ydReport(){
+  const now=Date.now(),R=[];
+  R.push('=== Rapport YDWG · carnet de bord '+(typeof APP_BUILD!=='undefined'?APP_BUILD:'?')+' · '+new Date().toISOString()+' ===');
+  R.push('Source: '+cfg.src+' · hôte: '+(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456)+' · natif: '+!!NATIVE+' · en ligne: '+navigator.onLine);
+  R.push('État TCP: '+(YDS.st||'—')+' · connecté depuis: '+(YDS.since?Math.round((now-YDS.since)/1000)+' s':'—')+' · dernière donnée: '+(YDS.last?Math.round((now-YDS.last)/1000)+' s':'jamais'));
+  R.push('Octets (natif): '+YDX.nbytes+' · lignes: '+YDX.lines+' · RAW R: '+YDX.r+' · RAW T: '+YDX.t+' · NMEA0183: '+YDX.n0183+' · Actisense: '+YDX.act+' · binaire: '+YDX.bin+' · autres: '+YDX.other);
+  if(YDX.hexFirst)R.push('Premiers octets (hex): '+YDX.hexFirst);
+  if(YDX.hexLast)R.push('Derniers octets (hex): '+YDX.hexLast);
+  R.push('','--- Verdict ---',...ydVerdict());
+  R.push('','--- PGN reçus ---');
+  const ids=Object.keys(YDX.pgn).map(Number).sort((a,b)=>YDX.pgn[b].n-YDX.pgn[a].n);
+  if(!ids.length)R.push('(aucun)');
+  for(const p of ids){const o=YDX.pgn[p];R.push(p+' '+(YD_PGN[p]||'?')+' · '+o.n+' trames · src '+Object.keys(o.src).join(',')+' · il y a '+Math.round((now-o.last)/1000)+' s · '+(N2K_SINGLE.has(p)||N2K_FAST.has(p)?'décodé':'NON décodé'))}
+  R.push('','--- Historique de connexion ---',...YDX.ev.slice(-40));
+  R.push('','--- Dernières lignes brutes ---',...YDX.ring.slice(-60));
+  return R.join('\n');
+}
+(()=>{
+  const open=()=>ckModal(`<h3 style="margin:0 0 6px">Console YDWG</h3>
+    <div id="ydkV" style="font-size:13.5px;line-height:1.5;white-space:pre-line;margin-bottom:8px"></div>
+    <div id="ydkS" class="muted" style="font-size:12.5px;line-height:1.5;margin-bottom:8px"></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <button class="b" id="ydkInj" type="button" style="flex:1">Injecter une trame test</button>
+      <button class="b" id="ydkPause" type="button" style="flex:1">Pause</button>
+      <button class="b" id="ydkClr" type="button" style="flex:1">Vider</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
+      <button class="b" id="ydkCopy" type="button" style="flex:1">Copier le rapport</button>
+      <button class="b" id="ydkSave" type="button" style="flex:1">Partager / exporter</button></div>
+    <b style="font-size:13.5px">PGN reçus</b><div id="ydkP" style="font-size:12.5px;margin:4px 0 10px"></div>
+    <b style="font-size:13.5px">Historique de connexion</b><pre id="ydkE" style="font-size:11.5px;white-space:pre-wrap;margin:4px 0 10px;max-height:110px;overflow:auto"></pre>
+    <b style="font-size:13.5px">Flux brut (derniers messages)</b><pre id="ydkR" style="font-size:11px;white-space:pre-wrap;word-break:break-all;margin:4px 0 10px;max-height:220px;overflow:auto"></pre>
+    <button class="b" id="ydkX" type="button" style="width:100%">Fermer</button>`,(m,close)=>{
+    const q=s=>m.querySelector(s);
+    let lastB=0,lastT=Date.now(),rate=0;
+    const draw=()=>{
+      if(!document.body.contains(m))return;
+      const now=Date.now();if(now-lastT>=900){rate=Math.max(0,(YDX.nbytes-lastB)/((now-lastT)/1000));lastB=YDX.nbytes;lastT=now}
+      q('#ydkV').textContent=ydVerdict().join('\n');
+      q('#ydkS').textContent='État '+(YDS.st||'—')+' · '+YDX.nbytes+' octets ('+Math.round(rate)+' o/s) · '+YDX.lines+' lignes · RAW R '+YDX.r+' / T '+YDX.t+' · 0183 '+YDX.n0183+' · Actisense '+YDX.act+' · binaire '+YDX.bin+' · autres '+YDX.other+' · dernière donnée '+(YDS.last?Math.round((now-YDS.last)/1000)+' s':'jamais');
+      const ids=Object.keys(YDX.pgn).map(Number).sort((a,b)=>YDX.pgn[b].n-YDX.pgn[a].n);
+      q('#ydkP').innerHTML=ids.length?'<table style="width:100%;border-collapse:collapse">'+ids.slice(0,40).map(p=>{const o=YDX.pgn[p],d=N2K_SINGLE.has(p)||N2K_FAST.has(p);return `<tr><td>${p}</td><td>${YD_PGN[p]||'?'}</td><td style="text-align:right">${o.n}</td><td style="text-align:right">${Math.round((now-o.last)/1000)} s</td><td style="text-align:right;color:var(${d?'--ok,#4caf80':'--warn,#e8742a'})">${d?'décodé':'non décodé'}</td></tr>`}).join('')+'</table>':'<span class="muted">Aucun PGN reçu.</span>';
+      q('#ydkE').textContent=YDX.ev.slice(-25).join('\n')||'—';
+      const R=q('#ydkR');R.textContent=YDX.ring.slice(-60).join('\n')||'(rien reçu)';
+      if(!YDX.paused)R.scrollTop=R.scrollHeight;
+    };
+    draw();const iv=setInterval(()=>{if(!document.body.contains(m)){clearInterval(iv);return}draw()},1000);
+    q('#ydkX').onclick=close;
+    q('#ydkInj').onclick=()=>{ydInject();draw()};
+    q('#ydkPause').onclick=()=>{YDX.paused=!YDX.paused;q('#ydkPause').textContent=YDX.paused?'Reprendre':'Pause'};
+    q('#ydkClr').onclick=()=>{const k=YDX.ev;ydReset();YDX.ev=k;draw()};
+    q('#ydkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ydReport());q('#ydkCopy').textContent='Copié ✓'}catch(e){prompt('Copie ce rapport :',ydReport())}};
+    q('#ydkSave').onclick=()=>download('rapport-ydwg-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.txt',ydReport(),'text/plain');
+  });
+  document.addEventListener('click',e=>{if(e.target&&e.target.id==='tYdCon')open()});
+})();
 
 /* ---------- Tests de connexion (Réglages) : YDWG-02 et Cerbo ---------- */
 (()=>{
@@ -3852,7 +3967,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.11-e';
+const APP_VERSION='2.6.1',APP_BUILD='22.12-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
