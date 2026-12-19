@@ -576,6 +576,15 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <div class="mut">Les clés restent sur cet appareil (stockage local du navigateur).</div>
     <div class="row" style="margin-top:12px"><button class="b saveb">Enregistrer</button></div>
   </div></details>
+  <details class="sg" data-g="tide"><summary>Marées et courants</summary><div class="sgb">
+    <div class="mut" style="margin:6px 0 10px">Hauteur d'eau et courants prévus par un modèle océanique (Open-Meteo), affichés dans l'onglet Météo. Indicatif : ne remplace pas l'annuaire des marées.</div>
+    <label>Tirant d'eau du bateau (mètres)</label><input id="sTdDraft" type="number" step="0.1" min="0">
+    <label>Décalage de sonde (mètres)</label><input id="sTdOff" type="number" step="0.1">
+    <div class="mut">Valeur ajoutée à la profondeur lue pour obtenir la profondeur depuis la surface. 0 si la sonde indique déjà la profondeur depuis la surface ; positif si elle indique la profondeur sous le capteur (ex. 0,5 pour un capteur à 0,5 m sous la surface).</div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="sTdAl" style="width:auto"> Alarme « eau sous la quille à la prochaine basse mer »</label>
+    <label>Seuil de l'alarme (mètres sous la quille)</label><input id="sTdMin" type="number" step="0.1" min="0">
+  </div></details>
+
   <details class="sg" data-g="grib"><summary>Météo GRIB (fichiers importés)</summary><div class="sgb">
     <div class="mut" style="margin:6px 0 10px">Importe des fichiers GRIB pour naviguer sans Internet. Ils remplacent Windy pour le routage, l'état de mer et la 3D, là où ils couvrent la zone.</div>
     <label>Origine du fichier</label>
@@ -1147,6 +1156,51 @@ calculé par l’appli|berekend door de app|calculated by the app|von der App be
 téléphone|telefoon|phone|Handy|teléfono
 Roulis|Rolbeweging|Roll|Rollen|Alabeo
 Tangage|Stampen|Pitch|Stampfen|Cabeceo
+Marées et courants|Getijden en stromingen|Tides and currents|Gezeiten und Strömungen|Mareas y corrientes
+Hauteur d'eau et courants prévus par un modèle océanique (Open-Meteo), affichés dans l'onglet Météo. Indicatif : ne remplace pas l'annuaire des marées.|Waterstand en stromingen volgens een oceaanmodel (Open-Meteo), getoond in het tabblad Weer. Indicatief: vervangt het getijdenalmanak niet.|Water level and currents predicted by an ocean model (Open-Meteo), shown in the Weather tab. Indicative only: does not replace the official tide tables.|Wasserstand und Strömung aus einem Ozeanmodell (Open-Meteo), im Reiter Wetter angezeigt. Nur Anhaltswert: ersetzt nicht die amtlichen Gezeitentafeln.|Nivel del agua y corrientes de un modelo oceánico (Open-Meteo), en la pestaña Meteo. Orientativo: no sustituye al anuario de mareas oficial.
+Tirant d'eau du bateau (mètres)|Diepgang van de boot (meter)|Boat draft (meters)|Tiefgang des Boots (Meter)|Calado del barco (metros)
+Décalage de sonde (mètres)|Correctie van het lood (meter)|Sounder offset (meters)|Lot-Versatz (Meter)|Desfase de la sonda (metros)
+Valeur ajoutée à la profondeur lue pour obtenir la profondeur depuis la surface. 0 si la sonde indique déjà la profondeur depuis la surface ; positif si elle indique la profondeur sous le capteur (ex. 0,5 pour un capteur à 0,5 m sous la surface).|Waarde die bij de gelezen diepte wordt opgeteld om de diepte vanaf het oppervlak te krijgen. 0 als het lood al vanaf het oppervlak meet; positief als het de diepte onder de sensor toont (bijv. 0,5 voor een sensor 0,5 m onder het oppervlak).|Value added to the displayed depth to get the depth from the surface. 0 if the sounder already reads from the surface; positive if it reads below the transducer (e.g. 0.5 for a transducer 0.5 m under the surface).|Wert, der zur angezeigten Tiefe addiert wird, um die Tiefe ab Wasseroberfläche zu erhalten. 0, wenn das Lot schon ab Oberfläche misst; positiv, wenn es die Tiefe unter dem Geber anzeigt (z. B. 0,5 bei einem Geber 0,5 m unter der Oberfläche).|Valor sumado a la profundidad leída para obtener la profundidad desde la superficie. 0 si la sonda ya mide desde la superficie; positivo si mide bajo el sensor (p. ej. 0,5 con el sensor 0,5 m bajo la superficie).
+Alarme « eau sous la quille à la prochaine basse mer »|Alarm «water onder de kiel bij het volgende laagwater»|Alarm "water under the keel at the next low tide"|Alarm «Wasser unter dem Kiel bei Niedrigwasser»|Alarma «agua bajo la quilla en la próxima bajamar»
+Seuil de l'alarme (mètres sous la quille)|Alarmdrempel (meter onder de kiel)|Alarm threshold (meters under the keel)|Alarmschwelle (Meter unter dem Kiel)|Umbral de alarma (metros bajo la quilla)
+Marée|Getij|Tide|Gezeiten|Marea
+Courant|Stroom|Current|Strömung|Corriente
+DÉMO : données fictives|DEMO: fictieve gegevens|DEMO: fictitious data|DEMO: erfundene Daten|DEMO: datos ficticios
+Données de modèle océanique, indicatives : elles ne remplacent pas l'annuaire officiel des marées. Hauteurs données par rapport au niveau moyen global de la mer (MSL), et non au zéro hydrographique des cartes. Précision limitée près des côtes, dans les estuaires et les ports. Aide à la décision uniquement.|Gegevens van een oceaanmodel, indicatief: ze vervangen het officiële getijdenalmanak niet. Hoogtes t.o.v. het mondiale gemiddelde zeeniveau (MSL), niet t.o.v. het kaartnul. Beperkte nauwkeurigheid dicht bij de kust, in estuaria en havens. Alleen ter ondersteuning van beslissingen.|Ocean model data, indicative only: it does not replace the official tide tables. Heights are relative to global mean sea level (MSL), not to chart datum. Accuracy is limited near coasts, in estuaries and in harbours. Decision aid only.|Daten eines Ozeanmodells, nur Anhaltswerte: sie ersetzen nicht die amtlichen Gezeitentafeln. Höhen beziehen sich auf den globalen mittleren Meeresspiegel (MSL), nicht auf das Seekartennull. Begrenzte Genauigkeit nahe der Küste, in Ästuaren und Häfen. Nur Entscheidungshilfe.|Datos de un modelo oceánico, orientativos: no sustituyen al anuario de mareas oficial. Alturas respecto al nivel medio global del mar (MSL), no al cero de las cartas. Precisión limitada cerca de la costa, en estuarios y puertos. Solo ayuda a la decisión.
+Position inconnue : choisis « Ailleurs » et un lieu.|Positie onbekend: kies «Elders» en een plaats.|Position unknown: choose «Elsewhere» and a place.|Position unbekannt: wähle «Anderswo» und einen Ort.|Posición desconocida: elige «Otro lugar» y un sitio.
+Chargement des marées…|Getijden laden…|Loading tides…|Gezeiten werden geladen…|Cargando mareas…
+Marées indisponibles|Getijden niet beschikbaar|Tides unavailable|Gezeiten nicht verfügbar|Mareas no disponibles
+Aucune donnée enregistrée pour ce lieu : connecte-toi à Internet une fois pour la mettre en cache.|Geen opgeslagen gegevens voor deze plaats: maak één keer verbinding met internet om ze te bewaren.|No saved data for this place: connect to the Internet once to cache it.|Keine gespeicherten Daten für diesen Ort: einmal mit dem Internet verbinden, um sie zu speichern.|Sin datos guardados para este sitio: conéctate a Internet una vez para guardarlos.
+Données périmées : actualise avec Internet.|Verouderde gegevens: ververs met internet.|Outdated data: refresh with Internet.|Veraltete Daten: mit Internet aktualisieren.|Datos caducados: actualiza con Internet.
+niveau actuel|huidig niveau|current level|aktueller Stand|nivel actual
+montante|opkomend|rising|steigend|subiendo
+descendante|afgaand|falling|fallend|bajando
+maintenant|nu|now|jetzt|ahora
+Hauteur d'eau sur 48 h|Waterstand over 48 uur|Water level over 48 h|Wasserstand über 48 Std.|Nivel del agua en 48 h
+PM|HW|HW|HW|PM
+BM|LW|LW|NW|BM
+Marnage|Getijverschil|Tidal range|Tidenhub|Amplitud de marea
+prochain cycle|volgende cyclus|next cycle|nächster Zyklus|próximo ciclo
+sur 48 h|over 48 uur|over 48 h|über 48 Std.|en 48 h
+Eau sous la quille à la prochaine basse mer|Water onder de kiel bij het volgende laagwater|Water under the keel at the next low tide|Wasser unter dem Kiel bei nächstem Niedrigwasser|Agua bajo la quilla en la próxima bajamar
+Profondeur|Diepte|Depth|Tiefe|Profundidad
+baisse de|daling van|drop of|Absinken um|bajada de
+tirant d'eau|diepgang|draft|Tiefgang|calado
+Hypothèse : la sonde mesure depuis la surface (réglable : décalage de sonde dans Réglages → Marées et courants). Estimation indicative.|Aanname: het lood meet vanaf het oppervlak (instelbaar: correctie van het lood in Instellingen → Getijden en stromingen). Indicatieve schatting.|Assumption: the sounder reads from the surface (adjustable: sounder offset in Settings → Tides and currents). Indicative estimate.|Annahme: Das Lot misst ab Oberfläche (einstellbar: Lot-Versatz unter Einstellungen → Gezeiten und Strömungen). Nur Schätzwert.|Hipótesis: la sonda mide desde la superficie (ajustable: desfase de sonda en Ajustes → Mareas y corrientes). Estimación orientativa.
+Le calcul donne un fond atteint : vérifie sur place.|De berekening geeft de bodem aan: controleer ter plaatse.|The calculation reaches the bottom: check on site.|Die Rechnung ergibt Grundberührung: vor Ort prüfen.|El cálculo llega al fondo: verifica sobre el terreno.
+Données fictives générées pour la démo.|Fictieve gegevens voor de demo.|Fictitious data generated for the demo.|Für die Demo erzeugte erfundene Daten.|Datos ficticios generados para la demo.
+Source|Bron|Source|Quelle|Fuente
+modèles|modellen|models|Modelle|modelos
+maille|rooster|grid|Gitter|malla
+données du|gegevens van|data from|Daten vom|datos del
+Hors ligne : dernières données enregistrées|Offline: laatst opgeslagen gegevens|Offline: last saved data|Offline: zuletzt gespeicherte Daten|Sin conexión: últimos datos guardados
+Actualiser|Verversen|Refresh|Aktualisieren|Actualizar
+nd|kn|kn|kn|nd
+vers|naar|towards|nach|hacia
+Heure par heure sur 24 h : la flèche indique la direction vers laquelle porte le courant (nœuds, heure locale). Courant de surface du modèle, indicatif ; les courants locaux (passes, caps, estuaires) ne sont pas résolus.|Uur per uur over 24 uur: de pijl toont de richting waarheen de stroom loopt (knopen, lokale tijd). Oppervlaktestroom van het model, indicatief; lokale stromen (doorgangen, kapen, estuaria) worden niet opgelost.|Hour by hour over 24 h: the arrow shows the direction the current flows towards (knots, local time). Model surface current, indicative; local currents (passes, headlands, estuaries) are not resolved.|Stunde für Stunde über 24 Std.: Der Pfeil zeigt, wohin die Strömung setzt (Knoten, Ortszeit). Oberflächenströmung des Modells, nur Anhaltswert; lokale Strömungen (Durchfahrten, Kaps, Ästuare) werden nicht aufgelöst.|Hora por hora en 24 h: la flecha indica hacia dónde va la corriente (nudos, hora local). Corriente de superficie del modelo, orientativa; las corrientes locales (pasos, cabos, estuarios) no se resuelven.
+Pas de données de courant pour ce lieu.|Geen stroomgegevens voor deze plaats.|No current data for this place.|Keine Strömungsdaten für diesen Ort.|Sin datos de corriente para este sitio.
+hors ligne|offline|offline|offline|sin conexión
+délai dépassé|time-out|timed out|Zeitüberschreitung|tiempo agotado
 Prof.|Diepte|Depth|Tiefe|Prof.
 Régime|Toerental|Engine speed|Drehzahl|Régimen
 T° moteur|Motortemp.|Engine temp.|Motortemp.|T.ª motor
@@ -4531,6 +4585,178 @@ function fxAutoZone(){
   clearTimeout(FXA.t);FXA.t=setTimeout(()=>{FXA.t=0;if(MV.auto)return;const w=4000-(Date.now()-FXA.last);if(w>0){FXA.key='';FXA.t=setTimeout(()=>{FXA.t=0;fxAutoZone()},w);return}FXA.last=Date.now();loadZone()},1200);
 }
 
+/* ---------- Marées et courants (modèle océanique Open-Meteo Marine, INDICATIF) ---------- */
+/* API : https://marine-api.open-meteo.com/v1/marine?hourly=sea_level_height_msl,ocean_current_velocity,ocean_current_direction
+   Hauteur = niveau moyen global de la mer (MSL), PAS le zéro des cartes ; courant : direction VERS laquelle il porte (0° = nord).
+   Expose window.TIDE={at(tMs),next()} ; carte injectée dans l'onglet Météo par tideWx(), appelée en fin de renderWx(). */
+(()=>{
+const HR=3600e3,CK='tideCache',API='https://marine-api.open-meteo.com/v1/marine';
+const TD={data:null,busy:false,err:'',key:'',note:'',failKey:'',failAt:0,seq:0};
+const ok=x=>typeof x==='number'&&isFinite(x);
+const plc=()=>{try{return wxPlace()}catch(e){return null}};
+const tkey=(p,dm)=>p.lat.toFixed(1)+','+p.lon.toFixed(1)+(dm?',demo':'');
+const rdC=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){return{}}};
+const wrC=(k,d)=>{try{const c=rdC();c[k]={at:d.at,place:d.place,ts:d.ts,h:d.h,kn:d.kn,dir:d.dir};Object.keys(c).sort((a,b)=>c[b].at-c[a].at).slice(6).forEach(x=>delete c[x]);localStorage.setItem(CK,JSON.stringify(c))}catch(e){}};
+const hhmm=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const dt=t=>new Date(t).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmH=h=>(h<0?'−':'+')+Math.abs(h).toFixed(1)+' m';
+const draftV=()=>{const v=parseFloat(cfg.draft);return isFinite(v)&&v>=0?v:1.8};
+function parse(j){
+  const H=j&&j.hourly;if(!H||!Array.isArray(H.time))throw new Error('réponse inattendue');
+  const u=(j.hourly_units&&j.hourly_units.ocean_current_velocity)||'km/h';
+  const f=/m\/s/.test(u)?1.943844:/^(kn|kt)/.test(u)?1:/mp|mph/.test(u)?0.868976:1/1.852;   // km/h par défaut dans la doc
+  const ts=H.time.map(t=>typeof t==='number'?t*1000:Date.parse(/Z|[+-]\d\d:?\d\d$/.test(t)?t:t+(t.length<=16?':00':'')+'Z'));
+  const g=(k,i,m)=>{const a=H[k];return a&&ok(a[i])?a[i]*m:null};
+  const h=ts.map((_,i)=>g('sea_level_height_msl',i,1)),kn=ts.map((_,i)=>g('ocean_current_velocity',i,f)),dir=ts.map((_,i)=>g('ocean_current_direction',i,1));
+  if(!h.some(x=>x!=null))throw new Error('pas de données de marée à cet endroit (terre ou hors couverture du modèle)');
+  return{ts,h,kn,dir};
+}
+function demoData(p){   // sinusoïde semi-diurne (M2) + inégalité vive-eau/morte-eau, courant maximal à mi-marée
+  const t0=Math.floor(NOW()/HR)*HR-24*HR,ts=[],h=[],kn=[],dir=[],w=2*Math.PI/(12.42*HR);
+  for(let i=0;i<=96;i++){const t=t0+i*HR,ph=w*t,spr=1+0.2*Math.sin(2*Math.PI*t/(14.77*86400e3));
+    ts.push(t);h.push(+(2.1*spr*Math.sin(ph)+0.12*Math.sin(2*Math.PI*t/(24*HR))).toFixed(2));
+    const c=1.8*spr*Math.cos(ph);kn.push(+Math.abs(c).toFixed(1));dir.push(c>=0?70:250)}
+  return{ts,h,kn,dir,at:Date.now(),place:p,demo:true,cached:false};
+}
+function dat(){
+  if(cfg.src==='demo'){if(!TD.data||!TD.data.demo||NOW()>TD.data.ts[TD.data.ts.length-1]-12*HR||NOW()<TD.data.ts[0]+3*HR){TD.data=demoData(plc()||{name:'Démo',lat:48,lon:-4});TD.key=''}return TD.data}
+  const d=TD.data;if(!d||d.demo)return null;
+  const p=plc();if(p&&d.place&&(Math.abs(p.lat-d.place.lat)>0.3||Math.abs(p.lon-d.place.lon)>0.3/Math.max(.2,Math.cos(p.lat*D2R))))return null;
+  return d;
+}
+function interp(d,arr,t){const ts=d.ts;if(t<ts[0]||t>ts[ts.length-1])return null;let i=Math.floor((t-ts[0])/HR);if(i>=ts.length-1)i=ts.length-2;if(i<0)return null;
+  const a=arr[i],b=arr[i+1];if(a==null||b==null)return null;return a+(b-a)*(t-ts[i])/(ts[i+1]-ts[i])}
+function at(t){
+  const d=dat();if(!d||!ok(t))return null;const h=interp(d,d.h,t);if(h==null)return null;
+  const kn=interp(d,d.kn,t);let cur=null;
+  if(kn!=null){const i=Math.max(0,Math.min(d.ts.length-2,Math.floor((t-d.ts[0])/HR))),f=(t-d.ts[i])/HR;
+    let sx=0,sy=0,ok2=true;[[i,1-f],[i+1,f]].forEach(([j,w])=>{if(d.kn[j]==null||d.dir[j]==null){ok2=false;return}sx+=w*d.kn[j]*Math.sin(d.dir[j]*D2R);sy+=w*d.kn[j]*Math.cos(d.dir[j]*D2R)});
+    if(ok2)cur={kn:Math.hypot(sx,sy),dir:(Math.atan2(sx,sy)/D2R+360)%360}}
+  return{h,cur};
+}
+function ext(d){   // pleines (PM) et basses (BM) mers : extrema locaux, affinés par parabole
+  if(d._ex)return d._ex;const o=[],h=d.h,ts=d.ts;
+  for(let i=1;i<h.length-1;i++){const a=h[i-1],b=h[i],c=h[i+1];if(a==null||b==null||c==null)continue;
+    const mx=b>=a&&b>c,mn=b<=a&&b<c;if(!mx&&!mn)continue;
+    const den=a-2*b+c;let off=den?0.5*(a-c)/den:0;off=Math.max(-.5,Math.min(.5,off));
+    o.push({type:mx?'PM':'BM',t:ts[i]+off*HR,h:b-0.25*(a-c)*off})}
+  const r=[];o.forEach(e=>{const l=r[r.length-1];if(l&&l.type===e.type){if((e.type==='PM')===(e.h>l.h))r[r.length-1]=e}else r.push(e)});
+  return d._ex=r;
+}
+function next(){const d=dat();if(!d)return null;const n=NOW(),l=ext(d).filter(e=>e.t>n);return{pm:l.find(e=>e.type==='PM')||null,bm:l.find(e=>e.type==='BM')||null,list:l.slice(0,6)}}
+function ukc(){   // eau sous la quille à la prochaine basse mer
+  const nx=next(),dp=fresh('depth')?D.depth:null;if(!nx||!nx.bm||dp==null||!isFinite(dp))return null;
+  const now=at(NOW());if(!now)return null;
+  const off=parseFloat(cfg.tideOff)||0,dr=draftV(),dep=dp+off,wl=dep-(now.h-nx.bm.h);
+  return{uk:wl-dr,wl,dep,dr,off,t:nx.bm.t,hLow:nx.bm.h,hNow:now.h,ukNow:dep-dr};
+}
+window.TIDE={at,next};
+AL.extra.push((chk,now)=>{
+  if(cfg.tideAl!==true)return;const u=ukc();if(!u)return;const s=isFinite(parseFloat(cfg.tideMin))?parseFloat(cfg.tideMin):0.5;
+  chk('tide-uk',`À la basse mer de ${hhmm(u.t)} il restera ${u.uk.toFixed(1)} m sous la quille (seuil ${s} m, estimation)`,u.uk<s,u.uk>s+0.1);
+});
+async function load(p,force){
+  const dm=cfg.src==='demo',k=tkey(p,dm);
+  if(dm){TD.err='';TD.key=k;dat();draw();return}
+  if(!force&&TD.data&&!TD.data.demo&&TD.key===k&&!TD.data.cached&&Date.now()-TD.data.at<3*HR)return;
+  const my=++TD.seq;TD.busy=true;TD.err='';draw();
+  try{
+    if(navigator.onLine===false)throw new Error('hors ligne');
+    const url=API+'?latitude='+p.lat.toFixed(4)+'&longitude='+p.lon.toFixed(4)+'&hourly=sea_level_height_msl,ocean_current_velocity,ocean_current_direction&timeformat=unixtime&timezone=GMT&past_days=1&forecast_days=3';
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);let r;
+    try{r=await fetch(url,{signal:ac.signal})}finally{clearTimeout(to)}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error((j&&j.reason)||('HTTP '+r.status));
+    const d=parse(j);d.at=Date.now();d.place=p;d.demo=false;d.cached=false;
+    if(my!==TD.seq)return;TD.data=d;TD.key=k;TD.note='';wrC(k,d);TD.failKey='';
+  }catch(e){
+    if(my!==TD.seq)return;const c=rdC()[k];
+    if(c){TD.data=Object.assign({},c,{demo:false,cached:true});TD.key=k;TD.err='';TD.note=e.name==='AbortError'?'délai dépassé':e.name==='TypeError'||e.message==='hors ligne'?'hors ligne':e.message}
+    else{TD.data=null;TD.err=e.name==='AbortError'?'délai dépassé':e.name==='TypeError'?'hors ligne':e.message}
+    TD.failKey=k;TD.failAt=Date.now();
+  }
+  TD.busy=false;draw();
+}
+function chart(d){
+  const n=NOW(),a=n-12*HR,b=n+36*HR,W=360,H=176,L=30,R=8,T=16,Bt=22,idx=[];
+  d.ts.forEach((t,i)=>{if(t>=a-HR&&t<=b+HR&&d.h[i]!=null)idx.push(i)});if(idx.length<3)return '';
+  let mn=Math.min(...idx.map(i=>d.h[i])),mx=Math.max(...idx.map(i=>d.h[i]));const rg=Math.max(.5,mx-mn);mn-=rg*.4;mx+=rg*.2;
+  const X=t=>L+(t-a)/(b-a)*(W-L-R),Y=h=>T+(mx-h)/(mx-mn)*(H-T-Bt),f=v=>v.toFixed(1);
+  const P=idx.map((i,k)=>(k?'L':'M')+f(X(d.ts[i]))+','+f(Y(d.h[i]))).join('');
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${esc(tr('Hauteur d\'eau sur 48 h'))}"><defs><clipPath id="tdClip"><rect x="${L}" y="0" width="${W-L-R}" height="${H}"/></clipPath></defs>`;
+  const st=(mx-mn)>8?2:1;for(let v=Math.ceil(mn/st)*st;v<=mx;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="var(--line)" stroke-width="${v===0?1.6:.6}"/><text x="${L-4}" y="${f(Y(v)+3)}" text-anchor="end" font-size="9" fill="var(--mut)">${v>0?'+':v<0?'−':''}${Math.abs(v)}</text>`;
+  const q=new Date(a);q.setMinutes(0,0,0);q.setHours(q.getHours()+1);
+  for(let g=0;g<60&&q.getTime()<=b;g++,q.setHours(q.getHours()+1)){const hh=q.getHours();if(hh%6)continue;const x=f(X(q.getTime()));
+    s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-Bt}" stroke="var(--line)" stroke-width="${hh?.4:1}" ${hh?'stroke-dasharray="2 3"':''}/><text x="${x}" y="${H-Bt+11}" text-anchor="middle" font-size="9" fill="var(--mut)">${hh?hh+'h':q.toLocaleDateString(LOC(),{weekday:'short'})}</text>`}
+  s+=`<g clip-path="url(#tdClip)"><path d="${P}L${f(X(d.ts[idx[idx.length-1]]))},${f(H-Bt)}L${f(X(d.ts[idx[0]]))},${f(H-Bt)}Z" fill="var(--acc)" opacity=".16"/><path d="${P}" fill="none" stroke="var(--acc)" stroke-width="2"/></g>`;
+  const xn=f(X(n)),hn=interp(d,d.h,n);
+  s+=`<line x1="${xn}" x2="${xn}" y1="${T-4}" y2="${H-Bt}" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${xn}" y="${T-6}" text-anchor="middle" font-size="9" fill="var(--warn)">${esc(tr('maintenant'))}</text>`;
+  if(hn!=null)s+=`<circle cx="${xn}" cy="${f(Y(hn))}" r="4" fill="var(--warn)"/>`;
+  ext(d).forEach(e=>{if(e.t<a||e.t>b)return;const x=X(e.t),y=Y(e.h),tx=Math.max(L+20,Math.min(W-R-20,x)),up=e.type==='PM';
+    s+=`<circle cx="${f(x)}" cy="${f(y)}" r="3.5" fill="var(--bg,#fff)" stroke="var(--acc)" stroke-width="2"/><text x="${f(tx)}" y="${f(y+(up?-8:17))}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tx)">${hhmm(e.t)}</text><text x="${f(tx)}" y="${f(y+(up?-18:27))}" text-anchor="middle" font-size="9" fill="var(--mut)">${e.h>=0?'+':'−'}${Math.abs(e.h).toFixed(1)}</text>`});
+  return s+'</svg>';
+}
+function arrow(dir,kn){const c=kn>=2?'var(--warn)':'var(--acc)';return `<svg viewBox="-12 -12 24 24" width="26" height="26" style="transform:rotate(${Math.round(dir)}deg)"><path d="M0,-10 L6,2 L1.8,0 L1.8,10 L-1.8,10 L-1.8,0 L-6,2 Z" fill="${c}" opacity="${Math.min(1,.35+kn/2.5).toFixed(2)}"/></svg>`}
+function html(){
+  const p=plc(),dm=cfg.src==='demo',d=dat();let h='';
+  const warn=`<div class="mut" style="font-size:12px;border-left:3px solid var(--warn);padding:4px 8px;margin:8px 0">⚠️ ${esc(tr('Données de modèle océanique, indicatives : elles ne remplacent pas l\'annuaire officiel des marées. Hauteurs données par rapport au niveau moyen global de la mer (MSL), et non au zéro hydrographique des cartes. Précision limitée près des côtes, dans les estuaires et les ports. Aide à la décision uniquement.'))}</div>`;
+  h+=`<div class="card"><div class="row" style="align-items:center"><b style="flex:1">🌊 ${esc(tr('Marée'))}</b>${d&&d.demo?`<span style="color:var(--warn);font-weight:700;font-size:12px">${esc(tr('DÉMO : données fictives'))}</span>`:''}</div>`;
+  if(!p&&!dm)h+=`<div class="mut" style="margin:6px 0">${esc(tr('Position inconnue : choisis « Ailleurs » et un lieu.'))}</div>`;
+  else if(TD.busy&&!d)h+=`<div class="mut" style="margin:6px 0">${esc(tr('Chargement des marées…'))}</div>`;
+  else if(TD.err&&!d)h+=`<div style="color:var(--warn);margin:6px 0">⚠️ ${esc(tr('Marées indisponibles'))} : ${esc(tr(TD.err))}<div class="mut" style="font-size:12px;margin-top:4px">${esc(tr('Aucune donnée enregistrée pour ce lieu : connecte-toi à Internet une fois pour la mettre en cache.'))}</div></div>`;
+  if(d){
+    const n=NOW(),nw=at(n),a2=at(n-HR/2),b2=at(n+HR/2),nx=next(),ex=ext(d),stale=n>d.ts[d.ts.length-1];
+    if(stale)h+=`<div style="color:var(--warn);margin:6px 0">⚠️ ${esc(tr('Données périmées : actualise avec Internet.'))}</div>`;
+    if(nw){const up=a2&&b2?b2.h>a2.h:null;
+      h+=`<div class="row" style="align-items:baseline;gap:8px;margin:4px 0"><span style="font-size:22px;font-weight:700">${fmH(nw.h)}</span><span class="mut">${esc(tr('niveau actuel'))}${up==null?'':' · '+esc(tr(up?'montante':'descendante'))+(up?' ↑':' ↓')}</span></div>`}
+    h+=chart(d);
+    if(nx&&nx.list.length)h+=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">${nx.list.slice(0,4).map(e=>`<div style="border:1px solid var(--line);border-radius:12px;padding:6px 8px"><b>${esc(tr(e.type))}</b> ${new Date(e.t).toLocaleDateString(LOC(),{weekday:'short'})} <b>${hhmm(e.t)}</b><div style="font-weight:700">${fmH(e.h)}</div></div>`).join('')}</div>`;
+    const wh=d.h.filter((x,i)=>x!=null&&d.ts[i]>=n-12*HR&&d.ts[i]<=n+36*HR);
+    if(wh.length){let m1='';const pr=ex.filter(e=>e.t>n).slice(0,2);if(pr.length===2)m1=Math.abs(pr[1].h-pr[0].h).toFixed(1)+' m';
+      h+=`<div class="mut" style="margin-top:8px">${esc(tr('Marnage'))} : ${m1?'<b style="color:var(--tx)">'+m1+'</b> ('+esc(tr('prochain cycle'))+') · ':''}${esc(tr('sur 48 h'))} <b style="color:var(--tx)">${(Math.max(...wh)-Math.min(...wh)).toFixed(1)} m</b></div>`}
+    const u=ukc();
+    if(u){const s=isFinite(parseFloat(cfg.tideMin))?parseFloat(cfg.tideMin):0.5,col=u.uk<0?'var(--bad)':u.uk<s?'var(--warn)':'var(--ok)';
+      h+=`<div style="border:1px solid ${col};border-radius:12px;padding:8px 10px;margin-top:10px"><div><b>⚓ ${esc(tr('Eau sous la quille à la prochaine basse mer'))}</b> (${hhmm(u.t)})</div><div style="font-size:24px;font-weight:700;color:${col}">${u.uk.toFixed(1)} m</div>`+
+        `<div class="mut" style="font-size:12px">${esc(tr('Profondeur'))} ${u.dep.toFixed(1)} m − ${esc(tr('baisse de'))} ${(u.hNow-u.hLow).toFixed(1)} m − ${esc(tr('tirant d\'eau'))} ${u.dr.toFixed(1)} m. ${esc(tr('Hypothèse : la sonde mesure depuis la surface (réglable : décalage de sonde dans Réglages → Marées et courants). Estimation indicative.'))}${u.uk<0?' <b style="color:var(--bad)">'+esc(tr('Le calcul donne un fond atteint : vérifie sur place.'))+'</b>':''}</div></div>`}
+    h+=warn;
+    const src=d.demo?esc(tr('Données fictives générées pour la démo.')):`${esc(tr('Source'))} : <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:var(--acc)">Open-Meteo.com</a> (Marine API, ${esc(tr('modèles'))} Copernicus Marine / Météo-France SMOC, DOI 10.48670/moi-00016 · 10.48670/moi-00017) · ${esc(tr('maille'))} ≈ 8 km · ${esc(tr('données du'))} ${dt(d.at)}`;
+    h+=`<div class="mut" style="font-size:12px">${src}${d.cached?`<div style="color:var(--warn);margin-top:4px">📴 ${esc(tr('Hors ligne : dernières données enregistrées'))}${TD.note?' ('+esc(tr(TD.note))+')':''}</div>`:''}</div>`;
+  }else h+=warn;
+  h+=`<div class="row" style="margin-top:8px"><button class="b sec" id="tdRef" style="width:auto;padding:8px 14px;min-height:44px">↻ ${esc(tr('Actualiser'))}</button></div></div>`;
+  // courant
+  if(d){const n=NOW(),h0=Math.floor(n/HR)*HR,cells=[];
+    for(let i=0;i<24;i++){const t=h0+i*HR,k=d.ts.findIndex(x=>x===t);if(k<0||d.kn[k]==null||d.dir[k]==null)continue;
+      cells.push(`<div style="min-width:46px;text-align:center;padding:4px 0;border-radius:10px;${i===0?'background:var(--line)':''}"><div class="mut" style="font-size:11px">${new Date(t).getHours()}h</div>${arrow(d.dir[k],d.kn[k])}<div style="font-size:12px;font-weight:700">${d.kn[k].toFixed(1)}</div><div class="mut" style="font-size:10px">${Math.round(d.dir[k])}°</div></div>`)}
+    const c0=at(n);
+    h+=`<div class="card"><div class="row" style="align-items:center"><b style="flex:1">🧭 ${esc(tr('Courant'))}</b>${d.demo?`<span style="color:var(--warn);font-weight:700;font-size:12px">${esc(tr('DÉMO : données fictives'))}</span>`:''}</div>`+
+      (c0&&c0.cur?`<div class="row" style="align-items:baseline;gap:8px;margin:4px 0"><span style="font-size:22px;font-weight:700">${c0.cur.kn.toFixed(1)} ${esc(tr('nd'))}</span><span class="mut">${esc(tr('vers'))} ${Math.round(c0.cur.dir)}° (${card(c0.cur.dir)})</span></div>`:'')+
+      (cells.length?`<div style="overflow-x:auto;display:flex;gap:2px;padding-bottom:4px">${cells.join('')}</div><div class="mut" style="font-size:12px">${esc(tr('Heure par heure sur 24 h : la flèche indique la direction vers laquelle porte le courant (nœuds, heure locale). Courant de surface du modèle, indicatif ; les courants locaux (passes, caps, estuaires) ne sont pas résolus.'))}</div>`:`<div class="mut">${esc(tr('Pas de données de courant pour ce lieu.'))}</div>`)+`</div>`;
+  }
+  return h;
+}
+function draw(){const B=document.getElementById('tideBox');if(!B)return;B.innerHTML=html();const r=document.getElementById('tdRef');if(r)r.onclick=()=>{const p=plc()||(cfg.src==='demo'?{name:'Démo',lat:48,lon:-4}:null);if(p)load(p,true)}}
+function tideWx(B){
+  const f=B.firstElementChild;if(!f)return;let w=document.getElementById('tideBox');if(w)w.remove();
+  w=document.createElement('div');w.id='tideBox';f.after(w);draw();
+  const dm=cfg.src==='demo',p=plc()||(dm?{name:'Démo',lat:48,lon:-4}:null);if(!p||TD.busy)return;
+  const k=tkey(p,dm),d=TD.data;
+  if(dm){if(TD.key!==k||!d||!d.demo)load(p);return}
+  if(TD.failKey===k&&Date.now()-TD.failAt<(d&&d.cached?300e3:60e3)&&TD.key===k)return;
+  if(!d||TD.key!==k||d.cached||Date.now()-d.at>3*HR)load(p);
+}
+window.tideWx=tideWx;
+function setInit(){const g=i=>document.getElementById(i);if(!g('sTdDraft'))return;
+  g('sTdDraft').value=draftV();g('sTdOff').value=parseFloat(cfg.tideOff)||0;g('sTdAl').checked=cfg.tideAl===true;g('sTdMin').value=isFinite(parseFloat(cfg.tideMin))?parseFloat(cfg.tideMin):0.5}
+(()=>{const g=i=>document.getElementById(i);if(!g('sTdDraft'))return;
+  const upd=()=>{saveCfg();draw()};
+  g('sTdDraft').onchange=()=>{const v=parseFloat(g('sTdDraft').value);cfg.draft=isFinite(v)&&v>=0?v:1.8;g('sTdDraft').value=cfg.draft;upd()};
+  g('sTdOff').onchange=()=>{const v=parseFloat(g('sTdOff').value);cfg.tideOff=isFinite(v)?v:0;g('sTdOff').value=cfg.tideOff;upd()};
+  g('sTdAl').onchange=()=>{cfg.tideAl=g('sTdAl').checked;upd()};
+  g('sTdMin').onchange=()=>{const v=parseFloat(g('sTdMin').value);cfg.tideMin=isFinite(v)&&v>=0?v:0.5;g('sTdMin').value=cfg.tideMin;upd()};
+  setInit();GOX.push(v=>{if(v==='set')setInit()})})();
+if(cfg.src!=='demo'){try{const c=rdC(),ks=Object.keys(c).sort((a,b)=>c[b].at-c[a].at);if(ks.length)TD.data=Object.assign({},c[ks[0]],{demo:false,cached:true}),TD.key=ks[0]}catch(e){}}   // dernière réponse en cache, utilisable hors ligne
+})();
+
 /* ---------- Météo de la zone affichée (sans routage) ---------- */
 function viewBBox(){
   const c=$('#map'),W=c.clientWidth,H=c.clientHeight,z=MV.z,ox=wx(MV.lon,z)-W/2,oy=wy(MV.lat,z)-H/2;
@@ -6729,7 +6955,7 @@ function renderWx(){
     h+=`<div class="card"><b>Tableau (toutes les 3 h)</b><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%3?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':card(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).slice(0,60).join('')}</table></div></div>`;
     h+=`<div class="mut" style="font-size:12px;margin:0 4px 6px">Source : ${esc(d.src)}${d.model==='démo'?' (données fictives)':''} · mis à jour ${new Date(d.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}. ${esc(d.warn||'')}</div><div class="card"><div class="row"><button class="b sec" id="wxMap" style="flex:1">🗺 Carte météo Windy</button><button class="b sec" id="wxRoute" style="flex:1">⛵ Router vers ce lieu</button></div><div class="mut" style="margin-top:6px;font-size:12px">Prévisions : aide à la décision, pas une garantie. Compare plusieurs modèles avant un passage.</div></div>`;
   }
-  B.innerHTML=h;wxWire();
+  B.innerHTML=h;wxWire();try{tideWx(B)}catch(e){}
 }
 function wxWire(){
   const B=$('#wxBox'),d=WXV.data;
