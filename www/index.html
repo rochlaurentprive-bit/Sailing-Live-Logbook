@@ -551,6 +551,16 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="lnLay" style="width:auto"> Laylines (selon la polaire et le vent vrai)</label>
     <label>Longueur des lignes (minutes de navigation)</label><input id="lnMin" type="number" min="5" step="5">
   </div></details>
+  <details class="sg" data-g="anchor"><summary>Veille au mouillage</summary><div class="sgb">
+    <label>Rayon d’évitage par défaut (mètres, pas de 5)</label><input id="ancR" type="number" min="10" max="500" step="5" inputmode="numeric">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="ancAhead" style="width:auto"> Poser l’ancre à X m devant le bateau (selon le cap)</label>
+    <label>Longueur de chaîne mouillée (m)</label><input id="ancChain" type="number" min="0" step="1" inputmode="numeric">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="ancWindOn" style="width:auto"> Alarme : bascule du vent depuis la pose</label>
+    <label>Écart de vent maximal (degrés)</label><input id="ancWind" type="number" min="5" max="180" step="5" inputmode="numeric">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="ancDepthOn" style="width:auto"> Alarme : profondeur trop faible</label>
+    <label>Seuil de profondeur (m)</label><input id="ancDepth" type="number" min="0" step="0.1" inputmode="decimal">
+    <div class="mut" style="margin-top:6px">Alarme de sortie du cercle (3 positions consécutives) et de perte du GPS (plus de 60 s) toujours actives pendant la veille. Aide à la décision, à compléter par une vigie.</div>
+  </div></details>
   <details class="sg" data-g="route"><summary>Routage et météo (Windy)</summary><div class="sgb">
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sAvoid" style="width:auto"> Éviter les terres</label>
     <label>Profondeur minimale à respecter (mètres, 0 = ignorer)</label><input id="sMinDepth" type="number" step="0.1" min="0">
@@ -698,6 +708,38 @@ Importer|Importeren|Import|Importieren|Importar
 Terminer|Beëindigen|Finish|Beenden|Terminar
 Autre|Overig|Other|Andere|Otro
 Type|Type|Type|Typ|Tipo
+Veille au mouillage|Ankerwacht|Anchor watch|Ankerwache|Vigilancia de fondeo
+⚓ Veille au mouillage|⚓ Ankerwacht|⚓ Anchor watch|⚓ Ankerwache|⚓ Vigilancia de fondeo
+Fermer|Sluiten|Close|Schließen|Cerrar
+Rayon d’évitage|Zwaaicirkel|Swinging radius|Schwojradius|Radio de borneo
+Rayon d’évitage par défaut (mètres, pas de 5)|Standaard zwaaicirkel (meter, stappen van 5)|Default swinging radius (metres, steps of 5)|Standard-Schwojradius (Meter, 5er-Schritte)|Radio de borneo por defecto (metros, pasos de 5)
+Poser l’ancre à X m devant le bateau (selon le cap)|Anker X m vóór de boot leggen (volgens koers)|Drop the anchor X m ahead of the boat (along heading)|Anker X m vor dem Boot setzen (nach Kurs)|Fondear X m por delante del barco (según rumbo)
+Longueur de chaîne mouillée (m)|Uitgebrachte kettinglengte (m)|Chain length paid out (m)|Ausgebrachte Kettenlänge (m)|Longitud de cadena largada (m)
+Poser l’ancre|Anker laten vallen|Drop anchor|Anker setzen|Fondear
+Lever l’ancre|Anker lichten|Raise anchor|Anker lichten|Levar el ancla
+Alarme : bascule du vent depuis la pose|Alarm: windomslag sinds het ankeren|Alarm: wind shift since dropping|Alarm: Winddrehung seit dem Ankern|Alarma: cambio de viento desde el fondeo
+Écart de vent maximal (degrés)|Maximale winddraaiing (graden)|Maximum wind shift (degrees)|Maximale Winddrehung (Grad)|Desvío máximo del viento (grados)
+Alarme : profondeur trop faible|Alarm: diepte te klein|Alarm: depth too low|Alarm: Wassertiefe zu gering|Alarma: profundidad insuficiente
+Seuil de profondeur (m)|Dieptedrempel (m)|Depth threshold (m)|Tiefenschwelle (m)|Umbral de profundidad (m)
+Alarme de sortie du cercle (3 positions consécutives) et de perte du GPS (plus de 60 s) toujours actives pendant la veille. Aide à la décision, à compléter par une vigie.|Alarm bij verlaten van de cirkel (3 opeenvolgende posities) en bij GPS-verlies (meer dan 60 s) zijn tijdens de wacht altijd actief. Beslissingshulp, aan te vullen met uitkijk.|Alarms for leaving the circle (3 consecutive fixes) and for GPS loss (over 60 s) are always on during the watch. Decision aid, to be backed by a lookout.|Alarme für das Verlassen des Kreises (3 Positionen in Folge) und GPS-Verlust (über 60 s) sind während der Wache immer aktiv. Entscheidungshilfe, durch Ausguck zu ergänzen.|Las alarmas de salida del círculo (3 posiciones seguidas) y de pérdida de GPS (más de 60 s) están siempre activas durante la vigilancia. Ayuda a la decisión, a completar con una vigía.
+Aide à la décision : la veille ne remplace ni une vigie ni le contrôle du mouillage. Les alarmes dépendent du GPS, du vent et de la sonde reçus.|Beslissingshulp: de wacht vervangt geen uitkijk of controle van het anker. Alarmen hangen af van de ontvangen GPS-, wind- en dieptegegevens.|Decision aid: the watch does not replace a lookout or checking the anchor. Alarms depend on the GPS, wind and depth data received.|Entscheidungshilfe: Die Wache ersetzt weder Ausguck noch Ankerkontrolle. Die Alarme hängen von den empfangenen GPS-, Wind- und Tiefendaten ab.|Ayuda a la decisión: la vigilancia no sustituye a una vigía ni al control del fondeo. Las alarmas dependen de los datos de GPS, viento y sonda recibidos.
+Position du bateau inconnue : impossible de poser l’ancre.|Positie van de boot onbekend: anker kan niet worden gezet.|Boat position unknown: cannot drop the anchor.|Bootsposition unbekannt: Anker kann nicht gesetzt werden.|Posición del barco desconocida: no se puede fondear.
+Ancre posée à {1} m devant le bateau.|Anker {1} m vóór de boot gelegd.|Anchor dropped {1} m ahead of the boat.|Anker {1} m vor dem Boot gesetzt.|Ancla fondeada {1} m por delante del barco.
+Cap inconnu : ancre posée à la position du bateau.|Koers onbekend: anker gelegd op de positie van de boot.|Heading unknown: anchor dropped at the boat position.|Kurs unbekannt: Anker an der Bootsposition gesetzt.|Rumbo desconocido: ancla fondeada en la posición del barco.
+Mouillage : le bateau est à {1} m de l’ancre (rayon {2} m)|Ankerwacht: de boot ligt {1} m van het anker (straal {2} m)|Anchor: boat is {1} m from the anchor (radius {2} m)|Ankerwache: Boot {1} m vom Anker entfernt (Radius {2} m)|Fondeo: el barco está a {1} m del ancla (radio {2} m)
+Mouillage : le vent a tourné de {1}° depuis la pose (seuil {2}°)|Ankerwacht: de wind is {1}° gedraaid sinds het ankeren (drempel {2}°)|Anchor: wind has shifted {1}° since dropping (threshold {2}°)|Ankerwache: Wind seit dem Ankern um {1}° gedreht (Schwelle {2}°)|Fondeo: el viento ha girado {1}° desde el fondeo (umbral {2}°)
+Mouillage : profondeur {1} m (seuil {2} m)|Ankerwacht: diepte {1} m (drempel {2} m)|Anchor: depth {1} m (threshold {2} m)|Ankerwache: Tiefe {1} m (Schwelle {2} m)|Fondeo: profundidad {1} m (umbral {2} m)
+Mouillage : position GPS perdue depuis {1} s|Ankerwacht: GPS-positie verloren sinds {1} s|Anchor: GPS position lost for {1} s|Ankerwache: GPS-Position seit {1} s verloren|Fondeo: posición GPS perdida desde hace {1} s
+Distance à l’ancre {1} / {2} m|Afstand tot anker {1} / {2} m|Distance to anchor {1} / {2} m|Abstand zum Anker {1} / {2} m|Distancia al ancla {1} / {2} m
+Position GPS absente|GPS-positie ontbreekt|No GPS position|Keine GPS-Position|Sin posición GPS
+Cap vers l’ancre {1}°|Koers naar anker {1}°|Bearing to anchor {1}°|Kurs zum Anker {1}°|Rumbo al ancla {1}°
+Cap vers l’ancre --|Koers naar anker --|Bearing to anchor --|Kurs zum Anker --|Rumbo al ancla --
+Vent {1}° à {2} nds (écart {3}°)|Wind {1}° met {2} kn (afwijking {3}°)|Wind {1}° at {2} kn (shift {3}°)|Wind {1}° mit {2} kn (Abweichung {3}°)|Viento {1}° a {2} nd (desvío {3}°)
+Vent {1}° (écart {2}°)|Wind {1}° (afwijking {2}°)|Wind {1}° (shift {2}°)|Wind {1}° (Abweichung {2}°)|Viento {1}° (desvío {2}°)
+Vent --|Wind --|Wind --|Wind --|Viento --
+Prof. {1} m|Diepte {1} m|Depth {1} m|Tiefe {1} m|Prof. {1} m
+Prof. --|Diepte --|Depth --|Tiefe --|Prof. --
+Au mouillage depuis {1}|Voor anker sinds {1}|At anchor for {1}|Vor Anker seit {1}|Fondeado desde hace {1}
 Note|Notitie|Note|Notiz|Nota
 Heure|Tijd|Time|Zeit|Hora
 Position|Positie|Position|Position|Posición
@@ -6101,6 +6143,134 @@ POLAR_ON=cfg.polarOn!==false;
 try{const sp=JSON.parse(localStorage.getItem('polar')||'null');if(sp&&sp.twa&&sp.tws&&sp.bs){USER_POLAR=sp;POLAR_PERF=(cfg.polarPerf??90)/100}}catch(e){}
 
 /* ---------- Navigation ---------- */
+/* ---------- Veille au mouillage (cercle d'évitage, alarmes, état persistant) ---------- */
+(()=>{
+  const KEY='ancS',M_DEG=111120;   // 1 degré de latitude = 111 120 m
+  const S={on:false,lat:0,lon:0,r:40,t0:0,wd0:null,wdS:null,pts:[],out:false,n:0,lastFix:0,dist:null,brg:null,msg:'',ptT:0,sv:0};
+  const A=window.ANCHOR={on:false,lat:null,lon:null,radius:null,dist:null,bearing:null,t0:null,out:false};
+  const c=(k,d)=>cfg[k]!=null&&cfg[k]!==''&&!isNaN(+cfg[k])?+cfg[k]:d;
+  const cb=(k,d)=>cfg[k]==null?d:!!cfg[k];
+  const rad=()=>Math.min(500,Math.max(10,c('ancR',40)));
+  const pos=()=>fresh('lat')&&fresh('lon')&&D.lat!=null&&D.lon!=null;
+  const head=()=>fresh('hdg')&&D.hdg!=null?D.hdg:fresh('cog')&&D.cog!=null?D.cog:null;
+  const mDist=(a,b)=>hav(a,b)*1852;
+  const dest=(lat,lon,b,m)=>({lat:lat+m*Math.cos(b*D2R)/M_DEG,lon:lon+m*Math.sin(b*D2R)/(M_DEG*Math.cos(lat*D2R))});
+  const wind=()=>{if(fresh('twd')&&D.twd!=null)return(D.twd%360+360)%360;const h=head();return fresh('twa')&&D.twa!=null&&h!=null?((h+D.twa)%360+360)%360:null};
+  const dur=ms=>{const m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);return h?h+' h '+String(m%60).padStart(2,'0'):m+' min'};
+  function save(){S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S.on?{on:1,lat:S.lat,lon:S.lon,r:S.r,t0:S.t0,wd0:S.wd0,pts:S.pts}:{on:0}))}catch(e){}}
+  function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&o.on&&isFinite(o.lat)&&isFinite(o.lon)){
+    Object.assign(S,{on:true,lat:o.lat,lon:o.lon,r:o.r||rad(),t0:Math.min(o.t0||NOW(),NOW()),wd0:o.wd0!=null?o.wd0:null,pts:Array.isArray(o.pts)?o.pts.slice(-2000):[],lastFix:NOW()})}}catch(e){}}
+  function sync(){Object.assign(A,{on:S.on,lat:S.on?S.lat:null,lon:S.on?S.lon:null,radius:S.on?S.r:null,dist:S.on?S.dist:null,bearing:S.on?S.brg:null,t0:S.on?S.t0:null,out:S.on&&S.out})}
+  function drop(){
+    if(!pos()){S.msg='Position du bateau inconnue : impossible de poser l’ancre.';ui();return false}
+    let p={lat:D.lat,lon:D.lon},ch=c('ancChain',0);
+    S.msg='';
+    if(cb('ancAhead',false)&&ch>0){const h=head();if(h!=null){p=dest(D.lat,D.lon,h,ch);S.msg='Ancre posée à {1} m devant le bateau.'.replace('{1}',Math.round(ch))}else S.msg='Cap inconnu : ancre posée à la position du bateau.'}
+    Object.assign(S,{on:true,lat:p.lat,lon:p.lon,r:rad(),t0:NOW(),wd0:null,wdS:null,pts:[[D.lat,D.lon]],out:false,n:0,lastFix:NOW(),ptT:NOW()});
+    const w=wind();if(w!=null){S.wd0=w;S.wdS=w}
+    tick();save();ui();try{alCheck()}catch(e){}return true}
+  function lift(){S.on=false;S.out=false;S.n=0;S.msg='';save();sync();ui();try{alCheck()}catch(e){}scheduleDraw()}
+  function setR(r){r=Math.min(500,Math.max(10,Math.round(r/5)*5));cfg.ancR=r;saveCfg();if(S.on){S.r=r;save()}ui();fill();scheduleDraw()}
+  function tick(){
+    if(!S.on){return}
+    const now=NOW(),p=pos();
+    if(p){S.lastFix=now;const b={lat:D.lat,lon:D.lon};S.dist=mDist(b,S);S.brg=bearing(b,S);
+      const hy=Math.max(2,S.r*.05);
+      if(S.dist>S.r){S.n++;if(S.n>=3)S.out=true}else{S.n=0;if(S.out&&S.dist<S.r-hy)S.out=false}
+      const l=S.pts[S.pts.length-1];
+      if(!l||mDist({lat:l[0],lon:l[1]},b)>=3||now-S.ptT>=30000){S.pts.push([+D.lat.toFixed(6),+D.lon.toFixed(6)]);S.ptT=now;if(S.pts.length>2000)S.pts.splice(0,S.pts.length-2000)}}
+    else{S.dist=null;S.brg=null}
+    const w=wind();
+    if(w!=null){if(S.wdS==null)S.wdS=w;else{const k=.05,x=(1-k)*Math.sin(S.wdS*D2R)+k*Math.sin(w*D2R),y=(1-k)*Math.cos(S.wdS*D2R)+k*Math.cos(w*D2R);S.wdS=(Math.atan2(x,y)*R2D+360)%360}
+      if(S.wd0==null)S.wd0=S.wdS}
+    if(Date.now()-S.sv>30000)save();
+    sync();ui();
+    if($('#v-map').classList.contains('on'))scheduleDraw();
+  }
+  const wShift=()=>S.wd0!=null&&S.wdS!=null?Math.abs(angD(S.wdS,S.wd0)):null;
+  AL.extra.push((chk,now)=>{
+    if(!S.on)return;
+    const hy=Math.max(2,S.r*.05);
+    chk('anc:out',tr('Mouillage : le bateau est à {1} m de l’ancre (rayon {2} m)').replace('{1}',S.dist!=null?Math.round(S.dist):'--').replace('{2}',Math.round(S.r)),S.out,!S.out);
+    const N=c('ancWind',40),sh=wShift();
+    if(cb('ancWindOn',true)&&sh!=null)chk('anc:wind',tr('Mouillage : le vent a tourné de {1}° depuis la pose (seuil {2}°)').replace('{1}',Math.round(sh)).replace('{2}',Math.round(N)),sh>N,sh<N-5);
+    const dl=c('ancDepth',2.5);
+    if(cb('ancDepthOn',false)&&fresh('depth')&&D.depth!=null)chk('anc:depth',tr('Mouillage : profondeur {1} m (seuil {2} m)').replace('{1}',D.depth.toFixed(1)).replace('{2}',dl),D.depth<dl,D.depth>dl+.3);
+    const lost=now-S.lastFix>60000;
+    chk('anc:gps',tr('Mouillage : position GPS perdue depuis {1} s').replace('{1}',Math.round((now-S.lastFix)/1000)),lost,!lost);
+  });
+  MAPX.push((g,P)=>{
+    if(!S.on)return;
+    const o=P(S),e=P({lat:S.lat+S.r/M_DEG,lon:S.lon}),r=Math.hypot(e[0]-o[0],e[1]-o[1]),col=S.out?'#ff3b30':'#2ecc71';
+    g.save();
+    if(r>2){g.fillStyle=S.out?'rgba(255,59,48,.14)':'rgba(46,204,113,.12)';g.strokeStyle=col;g.lineWidth=2;g.setLineDash([8,5]);g.beginPath();g.arc(o[0],o[1],r,0,6.2832);g.fill();g.stroke();g.setLineDash([])}
+    if(S.pts.length>1){g.strokeStyle='rgba(255,210,63,.9)';g.lineWidth=1.8;g.lineJoin='round';g.beginPath();S.pts.forEach((q,i)=>{const[x,y]=P({lat:q[0],lon:q[1]});i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+    if(pos()){const b=P({lat:D.lat,lon:D.lon});g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.moveTo(o[0],o[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);
+      if(S.dist!=null){const t=Math.round(S.dist)+' m';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='bottom';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle='#fff';g.strokeText(t,b[0],b[1]-14);g.fillText(t,b[0],b[1]-14)}}
+    g.font='22px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=3;g.strokeText('⚓',o[0],o[1]);g.fillText('⚓',o[0],o[1]);
+    g.restore();
+  });
+  /* ----- interface ----- */
+  const st=document.createElement('div');st.className='ancSt';
+  const stMap=st.cloneNode();stMap.id='ancStMap';stMap.hidden=true;stMap.style.cssText='position:absolute;left:8px;top:34px;z-index:3;max-width:calc(100% - 70px);padding:5px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12px;pointer-events:none;display:flex;flex-direction:column;gap:2px';
+  const stLive=st.cloneNode();stLive.id='ancStLive';stLive.hidden=true;stLive.className='ancSt card';stLive.style.cssText='padding:8px 12px;margin-bottom:8px;border-color:var(--acc);font-size:13px;display:flex;flex-direction:column;gap:3px';
+  const stMapH=stMap;
+  function lines(){
+    const sp=(t,col)=>'<span'+(col?' style="color:'+col+'"':'')+'>'+esc(tr(t))+'</span>';
+    const sh=wShift(),w=S.wdS,out=S.out;
+    const l1=S.dist!=null?sp('Distance à l’ancre {1} / {2} m'.replace('{1}',Math.round(S.dist)).replace('{2}',Math.round(S.r)),out?'var(--bad)':'var(--ok)'):sp('Position GPS absente','var(--warn)');
+    const cap=S.brg!=null?sp('Cap vers l’ancre {1}°'.replace('{1}',Math.round(S.brg))):sp('Cap vers l’ancre --');
+    const v=w!=null?(fresh('tws')&&D.tws!=null?sp('Vent {1}° à {2} nds (écart {3}°)'.replace('{1}',Math.round(w)).replace('{2}',Math.round(D.tws)).replace('{3}',Math.round(sh||0))):sp('Vent {1}° (écart {2}°)'.replace('{1}',Math.round(w)).replace('{2}',Math.round(sh||0)))):sp('Vent --');
+    const pr=fresh('depth')&&D.depth!=null?sp('Prof. {1} m'.replace('{1}',D.depth.toFixed(1))):sp('Prof. --');
+    const t=sp('Au mouillage depuis {1}'.replace('{1}',dur(NOW()-S.t0)));
+    return [`<b>⚓ ${esc(tr('Veille au mouillage'))}</b>`,l1,cap+' &nbsp;'+pr,v,t];
+  }
+  function ui(){
+    const on=S.on;
+    [stMap,stLive].forEach(e=>{e.hidden=!on;if(on)e.innerHTML=lines().map(x=>'<div>'+x+'</div>').join('')});
+    const bt=$('#mAnc');if(bt){bt.setAttribute('aria-pressed',on?'true':'false');bt.style.outline=on?'2px solid var(--acc)':''}
+    const d=$('#ancDrop'),l=$('#ancLift');if(d){d.classList.toggle('hide',on);l.classList.toggle('hide',!on)}
+    const r=$('#ancCR');if(r)r.textContent=Math.round(on?S.r:rad())+' m';
+    const m=$('#ancMsg');if(m)m.textContent=S.msg?tr(S.msg.replace(/^Ancre posée à (\d+) m devant le bateau\.$/,'Ancre posée à $1 m devant le bateau.')):'';
+  }
+  function fill(){
+    const set=(i,v)=>{const e=$('#'+i);if(e&&document.activeElement!==e){if(e.type==='checkbox')e.checked=!!v;else e.value=v}};
+    set('ancR',rad());set('ancChain',c('ancChain',''));set('ancAhead',cb('ancAhead',false));set('ancWindOn',cb('ancWindOn',true));set('ancWind',c('ancWind',40));set('ancDepthOn',cb('ancDepthOn',false));set('ancDepth',c('ancDepth',2.5));
+    set('ancCAhead',cb('ancAhead',false));set('ancCChain',c('ancChain',''));
+  }
+  function build(){
+    const mb=$('#mBoat'),stage=$('#mapStage');if(!mb||!stage)return;
+    const b=document.createElement('button');b.className='b sec';b.id='mAnc';b.style.cssText='width:40px;padding:6px;font-size:18px';b.title='Veille au mouillage';b.setAttribute('aria-label','Veille au mouillage');b.setAttribute('aria-pressed','false');b.textContent='⚓';mb.after(b);
+    const cd=document.createElement('div');cd.className='card hide';cd.id='ancCard';cd.style.cssText='position:absolute;left:6px;right:54px;top:6px;z-index:4;margin:0;padding:10px;max-height:80%;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.4)';
+    cd.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>⚓ Veille au mouillage</b><button class="b sec" id="ancX" style="width:auto;padding:4px 10px;min-height:44px">Fermer</button></div>
+      <label style="margin-top:6px">Rayon d’évitage</label>
+      <div class="row" style="align-items:center;gap:8px"><button class="b sec" id="ancRm" style="width:52px;min-height:44px;font-size:20px">−</button><b id="ancCR" style="flex:1;text-align:center;font-size:18px">40 m</b><button class="b sec" id="ancRp" style="width:52px;min-height:44px;font-size:20px">+</button></div>
+      <label class="ckrow" style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)"><input type="checkbox" id="ancCAhead" style="width:auto"> Poser l’ancre à X m devant le bateau (selon le cap)</label>
+      <label>Longueur de chaîne mouillée (m)</label><input id="ancCChain" type="number" min="0" step="1" inputmode="numeric">
+      <div class="mut" id="ancMsg" style="margin-top:6px;min-height:16px"></div>
+      <div class="row" style="margin-top:6px"><button class="b" id="ancDrop" style="flex:1;min-height:48px">Poser l’ancre</button><button class="b sec hide" id="ancLift" style="flex:1;min-height:48px">Lever l’ancre</button></div>
+      <div class="mut" style="margin-top:8px;font-size:12px">Aide à la décision : la veille ne remplace ni une vigie ni le contrôle du mouillage. Les alarmes dépendent du GPS, du vent et de la sonde reçus.</div>`;
+    stage.appendChild(cd);stage.appendChild(stMap);
+    const al=$('#alBar');if(al)al.after(stLive);
+    b.onclick=()=>{cd.classList.toggle('hide');fill();ui()};
+    $('#ancX').onclick=()=>cd.classList.add('hide');
+    $('#ancRm').onclick=()=>setR(rad()-5);$('#ancRp').onclick=()=>setR(rad()+5);
+    $('#ancDrop').onclick=()=>{if(drop())cd.classList.add('hide')};$('#ancLift').onclick=lift;
+    const sv=(k,fn)=>function(){cfg[k]=fn(this);saveCfg();fill();if(k==='ancR')setR(cfg.ancR);else ui()};
+    $('#ancCAhead').onchange=sv('ancAhead',e=>e.checked);$('#ancCChain').onchange=sv('ancChain',e=>Math.max(0,+e.value||0));
+    $('#ancR').onchange=function(){setR(+this.value||40)};
+    $('#ancAhead').onchange=sv('ancAhead',e=>e.checked);$('#ancChain').onchange=sv('ancChain',e=>Math.max(0,+e.value||0));
+    $('#ancWindOn').onchange=sv('ancWindOn',e=>e.checked);$('#ancWind').onchange=sv('ancWind',e=>Math.min(180,Math.max(5,+e.value||40)));
+    $('#ancDepthOn').onchange=sv('ancDepthOn',e=>e.checked);$('#ancDepth').onchange=sv('ancDepth',e=>Math.max(0,+e.value||2.5));
+    fill();
+  }
+  try{load();build();sync();ui();tick()}catch(e){try{logErr('mouillage : '+e.message)}catch(_){}}
+  GOX.push(v=>{if(v==='set')fill();ui()});
+  setInterval(()=>{try{tick()}catch(e){}},1000);
+  addEventListener('pagehide',()=>{if(S.on)save()});
+  window.ANCHOR.drop=drop;window.ANCHOR.lift=lift;window.ANCHOR.setRadius=setR;window.ANCHOR._s=S;
+})();
+
 /* ---------- Lieux par nom + mouillages (OpenStreetMap : Nominatim et Overpass) ---------- */
 const PLC={cache:{},anch:{}};
 async function geoSearch(q){
