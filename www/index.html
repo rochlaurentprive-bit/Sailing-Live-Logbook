@@ -278,6 +278,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .fl{width:60px;height:40px;flex:none;border:1px solid var(--line)}.nofl{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--mut)}
 .rl{padding:8px 0;border-bottom:1px solid var(--line)}
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
+.ancSt[hidden]{display:none!important}
 .b.danger{background:var(--bad);color:#fff}
 .dbar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 8px;margin:0 0 2px;scrollbar-width:none}.dbar::-webkit-scrollbar{display:none}
 .dbp{flex:none;min-height:44px;min-width:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 15px system-ui;scroll-snap-align:center;cursor:pointer}.dbp.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
@@ -4489,7 +4490,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.16-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.0-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -4878,7 +4879,7 @@ function setInit(){const g=i=>document.getElementById(i);if(!g('sTdDraft'))retur
   g('sTdDraft').value=draftV();g('sTdOff').value=parseFloat(cfg.tideOff)||0;g('sTdAl').checked=cfg.tideAl===true;g('sTdMin').value=isFinite(parseFloat(cfg.tideMin))?parseFloat(cfg.tideMin):0.5}
 (()=>{const g=i=>document.getElementById(i);if(!g('sTdDraft'))return;
   const upd=()=>{saveCfg();draw()};
-  g('sTdDraft').onchange=()=>{const v=parseFloat(g('sTdDraft').value);cfg.draft=isFinite(v)&&v>=0?v:1.8;g('sTdDraft').value=cfg.draft;upd()};
+  g('sTdDraft').onchange=()=>{const v=parseFloat(g('sTdDraft').value);cfg.draft=isFinite(v)&&v>=0?v:1.8;g('sTdDraft').value=cfg.draft;const o=document.getElementById('rtDraft');if(o)o.value=cfg.draft;upd()};
   g('sTdOff').onchange=()=>{const v=parseFloat(g('sTdOff').value);cfg.tideOff=isFinite(v)?v:0;g('sTdOff').value=cfg.tideOff;upd()};
   g('sTdAl').onchange=()=>{cfg.tideAl=g('sTdAl').checked;upd()};
   g('sTdMin').onchange=()=>{const v=parseFloat(g('sTdMin').value);cfg.tideMin=isFinite(v)&&v>=0?v:0.5;g('sTdMin').value=cfg.tideMin;upd()};
@@ -6451,7 +6452,7 @@ function rtWatch(){
 }
 setInterval(()=>{try{rtWatch()}catch(e){}},10000);
 $('#rtAvoid').onchange=e=>{cfg.rtAvoid=e.target.checked;saveCfg();RTM.state='idle';rtMaskUi();if(!cfg.rtAvoid){RTM.state='off';rtMaskUi()}};
-$('#rtDraft').onchange=e=>{cfg.draft=Math.max(0,+e.target.value||0)||1.8;saveCfg();e.target.value=cfg.draft};
+$('#rtDraft').onchange=e=>{cfg.draft=Math.max(0,+e.target.value||0)||1.8;saveCfg();e.target.value=cfg.draft;const o=document.getElementById('sTdDraft');if(o)o.value=cfg.draft};
 $('#rtMargin').onchange=e=>{cfg.rtMargin=Math.max(0,+e.target.value||0);saveCfg()};
 $('#rtRecalc').onchange=e=>{cfg.rtRecalc=e.target.checked;saveCfg();if(!cfg.rtRecalc)rtBanHide()};
 function rtFill(){$('#rtAvoid').checked=cfg.rtAvoid!==false;$('#rtDraft').value=cfg.draft!=null?cfg.draft:1.8;$('#rtMargin').value=cfg.rtMargin!=null?cfg.rtMargin:1;$('#rtRecalc').checked=cfg.rtRecalc!==false;if(RTM.state==='idle'&&cfg.rtAvoid===false)RTM.state='off';rtMaskUi()}
