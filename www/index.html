@@ -41,6 +41,7 @@ section.on{display:block}
 .dial{width:100%;max-width:420px;margin:0 auto;display:block;overflow:visible}
 .dial .ring{transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-origin:150px 150px}
 .dial .needle{transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-origin:150px 150px}
+.fl-fast .dial .ring,.fl-fast .dial .needle{transition-duration:.3s}
 .dial text{font-family:var(--num);fill:var(--mut)}
 .dial .dnum{font-size:78px;font-weight:600;fill:var(--tx);letter-spacing:-.01em}
 .dial .dlab{font-size:14px;fill:var(--mut);font-family:system-ui}
@@ -1166,7 +1167,7 @@ label.tg{display:flex;align-items:center;justify-content:space-between;gap:14px}
 </section>
 
 <section id="v-set">
-  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
+  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
   <details class="sg" data-g="boat"><summary>Bateau et connexion</summary><div class="sgb ms">
     <div class="fs"><b class="fst">Bateau</b>
       <label for="sBoat">Nom du bateau</label><input id="sBoat" maxlength="40" autocomplete="off">
@@ -1438,6 +1439,11 @@ const I18N=(()=>{
   const IX={nl:0,en:1,de:2,es:3},LOCS={fr:'fr-FR',nl:'nl-NL',en:'en-GB',de:'de-DE',es:'es-ES'};
   const RAW=`Direct|Live|Live|Live|En vivo
 Tableau de bord|Dashboard|Dashboard|Dashboard|Panel
+Fluidité de l'affichage|Vloeiendheid van de weergave|Display smoothness|Flüssigkeit der Anzeige|Fluidez de la pantalla
+Économe · cadrans 1 fois par seconde|Zuinig · wijzers 1 keer per seconde|Economy · dials once per second|Sparsam · Anzeigen 1-mal pro Sekunde|Económico · diales 1 vez por segundo
+Normale · cadrans 5 fois par seconde|Normaal · wijzers 5 keer per seconde|Normal · dials 5 times per second|Normal · Anzeigen 5-mal pro Sekunde|Normal · diales 5 veces por segundo
+Fluide · cadrans 10 fois par seconde|Vloeiend · wijzers 10 keer per seconde|Smooth · dials 10 times per second|Flüssig · Anzeigen 10-mal pro Sekunde|Fluido · diales 10 veces por segundo
+Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.|Vloeiender = levendigere wijzers, maar iets meer accuverbruik. Alarmen worden elke 4, 2 of 1 seconde gecontroleerd.|Smoother = livelier needles, but slightly more battery use. Alarms are checked every 4, 2 or 1 seconds.|Flüssiger = lebhaftere Zeiger, aber etwas mehr Akkuverbrauch. Alarme werden alle 4, 2 oder 1 Sekunden geprüft.|Más fluido = agujas más vivas, pero algo más de consumo de batería. Las alarmas se comprueban cada 4, 2 o 1 segundos.
 Plus|Meer|More|Mehr|Más
 Langue et apparence|Taal en uiterlijk|Language and appearance|Sprache und Darstellung|Idioma y apariencia
 Apparence|Uiterlijk|Appearance|Darstellung|Apariencia
@@ -4805,7 +4811,11 @@ function alCheck(){
   bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(c.msg)}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence ${aisId(c.id)?aisC('aisSnz'):30} min</button></div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-al]');if(b){AL.snz[b.dataset.al]=Date.now()+(aisId(b.dataset.al)?aisC('aisSnz'):30)*60e3;delete AL.shown[b.dataset.al];alCheck()}});
-setInterval(()=>{try{alCheck()}catch(e){}},4000);
+/* Fluidité : rythme des cadrans, de la carte en suivi et des alarmes (Réglages › Langue et apparence) */
+const FLUID={eco:{dial:1000,map:5000,al:4000},normal:{dial:200,map:1000,al:2000},fluid:{dial:100,map:1000,al:1000}};
+const fluid=()=>FLUID[cfg.fluid]||FLUID.normal;
+function fluidApply(){document.documentElement.classList.toggle('fl-fast',fluid().dial<1000)}
+(function alLoop(){setTimeout(alLoop,fluid().al);try{alCheck()}catch(e){}})();
 function updNoBoat(){
   const e=$('#noBoat');if(!e)return;
   const lost=cfg.src!=='demo'&&Date.now()-APP_T0>8000&&NOW()-LASTBOAT>15000;
@@ -5411,7 +5421,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.10-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.11-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -8503,6 +8513,7 @@ function moreMark(v){const b=$('#navMore');if(b)b.classList.toggle('on',LOOK_MOR
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('lk-more')){moreClose();nm.focus()}});
   $$('#moreSheet button').forEach(b=>b.onclick=()=>{moreClose();if(b.dataset.go==='help')openHelp();else go(b.dataset.go)});
   GOX.push(v=>{moreClose();moreMark(v)});
+  {const sf=$('#sFluid');sf.value=FLUID[cfg.fluid]?cfg.fluid:'normal';sf.onchange=()=>{cfg.fluid=sf.value;saveCfg();fluidApply()}}
   const sl=$('#sLook');sl.value=cfg.look||'relief';
   sl.onchange=()=>{cfg.look=sl.value;saveCfg();applyLook()};
   GOX.push(v=>{if(v==='set')sl.value=cfg.look||'relief'});
@@ -8525,6 +8536,11 @@ function startSource(){
   buildTiles();loadSettings();syncSchedule();fillRoute();renderPolar();updAuditSummary();updateRecUI();startSource();wpRender();
   setInterval(tick,1000);
   setInterval(()=>{if($('#v-map').classList.contains('on')&&$('#mapSel').value==='live')drawMapSel('keep')},5000);
+  fluidApply();
+  (function fastLoop(){const f=fluid();setTimeout(fastLoop,f.dial);   // entre deux « tick » d'une seconde : le cadran affiché et les valeurs clés seulement
+    if(f.dial>=1000||document.hidden||!$('#v-live').classList.contains('on'))return;
+    try{computeTrueWind();const id=DS.ids[DS.idx];if(id&&DS.ups[id])DS.ups[id]();if(window.DASH)DASH.upd()}catch(e){}})();
+  setInterval(()=>{if(fluid().map<5000&&!document.hidden&&$('#v-map').classList.contains('on')&&$('#mapSel').value==='live')scheduleDraw()},1000);
   if(!NATIVE&&!MAC&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 /* ====== Aide, navigation responsable, pense-bête (5 langues) ====== */
