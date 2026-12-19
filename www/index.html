@@ -4195,7 +4195,7 @@ function mapNav(g,P,W,H){
 const m3dFrame=()=>{
   const st=$('#mapStage');if(!st)return;
   if(M3D&&$('#v-map').classList.contains('on')){
-    const h=hdgNow();if(h!=null){M3D_HD=unwrap(M3D_HD,-h);st.querySelector('#mapTilt').style.setProperty('--hd',M3D_HD)}
+    const h=window.RPV&&RPV.dir!=null?RPV.dir:hdgNow();if(h!=null){M3D_HD=unwrap(M3D_HD,-h);st.querySelector('#mapTilt').style.setProperty('--hd',M3D_HD)}
     if(M3D_UP)M3D_UP();
   }
 };
@@ -4265,7 +4265,8 @@ function fitView(W,H){
 function renderMap(){
   const c=$('#map'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
-  if(M3D&&fresh('lat')){MV.lat=D.lat;MV.lon=D.lon}else if(MV.auto)fitView(W,H);
+  if(M3D&&window.RPV){MV.lat=RPV.lat;MV.lon=RPV.lon}   // relecture en 3D : la vue suit le bateau rejoué, pas la position réelle
+  else if(M3D&&fresh('lat')){MV.lat=D.lat;MV.lon=D.lon}else if(MV.auto)fitView(W,H);
   const z=MV.z,ox=wx(MV.lon,z)-W/2,oy=wy(MV.lat,z)-H/2;
   VT={ox,oy,z,W,H};
   const P=p=>[wx(p.lon,z)-ox,wy(p.lat,z)-oy];
@@ -4500,7 +4501,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.0-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.1-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -9008,7 +9009,7 @@ const RP=(()=>{
   const SPEEDS=[1,10,60,300];
   const TRK=[{k:'sog',n:'Vitesse fond',u:'nds'},{k:'tws',n:'Vent vrai',u:'nds'},{k:'depth',n:'Profondeur',u:'m',inv:1},{k:'soc',n:'Batterie',u:'%',alt:'bat',au:'V'}];
   const css=document.createElement('style');
-  css.textContent='body.rpOn canvas#map{height:38vh}#rpBar .rpb{min-width:44px;min-height:44px;padding:4px 8px}#rpBar .rpb.sel{background:var(--acc);color:var(--on-acc)}#rpCv{width:100%;height:150px;display:block;touch-action:pan-y;margin-top:6px;border-radius:8px;background:var(--surf2)}#rpVals{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-family:var(--num);font-size:15px}#rpVals small{color:var(--mut);font-size:11px;margin-right:3px}#rpLg{margin-top:4px;font-size:13px}#rpBan{position:absolute;left:8px;top:34px;z-index:4;max-width:calc(100% - 70px);padding:5px 10px;border-radius:12px;background:var(--warn);color:var(--on-acc);font-weight:600;font-size:12px;pointer-events:none}#rpOpen{position:absolute;left:8px;top:62px;z-index:3;min-height:44px;width:auto;padding:4px 14px}@media(min-width:1000px){#rpCv{height:230px}#rpVals{flex-wrap:nowrap;font-size:17px}body.rpOn canvas#map{height:52vh}}';
+  css.textContent='@media (max-width:999px){body.rpOn canvas#map{height:44vh}body.rpOn #rpBar{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;margin:0!important;max-height:48vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}body.rpOn #rpCv{height:84px!important}body.rpOn #rpBar .row{gap:4px!important}}@media (min-width:1000px){body.rpOn canvas#map{height:38vh}}#rpBar .rpb{min-width:44px;min-height:44px;padding:4px 8px}#rpBar .rpb.sel{background:var(--acc);color:var(--on-acc)}#rpCv{width:100%;height:150px;display:block;touch-action:pan-y;margin-top:6px;border-radius:8px;background:var(--surf2)}#rpVals{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-family:var(--num);font-size:15px}#rpVals small{color:var(--mut);font-size:11px;margin-right:3px}#rpLg{margin-top:4px;font-size:13px}#rpBan{position:absolute;left:8px;top:34px;z-index:4;max-width:calc(100% - 70px);padding:5px 10px;border-radius:12px;background:var(--warn);color:var(--on-acc);font-weight:600;font-size:12px;pointer-events:none}#rpOpen{position:absolute;left:8px;top:62px;z-index:3;min-height:44px;width:auto;padding:4px 14px}@media(min-width:1000px){#rpCv{height:230px}#rpVals{flex-wrap:nowrap;font-size:17px}body.rpOn canvas#map{height:52vh}}';
   document.head.appendChild(css);
   const bar=document.createElement('div');bar.id='rpBar';bar.className='card hide';bar.setAttribute('style','margin:8px 0 96px;padding:8px');
   bar.innerHTML=`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="b rpb" id="rpPlay" aria-label="Lecture">▶</button>${SPEEDS.map(s=>`<button class="b sec rpb" data-sp="${s}" aria-label="Vitesse de lecture ×${s}">×${s}</button>`).join('')}<label class="ckrow" style="display:flex;gap:5px;align-items:center;color:var(--tx);font-size:13px;margin:0 0 0 4px"><input type="checkbox" id="rpFol" style="width:auto"> Suivre le bateau</label><button class="b sec rpb" id="rpX" style="margin-left:auto" aria-label="Fermer la relecture">✕</button></div>
@@ -9082,7 +9083,7 @@ const RP=(()=>{
     $('#rpSl').value=st.t1>st.t0?Math.round(1000*(o.t-st.t0)/(st.t1-st.t0)):0;
   }
   function upd(force){
-    if(!st.on)return;st.pos=at(st.t);
+    if(!st.on)return;st.pos=at(st.t);window.RPV=st.pos;
     if(st.follow){MV.auto=false;MV.lat=st.pos.lat;MV.lon=st.pos.lon}
     ui(force);drawFrise();scheduleDraw();
   }
@@ -9114,7 +9115,7 @@ const RP=(()=>{
     setPlay(false);upd(true);window.scrollTo(0,0);
   }
   function close(keep){
-    if(!st.on)return;stopTimers();st.play=false;st.on=false;st.trip=null;st.pts=[];st.log=[];st.tracks=[];st.bg=null;st.pos=null;
+    if(!st.on)return;window.RPV=null;stopTimers();st.play=false;st.on=false;st.trip=null;st.pts=[];st.log=[];st.tracks=[];st.bg=null;st.pos=null;
     document.body.classList.remove('rpOn');bar.classList.add('hide');ban.classList.add('hide');
     const b=$('#rpPlay');b.textContent='▶';
     if(!keep){scheduleDraw();sync()}
