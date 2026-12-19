@@ -1230,6 +1230,37 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   </div>
 </section>
 
+<section id="v-radar">
+  <div class="rdTop"><b style="font-size:18px">Radar</b><span class="pill" id="rdSt"></span><span class="mut" id="rdModel"></span></div>
+  <div id="rdBan" class="rdBan hide" role="status" aria-live="polite"></div>
+  <div class="rdGrid">
+    <div class="rdMain">
+      <div id="rdBox"><canvas id="rdImg" aria-label="Image radar"></canvas><canvas id="rdOv" aria-hidden="true"></canvas></div>
+      <div id="rdLegW" class="rdLegW"><span class="rdLeg" id="rdLeg"></span><span class="rdInt"><small>Faible</small><i id="rdLegI"></i><small>Fort</small></span></div>
+      <div id="rdMeas" class="mut rdMeas" aria-live="polite"></div>
+    </div>
+    <div class="rdSide">
+      <div class="card" id="rdNone"><b>Aucun radar n’est connecté.</b><p class="mut">Le radar Raymarine Quantum se branche en Ethernet sur un Raspberry Pi qui fait tourner un serveur radar ; l’appli lit ensuite son image via Signal K. Indique l’adresse du serveur radar dans Réglages → Radar, ou regarde la démonstration.</p>
+        <div class="row"><button class="b" id="rdDemoGo" type="button">Voir la démonstration</button><button class="b sec" id="rdCfgGo" type="button">Ouvrir les réglages radar</button></div></div>
+      <div class="card" id="rdCmd">
+        <button class="b" id="rdPwr" type="button"><span class="rdBar"></span><span id="rdPwrTx" style="position:relative"></span></button>
+        <div class="mut rdSt" id="rdPwrSt"></div>
+        <div class="rdWarn hide" id="rdWarn">Avant d’émettre : vérifie que personne n’est près de l’antenne (rayonnement).</div>
+        <div class="rdHold hide" id="rdHoldMsg" role="alert">Personne près de l’antenne ? Garde le doigt appuyé…</div>
+        <div class="row rdRange"><button class="b sec" id="rdRngM" type="button" aria-label="Portée −">−</button><div class="rdRv"><small class="mut">Portée</small><b id="rdRng" style="font-family:var(--num)"></b></div><button class="b sec" id="rdRngP" type="button" aria-label="Portée +">+</button></div>
+        <div class="rdChips"><button class="b sec" id="rdHead" type="button"></button><button class="b sec" id="rdAisB" type="button" aria-pressed="true">AIS</button><button class="b sec" id="rdDop" type="button" aria-pressed="false">Doppler</button><button class="b sec" id="rdGzB" type="button" aria-pressed="false">Zone de garde</button><button class="b sec" id="rdClr" type="button">Effacer la mesure</button><button class="b sec" id="rdMapB" type="button">📡 Voir sur la carte</button></div>
+        <button class="b sec" id="rdDemoBtn" type="button" hidden style="margin-top:8px">Simuler une perte de liaison</button>
+      </div>
+      <div class="card" id="rdCtl"></div>
+      <div class="card" id="rdDisp"><b>Affichage</b>
+        <label for="rdPal">Palette</label><select id="rdPal"><option value="green">Vert classique</option><option value="amber">Ambre</option><option value="color">Couleur par intensité</option></select>
+        <div class="mut" style="font-size:12px;margin-top:2px">Nuit rouge (automatique avec le thème rouge)</div>
+        <label for="rdPers">Rémanence</label><select id="rdPers"><option value="1">Courte (1 s)</option><option value="3">Moyenne (3 s)</option><option value="6">Longue (6 s)</option><option value="12">Maximale (pas d’effacement)</option></select></div>
+      <div class="mut rdNote">Le traceur reste la référence de navigation. L’image radar de l’appli est une aide : elle peut avoir quelques secondes de retard et ne remplace ni le traceur ni la veille visuelle.</div>
+    </div>
+  </div>
+</section>
+
 <section id="v-help">
   <div class="row" style="align-items:center;gap:10px;margin-bottom:8px"><button class="b sec" id="helpBack" style="width:auto">← Retour</button><b>Aide</b></div>
   <div id="helpTabs"></div><div id="helpSubs"></div><div id="helpBody" data-notr></div>
@@ -1484,6 +1515,21 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
     <div class="mut" style="margin-top:8px">Les informations de la fiche restent sur cet appareil ; la remarque médicale n’est jamais exportée ni synchronisée. Aide à la décision : ce n’est pas un avis juridique.</div>
     <label>Chef de quart actuel</label><input id="sWChief" type="text" autocomplete="off">
     <div class="mut" style="margin-top:8px">Chaque consigne est facultative. Les alarmes passent par le bandeau d'alarme habituel (son, vibration, silence).</div>
+  </div></details>
+  <details class="sg" data-g="radar"><summary>Radar</summary><div class="sgb">
+    <div class="mut" style="margin-bottom:6px">Le radar Quantum se branche sur un Raspberry Pi (serveur radar), pas directement sur l’appli. Laisse vide l’adresse ci-dessus si le serveur radar est celui de Signal K.</div>
+    <label for="rsHost">Adresse du serveur radar (si différente de Signal K)</label><input id="rsHost" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="raspberrypi.local:3000">
+    <label for="rsPal">Palette</label><select id="rsPal"><option value="green">Vert classique</option><option value="amber">Ambre</option><option value="color">Couleur par intensité</option></select>
+    <label for="rsPers">Rémanence</label><select id="rsPers"><option value="1">Courte (1 s)</option><option value="3">Moyenne (3 s)</option><option value="6">Longue (6 s)</option><option value="12">Maximale (pas d’effacement)</option></select>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="rsMap" style="width:auto"> Afficher la couche radar sur la carte</label>
+    <label for="rsMapA">Transparence de la couche sur la carte (opacité)</label><input type="range" id="rsMapA" min="0.15" max="1" step="0.05" style="padding:0">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="rsGz" style="width:auto"> Alarme si un écho persiste dans la zone de garde</label>
+    <label for="rsGzA">Début du secteur (°, 0 = cap, négatif = bâbord)</label><input id="rsGzA" inputmode="decimal">
+    <label for="rsGzB">Fin du secteur (°)</label><input id="rsGzB" inputmode="decimal">
+    <label for="rsGzD1">Distance mini de la zone (NM)</label><input id="rsGzD1" inputmode="decimal">
+    <label for="rsGzD2">Distance maxi de la zone (NM)</label><input id="rsGzD2" inputmode="decimal">
+    <label for="rsGzN">Tours d’antenne avant l’alarme</label><input id="rsGzN" inputmode="numeric">
+    <button class="b sec" id="rsOpen" type="button" style="margin-top:8px">Ouvrir l’écran radar</button>
   </div></details>
   <details class="sg" data-g="demo"><summary>Mode démo</summary><div class="sgb">
     <div class="mut" style="margin:4px 0 8px">Une navigation fictive mais réaliste : sortie de port au moteur, louvoyage, bon plein, vent arrière, calmes, gîte, marée, batteries… Les trajets créés sont marqués « démo ».</div>
@@ -2007,6 +2053,89 @@ dernière il y a|laatste |last one |letzte vor|última hace
 Connecté mais aucune trame NMEA reçue|Verbonden maar geen NMEA-frames ontvangen|Connected but no NMEA frame received|Verbunden, aber keine NMEA-Frames empfangen|Conectado pero ninguna trama NMEA recibida
 octets|bytes|bytes|Bytes|bytes
 Bus éteint ? Serveur TCP / protocole RAW ?|Bus uit? TCP-server / RAW-protocol?|Bus off? TCP server / RAW protocol?|Bus aus? TCP-Server / RAW-Protokoll?|¿Bus apagado? ¿Servidor TCP / protocolo RAW?
+Radar|Radar|Radar|Radar|Radar
+DÉMO|DEMO|DEMO|DEMO|DEMO
+DÉMONSTRATION|DEMONSTRATIE|DEMONSTRATION|DEMONSTRATION|DEMOSTRACIÓN
+VEILLE|STAND-BY|STANDBY|STANDBY|ESPERA
+Préparation…|Opstarten…|Warming up…|Aufwärmen…|Preparando…
+IMAGE FIGÉE|BEELD VASTGEZET|FROZEN IMAGE|BILD EINGEFROREN|IMAGEN CONGELADA
+Âge|Leeftijd|Age|Alter|Antigüedad
+âge|leeftijd|age|Alter|antigüedad
+CAP EN HAUT|KOERS BOVEN|HEAD UP|KURS OBEN|PROA ARRIBA
+NORD EN HAUT|NOORD BOVEN|NORTH UP|NORD OBEN|NORTE ARRIBA
+Cap en haut|Koers boven|Head up|Kurs oben|Proa arriba
+Nord en haut|Noord boven|North up|Nord oben|Norte arriba
+Radar : écho persistant dans la zone de garde|Radar: echo blijft in de bewakingszone|Radar: persistent echo in the guard zone|Radar: anhaltendes Echo in der Wachzone|Radar: eco persistente en la zona de guardia
+Touche l’image pour mesurer (relèvement et distance).|Tik op het beeld om te meten (peiling en afstand).|Touch the image to measure (bearing and distance).|Bild berühren zum Messen (Peilung und Entfernung).|Toca la imagen para medir (demora y distancia).
+Relèvement vrai|Ware peiling|True bearing|Rechtweisende Peilung|Demora verdadera
+relatif|relatief|relative|relativ|relativa
+Distance|Afstand|Distance|Entfernung|Distancia
+Le serveur n’annonce aucun radar.|De server meldt geen radar.|The server announces no radar.|Der Server meldet kein Radar.|El servidor no anuncia ningún radar.
+Serveur radar injoignable|Radarserver onbereikbaar|Radar server unreachable|Radarserver nicht erreichbar|Servidor de radar inaccesible
+Commande refusée par le radar|Commando geweigerd door de radar|Command refused by the radar|Befehl vom Radar abgelehnt|Orden rechazada por el radar
+Commande non transmise|Commando niet verzonden|Command not sent|Befehl nicht gesendet|Orden no enviada
+Le radar n’a pas confirmé le changement d’état.|De radar heeft de statuswijziging niet bevestigd.|The radar did not confirm the state change.|Das Radar hat den Zustandswechsel nicht bestätigt.|El radar no ha confirmado el cambio de estado.
+Réglages du radar|Radarinstellingen|Radar settings|Radar-Einstellungen|Ajustes del radar
+Réglages avancés et informations|Geavanceerde instellingen en info|Advanced settings and information|Erweiterte Einstellungen und Infos|Ajustes avanzados e información
+Auto|Auto|Auto|Auto|Auto
+connexion…|verbinden…|connecting…|Verbindung…|conectando…
+liaison perdue|verbinding verbroken|link lost|Verbindung verloren|enlace perdido
+aucun radar|geen radar|no radar|kein Radar|ningún radar
+Liaison radar perdue : image figée|Radarverbinding verbroken: beeld vastgezet|Radar link lost: image frozen|Radarverbindung verloren: Bild eingefroren|Enlace de radar perdido: imagen congelada
+Démonstration : image simulée, aucun radar réel n’est connecté.|Demonstratie: gesimuleerd beeld, geen echte radar verbonden.|Demonstration: simulated image, no real radar connected.|Demonstration: simuliertes Bild, kein echtes Radar verbunden.|Demostración: imagen simulada, ningún radar real conectado.
+Le radar se prépare…|De radar start op…|The radar is warming up…|Das Radar wärmt auf…|El radar se está preparando…
+Envoi de la commande…|Commando verzenden…|Sending command…|Befehl wird gesendet…|Enviando la orden…
+Passer en veille|Naar stand-by|Switch to standby|Auf Standby schalten|Pasar a espera
+Maintenir pour émettre|Ingedrukt houden om te zenden|Hold to transmit|Zum Senden gedrückt halten|Mantener para emitir
+État inconnu|Status onbekend|Unknown state|Zustand unbekannt|Estado desconocido
+État lu sur le radar|Status gelezen van de radar|State read from the radar|Vom Radar gelesener Zustand|Estado leído del radar
+émission|zenden|transmitting|Senden|emisión
+veille|stand-by|standby|Standby|espera
+préparation|opstarten|warming up|Aufwärmen|preparación
+éteint|uit|off|aus|apagado
+Se rapproche|Nadert|Approaching|Nähert sich|Se acerca
+S’éloigne|Verwijdert zich|Receding|Entfernt sich|Se aleja
+Faible|Zwak|Weak|Schwach|Débil
+Couche radar indisponible en vue 3D : repasse en vue à plat.|Radarlaag niet beschikbaar in 3D-weergave: ga terug naar vlakke weergave.|Radar layer unavailable in 3D view: switch back to the flat view.|Radar-Ebene in der 3D-Ansicht nicht verfügbar: zurück zur flachen Ansicht.|Capa de radar no disponible en vista 3D: vuelve a la vista plana.
+Aucun radar configuré : active la démonstration dans l’écran Radar.|Geen radar ingesteld: start de demonstratie in het Radarscherm.|No radar configured: start the demonstration in the Radar screen.|Kein Radar eingerichtet: Demonstration im Radar-Bildschirm starten.|Ningún radar configurado: activa la demostración en la pantalla Radar.
+Radar (démonstration)|Radar (demonstratie)|Radar (demonstration)|Radar (Demonstration)|Radar (demostración)
+Aucun radar n’est connecté.|Er is geen radar verbonden.|No radar is connected.|Es ist kein Radar verbunden.|No hay ningún radar conectado.
+Le radar Raymarine Quantum se branche en Ethernet sur un Raspberry Pi qui fait tourner un serveur radar ; l’appli lit ensuite son image via Signal K. Indique l’adresse du serveur radar dans Réglages → Radar, ou regarde la démonstration.|De Raymarine Quantum-radar wordt via Ethernet op een Raspberry Pi met een radarserver aangesloten; de app leest het beeld daarna via Signal K. Geef het adres van de radarserver op bij Instellingen → Radar, of bekijk de demonstratie.|The Raymarine Quantum radar connects by Ethernet to a Raspberry Pi running a radar server; the app then reads its image through Signal K. Enter the radar server address in Settings → Radar, or watch the demonstration.|Das Raymarine-Quantum-Radar wird per Ethernet an einen Raspberry Pi mit Radarserver angeschlossen; die App liest das Bild dann über Signal K. Gib die Adresse des Radarservers unter Einstellungen → Radar ein oder sieh dir die Demonstration an.|El radar Raymarine Quantum se conecta por Ethernet a una Raspberry Pi con un servidor de radar; la app lee después su imagen mediante Signal K. Indica la dirección del servidor de radar en Ajustes → Radar o mira la demostración.
+Voir la démonstration|Demonstratie bekijken|Watch the demonstration|Demonstration ansehen|Ver la demostración
+Ouvrir les réglages radar|Radarinstellingen openen|Open radar settings|Radar-Einstellungen öffnen|Abrir los ajustes del radar
+Avant d’émettre : vérifie que personne n’est près de l’antenne (rayonnement).|Controleer vóór het zenden dat niemand bij de antenne staat (straling).|Before transmitting, check that nobody is near the antenna (radiation).|Vor dem Senden prüfen, dass sich niemand in der Nähe der Antenne befindet (Strahlung).|Antes de emitir, comprueba que no hay nadie cerca de la antena (radiación).
+Personne près de l’antenne ? Garde le doigt appuyé…|Niemand bij de antenne? Blijf drukken…|Nobody near the antenna? Keep pressing…|Niemand an der Antenne? Weiter gedrückt halten…|¿Nadie cerca de la antena? Sigue pulsando…
+Portée|Bereik|Range|Bereich|Alcance
+Portée −|Bereik −|Range −|Bereich −|Alcance −
+Portée +|Bereik +|Range +|Bereich +|Alcance +
+AIS|AIS|AIS|AIS|AIS
+Doppler|Doppler|Doppler|Doppler|Doppler
+Zone de garde|Bewakingszone|Guard zone|Wachzone|Zona de guardia
+Effacer la mesure|Meting wissen|Clear measurement|Messung löschen|Borrar la medida
+Simuler une perte de liaison|Verbindingsverlies simuleren|Simulate a link loss|Verbindungsverlust simulieren|Simular una pérdida de enlace
+Affichage|Weergave|Display|Anzeige|Visualización
+Palette|Palet|Palette|Palette|Paleta
+Vert classique|Klassiek groen|Classic green|Klassisch grün|Verde clásico
+Ambre|Amber|Amber|Bernstein|Ámbar
+Couleur par intensité|Kleur per intensiteit|Colour by intensity|Farbe nach Intensität|Color por intensidad
+Nuit rouge (automatique avec le thème rouge)|Rode nacht (automatisch met het rode thema)|Red night (automatic with the red theme)|Rote Nacht (automatisch mit rotem Thema)|Noche roja (automática con el tema rojo)
+Rémanence|Nagloei|Persistence|Nachleuchten|Persistencia
+Courte (1 s)|Kort (1 s)|Short (1 s)|Kurz (1 s)|Corta (1 s)
+Moyenne (3 s)|Gemiddeld (3 s)|Medium (3 s)|Mittel (3 s)|Media (3 s)
+Longue (6 s)|Lang (6 s)|Long (6 s)|Lang (6 s)|Larga (6 s)
+Maximale (pas d’effacement)|Maximaal (niet wissen)|Maximum (no fading)|Maximal (kein Ausblenden)|Máxima (sin desvanecer)
+Le traceur reste la référence de navigation. L’image radar de l’appli est une aide : elle peut avoir quelques secondes de retard et ne remplace ni le traceur ni la veille visuelle.|De kaartplotter blijft de navigatiereferentie. Het radarbeeld in de app is een hulpmiddel: het kan enkele seconden vertraagd zijn en vervangt noch de plotter noch de uitkijk.|The chartplotter remains the navigation reference. The radar image in the app is an aid: it may lag by a few seconds and replaces neither the chartplotter nor a visual lookout.|Der Kartenplotter bleibt die Navigationsreferenz. Das Radarbild in der App ist eine Hilfe: Es kann einige Sekunden verzögert sein und ersetzt weder den Plotter noch den Ausguck.|El plotter sigue siendo la referencia de navegación. La imagen de radar de la app es una ayuda: puede llegar con algunos segundos de retraso y no sustituye al plotter ni a la vigilancia visual.
+Adresse du serveur radar (si différente de Signal K)|Adres van de radarserver (indien anders dan Signal K)|Radar server address (if different from Signal K)|Adresse des Radarservers (falls abweichend von Signal K)|Dirección del servidor de radar (si difiere de Signal K)
+Transparence de la couche sur la carte (opacité)|Transparantie van de laag op de kaart (dekking)|Chart layer transparency (opacity)|Transparenz der Ebene auf der Karte (Deckkraft)|Transparencia de la capa en la carta (opacidad)
+Afficher la couche radar sur la carte|Radarlaag op de kaart tonen|Show the radar layer on the chart|Radar-Ebene auf der Karte zeigen|Mostrar la capa de radar en la carta
+Alarme si un écho persiste dans la zone de garde|Alarm als een echo in de bewakingszone blijft|Alarm if an echo persists in the guard zone|Alarm, wenn ein Echo in der Wachzone bleibt|Alarma si un eco persiste en la zona de guardia
+Début du secteur (°, 0 = cap, négatif = bâbord)|Begin van de sector (°, 0 = koers, negatief = bakboord)|Sector start (°, 0 = heading, negative = port)|Sektorbeginn (°, 0 = Kurs, negativ = Backbord)|Inicio del sector (°, 0 = rumbo, negativo = babor)
+Fin du secteur (°)|Einde van de sector (°)|Sector end (°)|Sektorende (°)|Fin del sector (°)
+Distance mini de la zone (NM)|Minimale afstand van de zone (NM)|Zone minimum distance (NM)|Mindestentfernung der Zone (NM)|Distancia mínima de la zona (NM)
+Distance maxi de la zone (NM)|Maximale afstand van de zone (NM)|Zone maximum distance (NM)|Höchstentfernung der Zone (NM)|Distancia máxima de la zona (NM)
+Tours d’antenne avant l’alarme|Antenneomwentelingen vóór het alarm|Antenna turns before the alarm|Antennenumdrehungen vor dem Alarm|Vueltas de antena antes de la alarma
+Ouvrir l’écran radar|Radarscherm openen|Open the radar screen|Radar-Bildschirm öffnen|Abrir la pantalla de radar
+Le radar Quantum se branche sur un Raspberry Pi (serveur radar), pas directement sur l’appli. Laisse vide l’adresse ci-dessus si le serveur radar est celui de Signal K.|De Quantum-radar wordt op een Raspberry Pi (radarserver) aangesloten, niet rechtstreeks op de app. Laat het adres hierboven leeg als de radarserver die van Signal K is.|The Quantum radar connects to a Raspberry Pi (radar server), not directly to the app. Leave the address above empty if the radar server is the Signal K one.|Das Quantum-Radar wird an einen Raspberry Pi (Radarserver) angeschlossen, nicht direkt an die App. Lass die Adresse oben leer, wenn der Radarserver der von Signal K ist.|El radar Quantum se conecta a una Raspberry Pi (servidor de radar), no directamente a la app. Deja vacía la dirección de arriba si el servidor de radar es el de Signal K.
 Saisis d'abord l'adresse du Cerbo.|Vul eerst het adres van de Cerbo in.|Enter the Cerbo address first.|Gib zuerst die Adresse des Cerbo ein.|Introduce primero la dirección del Cerbo.
 Adresse invalide|Ongeldig adres|Invalid address|Ungültige Adresse|Dirección no válida
 Pas de réponse en 5 s|Geen antwoord binnen 5 s|No answer within 5 s|Keine Antwort in 5 s|Sin respuesta en 5 s
@@ -11866,6 +11995,53 @@ window.L2={select,top,wxGroup};
  #mapMore .mmC>.b[aria-pressed=true],#mapMore .mmC>.b.on{outline:2px solid var(--acc)}
  #mapMore .mmC>span{font-size:11px;line-height:1.15;color:var(--mut);text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
+/* @@RADAR : écran radar (bloc dédié) */
+nav [data-v=radar]{display:none}
+@media(min-width:1000px){.lk-relief nav [data-v=radar]{display:flex;order:2}}
+#v-radar [hidden]{display:none!important}
+#v-radar .rdTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#v-radar .rdGrid{display:grid;gap:12px}
+#rdBox{position:relative;width:100%;aspect-ratio:1/1;border-radius:20px;background:#03080a;border:1px solid var(--line);box-shadow:inset 0 0 40px rgba(0,0,0,.8);overflow:hidden;touch-action:none}
+#rdBox::before{content:"";position:absolute;left:6.5%;top:6.5%;width:87%;height:87%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0c2a18 0,#06160d 55%,#030b07 100%);box-shadow:0 0 0 2px #0d1f15,0 0 28px rgba(60,255,120,.12),inset 0 0 36px rgba(0,0,0,.75)}
+[data-theme=red] #rdBox::before{background:radial-gradient(circle at 50% 50%,#240606 0,#120303 55%,#070101 100%);box-shadow:0 0 0 2px #2a0a0a,inset 0 0 36px rgba(0,0,0,.75)}
+#rdImg{position:absolute;left:6.5%;top:6.5%;width:87%;height:87%;border-radius:50%;pointer-events:none}
+#rdOv{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
+#rdBox.rdLost #rdImg{filter:grayscale(1) brightness(.55)}
+#v-radar .rdBan{padding:9px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;border:1px solid var(--line);background:var(--surf2);color:var(--tx)}
+#v-radar .rdBan.bad{border-color:var(--bad);color:var(--bad)}
+#v-radar .rdBan.warn{border-color:var(--warn);color:var(--warn)}
+#v-radar .rdBan.demo{border-color:var(--acc);color:var(--acc)}
+#v-radar .rdLegW{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:13px}
+#v-radar .rdLeg span{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+#v-radar .rdLeg i{display:inline-block;width:14px;height:14px;border-radius:3px}
+#v-radar .rdInt{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+#v-radar .rdInt i{display:inline-block;width:90px;height:10px;border-radius:5px}
+#v-radar .rdMeas{margin-top:6px;min-height:20px;font-size:13px}
+#rdPwr{position:relative;overflow:hidden;min-height:52px;font-weight:700}
+#rdPwr .rdBar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28)}
+#rdPwr.hold .rdBar{width:100%;transition:width 1.2s linear}
+#rdPwr:disabled{opacity:.6}
+#v-radar .rdSt{font-size:12px;margin:6px 0 0}
+#v-radar .rdWarn{margin-top:6px;font-size:13px;color:var(--warn)}
+#v-radar .rdHold{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);font-weight:600;font-size:14px}
+#v-radar .rdRange{align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
+#v-radar .rdRange .b{width:56px;min-height:48px;font-size:22px;padding:0}
+#v-radar .rdRv{display:flex;flex-direction:column;align-items:center;flex:1}
+#v-radar .rdRv b{font-size:22px}
+#v-radar .rdChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#v-radar .rdChips .b{flex:1 1 calc(50% - 8px);width:auto;min-height:44px;padding:8px 10px}
+#v-radar .rdChips .b[aria-pressed=true]{outline:2px solid var(--acc)}
+#v-radar .rdRow{margin-top:8px}
+#v-radar .rrl{display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px}
+#v-radar .rrl label{margin:0;text-align:left}
+#v-radar .rdAuto{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+#v-radar .rdAuto input{width:auto}
+#v-radar .rdNote{font-size:12px;margin:2px 4px 14px}
+#v-radar .card{margin-top:0;margin-bottom:10px}
+@media(min-width:1000px){
+ #v-radar .rdGrid{grid-template-columns:minmax(0,calc(100vh - 305px)) minmax(300px,420px);justify-content:center;align-items:start}
+ #v-radar .rdSide{max-height:calc(100vh - 235px);overflow:auto;padding-right:2px}
+}
 </style>
 <script>
 /* @@MC-JS : boutons de carte discrets sur petit écran */
@@ -11894,6 +12070,542 @@ window.L2={select,top,wxGroup};
   addEventListener('resize',apply);try{new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}try{GOX.push(v=>{if(v==='map'){close();setTimeout(()=>{apply();wake()},80)}else close()})}catch(e){}
   apply();wake();
 })();
+</script>
+<script>
+/* @@RADAR-JS : écran radar, couche carte, simulateur de démonstration et client de l'interface radar Signal K */
+const RDR=(()=>{
+'use strict';
+const NM=1852,TAU=Math.PI*2,rad=D2R;
+const rc={host:()=>String(cfg.radarHost||'').trim().replace(/^[a-z]+:\/\//i,'').replace(/\/.*$/,''),pal:()=>cfg.radarPal||'green',pers:()=>cfg.radarPers!=null?+cfg.radarPers:3,
+  mapA:()=>cfg.radarMapA!=null?+cfg.radarMapA:0.65,map:()=>cfg.radarMap===true,north:()=>cfg.radarNorth===true,ais:()=>cfg.radarAis!==false,
+  gzOn:()=>cfg.radarGz===true,gzA:()=>cfg.radarGzA!=null?+cfg.radarGzA:-30,gzB:()=>cfg.radarGzB!=null?+cfg.radarGzB:30,gzD1:()=>cfg.radarGzD1!=null?+cfg.radarGzD1:0.3,gzD2:()=>cfg.radarGzD2!=null?+cfg.radarGzD2:2,gzN:()=>Math.max(1,+cfg.radarGzN||3)};
+const $r=s=>document.getElementById(s);
+const mod=(a,n)=>((a%n)+n)%n;
+const fmtNM=m=>{const n=m/NM,F={0.125:'1/8',0.25:'1/4',0.375:'3/8',0.5:'1/2',0.75:'3/4'},k=Math.round(n*1000)/1000;return(F[k]||(+n.toFixed(2)).toLocaleString(LOC()))+' NM'};
+const hdgOwn=()=>(R.mode==='sim'&&SIM.sc.own&&SIM.sc.own.hdg!=null)?SIM.sc.own.hdg:fresh('hdg')?D.hdg:(fresh('cog')?D.cog:0);
+
+/* ================= Couche d'adaptation à l'interface radar Signal K =================
+   Tout ce qui vient de la documentation ET tout ce qui est SUPPOSÉ est isolé ici (voir le rapport).
+   Documenté : https://demo.signalk.org/documentation/Developing/REST_APIs/Radar_API.html
+   SUPPOSÉ  : identifiant de contrôle = champ « id » texte sinon « name » ; corps des PUT {value,auto} ; valeurs de « power ». */
+const RDA={
+  listPath:'/signalk/v2/api/vessels/self/radars',
+  parseList(j){j=j||{};const src=j.radars!==undefined?j.radars:j,out=[];
+    if(Array.isArray(src))src.forEach((r,i)=>out.push({id:String(r.id??r.radarId??i),...r}));
+    else if(src&&typeof src==='object')Object.keys(src).forEach(k=>{if(src[k]&&typeof src[k]==='object')out.push({id:k,...src[k]})});
+    return out.map(r=>({id:r.id,name:r.name||[r.brand,r.model].filter(Boolean).join(' ')||r.id,brand:r.brand||'',model:r.model||'',spokes:r.spokeDataUrl||r.streamUrl||''}))},
+  ctlKey:c=>typeof c.id==='string'?c.id:(c.name||c.key||String(c.id)),
+  descs(c){const d=c.descriptions||c.values||null,o={};
+    if(Array.isArray(d))d.forEach((x,i)=>{if(x&&typeof x==='object')o[x.value??x.id??i]=x.label??x.name??x.description??String(x.value);else o[i]=String(x)});
+    else if(d&&typeof d==='object')Object.keys(d).forEach(k=>o[k]=String(d[k]));return o},
+  parseCaps(j){j=j||{};if(j.capabilities)j=j.capabilities;const ch={...j,...(j.characteristics||{})};
+    const caps={ranges:(ch.supportedRanges||[]).map(Number).filter(x=>x>0).sort((a,b)=>a-b),minRange:+ch.minRange||0,maxRange:+ch.maxRange||0,
+      S:+ch.spokesPerRevolution||2048,LEN:+(ch.maxSpokeLength||ch.maxSpokeLen)||1024,doppler:!!ch.hasDoppler,model:[j.make||j.brand,j.model].filter(Boolean).join(' '),controls:[]};
+    const lg=j.legend&&!Array.isArray(j.legend)?j.legend:{};
+    caps.leg={pc:+lg.pixelColors||16,lo:lg.lowReturn??1,me:lg.mediumReturn??8,st:lg.strongReturn??13,bd:lg.targetBorder??17,da:lg.dopplerApproaching??18,dr:lg.dopplerReceding??19,hs:lg.historyStart??20};
+    (Array.isArray(j.controls)?j.controls:Object.keys(j.controls||{}).map(k=>({id:k,...j.controls[k]}))).forEach(c=>{
+      const dt=String(c.dataType||c.type||'').toLowerCase(),key=RDA.ctlKey(c),ds=RDA.descs(c),rg=c.range||{};
+      const type=dt==='number'?'num':dt==='enum'?'enum':(dt==='boolean'||dt==='bool')?'bool':dt==='button'?'btn':dt==='string'?'str':'other';
+      let valid=Array.isArray(c.validValues)?c.validValues.slice():null;
+      if(type==='enum'&&!valid)valid=Object.keys(ds).map(k=>isNaN(+k)?k:+k);
+      caps.controls.push({key,label:String(c.name&&isNaN(+c.name)?c.name:key),type,min:c.minValue??rg.min??0,max:c.maxValue??rg.max??100,step:c.stepValue??rg.step??1,unit:c.units||c.unit||'',
+        auto:!!(c.hasAuto||(c.modes&&c.modes.includes&&c.modes.includes('auto'))),ro:!!(c.isReadOnly||c.readOnly),cat:c.category||'base',
+        opts:(valid||[]).map(v=>({v,t:ds[v]!==undefined?ds[v]:String(v)}))})});
+    return caps},
+  parseControls(j){const o={};j=j||{};if(j.controls)j=j.controls;Object.keys(j).forEach(k=>{const v=j[k];o[k]=(v&&typeof v==='object')?{value:v.value,auto:!!v.auto}:{value:v,auto:false}});return o},
+  role(c){const k=c.key.toLowerCase();return k==='power'||/^(power|status|state)$/.test(k)?'power':k==='range'?'range':k==='gain'?'gain':/^sea/.test(k)?'sea':/^rain/.test(k)?'rain':/doppler/.test(k)&&!/zone|track|auto/.test(k)&&(c.type==='enum'||c.type==='bool')?'doppler':''},
+  /* état d'émission : valeurs texte, ou numériques selon la doc (0 arrêt, 1 veille, 2 émission, 3 préparation) */
+  powerState(v,c){if(v==null)return'';let t=v;if(typeof v==='number'||/^\d+$/.test(String(v))){const o=c&&c.opts.find(x=>+x.v===+v);t=o?o.t:['off','standby','transmit','warming'][+v]||''}
+    t=String(t).toLowerCase();return/stand|veille/.test(t)?'standby':/transmit|émi|emi|tx|on$/.test(t)&&!/off/.test(t)?'transmit':/prepar|warm|spin|start|préparation/.test(t)?'warming':/off|arr/.test(t)?'off':t},
+  powerValue(c,state){const o=c&&c.opts.find(x=>RDA.powerState(x.v,c)===state);return o?o.v:(state==='transmit'?2:1)},
+  body:(c,val,auto)=>auto?{auto:true}:{value:val,...(c&&c.auto?{auto:false}:{})}
+};
+/* décodeur protobuf minimal : RadarMessage { repeated Spoke spokes = 2 } ; Spoke { angle=1 bearing=2 range=3 time=4 data=5 lat=6 lon=7 } (doc Signal K) */
+function pbDecode(u8){
+  const out=[],n=u8.length;let p=0;
+  const vi=()=>{let r=0,m=1,b;do{b=u8[p++];r+=(b&127)*m;m*=128}while((b&128)&&p<n);return r};
+  while(p<n){const t=vi(),f=Math.floor(t/8),w=t&7;
+    if(f===2&&w===2){const l=vi(),e=p+l,s={};
+      while(p<e){const t2=vi(),f2=Math.floor(t2/8),w2=t2&7;
+        if(w2===0){const v=vi();if(f2===1)s.angle=v;else if(f2===2)s.bearing=v;else if(f2===3)s.range=v;else if(f2===4)s.time=v}
+        else if(w2===2){const l2=vi();if(f2===5)s.data=u8.slice(p,p+l2);p+=l2}
+        else if(w2===1){if(f2===6||f2===7){const v=new DataView(u8.buffer,u8.byteOffset+p,8).getFloat64(0,true);if(f2===6)s.lat=v;else s.lon=v}p+=8}
+        else if(w2===5)p+=4;else p=e}
+      p=e;if(s.data&&s.angle!=null)out.push(s)}
+    else if(w===0)vi();else if(w===1)p+=8;else if(w===2){const l=vi();p+=l}else if(w===5)p+=4;else p=n}
+  return out}
+function workerMain(){
+  let ws=null,q=[],tm=0;
+  const flush=()=>{tm=0;if(!q.length)return;const l=q;q=[];postMessage({t:'spokes',list:l},l.map(s=>s.data.buffer))};
+  onmessage=e=>{const m=e.data;
+    if(m.t==='open'){try{if(ws){ws.onclose=null;ws.close()}}catch(x){}
+      try{ws=new WebSocket(m.url);ws.binaryType='arraybuffer'}catch(x){postMessage({t:'state',s:'error'});return}
+      ws.onopen=()=>postMessage({t:'state',s:'open'});ws.onclose=()=>postMessage({t:'state',s:'closed'});ws.onerror=()=>postMessage({t:'state',s:'error'});
+      ws.onmessage=ev=>{if(typeof ev.data==='string')return;let l;try{l=pbDecode(new Uint8Array(ev.data))}catch(x){return}for(const s of l)q.push(s);if(!tm)tm=setTimeout(flush,30)}}
+    else if(m.t==='close'){try{ws.onclose=null;ws.close()}catch(x){}ws=null}}}
+const WK_SRC='const pbDecode='+pbDecode.toString()+';('+workerMain.toString()+')()';
+
+/* ================= État commun (même chemin d'affichage pour la démo et le réel) ================= */
+const R={mode:'none',link:'idle',caps:null,ctl:{},S:0,LEN:0,buf:null,ts:null,rangeM:0,power:'',lastSpoke:0,lastAng:0,sweep:0,rev:0,revT:0,hdgSeen:0,msg:'',since:0,perf:0,perfN:0,forceDemo:false,drop:false,lastFrame:0,pend:null};
+function alloc(S,LEN){if(R.S===S&&R.LEN===LEN&&R.buf)return;R.S=S;R.LEN=LEN;R.buf=new Uint8Array(S*LEN);R.ts=new Float64Array(S);lutKey='';}
+function clearBuf(){if(R.buf){R.buf.fill(0);R.ts.fill(0)}}
+function legend(){return(R.caps&&R.caps.leg)||{pc:16,lo:1,me:8,st:13,bd:17,da:18,dr:19,hs:20}}
+/* injecte des rayons : rangés par relèvement vrai (stabilisé nord) pour pouvoir tourner l'image à volonté */
+function ingest(list,hdg){
+  if(!list||!list.length)return;const now=performance.now();
+  for(const s of list){const d=s.data;if(!d||!d.length)continue;
+    if(!R.S||!R.buf){alloc((R.caps&&R.caps.S)||1024,d.length)}
+    if(d.length!==R.LEN)alloc(R.S,d.length);
+    if(s.range&&Math.abs(s.range-R.rangeM)>1){R.rangeM=s.range;clearBuf()}
+    const S=R.S,a=s.angle%S,hi=Math.round((hdg!=null?hdg:R.hdgSeen)/360*S);
+    if(a<R.lastAng-S/2){R.rev++;R.revT=now;gzScan()}   // tour terminé : on analyse AVANT d'écrire le premier rayon du suivant
+    const idx=s.bearing!=null?s.bearing%S:(a+hi)%S;
+    R.buf.set(d.length===R.LEN?d:d.subarray(0,R.LEN),idx*R.LEN);R.ts[idx]=now;R.sweep=idx;
+    R.lastAng=a;R.lastSpoke=now}
+}
+
+/* ================= Simulateur (démonstration) : produit des rayons au même format que le flux réel ================= */
+const SIM=(()=>{
+  const REF={lat:47.4,lon:-3.3},KY=111320,KX=KY*Math.cos(REF.lat*rad),CELL=150;
+  const RANGES=[0.25,0.5,0.75,1,1.5,2,3,4,6,8,12,16,24].map(n=>Math.round(n*NM));
+  const S0=1024,L0=512,RPS=0.4;    // 24 tr/min
+  const sc={own:null,land:true,buoys:true,rain:true,noise:true,sea:true,ais:true,fish:true,extra:[]};
+  const st={power:2,range:Math.round(6*NM),gain:{value:50,auto:true},sea:{value:40,auto:true},rain:{value:0,auto:false},doppler:{value:1},ir:{value:1},te:{value:0}};
+  let warmT=0,seed=12345,last=0,cursor=0,G=null,warmMs=3000,ctx=null;
+  const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};
+  const hh=(a,b)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  const toXY=(la,lo)=>[(lo-REF.lon)*KX,(la-REF.lat)*KY];
+  const blob=(la,lo,rla,rlo,n,sd)=>{const p=[];for(let i=0;i<n;i++){const a=i/n*TAU,k=1+0.22*Math.sin(a*3+sd)+0.12*Math.sin(a*5+sd*2.1);p.push([la+rla*k*Math.cos(a),lo+rlo*k*Math.sin(a)])}return p};
+  const POLY=[
+    [[47.95,-4.2],[47.95,-2.4],[47.56,-2.4],[47.575,-2.58],[47.55,-2.72],[47.58,-2.85],[47.545,-2.97],[47.565,-3.05],[47.53,-3.095],[47.49,-3.105],[47.455,-3.115],[47.45,-3.14],[47.50,-3.155],[47.55,-3.20],[47.58,-3.25],[47.60,-3.33],[47.585,-3.42],[47.62,-3.52],[47.66,-3.60],[47.70,-3.75],[47.75,-3.9],[47.8,-4.2]],
+    blob(47.335,-3.21,0.038,0.095,16,1.3),blob(47.390,-2.955,0.012,0.03,10,2.2),blob(47.340,-2.87,0.008,0.018,9,0.7),blob(47.635,-3.45,0.02,0.05,11,3.1),blob(47.435,-3.16,0.0035,0.006,7,1.1)];
+  const BUOYS=[[47.470,-3.020],[47.430,-3.040],[47.395,-3.085],[47.30,-3.085],[47.50,-3.40],[47.43,-3.45],[47.36,-3.30],[47.25,-3.35],[47.52,-3.27],[47.31,-2.90]];
+  const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,u=l2?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2)):0,qx=ax+u*dx-px,qy=ay+u*dy-py;return qx*qx+qy*qy};
+  /* trait de côte : champ de distance signée (m, négatif = terre) sur une grille de 150 m, calculé une fois */
+  function build(){if(G)return G;
+    const poly=POLY.map(p=>p.map(q=>toXY(q[0],q[1]))),x0=(-4.05-REF.lon)*KX,x1=(-2.55-REF.lon)*KX,y0=(46.95-REF.lat)*KY,y1=(47.85-REF.lat)*KY;
+    const w=Math.ceil((x1-x0)/CELL),h=Math.ceil((y1-y0)/CELL),sd=new Float32Array(w*h);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const px=x0+i*CELL,py=y0+j*CELL;let d=1e12,ins=false;
+      for(const P of poly){let c=false;for(let a=0,b=P.length-1;a<P.length;b=a++){const A=P[a],B=P[b];
+        if((A[1]>py)!==(B[1]>py)&&px<(B[0]-A[0])*(py-A[1])/(B[1]-A[1])+A[0])c=!c;
+        const e=segD(px,py,A[0],A[1],B[0],B[1]);if(e<d)d=e}if(c)ins=true}
+      d=Math.sqrt(d);sd[j*w+i]=ins?-d:d}
+    G={w,h,x0,y0,sd};return G}
+  const sdAt=(x,y)=>{const g=G,fx=(x-g.x0)/CELL,fy=(y-g.y0)/CELL,i=Math.floor(fx),j=Math.floor(fy);if(i<0||j<0||i>=g.w-1||j>=g.h-1)return 1e5;
+    const u=fx-i,v=fy-j,s=g.sd,k=j*g.w+i;return(s[k]*(1-u)+s[k+1]*u)*(1-v)+(s[k+g.w]*(1-u)+s[k+g.w+1]*u)*v};
+  const gainN=()=>st.gain.auto?0.55:st.gain.value/100,seaN=()=>st.sea.auto?0.5:st.sea.value/100,rainN=()=>st.rain.auto?0.3:st.rain.value/100;
+  const own=()=>{if(sc.own)return sc.own;const la=fresh('lat')?D.lat:DEMO.start.lat,lo=fresh('lon')?D.lon:DEMO.start.lon;
+    return{lat:la,lon:lo,hdg:hdgOwn(),tws:fresh('tws')?D.tws:12}};
+  /* cibles : AIS simulé de l'appli (écho cohérent avec position et route), bouées, bateau de pêche sans AIS, cibles de test */
+  function targets(o,t){const T=[],ox=toXY(o.lat,o.lon);
+    const add=(la,lo,sog,cog,size,str,kind)=>{const p=toXY(la,lo);T.push({x:p[0]-ox[0],y:p[1]-ox[1],vx:sog*0.5144*Math.sin(cog*rad),vy:sog*0.5144*Math.cos(cog*rad),size,str,kind})};
+    if(sc.ais){try{aisList().forEach(a=>{if(a.lat==null)return;const L=a.len||(a.cls==='A'?(a.type>=70?180:90):a.type===30?22:11);add(a.lat,a.lon,a.sog||0,a.cog||0,L,Math.min(1,0.45+Math.log10(L)*0.28),'ais')})}catch(e){}}
+    if(sc.buoys)BUOYS.forEach(b=>add(b[0],b[1],0,0,5,0.62,'buoy'));
+    if(sc.fish){const k=t/3600/60*2.2;add(47.43+k*Math.cos(40*rad),-3.30+k*Math.sin(40*rad)/Math.cos(47.4*rad),2.2,40,14,0.55,'fish')}
+    sc.extra.forEach(e=>{const p=toXY(e.lat,e.lon);T.push({x:p[0]-ox[0],y:p[1]-ox[1],vx:(e.sog||0)*0.5144*Math.sin((e.cog||0)*rad),vy:(e.sog||0)*0.5144*Math.cos((e.cog||0)*rad),size:e.size||30,str:e.str!=null?e.str:0.9,kind:'x'})});
+    return T}
+  function rainCells(o,t){if(!sc.rain)return[];const ox=toXY(o.lat,o.lon),dr=t*3.1;
+    return[[-3.35,47.40,4.6*NM,0.9],[-2.8,47.22,2.4*NM,0.7]].map(c=>({x:(c[0]-REF.lon)*KX+dr*Math.sin(70*rad)-ox[0],y:(c[1]-REF.lat)*KY+dr*Math.cos(70*rad)-ox[1],r:c[2],a:c[3]}))}
+  function frame(t){const o=own(),T=targets(o,t),ox=toXY(o.lat,o.lon);
+    const T2=T.map(q=>{const r=Math.hypot(q.x,q.y),b=Math.atan2(q.x,q.y);let dop=0;
+      if(st.doppler.value&&r>1){const vr=(q.vx*q.x+q.vy*q.y)/r;dop=vr<-0.8?-1:vr>0.8?1:0}   // vitesse radiale de la cible sur le fond (sans notre propre mouvement)
+      return{r,b:mod(b,TAU),hw:Math.max(3.8*rad,Math.atan2(q.size*0.5,r)),hr:Math.max(q.size*0.5,28),str:q.str,dop}}).filter(q=>q.r>20);
+    ctx={o,ox,T:T2,rain:rainCells(o,t),tws:o.tws||12,hdg:o.hdg}}
+  function spoke(a,Rm){
+    const S=S0,L=L0,th=mod((a/S*360+ctx.hdg)*rad,TAU),ux=Math.sin(th),uy=Math.cos(th),step=Rm/L,out=new Uint8Array(L);
+    if(st.power!==2)return out;
+    const g=gainN(),gF=0.2+1.6*g,sea=sc.sea?seaN():1,sz=0.25+ctx.tws/22,rn=1-0.85*rainN(),lv=new Float32Array(L),dp=new Int8Array(L);
+    const ox=ctx.ox[0],oy=ctx.ox[1];let inside=0,shad=0,prevIn=false;
+    for(let k=0;k<L;k++){const r=(k+0.5)*step,X=ox+ux*r,Y=oy+uy*r;let v=0;
+      if(sc.land){const s=sdAt(X,Y)+(Math.sin(X*0.013+Y*0.021)+Math.sin(X*0.031-Y*0.017))*9;
+        if(s<0){const d=-s;if(!prevIn)inside=0;prevIn=true;inside+=step;
+          const edge=Math.exp(-(d/130)*(d/130)),tx=hh(X/70|0,Y/70|0);
+          v=d<340?0.5+0.5*edge:d<2200?(tx>0.3?0.2+0.5*hh(X/35|0,Y/35|0)*(1-d/3500):0.05):(tx>0.72?0.3*hh(X/35|0,Y/35|0):0.03)}
+        else{if(prevIn){prevIn=false;shad=Math.min(2600,Math.max(shad,inside*0.7))}
+          if(s<70)v=0.7*Math.exp(-(s/50)*(s/50));
+          if(shad>0)shad-=step}}
+      if(sc.sea&&r<4200){const A=0.55*sz*Math.exp(-r/(300+45*ctx.tws))*(1-0.93*sea);v+=A*-Math.log(rnd()+1e-6)*0.55}
+      if(ctx.rain.length){for(const c of ctx.rain){const dx=X-c.x,dy=Y-c.y,d=Math.hypot(dx,dy);if(d<c.r){const f=Math.pow(1-d/c.r,1.2);v+=c.a*f*0.5*(0.35+0.65*hh(X/180|0,Y/180|0))*rn*(0.5+rnd()*0.5)}}}
+      if(sc.noise){if(rnd()<0.008+0.25*g*g*g)v+=rnd()*0.5*g}
+      if(r<90)v+=0.5*(1-r/90)*(0.6+rnd()*0.4)
+      lv[k]=shad>0?v*0.12:v}
+    for(const q of ctx.T){let d=Math.abs(th-q.b);d=Math.min(d,TAU-d);if(d>q.hw)continue;
+      const ang=Math.sqrt(Math.cos(d/q.hw*Math.PI/2)),kc=q.r/step,hr=Math.max(q.hr/step,5),k0=Math.max(0,Math.floor(kc-hr-1)),k1=Math.min(L-1,Math.ceil(kc+hr+1));
+      for(let k=k0;k<=k1;k++){const e=Math.abs(k-kc)/(hr+1),f=Math.max(0,1-e*e*e),att=1/(1+Math.pow(k*step/(Rm*1.5+4000),2)),val=q.str*ang*f*att*(0.82+rnd()*0.3);
+        if(val>lv[k]*0.6){lv[k]=Math.max(lv[k],val);if(q.dop&&val>0.28)dp[k]=q.dop}}}
+    const lg=legend();
+    for(let k=0;k<L;k++){const x=lv[k]*gF-0.12;if(x<=0)continue;let b=Math.min(15,Math.round(x*15));if(!b)continue;
+      if(dp[k]&&b>=3)b=dp[k]<0?lg.da:lg.dr;out[k]=b}
+    return out}
+  const caps=()=>({maxRange:RANGES[RANGES.length-1],minRange:RANGES[0],supportedRanges:RANGES,spokesPerRevolution:S0,maxSpokeLength:L0,pixelValues:16,hasDoppler:true,hasDualRadar:false,hasDualRange:false,hasSparseSpokes:false,noTransmitSectors:0,
+    make:'Raymarine',model:'Quantum 2 Doppler (démo)',
+    legend:{pixelColors:16,lowReturn:1,mediumReturn:8,strongReturn:13,targetBorder:17,dopplerApproaching:18,dopplerReceding:19,historyStart:20},
+    controls:[{id:'power',name:'Power',category:'base',dataType:'enum',descriptions:{0:'Off',1:'Standby',2:'Transmit',3:'Preparing'},validValues:[1,2]},
+      {id:'range',name:'Range',category:'base',dataType:'number',minValue:RANGES[0],maxValue:RANGES[RANGES.length-1],stepValue:1,units:'m'},
+      {id:'gain',name:'Gain',category:'base',dataType:'number',minValue:0,maxValue:100,stepValue:1,hasAuto:true},
+      {id:'sea',name:'Sea clutter',category:'base',dataType:'number',minValue:0,maxValue:100,stepValue:1,hasAuto:true},
+      {id:'rain',name:'Rain clutter',category:'base',dataType:'number',minValue:0,maxValue:100,stepValue:1,hasAuto:true},
+      {id:'dopplerMode',name:'Doppler',category:'base',dataType:'enum',descriptions:{0:'Off',1:'On'},validValues:[0,1]},
+      {id:'interferenceRejection',name:'Interference rejection',category:'advanced',dataType:'enum',descriptions:{0:'Off',1:'Low',2:'High'},validValues:[0,1,2]},
+      {id:'targetExpansion',name:'Target expansion',category:'advanced',dataType:'enum',descriptions:{0:'Off',1:'On'},validValues:[0,1]},
+      {id:'serialNumber',name:'Serial number',category:'info',dataType:'string',isReadOnly:true}]});
+  const controls=()=>({power:{value:warmT?3:st.power},range:{value:st.range},gain:{auto:st.gain.auto,value:st.gain.value},sea:{auto:st.sea.auto,value:st.sea.value},rain:{auto:st.rain.auto,value:st.rain.value},
+    dopplerMode:{value:st.doppler.value},interferenceRejection:{value:st.ir.value},targetExpansion:{value:st.te.value},serialNumber:{value:'DEMO-0001'}});
+  function put(key,body){return new Promise(res=>setTimeout(()=>{
+    const v=body.value;let ok=true;
+    if(key==='power'){if(+v===2){if(st.power!==2&&!warmT){st.power=1;warmT=1;setTimeout(()=>{warmT=0;st.power=2;last=0},warmMs)}}else{warmT=0;st.power=1}}
+    else if(key==='range'){st.range=RANGES.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b,RANGES[0])}
+    else if(key==='gain'||key==='sea'||key==='rain'){const o=st[key];if(body.auto===true)o.auto=true;else{o.auto=false;if(v!=null)o.value=Math.max(0,Math.min(100,+v))}}
+    else if(key==='dopplerMode')st.doppler.value=+v?1:0;else if(key==='interferenceRejection')st.ir.value=+v;else if(key==='targetExpansion')st.te.value=+v;else ok=false;
+    res(ok?{state:'COMPLETED',statusCode:200}:{state:'FAILED',statusCode:400,message:'contrôle inconnu'})},120))}
+  function emit(n){const Rm=st.range,hd=ctx.hdg,list=[],hi=Math.round(hd/360*S0);R.hdgSeen=hd;
+    for(let i=0;i<n;i++){const a=cursor;cursor=(cursor+1)%S0;list.push({angle:a,bearing:(a+hi)%S0,range:Rm,data:spoke(a,Rm),time:Date.now()})}
+    ingest(list,hd)}
+  /* rotation 24 tr/min : produit les rayons écoulés depuis le dernier appel (au plus un tour) */
+  function tick(nowMs,tSim){
+    if(!G&&sc.land)build();
+    if(!last||st.power!==2||R.drop){last=nowMs;return}
+    const dt=Math.min((nowMs-last)/1000,2.4),n=Math.floor(dt*RPS*S0);if(!n)return;
+    last+=n/(RPS*S0)*1000;if(nowMs-last>2400)last=nowMs;
+    if(!ctx||nowMs-(tick.ft||0)>80){frame(tSim);tick.ft=nowMs}
+    emit(n)}
+  function revs(n,tSim){build();frame(tSim||0);for(let i=0;i<(n||1);i++)emit(S0)}
+  return{sc,st,RANGES,caps,controls,put,tick,revs,frame,build,sdAt,toXY,BUOYS,POLY,get warmMs(){return warmMs},set warmMs(v){warmMs=v},S0,L0,RPS,
+    reset(){cursor=0;last=0;ctx=null;seed=12345},stop(){last=0}}
+})();
+
+/* ================= Affichage : tampon polaire -> image (table de correspondance), rémanence, palettes ================= */
+const PAL={green:{c:[40,255,70],ui:'120,255,150',ap:[255,64,64],rc:[0,255,160]},amber:{c:[255,176,24],ui:'255,205,100',ap:[255,70,60],rc:[60,255,120]},
+  color:{ramp:1,ui:'170,220,255',ap:[255,56,56],rc:[40,255,110]},night:{c:[255,66,50],ui:'255,110,95',ap:[255,225,210],rc:[135,26,20]}};
+const RAMP=[[0,[8,24,150]],[0.22,[0,110,255]],[0.42,[0,215,195]],[0.58,[70,235,60]],[0.76,[245,230,40]],[1,[255,150,24]]];
+const pack=(r,g,b,a)=>((a<<24)|(b<<16)|(g<<8)|r)>>>0;
+const palKey=()=>{const th=document.documentElement.dataset.theme;return th==='red'?'night':(PAL[rc.pal()]?rc.pal():'green')};
+function lvl(p,l){const t=l/15;
+  if(p.ramp){let a=RAMP[0],b=RAMP[RAMP.length-1];for(let i=1;i<RAMP.length;i++)if(t<=RAMP[i][0]){a=RAMP[i-1];b=RAMP[i];break}const u=(t-a[0])/((b[0]-a[0])||1);return a[1].map((x,i)=>x+(b[1][i]-x)*u)}
+  const s=0.16+0.84*Math.pow(t,1.1),w=p.c[0]>200&&p.c[1]<100?0:Math.max(0,(t-0.8)/0.2)*0.45;return p.c.map(x=>(x*s)*(1-w)+255*w)}
+let TAB={k:'',ppi:null,map:null},lutKey='';
+function tabs(){const k=palKey()+'|'+JSON.stringify(legend());if(TAB.k===k)return TAB;
+  const p=PAL[palKey()],lg=legend(),ppi=new Uint32Array(16*256),map=new Uint32Array(16*256);
+  for(let f=0;f<16;f++){const b=0.1+0.9*(f/15),al=0.15+0.85*(f/15);
+    for(let v=1;v<256;v++){let c,a=1;
+      if(v===lg.da)c=p.ap;else if(v===lg.dr)c=p.rc;else if(v===lg.bd)c=[255,255,255];
+      else if(v>=lg.hs){c=lvl(p,Math.min(15,v-lg.hs+1));a=0.5}else if(v<lg.pc){c=lvl(p,v);a=0.35+0.65*Math.min(1,v/8)}else continue;
+      const dop=v===lg.da||v===lg.dr,bb=dop?Math.max(b,0.4):b;
+      ppi[(f<<8)|v]=pack(Math.min(255,c[0]*bb|0),Math.min(255,c[1]*bb|0),Math.min(255,c[2]*bb|0),255);
+      map[(f<<8)|v]=pack(c[0]|0,c[1]|0,c[2]|0,Math.round(255*Math.min(1,al*a*(dop?1.1:1))))}}
+  TAB={k,ppi,map};return TAB}
+const LUT={};
+function mkTarget(N){return{N,cv:null,ctx:null,u32:new Uint32Array(N*N),img:null,key:''}}
+function lut(T){const key=T.N+'|'+R.S+'|'+R.LEN;if(T.key===key)return;T.key=key;
+  const N=T.N,c=N/2,A=[],Rr=[],P=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x+0.5-c,dy=c-y-0.5,r=Math.hypot(dx,dy);if(r>=c)continue;
+    const a=Math.atan2(dx,dy),ri=Math.min(R.LEN-1,Math.floor(r/c*R.LEN));A.push(Math.min(R.S-1,Math.floor(mod(a,TAU)/TAU*R.S)));Rr.push(ri);P.push(y*N+x)}
+  T.A=Uint16Array.from(A);T.R=Uint16Array.from(Rr);T.P=Uint32Array.from(P);
+  T.img=new ImageData(new Uint8ClampedArray(T.u32.buffer),N,N)}
+const FI=[];
+function fades(now){const S=R.S;if(FI.length!==S)FI.length=0,FI.push(...new Uint8Array(S));
+  const per=rc.pers(),ref=R.link==='lost'&&R.lostAt?R.lostAt:now,inf=per>=12;
+  for(let s=0;s<S;s++){const t=R.ts[s];FI[s]=!t?0:inf?15:Math.max(0,Math.min(15,Math.round(15*Math.exp(-(ref-t)/1000/per))))}}
+function paint(T,off,tab){if(!R.buf||!R.S)return;lut(T);const{u32,A,R:Rr,P}=T,S=R.S,L=R.LEN,b=R.buf,n=P.length;
+  for(let i=0;i<n;i++){let s=A[i]+off;if(s>=S)s-=S;const v=b[s*L+Rr[i]];u32[P[i]]=v?tab[(FI[s]<<8)|v]:0}
+  T.ctx.putImageData(T.img,0,0)}
+const PPI=mkTarget(512),MAPT=mkTarget(384);
+function ensureTarget(T,cv,N){if(T.cv!==cv||T.N!==N){T.N=N;T.u32=new Uint32Array(N*N);T.key='';T.cv=cv;cv.width=N;cv.height=N;T.ctx=cv.getContext('2d')}}
+const headUp=()=>!rc.north();
+const rotNow=()=>headUp()?hdgOwn():0;
+const ownPos=()=>(R.mode==='sim'&&SIM.sc.own)?SIM.sc.own:fresh('lat')&&fresh('lon')?{lat:D.lat,lon:D.lon}:{lat:DEMO.start.lat,lon:DEMO.start.lon};
+
+/* ---- zone de garde : un écho doit persister N tours ---- */
+const GZ={cnt:0,alarm:false,hit:false,last:0,cells:0,seen:0};
+function gzScan(){
+  if(!rc.gzOn()||!R.buf||R.power!=='transmit'){GZ.cnt=0;return}
+  const S=R.S,L=R.LEN,Rm=R.rangeM||1,hd=hdgOwn(),a1=rc.gzA(),a2=rc.gzB(),sw=mod(a2-a1,360)||360;
+  const r1=Math.floor(rc.gzD1()*NM/Rm*L),r2=Math.min(L-1,Math.ceil(rc.gzD2()*NM/Rm*L));if(r1>=L||r2<=r1){GZ.cells=0;return}
+  const now=performance.now();let cells=0,sp=0;const s0=Math.floor(mod(hd+a1,360)/360*S),ns=Math.ceil(sw/360*S);
+  for(let i=0;i<ns;i++){const s=(s0+i)%S;if(now-R.ts[s]>3500)continue;const o=s*L;let c=0;for(let r=Math.max(0,r1);r<=r2;r++)if(R.buf[o+r]>=9)c++;if(c){cells+=c;sp++}}
+  GZ.cells=cells;GZ.hit=cells>=5&&sp>=2;GZ.cnt=GZ.hit?GZ.cnt+1:0;GZ.seen=GZ.cnt;
+  const was=GZ.alarm;GZ.alarm=GZ.cnt>=rc.gzN();if(GZ.alarm&&!was){try{hap('strong',[200,100,200])}catch(e){}}}
+AL.extra.push((chk)=>{chk('radar-gz',tr('Radar : écho persistant dans la zone de garde'),rc.gzOn()&&GZ.alarm,!rc.gzOn()||!GZ.alarm)});
+
+/* ---- vue plein cadre (PPI) ---- */
+const V={box:null,img:null,ov:null,og:null,W:0,dpr:1,meas:null,raf:0,pump:0,lastPaint:0,lastMap:0,sel:null};
+const viewOn=()=>{const e=$r('v-radar');return!!e&&e.classList.contains('on')};
+const mapOn=()=>rc.map()&&!M3D&&$r('v-map').classList.contains('on');
+const ivl=()=>cfg.fluid==='eco'?200:cfg.fluid==='fluid'?33:66;
+function sizeView(){const b=V.box;if(!b)return;const w=Math.round(b.clientWidth);if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(w!==V.W||dpr!==V.dpr){V.W=w;V.dpr=dpr;V.ov.width=Math.round(w*dpr);V.ov.height=Math.round(w*dpr);V.og=V.ov.getContext('2d')}
+  const N=Math.max(256,Math.min(cfg.fluid==='eco'?384:640,Math.round(w*0.87*dpr/64)*64||256));ensureTarget(PPI,V.img,N)}
+const sxy=(cx,r,a)=>[cx+r*Math.sin(a),cx-r*Math.cos(a)];
+function drawOv(now){
+  const g=V.og;if(!g||!V.W)return;const W=V.W,cx=W/2,Rd=W*0.435,pk=palKey(),p=PAL[pk],ui=p.ui,nt=pk==='night',WARM=nt?'255,140,117':'255,210,63',rot=rotNow()*rad,Rm=R.rangeM||0,hd=hdgOwn();
+  g.setTransform(V.dpr,0,0,V.dpr,0,0);g.clearRect(0,0,W,W);
+  const A=b=>b*rad-rot;      // relèvement vrai -> angle écran
+  g.lineWidth=1;g.strokeStyle=`rgba(${ui},.55)`;g.beginPath();g.arc(cx,cx,Rd,0,TAU);g.stroke();
+  g.font=`${Math.max(9,Math.round(W*0.028))}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=`rgba(${ui},.8)`;
+  for(let b=0;b<360;b+=5){const a=A(b),maj=b%10===0,p1=sxy(cx,Rd,a),p2=sxy(cx,Rd+(maj?W*0.02:W*0.011),a);g.strokeStyle=`rgba(${ui},${maj?.75:.4})`;g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();
+    if(b%30===0){const t=sxy(cx,Rd+W*0.04,a);g.fillText(b===0?'N':String(b),t[0],t[1])}}
+  if(Rm){g.strokeStyle=`rgba(${ui},.32)`;for(let i=1;i<=4;i++){g.beginPath();g.arc(cx,cx,Rd*i/4,0,TAU);g.stroke()}
+    g.fillStyle=`rgba(${ui},.75)`;g.textAlign='left';const fs=Math.max(9,Math.round(W*0.026));g.font=fs+'px var(--num),system-ui';
+    for(let i=1;i<=3;i++){const q=sxy(cx,Rd*i/4,Math.PI/4);g.fillText(fmtNM(Rm*i/4),q[0]+3,q[1]-3)}}
+  g.strokeStyle=`rgba(${ui},.16)`;[0,90,180,270].forEach(d=>{const q=sxy(cx,Rd,d*rad);g.beginPath();g.moveTo(cx,cx);g.lineTo(q[0],q[1]);g.stroke()});
+  // zone de garde
+  if(rc.gzOn()&&Rm){const a1=A(hd+rc.gzA()),a2=A(hd+rc.gzB()),sw=mod(rc.gzB()-rc.gzA(),360)*rad||TAU,r1=Math.min(1,rc.gzD1()*NM/Rm)*Rd,r2=Math.min(1,rc.gzD2()*NM/Rm)*Rd;
+    if(r1<Rd){g.save();g.beginPath();g.arc(cx,cx,r2,a1-Math.PI/2,a1-Math.PI/2+sw);g.arc(cx,cx,r1,a1-Math.PI/2+sw,a1-Math.PI/2,true);g.closePath();
+      g.fillStyle=GZ.alarm?'rgba(255,60,50,.3)':`rgba(${WARM},.12)`;g.fill();g.setLineDash([6,4]);g.lineWidth=1.6;g.strokeStyle=GZ.alarm?'rgba(255,70,60,.95)':`rgba(${WARM},.8)`;g.stroke();g.restore()}}
+  // balayage
+  const live=R.power==='transmit'&&R.link==='ok'&&R.buf;
+  if(live&&R.S){const sw=(R.sweep+Math.min(0.06,(performance.now()-R.lastSpoke)/1000)*SIM.RPS*R.S)/R.S*TAU-rot,e=sxy(cx,Rd,sw);
+    if(g.createConicGradient){try{const gr=g.createConicGradient(sw-0.62-Math.PI/2,cx,cx);gr.addColorStop(0,`rgba(${ui},0)`);gr.addColorStop(0.0986,`rgba(${ui},.14)`);gr.addColorStop(0.1,`rgba(${ui},0)`);gr.addColorStop(1,`rgba(${ui},0)`);
+      g.fillStyle=gr;g.beginPath();g.moveTo(cx,cx);g.arc(cx,cx,Rd,sw-0.62-Math.PI/2,sw-Math.PI/2);g.closePath();g.fill()}catch(x){}}
+    g.strokeStyle=`rgba(${ui},.9)`;g.lineWidth=1.4;g.beginPath();g.moveTo(cx,cx);g.lineTo(e[0],e[1]);g.stroke()}
+  // ligne de foi
+  {const q=sxy(cx,Rd,A(hd));g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.3;g.setLineDash([2,5]);g.beginPath();g.moveTo(cx,cx);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([]);
+    const t=sxy(cx,Rd+W*0.012,A(hd));g.fillStyle='#fff';g.beginPath();g.arc(t[0],t[1],2.5,0,TAU);g.fill()}
+  // cibles AIS
+  if(rc.ais()&&Rm&&aisOn()){const o=ownPos(),k=Math.cos(o.lat*rad);g.lineWidth=1.3;
+    try{aisList().forEach(a=>{const dx=(a.lon-o.lon)*k*60*NM,dy=(a.lat-o.lat)*60*NM,r=Math.hypot(dx,dy);if(r>Rm)return;const an=A(Math.atan2(dx,dy)/rad),q=sxy(cx,r/Rm*Rd,an),col=nt?(a.cls==='A'?'#ffb3a3':'#c4604f'):(a.cls==='A'?'#ffd23f':'#4dd0e1');
+      if((a.sog||0)>0.3&&a.cog!=null){const nm=(a.sog*aisC('aisVec')/60)/60,ca=a.cog*rad,lo=a.lon+nm*Math.sin(ca)/Math.cos(a.lat*rad)/1,la=a.lat+nm*Math.cos(ca),vx=(lo-o.lon)*k*60*NM,vy=(la-o.lat)*60*NM,q2=sxy(cx,Math.hypot(vx,vy)/Rm*Rd,A(Math.atan2(vx,vy)/rad));
+        g.strokeStyle=col;g.setLineDash([4,3]);g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q2[0],q2[1]);g.stroke();g.setLineDash([])}
+      g.save();g.translate(q[0],q[1]);g.rotate(a.cog!=null?A(a.cog):0);g.strokeStyle=col;g.fillStyle='rgba(0,0,0,.35)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,8,0,TAU);g.moveTo(0,-8);g.lineTo(0,-14);g.stroke();g.restore()})}catch(x){}}
+  // EBL / VRM
+  if(V.meas&&Rm){const m=V.meas,r=Math.min(1.05,m.d/Rm)*Rd,a=A(m.b),e=sxy(cx,Rd,a),q=sxy(cx,r,a);g.strokeStyle=`rgb(${WARM})`;g.lineWidth=1.4;g.beginPath();g.moveTo(cx,cx);g.lineTo(e[0],e[1]);g.stroke();
+    g.setLineDash([5,4]);g.beginPath();g.arc(cx,cx,r,0,TAU);g.stroke();g.setLineDash([]);g.fillStyle=`rgb(${WARM})`;g.beginPath();g.arc(q[0],q[1],4,0,TAU);g.fill()}
+  // bateau
+  g.fillStyle='#fff';g.beginPath();g.moveTo(cx+Math.sin(A(hd))*7,cx-Math.cos(A(hd))*7);g.lineTo(cx+Math.sin(A(hd)+2.5)*5,cx-Math.cos(A(hd)+2.5)*5);g.lineTo(cx+Math.sin(A(hd)-2.5)*5,cx-Math.cos(A(hd)-2.5)*5);g.closePath();g.fill();
+  // état au centre
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle=`rgba(${ui},.95)`;
+  const big=Math.round(W*0.05);g.font=`600 ${big}px system-ui`;
+  if(R.mode==='none')return;
+  if(R.power==='standby'||R.power==='off'){g.fillText(tr('VEILLE'),cx,cx-Rd*0.3)}
+  else if(R.power==='warming'){g.fillText(tr('Préparation…'),cx,cx-Rd*0.3)}
+  if(R.link==='lost'){const age=R.lastSpoke?Math.round((now-R.lastSpoke)/1000):0;g.fillStyle='rgba(255,90,70,.95)';g.fillText(tr('IMAGE FIGÉE'),cx,cx+Rd*0.28);g.font=`${Math.round(big*0.7)}px system-ui`;g.fillText(tr('Âge')+' '+age+' s',cx,cx+Rd*0.28+big*1.1)}
+  g.textAlign='left';g.font=`600 ${Math.round(W*0.034)}px var(--num),system-ui`;g.fillStyle=`rgba(${ui},.95)`;g.fillText(Rm?fmtNM(Rm):'—',W*0.025,W*0.03);
+  g.font=`${Math.round(W*0.026)}px system-ui`;g.fillStyle=`rgba(${ui},.75)`;g.fillText((headUp()?tr('CAP EN HAUT'):tr('NORD EN HAUT')),W*0.025,W*0.065);
+  if(R.mode==='sim'){g.textAlign='right';g.font=`700 ${Math.round(W*0.03)}px system-ui`;g.fillStyle=`rgba(${WARM},.95)`;g.fillText(tr('DÉMONSTRATION'),W*0.975,W*0.03)}
+}
+function measAt(x,y){if(!R.rangeM)return;const W=V.W,cx=W/2,Rd=W*0.435,dx=x-cx,dy=cx-y,r=Math.hypot(dx,dy);if(r>Rd*1.04){return}
+  const ang=mod(Math.atan2(dx,dy)/rad+rotNow(),360);V.meas={b:ang,d:r/Rd*R.rangeM};measText()}
+function measText(){const e=$r('rdMeas');if(!e)return;const m=V.meas;if(!m){e.textContent=tr('Touche l’image pour mesurer (relèvement et distance).');return}
+  let rel=mod(m.b-hdgOwn()+180,360)-180;e.textContent=tr('Relèvement vrai')+' '+String(Math.round(m.b)%360).padStart(3,'0')+'° · '+tr('relatif')+' '+(rel>=0?'+':'−')+Math.abs(Math.round(rel))+'° · '+tr('Distance')+' '+fmtNM(m.d)}
+
+/* ================= Client réel : découverte, flux de rayons (Worker), contrôles ================= */
+const NET={base:'',radar:null,list:[],worker:null,ws:null,wsOpen:false,run:false,poll:0,retry:0,ctlOk:0,wsRetry:0,fails:0};
+const netBase=()=>{const h=rc.host()||String(cfg.host||'').replace(/^[a-z]+:\/\//i,'').replace(/\/.*$/,'');return h?(location.protocol==='https:'?'https':'http')+'://'+h:''};
+async function jf(path,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||5000);
+  try{const r=await fetch(NET.base+path,{...(opt||{}),signal:c.signal}),tx=await r.text();let j=null;try{j=JSON.parse(tx)}catch(e){}return{ok:r.ok,status:r.status,j}}finally{clearTimeout(t)}}
+const rPath=()=>RDA.listPath+'/'+encodeURIComponent(NET.radar.id);
+async function netConnect(){
+  if(!NET.run)return;R.link='conn';R.msg='';NET.base=netBase();
+  try{
+    const L=await jf(RDA.listPath);if(!L.ok)throw new Error('HTTP '+L.status);
+    NET.list=RDA.parseList(L.j);if(!NET.list.length){R.msg=tr('Le serveur n’annonce aucun radar.');R.link='lost';return netRetry(8000)}
+    NET.radar=NET.list.find(r=>r.id===cfg.radarId)||NET.list[0];
+    const C=await jf(rPath()+'/capabilities');if(!C.ok)throw new Error('capacités HTTP '+C.status);
+    R.caps=RDA.parseCaps(C.j);R.mode='net';alloc(R.caps.S,R.caps.LEN);clearBuf();
+    await netPoll();if(!NET.run)return;R.link='ok';openStream();clearInterval(NET.poll);NET.poll=setInterval(netPoll,1500);ui(true)
+  }catch(e){R.msg=tr('Serveur radar injoignable')+' ('+(e&&e.message||e)+')';R.link='lost';NET.fails++;netRetry(Math.min(15000,2000*NET.fails))}}
+function netRetry(ms){clearTimeout(NET.retry);if(NET.run)NET.retry=setTimeout(netConnect,ms);ui()}
+async function netPoll(){if(!NET.radar)return;try{const r=await jf(rPath()+'/controls',null,4000);if(r.ok&&r.j){R.ctl=RDA.parseControls(r.j);NET.ctlOk=performance.now();derive();uiCtl()}}catch(e){}}
+function spokeUrl(){const u=NET.radar&&NET.radar.spokes;if(u&&/^wss?:\/\//i.test(u))return u;const b=NET.base.replace(/^http/,'ws');return b+rPath()+'/spokes'}
+function openStream(){closeStream();const url=spokeUrl();
+  const onMsg=m=>{if(m.t==='spokes')ingest(m.list,hdgOwn());else if(m.t==='state'){NET.wsOpen=m.s==='open';if(m.s!=='open'&&NET.run){clearTimeout(NET.wsRetry);NET.wsRetry=setTimeout(()=>NET.run&&viewNeed()&&openStream(),2500)}}};
+  try{const w=new Worker(URL.createObjectURL(new Blob([WK_SRC],{type:'text/javascript'})));w.onmessage=e=>onMsg(e.data);w.onerror=()=>{try{w.terminate()}catch(x){}NET.worker=null;mainWs(url,onMsg)};NET.worker=w;w.postMessage({t:'open',url})}
+  catch(e){mainWs(url,onMsg)}}
+function mainWs(url,onMsg){try{const ws=new WebSocket(url);ws.binaryType='arraybuffer';NET.ws=ws;ws.onopen=()=>onMsg({t:'state',s:'open'});ws.onclose=()=>onMsg({t:'state',s:'closed'});ws.onerror=()=>{};
+  ws.onmessage=ev=>{if(typeof ev.data==='string')return;try{onMsg({t:'spokes',list:pbDecode(new Uint8Array(ev.data))})}catch(e){}}}catch(e){}}
+function closeStream(){clearTimeout(NET.wsRetry);if(NET.worker){try{NET.worker.postMessage({t:'close'});NET.worker.terminate()}catch(e){}NET.worker=null}if(NET.ws){try{NET.ws.onclose=null;NET.ws.close()}catch(e){}NET.ws=null}NET.wsOpen=false}
+function netStop(){NET.run=false;clearInterval(NET.poll);clearTimeout(NET.retry);closeStream()}
+function netStart(){if(NET.run)return;NET.run=true;NET.fails=0;netConnect()}
+const viewNeed=()=>viewOn()||mapOn()||rc.gzOn();
+
+/* ---- état dérivé et commandes : l'état affiché est celui LU sur le serveur ---- */
+const cdef=role=>R.caps&&R.caps.controls.find(c=>RDA.role(c)===role);
+const cval=role=>{const c=cdef(role);return c&&R.ctl[c.key]?R.ctl[c.key]:null};
+function derive(){const pc=cdef('power'),pv=cval('power');R.power=pc&&pv?RDA.powerState(pv.value,pc):'';
+  const rv=cval('range');if(R.mode==='net'&&rv&&rv.value>0&&(R.power!=='transmit'||!R.lastSpoke))R.rangeM=+rv.value;
+  if(R.pend&&R.pend.key==='power'&&R.power===R.pend.want)R.pend=null}
+async function setCtl(key,val,auto){const c=R.caps&&R.caps.controls.find(x=>x.key===key);if(!c||c.ro)return false;
+  R.msg='';
+  try{let r;
+    if(R.mode==='sim')r=await SIM.put(key,RDA.body(c,val,auto));
+    else{const x=await jf(rPath()+'/controls/'+encodeURIComponent(key),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(RDA.body(c,val,auto))});r=x.j||{state:x.ok?'COMPLETED':'FAILED',statusCode:x.status}}
+    if(r&&(r.state==='FAILED'||r.statusCode>=400)){R.msg=tr('Commande refusée par le radar')+(r.message?' : '+r.message:'');R.pend=null;ui();return false}
+  }catch(e){R.msg=tr('Commande non transmise')+' ('+(e&&e.message||e)+')';R.pend=null;ui();return false}
+  if(R.mode==='sim'){R.ctl=RDA.parseControls(SIM.controls());derive()}else await netPoll();
+  if(key==='range'&&R.mode==='sim'){clearBuf();R.rangeM=SIM.st.range}
+  ui();return true}
+function setPower(want){const c=cdef('power');if(!c)return;R.pend={key:'power',want,t:performance.now()};R.msg='';ui();
+  setCtl(c.key,RDA.powerValue(c,want)).then(()=>{setTimeout(()=>{if(R.pend&&R.pend.key==='power'){R.msg=tr('Le radar n’a pas confirmé le changement d’état.');R.pend=null;ui()}},9000)})}
+function stepRange(d){const rs=R.caps&&R.caps.ranges;if(!rs||!rs.length)return;const cur=R.rangeM||(cval('range')||{}).value||rs[0];let i=rs.reduce((b,x,k)=>Math.abs(x-cur)<Math.abs(rs[b]-cur)?k:b,0);i=Math.max(0,Math.min(rs.length-1,i+d));const rd=cdef('range');if(rd&&rs[i]!==Math.round(cur))setCtl(rd.key,rs[i])}
+
+/* ---- source : démo / réel / aucune ---- */
+const decide=()=>cfg.src==='demo'?'sim':(rc.host()||(cfg.src==='signalk'&&cfg.host))?'net':(R.forceDemo?'sim':'none');
+let cur0='';
+function srcSync(){const want=viewNeed()?decide():'off',key=want+'|'+(want==='net'?netBase():'');
+  if(key===cur0)return;const wasNet=cur0.startsWith('net');cur0=key;
+  if(wasNet||want!=='net')netStop();
+  if(want==='off')SIM.stop();R.link=want==='sim'?'ok':'idle';R.msg='';R.pend=null;
+  if(want==='sim'){R.mode='sim';R.caps=RDA.parseCaps(SIM.caps());R.ctl=RDA.parseControls(SIM.controls());R.S=0;alloc(SIM.S0,SIM.L0);R.rangeM=SIM.st.range;R.lastSpoke=0;R.lostAt=0;derive();SIM.stop();SIM.build&&setTimeout(()=>{try{SIM.build()}catch(e){}},0)}
+  else if(want==='net'){R.mode='net';R.caps=null;R.ctl={};R.power='';R.buf=null;R.S=0;R.lastSpoke=0;netStart()}
+  else if(want==='none'){R.mode='none';R.caps=null;R.ctl={};R.power='';R.buf=null;R.S=0}
+  ui(true)}
+let lastW=0,uiT=0;
+function watch(now){if(now-lastW<500)return;lastW=now;srcSync();
+  if(R.mode==='sim'){R.ctl=RDA.parseControls(SIM.controls());derive();R.rangeM=R.rangeM||SIM.st.range;R.link=R.drop?'lost':'ok'}
+  else if(R.mode==='net'){const old=R.link;if(R.link!=='conn'){R.link=(!NET.ctlOk||now-NET.ctlOk>6000||(R.power==='transmit'&&now-R.lastSpoke>4000))?'lost':'ok'}}
+  if(R.link==='lost'&&!R.lostAt)R.lostAt=now;if(R.link==='ok')R.lostAt=0;
+  if(R.pend&&now-R.pend.t>9000)R.pend=null;
+  if(viewOn())ui()}
+
+/* ================= Interface : écran radar, commandes, carte ================= */
+let ctlSig='';
+function uiCtl(){if(!viewOn())return;const host=$r('rdCtl');if(!host)return;
+  const cs=R.caps?R.caps.controls.filter(c=>!/^(power|range)$/.test(RDA.role(c))&&c.type!=='other'):[],sig=cs.map(c=>c.key+c.type+c.opts.map(o=>o.v).join()).join('|');
+  if(sig!==ctlSig){ctlSig=sig;
+    const row=c=>{const id='rdc_'+c.key.replace(/\W/g,'_');let h='';
+      if(c.type==='num')h=`<div class="rrl"><label for="${id}">${esc(c.label)}</label><span class="mut" id="${id}_v"></span></div><div class="row" style="align-items:center;gap:10px"><input type="range" id="${id}" data-k="${esc(c.key)}" min="${c.min}" max="${c.max}" step="${c.step||1}" ${c.ro?'disabled':''} style="flex:1;padding:0">${c.auto?`<label class="rdAuto"><input type="checkbox" data-a="${esc(c.key)}"> <span>Auto</span></label>`:''}</div>`;
+      else if(c.type==='enum')h=`<div class="rrl"><label for="${id}">${esc(c.label)}</label></div><select id="${id}" data-k="${esc(c.key)}" ${c.ro?'disabled':''}>${c.opts.map(o=>`<option value="${esc(String(o.v))}">${esc(String(o.t))}</option>`).join('')}</select>`;
+      else if(c.type==='bool')h=`<label class="rrl" style="gap:10px"><span>${esc(c.label)}</span><input type="checkbox" id="${id}" data-k="${esc(c.key)}" style="width:auto" ${c.ro?'disabled':''}></label>`;
+      else if(c.type==='btn')h=`<button class="b sec" data-b="${esc(c.key)}">${esc(c.label)}</button>`;
+      else h=`<div class="rrl"><span>${esc(c.label)}</span><span class="mut" id="${id}_v"></span></div>`;
+      return`<div class="rdRow">${h}</div>`};
+    const base=cs.filter(c=>c.cat==='base'||c.cat==='targets'),adv=cs.filter(c=>c.cat!=='base'&&c.cat!=='targets');
+    host.innerHTML=cs.length?`<b>${tr('Réglages du radar')}</b>`+base.map(row).join('')+(adv.length?`<details style="margin-top:8px"><summary class="mut">${tr('Réglages avancés et informations')}</summary>${adv.map(row).join('')}</details>`:''):'';
+    host.querySelectorAll('input[type=range]').forEach(el=>{const k=el.dataset.k,v=$r(el.id+'_v');el.oninput=()=>{el.dataset.drag='1';if(v)v.textContent=el.value};el.onchange=()=>{delete el.dataset.drag;setCtl(k,+el.value,false)}});
+    host.querySelectorAll('select[data-k]').forEach(el=>el.onchange=()=>{const c=R.caps.controls.find(x=>x.key===el.dataset.k),op=c.opts.find(x=>String(x.v)===el.value);setCtl(el.dataset.k,op?op.v:el.value,false)});
+    host.querySelectorAll('input[type=checkbox][data-k]').forEach(el=>el.onchange=()=>setCtl(el.dataset.k,el.checked?1:0,false));
+    host.querySelectorAll('input[data-a]').forEach(el=>el.onchange=()=>{const k=el.dataset.a,v=R.ctl[k];setCtl(k,v?+v.value:0,el.checked)});
+    host.querySelectorAll('button[data-b]').forEach(el=>el.onclick=()=>setCtl(el.dataset.b,0,false))}
+  cs.forEach(c=>{const id='rdc_'+c.key.replace(/\W/g,'_'),el=$r(id),v=R.ctl[c.key];if(!el||!v)return;const lab=$r(id+'_v');
+    if(c.type==='num'){if(!el.dataset.drag){el.value=v.value;el.disabled=c.ro||!!v.auto;if(lab)lab.textContent=(v.auto?tr('Auto'):v.value)+(c.unit&&!v.auto?' '+c.unit:'')}
+      const a=el.parentElement.querySelector('input[data-a]');if(a&&document.activeElement!==a)a.checked=!!v.auto}
+    else if(c.type==='enum'){if(document.activeElement!==el)el.value=String(v.value)}
+    else if(c.type==='bool'){el.checked=!!+v.value}else if(lab)lab.textContent=String(v.value??'')})}
+function ui(force){if(!viewOn()&&!force)return;const st=$r('rdSt');if(!st)return;
+  const m=R.mode,lost=R.link==='lost',ban=$r('rdBan');
+  st.textContent=m==='sim'?tr('DÉMO'):m==='net'?(R.link==='conn'?tr('connexion…'):lost?tr('liaison perdue'):tr('Radar')):tr('aucun radar');
+  st.className='pill '+(m==='sim'?'':lost?'bad':R.link==='ok'?'ok':'');
+  $r('rdModel').textContent=R.caps&&R.caps.model?R.caps.model:'';
+  const box=$r('rdBox');box.classList.toggle('rdLost',lost&&m!=='none');box.hidden=m==='none';
+  $r('rdNone').classList.toggle('hide',m!=='none');$r('rdCmd').classList.toggle('hide',m==='none');$r('rdCtl').classList.toggle('hide',m==='none');$r('rdLegW').classList.toggle('hide',m==='none');
+  let t='',cls='';
+  if(m==='none'){t=''}
+  else if(lost){const age=R.lastSpoke?Math.round((performance.now()-R.lastSpoke)/1000):null;t=tr('Liaison radar perdue : image figée')+(age!=null?' · '+tr('âge')+' '+age+' s':'');cls='bad'}
+  else if(R.msg){t=R.msg;cls='warn'}
+  else if(m==='sim'){t=tr('Démonstration : image simulée, aucun radar réel n’est connecté.');cls='demo'}
+  else if(R.power==='warming'){t=tr('Le radar se prépare…');cls='warn'}
+  ban.textContent=t;ban.className='rdBan'+(t?' '+cls:' hide');
+  const pb=$r('rdPwr'),tx=$r('rdPwrTx'),pw=R.power,pend=R.pend&&R.pend.key==='power';
+  pb.disabled=m==='none'||!cdef('power')||pw==='warming';
+  pb.classList.toggle('sec',pw==='transmit');pb.dataset.st=pw;
+  tx.textContent=pend?tr('Envoi de la commande…'):pw==='transmit'?tr('Passer en veille'):pw==='warming'?tr('Préparation…'):pw==='off'||pw==='standby'?tr('Maintenir pour émettre'):tr('État inconnu');
+  $r('rdPwrSt').textContent=tr('État lu sur le radar')+' : '+(pw==='transmit'?tr('émission'):pw==='standby'?tr('veille'):pw==='warming'?tr('préparation'):pw==='off'?tr('éteint'):'—');
+  $r('rdWarn').classList.toggle('hide',pw==='transmit'||m==='none');
+  $r('rdRng').textContent=R.rangeM?fmtNM(R.rangeM):'—';
+  const hasD=!!(R.caps&&R.caps.doppler);$r('rdDop').classList.toggle('hide',!hasD);const dv=cval('doppler');$r('rdDop').setAttribute('aria-pressed',!!(dv&&+dv.value));
+  $r('rdHead').textContent=headUp()?tr('Cap en haut'):tr('Nord en haut');$r('rdAisB').setAttribute('aria-pressed',rc.ais());$r('rdGzB').setAttribute('aria-pressed',rc.gzOn());
+  $r('rdLeg').innerHTML=hasD?`<span><i style="background:rgb(${PAL[palKey()].ap})"></i>${tr('Se rapproche')}</span><span><i style="background:rgb(${PAL[palKey()].rc})"></i>${tr('S’éloigne')}</span>`:'';
+  $r('rdLegI').style.background=legGrad();$r('rdDemoBtn').hidden=!(m==='sim'&&cfg.src==='demo');
+  $r('rdPal').value=PAL[rc.pal()]?rc.pal():'green';$r('rdPers').value=String(rc.pers());
+  uiCtl()}
+const legGrad=()=>{const p=PAL[palKey()];return'linear-gradient(90deg,'+[1,4,8,11,15].map(l=>{const c=lvl(p,l);return`rgb(${c.map(Math.round)})`}).join(',')+')'};
+
+function build(){
+  if(!$r('v-radar'))return;V.box=$r('rdBox');V.img=$r('rdImg');V.ov=$r('rdOv');
+  // maintien pour émettre
+  const pb=$r('rdPwr');let ht=0,noClk=0;
+  const stop=()=>{clearTimeout(ht);ht=0;pb.classList.remove('hold');$r('rdHoldMsg').classList.add('hide')};
+  const go2=()=>{if(R.power==='transmit'){setPower('standby');return}if(R.power!=='standby'&&R.power!=='off')return;
+    pb.classList.add('hold');$r('rdHoldMsg').classList.remove('hide');hap('tick');
+    ht=setTimeout(()=>{ht=0;noClk=performance.now()+900;pb.classList.remove('hold');$r('rdHoldMsg').classList.add('hide');hap('strong');setPower('transmit')},1200)};
+  pb.addEventListener('pointerdown',e=>{e.preventDefault();if(R.power==='transmit')return;go2()});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>pb.addEventListener(ev,stop));
+  pb.addEventListener('click',()=>{if(performance.now()<noClk)return;if(R.power==='transmit')setPower('standby')});
+  pb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&R.power!=='transmit'){e.preventDefault();go2()}});
+  pb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stop()});
+  pb.addEventListener('contextmenu',e=>e.preventDefault());
+  $r('rdRngM').onclick=()=>stepRange(-1);$r('rdRngP').onclick=()=>stepRange(1);
+  $r('rdHead').onclick=()=>{cfg.radarNorth=!rc.north();saveCfg();ui(true);measText()};
+  $r('rdAisB').onclick=()=>{cfg.radarAis=!rc.ais();saveCfg();ui(true)};
+  $r('rdGzB').onclick=()=>{cfg.radarGz=!rc.gzOn();saveCfg();GZ.cnt=0;GZ.alarm=false;ui(true);sync();setFields()};
+  $r('rdDop').onclick=()=>{const c=cdef('doppler'),v=cval('doppler');if(c)setCtl(c.key,v&&+v.value?0:1,false)};
+  $r('rdClr').onclick=()=>{V.meas=null;measText()};
+  $r('rdMapB').onclick=()=>{setMapLayer(true);go('map')};
+  $r('rdDemoBtn').onclick=()=>{R.drop=!R.drop;R.link=R.drop?'lost':'ok';if(!R.drop){R.lostAt=0}ui(true)};
+  $r('rdDemoGo').onclick=()=>{R.forceDemo=true;srcSync();sync()};
+  $r('rdCfgGo').onclick=()=>{go('set');const d=document.querySelector('details[data-g="radar"]');if(d){d.open=true;d.scrollIntoView({block:'start'})}};
+  $r('rdPal').onchange=e=>{cfg.radarPal=e.target.value;saveCfg();setFields();ui(true)};$r('rdPers').onchange=e=>{cfg.radarPers=+e.target.value;saveCfg();setFields()};
+  let drag=false;const rp=e=>{const b=V.ov.getBoundingClientRect();return[(e.clientX-b.left)*V.W/b.width,(e.clientY-b.top)*V.W/b.width]};
+  V.ov.addEventListener('pointerdown',e=>{drag=true;try{V.ov.setPointerCapture(e.pointerId)}catch(x){}const[x,y]=rp(e);measAt(x,y)});
+  V.ov.addEventListener('pointermove',e=>{if(drag){const[x,y]=rp(e);measAt(x,y)}});
+  ['pointerup','pointercancel'].forEach(ev=>V.ov.addEventListener(ev,()=>drag=false));
+  try{new ResizeObserver(()=>{V.W=0;if(viewOn())sizeView()}).observe(V.box)}catch(e){}
+  measText();
+}
+function setMapLayer(on){cfg.radarMap=!!on;saveCfg();const b=$r('mRadar');if(b){b.setAttribute('aria-pressed',rc.map());b.style.opacity=rc.map()?1:.6}
+  if(on&&M3D){try{setM3D(false)}catch(e){}}sync();try{scheduleDraw()}catch(e){}setFields()}
+function mapMsg(t){const e=$r('mapInfo');if(e){e.textContent=t;clearTimeout(mapMsg.t);mapMsg.t=setTimeout(()=>{if(e.textContent===t)e.textContent=''},5000)}}
+/* ---- bouton de carte et couche géoréférencée ---- */
+(()=>{const bt=$r('mapBtns');if(!bt)return;const b=document.createElement('button');b.className='b sec';b.id='mRadar';b.style.cssText='width:40px;padding:6px;font-size:18px';b.title='Radar';b.setAttribute('aria-label','Radar');b.setAttribute('aria-pressed',rc.map());b.textContent='📡';
+  b.onclick=()=>{if(M3D){mapMsg(tr('Couche radar indisponible en vue 3D : repasse en vue à plat.'));return}setMapLayer(!rc.map());if(rc.map()&&decide()==='none')mapMsg(tr('Aucun radar configuré : active la démonstration dans l’écran Radar.'))};
+  bt.appendChild(b)})();
+MAPX.push((g,P)=>{if(!mapOn()||!R.buf||!R.S||!R.rangeM)return;
+  const o=ownPos(),c=P(o),q=P({lat:o.lat+0.01,lon:o.lon}),ppm=Math.abs(q[1]-c[1])/(0.01*111320),r=R.rangeM*ppm;if(r<6||r>5000)return;
+  fades(performance.now());if(!V.mcv)V.mcv=document.createElement('canvas');ensureTarget(MAPT,V.mcv,r>260?640:r>130?512:384);paint(MAPT,0,tabs().map);
+  g.save();g.globalAlpha=rc.mapA();g.imageSmoothingEnabled=true;g.drawImage(V.mcv,c[0]-r,c[1]-r,2*r,2*r);g.globalAlpha=1;
+  const ui2=PAL[palKey()].ui;g.strokeStyle=`rgba(${ui2},.55)`;g.lineWidth=1.2;g.setLineDash([6,5]);g.beginPath();g.arc(c[0],c[1],r,0,TAU);g.stroke();g.setLineDash([]);
+  g.fillStyle=`rgba(${ui2},.95)`;g.font='11px system-ui';g.textAlign='center';g.fillText((R.mode==='sim'?tr('Radar (démonstration)')+' ':tr('Radar')+' ')+fmtNM(R.rangeM),c[0],c[1]-r-5);g.restore()});
+
+/* ---- boucle unique ---- */
+function pumpOnce(now){if(R.mode==='sim')SIM.tick(now,typeof DM!=='undefined'&&DM?DM.t:0);watch(now)}
+function loop(){V.raf=0;if(!(viewOn()||mapOn()))return;
+  const now=performance.now();pumpOnce(now);
+  if(now-V.lastPaint>=ivl()){V.lastPaint=now;const t0=performance.now();
+    if(viewOn()&&R.mode!=='none'){sizeView();fades(now);paint(PPI,headUp()&&R.S?Math.round(hdgOwn()/360*R.S)%R.S:0,tabs().ppi)}
+    if(viewOn())drawOv(now);
+    if(mapOn()&&now-V.lastMap>(cfg.fluid==='eco'?500:cfg.fluid==='fluid'?150:220)){V.lastMap=now;try{scheduleDraw()}catch(e){}}
+    const d=performance.now()-t0;R.perf=R.perfN?R.perf*0.9+d*0.1:d;R.perfN++}
+  V.raf=requestAnimationFrame(loop)}
+function sync(){srcSync();const vis=viewOn()||mapOn();
+  if(vis&&!V.raf)V.raf=requestAnimationFrame(loop);
+  const need=rc.gzOn()&&R.mode!=='none'&&!vis;if(need&&!V.pump)V.pump=setInterval(()=>pumpOnce(performance.now()),250);if(!need&&V.pump){clearInterval(V.pump);V.pump=0}
+  const b=$r('mRadar');if(b){b.setAttribute('aria-pressed',rc.map());b.style.opacity=rc.map()?1:.6}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+
+/* ---- réglages (groupe « Radar ») ---- */
+function setFields(){const q=id=>$r(id);if(!q('rsHost'))return;
+  q('rsHost').value=cfg.radarHost||'';q('rsPal').value=PAL[rc.pal()]?rc.pal():'green';q('rsPers').value=String(rc.pers());q('rsMapA').value=rc.mapA();q('rsMap').checked=rc.map();
+  q('rsGz').checked=rc.gzOn();q('rsGzA').value=rc.gzA();q('rsGzB').value=rc.gzB();q('rsGzD1').value=rc.gzD1();q('rsGzD2').value=rc.gzD2();q('rsGzN').value=rc.gzN()}
+function bindSet(){const q=id=>$r(id);if(!q('rsHost'))return;
+  const num=(id,k,mn,mx)=>q(id).onchange=e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(isNaN(v))v=undefined;else v=Math.max(mn,Math.min(mx,v));cfg[k]=v;saveCfg();GZ.cnt=0;setFields()};
+  q('rsHost').onchange=e=>{cfg.radarHost=e.target.value.trim();saveCfg();cur0='';sync();ui(true)};
+  q('rsPal').onchange=e=>{cfg.radarPal=e.target.value;saveCfg()};q('rsPers').onchange=e=>{cfg.radarPers=+e.target.value;saveCfg()};
+  q('rsMapA').oninput=e=>{cfg.radarMapA=+e.target.value;saveCfg();try{scheduleDraw()}catch(x){}};q('rsMap').onchange=e=>setMapLayer(e.target.checked);
+  q('rsGz').onchange=e=>{cfg.radarGz=e.target.checked;saveCfg();GZ.cnt=0;GZ.alarm=false;sync();ui(true)};
+  num('rsGzA','radarGzA',-180,180);num('rsGzB','radarGzB',-180,180);num('rsGzD1','radarGzD1',0.05,24);num('rsGzD2','radarGzD2',0.1,24);num('rsGzN','radarGzN',1,20);
+  q('rsOpen').onclick=()=>go('radar');setFields()}
+GOX.push(v=>{if(v==='set')setFields();setTimeout(()=>{sync();if(v==='radar'){V.W=0;sizeView();ui(true);measText()}},30)});
+try{LOOK_MORE.push('radar')}catch(e){}
+(()=>{const nav=document.querySelector('nav'),ms=document.querySelector('#moreSheet .mgrid');
+  const svg='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5.5-5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
+  if(nav){const b=document.createElement('button');b.dataset.v='radar';b.innerHTML=svg+'Radar';b.onclick=()=>go('radar');nav.insertBefore(b,$r('navMore'))}
+  if(ms){const b=document.createElement('button');b.type='button';b.dataset.go='radar';b.innerHTML=svg+'Radar';b.onclick=()=>{moreClose();go('radar')};ms.appendChild(b)}})();
+build();bindSet();setTimeout(()=>{try{sync()}catch(e){}},2500);
+return{R,SIM,GZ,NET,RDA,PAL,pbDecode,rc,PPI,V,ingest,paint,fades,tabs,drawOv,measAt,sync,srcSync,setCtl,setPower,stepRange,ui,gzScan,hdgOwn,ownPos,
+  perf:()=>({ms:R.perf,n:R.perfN}),setMapLayer,decide,
+  paintNow(){sizeView();fades(performance.now());paint(PPI,headUp()&&R.S?Math.round(hdgOwn()/360*R.S)%R.S:0,tabs().ppi);drawOv(performance.now())},
+  pixelOf(brgTrue,distM){const N=PPI.N,c=N/2,a=(brgTrue-rotNow())*rad,r=distM/R.rangeM*c;return[c+r*Math.sin(a),c-r*Math.cos(a)]}}
+})();
+
+/* @@RADAR-HELP : aide du radar (5 langues) */
+HELP.push([["Radar Raymarine Quantum (Doppler)","Raymarine Quantum-radar (Doppler)","Raymarine Quantum radar (Doppler)","Raymarine-Quantum-Radar (Doppler)","Radar Raymarine Quantum (Doppler)"],[
+ ["Ce qu’il faut à bord : le radar Quantum (Q24D) relié en Ethernet (câble et adaptateurs RayNet vers RJ45 de Raymarine), un switch, et un Raspberry Pi qui fait tourner un serveur radar libre (Mayara) avec l’interface radar de Signal K. L’appli ne capte pas le radar toute seule : elle lit l’image fournie par ce serveur. Renseigne son adresse dans Réglages → Radar si ce n’est pas celle de Signal K.","Wat er aan boord nodig is: de Quantum-radar (Q24D) via Ethernet (Raymarine RayNet-naar-RJ45-kabels en adapters), een switch en een Raspberry Pi met een vrije radarserver (Mayara) en de Signal K-radarinterface. De app ontvangt de radar niet zelf: ze leest het beeld van die server. Geef het adres op bij Instellingen → Radar als het niet dat van Signal K is.","What you need on board: the Quantum radar (Q24D) on Ethernet (Raymarine RayNet-to-RJ45 cables and adapters), a switch, and a Raspberry Pi running a free radar server (Mayara) with the Signal K radar interface. The app cannot receive the radar on its own: it reads the image supplied by that server. Enter its address in Settings → Radar if it is not the Signal K one.","Was an Bord nötig ist: das Quantum-Radar (Q24D) per Ethernet (Raymarine-RayNet-auf-RJ45-Kabel und -Adapter), ein Switch und ein Raspberry Pi mit einem freien Radarserver (Mayara) und der Signal-K-Radarschnittstelle. Die App empfängt das Radar nicht selbst: Sie liest das Bild dieses Servers. Trage dessen Adresse unter Einstellungen → Radar ein, wenn es nicht die von Signal K ist.","Qué hace falta a bordo: el radar Quantum (Q24D) por Ethernet (cables y adaptadores RayNet a RJ45 de Raymarine), un switch y una Raspberry Pi con un servidor de radar libre (Mayara) y la interfaz de radar de Signal K. La app no capta el radar por sí sola: lee la imagen que da ese servidor. Indica su dirección en Ajustes → Radar si no es la de Signal K."],
+ ["En mode démo, tout fonctionne sans radar : une image simulée (côte, bouées, cibles AIS avec leur Doppler, grain de pluie, retours de mer) montre l’écran, la couche sur la carte, la zone de garde et les commandes. Le bandeau « Démonstration » est toujours affiché.","In demomodus werkt alles zonder radar: een gesimuleerd beeld (kust, boeien, AIS-doelen met Doppler, regenbui, zeeruis) toont het scherm, de kaartlaag, de bewakingszone en de bediening. De banner “Demonstratie” blijft zichtbaar.","In demo mode everything works without a radar: a simulated image (coast, buoys, AIS targets with their Doppler, a rain squall, sea clutter) shows the screen, the chart layer, the guard zone and the controls. The “Demonstration” banner is always shown.","Im Demomodus funktioniert alles ohne Radar: ein simuliertes Bild (Küste, Tonnen, AIS-Ziele mit Doppler, Regenschauer, Seegangsechos) zeigt den Bildschirm, die Kartenebene, die Wachzone und die Bedienung. Das Banner „Demonstration“ bleibt sichtbar.","En modo demo todo funciona sin radar: una imagen simulada (costa, boyas, blancos AIS con su Doppler, un chubasco, ecos de mar) muestra la pantalla, la capa en la carta, la zona de guardia y los mandos. El aviso «Demostración» siempre está visible."],
+ ["Lecture de l’écran : le haut est le cap (ou le nord, au choix), les cercles donnent la distance, la ligne pointillée est la ligne de foi. Doppler : les cibles qui se rapprochent sont en rouge, celles qui s’éloignent en vert (légende sous l’image). Touche l’image : relèvement et distance (EBL / VRM). Les cibles AIS et leur vecteur se superposent à l’écho pour comparer.","De scherm lezen: boven is de koers (of het noorden, naar keuze), de cirkels geven de afstand, de stippellijn is de koerslijn. Doppler: naderende doelen zijn rood, zich verwijderende groen (legenda onder het beeld). Tik op het beeld: peiling en afstand (EBL / VRM). AIS-doelen en hun vector liggen over de echo om te vergelijken.","Reading the screen: the top is the heading (or north, your choice), the rings give the distance, the dotted line is the heading line. Doppler: approaching targets are red, receding ones green (legend under the image). Touch the image: bearing and distance (EBL / VRM). AIS targets and their vectors are overlaid on the echo for comparison.","Bildschirm lesen: oben ist der Kurs (oder Nord, nach Wahl), die Kreise geben die Entfernung, die gepunktete Linie ist die Kurslinie. Doppler: sich nähernde Ziele sind rot, sich entfernende grün (Legende unter dem Bild). Bild berühren: Peilung und Entfernung (EBL / VRM). AIS-Ziele und ihre Vektoren liegen über dem Echo zum Vergleich.","Leer la pantalla: arriba está la proa (o el norte, a elegir), los círculos dan la distancia, la línea de puntos es la línea de crujía. Doppler: los blancos que se acercan están en rojo, los que se alejan en verde (leyenda bajo la imagen). Toca la imagen: demora y distancia (EBL / VRM). Los blancos AIS y su vector se superponen al eco para comparar."],
+ ["Zone de garde : choisis un secteur et deux distances ; une alarme sonne si un écho y reste plusieurs tours d’antenne de suite (un écho fugitif ne déclenche rien). Couche sur la carte : bouton « 📡 » ; la transparence se règle dans Réglages → Radar. Elle n’est pas disponible en vue 3D.","Bewakingszone: kies een sector en twee afstanden; er klinkt een alarm als een echo er meerdere antenneomwentelingen achter elkaar blijft (een kortstondige echo doet niets). Kaartlaag: knop “📡”; de transparantie stel je in bij Instellingen → Radar. Niet beschikbaar in 3D-weergave.","Guard zone: choose a sector and two distances; an alarm sounds if an echo stays there for several antenna turns in a row (a fleeting echo triggers nothing). Chart layer: “📡” button; transparency is set in Settings → Radar. Not available in 3D view.","Wachzone: Wähle einen Sektor und zwei Entfernungen; ein Alarm ertönt, wenn ein Echo mehrere Antennenumdrehungen hintereinander dort bleibt (ein kurzes Echo löst nichts aus). Kartenebene: Taste „📡“; die Transparenz stellst du unter Einstellungen → Radar ein. In der 3D-Ansicht nicht verfügbar.","Zona de guardia: elige un sector y dos distancias; suena una alarma si un eco permanece varias vueltas de antena seguidas (un eco fugaz no dispara nada). Capa en la carta: botón «📡»; la transparencia se ajusta en Ajustes → Radar. No está disponible en vista 3D."],
+ ["Sécurité : le radar émet des micro-ondes. Passe en émission seulement si personne n’est près de l’antenne : appui maintenu sur le bouton, l’état affiché est toujours celui lu sur le radar, jamais supposé. Si la liaison est perdue, l’image est figée et grisée avec son âge.","Veiligheid: de radar zendt microgolven uit. Schakel alleen over op zenden als niemand bij de antenne staat: knop ingedrukt houden; de getoonde status is altijd die van de radar zelf, nooit aangenomen. Bij verbindingsverlies wordt het beeld vastgezet en grijs getoond met zijn leeftijd.","Safety: the radar emits microwaves. Switch to transmit only if nobody is near the antenna: press and hold the button; the state shown is always the one read from the radar, never assumed. If the link is lost, the image is frozen and greyed with its age.","Sicherheit: Das Radar sendet Mikrowellen. Nur senden, wenn sich niemand in der Nähe der Antenne befindet: Taste gedrückt halten; der angezeigte Zustand ist immer der vom Radar gelesene, nie angenommen. Bei Verbindungsverlust wird das Bild eingefroren und grau mit seinem Alter gezeigt.","Seguridad: el radar emite microondas. Pasa a emisión solo si no hay nadie cerca de la antena: mantén pulsado el botón; el estado mostrado es siempre el leído del radar, nunca supuesto. Si se pierde el enlace, la imagen se congela y se muestra en gris con su antigüedad."],
+ ["Limites : la prise en charge du Quantum par le serveur libre est assurée par des bénévoles et reste à valider à bord ; le Wi-Fi du radar n’est pas pris en charge (câble Ethernet obligatoire) ; l’image dans l’appli peut avoir quelques secondes de retard. Le traceur reste la référence et l’appli ne remplace jamais la veille visuelle.","Beperkingen: de ondersteuning van de Quantum door de vrije server wordt door vrijwilligers verzorgd en moet aan boord worden gevalideerd; de wifi van de radar wordt niet ondersteund (Ethernetkabel vereist); het beeld in de app kan enkele seconden vertraagd zijn. De plotter blijft de referentie en de app vervangt nooit de uitkijk.","Limits: Quantum support in the free server is provided by volunteers and still has to be validated on board; the radar’s Wi-Fi is not supported (Ethernet cable required); the image in the app may lag by a few seconds. The chartplotter remains the reference and the app never replaces a visual lookout.","Grenzen: Die Unterstützung des Quantum im freien Server wird von Freiwilligen geleistet und muss an Bord noch bestätigt werden; das WLAN des Radars wird nicht unterstützt (Ethernetkabel nötig); das Bild in der App kann einige Sekunden verzögert sein. Der Plotter bleibt die Referenz, die App ersetzt nie den Ausguck.","Límites: el soporte del Quantum en el servidor libre lo dan voluntarios y falta validarlo a bordo; el Wi-Fi del radar no es compatible (hace falta cable Ethernet); la imagen de la app puede llegar con algunos segundos de retraso. El plotter sigue siendo la referencia y la app nunca sustituye a la vigilancia visual."]
+]]);
 </script>
 </body>
 </html>

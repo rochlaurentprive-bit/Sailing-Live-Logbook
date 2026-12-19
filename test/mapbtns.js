@@ -25,10 +25,10 @@ await p.click('#mAnc',{timeout:3000}).catch(e=>console.log('  (2e appui mouillag
 await p.waitForTimeout(5300);T(look+' : estompé au repos',await p.evaluate(()=>document.getElementById('mapBtns').classList.contains('idle')));
 await p.setViewportSize({width:1440,height:900});await p.waitForTimeout(500);
 const d=await p.evaluate(()=>({n:[...document.querySelectorAll('#mapBtns>.b')].filter(x=>x.offsetWidth).map(x=>x.id),sh:document.getElementById('mapMore').children.length}));
-T(look+' : retour grand écran, tout revient ('+d.n.length+') '+d.n,d.n.length===12&&d.n[0]==='wpToggle'&&d.n.includes('mZin')&&!d.n.includes('mMore')&&d.sh===0);
+T(look+' : retour grand écran, tout revient ('+d.n.length+') '+d.n,d.n.length===13&&d.n[0]==='wpToggle'&&d.n.includes('mZin')&&!d.n.includes('mMore')&&d.sh===0);
 T(look+' : aucune erreur JS '+errs,errs.length===0);await p.close()}
 await b.close();console.log(ko?`ECHEC ${ko}`:`${ok} vérifications réussies`)})()
 ;(async()=>{const {chromium}=require('playwright');const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await b.newPage({viewport:{width:390,height:844}});
 await p.addInitScript(()=>{localStorage.setItem('ackResp','1');localStorage.setItem('piInit','1');localStorage.setItem('cfg',JSON.stringify({src:'demo',look:'classic',lang:'fr'}))});
 await p.goto('file:///home/claude/sailing-live-logbook/www/index.html');await p.waitForTimeout(2000);await p.evaluate(()=>go('map'));await p.waitForTimeout(800);
-const n=await p.evaluate(()=>[...document.querySelectorAll('#mapBtns>.b')].filter(x=>x.offsetWidth).map(x=>x.id));console.log((n.length===12&&!n.includes('mMore')?'✓':'✗')+' classique mobile : inchangé ('+n.length+' boutons)');await b.close()})()
+const n=await p.evaluate(()=>[...document.querySelectorAll('#mapBtns>.b')].filter(x=>x.offsetWidth).map(x=>x.id));console.log((n.length===13&&!n.includes('mMore')?'✓':'✗')+' classique mobile : inchangé ('+n.length+' boutons)');await b.close()})()
