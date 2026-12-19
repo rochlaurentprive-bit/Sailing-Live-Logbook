@@ -2674,20 +2674,21 @@ function mkWind(root){
    <g class="dNoGo"></g>${BOATTOP}<g class="dRing">${staticFace()}</g><path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>
    <g class="dAw needle" opacity="0"><path d="M150 52V76" stroke="var(--wind)" stroke-width="2.4" opacity=".9" fill="none"/><path d="M150 76V150" stroke="var(--wind)" stroke-width="2.4" opacity=".2" fill="none"/><path d="M150 52 L138 24 L150 32 L162 24 Z" fill="url(#gAw)" stroke="var(--tx)" stroke-opacity=".55" stroke-width="1" style="filter:url(#fGlow)"/></g>
    <g class="dTw needle" opacity="0"><path d="M150 52V75" stroke="var(--tx)" stroke-width="2" stroke-dasharray="5 4" opacity=".8" fill="none"/><path d="M150 75V150" stroke="var(--tx)" stroke-width="2" stroke-dasharray="5 4" opacity=".22" fill="none"/><path d="M150 52 L138 24 L150 32 L162 24 Z" fill="none" stroke="var(--tx)" stroke-width="2.4" stroke-linejoin="round" style="filter:url(#fGlow)"/></g>
-   <text x="150" y="104" text-anchor="middle" class="dlab">vitesse fond</text>
-   <text class="dSog dnum" x="150" y="168" text-anchor="middle">--</text>
-   <text x="150" y="192" text-anchor="middle" class="dlab">nœuds</text>
-   <text class="dStw" x="150" y="212" text-anchor="middle" style="font-family:var(--num);font-size:12.5px;fill:var(--tx)"></text>
-   <text class="dCur" x="150" y="228" text-anchor="middle" style="font-family:var(--num);font-size:12.5px;fill:var(--wind)"></text>
-   <g class="dCornA"><text class="dAsv" x="-38" y="284" text-anchor="start" style="font-family:var(--num);font-size:24px;font-weight:600;fill:var(--wind)">--</text><text x="-38" y="300" text-anchor="start" class="dlab" style="font-size:10px;fill:var(--wind)">vent apparent · nds</text></g>
-   <g class="dCornT"><text class="dTsv" x="338" y="284" text-anchor="end" style="font-family:var(--num);font-size:24px;font-weight:600;fill:var(--tx)">--</text><text x="338" y="300" text-anchor="end" class="dlab" style="font-size:10px">vent vrai · nds</text></g>
+   <text x="150" y="108" text-anchor="middle" class="dlab" style="font-size:12px;fill:var(--wind)">vent apparent</text>
+   <text class="dAsv dnum" x="150" y="150" text-anchor="middle" style="font-size:44px;fill:var(--wind)">--</text>
+   <text x="150" y="172" text-anchor="middle" class="dlab" style="font-size:12px">vent vrai</text>
+   <text class="dTsv dnum" x="150" y="212" text-anchor="middle" style="font-size:44px">--</text>
+   <text x="150" y="230" text-anchor="middle" class="dlab" style="font-size:11px">nœuds</text>
+   <text class="dSog" x="150" y="283" text-anchor="middle" style="font-family:var(--num);font-size:11.5px;fill:var(--tx)"></text>
+   <text class="dStw" x="150" y="295" text-anchor="middle" style="font-family:var(--num);font-size:11px;fill:var(--tx)"></text>
+   <text class="dCur" x="150" y="306" text-anchor="middle" style="font-family:var(--num);font-size:11px;fill:var(--wind)"></text>
    <g class="dSideA"><text class="dlab" x="-38" y="8" text-anchor="start" style="font-size:10px">apparent</text><text class="dAv" x="-38" y="31" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dAs" x="-38" y="44" text-anchor="start" style="font-size:11px;font-weight:600">&#8203;</text></g>
    <g class="dSideT"><text class="dlab" x="338" y="8" text-anchor="end" style="font-size:10px">vrai</text><text class="dTv" x="338" y="31" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dTs" x="338" y="44" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>`);
   const q=s=>root.querySelector(s);let dh=0;
   return()=>{
     const h=hdgNow();
-    q('svg').classList.toggle('stale',!fresh('sog'));
-    q('.dSog').textContent=fresh('sog')?num(D.sog):'--';
+    q('svg').classList.toggle('stale',!fresh('aws')&&!fresh('tws'));
+    q('.dSog').textContent=fresh('sog')?tr('vitesse fond')+' '+num(D.sog)+' nds':'';
     const nd=(s,ok,ang)=>{const e=q(s);e.setAttribute('opacity',ok?1:0);if(ok)e.style.transform=`rotate(${ang}deg)`};
     nd('.dAw',fresh('awa'),D.awa);nd('.dTw',fresh('twa'),D.twa);
     const side=(ok,ang,v,sd)=>{const ev=q(v),es=q(sd);if(!ok){ev.textContent='--';ev.style.fill='var(--mut)';es.textContent='';return}
@@ -3975,7 +3976,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='22.12-b';
+const APP_VERSION='2.6.1',APP_BUILD='22.12-c';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
