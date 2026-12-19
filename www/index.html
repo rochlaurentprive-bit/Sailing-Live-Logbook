@@ -1750,6 +1750,7 @@ Aucune note.|Geen notities.|No notes.|Keine Notizen.|Sin notas.
 {1} point|{1} punt|{1} point|{1} Punkt|{1} punto
 {1} points|{1} punten|{1} points|{1} Punkte|{1} puntos
 vert = départ, rouge = arrivée|groen = vertrek, rood = aankomst|green = start, red = arrival|grün = Start, rot = Ankunft|verde = salida, rojo = llegada
+Affiner la zone (tu as beaucoup zoomé)|Zone verfijnen (je hebt ver ingezoomd)|Refine the zone (you zoomed in a lot)|Zone verfeinern (du hast stark gezoomt)|Afinar la zona (has ampliado mucho)
 pointillés bleus = routage prévu|blauwe stippellijn = geplande route|blue dashes = planned routing|blau gestrichelt = geplantes Routing|trazos azules = ruta prevista
 Glisser pour déplacer, +/− ou pincer pour zoomer.|Slepen om te verschuiven, +/− of knijpen om te zoomen.|Drag to move, +/− or pinch to zoom.|Ziehen zum Verschieben, +/− oder Pinch zum Zoomen.|Arrastra para mover, +/− o pellizca para ampliar.
 Pas de trace à afficher|Geen track om te tonen|No track to display|Keine Spur anzuzeigen|Sin traza que mostrar
@@ -5447,7 +5448,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.3-a';
+const APP_VERSION='3.0',APP_BUILD='30.4-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -5661,15 +5662,20 @@ function rwMapTap(x,y){
   S.forEach((p,i)=>{const d=Math.hypot(wx(p.lon,VT.z)-VT.ox-x,wy(p.lat,VT.z)-VT.oy-y);if(d<bd){bd=d;best=i}});
   if(best<0)return false;RW.cur=best;rwChart();rwRead();scheduleDraw();return true;
 }
-/* Rechargement automatique de la zone météo quand on en sort ou qu'on zoome beaucoup */
-const FXA={t:0,last:0,key:''};
+/* Rechargement automatique de la zone météo : UNIQUEMENT si la vue n'est plus entièrement couverte par les données reçues, ou si ces données
+   ont plus de 3 heures (les modèles sont recalculés toutes les 6 à 12 h ; un chargement = jusqu'à 36 points × 3 couches chez Windy).
+   Avancer dans le temps avec le curseur n'appelle rien : toute la série horaire est déjà en mémoire. Un simple redessin non plus. */
+const FXA={t:0,last:0,key:'',n:0};
+const FX_STALE=3*3600e3;
+const fxZoneState=()=>{const v=viewBBox(),b=LAST_ZONE.bb,out=v.s<b.s||v.n>b.n||v.w<b.w||v.e>b.e,stale=!!LAST_ZONE.at&&NOW()-LAST_ZONE.at>FX_STALE,
+  vs=Math.max(v.n-v.s,v.e-v.w),bs=Math.max(b.n-b.s,b.e-b.w);return{v,out,stale,fine:!out&&bs>1.5&&vs<bs*0.4}};
 function fxAutoZone(){
   if(!FX.zone||FX.layer==='none'||!LAST_ZONE||!LAST_ZONE.bb||!$('#v-map').classList.contains('on')||$('#fxReload').disabled)return;
-  const v=viewBBox(),b=LAST_ZONE.bb,out=v.s<b.s||v.n>b.n||v.w<b.w||v.e>b.e;
-  const vs=Math.max(v.n-v.s,v.e-v.w),bs=Math.max(b.n-b.s,b.e-b.w),fine=bs>1.5&&vs<bs*0.4;
-  if(!out&&!fine){clearTimeout(FXA.t);FXA.t=0;return}
-  const key=[v.s,v.n,v.w,v.e].map(x=>x.toFixed(2)).join('|');if(key===FXA.key)return;FXA.key=key;
-  clearTimeout(FXA.t);FXA.t=setTimeout(()=>{FXA.t=0;if(MV.auto)return;const w=4000-(Date.now()-FXA.last);if(w>0){FXA.key='';FXA.t=setTimeout(()=>{FXA.t=0;fxAutoZone()},w);return}FXA.last=Date.now();loadZone()},1200);
+  const{v,out,stale}=fxZoneState();
+  if(!out&&!stale){clearTimeout(FXA.t);FXA.t=0;return}
+  const key=(stale?'S':'')+[v.s,v.n,v.w,v.e].map(x=>x.toFixed(2)).join('|');if(key===FXA.key)return;FXA.key=key;
+  const gap=MV.auto?600000:4000;   // en suivi du bateau, au plus un rechargement toutes les 10 minutes
+  clearTimeout(FXA.t);FXA.t=setTimeout(()=>{FXA.t=0;const w=gap-(Date.now()-FXA.last);if(w>0){FXA.key='';FXA.t=setTimeout(()=>{FXA.t=0;fxAutoZone()},Math.min(w,60000));return}FXA.last=Date.now();FXA.n++;loadZone()},1200);
 }
 
 /* ---------- Marées et courants (modèle océanique Open-Meteo Marine, INDICATIF) ---------- */
@@ -5852,7 +5858,7 @@ function viewBBox(){
 async function loadZone(){
   const st=$('#fxZst'),v=viewBBox(),span=Math.max(v.n-v.s,v.e-v.w);
   if(span>40){st.textContent='Zone trop grande : zoome davantage.';return}
-  const wxM=$('#rWx').value,wave=$('#rWave').value,cur2=$('#rCur').checked,t0=Math.floor(NOW()/3600000)*3600000,pad=span*0.1;
+  const wxM=$('#rWx').value,wave=$('#rWave').value,cur2=$('#rCur').checked,t0=Math.floor(NOW()/3600000)*3600000,pad=span*0.35;   // marge large : on reste couvert plus longtemps en se déplaçant
   const bb={s:Math.max(-85,v.s-pad),n:Math.min(85,v.n+pad),w:Math.max(-180,v.w-pad),e:Math.min(180,v.e+pad)};
   $('#fxReload').disabled=true;
   try{
@@ -5862,8 +5868,8 @@ async function loadZone(){
       const key='Z|'+[wxM,wave,cur2,bb.s.toFixed(1),bb.n.toFixed(1),bb.w.toFixed(1),bb.e.toFixed(1)].join('|');
       let L=gridCache[key];
       if(!L||NOW()-L.at>3600000){L=await loadAll(bb,wxM,wave,cur2,m=>{st.textContent=m});L.at=NOW();gridCache[key]=L}
-      LAST_ZONE={smp:makeSampler(L),bb,wave:!!L.wave,cur:!!L.cur,t0,horizon:L.horizon,zone:true};
-      st.textContent='Zone chargée à '+fmtT(NOW())+' · '+wxM+' · rechargement auto si tu sors de la zone ou zoomes beaucoup'+(L.warns.length?' · '+L.warns[0]:'');
+      LAST_ZONE={smp:makeSampler(L),bb,wave:!!L.wave,cur:!!L.cur,t0,horizon:L.horizon,zone:true,at:L.at};
+      st.textContent='Zone chargée à '+fmtT(NOW())+' · '+wxM+' · rechargement auto si tu sors de la zone ou après 3 h'+(L.warns.length?' · '+L.warns[0]:'');
     }
     if(FX.zone){LAST=LAST_ZONE;FX.key='';FX.parts=[];FX.t=0;$('#fxT').value=0;updFxLbl();scheduleDraw()}
   }catch(e){st.textContent='Erreur : '+e.message}
@@ -5871,8 +5877,8 @@ async function loadZone(){
 }
 function fxZoneUI(){
   if(!FX.zone||!LAST_ZONE||!LAST_ZONE.bb)return;
-  const v=viewBBox(),b=LAST_ZONE.bb,out=v.s<b.s||v.n>b.n||v.w<b.w||v.e>b.e;
-  $('#fxReload').textContent=out?'Charger cette zone (tu es sorti de la zone chargée)':'Actualiser la zone';
+  const{out,fine}=fxZoneState();
+  $('#fxReload').textContent=out?'Charger cette zone (tu es sorti de la zone chargée)':fine?'Affiner la zone (tu as beaucoup zoomé)':'Actualiser la zone';
   $('#fxReload').className='b'+(out?'':' sec');
 }
 $('#fxZone').onchange=e=>{
