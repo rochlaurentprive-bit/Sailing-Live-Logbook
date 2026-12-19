@@ -710,6 +710,40 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #enBox .enp-out{display:flex;flex-direction:column}
  .lk-relief #enBox .enp-out svg{flex:1 1 0;min-height:140px;width:100%}
 }
+/* --- Énergie › Carburant (consommation moteur) --- */
+.fu-yr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fu-yr .spb{min-height:44px;min-width:44px}
+.fu-head .row .b,.fu-trip .b,.fu-f .b,.fu-empty .b{min-height:44px}
+.fu-kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fu-k{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.fu-k small{color:var(--mut);font-size:12px}
+.fu-k b{font:700 26px var(--num);line-height:1.1}
+.fu-k b i{font:500 12px system-ui;color:var(--mut);margin-left:4px;font-style:normal}
+.fu-k span{font-size:11.5px;color:var(--mut);overflow-wrap:anywhere}
+.fu-sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:6px}
+.fu-sg small{display:block;color:var(--mut);font-size:12px}.fu-sg b{font:600 14px var(--num);overflow-wrap:anywhere}
+.fu-cmp{margin-top:8px;font-size:13px}
+.fu-scr{max-height:300px;overflow:auto}
+.fu-t{width:100%;border-collapse:collapse;font-size:12px}
+.fu-t th,.fu-t td{padding:9px 4px;text-align:right;white-space:nowrap}.fu-t th:nth-child(1),.fu-t td:nth-child(1),.fu-t th:nth-child(2),.fu-t td:nth-child(2){text-align:left}
+.fu-t th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+.fu-n{max-width:76px;overflow:hidden;text-overflow:ellipsis}
+.fu-t tbody tr{cursor:pointer}
+.fu-rel{font-size:11px;border:1px solid;border-radius:99px;padding:2px 7px}
+.fu-fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}.fu-fm .w2{grid-column:1/-1}.fu-fm input,.fu-fm select{min-height:44px;font-size:15px;min-width:0}
+.fu-f{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.fu-ul{list-style:none;padding:0;margin:0}.fu-ul li{padding:5px 0}
+.fu-rg{max-width:230px;height:215px;margin:0 auto}
+.fu-rg .engg{height:100%}
+@media(max-width:520px){.fu-t th:nth-child(2),.fu-t td:nth-child(2){display:none}.fu-t th,.fu-t td{padding:9px 3px}}
+.fu-tip{min-height:18px;margin:-4px 2px 8px}
+.lk-relief #enBox .fu-g{display:block}
+.fu-c svg{max-height:230px}
+@media(min-width:1000px){
+ .lk-relief #enBox .enBody.en-fuel{overflow-y:auto;overflow-x:hidden;padding:2px 6px 10px 2px}
+ .lk-relief #enBox .fu-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+ .fu-kg{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 .lk-relief #tripDetail .rings{grid-template-columns:repeat(3,minmax(0,1fr))}.lk-relief #tripDetail .rg small{overflow-wrap:anywhere;padding:0 2px}
 .lk-relief .lb-h>div{line-height:1.05}
 .lk-relief .lb-h .big{display:inline-block;line-height:1}
@@ -1265,6 +1299,12 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
       <div class="r2"><div><label for="enAh">Batteries (Ah)</label><input id="enAh" type="number" inputmode="numeric" placeholder="200" class="num"></div><div><label for="enRes">Réserve mini (%)</label><input id="enRes" type="number" inputmode="numeric" placeholder="30" class="num"></div></div>
       <div class="r2"><div><label for="enWc">Panneaux (Wc)</label><input id="enWc" type="number" inputmode="numeric" placeholder="400" class="num"></div></div>
       <div class="muted">Sert aux cadrans, à l'autonomie et au planificateur de passage de l'onglet Énergie.</div>
+    </div>
+    <div class="fs" id="fuSetBox"><b class="fst">Moteur et carburant</b>
+      <div class="r2"><div><label for="fuCap">Réservoir gasoil, capacité affichée (L)</label><input id="fuCap" type="number" inputmode="decimal" min="0" placeholder="140" class="num"></div><div><label for="fuCapR">Capacité réelle (L)</label><input id="fuCapR" type="number" inputmode="decimal" min="0" placeholder="= affichée" class="num"></div></div>
+      <div class="r2"><div><label for="fuRpm">Moteur en marche au-dessus de (tr/min)</label><input id="fuRpm" type="number" inputmode="numeric" min="0" placeholder="300" class="num"></div><div><label for="fuCur">Unité de coût</label><input id="fuCur" maxlength="4" placeholder="€" class="num"></div></div>
+      <div class="muted">Si tu déclares volontairement moins que la capacité réelle pour garder une marge, indique ici la vraie capacité : la consommation sera calculée dessus, l’autonomie restera calculée sur la valeur prudente. Une capacité réglée par réservoir (Réglages › Batteries et réservoirs) prime sur ces deux champs.</div>
+      <div class="muted" id="fuNet" style="color:var(--warn)"></div>
     </div>
     <div class="fs"><b class="fst">Alarmes installation</b>
       <label class="tg"><span>Alarmes installation (bandeau + vibration + bip)</span><input type="checkbox" id="alOn"></label>
@@ -3257,6 +3297,127 @@ Zone affichée (centre)|Getoond gebied (midden)|Displayed area (centre)|Angezeig
 Champ|Veld|Field|Feld|Campo
 Valeur|Waarde|Value|Wert|Valor
 Fondement|Grondslag|Basis|Grundlage|Fundamento
+Carburant|Brandstof|Fuel|Kraftstoff|Combustible
+pas de donnée|geen gegevens|no data|keine Daten|sin datos
+non utilisé|niet gebruikt|not used|nicht benutzt|no utilizado
+litres indisponibles|liters niet beschikbaar|litres unavailable|Liter nicht verfügbar|litros no disponibles
+Temps moteur|Motortijd|Engine time|Motorzeit|Tiempo de motor
+Litres|Liters|Litres|Liter|Litros
+mille|mijl|mile|Meile|milla
+au moteur|onder motor|under engine|unter Motor|a motor
+Plein en route|Tankbeurt onderweg|Refuel on the way|Tanken unterwegs|Repostaje en ruta
+Aucun régime moteur, compteur d’heures ni jauge enregistrés pour ce trajet : saisis les valeurs à la main.|Voor deze reis zijn geen toerental, urenteller of meter opgeslagen: voer de waarden handmatig in.|No engine speed, hour meter or gauge was recorded for this trip: enter the values by hand.|Für diese Fahrt wurden weder Drehzahl, Betriebsstundenzähler noch Tankanzeige aufgezeichnet: Werte von Hand eingeben.|No se registró régimen, contador de horas ni indicador para este trayecto: introduce los valores a mano.
+Noter un plein|Tankbeurt noteren|Log a refuel|Tankung eintragen|Anotar un repostaje
+Moteur de cette sortie|Motor van deze tocht|Engine for this outing|Motor dieser Fahrt|Motor de esta salida
+Laisse un champ vide pour utiliser la valeur calculée. Une valeur saisie est marquée « saisi » et tracée dans le journal d’audit.|Laat een veld leeg om de berekende waarde te gebruiken. Een ingevoerde waarde wordt als “ingevoerd” gemarkeerd en in het auditlogboek vastgelegd.|Leave a field empty to use the calculated value. An entered value is marked “entered” and recorded in the audit log.|Ein leeres Feld verwendet den berechneten Wert. Ein eingegebener Wert wird als „eingegeben“ markiert und im Prüfprotokoll festgehalten.|Deja un campo vacío para usar el valor calculado. Un valor introducido se marca como «introducido» y queda registrado en el diario de auditoría.
+Litres consommés|Verbruikte liters|Litres consumed|Verbrauchte Liter|Litros consumidos
+Litres ajoutés|Toegevoegde liters|Litres added|Getankte Liter|Litros añadidos
+Heures moteur au compteur|Motoruren op de teller|Engine hours on the meter|Motorstunden am Zähler|Horas de motor en el contador
+Prix au litre|Prijs per liter|Price per litre|Preis pro Liter|Precio por litro
+facultatif|optioneel|optional|optional|opcional
+Plein complet|Volle tank|Full tank|Voll getankt|Depósito lleno
+La consommation se calcule entre deux pleins complets : litres ajoutés ÷ heures moteur écoulées.|Het verbruik wordt berekend tussen twee volle tanks: toegevoegde liters ÷ verstreken motoruren.|Consumption is calculated between two full tanks: litres added ÷ engine hours elapsed.|Der Verbrauch wird zwischen zwei Volltankungen berechnet: getankte Liter ÷ verstrichene Motorstunden.|El consumo se calcula entre dos depósitos llenos: litros añadidos ÷ horas de motor transcurridas.
+Heures moteur lues sur le réseau.|Motoruren van het netwerk gelezen.|Engine hours read from the network.|Motorstunden vom Netzwerk gelesen.|Horas de motor leídas de la red.
+Indique les litres ajoutés.|Geef de toegevoegde liters op.|Enter the litres added.|Gib die getankten Liter an.|Indica los litros añadidos.
+Supprimer ce plein ?|Deze tankbeurt verwijderen?|Delete this refuel?|Diese Tankung löschen?|¿Eliminar este repostaje?
+Consommation par sortie en litres par heure|Verbruik per tocht in liter per uur|Consumption per outing in litres per hour|Verbrauch pro Fahrt in Litern pro Stunde|Consumo por salida en litros por hora
+Heures moteur et litres par mois|Motoruren en liters per maand|Engine hours and litres per month|Motorstunden und Liter pro Monat|Horas de motor y litros por mes
+Frise des pleins|Tijdlijn van tankbeurten|Refuel timeline|Zeitleiste der Tankungen|Cronología de repostajes
+Année précédente|Vorig jaar|Previous year|Vorjahr|Año anterior
+Toutes les saisons|Alle seizoenen|All seasons|Alle Saisons|Todas las temporadas
+Année suivante|Volgend jaar|Next year|Nächstes Jahr|Año siguiente
+Consommation moteur|Motorverbruik|Engine consumption|Motorverbrauch|Consumo del motor
+Réglages carburant|Brandstofinstellingen|Fuel settings|Kraftstoff-Einstellungen|Ajustes de combustible
+Exporter CSV|CSV exporteren|Export CSV|CSV exportieren|Exportar CSV
+Pas encore de consommation à afficher|Nog geen verbruik om te tonen|No consumption to show yet|Noch kein Verbrauch anzuzeigen|Aún no hay consumo que mostrar
+La consommation se calcule à la fin de chaque sortie au moteur, à partir du temps moteur et du niveau de carburant (ou du débit du moteur). Pour démarrer :|Het verbruik wordt aan het einde van elke tocht onder motor berekend, uit de motortijd en het brandstofniveau (of het motordebiet). Om te beginnen:|Consumption is calculated at the end of each outing under engine, from engine time and fuel level (or the engine’s flow rate). To get started:|Der Verbrauch wird am Ende jeder Motorfahrt aus Motorzeit und Kraftstoffstand (oder dem Motordurchfluss) berechnet. Zum Start:|El consumo se calcula al final de cada salida a motor, a partir del tiempo de motor y del nivel de combustible (o del caudal del motor). Para empezar:
+Capacité du réservoir de gasoil|Capaciteit van de dieseltank|Diesel tank capacity|Kapazität des Dieseltanks|Capacidad del depósito de gasóleo
+non renseignée (Réglages › Énergie du bord › Moteur et carburant)|niet ingevuld (Instellingen › Boordenergie › Motor en brandstof)|not set (Settings › Onboard energy › Engine and fuel)|nicht angegeben (Einstellungen › Bordenergie › Motor und Kraftstoff)|sin indicar (Ajustes › Energía de a bordo › Motor y combustible)
+Jauge de carburant sur le réseau|Brandstofmeter op het netwerk|Fuel gauge on the network|Kraftstoffanzeige im Netzwerk|Indicador de combustible en la red
+Heures moteur ou régime sur le réseau|Motoruren of toerental op het netwerk|Engine hours or speed on the network|Motorstunden oder Drehzahl im Netzwerk|Horas de motor o régimen en la red
+Sans jauge : note chaque plein (litres, heures au compteur, plein complet). Entre deux pleins complets, la consommation est exacte.|Zonder meter: noteer elke tankbeurt (liters, uren op de teller, volle tank). Tussen twee volle tanks is het verbruik exact.|Without a gauge: log each refuel (litres, hours on the meter, full tank). Between two full tanks the consumption is exact.|Ohne Tankanzeige: jede Tankung eintragen (Liter, Stunden am Zähler, voll getankt). Zwischen zwei Volltankungen ist der Verbrauch exakt.|Sin indicador: anota cada repostaje (litros, horas en el contador, depósito lleno). Entre dos depósitos llenos el consumo es exacto.
+par rapport à|ten opzichte van|compared with|gegenüber|respecto a
+L/h moyen pondéré|Gewogen gem. L/u|Weighted average L/h|Gewichteter Mittelwert L/h|L/h medio ponderado
+aucune sortie exploitable|geen bruikbare tocht|no usable outing|keine verwertbare Fahrt|ninguna salida utilizable
+sorties|tochten|outings|Fahrten|salidas
+indisponible|niet beschikbaar|unavailable|nicht verfügbar|no disponible
+du temps de navigation|van de vaartijd|of sailing time|der Fahrzeit|del tiempo de navegación
+Autonomie estimée|Geschatte autonomie|Estimated range|Geschätzte Reichweite|Autonomía estimada
+estimation|schatting|estimate|Schätzung|estimación
+Coût du carburant|Brandstofkosten|Fuel cost|Kraftstoffkosten|Coste del combustible
+estimation, prix des pleins notés|schatting, prijzen van genoteerde tankbeurten|estimate, prices of logged refuels|Schätzung, Preise der eingetragenen Tankungen|estimación, precios de los repostajes anotados
+Dernière sortie|Laatste tocht|Last outing|Letzte Fahrt|Última salida
+Litres par heure, par sortie|Liter per uur, per tocht|Litres per hour, per outing|Liter pro Stunde, pro Fahrt|Litros por hora, por salida
+Barres hachurées : sortie approximative. Pointillé : moyenne pondérée.|Gearceerde balken: benaderende tocht. Stippellijn: gewogen gemiddelde.|Hatched bars: approximate outing. Dashed line: weighted average.|Schraffierte Balken: ungefähre Fahrt. Gestrichelt: gewichteter Mittelwert.|Barras rayadas: salida aproximada. Línea de puntos: media ponderada.
+Carburant restant|Resterende brandstof|Fuel remaining|Restlicher Kraftstoff|Combustible restante
+pas d’autonomie : aucune moyenne fiable|geen autonomie: geen betrouwbaar gemiddelde|no range: no reliable average|keine Reichweite: kein verlässlicher Mittelwert|sin autonomía: ninguna media fiable
+marge de sécurité de|veiligheidsmarge van|safety margin of|Sicherheitsmarge von|margen de seguridad de
+non comptée|niet meegerekend|not counted|nicht eingerechnet|no contado
+Pleins et consommation entre deux pleins complets|Tankbeurten en verbruik tussen twee volle tanks|Refuels and consumption between two full tanks|Tankungen und Verbrauch zwischen zwei Volltankungen|Repostajes y consumo entre dos depósitos llenos
+Il faut deux pleins complets avec les heures moteur pour calculer une consommation.|Er zijn twee volle tanks met motoruren nodig om een verbruik te berekenen.|Two full tanks with engine hours are needed to calculate a consumption.|Für eine Verbrauchsberechnung braucht es zwei Volltankungen mit Motorstunden.|Se necesitan dos depósitos llenos con horas de motor para calcular un consumo.
+Méthode des pleins|Methode van de tankbeurten|Refuel method|Tankmethode|Método de los repostajes
+jauge|meter|gauge|Anzeige|indicador
+écart|verschil|difference|Abweichung|diferencia
+Écart de plus de 10 % : vérifie la capacité réelle ou l’étalonnage de la jauge.|Verschil van meer dan 10 %: controleer de werkelijke capaciteit of de kalibratie van de meter.|Difference of more than 10 %: check the real capacity or the gauge calibration.|Abweichung über 10 %: prüfe die reale Kapazität oder die Kalibrierung der Anzeige.|Diferencia de más del 10 %: comprueba la capacidad real o la calibración del indicador.
+Méthode des pleins : pas encore deux pleins complets avec heures moteur dans cette période.|Methode van de tankbeurten: nog geen twee volle tanks met motoruren in deze periode.|Refuel method: not yet two full tanks with engine hours in this period.|Tankmethode: in diesem Zeitraum noch keine zwei Volltankungen mit Motorstunden.|Método de los repostajes: aún no hay dos depósitos llenos con horas de motor en este periodo.
+Statistiques|Statistieken|Statistics|Statistik|Estadísticas
+Moyenne pondérée|Gewogen gemiddelde|Weighted average|Gewichteter Mittelwert|Media ponderada
+Médiane|Mediaan|Median|Median|Mediana
+Minimum|Minimum|Minimum|Minimum|Mínimo
+Maximum|Maximum|Maximum|Maximum|Máximo
+L par mille au moteur|L per mijl onder motor|L per mile under engine|L pro Meile unter Motor|L por milla a motor
+Part du temps au moteur|Aandeel van de tijd onder motor|Share of time under engine|Anteil der Zeit unter Motor|Parte del tiempo a motor
+Sorties au moteur|Tochten onder motor|Outings under engine|Motorfahrten|Salidas a motor
+Sorties retenues|Meegerekende tochten|Outings used|Berücksichtigte Fahrten|Salidas tenidas en cuenta
+approx.|bij benadering|approx.|ca.|aprox.
+Plus économe|Zuinigste|Most economical|Sparsamste|Más económica
+Plus gourmande|Meest verbruikende|Most thirsty|Durstigste|La que más consume
+Statistiques sur les sorties fiables ou saisies seulement (approximatives exclues).|Statistieken enkel over betrouwbare of ingevoerde tochten (benaderende uitgesloten).|Statistics on reliable or entered outings only (approximate ones excluded).|Statistik nur über verlässliche oder eingegebene Fahrten (ungefähre ausgeschlossen).|Estadísticas solo de salidas fiables o introducidas (aproximadas excluidas).
+Par sortie|Per tocht|Per outing|Pro Fahrt|Por salida
+Fiabilité|Betrouwbaarheid|Reliability|Verlässlichkeit|Fiabilidad
+Aucune sortie au moteur sur cette période.|Geen tocht onder motor in deze periode.|No outing under engine in this period.|Keine Motorfahrt in diesem Zeitraum.|Ninguna salida a motor en este periodo.
+Pleins notés|Genoteerde tankbeurten|Logged refuels|Eingetragene Tankungen|Repostajes anotados
+Aucun plein noté sur cette période.|Geen tankbeurt genoteerd in deze periode.|No refuel logged in this period.|Keine Tankung in diesem Zeitraum eingetragen.|Ningún repostaje anotado en este periodo.
+Touche une barre ou un point pour lire sa valeur.|Raak een balk of punt aan om de waarde te lezen.|Tap a bar or a point to read its value.|Tippe auf einen Balken oder Punkt, um den Wert zu lesen.|Toca una barra o un punto para leer su valor.
+Le réseau annonce une capacité de|Het netwerk meldt een capaciteit van|The network reports a capacity of|Das Netzwerk meldet eine Kapazität von|La red indica una capacidad de
+différente du réglage|anders dan de instelling|different from the setting|abweichend von der Einstellung|distinta del ajuste
+Ton réglage est conservé.|Jouw instelling blijft behouden.|Your setting is kept.|Deine Einstellung bleibt erhalten.|Se mantiene tu ajuste.
+compteur d’heures|urenteller|hour meter|Betriebsstundenzähler|contador de horas
+cumul du régime moteur|opgetelde motortoerental-tijd|accumulated engine-speed time|summierte Zeit über Drehzahlgrenze|tiempo acumulado por régimen del motor
+saisi|ingevoerd|entered|eingegeben|introducido
+débit moteur|motordebiet|engine flow rate|Motordurchfluss|caudal del motor
+jauge de niveau|niveaumeter|level gauge|Füllstandsanzeige|indicador de nivel
+Modifier la saisie|Invoer wijzigen|Edit the entry|Eingabe ändern|Modificar la entrada
+Saisir|Invoeren|Enter|Eingeben|Introducir
+Modifier le plein|Tankbeurt wijzigen|Edit the refuel|Tankung ändern|Modificar el repostaje
+plein complet|volle tank|full tank|voll getankt|depósito lleno
+plein partiel|gedeeltelijke tank|partial refuel|Teiltankung|repostaje parcial
+détectée|gedetecteerd|detected|erkannt|detectada
+non détectée|niet gedetecteerd|not detected|nicht erkannt|no detectada
+détecté|gedetecteerd|detected|erkannt|detectado
+non détecté|niet gedetecteerd|not detected|nicht erkannt|no detectado
+moyenne fiable requise|betrouwbaar gemiddelde nodig|reliable average required|verlässlicher Mittelwert nötig|se requiere una media fiable
+niveau actuel indisponible|huidig niveau niet beschikbaar|current level unavailable|aktueller Stand nicht verfügbar|nivel actual no disponible
+approximatif|bij benadering|approximate|ungefähr|aproximado
+fiable|betrouwbaar|reliable|verlässlich|fiable
+pas de jauge carburant|geen brandstofmeter|no fuel gauge|keine Kraftstoffanzeige|sin indicador de combustible
+capacité du réservoir non renseignée|capaciteit van de tank niet ingevuld|tank capacity not set|Tankkapazität nicht angegeben|capacidad del depósito sin indicar
+niveau incohérent (plus haut à l’arrivée)|onsamenhangend niveau (hoger bij aankomst)|inconsistent level (higher on arrival)|unplausibler Stand (bei Ankunft höher)|nivel incoherente (más alto a la llegada)
+pas de moteur pendant cette sortie|geen motor tijdens deze tocht|no engine during this outing|kein Motor während dieser Fahrt|sin motor durante esta salida
+temps moteur inconnu|motortijd onbekend|engine time unknown|Motorzeit unbekannt|tiempo de motor desconocido
+moins de 20 min de moteur|minder dan 20 min motor|less than 20 min of engine|weniger als 20 Min. Motor|menos de 20 min de motor
+écart de niveau sous la résolution de la jauge (moins de 3 % de la capacité)|niveauverschil onder de resolutie van de meter (minder dan 3 % van de capaciteit)|level change below the gauge resolution (under 3 % of capacity)|Pegeländerung unter der Auflösung der Anzeige (unter 3 % der Kapazität)|variación de nivel inferior a la resolución del indicador (menos del 3 % de la capacidad)
+bateau gîté au départ ou à l’arrivée|boot helde bij vertrek of aankomst|boat heeled at departure or arrival|Boot lag bei Abfahrt oder Ankunft in Schräglage|barco escorado a la salida o a la llegada
+Moteur et carburant|Motor en brandstof|Engine and fuel|Motor und Kraftstoff|Motor y combustible
+Réservoir gasoil, capacité affichée (L)|Dieseltank, weergegeven capaciteit (L)|Diesel tank, displayed capacity (L)|Dieseltank, angezeigte Kapazität (L)|Depósito de gasóleo, capacidad mostrada (L)
+Capacité réelle (L)|Werkelijke capaciteit (L)|Real capacity (L)|Reale Kapazität (L)|Capacidad real (L)
+Moteur en marche au-dessus de (tr/min)|Motor draait boven (tr/min)|Engine running above (rpm)|Motor läuft über (U/min)|Motor en marcha por encima de (rpm)
+Unité de coût|Kosteneenheid|Cost unit|Kosteneinheit|Unidad de coste
+Si tu déclares volontairement moins que la capacité réelle pour garder une marge, indique ici la vraie capacité : la consommation sera calculée dessus, l’autonomie restera calculée sur la valeur prudente. Une capacité réglée par réservoir (Réglages › Batteries et réservoirs) prime sur ces deux champs.|Als je bewust minder opgeeft dan de werkelijke capaciteit om een marge te houden, vul hier de echte capaciteit in: het verbruik wordt erop berekend, de autonomie blijft op de voorzichtige waarde gebaseerd. Een per tank ingestelde capaciteit (Instellingen › Accu’s en tanks) gaat voor op deze twee velden.|If you deliberately declare less than the real capacity to keep a margin, enter the real capacity here: consumption will be calculated on it, the range stays calculated on the cautious value. A capacity set per tank (Settings › Batteries and tanks) takes precedence over these two fields.|Wenn du bewusst weniger als die reale Kapazität angibst, um einen Puffer zu behalten, trage hier die echte Kapazität ein: Der Verbrauch wird darauf berechnet, die Reichweite bleibt auf dem vorsichtigen Wert. Eine je Tank eingestellte Kapazität (Einstellungen › Batterien und Tanks) hat Vorrang vor diesen beiden Feldern.|Si declaras a propósito menos que la capacidad real para mantener un margen, indica aquí la capacidad real: el consumo se calculará con ella y la autonomía seguirá calculándose con el valor prudente. Una capacidad ajustada por depósito (Ajustes › Baterías y depósitos) tiene prioridad sobre estos dos campos.
+Capacité réelle (L), pour le calcul de consommation|Werkelijke capaciteit (L), voor de verbruiksberekening|Real capacity (L), for the consumption calculation|Reale Kapazität (L), für die Verbrauchsberechnung|Capacidad real (L), para el cálculo de consumo
+Si tu déclares volontairement moins que la capacité réelle pour garder une marge, indique ici la vraie capacité : la consommation sera calculée dessus, l’autonomie restera calculée sur la valeur prudente.|Als je bewust minder opgeeft dan de werkelijke capaciteit om een marge te houden, vul hier de echte capaciteit in: het verbruik wordt erop berekend, de autonomie blijft op de voorzichtige waarde gebaseerd.|If you deliberately declare less than the real capacity to keep a margin, enter the real capacity here: consumption will be calculated on it, the range stays calculated on the cautious value.|Wenn du bewusst weniger als die reale Kapazität angibst, um einen Puffer zu behalten, trage hier die echte Kapazität ein: Der Verbrauch wird darauf berechnet, die Reichweite bleibt auf dem vorsichtigen Wert.|Si declaras a propósito menos que la capacidad real para mantener un margen, indica aquí la capacidad real: el consumo se calculará con ella y la autonomía seguirá calculándose con el valor prudente.
+Moteur : heures saisies|Motor: ingevoerde uren|Engine: hours entered|Motor: eingegebene Stunden|Motor: horas introducidas
+Moteur : litres saisis|Motor: ingevoerde liters|Engine: litres entered|Motor: eingegebene Liter|Motor: litros introducidos
 `;
   const EX=new Map(),PAT=[];
   RAW.split('\n').forEach(l=>{const a=l.split('|');if(a.length!==5)return;const fr=a[0],t=a.slice(1);
@@ -3659,7 +3820,7 @@ function n2kPgn(pgn,b){
       const fr=sc(nS16(b,9),0.1),hs=nU32(b,11);if(fr!=null)sk(`propulsion.${b[0]}.fuel.rate`,fr/3.6e6);if(hs!=null)sk(`propulsion.${b[0]}.runTime`,hs);break}
     case 127257:{const y=sc(nU16(b,1),1e-4),p=sc(nS16(b,3),1e-4),r=sc(nS16(b,5),1e-4);if(p!=null||r!=null)sk('navigation.attitude',{roll:r||0,pitch:p||0,yaw:y||0});break}
     case 127245:sk('steering.rudderAngle',sc(nS16(b,4),1e-4));break;
-    case 127505:{const lv=nS16(b,1),ty=['fuel','freshWater','wasteWater','liveWell','lubrication','blackWater'][b[0]>>4];if(lv!=null&&lv>=0&&ty)sk(`tanks.${ty}.${b[0]&15}.currentLevel`,lv/25000);break}
+    case 127505:{const lv=nS16(b,1),ty=['fuel','freshWater','wasteWater','liveWell','lubrication','blackWater'][b[0]>>4];if(lv!=null&&lv>=0&&ty)sk(`tanks.${ty}.${b[0]&15}.currentLevel`,lv/25000);const cp=nU32(b,3);if(cp!=null&&ty==='fuel'){(D.tkNetCap=D.tkNetCap||{})[ty+'.'+(b[0]&15)]=cp/10}break}
     case 130310:sk('environment.water.temperature',sc(nU16(b,1),0.01));sk('environment.outside.temperature',sc(nU16(b,3),0.01));sk('environment.outside.pressure',sc(nU16(b,5),100));break;
     case 130311:{const s=b[1]&0x3F;sk(s===0?'environment.water.temperature':'environment.outside.temperature',s<=1?sc(nU16(b,2),0.01):null);sk('environment.outside.pressure',sc(nU16(b,6),100));break}
     case 130312:{const s=b[2];if(s===0)sk('environment.water.temperature',sc(nU16(b,3),0.01));else if(s===1)sk('environment.outside.temperature',sc(nU16(b,3),0.01));break}
@@ -3846,7 +4007,7 @@ function ydReport(){
   const extra=(it,o)=>{const id=it.id,ty=it.live&&it.live.type,a=eqAlarmOn(it.k,id,ty);let h='';
     if(it.k==='b'){const f=eqBF(id);
       h+=`<div style="margin-top:6px;font-size:12px;color:var(--mut)">Infos affichées</div><div>`+Object.keys(BFL).map(x=>chip('eqf',f.includes(x),BFL[x],x)).join('')+`</div>`;
-    }else{h+=`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mut)">Capacité (L), pour afficher des litres</span> <input class="eqc" type="number" inputmode="decimal" min="0" max="5000" placeholder="${tkLeg(ty)||'—'}" value="${o.cap||''}" style="width:80px;margin:0 0 0 6px"></div>`}
+    }else{h+=`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mut)">Capacité (L), pour afficher des litres</span> <input class="eqc" type="number" inputmode="decimal" min="0" max="5000" placeholder="${tkLeg(ty)||'—'}" value="${o.cap||''}" style="width:80px;margin:0 0 0 6px"></div>`+(ty==='fuel'?`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mut)">Capacité réelle (L), pour le calcul de consommation</span> <input class="eqcr" type="number" inputmode="decimal" min="0" max="5000" placeholder="${o.cap||tkLeg(ty)||'—'}" value="${o.capR||''}" style="width:80px;margin:0 0 0 6px"><div style="font-size:12px;color:var(--mut);margin-top:2px">Si tu déclares volontairement moins que la capacité réelle pour garder une marge, indique ici la vraie capacité : la consommation sera calculée dessus, l’autonomie restera calculée sur la valeur prudente.</div></div>`:'')}
     const hi=it.k==='t'&&TK_HIGH.has(ty),dl=it.k==='b'?cfg.alSoc:hi?85:(ty==='fuel'?cfg.alFuel:ty==='freshWater'?cfg.alWater:15);
     h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" class="eqa" style="width:auto;margin:0"${a?' checked':''}> Alarme</label>
       <span style="font-size:13px;color:var(--mut)">${hi?'au-dessus de':'sous'}</span><input class="eql" type="number" inputmode="decimal" min="0" max="100" placeholder="${dl??''}" value="${o.l??''}" style="width:64px;margin:0"><span style="font-size:13px;color:var(--mut)">%</span>`+
@@ -3868,13 +4029,14 @@ function ydReport(){
     if(sg!==sig){if(box.contains(document.activeElement)&&sig!=='')return;sig=sg;render();return}
     L.forEach(it=>{const r=box.querySelector(`.eqr[data-k="${it.k}"][data-id="${CSS.escape(it.id)}"] .eqv`);if(r)r.innerHTML=val(it);const ic=box.querySelector(`.eqr[data-k="${it.k}"][data-id="${CSS.escape(it.id)}"] .eqi`);if(ic){const h=ico(it);if(ic._h!==h){ic._h=h;ic.innerHTML=h}}})};
   const set=(e,f)=>{const r=e.target.closest('.eqr');if(!r)return;const eq=cfg.eq||(cfg.eq={b:{},t:{}}),k=r.dataset.k,id=r.dataset.id,o=((eq[k]=eq[k]||{})[id]=eq[k][id]||{});f(o);
-    if(!o.n&&o.s!==false&&o.a===undefined&&o.l===undefined&&o.lv===undefined&&o.f===undefined&&o.cap===undefined)delete eq[k][id];saveCfg();try{scheduleDraw()}catch(x){}};
+    if(!o.n&&o.s!==false&&o.a===undefined&&o.l===undefined&&o.lv===undefined&&o.f===undefined&&o.cap===undefined&&o.capR===undefined)delete eq[k][id];saveCfg();try{scheduleDraw()}catch(x){}};
   box.addEventListener('input',e=>{if(e.target.classList.contains('eqn'))set(e,o=>{o.n=e.target.value.trim()})});
   const num0=v=>{v=String(v).trim().replace(',','.');return v===''||isNaN(+v)?undefined:+v};
   box.addEventListener('input',e=>{const c=e.target.classList;
     if(c.contains('eql'))set(e,o=>{const v=num0(e.target.value);if(v===undefined)delete o.l;else o.l=v});
     if(c.contains('eqlv'))set(e,o=>{const v=num0(e.target.value);if(v===undefined)delete o.lv;else o.lv=v});
-    if(c.contains('eqc'))set(e,o=>{const v=num0(e.target.value);if(v===undefined||v<=0)delete o.cap;else o.cap=v})});
+    if(c.contains('eqc'))set(e,o=>{const v=num0(e.target.value);if(v===undefined||v<=0)delete o.cap;else o.cap=v});
+    if(c.contains('eqcr'))set(e,o=>{const v=num0(e.target.value);if(v===undefined||v<=0)delete o.capR;else o.capR=v})});
   box.addEventListener('change',e=>{const c=e.target.classList;
     if(c.contains('eqa'))set(e,o=>{o.a=e.target.checked});
     if(c.contains('eqf'))set(e,o=>{const r=e.target.closest('.eqr');o.f=[...r.querySelectorAll('.eqf')].filter(x=>x.checked).map(x=>x.dataset.f)})});
@@ -3929,6 +4091,7 @@ function enSnap(){
   if(b){if(b.soc!=null)o.soc=+b.soc.toFixed(1);if(b.i!=null)o.bi=+b.i.toFixed(2)}
   const sol=Object.values(D.sol).filter(x=>now-x.t<60000);if(sol.length)o.sw=Math.round(sol.reduce((a,x)=>a+(x.w||0),0));
   const fu=Object.values(D.tanks).find(k=>k.type==='fuel'&&now-k.t<120000);if(fu)o.fu=+fu.lvl.toFixed(1);
+  if(fresh('engHours'))o.eh=+D.engHours.toFixed(3);if(fresh('fuelRate'))o.fr=+D.fuelRate.toFixed(2);   // compteur d'heures moteur et débit de carburant (module consommation)
   return o;
 }
 function enStats(t){
@@ -3957,6 +4120,7 @@ async function endTrip(){
   if(!cur)return;
   addLog('end');
   cur.open=false;cur.end=NOW();
+  try{cur.fuel=fuStore(cur)}catch(e){}   // consommation moteur de la sortie
   if(cur.points.length<2){await db.del('trips',cur.id)}else await db.put('trips',cur);
   cur=null;updateRecUI();renderTrips();renderStats();
 }
@@ -5223,6 +5387,7 @@ async function showTrip(id){
     <div class="rg"><div class="r" style="--p:${pct(s.maxW,40)};--c:var(--wind)"><b>${s.maxW?num(s.maxW,0):'--'}</b></div><small>vent max (nds)</small></div>
     <div class="rg"><div class="r" style="--p:${engPct||0};--c:var(--bad)"><b>${engPct!=null?engPct+'%':'--'}</b></div><small>au moteur (${fmtDur(s.eng)})</small></div></div>`:''}</div>
   ${(()=>{const e=enStats(t);if(!e)return'';const d=(a,b)=>a!=null&&b!=null?(b-a>0?'+':'')+num(b-a,0)+' pts':'';return`<div class="card"><b>Énergie du trajet</b><div class="rings" style="margin-top:8px">${e.a0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.a1)};--c:var(--ok)"><b>${Math.round(e.a1)}%</b></div><small>batterie : ${Math.round(e.a0)} % → ${Math.round(e.a1)} %</small></div>`:''}${e.f0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.f1)};--c:var(--warn)"><b>${Math.round(e.f1)}%</b></div><small>gasoil : ${Math.round(e.f0)} % → ${Math.round(e.f1)} % (${num(e.f0-e.f1,0)} pts)</small></div>`:''}</div><div class="mut" style="margin-top:8px">${e.ahOut||e.ahIn?`Consommé ${num(e.ahOut,1)} Ah · rechargé ${num(e.ahIn,1)} Ah`:''}${e.wh?` · solaire ${num(e.wh/1000,2)} kWh`:''}</div></div>`})()}
+  ${fuTripCard(t)}
   ${S.map&&t.points.length>1?`<div class="card"><b>Tracé</b><div class="mut" style="margin-bottom:6px">Couleur = vitesse (bleu lent, rouge rapide). Touche un point blanc pour voir l'entrée du log.</div>${miniMap(t,true)}</div>`:''}
   ${S.charts?CHARTS.filter(c=>F.includes(c[0])).map(c=>chart(t,c[1],c[2],c[3],c[4],c[5])).join(''):''}
   </div><div class="tdR">
@@ -5246,6 +5411,7 @@ async function showTrip(id){
   $('#tPdf').onclick=()=>downloadBin(t.name+'.pdf',buildPdf(t),'application/pdf');
   $('#tPrint').onclick=()=>print();
   $('#tAdd').onclick=()=>addManualEntry(t);
+  fuTripBind(t);
   $$('[data-edit]').forEach(b=>b.onclick=()=>openLogEdit(t,b.dataset.edit));
   if(typeof wlBind==='function')wlBind(t);
   $$('[data-goto]').forEach(c=>c.onclick=()=>{const el=$(`.le[data-e="${c.dataset.goto}"]`);if(!el)return;$$('.le.hl').forEach(h=>h.classList.remove('hl'));el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'})});
@@ -5320,7 +5486,7 @@ function toGPX(t){
 }
 function toCSV(t){
   const h='heure_iso;lat;lon;sog_nds;cog;tws_nds;twa;aws_nds;awa;profondeur_m;rpm;temp_moteur;batterie_v;charge_pct;courant_a;solaire_w;gasoil_pct';
-  return h+'\n'+t.points.map(p=>[new Date(p.t).toISOString(),p.lat,p.lon,p.sog,p.cog,p.tws,p.twa,p.aws,p.awa,p.depth,p.rpm,p.engT,p.bat,p.soc,p.bi,p.sw,p.fu].map(v=>v==null?'':(typeof v==='number'?+v.toFixed(5):v)).join(';')).join('\n');
+  return h+'\n'+t.points.map(p=>[new Date(p.t).toISOString(),p.lat,p.lon,p.sog,p.cog,p.tws,p.twa,p.aws,p.awa,p.depth,p.rpm,p.engT,p.bat,p.soc,p.bi,p.sw,p.fu].map(v=>v==null?'':(typeof v==='number'?+v.toFixed(5):v)).join(';')).join('\n')+fuCsvTail(t);
 }
 let FS=null,SH=null;
 async function download(name,txt,type){
@@ -6635,12 +6801,336 @@ async function enPassage(){
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label style="display:flex;gap:6px;align-items:center;color:var(--tx);font-size:13px"><input type="checkbox" id="pa_fc" style="width:auto" ${useFc?'checked':''} ${fcOk?'':'disabled'}> Utiliser la prévision Windy${fcOk?'':' (indisponible : clé Windy Point Forecast et position GPS requises)'}</label></div>
    <div style="margin-top:10px">${cfg.enWatch&&cfg.enWatch.t0+cfg.enWatch.h*3600e3>NOW()?`<button type="button" class="b sec" id="pa_unw">Arrêter la surveillance (reste ${((cfg.enWatch.t0+cfg.enWatch.h*3600e3-NOW())/3600e3).toFixed(1)} h)</button>`:`<button type="button" class="b" id="pa_watch">Surveiller ce passage</button><div class="mut" style="font-size:12px;margin-top:4px">Pendant le passage, une alarme te prévient si, au rythme réel, la charge doit passer sous ta réserve avant l'arrivée.</div>`}</div></div>`;
 }
+/* ====== Consommation moteur (carburant) ======
+   Par sortie : trajet.fuel = {v,at,man?,engS,engM,L,Lm,Lh,Lnm,nm,rel,add,addL,cap} (calculé à la fin du trajet, recalculé à l'affichage ; « man » = saisie manuelle).
+   Pleins : localStorage « fuelFills » = [{id,t,L,h,full,price,note}] (synchronisé comme « maint » via le KV du Pi, inclus dans la sauvegarde JSON).
+   Réglages : cfg.fuelL (capacité affichée, déjà utilisée par tkLeg), cfg.fuelLR (capacité réelle pour le calcul), cfg.fuelRpm (seuil « moteur en marche », 300), cfg.fuelCur (unité de coût, €).
+   Capacité par réservoir : cfg.eq.t[id].cap (affichée / prudente, existante) et cfg.eq.t[id].capR (réelle, nouvelle). */
+const FU_MIN_ENG=1200,FU_RES_PCT=3,FU_FILL_PCT=5;   // 20 min de moteur ; 3 % de la capacité ; remontée de 5 % = plein
+const fuThr=()=>{const v=+cfg.fuelRpm;return v>0?v:300};
+const fuCur=()=>String(cfg.fuelCur||'€').slice(0,4);
+const fN=(v,d)=>v==null||isNaN(v)?'--':Number(v).toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const fuMed=a=>{const s=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!s.length)return null;const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+/* capacités : « shown » = affichée / prudente (restant, autonomie) ; « real » = réelle (litres consommés) ; jamais celle annoncée par le réseau (PGN 127505) */
+function fuCaps(){
+  let tid=null;for(const[k,t]of Object.entries(D.tanks))if(t.type==='fuel'&&eqShow('t',k)){tid=k;break}
+  if(!tid)tid=Object.keys((cfg.eq&&cfg.eq.t)||{}).find(k=>/^fuel\./.test(k))||null;
+  const o=tid?eqO('t',tid):{};
+  let shown=(tid&&+o.cap)||+cfg.fuelL||0,real=(tid&&+o.capR)||+cfg.fuelLR||0;
+  if(!shown&&!real&&cfg.src==='demo')shown=120;
+  if(!shown)shown=real;if(!real)real=shown;
+  return{shown,real,tid};
+}
+/* jauge : médiane ~60 s au début et à la fin, plein en route = remontée nette durable */
+function fuGauge(P){
+  const G=P.filter(p=>p.fu!=null&&isFinite(p.fu));if(G.length<2)return null;
+  const calm=W=>{const C=W.filter(p=>p.roll==null||Math.abs(p.roll)<=10);return C.length?{v:fuMed(C.map(p=>p.fu)),heel:false}:{v:fuMed(W.map(p=>p.fu)),heel:true}};
+  const a=calm(G.filter(p=>p.t-G[0].t<=60000)),b=calm(G.filter(p=>G[G.length-1].t-p.t<=60000));
+  const add=[],n=G.length,k=Math.min(5,n>>1);
+  if(k>=2){   // remontée nette et durable : médiane des k points avant ↔ médiane des k points après, avec un plein qui peut durer jusqu'à 30 points
+    const M0=[],M1=[];for(let j=0;j<=n;j++){if(j>=k)M0[j]=fuMed(G.slice(j-k,j).map(p=>p.fu));if(j<=n-k)M1[j]=fuMed(G.slice(j,j+k).map(p=>p.fu))}
+    for(let i=k;i<=n-k;i++){let best=0;for(let g=0;g<=30&&i+g<=n-k;g++)best=Math.max(best,M1[i+g]-M0[i]);
+      if(best>FU_FILL_PCT){let bi=i,bg=0;best=0;for(let i2=i;i2<=Math.min(n-k,i+60);i2++)for(let g=0;g<=60&&i2+g<=n-k;g++){const d=M1[i2+g]-M0[i2];if(d>best){best=d;bi=i2;bg=g}}
+        add.push({t:G[bi+bg].t,pct:+best.toFixed(1)});i=bi+bg+k}}}
+  const addPct=add.reduce((s,x)=>s+x.pct,0);
+  return{s:a.v,e:b.v,heel:a.heel||b.heel,add,addPct,cons:a.v-b.v+addPct};
+}
+function fuelCalc(t,o){
+  o=o||{};const caps=o.caps||fuCaps(),thr=o.thr||fuThr(),P=(t.points||[]).filter(p=>p&&p.t!=null),man=(t.fuel&&t.fuel.man)||null;
+  const R={v:1,engS:null,engM:null,L:null,Lm:null,Lh:null,Lnm:null,nm:null,add:[],addL:0,rel:'indisponible',why:'',cap:caps.real||null};
+  if(man)R.man=man;
+  // temps moteur : compteur d'heures du réseau, sinon cumul du temps au-dessus du seuil de régime
+  let rpmS=0,nm=0,anyRpm=false;
+  for(let i=1;i<P.length;i++){const dt=Math.min(600,(P[i].t-P[i-1].t)/1000);if(P[i].rpm!=null)anyRpm=true;
+    if(P[i].rpm>thr){rpmS+=dt;if(P[i].lat!=null&&P[i-1].lat!=null)nm+=hav(P[i-1],P[i])}}
+  const E=P.filter(p=>p.eh!=null&&isFinite(p.eh)),dEh=E.length>1?E[E.length-1].eh-E[0].eh:null;
+  if(man&&man.h!=null&&man.h>=0){R.engS=man.h*3600;R.engM='saisi'}
+  else if(dEh!=null&&dEh>0&&(rpmS===0||dEh*3600>=rpmS*0.5)){R.engS=dEh*3600;R.engM='compteur';R.eh0=E[0].eh;R.eh1=E[E.length-1].eh}
+  else if(anyRpm){R.engS=rpmS;R.engM='régime'}
+  R.nm=nm>0.05?nm:null;
+  // litres : saisie > débit moteur > jauge
+  const gz=caps.real>0?fuGauge(P):null;
+  if(gz){R.gauge={s:gz.s,e:gz.e};R.add=gz.add.map(x=>({t:x.t,L:+(x.pct*caps.real/100).toFixed(1)}));R.addL=+(gz.addPct*caps.real/100).toFixed(1)}
+  let consPct=null;
+  if(man&&man.L!=null&&man.L>=0){R.L=man.L;R.Lm='saisi'}
+  else{
+    const F=P.filter(p=>p.fr!=null&&isFinite(p.fr));let Lf=0,cov=0;
+    if(F.length>=2)for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.fr!=null&&b.fr!=null){const dt=Math.min(600,(b.t-a.t)/1000);Lf+=(a.fr+b.fr)/2*dt/3600;cov+=dt}}
+    if(cov>=60&&cov>=0.5*(R.engS||0)){R.L=Lf;R.Lm='débit'}
+    else if(gz){if(gz.cons<0)R.why='niveau incohérent (plus haut à l’arrivée)';else{R.L=gz.cons*caps.real/100;R.Lm='jauge';consPct=gz.cons}}
+    else R.why=!P.some(p=>p.fu!=null)?'pas de jauge carburant':'capacité du réservoir non renseignée';
+    if(R.L==null&&!R.why)R.why='pas de jauge carburant';
+  }
+  if(R.L!=null&&R.engS>0){R.Lh=R.L/(R.engS/3600);if(R.nm)R.Lnm=R.L/R.nm}
+  // fiabilité
+  if(R.Lm==='saisi')R.rel='saisi';
+  else if(R.L==null)R.rel='indisponible';
+  else if(!(R.engS>0)){R.rel='indisponible';R.why=R.engS===0?'pas de moteur pendant cette sortie':'temps moteur inconnu'}
+  else if(R.engS<FU_MIN_ENG){R.rel='approximatif';R.why='moins de 20 min de moteur'}
+  else if(R.Lm==='jauge'&&consPct<FU_RES_PCT){R.rel='approximatif';R.why='écart de niveau sous la résolution de la jauge (moins de 3 % de la capacité)'}
+  else if(R.Lm==='jauge'&&gz.heel){R.rel='approximatif';R.why='bateau gîté au départ ou à l’arrivée'}
+  else R.rel='fiable';
+  return R;
+}
+function fuStore(t){const c=fuelCalc(t),o={v:1,at:NOW(),engS:c.engS,engM:c.engM,L:c.L,Lm:c.Lm,Lh:c.Lh,Lnm:c.Lnm,nm:c.nm,rel:c.rel,add:c.add,addL:c.addL,cap:c.cap};
+  if(t.fuel&&t.fuel.man)o.man=t.fuel.man;return o}
+/* pleins */
+let FILLS=[];try{FILLS=JSON.parse(localStorage.getItem('fuelFills')||'[]')}catch(e){}
+if(!Array.isArray(FILLS))FILLS=[];
+const fiSave=()=>localStorage.setItem('fuelFills',JSON.stringify(FILLS));
+function fuSegs(fills){   // consommation entre deux pleins complets = litres ajoutés ÷ heures moteur écoulées
+  const F=fills.slice().sort((a,b)=>(a.h!=null&&b.h!=null?a.h-b.h:0)||a.t-b.t),S=[];let anc=null,acc=0;
+  F.forEach(f=>{if(anc)acc+=+f.L||0;
+    if(f.full){if(anc&&anc.h!=null&&f.h!=null&&f.h>anc.h&&acc>0)S.push({t0:anc.t,t1:f.t,h0:anc.h,h1:f.h,L:acc,h:f.h-anc.h,Lh:acc/(f.h-anc.h)});anc=f;acc=0}});
+  return S;
+}
+const fuPrice=(fills,t)=>{const P=fills.filter(f=>f.price>0).sort((a,b)=>a.t-b.t);if(!P.length)return null;let p=P[0].price;P.forEach(f=>{if(f.t<=t)p=f.price});return p};
+function fuAgg(rows){
+  const eng=rows.filter(r=>r.c.engS>=60||r.c.man),ok=eng.filter(r=>(r.c.rel==='fiable'||r.c.rel==='saisi')&&r.c.L!=null&&r.c.engS>0),ap=eng.filter(r=>r.c.rel==='approximatif'&&r.c.L!=null&&r.c.engS>0);
+  const use=ok.length?ok:ap,relAvg=ok.length?'fiable':ap.length?'approximatif':null;
+  const hU=use.reduce((s,r)=>s+r.c.engS,0)/3600,LU=use.reduce((s,r)=>s+r.c.L,0),lhs=use.map(r=>r.c.Lh).sort((a,b)=>a-b);
+  const wn=use.filter(r=>r.c.Lnm!=null),nmU=wn.reduce((s,r)=>s+r.c.nm,0),LnmAvg=nmU>0?wn.reduce((s,r)=>s+r.c.L,0)/nmU:null;
+  const hAll=eng.reduce((s,r)=>s+r.c.engS,0)/3600,Lall=eng.filter(r=>r.c.L!=null).reduce((s,r)=>s+r.c.L,0),dur=rows.filter(r=>r.c.engS!=null).reduce((s,r)=>s+r.dur,0);
+  const best=use.length?use.reduce((a,b)=>b.c.Lh<a.c.Lh?b:a):null,worst=use.length?use.reduce((a,b)=>b.c.Lh>a.c.Lh?b:a):null;
+  const sE=wn.reduce((s,r)=>s+r.c.engS,0),spd=wn.length&&sE>0?nmU/(sE/3600):null;
+  return{n:eng.length,nUse:use.length,nOk:ok.length,nAp:ap.length,relAvg,wavg:hU>0&&use.length?LU/hU:null,hU,LU,med:fuMed(lhs),min:lhs.length?lhs[0]:null,max:lhs.length?lhs[lhs.length-1]:null,
+    LnmAvg,hAll,Lall,share:dur>0?hAll*3600/dur:null,best,worst,spd,nLall:eng.filter(r=>r.c.L!=null).length};
+}
+async function fuRows(){
+  const all=await db.all('trips'),demo=cfg.src==='demo',caps=fuCaps(),thr=fuThr();
+  return all.filter(t=>!t.demo||demo).map(t=>{if(cur&&cur.id===t.id)t=cur;const c=fuelCalc(t,{caps,thr}),s=tripStats(t);
+    return{id:t.id,name:t.name||'',t:t.start,y:new Date(t.start).getFullYear(),dur:s.dur,dist:s.dist,c,demo:!!t.demo}}).filter(r=>r.c.engS!=null||r.c.man).sort((a,b)=>a.t-b.t);
+}
+const fuRelCol=r=>r==='fiable'?'var(--ok)':r==='saisi'?'#B07CF2':r==='approximatif'?'var(--warn)':'var(--mut)';
+const fuRelPill=r=>`<span class="fu-rel" style="color:${fuRelCol(r)};border-color:${fuRelCol(r)}">${esc(tr(r))}</span>`;
+const fuDT=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const fuNum=v=>{v=String(v==null?'':v).replace(',','.').trim();return v===''||isNaN(+v)?null:+v};
+/* texte « Moteur : 1 h 40 · 4,2 L · 2,5 L/h (fiable) » */
+function fuLine(c){
+  if(!c||(c.engS==null&&c.L==null))return tr('Moteur')+' : '+tr('pas de donnée');
+  if(c.engS===0&&!c.man)return tr('Moteur')+' : '+tr('non utilisé');
+  const p=[tr('Moteur')+' : '+(c.engS!=null?fmtDur(c.engS):'--')];
+  if(c.L!=null)p.push(fN(c.L,1)+' L');else p.push(tr('litres indisponibles'));
+  if(c.Lh!=null)p.push(fN(c.Lh,1)+' L/h');
+  return p.join(' · ')+' ('+tr(c.rel)+')';
+}
+function fuLineMeta(c){
+  if(!c)return'';const m=[];
+  if(c.engM)m.push(tr('Temps moteur')+' : '+tr(c.engM==='compteur'?'compteur d’heures':c.engM==='régime'?'cumul du régime moteur':'saisi'));
+  if(c.Lm)m.push(tr('Litres')+' : '+tr(c.Lm==='débit'?'débit moteur':c.Lm==='jauge'?'jauge de niveau':'saisi'));
+  if(c.Lnm!=null)m.push(fN(c.Lnm,2)+' L/'+tr('mille')+' ('+fN(c.nm,1)+' NM '+tr('au moteur')+')');
+  if(c.addL>0)m.push(tr('Plein en route')+' : +'+fN(c.addL,0)+' L');
+  if(c.why&&c.rel!=='fiable')m.push(tr(c.why));
+  return m.join(' · ');
+}
+/* ---- carte « Moteur » dans le détail d'un trajet ---- */
+function fuTripCard(t){
+  const c=fuelCalc(t),noData=c.engS==null&&c.L==null&&!c.man;
+  return `<div class="card fu-trip" id="fuTrip"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1 1 220px"><b>${esc(fuLine(c))}</b>
+   <div class="mut" style="margin-top:3px">${esc(noData?tr('Aucun régime moteur, compteur d’heures ni jauge enregistrés pour ce trajet : saisis les valeurs à la main.'):fuLineMeta(c))}</div></div>
+   <div class="row noprint"><button type="button" class="b sec" id="fuEd">${esc(tr(c.man?'Modifier la saisie':'Saisir'))}</button><button type="button" class="b sec" id="fuFi">${esc(tr('Noter un plein'))}</button></div></div></div>`;
+}
+function fuTripBind(t){
+  const e=$('#fuEd'),f=$('#fuFi');
+  if(e)e.onclick=()=>fuManDlg(t);
+  if(f)f.onclick=()=>fuFillDlg(null,()=>showTrip(t.id));
+}
+function fuManDlg(t){
+  const c=fuelCalc(t),m=t.fuel&&t.fuel.man||{};
+  ckModal(`<div class="row" style="justify-content:space-between"><b style="font:600 20px var(--num)">${esc(tr('Moteur de cette sortie'))}</b><button class="b sec" id="fmX" type="button">${esc(tr('Fermer'))}</button></div>
+   <div class="mut" style="margin-top:6px">${esc(tr('Laisse un champ vide pour utiliser la valeur calculée. Une valeur saisie est marquée « saisi » et tracée dans le journal d’audit.'))}</div>
+   <div class="fu-fm"><div><label for="fmH">${esc(tr('Heures moteur'))} (h)</label><input id="fmH" inputmode="decimal" value="${m.h!=null?m.h:''}" placeholder="${c.engS!=null&&m.h==null?fN(c.engS/3600,2):''}"></div>
+   <div><label for="fmL">${esc(tr('Litres consommés'))} (L)</label><input id="fmL" inputmode="decimal" value="${m.L!=null?m.L:''}" placeholder="${c.L!=null&&m.L==null?fN(c.L,1):''}"></div></div>
+   <div class="row" style="margin-top:16px"><button class="b" id="fmS" type="button" style="flex:1">${esc(tr('Enregistrer'))}</button></div>`,(w,close)=>{
+    w.querySelector('#fmX').onclick=close;
+    w.querySelector('#fmS').onclick=async()=>{
+      const h=fuNum(w.querySelector('#fmH').value),L=fuNum(w.querySelector('#fmL').value),old=(t.fuel&&t.fuel.man)||{};
+      const nw=(h==null&&L==null)?null:{h:h!=null&&h>=0?h:undefined,L:L!=null&&L>=0?L:undefined,at:NOW()};
+      t.fuel=Object.assign(t.fuel||{v:1},{man:nw||undefined});if(!nw)delete t.fuel.man;
+      const keep=t.fuel.man;t.fuel=fuStore(t);if(keep)t.fuel.man=keep;else delete t.fuel.man;
+      await db.put('trips',t);
+      const ch=[],n=nw||{};if((old.h??null)!==(n.h??null))ch.push({label:'Moteur : heures saisies',unit:'h',from:old.h??null,to:n.h??null});if((old.L??null)!==(n.L??null))ch.push({label:'Moteur : litres saisis',unit:'L',from:old.L??null,to:n.L??null});
+      if(ch.length)audit('trip_edit',t,null,ch);
+      close();showTrip(t.id);
+    };
+  });
+}
+/* ---- dialogue « Noter un plein » ---- */
+function fuFillDlg(f,done){
+  const eh=engNow(),last=FILLS.slice().sort((a,b)=>b.t-a.t)[0],p0=f?(f.price||''):(last&&last.price)||'';
+  ckModal(`<div class="row" style="justify-content:space-between"><b style="font:600 20px var(--num)">${esc(tr(f?'Modifier le plein':'Noter un plein'))}</b><button class="b sec" id="fiX" type="button">${esc(tr('Fermer'))}</button></div>
+   <div class="fu-fm"><div class="w2"><label for="fiT">${esc(tr('Date et heure'))}</label><input type="datetime-local" id="fiT" value="${fuDT(f?f.t:NOW())}"></div>
+   <div><label for="fiL">${esc(tr('Litres ajoutés'))} (L)</label><input id="fiL" inputmode="decimal" value="${f?f.L:''}" placeholder="0"></div>
+   <div><label for="fiH">${esc(tr('Heures moteur au compteur'))} (h)</label><input id="fiH" inputmode="decimal" value="${f?(f.h==null?'':f.h):(eh!=null?(Math.round(eh*10)/10):'')}"></div>
+   <div><label for="fiP">${esc(tr('Prix au litre'))} (${esc(fuCur())})</label><input id="fiP" inputmode="decimal" value="${p0}" placeholder="${esc(tr('facultatif'))}"></div>
+   <div><label for="fiF">${esc(tr('Plein complet'))}</label><select id="fiF"><option value="1">${esc(tr('oui'))}</option><option value="0">${esc(tr('non'))}</option></select></div>
+   <div class="w2"><label for="fiN">${esc(tr('Remarque'))}</label><input id="fiN" maxlength="120" value="${esc(f?f.note||'':'')}"></div></div>
+   <div class="mut" id="fiM" style="margin-top:8px">${esc(tr('La consommation se calcule entre deux pleins complets : litres ajoutés ÷ heures moteur écoulées.'))}${eh!=null&&!f?' '+esc(tr('Heures moteur lues sur le réseau.')):''}</div>
+   <div class="row" style="margin-top:16px"><button class="b" id="fiS" type="button" style="flex:1">${esc(tr('Enregistrer'))}</button>${f?`<button class="b red" id="fiD" type="button">${esc(tr('Supprimer'))}</button>`:''}</div>`,(w,close)=>{
+    w.querySelector('#fiF').value=f&&!f.full?'0':'1';w.querySelector('#fiX').onclick=close;
+    w.querySelector('#fiS').onclick=()=>{
+      const L=fuNum(w.querySelector('#fiL').value),t=new Date(w.querySelector('#fiT').value).getTime();
+      if(!(L>0)){w.querySelector('#fiL').focus();w.querySelector('#fiM').textContent=tr('Indique les litres ajoutés.');return}
+      const o={id:f?f.id:uid(),t:isNaN(t)?NOW():t,L,h:fuNum(w.querySelector('#fiH').value),full:w.querySelector('#fiF').value==='1',price:fuNum(w.querySelector('#fiP').value),note:w.querySelector('#fiN').value.trim()};
+      if(!(o.price>0))delete o.price;if(!o.note)delete o.note;
+      if(f)Object.assign(f,o);else FILLS.push(o);
+      fiSave();close();if(done)done();else if($('#v-energy').classList.contains('on'))renderEnergy()};
+    const d=w.querySelector('#fiD');if(d)d.onclick=()=>{if(!confirm(tr('Supprimer ce plein ?')))return;FILLS=FILLS.filter(x=>x!==f);fiSave();close();if(done)done();else renderEnergy()};
+  });
+}
+/* ---- SVG ---- */
+const fuNice=m=>{if(!(m>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(m))),f=m/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+const fuSvg=(h,body,lab)=>`<svg viewBox="0 0 340 ${h}" width="100%" role="img" aria-label="${esc(lab)}" style="display:block;max-width:100%"><defs><pattern id="fuHat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--card)"/><rect width="2.2" height="5" fill="var(--warn)"/></pattern></defs>${body}</svg>`;
+function fuBars(rows,avg){
+  const R=rows.filter(r=>r.c.Lh!=null).slice(-30);if(!R.length)return'';
+  const W=340,H=170,L=34,B=24,T=16,mx=fuNice(Math.max(avg||0,...R.map(r=>r.c.Lh))*1.1),bw=(W-L-6)/R.length,Y=v=>H-B-v/mx*(H-B-T);
+  let s='';for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${L}" x2="${W-4}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end" style="font:9px var(--num);fill:var(--mut)">${fN(v,mx<5?1:0)}</text>`}
+  s+=`<text x="${L}" y="9" style="font:9px system-ui;fill:var(--mut)">L/h</text>`;
+  const step=Math.ceil(R.length/6);
+  R.forEach((r,i)=>{const x=L+i*bw+bw*.12,w=Math.max(2,bw*.76),y=Y(r.c.Lh),ap=r.c.rel==='approximatif',tip=new Date(r.t).toLocaleDateString(LOC())+' · '+fN(r.c.Lh,1)+' L/h · '+fmtDur(r.c.engS)+' · '+tr(r.c.rel);
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,H-B-y).toFixed(1)}" rx="2" fill="${ap?'url(#fuHat)':r.c.rel==='saisi'?'#B07CF2':'var(--wind)'}" stroke="${ap?'var(--warn)':'none'}" stroke-width=".8" data-fut="${esc(tip)}" data-fid="${esc(r.id)}" tabindex="0"><title>${esc(tip)}</title></rect>`;
+    if(i%step===0)s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle" style="font:8.5px var(--num);fill:var(--mut)">${new Date(r.t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}</text>`});
+  if(avg!=null)s+=`<line x1="${L}" x2="${W-4}" y1="${Y(avg).toFixed(1)}" y2="${Y(avg).toFixed(1)}" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="5 3"/><text x="${W-5}" y="${(Y(avg)-3).toFixed(1)}" text-anchor="end" style="font:600 9px var(--num);fill:var(--warn)">${tr('moy.')} ${fN(avg,1)}</text>`;
+  return fuSvg(H+4,s,tr('Consommation par sortie en litres par heure'));
+}
+function fuMonths(rows,y){
+  const keys=[],lab=[];
+  if(y==='all'){const ys=[...new Set(rows.map(r=>r.y))].sort();ys.forEach(v=>{keys.push(v);lab.push(String(v))})}
+  else for(let m=0;m<12;m++){keys.push(m);lab.push(MONTHS_FR[m].slice(0,1).toUpperCase())}
+  const H0=keys.map(()=>0),L0=keys.map(()=>0);
+  rows.forEach(r=>{if(!(r.c.engS>=60))return;const k=y==='all'?keys.indexOf(r.y):new Date(r.t).getMonth();if(k<0)return;H0[k]+=r.c.engS/3600;if(r.c.L!=null)L0[k]+=r.c.L});
+  if(!H0.some(x=>x>0))return'';
+  const W=340,H=150,L=30,Rr=32,B=22,T=16,mh=fuNice(Math.max(...H0)*1.1),ml=fuNice(Math.max(...L0,1)*1.1),n=keys.length,bw=(W-L-Rr)/n,Yh=v=>H-B-v/mh*(H-B-T),Yl=v=>H-B-v/ml*(H-B-T);
+  let s='';for(let i=0;i<=4;i++){const yy=H-B-i/4*(H-B-T);s+=`<line x1="${L}" x2="${W-Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${(yy+3).toFixed(1)}" text-anchor="end" style="font:9px var(--num);fill:var(--wind)">${fN(mh*i/4,mh<5?1:0)}</text><text x="${W-Rr+4}" y="${(yy+3).toFixed(1)}" style="font:9px var(--num);fill:var(--warn)">${fN(ml*i/4,ml<5?1:0)}</text>`}
+  s+=`<text x="${L}" y="9" style="font:9px system-ui;fill:var(--wind)">h</text><text x="${W-Rr+4}" y="9" style="font:9px system-ui;fill:var(--warn)">L</text>`;
+  keys.forEach((k,i)=>{const x=L+i*bw,w=Math.max(2,bw*.36),th=H0[i]>0?`${y==='all'?lab[i]:MONTHS_FR[i]} · ${fN(H0[i],1)} h · ${fN(L0[i],0)} L`:'';
+    s+=`<rect x="${(x+bw*.1).toFixed(1)}" y="${Yh(H0[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,H-B-Yh(H0[i])).toFixed(1)}" rx="1.5" fill="var(--wind)" data-fut="${esc(th)}"><title>${esc(th)}</title></rect><rect x="${(x+bw*.1+w+1).toFixed(1)}" y="${Yl(L0[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,H-B-Yl(L0[i])).toFixed(1)}" rx="1.5" fill="var(--warn)" data-fut="${esc(th)}"><title>${esc(th)}</title></rect><text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" style="font:9px var(--num);fill:var(--mut)">${lab[i]}</text>`});
+  return fuSvg(H+2,s,tr('Heures moteur et litres par mois'));
+}
+function fuFrieze(fills,segs){
+  if(!fills.length)return'';
+  const F=fills.slice().sort((a,b)=>a.t-b.t),t0=F[0].t,t1=Math.max(F[F.length-1].t,t0+30*864e5),W=340,H=110,L=14,X=t=>L+(t-t0)/(t1-t0)*(W-2*L-6),yl=64;
+  let s=`<line x1="${L}" x2="${W-L}" y1="${yl}" y2="${yl}" stroke="var(--line)" stroke-width="1.5"/>`;
+  segs.forEach(g=>{const a=X(g.t0),b=X(g.t1),tip=fN(g.L,0)+' L / '+fN(g.h,1)+' h = '+fN(g.Lh,2)+' L/h';
+    s+=`<path d="M${a.toFixed(1)} ${yl-18} v-6 H${b.toFixed(1)} v6" fill="none" stroke="var(--wind)" stroke-width="1.4" data-fut="${esc(tip)}"><title>${esc(tip)}</title></path>`;
+    if(b-a>46)s+=`<text x="${((a+b)/2).toFixed(1)}" y="${yl-29}" text-anchor="middle" style="font:600 10px var(--num);fill:var(--wind)">${fN(g.Lh,1)} L/h</text>`});
+  const mxL=Math.max(...F.map(f=>f.L));
+  F.forEach(f=>{const r=4+6*f.L/mxL,tip=new Date(f.t).toLocaleDateString(LOC())+' · +'+fN(f.L,0)+' L'+(f.h!=null?' · '+fN(f.h,1)+' h':'')+' · '+tr(f.full?'plein complet':'plein partiel');
+    s+=`<circle cx="${X(f.t).toFixed(1)}" cy="${yl}" r="${r.toFixed(1)}" fill="${f.full?'var(--ok)':'var(--card)'}" stroke="${f.full?'var(--ok)':'var(--warn)'}" stroke-width="2" data-fut="${esc(tip)}" tabindex="0"><title>${esc(tip)}</title></circle>`});
+  const dd=ms=>new Date(ms).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'2-digit'});
+  s+=`<text x="${L}" y="${H-8}" style="font:9px var(--num);fill:var(--mut)">${dd(t0)}</text><text x="${W-L}" y="${H-8}" text-anchor="end" style="font:9px var(--num);fill:var(--mut)">${dd(F[F.length-1].t)}</text>`;
+  return fuSvg(H,s,tr('Frise des pleins'));
+}
+/* ---- vue « Carburant » de l'onglet Énergie ---- */
+const FUS={y:null};
+function fuAuto(agg,caps){   // carburant restant et autonomie : capacité AFFICHÉE (prudente)
+  const tk=eqTanks().find(([,k])=>k.type==='fuel'&&NOW()-k.t<120000);if(!tk||!(caps.shown>0))return null;
+  const lvl=tk[1].lvl,rest=lvl*caps.shown/100,marge=caps.real>caps.shown+0.4?lvl*(caps.real-caps.shown)/100:0;
+  const o={lvl,rest,marge,h:null,nm:null};
+  if(agg&&agg.relAvg==='fiable'&&agg.wavg>0){o.h=rest/agg.wavg;if(agg.spd)o.nm=o.h*agg.spd}
+  return o;
+}
+async function fuelView(){
+  const rows=await fuRows(),caps=fuCaps(),cy=new Date(NOW()).getFullYear(),yrs=[...new Set([...rows.map(r=>r.y),...FILLS.map(f=>new Date(f.t).getFullYear()),cy])].sort((a,b)=>a-b);
+  if(FUS.y==null||(FUS.y!=='all'&&yrs.indexOf(FUS.y)<0))FUS.y=cy;
+  const y=FUS.y,sel=rows.filter(r=>y==='all'||r.y===y),fl=FILLS.filter(f=>y==='all'||new Date(f.t).getFullYear()===y);
+  const agg=fuAgg(sel),all=fuAgg(rows),prev=y==='all'?null:fuAgg(rows.filter(r=>r.y===y-1)),segs=fuSegs(FILLS),sy=segs.filter(g=>y==='all'||new Date(g.t1).getFullYear()===y);
+  const LF=sy.reduce((s,g)=>s+g.L,0),hF=sy.reduce((s,g)=>s+g.h,0),LhF=hF>0?LF/hF:null;
+  const refAgg=agg.relAvg==='fiable'?agg:all,au=fuAuto(refAgg,caps),last=rows.slice().reverse().find(r=>r.c.engS>=60||r.c.man);
+  const prices=FILLS.filter(f=>f.price>0),cost=agg.Lall>0&&prices.length?sel.filter(r=>r.c.L!=null).reduce((s,r)=>s+r.c.L*fuPrice(FILLS,r.t),0):null;
+  const yb=`<div class="fu-yr"><button type="button" class="spb" data-fuy="-1" aria-label="${esc(tr('Année précédente'))}">‹</button><b>${y==='all'?esc(tr('Toutes les saisons')):y}</b><button type="button" class="spb" data-fuy="1" aria-label="${esc(tr('Année suivante'))}">›</button><button type="button" class="spb${y==='all'?' on':''}" data-fuy="all">${esc(tr('Toutes les saisons'))}</button></div>`;
+  const head=`<div class="card fu-head"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 18px var(--num)">${esc(tr('Consommation moteur'))}</b><div class="row"><button type="button" class="b" id="fuAdd">${esc(tr('Noter un plein'))}</button><button type="button" class="b sec" id="fuCsv">${esc(tr('Exporter CSV'))}</button><button type="button" class="b sec" id="fuSet">${esc(tr('Réglages carburant'))}</button></div></div>${yb}</div>`;
+  /* état vide soigné */
+  if(!rows.length&&!FILLS.length){
+    const gz=Object.values(D.tanks).some(k=>k.type==='fuel'),eh=fresh('engHours'),rp=fresh('rpm');
+    const li=(ok,t)=>`<li><span style="color:${ok?'var(--ok)':'var(--warn)'}">${ok?'✔':'○'}</span> ${esc(t)}</li>`;
+    return head+`<div class="card fu-empty"><b>${esc(tr('Pas encore de consommation à afficher'))}</b><div class="mut" style="margin:6px 0">${esc(tr('La consommation se calcule à la fin de chaque sortie au moteur, à partir du temps moteur et du niveau de carburant (ou du débit du moteur). Pour démarrer :'))}</div>
+     <ul class="fu-ul">${li(caps.real>0,tr('Capacité du réservoir de gasoil')+' : '+(caps.real>0?fN(caps.shown,0)+' L':tr('non renseignée (Réglages › Énergie du bord › Moteur et carburant)')))}${li(gz,tr('Jauge de carburant sur le réseau')+' : '+tr(gz?'détectée':'non détectée'))}${li(eh||rp,tr('Heures moteur ou régime sur le réseau')+' : '+tr(eh||rp?'détecté':'non détecté'))}
+     ${li(false,tr('Sans jauge : note chaque plein (litres, heures au compteur, plein complet). Entre deux pleins complets, la consommation est exacte.'))}</ul>
+     <div class="row" style="margin-top:10px"><button type="button" class="b" id="fuAdd2">${esc(tr('Noter un plein'))}</button><button type="button" class="b sec" id="fuSet2">${esc(tr('Réglages carburant'))}</button></div></div>`}
+  const kp=(l,v,u,sub,col)=>`<div class="fu-k"><small>${esc(l)}</small><b style="${col?'color:'+col:''}">${v}<i>${esc(u)}</i></b><span>${esc(sub||'')}</span></div>`;
+  const noAvg=agg.wavg==null;
+  let tr1='';if(prev&&prev.wavg!=null&&agg.wavg!=null&&prev.relAvg===agg.relAvg){const d=(agg.wavg-prev.wavg)/prev.wavg*100;tr1=(d>=0?'▲ +':'▼ ')+fN(Math.abs(d),0)+' % '+tr('par rapport à')+' '+(y-1)}
+  const kpis=`<div class="card fu-kpis"><div class="fu-kg">
+   ${kp(tr('L/h moyen pondéré'),noAvg?'--':fN(agg.wavg,1),'L/h',noAvg?tr('aucune sortie exploitable'):tr(agg.relAvg)+' · '+agg.nUse+' '+tr('sorties')+(tr1?' · '+tr1:''),noAvg?'var(--mut)':fuRelCol(agg.relAvg))}
+   ${kp(tr('Litres consommés'),agg.nLall?fN(agg.Lall,0):'--','L',agg.nLall?agg.nLall+' '+tr('sorties'):tr('indisponible'))}
+   ${kp(tr('Heures moteur'),agg.n?fN(agg.hAll,1):'--','h',agg.share!=null?fN(agg.share*100,0)+' % '+tr('du temps de navigation'):'')}
+   ${kp(tr('Autonomie estimée'),au&&au.h!=null?fN(au.h,0):'--','h',au&&au.h!=null?(au.nm?'≈ '+fN(au.nm,0)+' NM · ':'')+tr('estimation'):tr(au?'moyenne fiable requise':'niveau actuel indisponible'),au&&au.h!=null?(au.h<3?'var(--bad)':au.h<8?'var(--warn)':'var(--ok)'):'var(--mut)')}
+   ${cost!=null?kp(tr('Coût du carburant'),fN(cost,0),fuCur(),tr('estimation, prix des pleins notés')):''}</div></div>`;
+  const lastC=last?`<div class="card fu-last"><div class="mut">${esc(tr('Dernière sortie'))} · ${esc(fmtDT(last.t))}</div><div style="font:600 16px var(--num);margin-top:2px">${esc(fuLine(last.c))}</div><div class="mut" style="margin-top:2px">${esc(fuLineMeta(last.c))}</div></div>`:'';
+  const nsel=sel.filter(r=>r.c.Lh!=null);
+  const c1=nsel.length?`<div class="card fu-c"><b>${esc(tr('Litres par heure, par sortie'))}</b><div class="mut">${esc(tr('Barres hachurées : sortie approximative. Pointillé : moyenne pondérée.'))}</div>${fuBars(nsel,agg.wavg)}</div>`:'';
+  const mo=fuMonths(sel,y),c2=mo?`<div class="card fu-c"><b>${esc(tr('Heures moteur et litres par mois'))}</b><div class="mut"><span style="color:var(--wind)">■</span> ${esc(tr('Heures moteur'))} (h) · <span style="color:var(--warn)">■</span> ${esc(tr('Litres'))} (L)</div>${mo}</div>`:'';
+  let ring='';
+  if(au){const p=Math.max(0,Math.min(1,au.lvl/100)),sub=fN(au.rest,0)+' L'+(au.nm?' · ≈ '+fN(au.nm,0)+' NM':'');
+    ring=`<div class="card fu-ring"><b>${esc(tr('Carburant restant'))}</b><div class="fu-rg">${enGauge(p,p<.15?'var(--bad)':p<.3?'var(--warn)':'var(--wind)',au.h!=null?fN(au.h,0)+' h':fN(au.rest,0)+' L',au.h!=null?'Autonomie estimée':'Carburant restant',sub,undefined,'fuel')}</div>
+     <div class="mut">${esc(fN(au.lvl,0)+' % × '+fN(caps.shown,0)+' L = '+fN(au.rest,0)+' L')}${au.h!=null?' · '+esc(tr('estimation'))+' : '+esc(fN(au.rest,0)+' L ÷ '+fN(refAgg.wavg,1)+' L/h'):' · '+esc(tr('pas d’autonomie : aucune moyenne fiable'))}</div>
+     ${au.marge>0?`<div class="mut">${esc(tr('marge de sécurité de')+' '+fN(au.marge,1)+' L '+tr('non comptée'))}</div>`:''}</div>`}
+  const c4=FILLS.length?`<div class="card fu-c"><b>${esc(tr('Pleins et consommation entre deux pleins complets'))}</b>${fuFrieze(FILLS,segs)}${segs.length?'':`<div class="mut">${esc(tr('Il faut deux pleins complets avec les heures moteur pour calculer une consommation.'))}</div>`}</div>`:'';
+  /* statistiques */
+  const st=(l,v)=>`<div><small>${esc(l)}</small><b>${v}</b></div>`,rn=r=>r?esc(new Date(r.t).toLocaleDateString(LOC())+' · '+fN(r.c.Lh,1)+' L/h'):'--';
+  let cmp='';
+  if(LhF!=null){cmp=`<div class="fu-cmp"><b>${esc(tr('Méthode des pleins'))}</b> : ${fN(LhF,2)} L/h (${fN(LF,0)} L ÷ ${fN(hF,1)} h)`;
+    if(agg.wavg!=null){const g=(agg.wavg-LhF)/LhF*100;cmp+=` · ${esc(tr('jauge'))} ${fN(agg.wavg,2)} L/h · ${esc(tr('écart'))} ${(g>=0?'+':'')+fN(g,0)} %`;if(Math.abs(g)>10)cmp+=`<div class="mut" style="color:var(--warn)">${esc(tr('Écart de plus de 10 % : vérifie la capacité réelle ou l’étalonnage de la jauge.'))}</div>`}
+    cmp+='</div>'}
+  else if(FILLS.length)cmp=`<div class="mut">${esc(tr('Méthode des pleins : pas encore deux pleins complets avec heures moteur dans cette période.'))}</div>`;
+  const stat=`<div class="card fu-st"><b>${esc(tr('Statistiques'))}</b><div class="fu-sg">${st(tr('Moyenne pondérée'),noAvg?'--':fN(agg.wavg,2)+' L/h')}${st(tr('Médiane'),agg.med==null?'--':fN(agg.med,2)+' L/h')}${st(tr('Minimum'),agg.min==null?'--':fN(agg.min,2)+' L/h')}${st(tr('Maximum'),agg.max==null?'--':fN(agg.max,2)+' L/h')}
+   ${st(tr('L par mille au moteur'),agg.LnmAvg==null?'--':fN(agg.LnmAvg,2)+' L/NM')}${st(tr('Part du temps au moteur'),agg.share==null?'--':fN(agg.share*100,0)+' %')}${st(tr('Sorties au moteur'),String(agg.n))}${st(tr('Sorties retenues'),agg.nUse+(agg.nAp&&agg.nOk?' (+'+agg.nAp+' '+tr('approx.')+')':''))}
+   ${st(tr('Plus économe'),rn(agg.best))}${st(tr('Plus gourmande'),rn(agg.worst))}</div>
+   <div class="mut" style="margin-top:6px">${esc(tr('Statistiques sur les sorties fiables ou saisies seulement (approximatives exclues).'))}</div>${cmp}</div>`;
+  /* tableau par sortie */
+  const tb=sel.slice().sort((a,b)=>b.t-a.t),trw=tb.map(r=>`<tr data-ftr="${esc(r.id)}" tabindex="0"><td>${new Date(r.t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td class="fu-n" title="${esc(r.name)}">${esc(r.name)}</td><td>${r.c.engS!=null?fmtDur(r.c.engS):'--'}</td><td>${r.c.L!=null?fN(r.c.L,1):'--'}</td><td>${r.c.Lh!=null?fN(r.c.Lh,1):'--'}</td><td>${r.c.Lnm!=null?fN(r.c.Lnm,2):'--'}</td><td>${fuRelPill(r.c.rel)}</td></tr>`).join('');
+  const table=`<div class="card fu-tb"><b>${esc(tr('Par sortie'))}</b><div class="scroll fu-scr"><table class="fu-t"><thead><tr><th>${esc(tr('Date'))}</th><th>${esc(tr('Trajet'))}</th><th>${esc(tr('Moteur'))}</th><th>L</th><th>L/h</th><th>L/${esc(tr('mille'))}</th><th>${esc(tr('Fiabilité'))}</th></tr></thead><tbody>${trw||`<tr><td colspan="7" class="mut">${esc(tr('Aucune sortie au moteur sur cette période.'))}</td></tr>`}</tbody></table></div></div>`;
+  /* liste des pleins */
+  const fls=fl.slice().sort((a,b)=>b.t-a.t).map(f=>`<div class="fu-f"><div style="min-width:0;flex:1"><b>${esc(new Date(f.t).toLocaleDateString(LOC()))} · +${fN(f.L,1)} L</b><div class="mut">${f.h!=null?fN(f.h,1)+' h · ':''}${esc(tr(f.full?'plein complet':'plein partiel'))}${f.price?' · '+fN(f.price,3)+' '+esc(fuCur())+'/L':''}${f.note?' · '+esc(f.note):''}</div></div><button type="button" class="b sec" data-fied="${esc(f.id)}">${esc(tr('Modifier'))}</button></div>`).join('');
+  const fills=`<div class="card fu-fl"><b>${esc(tr('Pleins notés'))}</b>${fls||`<div class="mut" style="margin-top:4px">${esc(tr('Aucun plein noté sur cette période.'))}</div>`}</div>`;
+  const tip=`<div class="mut fu-tip" id="fuTip" aria-live="polite">${esc(tr('Touche une barre ou un point pour lire sa valeur.'))}</div>`;
+  return head+`<div class="fu-g"><div class="fu-a">${kpis}${lastC}${c1}${c2}${tip}</div><div class="fu-b">${ring}${stat}${c4}${table}${fills}</div></div>`;
+}
+function fuBind(){
+  if(!$('#enBox'))return;
+  $$('#enBox [data-fuy]').forEach(x=>x.onclick=()=>{const v=x.dataset.fuy,cy=new Date(NOW()).getFullYear();if(v==='all')FUS.y=FUS.y==='all'?cy:'all';else FUS.y=(FUS.y==='all'||FUS.y==null?cy:FUS.y)+(+v);renderEnergy()});
+  ['#fuAdd','#fuAdd2'].forEach(s=>{const e=$(s);if(e)e.onclick=()=>fuFillDlg(null)});
+  ['#fuSet','#fuSet2'].forEach(s=>{const e=$(s);if(e)e.onclick=()=>{go('set');const g=$('#fuSetBox');if(g){const d=g.closest('details');if(d)d.open=true;setTimeout(()=>g.scrollIntoView({block:'center'}),50)}}});
+  {const e=$('#fuCsv');if(e)e.onclick=async()=>{const y=FUS.y,r=(await fuRows()).filter(x=>y==='all'||x.y===y);download('consommation-moteur-'+(y==='all'?'toutes':y)+'.csv',fuSummaryCsv(r),'text/csv')}}
+  $$('#enBox [data-fied]').forEach(x=>x.onclick=()=>fuFillDlg(FILLS.find(f=>f.id===x.dataset.fied)));
+  $$('#enBox [data-ftr]').forEach(x=>{const o=()=>{go('trips');showTrip(x.dataset.ftr)};x.onclick=o;x.onkeydown=e=>{if(e.key==='Enter')o()}});
+  $$('#enBox [data-fid]').forEach(x=>x.addEventListener('dblclick',()=>{go('trips');showTrip(x.dataset.fid)}));
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fut]'),o=$('#fuTip');if(t&&o)o.textContent=t.dataset.fut});
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-fut]'),o=$('#fuTip');if(t&&o)o.textContent=t.dataset.fut});
+/* ---- exports ---- */
+function fuCsvTail(t){const c=fuelCalc(t);if(c.engS==null&&c.L==null)return'';
+  const f=(v,d)=>v==null?'':(+v).toFixed(d);
+  return '\n\n# moteur_h;litres;l_par_h;l_par_nm;fiabilite;methode_temps;methode_litres;plein_en_route_l\n# '+[f(c.engS==null?null:c.engS/3600,2),f(c.L,2),f(c.Lh,2),f(c.Lnm,3),c.rel,c.engM||'',c.Lm||'',f(c.addL,1)].join(';')}
+function fuXRows(t){const c=fuelCalc(t);if(c.engS==null&&c.L==null)return[];
+  return[[{b:tr('Moteur')},fuLine(c)],[{b:tr('Litres consommés')},c.L==null?'':+c.L.toFixed(2)],[{b:'L/h'},c.Lh==null?'':+c.Lh.toFixed(2)],[{b:'L/'+tr('mille')},c.Lnm==null?'':+c.Lnm.toFixed(3)],[{b:tr('Fiabilité')},tr(c.rel)]]}
+function fuSummaryCsv(rows){
+  const h=['date','trajet','heures_moteur','litres','l_par_h','l_par_nm','fiabilite','methode_temps','methode_litres','plein_en_route_l'].join(';');
+  return h+'\n'+rows.map(r=>[new Date(r.t).toISOString().slice(0,16),'"'+String(r.name).replace(/"/g,'""')+'"',r.c.engS==null?'':(r.c.engS/3600).toFixed(2),r.c.L==null?'':r.c.L.toFixed(2),r.c.Lh==null?'':r.c.Lh.toFixed(2),r.c.Lnm==null?'':r.c.Lnm.toFixed(3),r.c.rel,r.c.engM||'',r.c.Lm||'',r.c.addL||''].join(';')).join('\n');
+}
+/* ---- réglages ---- */
+function fuLoadSet(){
+  const g=id=>$('#'+id);if(!g('fuCap'))return;
+  g('fuCap').value=cfg.fuelL||'';g('fuCapR').value=cfg.fuelLR||'';g('fuRpm').value=cfg.fuelRpm||'';g('fuCur').value=cfg.fuelCur||'';
+  const m=g('fuNet'),nc=D.tkNetCap||{},k=Object.keys(nc).find(x=>/^fuel\./.test(x)),sh=fuCaps().shown;
+  if(m)m.textContent=k&&sh>0&&Math.abs(nc[k]-sh)/sh>0.03?tr('Le réseau annonce une capacité de')+' '+fN(nc[k],0)+' L, '+tr('différente du réglage')+' ('+fN(sh,0)+' L). '+tr('Ton réglage est conservé.'):'';
+}
+['fuCap','fuCapR','fuRpm','fuCur'].forEach(id=>{const e=$('#'+id);if(!e)return;
+  e.onchange=()=>{const v=fuNum(e.value);
+    if(id==='fuCur'){const s=e.value.trim().slice(0,4);if(s)cfg.fuelCur=s;else delete cfg.fuelCur}
+    else{const k={fuCap:'fuelL',fuCapR:'fuelLR',fuRpm:'fuelRpm'}[id];if(v>0)cfg[k]=v;else delete cfg[k]}
+    saveCfg();fuLoadSet()}});
+GOX.push(v=>{if(v==='set')fuLoadSet()});
+setTimeout(()=>{try{fuLoadSet()}catch(e){}},0);
+
 async function renderEnergy(){
   const box=$('#enBox');if(!box)return;
-  const subs=[['live','Direct'],['ana','Analyse'],['pas','Passage']];
+  const subs=[['live','Direct'],['ana','Analyse'],['pas','Passage'],['fuel','Carburant']];
   let body='';
   if(EN.sub==='live')body=`<div class="card" style="padding:8px 6px 0">${enSchemaBuild()}</div><div class="enGrid" id="enGrid"></div>`;
   else if(EN.sub==='ana')body=await enAnalyse();
+  else if(EN.sub==='fuel')body=await fuelView();
   else body=await enPassage();
   box.innerHTML=`<style>.spb{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 13px system-ui}.spb.on{background:var(--acc);border-color:var(--acc);color:#fff}.spn{display:flex;align-items:center;justify-content:space-between;gap:8px}.spn button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:20px}.enGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.engg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px 6px;text-align:center}.engl{font:600 11px system-ui;color:var(--mut);margin-top:-8px;line-height:1.15}</style>
   <div class="enTabs" style="display:flex;gap:6px;margin-bottom:10px">${subs.map(([k,l])=>`<button type="button" data-es="${k}" class="spb${EN.sub===k?' on':''}" style="flex:1">${l}</button>`).join('')}</div><div class="enBody en-${EN.sub}">${body}</div>`;
@@ -6654,6 +7144,7 @@ async function renderEnergy(){
   const uw=$('#pa_unw');if(uw)uw.onclick=()=>{cfg.enWatch=null;saveCfg();delete AL.act.enwatch;renderEnergy()};
   const fcb=$('#pa_fc');if(fcb)fcb.onchange=()=>{EN.P.fc=fcb.checked;cfg.enP={...(cfg.enP||{}),fc:fcb.checked};saveCfg();renderEnergy()};
   $$('#enBox input[id^=pa_]:not(#pa_fc)').forEach(i=>i.onchange=()=>{const P=EN.P;P[i.id.slice(3)]=+i.value;cfg.enP={h:P.h,start:P.start,mot:P.mot,cl:P.cl,cons:P.cons,soc:P.soc,fc:P.fc};saveCfg();renderEnergy()});
+  if(EN.sub==='fuel')fuBind();
   if(EN.sub==='live')enLive();
 }
 function enLive(){const e=enNow();enSchemaUpd(e);const g=$('#enGrid');if(g)g.innerHTML=enGauges(e)}
@@ -6771,7 +7262,7 @@ const dataToBlob=async d=>(await fetch(d)).blob();
 /* Synchronisation avec le Raspberry Pi : uniquement pour l'appli seule (Android / PWA), jamais en mode Pi (window.PIBOX).
    Trois états par élément (téléphone, Pi, dernier état synchronisé) : copie dans les deux sens, le plus récent gagne ;
    un élément supprimé d'un côté est supprimé de l'autre. Le Pi reste facultatif : tout échec réseau est sans conséquence. */
-const SYNC_KV=['wp','plan','polar','mob','chk','maint','aisFavD'],SYNC_ST=['trips','notes','photos','audit'];
+const SYNC_KV=['wp','plan','polar','mob','chk','maint','aisFavD','fuelFills'],SYNC_ST=['trips','notes','photos','audit'];
 let syncBusy=false,syncTimer=null;
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 if(!window.PIBOX){const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(this===localStorage&&!SYNCING&&SYNC_KV.indexOf(k)>=0){const m=jget('syncM',{});m[k]=Date.now();_si.call(this,'syncM',JSON.stringify(m))}}}
@@ -6912,11 +7403,11 @@ $('#sSave').onclick=()=>{
 };
 $('#bExport').onclick=async()=>{
   const photos=[];for(const p of await db.all('photos'))photos.push({...p,blob:await blobToData(p.blob)});
-  download('carnet-sauvegarde.json',JSON.stringify({v:2,trips:await db.all('trips'),notes:await db.all('notes'),photos,audit:await db.all('audit'),chk:CHKS,maint:MNT}),'application/json');
+  download('carnet-sauvegarde.json',JSON.stringify({v:2,trips:await db.all('trips'),notes:await db.all('notes'),photos,audit:await db.all('audit'),chk:CHKS,maint:MNT,fills:FILLS}),'application/json');
 };
 $('#bImport').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());for(const t of j.trips||[])await db.put('trips',t);for(const n of j.notes||[])await db.put('notes',n);for(const p of j.photos||[])await db.put('photos',{...p,blob:await dataToBlob(p.blob)});for(const a of j.audit||[])await db.put('audit',a);if(j.chk&&j.chk.lists){CHKS=j.chk;ckSave()}if(Array.isArray(j.maint)){MNT=j.maint;mnSave()}updAuditSummary();alert('Import terminé.');renderTrips();renderNotes();renderStats()}catch(err){alert('Fichier invalide.')}
+  try{const j=JSON.parse(await f.text());for(const t of j.trips||[])await db.put('trips',t);for(const n of j.notes||[])await db.put('notes',n);for(const p of j.photos||[])await db.put('photos',{...p,blob:await dataToBlob(p.blob)});for(const a of j.audit||[])await db.put('audit',a);if(j.chk&&j.chk.lists){CHKS=j.chk;ckSave()}if(Array.isArray(j.maint)){MNT=j.maint;mnSave()}if(Array.isArray(j.fills)){const ids=new Set(FILLS.map(f=>f.id));j.fills.forEach(f=>{if(f&&f.id&&!ids.has(f.id))FILLS.push(f)});fiSave()}updAuditSummary();alert('Import terminé.');renderTrips();renderNotes();renderStats()}catch(err){alert('Fichier invalide.')}
 };
 
 /* ---------- Routage météo : moteur de calcul (sans DOM) ---------- */
@@ -8018,7 +8509,7 @@ function demoStep(dt){
   // moteur, énergie, réservoirs
   const run=s.motor;
   s.engT+=((run?82:24)-s.engT)*Math.min(1,dt/(run?150:900));
-  if(run){s.engSec+=dt;s.fuel-=3.4*dt/3600}
+  if(run){s.engSec+=dt;s.fuel-=2.6*dt/3600}
   s.soc=Math.max(20,Math.min(100,s.soc+(run?7:-3)*dt/3600));s.water-=1.2*dt/3600;
   const depth=s.t<300?3.2+14*s.t/300:22+11*Math.sin(s.t/900)+3*Math.sin(s.t/60)+(s.t<600?-4*(1-(s.t-300)/300):0);
   // diffusion des mesures, comme le ferait le réseau NMEA 2000
@@ -8032,7 +8523,7 @@ function demoStep(dt){
   S('environment.outside.pressure',(1016-s.t/3600*0.8)*100);
   S('navigation.attitude',{roll:roll*a,pitch:pitch*a,yaw:s.hdg*a});S('steering.rudderAngle',rudder*a);
   S('propulsion.0.revolutions',run?(2050+30*Math.sin(s.t/3))/60:0);S('propulsion.0.temperature',s.engT+273.15);
-  S('propulsion.0.oilPressure',(run?3.6+0.1*Math.sin(s.t/5):0)*100000);S('propulsion.0.runTime',s.engSec);S('propulsion.0.fuel.rate',(run?3.4:0)/3.6e6);
+  S('propulsion.0.oilPressure',(run?3.6+0.1*Math.sin(s.t/5):0)*100000);S('propulsion.0.runTime',s.engSec);S('propulsion.0.fuel.rate',(run?2.6:0)/3.6e6);
   S('electrical.batteries.Servitude.voltage',12.9+(s.soc-50)*0.006+(run?0.9:0));S('electrical.batteries.Servitude.capacity.stateOfCharge',s.soc/100);
   S('electrical.batteries.Servitude.current',run?18:-(9+3*Math.sin(s.t/40))+(Math.max(0,Math.sin((s.t-1200)/2400))*14));
   S('electrical.batteries.Servitude.capacity.timeRemaining',(s.soc/100*400)/Math.max(3,9)*3600);
@@ -8990,6 +9481,11 @@ const HELP=[
   [["L'application existe pour Mac (Apple Silicon) : c'est la même application dans une fenêtre dédiée, avec une liaison directe vers le YDWG-02. La navigation est une colonne à gauche, chaque onglet tient dans la fenêtre et « Réglages » est une liste avec recherche.","De app bestaat voor Mac (Apple Silicon): dezelfde app in een eigen venster, met een directe verbinding naar de YDWG-02. De navigatie staat in een kolom links, elk tabblad past in het venster en “Instellingen” is een lijst met zoekveld.","The app exists for Mac (Apple Silicon): the same app in its own window, with a direct link to the YDWG-02. Navigation is a column on the left, each tab fits the window and “Settings” is a list with search.","Die App gibt es für den Mac (Apple Silicon): dieselbe App in einem eigenen Fenster, mit direkter Verbindung zum YDWG-02. Die Navigation ist eine Spalte links, jeder Reiter passt ins Fenster und „Einstellungen“ ist eine Liste mit Suche.","La aplicación existe para Mac (Apple Silicon): la misma aplicación en una ventana propia, con enlace directo al YDWG-02. La navegación es una columna a la izquierda, cada pestaña cabe en la ventana y «Ajustes» es una lista con búsqueda."],
    ["Le Mac doit être sur le Wi-Fi du boîtier et aucune autre appli ne doit être connectée à son port. Il n'y a pas de GPS sur le Mac (la position vient du bateau) ni de notifications système pour l'instant.","De Mac moet op het wifi van de gateway zitten en geen andere app mag met de poort verbonden zijn. De Mac heeft geen GPS (de positie komt van de boot) en voorlopig geen systeemmeldingen.","The Mac must be on the gateway's Wi-Fi and no other app may be connected to its port. The Mac has no GPS (position comes from the boat) and no system notifications for now.","Der Mac muss im WLAN des Gateways sein und keine andere App darf mit dessen Port verbunden sein. Der Mac hat kein GPS (die Position kommt vom Boot) und vorerst keine Systembenachrichtigungen.","El Mac debe estar en el Wi-Fi de la pasarela y ninguna otra aplicación debe estar conectada a su puerto. El Mac no tiene GPS (la posición viene del barco) ni notificaciones del sistema por ahora."],
    ["L'application Mac est compilée par tes soins et n'est pas signée par Apple : au premier lancement, clic droit sur l'appli puis Ouvrir. Les détails d'installation sont dans le manuel PDF.","De Mac-app compileer je zelf en is niet door Apple ondertekend: klik bij de eerste start met rechts op de app en kies Open. De installatiedetails staan in de pdf-handleiding.","The Mac app is compiled by you and is not signed by Apple: on first launch, right-click the app then Open. Installation details are in the PDF manual.","Die Mac-App kompilierst du selbst, sie ist nicht von Apple signiert: beim ersten Start mit Rechtsklick auf die App und dann Öffnen starten. Die Installationsdetails stehen im PDF-Handbuch.","La aplicación de Mac la compilas tú y no está firmada por Apple: en el primer arranque, clic derecho en la aplicación y luego Abrir. Los detalles de instalación están en el manual en PDF."]]],
+ [["Consommation moteur et pleins","Motorverbruik en tankbeurten","Engine consumption and refuels","Motorverbrauch und Tankungen","Consumo del motor y repostajes"],
+  [["« Énergie › Carburant » calcule, pour chaque sortie au moteur, les heures moteur, les litres consommés, les L/h et les litres par mille. Le temps moteur vient du compteur d'heures du réseau s'il existe, sinon du temps passé au-dessus du seuil de régime (300 tr/min par défaut). Les litres viennent, dans cet ordre, de ta saisie, du débit instantané du moteur s'il est transmis, ou de la variation de la jauge (niveau en % × capacité).","“Energie › Brandstof” berekent voor elke tocht onder motor de motoruren, de verbruikte liters, de L/u en de liters per mijl. De motortijd komt van de urenteller van het netwerk als die er is, anders van de tijd boven de toerentaldrempel (standaard 300 tpm). De liters komen, in deze volgorde, van je invoer, van het ogenblikkelijke motordebiet als dat wordt doorgegeven, of van de verandering van de meter (niveau in % × capaciteit).","“Energy › Fuel” calculates, for each outing under engine, the engine hours, litres consumed, L/h and litres per mile. Engine time comes from the network hour meter if there is one, otherwise from the time spent above the speed threshold (300 rpm by default). Litres come, in this order, from your entry, from the engine’s instantaneous flow rate if it is sent, or from the gauge change (level in % × capacity).","„Energie › Kraftstoff“ berechnet für jede Motorfahrt die Motorstunden, die verbrauchten Liter, die L/h und die Liter pro Meile. Die Motorzeit stammt vom Betriebsstundenzähler des Netzwerks, falls vorhanden, sonst aus der Zeit über der Drehzahlschwelle (standardmäßig 300 U/min). Die Liter stammen in dieser Reihenfolge aus deiner Eingabe, aus dem momentanen Durchfluss des Motors, falls übertragen, oder aus der Änderung der Tankanzeige (Stand in % × Kapazität).","«Energía › Combustible» calcula, para cada salida a motor, las horas de motor, los litros consumidos, los L/h y los litros por milla. El tiempo de motor procede del contador de horas de la red si existe; si no, del tiempo por encima del umbral de régimen (300 rpm por defecto). Los litros proceden, por este orden, de tu entrada, del caudal instantáneo del motor si se transmite, o de la variación del indicador (nivel en % × capacidad)."],
+   ["Une jauge de réservoir est imprécise : elle bouge avec la gîte et le clapot, et sa résolution est de l'ordre de quelques %. L'appli prend donc la médiane des mesures sur environ 60 secondes au départ et à l'arrivée, et marque une sortie « approximative » quand la variation est inférieure à 3 % de la capacité ou que le moteur a tourné moins de 20 minutes. Une remontée nette du niveau (plus de 5 %) est vue comme un plein, pas comme une consommation négative. Sans jauge ni capacité, la valeur est « indisponible » : rien n'est inventé, tu peux la saisir à la main.","Een tankmeter is onnauwkeurig: hij beweegt met de helling en de golfslag en zijn resolutie is enkele %. De app neemt daarom de mediaan van de metingen over ongeveer 60 seconden bij vertrek en aankomst, en markeert een tocht als “bij benadering” als de verandering kleiner is dan 3 % van de capaciteit of de motor minder dan 20 minuten draaide. Een duidelijke stijging van het niveau (meer dan 5 %) geldt als tankbeurt, niet als negatief verbruik. Zonder meter of capaciteit is de waarde “niet beschikbaar”: er wordt niets verzonnen, je kunt ze met de hand invoeren.","A tank gauge is imprecise: it moves with heel and chop, and its resolution is a few %. The app therefore takes the median of the readings over about 60 seconds at departure and arrival, and marks an outing “approximate” when the change is under 3 % of capacity or the engine ran less than 20 minutes. A clear rise in level (more than 5 %) is seen as a refuel, not as negative consumption. Without a gauge or capacity the value is “unavailable”: nothing is invented, you can enter it by hand.","Eine Tankanzeige ist ungenau: Sie bewegt sich mit Krängung und Seegang, und ihre Auflösung liegt bei einigen %. Die App nimmt deshalb den Median der Messungen über etwa 60 Sekunden bei Abfahrt und Ankunft und markiert eine Fahrt als „ungefähr“, wenn die Änderung unter 3 % der Kapazität liegt oder der Motor weniger als 20 Minuten lief. Ein deutlicher Anstieg des Stands (über 5 %) gilt als Tankung, nicht als negativer Verbrauch. Ohne Anzeige oder Kapazität ist der Wert „nicht verfügbar“: Nichts wird erfunden, du kannst ihn von Hand eingeben.","Un indicador de depósito es impreciso: se mueve con la escora y el oleaje, y su resolución es de unos pocos %. La app toma por tanto la mediana de las medidas durante unos 60 segundos a la salida y a la llegada, y marca una salida como «aproximada» cuando la variación es inferior al 3 % de la capacidad o el motor ha funcionado menos de 20 minutos. Una subida clara del nivel (más del 5 %) se interpreta como un repostaje, no como un consumo negativo. Sin indicador ni capacidad el valor es «no disponible»: no se inventa nada, puedes introducirlo a mano."],
+   ["La méthode des pleins est la référence : avec « Noter un plein » (date, litres ajoutés, heures au compteur, plein complet oui ou non, prix au litre), la consommation entre deux pleins complets est égale aux litres ajoutés divisés par les heures moteur écoulées. Elle ne dépend ni d'une jauge ni de la gîte, et sert à contrôler la jauge : au-delà de 10 % d'écart, vérifie la capacité réelle ou l'étalonnage. La moyenne de saison est pondérée (total des litres ÷ total des heures), pas la moyenne des L/h.","De methode van de tankbeurten is de referentie: met “Tankbeurt noteren” (datum, toegevoegde liters, uren op de teller, volle tank ja of nee, prijs per liter) is het verbruik tussen twee volle tanks gelijk aan de toegevoegde liters gedeeld door de verstreken motoruren. Ze hangt niet af van een meter of van de helling en dient om de meter te controleren: bij meer dan 10 % verschil controleer je de werkelijke capaciteit of de kalibratie. Het seizoensgemiddelde is gewogen (totaal liters ÷ totaal uren), niet het gemiddelde van de L/u.","The refuel method is the reference: with “Log a refuel” (date, litres added, hours on the meter, full tank yes or no, price per litre), consumption between two full tanks equals the litres added divided by the engine hours elapsed. It depends neither on a gauge nor on heel, and serves to check the gauge: beyond a 10 % difference, check the real capacity or the calibration. The season average is weighted (total litres ÷ total hours), not the average of the L/h figures.","Die Tankmethode ist die Referenz: Mit „Tankung eintragen“ (Datum, getankte Liter, Stunden am Zähler, voll getankt ja oder nein, Preis pro Liter) entspricht der Verbrauch zwischen zwei Volltankungen den getankten Litern geteilt durch die verstrichenen Motorstunden. Sie hängt weder von einer Anzeige noch von der Krängung ab und dient zur Kontrolle der Anzeige: Bei mehr als 10 % Abweichung prüfe die reale Kapazität oder die Kalibrierung. Der Saisonmittelwert ist gewichtet (Gesamtliter ÷ Gesamtstunden), nicht der Mittelwert der L/h.","El método de los repostajes es la referencia: con «Anotar un repostaje» (fecha, litros añadidos, horas en el contador, depósito lleno sí o no, precio por litro), el consumo entre dos depósitos llenos es igual a los litros añadidos divididos por las horas de motor transcurridas. No depende de un indicador ni de la escora, y sirve para controlar el indicador: si la diferencia supera el 10 %, comprueba la capacidad real o la calibración. La media de temporada es ponderada (total de litros ÷ total de horas), no la media de los L/h."],
+   ["Si tu déclares volontairement ton réservoir plus petit que sa taille réelle (par exemple 140 L pour 150 L) pour garder une marge, indique la vraie capacité dans « Réglages › Énergie du bord › Moteur et carburant » (ou par réservoir, dans « Batteries et réservoirs ») : la consommation est calculée sur la capacité réelle, tandis que le carburant restant et l'autonomie restent calculés sur la capacité affichée, plus prudente. L'autonomie est une estimation (restant ÷ L/h moyen fiable) et n'apparaît que si cette moyenne est fiable. Aide à la décision : garde toujours une réserve.","Als je je tank bewust kleiner opgeeft dan hij werkelijk is (bijvoorbeeld 140 L voor 150 L) om een marge te houden, vul dan de echte capaciteit in bij “Instellingen › Boordenergie › Motor en brandstof” (of per tank, bij “Accu’s en tanks”): het verbruik wordt op de werkelijke capaciteit berekend, terwijl de resterende brandstof en de autonomie op de weergegeven, voorzichtiger capaciteit gebaseerd blijven. De autonomie is een schatting (rest ÷ betrouwbaar gemiddelde L/u) en verschijnt alleen als dat gemiddelde betrouwbaar is. Beslissingshulp: houd altijd een reserve aan.","If you deliberately declare your tank smaller than its real size (for example 140 L for 150 L) to keep a margin, enter the real capacity in “Settings › Onboard energy › Engine and fuel” (or per tank, in “Batteries and tanks”): consumption is calculated on the real capacity, while the fuel remaining and the range stay calculated on the displayed, more cautious capacity. The range is an estimate (remaining ÷ reliable average L/h) and appears only when that average is reliable. A decision aid: always keep a reserve.","Wenn du deinen Tank bewusst kleiner angibst als er tatsächlich ist (zum Beispiel 140 L für 150 L), um einen Puffer zu behalten, trage die echte Kapazität unter „Einstellungen › Bordenergie › Motor und Kraftstoff“ ein (oder je Tank unter „Batterien und Tanks“): Der Verbrauch wird auf die reale Kapazität gerechnet, während der restliche Kraftstoff und die Reichweite auf der angezeigten, vorsichtigeren Kapazität bleiben. Die Reichweite ist eine Schätzung (Rest ÷ verlässlicher Mittelwert L/h) und erscheint nur, wenn dieser Mittelwert verlässlich ist. Entscheidungshilfe: Halte immer eine Reserve vor.","Si declaras a propósito tu depósito más pequeño que su tamaño real (por ejemplo 140 L por 150 L) para mantener un margen, indica la capacidad real en «Ajustes › Energía de a bordo › Motor y combustible» (o por depósito, en «Baterías y depósitos»): el consumo se calcula sobre la capacidad real, mientras que el combustible restante y la autonomía siguen calculándose sobre la capacidad mostrada, más prudente. La autonomía es una estimación (restante ÷ L/h medio fiable) y solo aparece si esa media es fiable. Ayuda a la decisión: guarda siempre una reserva."]]],
  [["Diagnostic","Diagnose","Diagnostics","Diagnose","Diagnóstico"],
   [["« Console de diagnostic YDWG » (dans « Réglages › Bateau et connexion ») montre ce qui arrive vraiment du boîtier : trames brutes reçues (R) et émises (T), formats détectés, liste des PGN reçus avec leur compteur et un verdict. Un PGN absent de la liste n'est pas émis sur le bus : vérifie le capteur ou la passerelle, pas l'application.","“Diagnoseconsole YDWG” (in “Instellingen › Boot en verbinding”) toont wat er echt van de gateway binnenkomt: ruwe frames ontvangen (R) en verzonden (T), gedetecteerde formaten, lijst met ontvangen PGN's met teller en een oordeel. Een PGN die niet in de lijst staat, wordt niet op de bus verzonden: controleer de sensor of de gateway, niet de app.","“YDWG diagnostic console” (in “Settings › Boat and connection”) shows what really arrives from the gateway: raw frames received (R) and sent (T), detected formats, the list of PGNs received with their counter, and a verdict. A PGN missing from the list is not sent on the bus: check the sensor or the gateway, not the app.","„YDWG-Diagnosekonsole“ (unter „Einstellungen › Boot und Verbindung“) zeigt, was wirklich vom Gateway ankommt: empfangene (R) und gesendete (T) Rohframes, erkannte Formate, die Liste der empfangenen PGNs mit Zähler und ein Urteil. Ein PGN, der in der Liste fehlt, wird nicht auf dem Bus gesendet: prüfe den Sensor oder das Gateway, nicht die App.","«Consola de diagnóstico YDWG» (en «Ajustes › Barco y conexión») muestra lo que llega de verdad desde la pasarela: tramas brutas recibidas (R) y emitidas (T), formatos detectados, lista de PGN recibidos con su contador y un veredicto. Un PGN ausente de la lista no se emite en el bus: revisa el sensor o la pasarela, no la aplicación."],
    ["Si une erreur survient dans les 20 premières secondes après l'ouverture de l'appli, un bandeau rouge « Erreur au démarrage » affiche le message et la ligne concernée : envoie-en une capture. « Diagnostic et log » résume la version, la source et les erreurs ; « Enregistrer le log » produit un journal technique à partager (les clés Windy n'y figurent pas).","Treedt er binnen de eerste 20 seconden na het openen van de app een fout op, dan toont een rode banner (altijd in het Frans: «Erreur au démarrage») het bericht en de betreffende regel: stuur er een schermafbeelding van. “Diagnose en log” vat versie, bron en fouten samen; “Log opnemen” maakt een technisch logboek om te delen (de Windy-sleutels staan er niet in).","If an error occurs within 20 seconds of opening the app, a red banner (always in French: \"Erreur au démarrage\") shows the message and the line involved: send a screenshot of it. “Diagnostics and log” sums up version, source and errors; “Record log” produces a technical log to share (Windy keys are not in it).","Tritt innerhalb der ersten 20 Sekunden nach dem Öffnen der App ein Fehler auf, zeigt ein rotes Banner (immer auf Französisch: „Erreur au démarrage“) die Meldung und die betroffene Zeile: schick einen Screenshot davon. „Diagnose und Protokoll“ fasst Version, Quelle und Fehler zusammen; „Log aufzeichnen“ erzeugt ein technisches Protokoll zum Teilen (die Windy-Schlüssel stehen nicht darin).","Si se produce un error en los primeros 20 segundos tras abrir la aplicación, un banner rojo (siempre en francés: «Erreur au démarrage») muestra el mensaje y la línea implicada: envía una captura. «Diagnóstico y registro» resume versión, fuente y errores; «Grabar el registro» genera un registro técnico para compartir (las claves de Windy no figuran en él)."]]],
@@ -9802,7 +10298,7 @@ function buildXlsx(t){
   const kn=k=>tr(String(KIND[k]||k).replace(/^[^\wÀ-ÿ]+/u,'').trim());
   const sum=[[{b:tr('Trajet')},t.name],[{b:tr('Départ')},{d:t.start}],[{b:tr('Arrivée')},t.end?{d:t.end}:tr('en cours')],[{b:tr('Distance (NM)')},+s.dist.toFixed(2)],
     [{b:tr('Durée')},fmtDur(s.dur)],[{b:tr('Vitesse moyenne (nds)')},+s.avg.toFixed(2)],[{b:tr('Vitesse max (nds)')},+s.maxS.toFixed(2)],[{b:tr('Vent max (nds)')},+s.maxW.toFixed(1)],
-    [{b:tr('Au moteur')},fmtDur(s.eng)],[{b:tr('Équipage / remarques')},t.crew||''],[{b:tr('Entrées du journal')},log.length],[{b:tr('Points de trace')},t.points.length]];
+    [{b:tr('Au moteur')},fmtDur(s.eng)],...fuXRows(t),[{b:tr('Équipage / remarques')},t.crew||''],[{b:tr('Entrées du journal')},log.length],[{b:tr('Points de trace')},t.points.length]];
   const jh=[tr('Date et heure'),tr('Type'),tr('Remarque'),...EDITF.map(f=>tr(f[1])+(f[2]?' ('+f[2]+')':'')),tr('Voilure'),tr('Moteur'),tr('Événement')];
   const jr=[jh,...log.map(e=>[{d:e.t},kn(e.kind),depNote(e),...EDITF.map(f=>{const v=e.d?.[f[0]];return v==null?null:+(+v).toFixed(5)}),e.sail||'',e.eng==null?'':e.eng?tr('marche'):tr('arrêt'),e.ev||''])];
   const th=[tr('Date et heure'),'Lat','Lon','SOG (nds)','COG (°)','TWS (nds)','TWA (°)','AWS (nds)','AWA (°)',tr('Profondeur')+' (m)',tr('Régime')+' (tr/min)'];
@@ -9862,6 +10358,7 @@ function buildPdf(t){
   text(M,y-16,t.name,18,true);y-=26;
   const info=[tr('Départ')+' '+fmtDT(t.start)+(t.end?'   '+tr('Arrivée')+' '+fmtDT(t.end):'   ('+tr('en cours')+')'),
     num(s.dist)+' NM   ·   '+fmtDur(s.dur)+'   ·   '+tr('moy.')+' '+num(s.avg)+' / max '+num(s.maxS)+' '+tr('nds')+(s.maxW?'   ·   '+tr('Vent max (nds)')+' '+num(s.maxW,0):'')+(s.eng>0?'   ·   '+tr('Au moteur')+' '+fmtDur(s.eng):'')];
+  {const fc=fuelCalc(t);if(fc.engS!=null||fc.L!=null)info.push(fuLine(fc)+(fuLineMeta(fc)?'   ·   '+fuLineMeta(fc):''))}
   if(t.crew)info.push(tr('Équipage / remarques')+' : '+t.crew);
   info.forEach(l=>{text(M,y-9,l,9,false,'0.3 g');y-=13});y-=8;
   {const rows=depRows(t.dep);if(rows.length){text(M,y-11,tr('Fiche de départ'),11,true);y-=19;
