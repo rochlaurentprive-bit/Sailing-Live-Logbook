@@ -1144,6 +1144,13 @@ Temp. moteur|Motortemp.|Engine temp.|Motortemp.|Temp. motor
 Pression huile|Oliedruk|Oil pressure|Öldruck|Presión aceite
 Heures moteur|Motoruren|Engine hours|Motorstunden|Horas de motor
 Énergie|Energie|Energy|Energie|Energía
+Masque terre / mer…|Land/zee-masker…|Land/sea mask…|Land-/Meermaske…|Máscara tierra/mar…
+Masque terre / mer indisponible : les zones situées sous le niveau de la mer (polders) peuvent être prises pour de l'eau|Land/zee-masker niet beschikbaar: gebieden onder zeeniveau (polders) kunnen voor water worden aangezien|Land/sea mask unavailable: areas below sea level (polders) may be mistaken for water|Land-/Meermaske nicht verfügbar: Gebiete unter dem Meeresspiegel (Polder) können für Wasser gehalten werden|Máscara tierra/mar no disponible: las zonas bajo el nivel del mar (pólderes) pueden confundirse con agua
+Repli prudent actif : les zones négatives isolées de la mer ouverte sont traitées comme terre.|Voorzichtige terugval actief: negatieve gebieden die van open zee zijn afgesloten worden als land behandeld.|Cautious fallback active: negative areas cut off from the open sea are treated as land.|Vorsichtiger Ersatz aktiv: von der offenen See abgeschnittene negative Gebiete gelten als Land.|Repliegue prudente activo: las zonas negativas aisladas del mar abierto se tratan como tierra.
+Terre (sous le niveau de la mer : polder)|Land (onder zeeniveau: polder)|Land (below sea level: polder)|Land (unter dem Meeresspiegel: Polder)|Tierra (bajo el nivel del mar: pólder)
+sous le niveau de la mer|onder zeeniveau|below sea level|unter dem Meeresspiegel|bajo el nivel del mar
+estimation prudente|voorzichtige schatting|cautious estimate|vorsichtige Schätzung|estimación prudente
+chargement en cours|bezig met laden|loading|wird geladen|cargando
 Énergie et réservoirs|Energie en tanks|Energy and tanks|Energie und Tanks|Energía y depósitos
 Batteries|Accu's|Batteries|Batterien|Baterías
 Réservoirs|Tanks|Tanks|Tanks|Depósitos
@@ -6050,11 +6057,41 @@ function boat(V,hdg,s,o){
     stw*=1-Math.min(0.15,0.015*s.sh*Math.abs(Math.sin(rel)))}
   return{stw:Math.max(0,stw),twa,tws,motor};
 }
-/* Masque de navigabilité (pur, sans DOM ni réseau) : G = grille de profondeurs {bb,rows,cols,dLa,dLo,v,cellNM} (v < 0 : eau, v > 0 : terre, NaN : inconnu).
+/* Masque terre / mer (G.land : 1 = terre, 0 = mer, 255 = inconnu), indépendant de l'altitude : EMODnet donne aussi l'altitude de la terre, et les polders sont sous le niveau de la mer (valeur négative). */
+// Image RGBA d'une couche « océan sans terre » (transparent = terre), une image couvrant la grille (demi-maille de marge), k pixels par maille, nord en haut.
+// Retourne {land,ok,why} : ok = faux si le masque est incohérent avec les profondeurs (couche vide, couche qui peint aussi la terre).
+function rtLandFromRGBA(data,W,H,G,k){
+  const n=G.rows*G.cols,land=new Uint8Array(n).fill(255);let deep=0,deepL=0,pos=0,posL=0;
+  for(let i=0;i<G.rows;i++)for(let j=0;j<G.cols;j++){
+    let t=0,c=0;
+    for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const x=j*k+dx,y=(G.rows-1-i)*k+dy;if(x>=W||y>=H)continue;c++;if(data[(y*W+x)*4+3]<32)t++}
+    if(!c)continue;const ml=t*2>c,idx=i*G.cols+j,d=G.v[idx];
+    if(d!==d)land[idx]=ml?1:0;else{
+      if(d<=-10){deep++;if(ml)deepL++}else if(d>=5){pos++;if(ml)posL++}
+      land[idx]=d>0||ml?1:0}
+  }
+  if(deep>=10&&deepL>deep*0.2)return{land:null,ok:false,why:'la couche masque des eaux profondes'};
+  if(pos>=10&&posL<pos*0.5)return{land:null,ok:false,why:'la couche ne distingue pas la terre'};
+  return{land,ok:true};
+}
+// Repli sans masque : une zone négative (v < 0) sans lien (8-connexité) avec une eau assez profonde pour n'être pas un polder (≥ seed m) est traitée comme terre. NaN = franchissable.
+// Limites : un polder relié à la mer par des cellules négatives (canal, écluse ouverte) reste « eau » ; un lac ou une baie fermée peu profonde (< seed m) devient « terre ».
+function rtLandDiffuse(G,seed){
+  const{rows,cols,v}=G,n=rows*cols,sd=seed>0?seed:8,sea=new Uint8Array(n),st=[];
+  for(let k=0;k<n;k++)if(v[k]<=-sd){sea[k]=1;st.push(k)}
+  if(!st.length)return null;
+  while(st.length){const k=st.pop(),i=(k/cols)|0,j=k-i*cols;
+    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=rows||b>=cols)continue;const q=a*cols+b;
+      if(!sea[q]&&(v[q]<0||v[q]!==v[q])){sea[q]=1;st.push(q)}}}
+  const land=new Uint8Array(n).fill(255);
+  for(let k=0;k<n;k++){const d=v[k];land[k]=d!==d?255:d>0?1:d<0&&!sea[k]?1:0}
+  return land;
+}
+/* Masque de navigabilité (pur, sans DOM ni réseau) : G = grille de profondeurs {bb,rows,cols,dLa,dLo,v,land?,cellNM} (v < 0 : eau, v > 0 : terre, NaN : inconnu ; land = 1 : terre quelle que soit l'altitude).
    Cellule interdite = terre (avoidLand) ou profondeur < minDepth. Inconnu = non interdit. */
 function rtMaskBuild(G,o){
-  const n=G.rows*G.cols,bad=new Uint8Array(n),minD=Math.max(0,+o.minDepth||0);
-  for(let k=0;k<n;k++){const d=G.v[k];if(d!==d)continue;if(d>0?!!o.avoidLand:(minD>0&&-d<minD))bad[k]=1}
+  const n=G.rows*G.cols,bad=new Uint8Array(n),minD=Math.max(0,+o.minDepth||0),L=G.land;
+  for(let k=0;k<n;k++){const d=G.v[k],ld=!!L&&L[k]===1;if(d!==d&&!ld)continue;if(d>0||ld?!!o.avoidLand:(minD>0&&-d<minD))bad[k]=1}
   return{bb:G.bb,rows:G.rows,cols:G.cols,dLa:G.dLa,dLo:G.dLo,cellNM:G.cellNM,bad};
 }
 function rtMaskAt(M,la,lo){
@@ -6079,8 +6116,8 @@ function rtCheckRoute(G,path,minDepth){
     const a=path[i-1],b=path[i],n=Math.max(1,Math.ceil(hav(a,b)/(G.cellNM*0.25)));let mn=Infinity,land=false;
     for(let k=0;k<=n;k++){
       const t=k/n,la=a.lat+(b.lat-a.lat)*t,lo=a.lon+(b.lon-a.lon)*t,ii=Math.round((la-G.bb.s)/G.dLa),jj=Math.round((lo-G.bb.w)/G.dLo);
-      if(ii<0||jj<0||ii>=G.rows||jj>=G.cols)continue;const d=G.v[ii*G.cols+jj];if(d!==d)continue;
-      if(d>0)land=true;else mn=Math.min(mn,-d);
+      if(ii<0||jj<0||ii>=G.rows||jj>=G.cols)continue;const d=G.v[ii*G.cols+jj],ld=!!G.land&&G.land[ii*G.cols+jj]===1;if(d!==d&&!ld)continue;
+      if(d>0||ld)land=true;else mn=Math.min(mn,-d);
     }
     const bad=land||mn<minDepth;
     if(bad){if(!cur){cur={t0:a.t,pts:[[a.lat,a.lon]],minD:Infinity,land:false};out.push(cur)}
@@ -6502,8 +6539,17 @@ async function depthTap(g){
   try{
     const r=await fetch(`https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(${g.lon.toFixed(5)}%20${g.lat.toFixed(5)})`);
     if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),v=j&&j.avg!=null?j.avg:null;
-    $('#mapInfo').textContent=v==null?'Pas de données de profondeur ici (hors zone EMODnet).':v>0?`Terre ferme (altitude ≈ ${v.toFixed(0)} m) · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`:`Profondeur ≈ ${(-v).toFixed(1)} m (min ${(-j.max).toFixed(1)} · max ${(-j.min).toFixed(1)}) · EMODnet · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`;
-  }catch(e){const d=await odPoint(g);$('#mapInfo').textContent=d!=null?(d>0?`Terre ferme (hors ligne) · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`:`Profondeur ≈ ${(-d).toFixed(1)} m (hors ligne, mesure approchée) · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`):'Profondeur indisponible : '+e.message}
+    const xy=` · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`;
+    if(v!=null&&v<=0){   // valeur négative : eau ou polder ? le masque terre / mer tranche
+      let ld=await landPoint(g.lat,g.lon),est='';
+      if(ld==null){try{if(ISO.G&&ISO.G.land){const G=ISO.G,ii=Math.round((g.lat-G.bb.s)/G.dLa),jj=Math.round((g.lon-G.bb.w)/G.dLo);if(ii>=0&&jj>=0&&ii<G.rows&&jj<G.cols&&G.land[ii*G.cols+jj]!==255)ld=G.land[ii*G.cols+jj];if(ld!=null&&G.landSt!=='wms')est=' ('+tr('estimation prudente')+')'}}catch(e){}}
+      if(ld===1){$('#mapInfo').textContent=tr('Terre (sous le niveau de la mer : polder)')+est+` · ${(-v).toFixed(1)} m `+tr('sous le niveau de la mer')+xy;return}
+      if(ld==null){$('#mapInfo').textContent=`Profondeur ≈ ${(-v).toFixed(1)} m (min ${(-j.max).toFixed(1)} · max ${(-j.min).toFixed(1)}) · EMODnet${xy} — `+tr(LAND_MSG);return}
+    }
+    $('#mapInfo').textContent=v==null?'Pas de données de profondeur ici (hors zone EMODnet).':v>0?`Terre ferme (altitude ≈ ${v.toFixed(0)} m)${xy}`:`Profondeur ≈ ${(-v).toFixed(1)} m (min ${(-j.max).toFixed(1)} · max ${(-j.min).toFixed(1)}) · EMODnet${xy}`;
+  }catch(e){const G=window.caches&&ODEP.length?await odCover({s:g.lat,n:g.lat,w:g.lon,e:g.lon},0):null,d=G?depthAt(G,g.lat,g.lon):NaN;
+    const ii=G?Math.round((g.lat-G.bb.s)/G.dLa):0,jj=G?Math.round((g.lon-G.bb.w)/G.dLo):0,ld=G&&G.land&&ii>=0&&jj>=0&&ii<G.rows&&jj<G.cols?G.land[ii*G.cols+jj]:255,xy=` · ${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`;
+    $('#mapInfo').textContent=!G||isNaN(d)?'Profondeur indisponible : '+e.message:d>0?`Terre ferme (hors ligne)${xy}`:ld===1?tr('Terre (sous le niveau de la mer : polder)')+' ('+tr('hors ligne')+(G.landSt==='wms'?'':', '+tr('estimation prudente'))+')'+xy:`Profondeur ≈ ${(-d).toFixed(1)} m (hors ligne, mesure approchée)${xy}`+(G.landSt==='wms'?'':' — '+tr(LAND_MSG))}
 }
 async function loadDepthGridNet(bb,prog,minStep){
   const spLat=Math.max(0.02,bb.n-bb.s),spLon=Math.max(0.02,bb.e-bb.w);
@@ -6524,7 +6570,45 @@ async function loadDepthGridNet(bb,prog,minStep){
     prog&&prog(`Profondeurs EMODnet : ${Math.min(++done,jobs.length)}/${jobs.length}`);
   });
   if(!ok||fail>jobs.length*0.5)return null;
-  return{bb,rows,cols,dLa,dLo,v,cellNM:Math.max(dLa*60,dLo*60*Math.cos((bb.s+bb.n)/2*D2R)),fail};
+  const G={bb,rows,cols,dLa,dLo,v,cellNM:Math.max(dLa*60,dLo*60*Math.cos((bb.s+bb.n)/2*D2R)),fail};
+  prog&&prog(tr('Masque terre / mer…'));
+  await landApply(G);return G;
+}
+/* Masque terre / mer : couche WMS EMODnet « emodnet:mean_multicolour » (« Ocean overlay without land cover » : transparente sur la terre), UNE image CRS:84 couvrant la grille.
+   Lecture des pixels par canvas : exige un en-tête CORS côté serveur (non vérifié) ; sinon repli (diffusion) et message. */
+const LAND_WMS='https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.3.0&request=GetMap&layers=emodnet:mean_multicolour&styles=&format=image/png&transparent=true&crs=CRS:84';
+const LAND_MSG='Masque terre / mer indisponible : les zones situées sous le niveau de la mer (polders) peuvent être prises pour de l\'eau';
+function landImg(w,h,bb){   // → Uint8ClampedArray RGBA ou null
+  return new Promise(res=>{
+    let done=false;const fin=x=>{if(!done){done=true;res(x)}};
+    try{
+      const im=new Image();im.crossOrigin='anonymous';
+      im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);fin(g.getImageData(0,0,w,h).data)}catch(e){fin(null)}};
+      im.onerror=()=>fin(null);setTimeout(()=>fin(null),20000);
+      im.src=`${LAND_WMS}&width=${w}&height=${h}&bbox=${bb.w},${bb.s},${bb.e},${bb.n}`;
+    }catch(e){fin(null)}
+  });
+}
+async function landApply(G){
+  G.land=null;G.landSt='none';
+  const k=Math.max(1,Math.min(3,Math.floor(1536/Math.max(G.rows,G.cols))));
+  if(G.rows*k<=2048&&G.cols*k<=2048){
+    const bb={w:G.bb.w-G.dLo/2,e:G.bb.w+(G.cols-0.5)*G.dLo,s:G.bb.s-G.dLa/2,n:G.bb.s+(G.rows-0.5)*G.dLa};
+    const d=await landImg(G.cols*k,G.rows*k,bb);
+    if(d){const r=rtLandFromRGBA(d,G.cols*k,G.rows*k,G,k);if(r.ok){G.land=r.land;G.landSt='wms'}else G.landWhy=r.why}
+  }
+  if(G.landSt==='wms'){if(cfg.landHeurAll){const h=rtLandDiffuse(G,8);if(h)for(let q=0;q<h.length;q++)if(h[q]===1)G.land[q]=1}return G}
+  return landFallback(G);
+}
+function landFallback(G){   // masque indisponible : comportement d'avant + repli prudent (diffusion) si activé
+  const h=cfg.landHeur!==false?rtLandDiffuse(G,8):null;
+  if(h){G.land=h;G.landSt='heur'}else{G.landSt='none';G.land=null}
+  return G;
+}
+// Sur terre (masque) en un point : 1 / 0 / null (inconnu). Une petite image 5 × 5 px autour du point.
+async function landPoint(la,lo){
+  const e=0.0006,d=await landImg(5,5,{w:lo-e,e:lo+e,s:la-e,n:la+e});if(!d)return null;
+  return d[(2*5+2)*4+3]<32?1:0;
 }
 function depthAt(G,lat,lon){
   const i=Math.round((lat-G.bb.s)/G.dLa),j=Math.round((lon-G.bb.w)/G.dLo);
@@ -6536,18 +6620,19 @@ function makeBlocker(G,pts,avoidLand,minDepth){
 }
 /* Masque pour l'interface : seuil = tirant d'eau + marge (cfg.draft, cfg.rtMargin) ; l'ancien « profondeur minimale » reste un plancher. */
 const rtThr=()=>Math.max(+cfg.minDepth||0,(cfg.draft!=null&&+cfg.draft>0?+cfg.draft:1.8)+(cfg.rtMargin!=null&&+cfg.rtMargin>=0?+cfg.rtMargin:1));
-const RTM={state:'idle',cell:0,thr:0};   // état affiché sous la case « Éviter… »
+const RTM={state:'idle',cell:0,thr:0,land:'wms'};   // état affiché sous la case « Éviter… »
 function rtMaskUi(){
   const e=$('#rtMaskSt');if(!e)return;
   e.textContent=RTM.state==='ok'?tr('Profondeurs chargées pour la zone')+` (≈ ${RTM.cell.toFixed(1)} NM, < ${RTM.thr.toFixed(1)} m évité)`:RTM.state==='none'?tr('Profondeurs indisponibles : routage sans évitement'):RTM.state==='off'?tr('Évitement désactivé'):tr('Les profondeurs seront chargées au calcul (EMODnet, ou hors ligne si téléchargées).');
-  e.style.color=RTM.state==='none'?'var(--warn)':'';
+  if(RTM.state==='ok'&&RTM.land!=='wms')e.textContent+=' · '+tr(LAND_MSG)+(RTM.land==='heur'?' · '+tr('Repli prudent actif : les zones négatives isolées de la mer ouverte sont traitées comme terre.'):'');
+  e.style.color=RTM.state==='none'||(RTM.state==='ok'&&RTM.land!=='wms')?'var(--warn)':'';
 }
 async function rtGetMask(pts,prog){
   const r={G:null,blocked:null,thr:rtThr(),on:cfg.rtAvoid!==false};
   if(!r.on){RTM.state='off';rtMaskUi();return r}
   const bb2=bboxOf(pts),dk='dg|'+[bb2.s,bb2.n,bb2.w,bb2.e].map(x=>x.toFixed(3)).join('|');
   let G=gridCache[dk];if(!G){prog&&prog('Profondeurs EMODnet…');try{G=await loadDepthGrid(bb2,prog)}catch(e){G=null}if(G)gridCache[dk]=G}
-  if(G){r.G=G;r.blocked=makeBlocker(G,pts,cfg.avoidLand!==false,r.thr);RTM.state='ok';RTM.cell=G.cellNM;RTM.thr=r.thr}else RTM.state='none';
+  if(G){r.G=G;r.blocked=makeBlocker(G,pts,cfg.avoidLand!==false,r.thr);RTM.state='ok';RTM.cell=G.cellNM;RTM.thr=r.thr;RTM.land=G.landSt||'none'}else RTM.state='none';
   rtMaskUi();return r;
 }
 async function computePlan(force){
@@ -6575,6 +6660,7 @@ async function computePlan(force){
     }
     let blocked=null,depthNote='';
     const MK=await rtGetMask(pts,m=>{st.textContent=m});blocked=MK.blocked;
+    if(MK.G&&MK.G.landSt!=='wms')common.push(tr(LAND_MSG)+(MK.G.landSt==='heur'?' · '+tr('Repli prudent actif : les zones négatives isolées de la mer ouverte sont traitées comme terre.'):'')+'.');
     if(MK.G)depthNote=`Terres ${cfg.avoidLand!==false?'évitées':'non évitées'} et fonds < ${MK.thr.toFixed(1)} m (tirant d'eau + marge) évités (EMODnet, maille ≈ ${MK.G.cellNM.toFixed(1)} NM${MK.G.fail?`, ${MK.G.fail} requêtes manquantes`:''}). Maille grossière, marée non prise en compte : ajoute des points « Via » près des côtes.`;
     else if(MK.on)common.push("Profondeurs indisponibles (hors Europe, hors ligne ou service bloqué) : routage sans évitement de la terre ni des hauts-fonds.");
     const defs=[{...STRATS[0],o:{motorBelow:motor,blocked}},{...STRATS[1],o:{motorBelow:motor,maxTws:maxW,maxHs:maxH,blocked}},{...STRATS[2],o:{motorBelow:0,blocked}}];
@@ -9725,13 +9811,13 @@ $('#tripDetail').addEventListener('click',e=>{const b=e.target.closest('#tRelire
 const ODEP=(()=>{try{return JSON.parse(localStorage.getItem('offDepth'))||[]}catch(e){return[]}})(),ODEP_MEM={};
 const odSave=()=>localStorage.setItem('offDepth',JSON.stringify(ODEP));
 async function odStore(G){
-  const id=uid(),body=JSON.stringify({bb:G.bb,rows:G.rows,cols:G.cols,dLa:G.dLa,dLo:G.dLo,cellNM:G.cellNM,v:Array.from(G.v,x=>isNaN(x)?null:Math.round(x*10)/10)});
+  const id=uid(),body=JSON.stringify({bb:G.bb,rows:G.rows,cols:G.cols,dLa:G.dLa,dLo:G.dLo,cellNM:G.cellNM,v:Array.from(G.v,x=>isNaN(x)?null:Math.round(x*10)/10),land:G.land&&G.landSt==='wms'?Array.from(G.land).map(x=>x===255?'2':x).join(''):null,landSt:G.land&&G.landSt==='wms'?'wms':null});
   const c=await caches.open('depth-v1');await c.put('https://offline.local/depth/'+id,new Response(body,{headers:{'content-type':'application/json'}}));
   ODEP.push({id,bb:G.bb,t:Date.now(),bytes:body.length});odSave();ODEP_MEM[id]=G;
 }
 async function odGet(m){
   if(ODEP_MEM[m.id])return ODEP_MEM[m.id];
-  try{const c=await caches.open('depth-v1'),r=await c.match('https://offline.local/depth/'+m.id);if(!r)return null;const j=await r.json();j.v=Float32Array.from(j.v,x=>x==null?NaN:x);return ODEP_MEM[m.id]=j}catch(e){return null}
+  try{const c=await caches.open('depth-v1'),r=await c.match('https://offline.local/depth/'+m.id);if(!r)return null;const j=await r.json();j.v=Float32Array.from(j.v,x=>x==null?NaN:x);if(typeof j.land==='string'&&j.land.length===j.v.length){j.land=Uint8Array.from(j.land,c=>c==='2'?255:+c);j.landSt='wms'}else landFallback(j);return ODEP_MEM[m.id]=j}catch(e){return null}
 }
 async function odCover(bb,pad){   // grille enregistrée qui couvre la zone demandée
   const q=pad||0;for(const m of ODEP.slice().reverse()){if(m.bb.s<=bb.s+q&&m.bb.n>=bb.n-q&&m.bb.w<=bb.w+q&&m.bb.e>=bb.e-q){const G=await odGet(m);if(G)return G}}return null;
@@ -9766,10 +9852,11 @@ const ISO={G:null,segs:null,gz:0,key:'',busy:false,tm:0,span:0};
 const isoLevels=()=>String(cfg.isoLv||'2,5,10,20,30,50,100,200,500,1000,2000').split(/[ ,;]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);
 function isoBuild(G){
   const lv=isoLevels(),segs={};lv.forEach(l=>segs[l]=[]);
-  const{rows,cols,v,bb,dLa,dLo}=G;
+  const{rows,cols,v,bb,dLa,dLo}=G,LL=G.land;
   for(let i=0;i<rows-1;i++)for(let j=0;j<cols-1;j++){
     const a=v[i*cols+j],b=v[i*cols+j+1],c=v[(i+1)*cols+j+1],d=v[(i+1)*cols+j];    // a SW, b SE, c NE, d NW (profondeur = -valeur)
     if(isNaN(a)||isNaN(b)||isNaN(c)||isNaN(d))continue;
+    if(LL&&(LL[i*cols+j]===1&&a<0||LL[i*cols+j+1]===1&&b<0||LL[(i+1)*cols+j+1]===1&&c<0||LL[(i+1)*cols+j]===1&&d<0))continue;   // coin « terre » sous le niveau de la mer (polder) : pas d'isobathe
     const za=-a,zb=-b,zc=-c,zd=-d,mn=Math.min(za,zb,zc,zd),mx=Math.max(za,zb,zc,zd);
     for(const L of lv){
       if(L<=mn||L>mx)continue;
@@ -9786,11 +9873,11 @@ async function isoLoad(){
   if(span>2.5){setIsoMsg(tr('Zoome pour voir les isobathes (zone trop grande).'));return}
   const mLa=(v.n-v.s)*0.25,mLo=(v.e-v.w)*0.25,bb={s:v.s-mLa,n:v.n+mLa,w:v.w-mLo,e:v.e+mLo};
   ISO.busy=true;let G=null;
-  try{G=await loadDepthGridNet(bb,m=>setIsoMsg(tr('Isobathes')+' : '+m.replace(/^.*?: /,'')),Math.max(0.001,span/180))}catch(e){}
+  try{G=await loadDepthGridNet(bb,m=>setIsoMsg(tr('Isobathes')+' : '+m.replace(/^.*?: /,'')+' · '+tr('chargement en cours')),Math.max(0.001,span/180))}catch(e){}
   if(!G&&window.caches){try{G=await odCover(v,0)}catch(e){}}
   ISO.busy=false;
   if(!G){setIsoMsg(tr('Isobathes indisponibles (hors ligne ?)'),4000);ISO.G=null;ISO.segs=null;return}
-  ISO.G=G;ISO.segs=isoBuild(G);ISO.gz=MV.z;setIsoMsg('');scheduleDraw();
+  ISO.G=G;ISO.segs=isoBuild(G);ISO.gz=MV.z;if(G.landSt==='wms')setIsoMsg('');else setIsoMsg(tr(LAND_MSG)+(G.landSt==='heur'?' · '+tr('Repli prudent actif : les zones négatives isolées de la mer ouverte sont traitées comme terre.'):''),12000);scheduleDraw();
 }
 function setIsoMsg(t,ms){let e=$('#isoMsg');if(!e){e=document.createElement('div');e.id='isoMsg';e.style.cssText='position:absolute;left:8px;top:60px;z-index:3;padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none';$('#mapStage').appendChild(e)}e.textContent=t;e.hidden=!t;if(ms)setTimeout(()=>{if(e.textContent===t)e.hidden=true},ms)}
 const isoCol=L=>L<=5?'#ff7a45':L<=10?'#ffb300':L<=20?'#29b6f6':L<=50?'#1e88e5':'#5c6bc0';
@@ -9798,7 +9885,7 @@ function isoCovers(){const v=viewBBox(),b=ISO.G&&ISO.G.bb;return b&&v.s>=b.s-0.0
 function isoDraw(g,P,W,H){
   if(!$('#mapIso').checked)return;
   if(!ISO.busy&&(!ISO.G||!isoCovers()||MV.z>ISO.gz+1.5||MV.z<ISO.gz-3)){const vk=MV.lat.toFixed(4)+'|'+MV.lon.toFixed(4)+'|'+MV.z;if(vk!==ISO.vk){ISO.vk=vk;clearTimeout(ISO.tm);ISO.tm=setTimeout(()=>{if($('#mapIso').checked&&$('#v-map').classList.contains('on')){ISO.G=ISO.G&&isoCovers()&&MV.z<=ISO.gz+1.5?ISO.G:null;isoLoad()}},700)}}
-  if(!ISO.segs)return;
+  if(!ISO.segs||ISO.busy)return;   // pendant le chargement (« n/N ») : aucune courbe, pour ne pas montrer un tracé partiel ou périmé
   const z=MV.z,lv=Object.keys(ISO.segs).map(Number).sort((a,b)=>a-b),minL=z>=12?0:z>=11?5:z>=10?10:z>=9?30:100,done=new Set();
   g.save();g.lineJoin='round';g.lineCap='round';g.font='bold 10px system-ui';g.textAlign='center';g.textBaseline='middle';
   lv.forEach(L=>{if(L<minL)return;const s=ISO.segs[L];if(!s.length)return;
