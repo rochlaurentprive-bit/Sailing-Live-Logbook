@@ -441,9 +441,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief nav [data-v=live]{order:1}.lk-relief nav [data-v=map]{order:2}.lk-relief nav [data-v=trips]{order:3}.lk-relief nav [data-v=route]{order:4}.lk-relief nav [data-v=energy]{order:5}.lk-relief nav [data-v=wx]{order:6}.lk-relief nav [data-v=notes]{order:7}.lk-relief nav [data-v=stats]{order:8}
  .lk-relief nav #navMore,.lk-relief nav .navhide,.lk-relief .navfab,.lk-relief #moreSheet,.lk-relief #moreBack{display:none!important}
  .lk-relief section{max-width:1400px}
- .lk-relief .live{grid-template-columns:minmax(400px,540px) minmax(0,1fr);gap:32px}
- .lk-relief .live .dial{max-width:520px}.lk-relief .stage{max-width:520px}
- .lk-relief #tiles .cells{grid-template-columns:repeat(2,1fr)}
+ .lk-relief .live{grid-template-columns:minmax(0,clamp(240px,calc(100vh - 500px),600px)) minmax(0,1fr);gap:24px;align-items:start}
+ .lk-relief .live .dial{max-width:100%}.lk-relief .stage{max-width:100%}
+ .lk-relief #tiles .cells{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+ .lk-relief .live>.dialbox{grid-column:1;grid-row:1/span 2}
+ .lk-relief .live>#dashKeys{grid-column:2;grid-row:1;margin:0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+ .lk-relief .live>#tiles{grid-column:2}
  .lk-relief canvas#map{height:68vh}
  .lk-relief .fab{bottom:24px}
 }
@@ -882,6 +885,7 @@ const I18N=(()=>{
   const NAMES={fr:'Français',nl:'Nederlands',en:'English',de:'Deutsch',es:'Español'};
   const IX={nl:0,en:1,de:2,es:3},LOCS={fr:'fr-FR',nl:'nl-NL',en:'en-GB',de:'de-DE',es:'es-ES'};
   const RAW=`Direct|Live|Live|Live|En vivo
+Tableau de bord|Dashboard|Dashboard|Dashboard|Panel
 Plus|Meer|More|Mehr|Más
 Langue et apparence|Taal en uiterlijk|Language and appearance|Sprache und Darstellung|Idioma y apariencia
 Apparence|Uiterlijk|Appearance|Darstellung|Apariencia
@@ -4031,7 +4035,7 @@ const DASH=(()=>{
 
   function renderKeys(){const g=$('#dashKeys');if(!g)return;const p=get(curId()),ks=p.id==='std'?[]:cleanK(p);
     g.classList.toggle('hide',!ks.length);
-    if(g._k!==ks.join()){g._k=ks.join();g.innerHTML=ks.map(k=>`<div class="dkc" data-k="${k}"><small>${esc(tr(KEYS[k].n))}</small><b>--<i></i></b></div>`).join('')}}
+    if(g._k!==ks.join()){g._k=ks.join();g.innerHTML=`<div class="dkt" style="grid-column:1/-1;font:600 13px system-ui;color:var(--mut)">${esc(tr('Tableau de bord'))} · ${esc(p.b?tr(p.name):p.name)}</div>`+ks.map(k=>`<div class="dkc" data-k="${k}"><small>${esc(tr(KEYS[k].n))}</small><b>--<i></i></b></div>`).join('')}}
   function upd(){const g=$('#dashKeys');if(!g||g.classList.contains('hide'))return;
     g.querySelectorAll('.dkc').forEach(el=>{let r=null;try{r=KEYS[el.dataset.k].f()}catch(e){}
       const b=el.querySelector('b'),t=r?r[0]:'--';
@@ -4096,6 +4100,7 @@ const DASH=(()=>{
 window.DASH=DASH;
 (()=>{const bar=document.createElement('div');bar.id='dashBar';bar.className='dbar';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Tableaux de bord');const box=$('.dialbox');box.insertBefore(bar,box.firstChild);
   const k=document.createElement('div');k.id='dashKeys';k.className='dkg hide';k.setAttribute('data-notr','');$('#dialLegend').after(k);
+  const mq=matchMedia('(min-width:1000px)'),place=()=>{try{const wide=mq.matches&&document.documentElement.classList.contains('lk-relief'),t=$('#tiles');if(wide&&t&&t.parentNode)t.parentNode.insertBefore(k,t);else $('#dialLegend').after(k)}catch(e){}};place();try{mq.addEventListener('change',place)}catch(e){}window.dashPlace=place;
   DASH.renderBar();DASH.renderKeys();DASH.renderCfg();GOX.push(v=>{if(v==='set')DASH.renderCfg()})})();
 const aisId=id=>/^(ais|prx|lost|sos):/.test(id);
 function alBeep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();g.gain.setValueAtTime(.12,a.currentTime+.18);g.gain.setValueAtTime(0,a.currentTime+.2);o.frequency.setValueAtTime(660,a.currentTime+.2);g.gain.setValueAtTime(.12,a.currentTime+.4);o.stop(a.currentTime+.6)}catch(e){}}
@@ -4739,7 +4744,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='2.6.1',APP_BUILD='23.3-a';
+const APP_VERSION='2.6.1',APP_BUILD='23.4-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -7706,7 +7711,7 @@ function go(v){
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 /* ---------- Apparence « relief » / « classique » + feuille « Plus » ---------- */
 const LOOK_MORE=['route','wx','notes','stats','help','set'];
-function applyLook(){
+function applyLook(){setTimeout(()=>{try{window.dashPlace&&dashPlace()}catch(e){}},0);
   const rel=(cfg.look||'relief')!=='classic';
   document.documentElement.classList.toggle('lk-relief',rel);
   if(!rel)moreClose();
