@@ -448,6 +448,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief .dial .hlV{font-size:9px!important;transform:translateY(-14px);fill:var(--dl-hubl)!important}
 .lk-relief .dial .dTsv{font-size:24px!important;transform:translateY(-27px);fill:var(--dl-hubt)!important;stroke-width:2px}
 .lk-relief .dial .hlN{font-size:8.5px!important;transform:translateY(-33px);fill:var(--dl-hubl)!important}
+.dial .cpV{font-size:40px;font-weight:700;fill:var(--tx);stroke:none}
+.dial .cpL{font-size:10.5px;fill:var(--mut);font-family:system-ui;font-weight:600;letter-spacing:.02em}
+.dial .cpR{font-size:11px;fill:var(--tx);font-weight:700;font-family:var(--num)}
+.dial .cpR.rl{font-family:system-ui;font-weight:600;font-size:9.5px;fill:var(--mut)}
+.lk-relief .dial .cpV{fill:var(--dl-hubt);stroke:none;filter:none}.lk-relief .dial .cpL,.lk-relief .dial .cpR.rl{fill:var(--dl-hubl)}.lk-relief .dial .cpR{fill:var(--dl-hubt)}
+.dial.stale .cpV{opacity:.55}
 .lk-relief .dial .ltb text{stroke:none}
 .lk-relief .dial .dArcS,.lk-relief .dial .dArcP{stroke-width:7}
 .lk-relief .dial .needle.dAw,.lk-relief .dial .needle.dTw{will-change:transform}
@@ -5781,11 +5787,15 @@ function mkSpeed(root){
 }
 
 /* 3. Cap : grande rose + route fond */
+/* petit bateau du compas : entier, au-dessus de la fenêtre des valeurs (jamais derrière un texte) */
+const BOATCP=`<g class="cl-only"><path d="M150 80C160 94 162 112 158 124L142 124C138 112 140 94 150 80Z" fill="var(--mut)" fill-opacity=".3" stroke="var(--mut)" stroke-width="1.2"/></g><g class="rl-only"><path d="M153.5 83C163 97 165 114 161 127L145 127C141 114 143 97 153.5 83Z" fill="#000" opacity=".3"/><path d="M150 80C160 94 162 112 158 124L142 124C138 112 140 94 150 80Z" fill="url(#gHullR)" stroke="var(--dl-hs)" stroke-width="1.2"/><path d="M150 90V118" stroke="var(--dl-hs)" stroke-opacity=".55" stroke-width="1"/></g>`;
+/* fenêtre gravée des valeurs du compas : sous le bateau, à l'intérieur de la couronne tournante (rayon libre < 78) */
+const WINCP=`<g class="cl-only"><rect x="100" y="130" width="100" height="72" rx="13" fill="var(--surf2)" fill-opacity=".55" stroke="var(--line)" stroke-width="1.2"/></g><g class="rl-only"><rect x="100" y="132.5" width="100" height="72" rx="13" fill="#000" opacity=".28"/><rect x="98.5" y="128.5" width="103" height="75" rx="14.5" fill="url(#gBez)"/><rect x="100" y="130" width="100" height="72" rx="13" fill="url(#gHubR)"/><rect x="100" y="130" width="100" height="72" rx="13" fill="none" stroke="url(#gInset)" stroke-width="3"/><path d="M106 158Q106 133 122 133H178Q194 133 194 158Q150 146 106 158Z" fill="url(#gGlassR)" pointer-events="none"/></g>`;
 function mkCompass(root){
   root.innerHTML=SVG(' stale',`${FACE(146)}<g class="dRing ring">${ringFace()}<g class="cg" opacity="0" style="transform-origin:150px 150px"><path d="M150 38 l8 -14 l-8 -14 l-8 14z" fill="url(#gAw)" stroke="var(--tx)" stroke-opacity=".55" stroke-width="1" style="filter:url(#fGlow)"/></g></g>
-    <path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>${BOATTOP}
-    <text class="big hd" x="150" y="166" text-anchor="middle">---</text><text class="sm hl" x="150" y="190" text-anchor="middle">cap</text>
-    <text class="mid cd" x="150" y="218" text-anchor="middle" style="font-size:16px"></text>`);
+    <path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>${BOATCP}${WINCP}
+    <text class="cpV hd" x="150" y="169" text-anchor="middle">---</text><text class="cpL hl" x="150" y="182" text-anchor="middle">cap</text>
+    <g class="cpG" opacity="0"><path transform="translate(111 193) scale(.4)" d="M0 -12 l8 14 l-8 14 l-8 -14z" fill="url(#gAw)" stroke="var(--tx)" stroke-opacity=".6" stroke-width="1.4"/><text class="cpR rl" x="118" y="197" text-anchor="start">route fond</text><text class="cpR cd" x="168" y="197" text-anchor="start"></text></g>`);
   const q=s=>root.querySelector(s);let dh=0;
   return()=>{
     const useH=fresh('hdg'),h=useH?D.hdg:(fresh('cog')?D.cog:null);
@@ -5794,7 +5804,7 @@ function mkCompass(root){
     q('.hl').textContent=useH?'cap compas':'route fond';
     if(h!=null){dh=unwrap(dh,-h);q('.dRing').style.transform=`rotate(${dh}deg)`}
     const g=q('.cg'),show=useH&&fresh('cog');g.setAttribute('opacity',show?1:0);if(show)g.style.transform=`rotate(${D.cog}deg)`;
-    q('.cd').textContent=show?'route fond '+String(Math.round(D.cog)%360).padStart(3,'0')+'°':'';
+    q('.cpG').setAttribute('opacity',show?1:0);q('.cd').textContent=show?String(Math.round(D.cog)%360).padStart(3,'0')+'°':'';
   };
 }
 
