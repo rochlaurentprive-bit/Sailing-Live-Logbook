@@ -9391,7 +9391,7 @@ function mapNav(g,P,W,H){
       /* point d'étiquette le long d'un segment : le plus loin possible du départ tout en restant dans la carte (sinon pas d'étiquette) */
       const inV=q=>{const[x,y]=P(q);return x>70&&x<W-70&&y>58&&y<H-46};
       const along=(o,u,len,sg)=>{for(let f=.62;f>=.08;f-=.06){const q=nm(o,u,sg*len*f);if(inV(q))return q}return null};
-      const tagL=(o,u,len,sg,t,c)=>{const q=along(o,u,len,sg);if(q)tag(q,t,c)};
+      const tagL=(o,u,len,sg,t,c)=>{const q=along(o,u,len,sg);if(!q)return;const[x0,y0]=P(o),[x1,y1]=P(q);if(Math.hypot(x1-x0,y1-y0)<110)return;tag(q,t,c)};   // carte dézoomée : la ligne est trop courte à l'écran, pas d'étiquette empilée sur le bateau
       if(cfg.layOwn!==false){   // les deux bords possibles DEPUIS LE BATEAU (routes fond de chaque amure, à l'allure en cours)
         [['s',col.s],['p',col.p]].forEach(([k,c])=>seg(pos,nm(pos,R.own[k].u,Ln),c,1.6,[10,7],.8));
         const al=tr(R.ownUp?'près':'portant')+' '+Math.round(R.ownAng)+'°';
@@ -9867,7 +9867,7 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-f';
+const APP_VERSION='4.0',APP_BUILD='40.2-g';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
