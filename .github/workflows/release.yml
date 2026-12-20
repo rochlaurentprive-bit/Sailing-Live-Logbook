@@ -86,11 +86,11 @@ jobs:
         run: |
           TAG="v${{ steps.v.outputs.ver }}"
           NOTES="docs/v${{ steps.v.outputs.ver }}/NOTES.md"
-          [ -f "$NOTES" ] || { echo "Carnet de bord $TAG : un package Android et un package Raspberry Pi, avec leur documentation." > /tmp/notes.md; NOTES=/tmp/notes.md; }
+          [ -f "$NOTES" ] || { echo "MyBoat360 $TAG : un package Android et un package Raspberry Pi, avec leur documentation." > /tmp/notes.md; NOTES=/tmp/notes.md; }
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber
           else
-            gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "Carnet de bord $TAG" --notes-file "$NOTES"
+            gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "MyBoat360 $TAG" --notes-file "$NOTES"
           fi
 
       - name: Garder aussi les packages comme artefacts

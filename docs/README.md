@@ -18,6 +18,6 @@ Facultatif : `docs/v<version>/NOTES.md` = texte de la publication GitHub.
 2. Générer les documents dans la langue (ou les 5 langues) choisie, les déposer dans `docs/v<version>/<langue>/`.
 3. Pousser, puis lancer **Actions > Publier les 2 packages** (ou pousser le tag `v<version>`).
 4. Récupérer, dans l'onglet **Releases**, les deux fichiers :
-   `Carnet-de-bord_Android_v<version>.zip` et `Carnet-de-bord_RaspberryPi_v<version>.zip`.
+   `MyBoat360_Android_v<version>.zip` et `MyBoat360_RaspberryPi_v<version>.zip`.
 
 Le workflow compile l'APK, empaquette le plugin Pi, lance les tests (non-régression sans Pi + plugin + InfluxDB) et refuse de publier si l'un échoue ou si la documentation manque.
