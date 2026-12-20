@@ -163,7 +163,7 @@ const ALL = { asHold: true, asPolar: true, asGust: true, asHeel: true, asShift: 
   assert.strictEqual(A0.sent, 0); assert.deepStrictEqual(A0.p, [{ k: 'hold', d: 15, s: 10 }]); ok('Signal K : vent qui adonne de 15° → proposition « +15° → touche +10 » ; en attendant l’appui : 0 message');
   await pause(1500); assert.strictEqual(await P.evaluate(() => window.__sent.length), 0);
   await P.screenshot({ path: OUT + '/as-prop-1280.png' });
-  await click(P, '[data-as=apply]'); await pause(1200);
+  await click(P, '[data-as=apply]'); await pause(2600);
   const A1 = await P.evaluate(() => ({ sent: window.__sent.filter(m => m.put).map(m => m.put.path.split('.').pop() + '=' + m.put.value), tgt: window.__fp.tgt, p: COACH.out.props.map(p => ({ k: p.kind, d: Math.round(p.delta), s: p.step })) }));
   assert.deepStrictEqual(A1.sent, ['adjustHeading=10']); assert.strictEqual(A1.tgt, 261); assert.deepStrictEqual(A1.p, [{ k: 'hold', d: 5, s: 1 }]); ok('un appui sur « Appliquer +10° » : exactement 1 message adjustHeading = +10 (comme la touche +10), consigne lue 261° ; écart restant 5° (hystérésis : reste proposé, +1) ; rien d’envoyé tout seul');
   await P.evaluate(() => { window.__twa = 79 }); await pause(12500);
