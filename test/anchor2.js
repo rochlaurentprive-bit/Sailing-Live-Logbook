@@ -152,7 +152,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
   await P.evaluate(() => { ANCHOR._s.askNo = false; ANCHOR._tick(); }); await P.evaluate(() => document.querySelector('#ancAsk [data-anc=yes]').click());
   assert(await P.evaluate(() => !ANCHOR.on && $('#alBar').classList.contains('hide') && /Veille au mouillage arrêtée : ancre relevée/.test($('#ancMsgB').textContent))); ok('« Oui, arrêter la veille » : veille arrêtée, alarme coupée, message affiché');
   await arm(); await P.evaluate(() => { startTrip(false); }); assert(await P.evaluate(() => !ANCHOR.on && cur && !cur.auto)); ok('démarrage manuel d’un trajet : la veille s’arrête');
-  await P.evaluate(() => { try { endTrip(); } catch (e) { cur = null; } }); await P.evaluate(() => { cur = null; });
+  await P.evaluate(async () => { try { await endTrip(); } catch (e) { cur = null; } }); await P.evaluate(() => { cur = null; });
   await arm(); await P.evaluate(() => { startTrip(true); }); assert(await P.evaluate(() => ANCHOR.on && cur && cur.auto)); ok('démarrage AUTOMATIQUE d’un trajet : la veille continue');
   await P.evaluate(() => { try { endTrip(); } catch (e) { } cur = null; });
   await arm(); await alarmOn(); let rr; for (let i = 0; i < 5; i++) rr = await adv(60000, 60, 1.0); assert(rr.on); ok('1 nœud pendant 5 minutes hors de la limite (un vrai dérapage) : la veille ne s’arrête pas');
