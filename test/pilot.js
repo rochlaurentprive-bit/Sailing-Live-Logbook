@@ -70,12 +70,24 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   let P = await mk({ src: 'demo', demoSpeed: 1, lang: 'fr' });
   const enc = await P.evaluate(() => { const E = PILOT.enc, o = {}; const L = c => E.raw(c, { dst: 204, src: 0, seq: 2 }).map(x => x.toLowerCase());
     for (const m of ['standby', 'auto', 'wind', 'route']) o['mode_' + m] = { data: E.cmd({ k: 'mode', mode: m }), raw: L({ k: 'mode', mode: m }) };
-    o.tack = { data: E.cmd({ k: 'tack' }), raw: L({ k: 'tack' }) };
+    for (const f of ['starboard', 'port']) o['tack_' + f] = { data: E.cmd({ k: 'tack', from: f }), raw: L({ k: 'tack', from: f }) };
     for (const d of [90, 245, 0, 359.5]) o['heading_' + d] = { data: E.cmd({ k: 'heading', deg: d }), raw: L({ k: 'heading', deg: d }) };
     for (const k of ['+1', '+10', '-1', '-10']) o['key_' + k] = { data: E.cmd({ k: 'adjust', d: +k }), raw: L({ k: 'adjust', d: +k }) };
     return o; });
+  delete ORACLE.tack;   // l'ancienne trame de virement (65379, sous-mode 4, sans bord) est remplacée par les doubles appuis (voir plus bas)
   for (const k of Object.keys(ORACLE)) { assert.deepStrictEqual(enc[k].data, ORACLE[k].data, k + ' données'); assert.deepStrictEqual(enc[k].raw, ORACLE[k].raw, k + ' lignes RAW'); }
   ok(Object.keys(ORACLE).length + ' commandes : données et lignes RAW YDWG (fast-packet, identifiant CAN) identiques, octet par octet, à celles de canboat / ts-pgns');
+  /* virement = double appui. Sources : signalk-autopilot raymarinen2k.ts (st_keys : '+1+10' = 22,dd ; '-1-10' = 21,de) et Thomas Knauf, SeaTalk Technical Reference, datagramme 86
+     (22 DD = +1 et +10 ; 21 DE = −1 et −10). Même enveloppe 126720 que les touches simples : on part de l'oracle canboat de « +10 » et on ne change que les 2 octets de touche. */
+  const dbl = (k) => { const d = ORACLE['key_+10'].data.slice(); d[6] = k[0]; d[7] = k[1]; const r = ORACLE['key_+10'].raw.slice(); r[1] = r[1].replace(/^(\S+ \S+) 08 f7/, '$1 ' + k[0].toString(16).padStart(2, '0') + ' ' + k[1].toString(16).padStart(2, '0')); return { data: d, raw: r }; };
+  assert.deepStrictEqual(enc.tack_starboard.data, dbl([0x22, 0xdd]).data); assert.deepStrictEqual(enc.tack_starboard.raw, dbl([0x22, 0xdd]).raw);
+  assert.deepStrictEqual(enc.tack_port.data, dbl([0x21, 0xde]).data); assert.deepStrictEqual(enc.tack_port.raw, dbl([0x21, 0xde]).raw);
+  assert.strictEqual(hexs(enc.tack_starboard.data.slice(0, 8)), '3b,9f,f0,81,86,21,22,dd'); assert.strictEqual(hexs(enc.tack_port.data.slice(0, 8)), '3b,9f,f0,81,86,21,21,de');
+  assert.strictEqual(enc.tack_starboard.data.length, 22); assert(enc.tack_starboard.data.slice(8).every(x => x === 255));
+  assert.deepStrictEqual(enc.tack_starboard.raw, ['0defcc00 40 16 3b 9f f0 81 86 21', '0defcc00 41 22 dd ff ff ff ff ff', '0defcc00 42 ff ff ff ff ff ff ff', '0defcc00 43 ff ff ff ff ff ff ff']);
+  assert.deepStrictEqual(enc.tack_port.raw[1], '0defcc00 41 21 de ff ff ff ff ff');
+  assert.strictEqual(await P.evaluate(() => { try { PILOT.enc.cmd({ k: 'tack' }); return 'sans erreur' } catch (e) { return e.message } }), 'amure inconnue');
+  ok('VIREMENT = double appui (126720, touche 22 DD « +1 et +10 » pour tribord amures ; 21 DE « −1 et −10 » pour bâbord amures) : octets et lignes RAW = ceux de la touche +10 canboat, seuls les 2 octets de touche changent ; refus sans amure');
   for (const m of Object.keys(LEGACY)) assert.strictEqual(hexs(enc['mode_' + m].data), LEGACY[m], 'legacy ' + m);
   for (const k of Object.keys(LEGACY_KEYS)) assert.strictEqual(hexs(enc['key_' + k].data.slice(0, 8)), LEGACY_KEYS[k], 'legacy touche ' + k);
   assert.strictEqual(hexs(enc['heading_90'].data), LEGACY_HEADING + ',5c,3d');
@@ -249,7 +261,7 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   await holdBtn(P, '[data-hold="wind"]', 1200); await pause(900); s = await st(P); assert.strictEqual(s.mode, 'wind'); assert(Math.abs(s.target - 34) < 0.1 && s.targetKind === 'wind'); ok('VENT : appui maintenu, mode lu « VENT », consigne de vent 34° (PGN 65345 / windAngleApparent)');
   await P.evaluate(() => { window.__sent.length = 0 }); await click(P, '[data-adj="10"]'); await pause(900); s = await st(P); assert(Math.abs(s.target - 44) < 0.1); assert.strictEqual((await st(P)).orders.slice(-1)[0].status, 'ok'); ok('+10 en mode VENT : consigne lue 44°, confirmé');
   await P.evaluate(() => { window.__sent.length = 0 }); await holdBtn(P, '[data-hold="tack"]', 1200); await pause(1200); s = await st(P);
-  const tk = await P.evaluate(() => window.__sent[0]); assert.strictEqual(tk.put.path, 'steering.autopilot.actions.tack'); assert(Math.abs(s.target + 44) < 0.1); assert.strictEqual(s.orders.slice(-1)[0].status, 'ok'); ok('VIREMENT : appui maintenu → PUT …actions.tack, consigne lue −44° (de l’autre bord), confirmé par la lecture');
+  const tk = await P.evaluate(() => window.__sent[0]); assert.strictEqual(tk.put.path, 'steering.autopilot.actions.tack'); assert.strictEqual(tk.put.value, 'port'); assert(Math.abs(s.target + 44) < 0.1); assert.strictEqual(s.orders.slice(-1)[0].status, 'ok'); ok('VIREMENT : appui maintenu → PUT …actions.tack, consigne lue −44° (de l’autre bord), confirmé par la lecture');
   await P.screenshot({ path: OUT + '/p-wind-390.png' });
   // route
   assert.strictEqual(await P.evaluate(() => PILOT.can('route').why), 'noroute');
@@ -283,7 +295,12 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   const t0 = s.target; await click(P, '[data-adj="10"]'); await pause(800); await click(P, '[data-adj="10"]'); await pause(800);
   const samples = []; for (let i = 0; i < 30; i++) { const q = await st(P); samples.push([q.hdg, q.target, q.rudder]); await pause(400); if (Math.abs(sAngle(q.target - q.hdg)) < 1.5) break; }
   const lastS = samples[samples.length - 1]; assert(Math.abs(sAngle(lastS[1] - (t0 + 20))) < 0.9, 'consigne +20 ' + lastS[1] + ' vs ' + t0); assert(Math.abs(sAngle(lastS[0] - lastS[1])) < 2, 'le cap rejoint la consigne ' + lastS); assert(Math.max(...samples.map(x => Math.abs(x[2]))) > 4, 'barre bouge'); ok('simulateur : consigne +20°, le cap rejoint la consigne (' + Math.round(lastS[0]) + '° → ' + Math.round(lastS[1]) + '°), barre mobile (max ' + Math.max(...samples.map(x => Math.abs(x[2]))).toFixed(0) + '°)');
-  await holdBtn(P, '[data-hold="wind"]', 1200); await pause(1000); s = await st(P); assert.strictEqual(s.mode, 'wind'); const w0 = s.target; await holdBtn(P, '[data-hold="tack"]', 1200); await pause(1200); s = await st(P); assert(Math.abs(s.target + w0) < 0.6 && s.orders.slice(-1)[0].status === 'ok'); ok('simulateur : mode VENT, virement (consigne ' + w0 + '° → ' + s.target + '°)');
+  await holdBtn(P, '[data-hold="wind"]', 1200); await pause(1000); s = await st(P); assert.strictEqual(s.mode, 'wind'); const w0 = s.target; const a0 = (await st(P)).awa; assert(Math.abs(a0) >= 15, 'angle de vent de départ ' + a0);
+  assert.strictEqual(await P.evaluate(() => document.getElementById('apTk').textContent), a0 > 0 ? 'Virement : tribord amures → bâbord amures' : 'Virement : bâbord amures → tribord amures');
+  await holdBtn(P, '[data-hold="tack"]', 1200); let prog = null, t1 = Date.now(); for (let i = 0; i < 90; i++) { await pause(500); const fbT = await P.evaluate(() => document.getElementById('apFb').innerText); if (/virement en cours… \d+ s \/ 30 s/.test(fbT)) prog = fbT; s = await st(P); if (s.orders.slice(-1)[0].status !== 'sent') break; }
+  const dtT = (Date.now() - t1) / 1000; assert.strictEqual(s.orders.slice(-1)[0].status, 'ok', 'virement simulé : ' + JSON.stringify(s.orders.slice(-1)[0])); assert(Math.abs(s.target + w0) < 0.6); assert(Math.sign(s.awa) === -Math.sign(a0) && Math.abs(s.awa) >= 15, 'amure inversée : ' + a0 + ' → ' + s.awa); assert(dtT > 4 && dtT < 30, 'durée ' + dtT); assert(prog, 'progression affichée');
+  ok('simulateur : mode VENT, virement crédible (vent apparent ' + Math.round(a0) + '° → ' + Math.round(s.awa) + '°, consigne ' + w0 + '° → ' + s.target + '°, ' + dtT.toFixed(0) + ' s), progression affichée : « ' + prog.replace(/\s+/g, ' ') + ' », confirmé par la lecture');
+  await P.evaluate(() => { PILOT.A.fb = null }); await P.screenshot({ path: OUT + '/p-tack-demo-390.png' });
   await click(P, '#apStby'); await pause(900); assert.strictEqual((await st(P)).mode, 'standby');
   await P.evaluate(() => { PILOT.SIM.drop = true }); await holdBtn(P, '[data-hold="auto"]', 1200); await pause(3400); o = (await st(P)).orders.slice(-1)[0]; assert.strictEqual(o.status, 'ko'); assert.strictEqual((await st(P)).mode, 'standby'); assert(/non confirmé/.test(await P.evaluate(() => document.getElementById('apFb').innerText))); ok('simulateur muet : « ordre non confirmé » et l’écran garde l’état lu (VEILLE)');
   await P.screenshot({ path: OUT + '/p-unconfirmed-demo-390.png' });
@@ -310,11 +327,11 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   await frames(); await pause(300); s = await st(P); assert.strictEqual(s.canTx, true); assert.strictEqual(s.addr, 204);
   await P.evaluate(() => { window.__tx.length = 0 });
   await click(P, '#apStby'); await pause(200);
-  let tx = await P.evaluate(() => window.__tx.join('')); const lines = tx.split('\r\n').filter(Boolean); assert.strictEqual(lines.length, 3);
+  let tx = await P.evaluate(() => window.__tx.join('')); const lines = tx.split('\r\n').filter(Boolean); assert.strictEqual(lines.length, 3); assert(lines.every(l => require('../mac/rawsend').LINE.test(l)), 'format RAW accepté par le filtre natif');
   const strip = l => l.toLowerCase().replace(/^(\S+) (\S\S)/, (m, id, c) => id + ' ' + (parseInt(c, 16) & 0x1f).toString(16).padStart(2, '0'));
   assert.deepStrictEqual(lines.map(strip), ORACLE.mode_standby.raw.map(strip)); assert(lines.every(l => /^0DEDCC00 /.test(l)) && /^0D/.test(lines[0])); ok('VEILLE sur YDWG : 3 lignes RAW « 0DEDCC00 … » identiques à l’oracle canboat (hors compteur de séquence), terminées par CR LF');
   await P.evaluate(() => { window.__tx.length = 0 }); await click(P, '[data-adj="10"]'); await pause(300);
-  tx = await P.evaluate(() => window.__tx.join('')); const kl = tx.split('\r\n').filter(Boolean); assert.strictEqual(kl.length, 4); assert.deepStrictEqual(kl.map(strip), ORACLE['key_+10'].raw.map(strip)); ok('+10 sur YDWG : 4 lignes RAW (touche 126720, fast-packet) identiques à l’oracle');
+  tx = await P.evaluate(() => window.__tx.join('')); const kl = tx.split('\r\n').filter(Boolean); assert.strictEqual(kl.length, 4); assert(kl.every(l => require('../mac/rawsend').LINE.test(l))); assert.deepStrictEqual(kl.map(strip), ORACLE['key_+10'].raw.map(strip)); ok('+10 sur YDWG : 4 lignes RAW (touche 126720, fast-packet) identiques à l’oracle');
   await pause(3200); s = await st(P); assert.strictEqual(s.orders.slice(-1)[0].status, 'ko'); ok('trames écrites mais le pilote ne change pas : « non confirmé » (l’écriture seule ne prouve rien)');
   await P.evaluate(() => { window.__tx.length = 0; __emit('lines', { data: '12:00:05.000 R 1CFF63CC 3B 9F 40 00 00 00 FF FF\n' }) }); await pause(200);
   await click(P, '[data-adj="1"]'); await pause(100); await P.evaluate(() => __emit('lines', { data: '12:00:06.000 R 1CFF50CC 3B 9F 00 FF FF 3F 54 FF\n' })); await pause(300);
@@ -328,6 +345,48 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   P = await mk({ src: 'ydwg', lang: 'fr', apEnable: true, apAck: Date.now(), apTestOk: Date.now() }, { init: stubMac(true) });
   await P.evaluate(() => { __emit('status', { state: 'connected' }); __emit('lines', { data: '12:00:00.000 R 1CFF63CC 3B 9F 40 00 00 00 FF FF\n' }); go('pilot') }); await pause(500);
   assert.strictEqual(await P.evaluate(() => PILOT.transport().why), 'ydOff'); await click(P, '#apStby'); assert.strictEqual(await P.evaluate(() => window.__tx.length), 0); ok('émission YDWG non activée dans les réglages : lecture seule, 0 trame'); await P.ctx.close();
+
+  /* ================================================================== 6b. VIREMENT : double appui, mode Vent seulement, amure lue */
+  {
+  console.log('Virement (YDWG-02, double appui)');
+  P = await mk({ src: 'ydwg', lang: 'fr', apEnable: true, apAck: Date.now(), apTestOk: Date.now(), apYdTx: true }, { init: stubMac(true) });
+  const FRT = { wind: '1CFF63CC 3B 9F 00 01 00 00 FF FF', stby: '1CFF63CC 3B 9F 00 00 00 00 FF FF', t40: '1CFF41CC 3B 9F 45 1B FF FF FF FF', tm40: '1CFF41CC 3B 9F 2B DA FF FF FF FF' };
+  const feedT = (P, ...k) => P.evaluate(l => __emit('lines', { data: l.map(x => '12:00:00.000 R ' + x).join('\n') + '\n' }), k.map(x => FRT[x]));
+  const windT = (P, a) => P.evaluate(a => { if (a == null) { delete T.awa; delete T.twa } else { D.awa = a; T.awa = NOW() } }, a);
+  const tkTxt = P => P.evaluate(() => ({ hint: document.getElementById('apTk').textContent, dis: document.querySelector('[data-hold="tack"]').disabled, why: PILOT.can('tack').why || null, tx: window.__tx.join('') }));
+  await P.evaluate(() => { __emit('status', { state: 'connected' }); go('pilot') }); await feedT(P, 'stby'); await windT(P, 40); await pause(1600);
+  let k = await tkTxt(P); assert(k.dis && k.why === 'tackmode' && k.hint === 'Virement : en mode Vent uniquement' && k.tx === ''); ok('hors mode Vent (ici VEILLE) : VIREMENT désactivé, « Virement : en mode Vent uniquement », aucune trame');
+  await feedT(P, 'wind', 't40'); await windT(P, 40); await pause(1600);
+  k = await tkTxt(P); assert(!k.dis && k.hint === 'Virement : tribord amures → bâbord amures'); ok('mode Vent, vent apparent +40° (de tribord) : annonce « Virement : tribord amures → bâbord amures » avant tout envoi');
+  await P.evaluate(() => { window.__tx.length = 0 }); await holdBtn(P, '[data-hold="tack"]', 1200); await pause(300);
+  let lines = (await P.evaluate(() => window.__tx.join(''))).split('\r\n').filter(Boolean);
+  assert.deepStrictEqual(lines, ['0DEFCC00 00 16 3B 9F F0 81 86 21', '0DEFCC00 01 22 DD FF FF FF FF FF', '0DEFCC00 02 FF FF FF FF FF FF FF', '0DEFCC00 03 FF FF FF FF FF FF FF']);   // compteur de séquence 0 : c'est le premier envoi de la session
+  ok('tribord amures → double appui +1 et +10 : 4 lignes RAW, touche « 22 DD » (126720), terminées par CRLF');
+  let fb = await P.evaluate(() => document.getElementById('apFb').innerText); assert(/VIREMENT\s+virement en cours… \d+ s \/ 30 s/.test(fb), fb); ok('progression affichée pendant l’attente : « ' + fb.replace(/\s+/g, ' ') + ' »');
+  assert.strictEqual((await tkTxt(P)).why, 'toofast'); ok('pas de second virement tant que le premier n’est pas conclu');
+  await feedT(P, 'tm40'); await pause(400); s = await st(P); assert.strictEqual(s.orders.slice(-1)[0].status, 'ok'); ok('consigne de vent lue −40° (signe opposé) → virement « confirmé »');
+  // bâbord amures
+  await windT(P, -40); await feedT(P, 'tm40'); await pause(1600); k = await tkTxt(P); assert(!k.dis && k.hint === 'Virement : bâbord amures → tribord amures');
+  await P.evaluate(() => { window.__tx.length = 0 }); await holdBtn(P, '[data-hold="tack"]', 1200); await pause(300);
+  lines = (await P.evaluate(() => window.__tx.join(''))).split('\r\n').filter(Boolean); assert.strictEqual(lines.length, 4); assert(/^0DEFCC00 2[01] 21 DE FF FF FF FF FF$/.test(lines[1]), lines[1]); ok('vent −40° (bâbord amures) : annonce « bâbord amures → tribord amures », double appui −1 et −10 : touche « 21 DE »');
+  // confirmation par le vent mesuré (sans nouvelle consigne lue)
+  await pause(2200); await windT(P, 38); await P.evaluate(() => { __emit('lines', { data: '' }) }); await pause(500); s = await st(P); assert.strictEqual(s.orders.slice(-1)[0].status, 'ok'); ok('confirmation aussi par le vent apparent mesuré de signe opposé (+38°) après 2 s');
+  await windT(P, 38); await feedT(P, 'wind', 't40'); await pause(1700);
+  // non confirmé : le pilote ne bouge pas
+  await P.evaluate(() => { window.__tx.length = 0 }); await holdBtn(P, '[data-hold="tack"]', 1200); await pause(300); await P.evaluate(() => { PILOT.A.orders.slice(-1)[0].ms = 2500 }); await pause(2800);
+  s = await st(P); assert.strictEqual(s.orders.slice(-1)[0].status, 'ko'); fb = await P.evaluate(() => document.getElementById('apFb').innerText); assert(/virement non confirmé — vérifie le pilote/.test(fb), fb); ok('rien ne change à la lecture : « virement non confirmé — vérifie le pilote » (jamais « confirmé » sur la seule écriture)');
+  await P.screenshot({ path: OUT + '/p-tack-unconfirmed-390.png' });
+  // pilote repassé en veille pendant l'attente
+  await P.evaluate(() => { __emit('lines', { data: '12:00:00.000 R ' + '1CFF63CC 3B 9F 00 01 00 00 FF FF' + '\n' }) }); await windT(P, 40); await feedT(P, 't40'); await P.evaluate(() => { PILOT.A.fb = null }); await pause(1500);
+  await feedT(P, 'wind', 't40'); await pause(300); const nOrd = (await st(P)).orders.length; await holdBtn(P, '[data-hold="tack"]', 1200); await pause(300); assert.strictEqual((await st(P)).orders.length, nOrd + 1); await feedT(P, 'stby'); await pause(2800); await P.evaluate(() => { PILOT.A.orders.slice(-1)[0].ms = 800 }); await pause(1500); s = await st(P); assert.notStrictEqual(s.orders.slice(-1)[0].status, 'ok'); ok('pilote repassé en veille pendant le virement : jamais « confirmé »');
+  // vent absent / dans l'axe
+  await feedT(P, 'wind'); await P.evaluate(() => { PILOT.A.fb = null; PILOT.A.orders.forEach(o => { if (o.status === 'sent') o.status = 'ko' }) });
+  const cases = [[14.9, 'tackaxis'], [15, null], [-15, null], [165, null], [-165, null], [165.1, 'tackaxis'], [-170, 'tackaxis'], [0, 'tackaxis'], [180, 'tackaxis'], [null, 'tacknowind']];
+  for (const [a, why] of cases) { await windT(P, a); await feedT(P, 'wind'); await pause(1500); k = await tkTxt(P); assert.strictEqual(k.why, why, 'vent ' + a + ' : ' + k.why); assert.strictEqual(k.dis, why != null); if (why) assert(/^Virement indisponible : /.test(k.hint), k.hint); }
+  ok('vent absent ou périmé : « angle de vent non lu » ; dans l’axe (< 15° ou > 165°) : « trop près de l’axe » ; 15° et 165° exactement : permis (' + cases.length + ' cas)');
+  await windT(P, 3); await feedT(P, 'wind'); await pause(1500); await P.screenshot({ path: OUT + '/p-tack-axis-390.png' });
+  assert.deepStrictEqual(P.errs, []); await P.ctx.close();
+  }
 
   /* ================================================================== 7. disposition, thèmes, captures */
   console.log('Disposition et captures');
@@ -357,6 +416,80 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   }
   ok('390 × 844 et 1440 × 900, thèmes nuit / rouge / jour : pas de débordement (page), VEILLE visible, non masqué (toast, voile, journal), cibles ≥ 44 px');
 
+  /* ================================================================== 7b. surface utilisée, chevauchements, safran, thème rouge, classique */
+  console.log('Surface, chevauchements, safran, couleurs');
+  const layoutCheck = P => P.evaluate(() => {
+    const sel = ['.aphd', '#apBan .apbn', '#apSvg', '#apVals .apv', '#apFb .fb', '.apctl .apb', '#apHint', '#apTk', '#apStby'], it = [];
+    sel.forEach(q => document.querySelectorAll('#v-pilot ' + q).forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0) it.push([q + '#' + (e.id || e.textContent.trim().slice(0, 12)), r]) }));
+    const hit = [], X = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) if (X(it[i][1], it[j][1])) hit.push(it[i][0] + ' × ' + it[j][0]);
+    const sv = document.getElementById('apSvg').getBoundingClientRect(), cx = sv.left + sv.width / 2, cy = sv.top + sv.height / 2, rad = sv.width / 2, pl = document.getElementById('apSrc').getBoundingClientRect();
+    if (pl.width > 0) { const nx = Math.max(pl.left, Math.min(cx, pl.right)), ny = Math.max(pl.top, Math.min(cy, pl.bottom)); if (Math.hypot(nx - cx, ny - cy) < rad) hit.push('pastille source × cadran') }
+    const s = document.getElementById('v-pilot').getBoundingClientRect(), a = [...document.querySelectorAll('#v-pilot .aphd,#v-pilot #apVals,#v-pilot .apctl,#v-pilot #apStby,#v-pilot #apSvg')].map(e => e.getBoundingClientRect());
+    const x0 = Math.min(...a.map(r => r.left)), x1 = Math.max(...a.map(r => r.right)), y0 = Math.min(...a.map(r => r.top)), y1 = Math.max(...a.map(r => r.bottom));
+    const sec = document.getElementById('v-pilot');
+    return { hit, fw: (x1 - x0) / s.width, fh: (y1 - y0) / s.height, scroll: document.documentElement.scrollHeight - innerHeight, scrollX: document.documentElement.scrollWidth - innerWidth, inner: sec.scrollHeight - sec.clientHeight, svg: Math.round(sv.width), inb: x0 >= -1 && x1 <= innerWidth + 1 && y1 <= innerHeight + 1 };
+  });
+  const SIZES = [[390, 844], [1024, 768], [1180, 820], [1280, 800], [1366, 1024], [1440, 900], [1728, 1117], [1920, 1080]], fills = [];
+  for (const [w, h] of SIZES) {
+    P = await mk({ src: 'demo', demoSpeed: 1, lang: 'fr' }, { w, h, theme: 'night' });
+    await P.evaluate(() => go('pilot')); await pause(900);
+    const chk = async what => { const r = await layoutCheck(P); assert.deepStrictEqual(r.hit, [], w + '×' + h + ' ' + what + ' chevauchement : ' + r.hit.join(' | ')); assert(r.scroll <= 1 && r.scrollX <= 1 && r.inner <= 1, w + '×' + h + ' ' + what + ' défilement ' + JSON.stringify(r)); assert(r.inb, w + '×' + h + ' ' + what + ' hors écran'); assert(r.fw >= 0.9 && r.fh >= 0.9, w + '×' + h + ' ' + what + ' surface utilisée ' + r.fw.toFixed(2) + ' × ' + r.fh.toFixed(2)); return r };
+    let r = await chk('veille');
+    await holdBtn(P, '[data-hold="auto"]', 1200); await pause(1100); await click(P, '[data-adj="10"]'); await pause(800); await chk('auto');
+    await holdBtn(P, '[data-hold="wind"]', 1200); await pause(1000); await chk('vent');
+    if (w === 390 || w === 1440) { await click(P, '[data-adj="-10"]'); await pause(900); }
+    await P.evaluate(() => { WP = [{ lat: D.lat || 47, lon: D.lon || -3 }, { lat: (D.lat || 47) + 0.2, lon: D.lon || -3 }] }); await pause(400);
+    await click(P, '#apStby'); await pause(900);
+    await holdBtn(P, '[data-hold="route"]', 1200); await pause(1000); await chk('route'); await P.evaluate(() => { WP = [] });
+    fills.push(w + '×' + h + ' : ' + (r.fw * 100).toFixed(0) + ' % × ' + (r.fh * 100).toFixed(0) + ' %, cadran ' + r.svg + ' px');
+    const bt = await P.evaluate(() => Math.min(...[...document.querySelectorAll('#v-pilot .apctl .apb')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)))); assert(bt >= 44, w + ' touches ≥ 44 px : ' + bt);
+    await stbyVisible(P, w + '×' + h);
+    assert.deepStrictEqual(P.errs, [], P.errs.join()); await P.ctx.close();
+  }
+  ok('8 tailles (390×844 … 1920×1080), modes veille / auto / vent / route : ni défilement ni chevauchement, contenu ≥ 90 % de la zone en largeur et en hauteur (' + fills.join(' ; ') + ')');
+  {   // safran orienté selon la barre, arc de barre, secteur d'écart, mode Vent
+    P = await mk({ src: 'demo', demoSpeed: 1, lang: 'fr' }, { w: 390, h: 844 }); await P.evaluate(() => go('pilot')); await pause(700);
+    await holdBtn(P, '[data-hold="auto"]', 1200); await pause(1000); await click(P, '[data-adj="10"]'); await pause(300); await click(P, '[data-adj="10"]'); await pause(1500);
+    const rd = await P.evaluate(() => { const s = PILOT.state(), m = /rotate\((-?[\d.]+)deg\)/.exec(document.getElementById('apRdr').style.transform), n = /rotate\((-?[\d.]+)deg\)/.exec(document.getElementById('apRn').style.transform); return { rudder: s.rudder, rdr: m && +m[1], needle: n && +n[1], dev: document.getElementById('apDev').style.display, d: document.getElementById('apDev').getAttribute('d') } });
+    assert(Math.abs(rd.rudder) > 1, 'barre non nulle ' + rd.rudder); assert(Math.abs(rd.rdr + Math.max(-45, Math.min(45, rd.rudder * 1.5))) < 0.1, 'safran ' + JSON.stringify(rd)); assert(Math.abs(rd.needle - Math.max(-42, Math.min(42, rd.rudder * 1.2))) < 0.1, 'aiguille ' + JSON.stringify(rd)); assert(rd.dev !== 'none' && rd.d, 'secteur d’écart');
+    ok('safran et aiguille de l’arc suivent l’angle de barre lu (' + rd.rudder.toFixed(1) + '° → safran ' + rd.rdr + '°, aiguille ' + rd.needle + '°), secteur lumineux d’écart cap / consigne tracé');
+    await P.evaluate(() => { for (const id of ['apRdr', 'apRn', 'apAw', 'apTw']) document.getElementById(id).style.transition = 'none'; const a = document.getElementById('apAw'), t = document.getElementById('apTw'); a.style.display = ''; t.style.display = ''; a.style.transform = 'rotate(180deg)'; t.style.transform = 'rotate(165deg)'; });
+    const gap = await P.evaluate(() => { const o = []; for (const rr of [-45, -20, 0, 20, 45]) { document.getElementById('apRdr').style.transform = 'rotate(' + rr + 'deg)'; const r = document.querySelector('#apRdr .rdr').getBoundingClientRect(); for (const k of ['#apAw .k1', '#apAw .k2', '#apTw .k1', '#apTw .k2', '#apAw .kbc', '#apTw .kbc']) { const q = document.querySelector(k).getBoundingClientRect(); if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) o.push(rr + ' ' + k) } const bt = document.querySelector('#apBoat .hull').getBoundingClientRect(); for (const k of ['#apAw .k1', '#apTw .k1']) { const q = document.querySelector(k).getBoundingClientRect(); if (bt.left < q.right && q.left < bt.right && bt.top < q.bottom && q.top < bt.bottom) o.push('coque ' + k) } } return o });
+    assert.deepStrictEqual(gap, [], 'safran / flèches de vent / coque se touchent : ' + gap.join()); ok('safran (−45° … +45°), coque et flèches de vent apparent / vrai (même par vent arrière) ne se touchent jamais');
+    await P.ctx.close();
+  }
+  {   // thème rouge : aucune couleur bleue, verte ou blanche vive dans l'écran pilote
+    const badCols = P => P.evaluate(() => {
+      const bad = [], num = c => { const m = c.match(/rgba?\(([^)]+)\)/g) || []; return m.map(x => x.replace(/rgba?\(|\)/g, '').split(/[ ,\/]+/).filter(Boolean).map(Number)) };
+      const test = (src, cols, al) => cols.forEach(c => { const [r, g, b] = c, a = (c.length > 3 ? c[3] : 1) * al; if (a >= .4 && ((g > r + 12 || b > r + 12) || Math.min(r, g, b) > 200)) bad.push(src + ' rgb(' + c.slice(0, 3) + ') α' + a.toFixed(2)) });
+      const seen = new Set(), grads = new Set();
+      document.querySelectorAll('#v-pilot *').forEach(e => {
+        if (!e.getClientRects().length) return; const cs = getComputedStyle(e), tag = e.tagName.toLowerCase() + '.' + (e.getAttribute('class') || e.id || '');
+        const op = +cs.opacity;
+        if (e instanceof SVGElement) { for (const p of ['fill', 'stroke']) { const v = cs[p]; if (v.startsWith('url')) grads.add(v.replace(/url\(["']?#|["']?\)/g, '')); else test(tag + ' ' + p, num(v), op * (+cs[p + 'Opacity'])) } }
+        else { if (e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) test(tag + ' texte', num(cs.color), op); test(tag + ' fond', num(cs.backgroundColor), op); test(tag + ' fond', num(cs.backgroundImage), op * .5); test(tag + ' bord', num(cs.borderTopColor), op * (cs.borderTopWidth === '0px' ? 0 : 1)); test(tag + ' ombre', num(cs.boxShadow), op * .5); test(tag + ' texte-ombre', num(cs.textShadow), op * .5) }
+      });
+      grads.forEach(id => { const g = document.getElementById(id); if (g) g.querySelectorAll('stop').forEach(st => { const cs = getComputedStyle(st); test('dégradé ' + id, num(cs.stopColor), +cs.stopOpacity) }) });
+      return [...new Set(bad)];
+    });
+    for (const [w, h] of [[390, 844], [1440, 900]]) {
+      P = await mk({ src: 'demo', demoSpeed: 1, lang: 'fr' }, { w, h, theme: 'red' }); await P.evaluate(() => go('pilot')); await pause(800);
+      await holdBtn(P, '[data-hold="auto"]', 1200); await pause(900); await click(P, '[data-adj="10"]'); await pause(800); await holdBtn(P, '[data-hold="wind"]', 1200); await pause(1200);
+      assert.deepStrictEqual(await badCols(P), [], w + ' rouge'); await P.ctx.close();
+    }
+    ok('thème rouge (390 et 1440, modes veille et vent) : aucun bleu, vert ni blanc vif (couleurs calculées de tous les éléments, fonds, ombres, dégradés et SVG compris)');
+  }
+  {   // thème d'interface classique : version sobre fonctionnelle
+    P = await mk({ src: 'demo', demoSpeed: 1, lang: 'fr', look: 'classic' }, { w: 390, h: 844 }); await P.evaluate(() => go('pilot')); await pause(900);
+    assert(await P.evaluate(() => !document.documentElement.classList.contains('lk-relief')));
+    await holdBtn(P, '[data-hold="auto"]', 1200); await pause(1100); assert.strictEqual((await st(P)).mode, 'auto'); await click(P, '[data-adj="10"]'); await pause(800);
+    await stbyVisible(P, 'classique'); assert.strictEqual(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    const bt = await P.evaluate(() => Math.min(...[...document.querySelectorAll('#v-pilot .apctl .apb')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)))); assert(bt >= 44);
+    await P.screenshot({ path: OUT + '/p-classic-390.png' }); assert.deepStrictEqual(P.errs, [], P.errs.join()); await P.ctx.close();
+    ok('apparence classique : écran pilote fonctionnel (AUTO, ±10, VEILLE visible, touches ≥ 44 px, pas de débordement horizontal)');
+  }
+
   /* ================================================================== 8. langues */
   console.log('5 langues');
   let FR = null;
@@ -370,7 +503,7 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
     await click(P, '#apEn'); await pause(300); const tx3 = await P.evaluate(() => { const o = new Set(), w = document.createTreeWalker(document.getElementById('apWarn'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const t = n.data.trim(); if (t.length > 3) o.add(t) } return [...o] });
     const all = [...new Set([...tx, ...tx2, ...tx3])];
     if (lang === 'fr') { FR = new Set(all); assert(all.length > 40, 'textes fr ' + all.length) }
-    else { const KEEP = new Set(['AUTO', 'ROUTE', 'Signal K', 'YDWG-02', 'NMEA 2000', 'CAP', 'STANDBY', 'Raymarine Evolution', 'EV-1', 'ACU-200', 'Pilot', 'Piloot', 'Journal']); const same = all.filter(t => FR.has(t) && !KEEP.has(t) && !/^[\d\W]+$/.test(t)); assert.deepStrictEqual(same, [], lang + ' textes restés en français : ' + same.join(' | ').slice(0, 400)); }
+    else { const KEEP = new Set(['AUTO', 'ROUTE', 'Signal K', 'YDWG-02', 'NMEA 2000', 'CAP', 'STANDBY', 'Raymarine Evolution', 'EV-1', 'ACU-200', 'Pilot', 'Piloot', 'Journal', 'Assistants', 'Correction', '/min']); const same = all.filter(t => FR.has(t) && !KEEP.has(t) && !/^[\d\W]+$/.test(t)); assert.deepStrictEqual(same, [], lang + ' textes restés en français : ' + same.join(' | ').slice(0, 400)); }
     ok(lang + ' : ' + all.length + ' textes de l’écran, des réglages et de l’avertissement' + (lang === 'fr' ? '' : ' traduits'));
     assert.deepStrictEqual(P.errs, [], P.errs.join()); await P.ctx.close();
   }

@@ -6,6 +6,7 @@ const path = require('path');
 const nodeNet = require('net');
 const http = require('http');
 const { pathToFileURL } = require('url');
+const raw = require('./rawsend');
 
 // Renommage en MyBoat360 (v4.0) : on garde le dossier de données de l'ancien nom pour ne perdre ni trajets ni réglages.
 try { const fs = require('fs'), ad = app.getPath('appData'); for (const n of ['Carnet de bord', 'carnet-de-bord-mac']) { const p = path.join(ad, n); if (fs.existsSync(p)) { app.setPath('userData', p); break; } } } catch (e) {}
@@ -61,6 +62,8 @@ ipcMain.handle('boat:connect', (e, o) => {
   running = false; clearTimeout(retry); try { sock && sock.destroy(); } catch (x) {}
   host = String(o.host || '192.168.4.1'); port = +o.port || 1456; running = true; backoff = 1000; connectLoop();
 });
+const allowTx = raw.createLimiter(raw.RATE);
+ipcMain.handle('boat:send', (e, text) => raw.sendRaw(sock, text, allowTx));   // émission RAW vers la passerelle (lignes validées, 20 trames/s au plus)
 ipcMain.handle('boat:disconnect', () => { running = false; clearTimeout(retry); try { sock && sock.destroy(); } catch (x) {} status('disconnected', 'arrêté'); });
 ipcMain.handle('boat:awake', (e, on) => {
   if (on && blocker == null) blocker = powerSaveBlocker.start('prevent-display-sleep');

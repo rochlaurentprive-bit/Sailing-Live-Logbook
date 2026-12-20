@@ -36,6 +36,7 @@ function fakeCerbo() {
   const errs = [];
   const mk = async (cfg, vp, o) => { o = o || {}; const c = await b.newContext({ viewport: vp || { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'fr-FR', reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
     await c.addInitScript('localStorage.getItem("cfg")||localStorage.setItem("cfg",' + JSON.stringify(JSON.stringify(cfg)) + ');localStorage.setItem("ackResp","1");localStorage.setItem("piInit","1");' + (o.theme ? 'localStorage.setItem("theme","' + o.theme + '");' : '') + (o.init || ''));
+    if (o.noon) { await c.clock.install({ time: new Date(2026, 5, 15, 12, 0, 0) }); await c.clock.resume() }   // heure locale figée à midi : le modèle de démo de la cale moteur en dépend
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(U); await pause(1500); if (o.theme) await p.evaluate(t => { document.documentElement.dataset.theme = t }, o.theme); return p; };
   const shot = (p, name) => p.screenshot({ path: path.join(OUT, name + '.png') });
   const demo = { src: 'demo', lang: 'fr', demoSpeed: 1 }, real = { src: 'signalk', host: '127.0.0.1:59999', lang: 'fr' };
@@ -58,7 +59,7 @@ function fakeCerbo() {
   await P.context().close();
 
   console.log('Écran démo');
-  P = await mk(demo, { width: 390, height: 844 }, { theme: 'night' }); await P.evaluate(() => go('climat')); await pause(1500);
+  P = await mk(demo, { width: 390, height: 844 }, { theme: 'night', noon: true }); await P.evaluate(() => go('climat')); await pause(1500);
   let S = await P.evaluate(() => ({ tiles: document.querySelectorAll('#clTiles .cl-tile').length, pins: document.querySelectorAll('.cl-pg').length, halos: document.querySelectorAll('.cl-hg').length, hull: !!document.querySelector('.p-hull'),
     pill: document.querySelector('#clPill').textContent, sel: document.querySelector('.cl-tile[aria-pressed=true] [data-f=nm]').textContent, big: document.querySelector('[data-f=big]').textContent, dn: document.querySelector('[data-f=dn]').textContent,
     chart: document.querySelectorAll('#clCh path').length, badges: [...document.querySelectorAll('.cl-tile [data-f=sb]')].map(e => e.textContent), nav: document.getElementById('v-climat').classList.contains('on'), sensors: CLIMAT.sensors().map(s => s.zone) }));
