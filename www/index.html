@@ -9028,7 +9028,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.1-l';
+const APP_VERSION='4.0',APP_BUILD='40.1-m';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -18361,8 +18361,8 @@ function rxSk(path,v){   // valeurs Signal K steering.autopilot.* (unités SI)
 const isDemo=()=>cfg.src==='demo';
 function linkOk(){
   if(isDemo())return true;
-  if(cfg.src==='ydwg')return typeof YDS!=='undefined'&&YDS.st==='connected'&&Date.now()-(YDS.last||0)<10000;
-  if(cfg.src==='signalk')return typeof ws!=='undefined'&&!!ws&&ws.readyState===1&&NOW()-(typeof LASTBOAT!=='undefined'?LASTBOAT:0)<15000;
+  if(cfg.src==='ydwg')return typeof YDS!=='undefined'&&YDS.st==='connected'&&apAge(YDS.last)<10000;
+  if(cfg.src==='signalk')return typeof ws!=='undefined'&&!!ws&&ws.readyState===1&&(a=>a>=-2000&&a<15000)(NOW()-(typeof LASTBOAT!=='undefined'?LASTBOAT:0));
   return false}
 function ydCan(){   // la plateforme sait-elle ÉCRIRE vers la passerelle ? (plugin natif / pont Mac : méthode « send » à fournir)
   try{if(window.carnetMac&&typeof window.carnetMac.send==='function')return'mac';
@@ -18395,7 +18395,8 @@ function transport(){
 /* ---------------------------------------------------------------- 4. lecture : état affichable */
 const D2=v=>v==null?null:v;
 const sAng=a=>((a%360)+540)%360-180;
-function modeFresh(){return R.mode!=null&&Date.now()-R.modeT<10000}
+function apAge(t){const a=Date.now()-(t||0);return a<-2000?1e9:a}   // âge d'une donnée ; négatif (horloge recalée en arrière) = périmé
+function modeFresh(){return R.mode!=null&&apAge(R.modeT)<10000}
 const TACK_MIN=15;   // en dessous (ou au-dessus de 180 − 15) l'angle de vent est trop près de l'axe du bateau pour dire sur quelle amure on est
 const awaNow=()=>isDemo()?SIM.awa:(fresh('awa')?D.awa:null);
 function tackInfo(){   // amure déduite du vent LU (signe de l'angle apparent, à défaut du vrai) : angle > 0 = vent de tribord = tribord amures
@@ -18539,10 +18540,10 @@ const AU_STOP={user:'Tu as touché une commande du pilote',console:'La consigne 
   data:'Données périmées (cap, consigne, vent ou vitesse)',link:'Liaison perdue ou instable',alarm:'Alarme majeure active (homme à la mer, collision, profondeur, mouillage)',
   hidden:'Appli en arrière-plan ou écran verrouillé',demo:'La source ou la démonstration a changé',nonconf:'Touche non confirmée par le pilote',bound:'Borne atteinte, reprends la main',
   wind:'Marge au vent atteinte, reprends la main',refused:'Commande refusée : autorisation retirée',manual:'Arrêt demandé par toi',gap:'Appli interrompue (veille de l’écran ?)',err:'Erreur interne'};
-const auF5=k=>typeof T!=='undefined'&&T[k]&&NOW()-T[k]<5000;
+const auF5=k=>{if(typeof T==='undefined'||!T[k])return false;const a=NOW()-T[k];return a>=-2000&&a<5000};   // âge négatif = périmé
 const auTwa=()=>isDemo()?SIM.twa:(auF5('twa')?D.twa:null);
 function auData(){   // données nécessaires, fraîches (moins de 5 s) : cap, consigne, vent vrai, vitesse
-  const n=Date.now(),hd=isDemo()||(R.hdg!=null&&n-R.hdgT<5000)||auF5('hdg'),tg=R.tgtH!=null&&n-R.tgtHT<5000;
+  const hd=isDemo()||(R.hdg!=null&&apAge(R.hdgT)<5000)||auF5('hdg'),tg=R.tgtH!=null&&apAge(R.tgtHT)<5000;
   if(isDemo())return hd&&tg;
   return hd&&tg&&auF5('twa')&&(auF5('stw')||auF5('sog'))}
 function auMajor(){try{if(typeof MOB!=='undefined'&&MOB&&MOB.active)return true;return Object.keys(AL.act).some(k=>AL.act[k]&&/^(ais|prx|sos|anc|wdepth)/.test(k))}catch(e){return false}}
@@ -18588,7 +18589,7 @@ function autoStop(cause){   // retour au conseil, alerte sonore et visuelle (sau
 function autoAck(){AU.alert=null;paint()}
 function autoWatch(){   // appelé toutes les 200 ms : suivi de la touche en cours et arrêt sur toute condition douteuse
   if(!AU.on)return;const n=Date.now();
-  if(AU.lastW&&n-AU.lastW>2500){autoStop('gap');return}
+  if(AU.lastW&&(n-AU.lastW>2500||n<AU.lastW-250)){autoStop('gap');return}   // interruption, ou horloge du téléphone qui saute (en avant comme en arrière) : on ne peut plus juger l'âge des données
   AU.lastW=n;
   const p=AU.pend;
   if(p){const s=p.o.status;
@@ -18681,7 +18682,7 @@ const COACH=(()=>{
 'use strict';
 const P=PILOT,buf=[],KEEP=660000;
 const sA=a=>((a%360)+540)%360-180;
-const age=k=>{try{return typeof T!=='undefined'&&T[k]?NOW()-T[k]:1e9}catch(e){return 1e9}};
+const age=k=>{try{if(typeof T==='undefined'||!T[k])return 1e9;const a=NOW()-T[k];return a<-2000?1e9:a}catch(e){return 1e9}};   // âge négatif (horloge recalée) = donnée périmée
 const f5=k=>age(k)<5000;   // donnée de moins de 5 s : au-delà, rien n'est calculé dessus
 /* ---- réglages : défauts, bornes, unités (tout est désactivé par défaut) ---- */
 const DEFS={asHold:false,asPolar:false,asGust:false,asHeel:false,asShift:false,asQual:false,
