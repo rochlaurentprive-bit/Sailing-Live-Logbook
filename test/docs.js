@@ -29,7 +29,7 @@ const { start, ok, count } = require('./_dh'); const fs = require('fs');
   ok(await P.evaluate(() => DOCS.all().length) === 3 && await P.evaluate(() => DOCS.all()[0].pages[0].blob.size > 100), 'persistance après rechargement (IndexedDB, blobs conservés)');
   /* absent de la synchro et de la sauvegarde par défaut */
   ok(!/myboat-docs|docs/.test(await P.evaluate(() => JSON.stringify([SYNC_KV, SYNC_ST]))), 'documents absents de la synchronisation Raspberry Pi');
-  const dl = async () => { const [e] = await Promise.all([P.waitForEvent('download'), P.evaluate(() => download('carnet-sauvegarde.json', '{"x":1}', 'application/json'))]); return JSON.parse(fs.readFileSync(await e.path(), 'utf8')); };
+  const dl = async () => { const dp = P.waitForEvent('download'); const pr = P.evaluate(() => download('carnet-sauvegarde.json', '{"x":1}', 'application/json')); const bt = P.locator('.mbm button', { hasText: 'Exporter sans protection' }); if (await bt.waitFor({ timeout: 1500 }).then(() => true, () => false)) await bt.click(); const [e] = await Promise.all([dp, pr]); return JSON.parse(fs.readFileSync(await e.path(), 'utf8')); };
   const j0 = await dl(); ok(!j0.docs && !j0.ident, 'sauvegarde : documents et identité exclus par défaut');
   await P.evaluate(() => IDENT.setBk(true)); const j1 = await dl(); if (process.env.DBG) console.log(Object.keys(j1), j1.docs && Object.keys(j1.docs), j1.docs && j1.docs.docs && j1.docs.docs.length, j1.docs && typeof j1.docs.docs[0].pages[0].blob); ok(j1.docs && j1.docs.docs.length === 3 && typeof j1.docs.docs[0].pages[0].blob === 'string', 'sauvegarde : documents inclus (base64) si la case est cochée');
   /* suppression */
