@@ -23,7 +23,7 @@ build() {  # $1 = android|pi, $2 = nom du dossier, $3 = fichier principal
   done
   if [ "$flavor" = android ]; then
     cat > "$dir/LISEZ-MOI.txt" <<T
-Carnet de bord - version $VER - Android
+MyBoat360 - version $VER - Android
 1. Ouvrez Documentation/<langue>/3-Deploiement-Android.pdf
 2. Installez le fichier $(basename "$main") sur le telephone (par-dessus l'ancienne version).
 3. Choisissez la source des donnees dans Reglages, puis suivez la recette du document.
@@ -31,7 +31,7 @@ Les autres documents : notes de version, manuel, note detaillee des evolutions.
 T
   else
     cat > "$dir/LISEZ-MOI.txt" <<T
-Carnet de bord - version $VER - Raspberry Pi (OpenPlotter / Signal K)
+MyBoat360 - version $VER - Raspberry Pi (OpenPlotter / Signal K)
 1. Ouvrez Documentation/<langue>/3-Deploiement-RaspberryPi.pdf
 2. Copiez $(basename "$main") sur le Pi puis : cd ~/.signalk && npm install /chemin/$(basename "$main")
 3. Redemarrez Signal K, activez le plugin, ouvrez la webapp, suivez la recette du document.
@@ -41,6 +41,6 @@ T
   fi
   (cd "$OUT" && zip -qr "$2.zip" "$name")
 }
-build android "Carnet-de-bord_Android_v$VER" "$APK"
-build pi "Carnet-de-bord_RaspberryPi_v$VER" "$TGZ"
+build android "MyBoat360_Android_v$VER" "$APK"
+build pi "MyBoat360_RaspberryPi_v$VER" "$TGZ"
 ls -la "$OUT"/*.zip

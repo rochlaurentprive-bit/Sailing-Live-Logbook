@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A1316" id="metaTheme">
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{if((JSON.parse(localStorage.getItem('cfg')||'{}').look||'relief')!=='classic')document.documentElement.classList.add('lk-relief')}catch(e){document.documentElement.classList.add('lk-relief')};(function(){var t0=Date.now(),n=0;window.addEventListener('error',function(e){if(Date.now()-t0>20000||n++>2)return;var show=function(){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;border-radius:12px;font:600 13px system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.5)';b.textContent='Erreur au démarrage (envoie une capture de ce message) :';(document.body||document.documentElement).appendChild(b)}b.textContent+='\n'+(e.message||'erreur')+' · ligne '+(e.lineno||'?')+':'+(e.colno||'?')};if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})})()</script>
-<title>Carnet de bord</title>
+<title>MyBoat360</title>
 <style>
 :root,[data-theme=night]{--bg:#0A1316;--hdr:rgba(10,19,22,.86);--card:#101C20;--surf2:#0C171A;--line:#1E3238;--tx:#E6EEEE;--mut:#7F969B;--acc:#FFB224;--on-acc:#1A1100;--ok:#3DD68C;--bad:#FF5A4D;--warn:#FFB224;--port:#FF5A4D;--stbd:#3DD68C;--wind:#5CC8FF;--map:#0B171B;--grid:rgba(127,150,155,.22);--dock:rgba(16,28,32,.88)}
 [data-theme=day]{--bg:#EDF1F0;--hdr:rgba(237,241,240,.88);--card:#FFFFFF;--surf2:#F4F7F6;--line:#CCD6D5;--tx:#0E1B1F;--mut:#586A6E;--acc:#B85F00;--on-acc:#FFFFFF;--ok:#1E8E4E;--bad:#C8372D;--warn:#B85F00;--port:#C8372D;--stbd:#1E8E4E;--wind:#1F6FA3;--map:#DCE6E8;--grid:rgba(14,27,31,.2);--dock:rgba(255,255,255,.9)}
@@ -1480,7 +1480,7 @@ html.as-open,html.as-open body{overflow:hidden}
 </head>
 <body>
 <header>
-  <h1><span id="boat">Carnet de bord</span><small>Carnet de bord</small></h1>
+  <h1><span id="boat">MyBoat360</span><small translate="no">MyBoat360</small></h1>
   <button class="icon" id="theme" aria-label="Changer le thème (jour, nuit, veille rouge)" title="Jour / Nuit / Veille rouge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   <button class="icon" id="helpBtn" aria-label="Aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/></svg></button>
   <button class="icon" id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -4797,7 +4797,7 @@ Réservoir|Tank|Tank|Tank|Depósito
     if(!NAMES[l])l='fr';lang=l;CA.clear();document.documentElement.lang=l;
     try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}catch(e){}
     walk(document.body);
-    document.title=l==='fr'?'Carnet de bord':tr('Carnet de bord');
+    document.title='MyBoat360';
     window.dispatchEvent(new Event('langchange'));
   }
   const detect=()=>{try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');if(NAMES[c.lang])return c.lang}catch(e){}
@@ -6790,7 +6790,7 @@ function buildLogCfg(){
 $('#sLogMin').onchange=e=>{const v=+e.target.value;if(v>0){cfg.logMin=v;saveCfg()}};
 
 function toGPX(t){
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carnet de bord" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(t.name)}</name><trkseg>\n`+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="MyBoat360" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(t.name)}</name><trkseg>\n`+
   t.points.map(p=>`<trkpt lat="${p.lat}" lon="${p.lon}"><time>${new Date(p.t).toISOString()}</time></trkpt>`).join('\n')+`\n</trkseg></trk></gpx>`;
 }
 function toCSV(t){
@@ -7235,8 +7235,8 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='3.0',APP_BUILD='30.12-a';
-(()=>{const e=document.getElementById('appVer');if(e)e.textContent='Carnet de bord · v'+APP_VERSION+' ('+APP_BUILD+')'})();
+const APP_VERSION='4.0',APP_BUILD='40.0-a';
+(()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
 const rwV=(s,L)=>s?(L==='wind'?s.tws:L==='waves'?s.hs:L==='swell'?s.sh:s.cm):null;
@@ -12402,6 +12402,13 @@ const LI={fr:0,nl:1,en:2,de:3,es:4};
 const X=a=>a[LI[I18N.lang]]||a[2];                // tuple [fr,nl,en,de,es] -> langue courante
 const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const HELP=[
+ [["Nouveautés de la version 4.0 : MyBoat360", "Nieuw in versie 4.0: MyBoat360", "What's new in version 4.0: MyBoat360", "Neu in Version 4.0: MyBoat360", "Novedades de la versión 4.0: MyBoat360"],
+  [["L'appli s'appelle désormais MyBoat360 (anciennement « Carnet de bord »), sur smartphone, tablette et Mac. Tes trajets, réglages et sauvegardes sont conservés : seul le nom change.", "De app heet voortaan MyBoat360 (vroeger “Carnet de bord”), op smartphone, tablet en Mac. Je tochten, instellingen en back-ups blijven behouden: alleen de naam verandert.", "The app is now called MyBoat360 (formerly “Carnet de bord”), on phone, tablet and Mac. Your trips, settings and backups are kept: only the name changes.", "Die App heißt jetzt MyBoat360 (früher „Carnet de bord“), auf Smartphone, Tablet und Mac. Deine Törns, Einstellungen und Sicherungen bleiben erhalten: nur der Name ändert sich.", "La app se llama ahora MyBoat360 (antes «Carnet de bord»), en móvil, tableta y Mac. Tus travesías, ajustes y copias se conservan: solo cambia el nombre."],
+   ["• Écrans personnalisés : constructeur de tableaux de bord, bibliothèque de cadrans classée par donnée et par forme, graphiques dans le temps (vent, profondeur, baromètre…), outils de régate.", "• Eigen schermen: dashboardbouwer, bibliotheek met wijzers per gegeven en per vorm, grafieken in de tijd (wind, diepte, barometer…), wedstrijdhulpmiddelen.", "• Custom screens: dashboard builder, gauge library sorted by data and by shape, time graphs (wind, depth, barometer…), racing tools.", "• Eigene Bildschirme: Dashboard-Baukasten, Instrumentenbibliothek nach Daten und nach Form, Zeitverläufe (Wind, Tiefe, Barometer…), Regatta-Werkzeuge.", "• Pantallas personalizadas: constructor de paneles, biblioteca de instrumentos por dato y por forma, gráficos en el tiempo (viento, profundidad, barómetro…), herramientas de regata."],
+   ["• Fiche de départ du logbook (chef de bord, personnes à bord, météo et marée reprises de l'appli), consommation moteur par sortie et par saison avec suivi des pleins.", "• Vertrekfiche in het logboek (schipper, personen aan boord, weer en getij uit de app), motorverbruik per tocht en per seizoen met tankbeurten.", "• Departure sheet in the logbook (skipper, people on board, weather and tide taken from the app), engine fuel use per trip and per season with fill-ups.", "• Abfahrtsblatt im Logbuch (Skipper, Personen an Bord, Wetter und Gezeiten aus der App), Motorverbrauch pro Törn und pro Saison mit Tankvorgängen.", "• Ficha de salida en el diario (patrón, personas a bordo, meteo y marea tomadas de la app), consumo del motor por salida y por temporada con repostajes."],
+   ["• Mouillage assisté : assistant en trois étapes, cercles d'évitage et de dérapage calculés, marée, alarmes, arrêt de la veille quand l'ancre est relevée.", "• Geassisteerd ankeren: assistent in drie stappen, berekende zwaai- en krabcirkels, getij, alarmen, wacht stopt wanneer het anker gelicht is.", "• Assisted anchoring: three-step assistant, computed swing and drag circles, tide, alarms, watch stops when the anchor is weighed.", "• Geführtes Ankern: Assistent in drei Schritten, berechnete Schwoj- und Schleifkreise, Gezeiten, Alarme, Wache endet beim Ankerlichten.", "• Fondeo asistido: asistente en tres pasos, círculos de borneo y de garreo calculados, marea, alarmas, la vigilancia se detiene al levar el ancla."],
+   ["• Climat à bord (capteurs Ruuvi sur le plan du bateau), nouveau schéma des flux d'énergie, laylines corrigées du courant et de la dérive.", "• Klimaat aan boord (Ruuvi-sensoren op het plan van de boot), nieuw schema van de energiestromen, laylines gecorrigeerd voor stroom en drift.", "• On-board climate (Ruuvi sensors on the boat plan), new energy flow diagram, laylines corrected for current and leeway.", "• Klima an Bord (Ruuvi-Sensoren auf dem Bootsplan), neues Energiefluss-Schema, Laylines um Strom und Abdrift korrigiert.", "• Clima a bordo (sensores Ruuvi sobre el plano del barco), nuevo esquema de flujos de energía, laylines corregidas por corriente y abatimiento."],
+   ["• Radar (démonstration aujourd'hui, radar réel par un Raspberry Pi) et pilote automatique Raymarine (affichage ; commandes désactivées par défaut, après avertissement et test à quai). Ces deux écrans n'ont pas été validés sur un vrai bateau.", "• Radar (vandaag demonstratie, echte radar via een Raspberry Pi) en Raymarine-stuurautomaat (weergave; bediening standaard uit, na waarschuwing en test aan de kade). Deze twee schermen zijn niet op een echte boot gevalideerd.", "• Radar (demo today, real radar through a Raspberry Pi) and Raymarine autopilot (display; controls off by default, after a warning and a dockside test). These two screens have not been validated on a real boat.", "• Radar (heute Demo, echtes Radar über einen Raspberry Pi) und Raymarine-Autopilot (Anzeige; Bedienung standardmäßig aus, nach Warnhinweis und Test am Steg). Diese beiden Bildschirme wurden nicht auf einem echten Boot validiert.", "• Radar (hoy demostración, radar real mediante una Raspberry Pi) y piloto automático Raymarine (visualización; mandos desactivados por defecto, tras aviso y prueba en puerto). Estas dos pantallas no se han validado en un barco real."]]],
  [["Nouveautés de la version 3.0","Nieuw in versie 3.0","What's new in version 3.0","Neu in Version 3.0","Novedades de la versión 3.0"],
   [["La version 3.0 est disponible sur Android et sur Mac, avec un nouvel écran. Le manuel complet (40 pages) est fourni en PDF dans le package de publication, pas sur Internet : cette aide en est le résumé pratique.","Versie 3.0 is beschikbaar op Android en op Mac, met een nieuw scherm. De volledige handleiding (40 pagina's) zit als PDF in het publicatiepakket, niet op internet: deze hulp is de praktische samenvatting.","Version 3.0 is available on Android and on Mac, with a new screen. The full manual (40 pages) is supplied as a PDF in the release package, not online: this help is its practical summary.","Version 3.0 gibt es für Android und für den Mac, mit einem neuen Bildschirm. Das vollständige Handbuch (40 Seiten) liegt als PDF im Release-Paket, nicht im Internet: diese Hilfe ist die praktische Zusammenfassung.","La versión 3.0 está disponible en Android y en Mac, con una pantalla nueva. El manual completo (40 páginas) se entrega en PDF en el paquete de publicación, no en Internet: esta ayuda es su resumen práctico."],
    ["• Thème « Relief » par défaut (retour possible à « Classique »), cinq onglets plus « Plus », réglage de fluidité de l'affichage.","• Thema “Reliëf” standaard (terug naar “Klassiek” kan), vijf tabbladen plus “Meer”, instelling voor vloeiendheid van de weergave.","• “Relief” theme by default (you can go back to “Classic”), five tabs plus “More”, display smoothness setting.","• Thema „Relief“ als Standard (Rückkehr zu „Klassisch“ möglich), fünf Reiter plus „Mehr“, Einstellung für die Flüssigkeit der Anzeige.","• Tema «Relieve» por defecto (se puede volver a «Clásico»), cinco pestañas más «Más», ajuste de fluidez de la pantalla."],
@@ -12947,7 +12954,7 @@ function recSnap(){
   }catch(e){rlog('error','snap '+e.message)}
 }
 function recHeader(){
-  rlog('info',`Carnet de bord ${APPV} · ${new Date().toString()}`);
+  rlog('info',`MyBoat360 ${APPV} · ${new Date().toString()}`);
   rlog('info',`UA ${navigator.userAgent}`);
   rlog('info',`écran ${innerWidth}x${innerHeight} dpr ${devicePixelRatio} · langue ${I18N.lang} · natif ${!!NATIVE} · Capacitor ${window.Capacitor?Object.keys(window.Capacitor).filter(k=>/native|register|Plugins|platform/i.test(k)).join(','):'absent'}`);
   rlog('info','cfg '+JSON.stringify(redact(cfg)));
@@ -14321,7 +14328,7 @@ async function ckSchedule(){
   if(!NATIVE||!CHKS.notif)return;
   try{const LN=plug('LocalNotifications'),pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications});
     const list=[],now=Date.now();let id=100;
-    const add=(title,at)=>{if(!at)return;const d=new Date(at);d.setHours(9,0,0,0);let t=d.getTime();if(t<=now)t=now+3600e3;list.push({id:id++,title:tr('Carnet de bord'),body:title,schedule:{at:new Date(t),allowWhileIdle:true}})};
+    const add=(title,at)=>{if(!at)return;const d=new Date(at);d.setHours(9,0,0,0);let t=d.getTime();if(t<=now)t=now+3600e3;list.push({id:id++,title:'MyBoat360',body:title,schedule:{at:new Date(t),allowWhileIdle:true}})};
     CHKS.lists.forEach(l=>l.items.forEach(i=>{if(i.every&&i.last&&i.every.u!=='h'){const d=dueState(i.every,i.last,now);if(d&&d.at)add(tr('Échéance : ')+ckText(i),d.at)}}));
     mnLatest().forEach(m=>{if(m.next&&m.next.u!=='h'){const d=mnDue(m);if(d&&d.at)add(tr('Entretien : ')+m.title,d.at)}});
     if(list.length)await LN.schedule({notifications:list.slice(0,60)});
@@ -14346,7 +14353,7 @@ function ckDaily(){   // à l'ouverture : résumé des retards, une fois par jou
   const L=ckDueList();if(!L.length)return;localStorage.setItem('ckDay',day);
   const late=L.filter(x=>x.d.st==='late').length;
   ckBanner('⏰ '+(late?late+' '+tr('en retard')+' · ':'')+L.length+' '+tr('échéance(s) à traiter'),()=>{go('notes');noteTab('chk')});
-  try{if(!NATIVE&&'Notification' in window&&Notification.permission==='granted')new Notification(tr('Carnet de bord'),{body:L.slice(0,4).map(x=>x.t).join('\n')})}catch(e){}
+  try{if(!NATIVE&&'Notification' in window&&Notification.permission==='granted')new Notification('MyBoat360',{body:L.slice(0,4).map(x=>x.t).join('\n')})}catch(e){}
 }
 setTimeout(()=>{try{ckDaily();ckSchedule()}catch(e){}},4000);
 

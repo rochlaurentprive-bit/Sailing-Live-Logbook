@@ -7,6 +7,9 @@ const nodeNet = require('net');
 const http = require('http');
 const { pathToFileURL } = require('url');
 
+// Renommage en MyBoat360 (v4.0) : on garde le dossier de données de l'ancien nom pour ne perdre ni trajets ni réglages.
+try { const fs = require('fs'), ad = app.getPath('appData'); for (const n of ['Carnet de bord', 'carnet-de-bord-mac']) { const p = path.join(ad, n); if (fs.existsSync(p)) { app.setPath('userData', p); break; } } } catch (e) {}
+
 protocol.registerSchemesAsPrivileged([{ scheme: 'carnet', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
 let win = null, sock = null, running = false, host = '', port = 0, blocker = null, retry = null, backoff = 1000;
@@ -70,7 +73,7 @@ ipcMain.handle('boat:http', (e, h) => new Promise(res => {   // page du boîtier
 }));
 
 function createWindow() {
-  win = new BrowserWindow({ width: 1200, height: 860, minWidth: 700, minHeight: 600, backgroundColor: '#0A1D2E', title: 'Carnet de bord',
+  win = new BrowserWindow({ width: 1200, height: 860, minWidth: 700, minHeight: 600, backgroundColor: '#0A1D2E', title: 'MyBoat360',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   win.loadURL('carnet://app/index.html');
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });

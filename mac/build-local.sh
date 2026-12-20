@@ -15,8 +15,10 @@ if [ "${1:-}" = "--run" ]; then exec npx electron .; fi
 npx electron-builder --mac dir --arm64 --publish never
 APP="$(ls -d dist/mac-arm64/*.app | head -1)"
 codesign --force --deep --sign - "$APP"
-rm -rf "/Applications/Carnet de bord.app"
+NAME="$(basename "$APP")"
+# v4.0 : l'appli s'appelle MyBoat360 ; l'ancienne « Carnet de bord » est retirée (les données sont conservées).
+rm -rf "/Applications/Carnet de bord.app" "/Applications/$NAME"
 cp -R "$APP" /Applications/
-xattr -cr "/Applications/Carnet de bord.app"
-echo "Installé : /Applications/Carnet de bord.app (version $VER)"
-open "/Applications/Carnet de bord.app"
+xattr -cr "/Applications/$NAME"
+echo "Installé : /Applications/$NAME (version $VER)"
+open "/Applications/$NAME"

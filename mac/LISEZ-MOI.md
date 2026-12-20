@@ -1,11 +1,11 @@
-# Carnet de bord pour Mac (Apple Silicon)
+# MyBoat360 pour Mac (Apple Silicon)
 
 ## Installer
-1. Télécharger `Carnet-de-bord_Mac_arm64_vX.Y.dmg` (version GitHub, ou artefact de l'exécution « Construire l'appli Mac »).
-2. Ouvrir le .dmg, glisser « Carnet de bord » dans Applications.
+1. Télécharger `MyBoat360_Mac_arm64_vX.Y.dmg` (version GitHub, ou artefact de l'exécution « Construire l'appli Mac »).
+2. Ouvrir le .dmg, glisser « MyBoat360 » dans Applications.
 3. Premier lancement : l'appli n'est pas signée par Apple, macOS la bloque. Deux solutions :
    - clic droit sur l'appli > Ouvrir > Ouvrir ;
-   - ou dans le Terminal : `xattr -cr "/Applications/Carnet de bord.app"`.
+   - ou dans le Terminal : `xattr -cr "/Applications/MyBoat360.app"`.
 
 ## Utiliser
 - Source « YDWG-02 direct » : le Mac doit être sur le Wi-Fi du boîtier (ou le même réseau). Aucune autre appli ne doit être connectée au port.
