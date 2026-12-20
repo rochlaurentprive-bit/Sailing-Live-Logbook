@@ -585,6 +585,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #v-live .live>#tiles .tile i{font-size:12px;margin-left:3px}
  .lk-relief #liveMore{grid-column:2;grid-row:3;align-self:start;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;align-items:start}
  .lk-relief #liveMore>.card{margin:0}.lk-relief .lvup{display:none!important}
+ .lk-relief #liveMore>#wlCard[open]{grid-column:1/-1}.lk-relief #wlCard[open] .wlb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}.lk-relief #wlCard[open] .wlb>#wlSt{grid-column:2;grid-row:1/span 2;margin:0}.lk-relief #wlCard[open] .wlb>.row:last-child{grid-column:1/-1}
+ /* carte « Quart » ouverte : la colonne de droite défile en entier (les tuiles ne passent plus sous la carte), le cadran reste en place */
+ .lk-relief #v-live.on:has(#wlCard[open]){overflow-y:auto;overflow-x:hidden}
+ .lk-relief #v-live .live:has(#wlCard[open]){height:auto;min-height:100%;grid-template-rows:auto auto 1fr}
+ .lk-relief #v-live .live:has(#wlCard[open])>#tiles{overflow:visible}
+ .lk-relief #v-live .live:has(#wlCard[open])>.dialbox{position:sticky;top:0;align-self:start;height:calc(max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px) - 10px)}
 }
 /* --- Carte : la carte occupe toute la hauteur utile ; pastilles, panneaux et boutons rangés sans chevauchement --- */
 .lk-relief #v-map.on{display:flex;flex-direction:column;padding:8px 10px 0!important}
