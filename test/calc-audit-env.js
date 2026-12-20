@@ -121,5 +121,22 @@ const FIX=path.join(__dirname,'fixtures');
  T('routage','angle de vent : vent de 90° cap 0 → +90 (tribord) ; cap 90 vent de 90° → 0 ; cap 270 → 180',near(R.twaStbd,90,1e-9)&&near(R.twa0,0,1e-9)&&near(R.twa180,180,1e-9),`${R.twaStbd} / ${R.twa0} / ${R.twa180}`);
  T('routage','mer debout (venant du cap) ralentit, mer de l\'arrière ne ralentit pas',R.headSea<R.noSea&&near(R.followSea,R.noSea,1e-9),`debout ${R.headSea.toFixed(2)} · arrière ${R.followSea.toFixed(2)} · sans ${R.noSea.toFixed(2)}`);
  D_('routage','ralentissement par la mer : 8 % par mètre de Hs de mer debout (Hs 3 m : '+((1-R.headSea/R.noSea)*100).toFixed(0)+' %), plafonné à 40 % — empirique, non issu d\'une polaire de résistance ajoutée (C)',null,(1-R.headSea/R.noSea)*100)}
+/* ---------- profondeur Signal K : trois chemins = trois grandeurs ---------- */
+{const R=await p.evaluate(()=>{cfg.src='frozen';Object.keys(T).forEach(x=>delete T[x]);delete D.depth;
+  skValue('environment.depth.belowTransducer',5.0);skValue('environment.depth.belowKeel',3.2);skValue('environment.depth.belowSurface',5.4);const a=D.depth;
+  skValue('environment.depth.belowTransducer',4.9);const b=D.depth;
+  Object.keys(T).forEach(x=>delete T[x]);skValue('environment.depth.belowSurface',5.4);const c=D.depth;return{a,b,c}});
+ T('profondeur','Signal K : « sous sonde » 5,0 puis « sous quille » 3,2 et « sous surface » 5,4 : la valeur affichée reste 5,0 (pas d\'alternance)',R.a===5.0&&R.b===4.9,JSON.stringify(R));
+ T('profondeur','Signal K : « sous surface » seul est accepté',R.c===5.4,String(R.c))}
+
+/* ---------- mouillage : portée de la chaîne, rapport de touée (Pythagore, sans caténaire) ---------- */
+{const R=await p.evaluate(()=>{const C=ANCHOR.calc;return{reach:C.reach(40,5,1),ratio:C.ratio(40,5,1),chain:C.chainFor(5,5,1),short:C.reach(5,5,1),sw:C.swing({chain:40,depth:5,davit:1,bow:3,loa:12,margin:10,acc:0}),tide:C.tide({depth:5,davit:1,chain:40},2.0,-1.5,5,1.8)}});
+ const h=6,rr=Math.sqrt(40*40-h*h);
+ T('mouillage','portée horizontale = √(chaîne² − h²), h = profondeur + davier : 40 m, 5 m + 1 m → '+rr.toFixed(2)+' m',Math.abs(R.reach.v-rr)<1e-9,R.reach.v.toFixed(3));
+ T('mouillage','rapport chaîne / hauteur d\'eau = 40 / 6 = 6,67',Math.abs(R.ratio-40/6)<1e-9,R.ratio.toFixed(3));
+ T('mouillage','chaîne à filer pour 5:1 par 5 m + 1 m = 30 m',R.chain===30,String(R.chain));
+ T('mouillage','chaîne plus courte que la hauteur d\'eau : pas de portée',R.short.ok===false,JSON.stringify(R.short));
+ T('mouillage','rayon d\'alarme = portée + distance antenne-étrave + marge = '+(rr+3+10).toFixed(2),Math.abs(R.sw.limit-(rr+3+10))<1e-9&&Math.abs(R.sw.rStern-(rr+12))<1e-9,`${R.sw.limit.toFixed(2)} / poupe ${R.sw.rStern.toFixed(2)}`);
+ T('mouillage','pleine mer +2,0 m : profondeur 7 m, chaîne nécessaire 5 × 8 = 40 m ; basse mer −1,5 m : 3,5 m',Math.abs(R.tide.high.depth-7)<1e-9&&R.tide.high.chainFor===40&&Math.abs(R.tide.low.depth-3.5)<1e-9&&Math.abs(R.tide.low.ukc-1.7)<1e-9,JSON.stringify({h:R.tide.high.depth,c:R.tide.high.chainFor,l:R.tide.low.depth,u:R.tide.low.ukc}))}
 
 };

@@ -6600,7 +6600,8 @@ function skValue(path,v){
     case'environment.wind.speedTrue':set('tws',v*MS2KN);return;
     case'environment.wind.angleTrueWater':if(cfg.windRef==='ground')return;set('twa',sdeg(v));D.twRef='water';return;
     case'environment.wind.angleTrueGround':if(cfg.windRef==='water'||(cfg.windRef!=='ground'&&D.twRef==='water'&&NOW()-(T.twa||0)<5000))return;set('twa',sdeg(v));D.twRef='ground';return;
-    case'environment.depth.belowTransducer':case'environment.depth.belowKeel':case'environment.depth.belowSurface':set('depth',v);return;
+    case'environment.depth.belowTransducer':T.depthTr=NOW();set('depth',v);return;
+    case'environment.depth.belowKeel':case'environment.depth.belowSurface':if(T.depthTr&&NOW()-T.depthTr<10000)return;set('depth',v);return;   // « sous sonde » prioritaire : les trois chemins sont des grandeurs différentes (spéc. Signal K), jamais en alternance
     case'environment.water.temperature':set('wTemp',v-273.15);return;
     case'environment.outside.temperature':set('airT',v-273.15);return;
     case'environment.outside.pressure':set('baro',v/100);return;
