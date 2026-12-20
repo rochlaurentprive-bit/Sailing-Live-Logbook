@@ -82,6 +82,24 @@ await p.evaluate(()=>{cfg.src='frozen';delete cfg.radarNorth});
   RDR.V.og=g;RDR.V.W=600;RDR.V.dpr=1;RDR.R.rangeM=Math.round(1852);AIS.t={'9':{mmsi:'9',lat:10,lon:-179.995,sog:0,cog:0,seen:n,cls:'A'}};RDR.drawOv(performance.now());return rec.filter(x=>x[0]==='translate')});
  // distance réelle : 0,01° de longitude à 10° N = 0,59 NM → doit être dessinée à droite du centre
  T('radar','cible AIS de l\'autre côté de l\'antiméridien (0,59 NM à l\'est) : dessinée',R.length===1,'symboles dessinés : '+R.length)}
+
+/* ---------- 3b. zone de garde : secteur et plage de distance de l'analyse (gzScan) ---------- */
+{const R=await p.evaluate(()=>{const out=[];const run=(brg,cell,hdg,a1,a2,d1,d2)=>{
+   cfg.radarGz=true;cfg.radarGzA=a1;cfg.radarGzB=a2;cfg.radarGzD1=d1;cfg.radarGzD2=d2;cfg.radarGzN=3;Object.keys(T).forEach(x=>delete T[x]);D.hdg=hdg;T.hdg=NOW();
+   const r=RDR.R;r.S=0;r.buf=null;r.rangeM=0;r.lastAng=0;const L=[];for(let j=-3;j<=3;j++){const d=new Uint8Array(512);for(let q=0;q<4;q++)d[cell+q]=15;L.push({angle:0,bearing:(Math.round(brg/360*1024)+j+1024)%1024,range:Math.round(3*1852),data:d})}
+   RDR.ingest(L,hdg);r.power='transmit';RDR.GZ.cnt=0;RDR.gzScan();return{hit:RDR.GZ.hit,cells:RDR.GZ.cells}};
+   const c1=Math.floor(1*1852/5556*512);   // cellule à 1 NM
+   out.push(run(100,c1,90,-30,30,0.3,2));      // écho à 100° vrai, cap 090 : relatif +10° → dans le secteur, à 1 NM
+   out.push(run(200,c1,90,-30,30,0.3,2));      // relatif +110° → hors secteur
+   out.push(run(100,Math.floor(2.6*1852/5556*512),90,-30,30,0.3,2));   // 2,6 NM → au-delà de D2
+   out.push(run(100,Math.floor(0.1*1852/5556*512),90,-30,30,0.3,2));   // 0,1 NM → en deçà de D1
+   out.push(run(350,c1,0,-30,30,0.3,2));       // secteur à cheval sur le nord : relatif −10°
+   out.push(run(10,c1,0,-30,30,0.3,2));
+   out.push(run(100,c1,90,-170,170,0.3,2));    // secteur 340° (à cheval sur l'arrière)
+   out.push(run(270,c1,90,30,-30,0.3,2));      // secteur A=+30 → B=−30 : 330° (par l'arrière)
+   return out});
+ const e=[true,false,false,false,true,true,true,true];
+ T('radar','zone de garde : écho dans le secteur et la plage → oui ; hors secteur, au-delà de D2, en deçà de D1 → non ; secteur à cheval sur le nord → oui',R.every((x,i)=>x.hit===e[i]),JSON.stringify(R.map(x=>x.hit)))}
 /* ---------- 4. couche carte : échelle ---------- */
 {const lat=48,d=111132.92-559.82*Math.cos(2*lat*Math.PI/180)+1.175*Math.cos(4*lat*Math.PI/180);
  D_('radar','couche carte : l\'échelle prend 111 320 m par degré de latitude ; valeur WGS84 à 48° = '+d.toFixed(0)+' m ; écart '+((111320/d-1)*100).toFixed(2)+' % (rayon de la couche trop petit de ce pourcentage ; classe C)','',(111320/d-1)*100)}
