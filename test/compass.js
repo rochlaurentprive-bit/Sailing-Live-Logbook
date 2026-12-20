@@ -13,7 +13,7 @@ const WWW = path.join(__dirname, '..', 'www'); let n = 0; const ok = m => { n++;
     const res = await P.evaluate(() => {
       cfg.src = 'frozen'; const sz = Math.min(innerWidth - 20, 420);
       const d = document.createElement('div'); d.style.cssText = `position:fixed;left:0;top:0;width:${sz}px;height:${sz * .83}px;z-index:9999;background:var(--bg)`; document.body.appendChild(d);
-      const up = DIALS.compass.mk(d), ring = d.querySelector('.dRing'); ring.style.transition = 'none';
+      const up = window.__up = DIALS.compass.mk(d); window.__d = d; const ring = d.querySelector('.dRing'); ring.style.transition = 'none';
       const poly = e => { const b = e.getBBox(), m = e.getScreenCTM(); return [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]) };
       const cap = e => { const b = e.getBBox(), m = e.getScreenCTM(), fs = parseFloat(getComputedStyle(e).fontSize), y = +e.getAttribute('y'), dsc = /[pgqyj(]/.test(e.textContent) ? .2 : .02; return [[b.x, y - .74 * fs], [b.x + b.width, y - .74 * fs], [b.x + b.width, y + dsc * fs], [b.x, y + dsc * fs]].map(([x, yy]) => [m.a * x + m.c * yy + m.e, m.b * x + m.d * yy + m.f]) };
       const sat = (A, B) => { for (const P of [A, B]) for (let i = 0; i < 4; i++) { const p1 = P[i], p2 = P[(i + 1) % 4], nx = p2[1] - p1[1], ny = p1[0] - p2[0], pr = Q => Q.map(q => q[0] * nx + q[1] * ny), a = pr(A), b = pr(B); if (Math.max(...a) <= Math.min(...b) + .5 || Math.max(...b) <= Math.min(...a) + .5) return false } return true };
@@ -40,6 +40,11 @@ const WWW = path.join(__dirname, '..', 'www'); let n = 0; const ok = m => { n++;
     });
     assert.deepStrictEqual(res.bad, [], th + look + ' ' + JSON.stringify(res.bad.slice(0, 8))); assert.deepStrictEqual(res.out, []); assert.deepStrictEqual(res.inter, []);
     ok(`compas ${W}×${H} ${th}/${look} : ${res.cnt} paires texte fixe / rose testées (caps 0-355° par 5°, 3 routes fond), aucune intersection, textes dans la fenêtre`);
+    if (W === 1366 || th === 'red') for (const lg of ['nl', 'en', 'de', 'es']) {
+      await P.evaluate(l => { I18N.setLang(l); D.hdg = 221; D.cog = 136; T.hdg = T.cog = NOW(); window.__up() }, lg); await new Promise(r => setTimeout(r, 900)); await P.evaluate(() => window.__up());
+      const lr = await P.evaluate(() => { const d = window.__d, a = d.querySelector('.cpR.rl').getBoundingClientRect(), v = d.querySelector('.cd').getBoundingClientRect(), hl = d.querySelector('.hl').getBoundingClientRect(), w = [...d.querySelectorAll('rect')].filter(e => e.getAttribute('x') === '100' && e.getAttribute('width') === '100').pop().getBoundingClientRect(); return { lab: d.querySelector('.cpR.rl').textContent, gap: v.left - a.right, inWin: hl.left >= w.left - .5 && hl.right <= w.right + .5, l2: a.left >= w.left - .5 } });
+      assert(lr.gap >= 2 && lr.inWin && lr.l2, th + ' ' + lg + ' ' + JSON.stringify(lr)); ok(`compas ${lg} : « ${lr.lab} » ne touche pas la valeur (écart ${lr.gap.toFixed(1)} px), libellé de la fenêtre contenu`);
+    }
     assert.deepStrictEqual(errs, []); await c.close();
   }
   await b.close(); srv.close(); console.log(n + ' vérifications réussies');
