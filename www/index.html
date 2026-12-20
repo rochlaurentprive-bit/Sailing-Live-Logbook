@@ -4074,6 +4074,8 @@ marque dans|merkteken over|mark in|Marke in|marca en
 marque sur ce bord|merkteken haalbaar op deze boeg|mark on this tack|Marke auf diesem Bug|marca en este bordo
 layline atteinte : tu peux virer|layline bereikt: je kunt overstag|layline reached: you can tack|Layline erreicht: du kannst wenden|layline alcanzada: puedes virar
 layline atteinte : tu peux empanner|layline bereikt: je kunt gijpen|layline reached: you can gybe|Layline erreicht: du kannst halsen|layline alcanzada: puedes trasluchar
+layline dépassée de {1} NM : vire, route directe sur la marque|layline {1} NM voorbij: ga overstag, rechtstreeks naar de boei|layline overstood by {1} NM: tack, lay the mark directly|Layline um {1} sm überfahren: wenden, direkter Kurs zur Marke|layline rebasada {1} NM: vira, rumbo directo a la marca
+layline dépassée de {1} NM : empanne, route directe sur la marque|layline {1} NM voorbij: gijp, rechtstreeks naar de boei|layline overstood by {1} NM: gybe, lay the mark directly|Layline um {1} sm überfahren: halsen, direkter Kurs zur Marke|layline rebasada {1} NM: trasluche, rumbo directo a la marca
 Angle des laylines|Hoek van de laylines|Layline angle|Layline-Winkel|Ángulo de las laylines
 Polaire (meilleur gain au vent)|Polaire (beste VMG)|Polar (best VMG)|Polare (bestes VMG)|Polar (mejor VMG)
 Angle réel du bord en cours|Werkelijke hoek van de huidige boeg|Actual angle of the current tack|Tatsächlicher Winkel des aktuellen Bugs|Ángulo real del bordo actual
@@ -9096,7 +9098,10 @@ function layCalc(w,cur,pos,T,o,dev){
     const S={a,b,onS,d1,d2,t1:d1/g1.sp*60,t2:d2/g2.sp*60};
     if(d1>0.02&&d2>0.02){S.state='tack';S.tack={lat:pos.lat+g1.u.y*d1/60,lon:pos.lon+g1.u.x*d1/60/Math.cos(pos.lat*D2R)};S.total=S.t1+S.t2}
     else if(d1>0.02&&d2<=0.02){S.state='fetch';S.total=dist/g1.sp*60}      // la marque passe sur ce bord
-    else if(d1<=0.02&&d2>0.02){S.state='now';S.total=S.t2}                 // layline atteinte ou dépassée
+    else if(d1<=0.02&&d2>0.02){S.state='now';S.total=S.t2;                 // layline atteinte…
+      if(d1<-0.05){   // …ou DÉPASSÉE : après le virement on ne remonte plus au plus près, on fait route directe sur la marque, plus abattu ; la durée se calcule sur cette route (et non sur d2, faux dans ce cas)
+        const aD=Math.abs(angD(brgT,w.twd));let vD=sailSpeed(cfg.cruise||6,w.tws,aD);if(!(vD>0.3))vD=Math.max(0.5,g2.sp);
+        const cD=C.x*Math.sin(brgT*D2R)+C.y*Math.cos(brgT*D2R);S.over=-d1;S.total=dist/Math.max(0.5,vD+cD)*60}}
     else S.state='none';
     R.sol=S}
   return R;
@@ -9127,7 +9132,7 @@ function layNow(){
   if(R.sol){const S=R.sol;
     if(S.state==='tack'){S.txtTack=tr(R.mkUp?'virer dans':'empanner dans')+' '+layMin(S.t1)+' · '+S.d1.toFixed(1)+' NM';S.txtMark=tr('marque dans')+' '+layMin(S.total)}
     else if(S.state==='fetch')S.txtMark=tr('marque sur ce bord')+' · '+layMin(S.total);
-    else if(S.state==='now')S.txtMark=tr(R.mkUp?'layline atteinte : tu peux virer':'layline atteinte : tu peux empanner')+' · '+layMin(S.total)}
+    else if(S.state==='now')S.txtMark=(S.over?tr(R.mkUp?'layline dépassée de {1} NM : vire, route directe sur la marque':'layline dépassée de {1} NM : empanne, route directe sur la marque').replace('{1}',S.over.toFixed(1)):tr(R.mkUp?'layline atteinte : tu peux virer':'layline atteinte : tu peux empanner'))+' · '+layMin(S.total)}
   return R;
 }
 setInterval(layFeed,1000);
@@ -9488,7 +9493,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-b';
+const APP_VERSION='4.0',APP_BUILD='40.2-c';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
