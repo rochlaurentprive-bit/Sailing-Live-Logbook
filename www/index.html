@@ -1188,7 +1188,7 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 #ancScr.col{max-height:none}
 #ancScr.col #asBody,#ancScr.col #asAl,#ancScr.col #asAsk:not([hidden]){display:none}
 #ancScr .asTop{display:flex;align-items:center;gap:6px;min-height:48px;flex:none}
-#ancScr .asTop b{flex:1;min-width:0;font:700 17px var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--rl-txt-sh,none)}
+#ancScr .asTop b{flex:1;min-width:0;font:700 17px var(--num);line-height:1.1;white-space:normal;overflow-wrap:anywhere;text-shadow:var(--rl-txt-sh,none)}
 #ancScr .asTop b i{font-style:normal;color:var(--acc)}
 #ancScr button.ic{width:44px;min-width:44px;min-height:44px;height:44px;padding:0;font-size:18px;border-radius:14px;flex:none}
 #ancScr #asGrip{display:grid;place-items:center}
@@ -1196,12 +1196,25 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 #ancScr.col #asGrip svg{transform:rotate(180deg)}
 #ancScr #asBrief{display:none;font:700 15px var(--num);padding:0 2px 4px}
 #ancScr.col #asBrief{display:flex;gap:10px;align-items:center}
-#ancScr #asAl,#ancScr #asAsk{flex:0 1 auto;min-height:0;overflow-y:auto}
+#ancScr #asAl,#ancScr #asAsk{flex:none;overflow-y:auto}
 #ancScr.as-bad,#ancScr:has(#asAsk:not([hidden])){max-height:min(64%,520px)}
 #ancScr #asAl .card{margin-bottom:6px!important}
 #ancScr #asAl button{min-height:44px;min-width:44px}
 #ancScr #asAsk.ancAsk{margin:0}
 #ancScr #asAl .card{padding:8px 10px}
+#ancScr .asAlc{display:flex;flex-direction:column;gap:2px;padding:6px 10px;margin-bottom:4px;border-radius:14px;border:1px solid var(--bad);background:var(--card)}
+#ancScr .asAlc b{color:var(--bad);font-size:13.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#ancScr .asAlc button{align-self:flex-end;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:13px;font-weight:600;white-space:normal;line-height:1.15;text-align:center}
+#ancScr .ancAsk{gap:4px 6px;padding:6px 10px}
+#ancScr .ancAsk b{flex:1 1 100%;font-size:15px;line-height:1.2}
+#ancScr .ancAsk button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 8px;font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media (max-width:999px){
+ #ancScr.as-bad #asGg,#ancScr:has(#asAsk:not([hidden])) #asGg,#ancScr.as-bad #asPanel .asNums,#ancScr:has(#asAsk:not([hidden])) #asPanel .asNums,
+ #ancScr.as-bad #asPanel .asGr,#ancScr:has(#asAsk:not([hidden])) #asPanel .asGr,
+ #ancScr.as-bad #asPanel .asFoot,#ancScr:has(#asAsk:not([hidden])) #asPanel .asFoot{display:none}
+ #ancScr.as-bad .asTop,#ancScr:has(#asAsk:not([hidden])) .asTop{min-height:44px}
+ #ancScr.as-bad,#ancScr:has(#asAsk:not([hidden])){gap:3px;padding-top:4px}
+}
 #ancScr #asCfm{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:1px solid var(--acc);background:var(--surf2);font-size:13.5px}
 #ancScr #asCfm[hidden]{display:none}
 #ancScr #asCfm span{flex:1 1 100%}
@@ -1252,9 +1265,9 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 #ancScr .asNums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #ancScr .asN{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px 8px;min-width:0;display:flex;flex-direction:column;gap:0}
 .lk-relief #ancScr .asN{background:linear-gradient(180deg,var(--rl-hi),var(--rl-mid));border-color:var(--rl-bd);box-shadow:var(--rl-in)}
-#ancScr .asN i{font-style:normal;font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ancScr .asN i{font-style:normal;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.12;overflow-wrap:anywhere}
 #ancScr .asN b{font:800 19px var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ancScr .asN small{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+#ancScr .asN small{font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.12;overflow-wrap:anywhere}
 #ancScr .asGr{width:100%;height:48px;flex:none;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}
 #ancScr .asGp{fill:none;stroke:var(--acc);stroke-width:1.8;vector-effect:non-scaling-stroke}
 #ancScr .asGl{stroke:var(--bad);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
@@ -1277,9 +1290,10 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 [data-theme=red] #ancScr button.b{box-shadow:none}
 #ancRecenter{position:absolute;z-index:5;left:50%;top:48px;transform:translateX(-50%);min-height:44px;padding:0 16px;border-radius:22px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 #ancRecenter[hidden]{display:none}
+@media (min-width:1000px) and (max-width:1199px){#ancScr .asNums .asN b{font-size:14.5px}}
 @media (min-width:1000px){
- #mapStage.anc #mapOv{right:calc(var(--ancR,116px) + min(400px,38%) + 12px)}
- #ancScr{left:auto;right:var(--ancR,116px);top:8px;bottom:auto;width:min(400px,38%);max-height:calc(100% - var(--ancB,0px) - 16px);padding:8px 12px 12px;border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 32px rgba(0,0,0,.45)}
+ #mapStage.anc #mapOv{right:calc(var(--ancR,116px) + clamp(330px,38%,400px) + 12px)}
+ #ancScr{left:auto;right:var(--ancR,116px);top:8px;bottom:auto;width:clamp(330px,38%,400px);max-height:calc(100% - var(--ancB,0px) - 16px);padding:8px 12px 12px;border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 32px rgba(0,0,0,.45)}
  .lk-relief #ancScr{border-color:var(--rl-bd);box-shadow:0 14px 32px rgba(0,0,0,.45),var(--rl-in)}
  #ancScr.as-bad,#ancScr:has(#asAsk:not([hidden])){max-height:calc(100% - var(--ancB,0px) - 16px)}
  #ancScr #asGrip{display:none}
@@ -2467,6 +2481,7 @@ Réglé : limite de dérapage {1} m.|Ingesteld: krablimiet {1} m.|Set: drag limi
 Poignée ◉ sur le cercle rouge : glisse-la pour régler la chaîne. Glisse aussi l’ancre pour corriger sa position.|Greep ◉ op de rode cirkel: sleep om de ketting in te stellen. Sleep ook het anker om de positie te corrigeren.|Handle ◉ on the red circle: drag it to set the chain. Also drag the anchor to correct its position.|Griff ◉ am roten Kreis: ziehen, um die Kette einzustellen. Auch den Anker ziehen, um seine Position zu korrigieren.|Tirador ◉ en el círculo rojo: arrástralo para ajustar la cadena. Arrastra también el ancla para corregir su posición.
 Glisse le pictogramme d’ancre sur la carte (confirmation demandée), ou décale-la de 2 m :|Sleep het ankersymbool over de kaart (bevestiging gevraagd), of verschuif het 2 m:|Drag the anchor icon on the chart (confirmation required), or nudge it by 2 m:|Ziehe das Ankersymbol auf der Karte (Bestätigung erforderlich) oder verschiebe es um 2 m:|Arrastra el icono del ancla en el mapa (se pide confirmación) o desplázala 2 m:
 Zone visée|Beoogd gebied|Target area|Zielbereich|Zona prevista
+Silence {1} min|Stilte {1} min|Snooze {1} min|Stumm {1} Min.|Silenciar {1} min
 Assistant de mouillage|Ankerassistent|Anchoring assistant|Ankerassistent|Asistente de fondeo
 ⚓ Assistant de mouillage|⚓ Ankerassistent|⚓ Anchoring assistant|⚓ Ankerassistent|⚓ Asistente de fondeo
 Chaîne, profondeur, cercles d’évitage et de dérapage, tendance, marée.|Ketting, diepte, zwaai- en krabcirkels, trend, getij.|Chain, depth, swinging and drag circles, trend, tide.|Kette, Tiefe, Schwoje- und Slip-Kreise, Trend, Gezeiten.|Cadena, profundidad, círculos de borneo y de garreo, tendencia, marea.
@@ -7123,8 +7138,9 @@ function renderMap(){
   if(MD.ov)line(MD.ov,'#3fb6ff',[8,6]);
   (MD.alt||[]).forEach(a=>line(a.pts,a.color));
   const sc0=plan?.routes?.[plan.sel||0];line(MD.pts,MD.ov||!sc0||$('#mapSel').value!=='plan'?'#ff7a1a':sc0.color);
-  if(MD.pts.length){dot(MD.pts[0],'#3ddc97');dot(MD.pts[MD.pts.length-1],'#ff5d6c')}
-  if(MD.ov&&MD.ov.length){dot(MD.ov[0],'#3fb6ff');dot(MD.ov[MD.ov.length-1],'#3fb6ff')}
+  const ancOn=!!(window.ANCMAP&&ANCMAP.on());   // pendant le mouillage : ni points départ/arrivée, ni lignes de cap/fond/laylines, ni échelle NM (le mouillage dessine la sienne)
+  if(!ancOn&&MD.pts.length){dot(MD.pts[0],'#3ddc97');dot(MD.pts[MD.pts.length-1],'#ff5d6c')}
+  if(!ancOn&&MD.ov&&MD.ov.length){dot(MD.ov[0],'#3fb6ff');dot(MD.ov[MD.ov.length-1],'#3fb6ff')}
   fxBase(g,W,H,ox,oy,z);
   wpDraw(g,P);
   try{rwDraw(g,P)}catch(e){}
@@ -7135,7 +7151,7 @@ function renderMap(){
   MAPX.forEach(f=>{try{f(g,P,W,H)}catch(e){}});
   try{seaDraw(g,P)}catch(e){}
   if(!$('#offCard').classList.contains('hide')&&Date.now()-(renderMap.ou||0)>400){renderMap.ou=Date.now();try{offUi()}catch(e){}}
-  mapNav(g,P,W,H);
+  if(!ancOn)mapNav(g,P,W,H);
   // position du bateau
   if(fresh('lat')&&!(window.ANCMAP&&ANCMAP.hideBoat())){const[x,y]=P({lat:D.lat,lon:D.lon});g.save();g.translate(x,y);g.rotate((fresh('cog')?D.cog:0)*D2R);
     const cs=getComputedStyle(document.documentElement),ac=cs.getPropertyValue('--acc').trim()||'#FFB224',wd=cs.getPropertyValue('--wind').trim()||'#5CC8FF';
@@ -7148,10 +7164,12 @@ function renderMap(){
     g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(3.8,-2,2.6,6);g.lineTo(0,6);g.closePath();g.fill();
     g.restore()}}
   // échelle
+  if(!ancOn){
   const mPx=156543.03*Math.cos(MV.lat*D2R)/2**z, nmPx=1852/mPx, nice=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500];
   let nm=nice[0];for(const v of nice)if(v*nmPx<=120)nm=v;
   g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;g.shadowColor='#000';g.shadowBlur=3;
   g.beginPath();g.moveTo(12,H-24);g.lineTo(12+nm*nmPx,H-24);g.stroke();g.font='12px system-ui';g.fillText(nm+' NM',12,H-30);g.shadowBlur=0;
+  }
   const msg=[];
   if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
   if(layers.length&&tileErr>0)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
@@ -10905,7 +10923,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
       g.fillStyle=cTx;g.beginPath();g.arc(bpos[0],bpos[1],2.4,0,6.2832);g.fill();
       bpx=bpos;FR.boat=true;
       // distance à l'ancre
-      if(sc.k==='watch'&&S.dist!=null){const dmx=(cx+bo[0])/2,dmy=(cy+bo[1])/2;pill(g,Math.round(S.dist)+' m',dmx,dmy,'#fff',out?cBad:'rgba(8,16,22,.8)')}
+      if(sc.k==='watch'&&S.dist!=null){const ddx=bo[0]-cx,ddy=bo[1]-cy,dl=Math.hypot(ddx,ddy)||1,nx=-ddy/dl,ny=ddx/dl,sd=ny>0?-1:1,dmx=(cx+bo[0])/2+nx*sd*19,dmy=(cy+bo[1])/2+ny*sd*19;pill(g,Math.round(S.dist)+' m',dmx,dmy,'#fff',out?cBad:'rgba(8,16,22,.8)')}
       // dérapage : flèche vers l'extérieur et dépassement de la limite
       if(out&&S.dist!=null){const ex=S.dist-sw.limit;if(ex>0){const dxp=bpos[0]-cx,dyp=bpos[1]-cy,bl=Math.max(1,Math.hypot(dxp,dyp)),ux=dxp/bl,uy=dyp/bl,r0_=bl+Math.max(20,loa*ppm*f*.6+8),sx=cx+ux*r0_,sy=cy+uy*r0_,px0=-uy,py0=ux;
         let av=1e9;if(ux>1e-6)av=Math.min(av,(free.x1-14-sx)/ux);if(ux<-1e-6)av=Math.min(av,(free.x0+14-sx)/ux);if(uy>1e-6)av=Math.min(av,(free.y1-14-sy)/uy);if(uy<-1e-6)av=Math.min(av,(free.y0+14-sy)/uy);
@@ -11160,7 +11178,10 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     if(U.view==='watch'&&S.on){const d=S.dist,lim=S.r;h=`<span style="color:var(${S.out?'--bad':'--ok'})">${d!=null?f0(d):'--'} / ${f0(lim)} m</span><span>${d!=null?R(100*d/lim)+' %':''}</span>`}
     else h=`<span>${esc(t(titles[U.view]||'Mouillage'))}</span>`;
     if(b.innerHTML!==h)b.innerHTML=h}
-  function updAl(){const b=$('#alBar'),a=root&&root.querySelector('#asAl');if(!a)return;const h=b&&!b.classList.contains('hide')?b.innerHTML:'';if(a.innerHTML!==h)a.innerHTML=h}
+  function updAl(){const b=$('#alBar'),a=root&&root.querySelector('#asAl');if(!a)return;
+    const cs=b&&!b.classList.contains('hide')?[...b.querySelectorAll(':scope>.card')]:[];
+    const h=cs.map(c=>{const bt=c.querySelector('button[data-al]'),m=c.querySelector('b');return `<div class="asAlc"><b>${esc(m?m.textContent:'')}</b>${bt?`<button type="button" data-al="${esc(bt.dataset.al)}">${esc(t('Silence {1} min').replace('{1}',(bt.textContent.match(/\d+/)||[30])[0]))}</button>`:''}</div>`}).join('');
+    if(a.innerHTML!==h)a.innerHTML=h}
   function gpsLines(){
     const b=bp(),h=A.headA(),L=[];
     L.push(A.pos()?`<span style="color:var(--ok)">✓ ${t('Position GPS')}${A.gpsAcc()?' ±'+f0(A.gpsAcc())+' m':''}</span>`:`<span style="color:var(--bad)">✗ ${t('Position GPS absente')}</span>`);
