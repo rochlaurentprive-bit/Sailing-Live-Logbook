@@ -1,0 +1,103 @@
+'use strict';
+/* Volet « Météo, mer, marées et courants » : GRIB de synthèse (écrits par l'oracle octet par octet), réponses Open-Meteo Marine et Windy construites selon la documentation.
+   Aucun service externe n'est interrogé (réseau bloqué) : les réponses sont servies par page.route / lues sur disque. */
+module.exports=async({p,c,U,T,D_,EXP,RES,fs,path,dA})=>{
+const FIX=path.join(__dirname,'fixtures');
+
+/* ---------- GRIB ---------- */
+{const G=EXP.grib,names={u10:'wind_u-surface',v10:'wind_v-surface',gust:'gust-surface',msl:'pressure-surface'};
+ for(const fn of G.files){
+  const b64=fs.readFileSync(path.join(FIX,fn)).toString('base64');
+  const R=await p.evaluate(async([b64,pts,ref,name])=>{
+    const bin=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));const pr=GRIBS.parse(bin.buffer,name);GRIBS.set([pr]);
+    const out={nf:pr.fields.length,warn:pr.warn,pts:[]};
+    for(const q of pts){const w=GRIBS.point(q.lat,q.lon,['wind']),v=GRIBS.point(q.lat,q.lon,['waves','swell1']);out.pts.push({w,v})}
+    GRIBS.set([]);return out},[b64,G.pts,G.ref_ms,fn]);
+  T('grib',fn+' : 20 champs décodés (10 paramètres × 2 échéances)',R.nf===20,'obtenu '+R.nf+(R.warn.length?' · '+R.warn.join(' / '):''));
+  let mx=0,bad=[];
+  G.pts.forEach((e,i)=>{const r=R.pts[i];if(!r.w||!r.v){bad.push('point '+i+' sans données');return}
+   const chk=(label,got,exp,tol)=>{if(got==null){bad.push(label+' absent');return}const d=Math.abs(got-exp);mx=Math.max(mx,d/Math.max(1,Math.abs(exp)));if(d>tol)bad.push(`${label} ${got.toFixed(4)} ≠ ${exp.toFixed(4)}`)};
+   [0,1].forEach(k=>{
+    chk(`u10@${k}`,r.w['wind_u-surface'][k],e.u10[k],2e-3);chk(`v10@${k}`,r.w['wind_v-surface'][k],e.v10[k],2e-3);
+    chk(`rafale@${k}`,r.w['gust-surface'][k],e.gust[k],2e-3);chk(`pression@${k}`,r.w['pressure-surface'][k],e.msl[k],0.02);
+    chk(`Hs@${k}`,r.v['waves_height-surface'][k],e.hs[k],2e-3);chk(`période@${k}`,r.v['waves_period-surface'][k],e.hsPer[k],2e-3);
+    chk(`houle Hs@${k}`,r.v['swell1_height-surface'][k],e.sw[k],2e-3)})});
+  T('grib',fn+' : valeurs au point (grille, balayage, longitude, empaquetage) conformes',bad.length===0,bad.slice(0,3).join(' ; '),mx);
+  // directions : entre 350° et 10° la valeur interpolée doit rester du côté du nord (moyenne circulaire), pas passer par 180°
+  let dbad=[];G.pts.forEach((e,i)=>{const r=R.pts[i];if(!r.v)return;[0,1].forEach(k=>{const g=r.v['waves_direction-surface']&&r.v['waves_direction-surface'][k],ex=e.hsDir[k];if(g==null){dbad.push('absent');return}const d=Math.abs(dA(g,ex));if(d>0.5)dbad.push(`pt ${e.lat},${e.lon} : ${g.toFixed(1)}° (att. ${ex.toFixed(1)}°)`)})});
+  T('grib',fn+' : direction des vagues interpolée entre 350° et 10° sans passer par 180°',dbad.length===0,dbad.slice(0,2).join(' ; '));
+ }}
+
+/* ---------- vent : composantes u/v → direction d'où il vient, nœuds ---------- */
+{const cs=EXP.windy.cases;
+ const R=await p.evaluate(cs=>cs.map(k=>{const r={ts:[Date.now()],'wind_u-surface':[k.u],'wind_v-surface':[k.v],'wind_u':null};const o=wxParse(r,null);const s=makeSampler({wx:convWind(Object.assign({},r))?{lats:[0,1],lons:[0,1],pts:[[convWind(r),convWind(r)],[convWind(r),convWind(r)]]}:null});const q=s(0.5,0.5,r.ts[0]);return{wx:o.S.wind[0],dir:o.S.dir[0],sw:q.tws,sd:q.wdir}}),cs);
+ cs.forEach((k,i)=>{const r=R[i],okW=Math.abs(r.wx-k.tws)<1e-3&&Math.abs(r.sw-k.tws)<1e-3;const okD=k.tws<0.01||(Math.abs(dA(r.dir,k.from))<1e-6&&Math.abs(dA(r.sd,k.from))<1e-6);
+  T('windy',`u ${k.u} v ${k.v} m/s → ${k.tws.toFixed(2)} nds, vent d'où : ${k.from.toFixed(1)}°`,okW&&okD,`écran ${r.wx.toFixed(3)} nds ${r.dir.toFixed(1)}° · routage ${r.sw.toFixed(3)} nds ${r.sd.toFixed(1)}°`,Math.abs(r.wx-k.tws))})}
+
+/* ---------- Windy : vagues (direction d'où), courant (vers), pression Pa → hPa, température K → °C, rafale m/s → nds ---------- */
+{const R=await p.evaluate(()=>{const ts=[Date.UTC(2026,6,1,12),Date.UTC(2026,6,1,13)];
+  const r={ts,'wind_u-surface':[0,0],'wind_v-surface':[-10,-10],'gust-surface':[12,12],'temp-surface':[288.15,293.15],'pressure-surface':[101325,100000],'past3hprecip-surface':[3,0],'rh-surface':[80,60]};
+  const w={ts,'waves_height-surface':[2,2],'waves_direction-surface':[270,270],'waves_period-surface':[7,7],'swell1_height-surface':[1,1],'swell1_direction-surface':[350,350],'swell1_period-surface':[12,12]};
+  const o=wxParse(r,w);
+  const cw=convWave(w),cc=convCur({ts,'seacurrents_u-surface':[1,1],'seacurrents_v-surface':[0,0]});
+  const L={wx:{lats:[0,1],lons:[0,1],pts:[[convWind(r),convWind(r)],[convWind(r),convWind(r)]]},wave:{lats:[0,1],lons:[0,1],pts:[[cw,cw],[cw,cw]]},cur:{lats:[0,1],lons:[0,1],pts:[[cc,cc],[cc,cc]]}};
+  const s=makeSampler(L)(0.5,0.5,ts[0]);
+  return{gust:o.S.gust[0],temp:[o.S.temp[0],o.S.temp[1]],pres:[o.S.pres[0],o.S.pres[1]],wh:o.S.wh[0],wd:o.S.wd[0],sd:o.S.sd[0],s,wind:o.S.wind[0],dir:o.S.dir[0]}});
+ const near=(a,b,e)=>Math.abs(a-b)<=e;
+ T('windy','rafale 12 m/s → 23,3 nds',near(R.gust,12*1.943844,1e-3),R.gust.toFixed(3));
+ T('windy','température 288,15 K → 15 °C et 293,15 K → 20 °C',near(R.temp[0],15,1e-9)&&near(R.temp[1],20,1e-9),R.temp.join(' / '));
+ T('windy','pression 101325 Pa → 1013,25 hPa',near(R.pres[0],1013.25,1e-9)&&near(R.pres[1],1000,1e-9),R.pres.join(' / '));
+ T('windy','vagues de 270° (venant de l\'ouest) : direction conservée « d\'où » à l\'écran et au routage',near(R.wd,270,1e-9)&&near(R.s.hd,270,1e-6),'écran '+R.wd+' · routage '+R.s.hd.toFixed(2));
+ T('windy','houle de 350° : direction conservée',near(R.sd,350,1e-9)&&near(R.s.sd,350,1e-6),'écran '+R.sd+' · routage '+R.s.sd.toFixed(2));
+ T('windy','courant u = 1 m/s vers l\'est → 1,94 nd portant à l\'est (cu > 0, cv = 0)',near(R.s.cu,1.943844,1e-6)&&near(R.s.cv,0,1e-9),`cu ${R.s.cu.toFixed(3)} cv ${R.s.cv.toFixed(3)}`);
+ T('windy','vent v = −10 m/s (souffle vers le sud) : vient du nord (0°), 19,4 nds',near(R.dir,0,1e-6)&&near(R.wind,19.43844,1e-3),R.dir.toFixed(1)+'° '+R.wind.toFixed(2))}
+
+/* ---------- Open-Meteo Marine : marée et courant ---------- */
+{const TD=EXP.tide,HR=3600e3;
+ const t0=Math.floor(Date.now()/HR)*HR-TD.T0H*HR;   // première heure de la série (past_days = 1 : 24 h avant l'heure courante)
+ const body={latitude:48.4,longitude:-4.5,generationtime_ms:0.5,utc_offset_seconds:0,timezone:'GMT',timezone_abbreviation:'GMT',hourly_units:{time:'unixtime',sea_level_height_msl:'m',ocean_current_velocity:'km/h',ocean_current_direction:'°'},
+  hourly:{time:TD.cur.map((_,i)=>Math.round((t0+i*HR)/1000)),sea_level_height_msl:TD.h.map(x=>+x.toFixed(2)),ocean_current_velocity:TD.cur.map(x=>+x.kmh.toFixed(2)),ocean_current_direction:TD.cur.map(x=>Math.round(x.dir))}};
+ let url='';await p.route('https://marine-api.open-meteo.com/**',r=>{url=r.request().url();r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)})});
+ await p.evaluate(()=>{cfg.src='signalk';cfg.host='127.0.0.1:1';Object.keys(T).forEach(x=>delete T[x]);set('lat',48.4);set('lon',-4.5);WXV.mode='here';cfg.tideOff=0});
+ const R=await p.evaluate(async()=>{const e=await TIDE.ensure();const nx=TIDE.next();const n=NOW();const at=[];for(let k=0;k<6;k++){const t=Math.floor(n/3600e3)*3600e3+k*3600e3;at.push({t,r:TIDE.at(t)})}return{err:e.err,list:nx&&nx.list,at,now:n}}).catch(e=>({err:String(e)}));
+ const q=new URL(url||'http://x/');
+ T('marée','requête : hôte marine-api.open-meteo.com, timeformat=unixtime, timezone=GMT, variables demandées',!!url&&q.searchParams.get('timeformat')==='unixtime'&&q.searchParams.get('timezone')==='GMT'&&/sea_level_height_msl/.test(q.searchParams.get('hourly'))&&/ocean_current_velocity/.test(q.searchParams.get('hourly'))&&/ocean_current_direction/.test(q.searchParams.get('hourly')),url.replace(/^https:\/\//,''));
+ T('marée','réponse acceptée sans erreur',!R.err,String(R.err||''));
+ if(R.list){
+  const exp=TD.ext.map(e=>({type:e.type,t:t0+e.th*HR,h:e.h})).filter(e=>e.t>R.now);
+  let mt=0,mh=0,bad=[];R.list.slice(0,4).forEach((e,i)=>{const x=exp[i];if(!x||x.type!==e.type){bad.push('type '+(x&&x.type)+' ≠ '+e.type);return}mt=Math.max(mt,Math.abs(e.t-x.t)/60000);mh=Math.max(mh,Math.abs(e.h-x.h))});
+  T('marée','4 prochains extrema (PM / BM) : type, heure (≤ 5 min) et hauteur (≤ 5 cm)',bad.length===0&&mt<=5&&mh<=0.05,`écart max ${mt.toFixed(1)} min · ${(mh*100).toFixed(1)} cm ${bad.join(' ; ')}`,mh);
+  T('marée','hauteurs restituées par rapport au niveau moyen de la série (pas de recalage sur un zéro hydrographique)',Math.abs(R.list.reduce((s,e)=>s+e.h,0)/R.list.length-(TD.ext.reduce((s,e)=>s+e.h,0)/TD.ext.length))<1.5,'')}
+ else T('marée','extrema disponibles',false,'aucune liste');
+ if(R.at){let mh=0,mc=0,md=0;R.at.forEach(({t,r})=>{if(!r)return;const th=(t-t0)/HR,i=Math.round(th);mh=Math.max(mh,Math.abs(r.h-TD.h[i]));if(r.cur){mc=Math.max(mc,Math.abs(r.cur.kn-TD.cur[i].kmh/1.852));md=Math.max(md,Math.abs(dA(r.cur.dir,TD.cur[i].dir)))}});
+  T('marée','hauteur à l\'heure pleine = valeur de la série (arrondie au cm)',mh<0.011,mh.toFixed(3)+' m',mh);
+  T('marée','courant : km/h → nœuds (÷ 1,852), direction VERS conservée',mc<0.01&&md<0.5,`écart ${mc.toFixed(4)} nd, ${md.toFixed(2)}°`,mc)}
+ await p.unroute('https://marine-api.open-meteo.com/**');
+ // erreur d'interpolation linéaire entre deux heures (C) mesurée sur la série analytique
+ {const ivl=await p.evaluate(()=>1);let m=0;for(let th=24;th<60;th+=0.1){const i=Math.floor(th),f=th-i;const a=TD.h[i],b=TD.h[i+1];const lin=a+(b-a)*f;const tr=EXP.tide.z0+EXP.tide.harm.reduce((s,[A,P,ph])=>s+A*Math.cos(2*Math.PI*th/P-ph),0);m=Math.max(m,Math.abs(lin-tr))}
+  D_('marée','interpolation linéaire entre deux heures : écart maximal à la courbe réelle '+(m*100).toFixed(1)+' cm (C : marnage 3,3 m, M2 12,42 h)',null,m)}
+}
+/* ---------- soleil (nuit / jour du routage, « nuit » de la fiche) ---------- */
+{const R=await p.evaluate(cs=>cs.map(k=>sunPos(k.lat,k.lon,k.ms).el),EXP.sun);let mx=0;
+ EXP.sun.forEach((k,i)=>{const e=Math.abs(R[i]-k.el);mx=Math.max(mx,e);T('soleil',`lat ${k.lat} lon ${k.lon} ${new Date(k.ms).toISOString().slice(0,16)}Z`,e<0.3,`hauteur ${R[i].toFixed(2)}° (NOAA ${k.el.toFixed(2)}°)`,e)})}
+
+/* ---------- distance d'un trajet : bruit GPS à l'arrêt ---------- */
+{const R=await p.evaluate(()=>{let s=12345;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648},g=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());
+  const pts=[];const t0=Date.now();for(let i=0;i<720;i++)pts.push({t:t0+i*5000,lat:48+g()*2/111120,lon:-4.5+g()*2/(111120*Math.cos(48*Math.PI/180)),sog:0.1});
+  const a=tripStats({points:pts,start:t0});
+  const m=[{t:t0,lat:48,lon:-4.5,sog:6},{t:t0+3600e3,lat:48.1,lon:-4.5,sog:6}];const b=tripStats({points:m,start:t0});
+  return{rest:a.dist,run:b.dist}});
+ T('trajet','6 NM parcourues en 1 h : distance = 6,00 NM (1/10 de degré de latitude)',Math.abs(R.run-6.0)<0.02,R.run.toFixed(3)+' NM');
+ D_('trajet','1 h à l\'arrêt avec un bruit GPS de 2 m (σ), un point toutes les 5 s : distance cumulée '+R.rest.toFixed(2)+' NM au lieu de 0 (C : pas de seuil de bruit ni de filtre de sauts)',null,R.rest)}
+/* ---------- onglet Météo : durées en heures réelles pour un modèle à pas de 3 h (GFS) ---------- */
+{const R=await p.evaluate(()=>{const st=3*3600e3,t0=Math.floor(Date.now()/st)*st,n=60,ts=[],S={wind:[],gust:[],dir:[],temp:[],pres:[],rain:[],cloud:[],rh:[],wh:[],wp:[],wd:[],sh:[],sp:[],sd:[],s2h:[]};
+  for(let i=0;i<n;i++){ts.push(t0+i*st);S.wind.push(i>=2&&i<=5?12:30);S.gust.push(15);S.dir.push(200);S.temp.push(15);S.pres.push(1015-3*i);S.rain.push(3);S.cloud.push(50);S.rh.push(70);S.wh.push(1);S.wp.push(6);S.wd.push(200);S.sh.push(0.5);S.sp.push(9);S.sd.push(200);S.s2h.push(0)}
+  WXV.when='now';WXV.limW=20;WXV.limH=1.5;const d={ts,S,wave:true,place:{lat:48,lon:-4}};
+  return{sum:wxSummary(d),win:wxWindows(d),step:wxStep(d),idx:wxIdx(d)}});
+ const txt=R.sum.join(' | ');
+ T('météo','pas de 3 h détecté',R.step===3,'pas = '+R.step+' h');
+ T('météo','pluie cumulée sur 48 h : 16 pas de 3 h × 3 mm = 48,0 mm',/48\.0 mm/.test(txt),txt.match(/Pluie[^|]*/)?txt.match(/Pluie[^|]*/)[0]:txt);
+ T('météo','tendance : −3 hPa en 3 h (un pas) et non −9 hPa',/-3\.0 hPa\/3 h/.test(txt),(txt.match(/Pression[^|]*/)||[''])[0]);
+ T('météo','fenêtre favorable de 4 pas = 12 h (3 h minimum) détectée avec sa vraie durée',R.win.length>=1&&(R.win[0][1]-R.win[0][0]+1)===4,JSON.stringify(R.win))}
+
+};
