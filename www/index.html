@@ -7074,7 +7074,7 @@ const fmtDT=t=>new Date(t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',y
 const fmtT=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
 function fmtPos(lat,lon){
   if(lat==null||lon==null)return '--';
-  const f=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),m=(a-d)*60;return d+'° '+m.toFixed(3)+"' "+(v>=0?p:n)};
+  const f=(v,p,n)=>{const a=Math.abs(v),t=Math.round(a*60000),d=Math.floor(t/60000),m=(t-d*60000)/1000;return d+'° '+m.toFixed(3)+"' "+(v>=0?p:n)};   // arrondi en milli-minutes d'abord : jamais « 60,000' »
   return f(lat,'N','S')+'  '+f(lon,'E','W');
 }
 
@@ -8209,7 +8209,7 @@ function addLog(kind,note){
   if(openTrip===cur.id&&$('#v-trips').classList.contains('on'))showTrip(openTrip);
   return e;
 }
-const dm=(v,p,n,w)=>{const a=Math.abs(v),d=Math.floor(a);return String(d).padStart(w,'0')+'° '+((a-d)*60).toFixed(3).padStart(6,'0')+"' "+(v>=0?p:n)};
+const dm=(v,p,n,w)=>{const a=Math.abs(v),t=Math.round(a*60000),d=Math.floor(t/60000);return String(d).padStart(w,'0')+'° '+((t-d*60000)/1000).toFixed(3).padStart(6,'0')+"' "+(v>=0?p:n)};
 const vz=(label,val,unit,pct,col,sub)=>`<div class="lv"><small>${label}</small><b>${val}<i>${unit}</i></b>${pct!=null&&!isNaN(pct)?`<div class="mt"><u style="width:${Math.max(3,Math.min(100,pct)).toFixed(0)}%;background:${col||'var(--acc)'}"></u></div>`:''}${sub?`<small>${sub}</small>`:''}</div>`;
 const windSvg=a=>`<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M23 14 L29 32 L23 28 L17 32Z" fill="var(--mut)"/><g transform="rotate(${a||0} 23 23)"><path d="M23 3 V13 M18.5 8.5 L23 13 L27.5 8.5" fill="none" stroke="var(--wind)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 const cogSvg=a=>`<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="var(--line)" stroke-width="2"/><text x="23" y="10" text-anchor="middle" style="font:700 8px system-ui;fill:var(--acc)">N</text><g transform="rotate(${a||0} 23 23)"><path d="M23 11 L29 33 L23 28 L17 33Z" fill="var(--acc)"/></g></svg>`;
