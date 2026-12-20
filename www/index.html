@@ -9515,7 +9515,7 @@ function fxModeEff(){
   if(cfg.fluid==='eco'||fxTheme()==='red'||Math.min(innerWidth,innerHeight)<600)return'arrows';
   return'particles';
 }
-function fxPal(){const th=fxTheme();return th==='red'?{bg:'rgba(20,3,3,.86)',tx:'#FF7A6A',halo:'rgba(7,0,0,.9)',ln:'#FF8C75'}:th==='day'?{bg:'rgba(255,255,255,.88)',tx:'#0B2236',halo:'rgba(255,255,255,.9)',ln:'#0B2236'}:{bg:'rgba(10,22,38,.8)',tx:'#EAF3FA',halo:'rgba(0,0,0,.6)',ln:'#EAF3FA'}}
+function fxPal(){const th=fxTheme();return th==='red'?{bg:'rgba(20,3,3,.86)',tx:'#FF7A6A',halo:'rgba(7,0,0,.9)',ln:'#FF8C75'}:th==='day'?{bg:'rgba(255,255,255,.94)',tx:'#0B2236',halo:'rgba(255,255,255,.9)',ln:'#0B2236'}:{bg:'rgba(10,22,38,.9)',tx:'#EAF3FA',halo:'rgba(0,0,0,.6)',ln:'#EAF3FA'}}
 const fxCls=(layer,m)=>layer==='wind'||layer==='gust'?bft(m):null;
 function fxColor(layer,m,a){
   const th=fxTheme(),n=fxCls(layer,m);
@@ -13072,7 +13072,7 @@ function renderPlan(){
     return`<tr><td>${new Date(n.t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${n.la.toFixed(2)}, ${n.lo.toFixed(2)}</td><td>${aT(n.h)}</td><td>${num(n.g)}${n.m?' ⚙':''}</td><td>${num(n.ws,0)}/${num(n.wa,0)}°</td><td>${num(n.hs)}</td><td>${num(n.sh)}</td><td>${cs>0.05?num(cs)+'/'+num(cd,0)+'°':'-'}</td></tr>`};
   const warns=[...(plan.warns||[]),...(cr.warns||[]),...errs];
   $('#rRes').innerHTML=`
-  <div class="card"><b>Routages prévus</b> <span class="mut">· calculés à ${fmtT(plan.at)} · ${esc(plan.form.wx)}${plan.form.wave!=='none'?' + '+esc(plan.form.wave):''}</span>
+  <div class="card"><b>Routages prévus</b> <span class="mut">· calculés à ${fmtT(plan.at)} · ${esc(((m=>m?m.lbl.replace(/ \(.*$/,''):plan.form.wx)(WXSRC.MODELS.find(m=>m.id===plan.form.wx))))}${plan.form.wave!=='none'?' + '+esc(plan.form.wave==='om'?'Open-Meteo Marine':plan.form.wave):''}</span>
    <div class="mut" style="margin:6px 0">Rapide : le plus court en temps. Confort : évite vent &gt; ${plan.form.maxW??22} nds et vagues &gt; ${plan.form.maxH??2} m. Voilier : moteur au minimum.</div>
    ${cmp}
    ${warns.map(w=>`<div class="mut" style="margin-top:4px">⚠️ ${esc(w)}</div>`).join('')}
