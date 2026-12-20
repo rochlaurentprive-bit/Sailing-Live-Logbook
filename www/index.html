@@ -22754,8 +22754,8 @@ function drawOv(now){
     const t=sxy(cx,Rd+W*0.012,A(hd));g.fillStyle=`rgb(${WH})`;g.beginPath();g.arc(t[0],t[1],2.5,0,TAU);g.fill()}
   // cibles AIS
   if(rc.ais()&&Rm&&aisOn()){const o=ownPos(),k=Math.cos(o.lat*rad);g.lineWidth=1.3;
-    try{aisList().forEach(a=>{const dx=(a.lon-o.lon)*k*60*NM,dy=(a.lat-o.lat)*60*NM,r=Math.hypot(dx,dy);if(r>Rm)return;const an=A(Math.atan2(dx,dy)/rad),q=sxy(cx,r/Rm*Rd,an),col=nt?(a.cls==='A'?'#ffb3a3':'#c4604f'):(a.cls==='A'?'#ffd23f':'#4dd0e1');
-      if((a.sog||0)>0.3&&a.cog!=null){const nm=(a.sog*aisC('aisVec')/60)/60,ca=a.cog*rad,lo=a.lon+nm*Math.sin(ca)/Math.cos(a.lat*rad)/1,la=a.lat+nm*Math.cos(ca),vx=(lo-o.lon)*k*60*NM,vy=(la-o.lat)*60*NM,q2=sxy(cx,Math.hypot(vx,vy)/Rm*Rd,A(Math.atan2(vx,vy)/rad));
+    try{aisList().forEach(a=>{const dx=dLon(a.lon-o.lon)*k*60*NM,dy=(a.lat-o.lat)*60*NM,r=Math.hypot(dx,dy);if(r>Rm)return;const an=A(Math.atan2(dx,dy)/rad),q=sxy(cx,r/Rm*Rd,an),col=nt?(a.cls==='A'?'#ffb3a3':'#c4604f'):(a.cls==='A'?'#ffd23f':'#4dd0e1');
+      if((a.sog||0)>0.3&&a.cog!=null){const nm=(a.sog*aisC('aisVec')/60)/60,ca=a.cog*rad,lo=a.lon+nm*Math.sin(ca)/Math.cos(a.lat*rad)/1,la=a.lat+nm*Math.cos(ca),vx=dLon(lo-o.lon)*k*60*NM,vy=(la-o.lat)*60*NM,q2=sxy(cx,Math.hypot(vx,vy)/Rm*Rd,A(Math.atan2(vx,vy)/rad));
         g.strokeStyle=col;g.setLineDash([4,3]);g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q2[0],q2[1]);g.stroke();g.setLineDash([])}
       g.save();g.translate(q[0],q[1]);g.rotate(a.cog!=null?A(a.cog):0);g.strokeStyle=col;g.fillStyle='rgba(0,0,0,.35)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,8,0,TAU);g.moveTo(0,-8);g.lineTo(0,-14);g.stroke();g.restore()})}catch(x){}}
   // EBL / VRM

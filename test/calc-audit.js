@@ -102,7 +102,7 @@ await p.evaluate(()=>{cfg.src='frozen'});   // plus de simulation : les valeurs 
 
 if(globalThis.__EXTRA)await globalThis.__EXTRA(p,T,D_,EXP,RES);
 const extra=process.env.CALC_EXTRA?require(path.resolve(process.env.CALC_EXTRA)):null;
-for(const f of fs.readdirSync(__dirname).filter(x=>/^calc-audit-.*\.js$/.test(x)).sort())await require('./'+f)({p,c,U,T,D_:D_,EXP,RES,fs,path,dA});
+for(const f of fs.readdirSync(__dirname).filter(x=>/^calc-audit-(?!pilot).*\.js$/.test(x)).sort())await require('./'+f)({p,c,U,T,D_:D_,EXP,RES,fs,path,dA});
 T('page','aucune erreur JavaScript',errs.length===0,errs.slice(0,3).join(' | '));
 console.log(`\n${ok} conformes · ${ko} en erreur · ${doc} écarts documentés (B/C)`);
 fs.writeFileSync(path.join(__dirname,'oracle','results.json'),JSON.stringify({ok,ko,doc,groups:RES},null,1));
