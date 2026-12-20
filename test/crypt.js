@@ -74,7 +74,7 @@ async function wizard(P, T, shots, vp) {
   raw = await rawScan(P); ok(raw.hits.length === 0 && raw.recs >= 3, 'stockage brut après migration : aucun titre / numéro / nom / téléphone / image / PDF en clair (' + raw.recs + ' enregistrements lus) ' + raw.hits.join(' | '));
   ok(await P.evaluate(() => { const r = JSON.parse(localStorage.getItem('myboatIdent')); return r.call === 'ON4ABC' && !!r.enc && !r.crew && !r.tel && r.aboardN === 3 }), 'identité : indicatif en clair, équipage et téléphone chiffrés, nombre de personnes à bord en clair (3)');
   ok(await P.evaluate(() => CRY._t.keyExtractable() === false), 'la clé maître en mémoire est non extractible ; jamais dans localStorage / IndexedDB');
-  ok(await P.evaluate(() => DOCS.all().length === 3 && DOCS.all()[0].pages[0].blob.size > 100 && IDENT.crew().length === 3), 'déverrouillé : documents et équipage relus');
+  ok(await P.evaluate(() => DOCS.all().length === 4 && DOCS.pieces('c1').length === 1 && DOCS.all()[0].pages[0].blob.size > 100 && IDENT.crew().length === 3), 'déverrouillé : documents et équipage relus (3 documents + la pièce créée par la migration du passeport de l’équipier)');
   const sz0 = await P.evaluate(() => DOCS.all().map(d => [d.id, d.title, d.pages.map(p => p.blob.size + p.type)]));
   /* ---- écran verrouillé ---- */
   await P.evaluate(() => { CRY.lock('manual'); go('docs') }); await pause(700);
@@ -82,7 +82,7 @@ async function wizard(P, T, shots, vp) {
   await P.screenshot({ path: `${OUT}/ecran-verrouille-desktop.png` });
   ok(await P.evaluate(() => document.querySelector('nav [data-v=docs]').classList.contains('dbad')), 'verrouillé : pastille de rappel active (date seule, document expiré) sans déverrouiller');
   ok(await P.evaluate(() => { const t = document.getElementById('v-docs').innerText; return !/TEMOIN|Zorglub/.test(t) && /Documents chiffrés/.test(t) }), 'verrouillé : écran sans aucun titre, demande la phrase');
-  ok(await P.evaluate(() => JSON.parse(localStorage.getItem('docsDue')).d.length === 2 && !/TEMOIN/.test(localStorage.getItem('docsDue'))), 'index en clair limité à identifiant aléatoire + date (2 échéances), sans titre');
+  ok(await P.evaluate(() => JSON.parse(localStorage.getItem('docsDue')).d.length === 3 && !/TEMOIN/.test(localStorage.getItem('docsDue'))), 'index en clair limité à identifiant aléatoire + date (3 échéances dont la pièce migrée), sans titre');
   /* VHF verrouillé */
   const mayday = await P.evaluate(() => { VHF.set({ lang: 'en' }); return VHF.text('mayday') });
   ok(/MAYDAY MAYDAY MAYDAY\nTHIS IS\nAMAZONE AMAZONE AMAZONE\nON4ABC\nMMSI 205 123 456/.test(mayday) && /PERSONS ON BOARD 3/.test(mayday) && /OVER$/.test(mayday) && !/Moulinsart|Hector/.test(mayday), 'Mayday VHF complet généré TOUT VERROUILLÉ (nom, indicatif, MMSI, 3 personnes à bord)');
@@ -101,8 +101,8 @@ async function wizard(P, T, shots, vp) {
   await P.evaluate(() => CRY._t.skew(31000)); ok(await P.evaluate(() => CRY.wait()) === 0, 'temporisation écoulée (horloge avancée de 31 s)');
   await P.reload(); await pause(2500); await P.evaluate(() => go('docs')); await pause(600);
   ok(await P.evaluate(() => CRY.locked()), 'après rechargement : verrouillé (la clé n’a jamais été écrite)');
-  await P.fill('#dcLock input[type=password]', PASS); await P.click('#dcLock button:has-text("Déverrouiller")'); await P.waitForFunction(() => CRY.unlocked() && DOCS.all().length === 3, null, { timeout: 15000 }); await pause(600);
-  ok(await P.evaluate(() => document.querySelectorAll('#dcGrid > *').length === 3 && IDENT.crew().length === 3), 'bonne phrase : 3 documents affichés, équipage relu');
+  await P.fill('#dcLock input[type=password]', PASS); await P.click('#dcLock button:has-text("Déverrouiller")'); await P.waitForFunction(() => CRY.unlocked() && DOCS.all().length === 4, null, { timeout: 15000 }); await pause(600);
+  ok(await P.evaluate(() => document.querySelectorAll('#dcGrid > *').length === 4 && IDENT.crew().length === 3), 'bonne phrase : 3 documents affichés, équipage relu');
   const sz1 = await P.evaluate(() => DOCS.all().map(d => [d.id, d.title, d.pages.map(p => p.blob.size + p.type)])); ok(JSON.stringify(sz0) === JSON.stringify(sz1), 'contenu identique après chiffrement / déchiffrement (titres, tailles et types des pages)');
   /* ---- verrouillage automatique ---- */
   await P.evaluate(() => CRY.setAuto(5)); await P.evaluate(() => { CRY._t.skew(4 * 60000); CRY.tick() }); ok(await P.evaluate(() => CRY.unlocked()), 'inactivité 4 min < 5 min : reste déverrouillé');
@@ -124,15 +124,15 @@ async function wizard(P, T, shots, vp) {
   /* ---- code de secours ---- */
   await P.evaluate(() => CRY.lock('manual')); const rc = await P.evaluate(async ([c, p]) => CRY.recover(c, p), [code.slice(0, 23) + (code[23] === 'A' ? 'B' : 'A'), 'x']); ok(rc.ok === false, 'code de secours faux refusé');
   await P.evaluate(() => localStorage.removeItem('myboatCryptF'));
-  const rc2 = await P.evaluate(async ([c, p]) => { const r = await CRY.recover(c, p); await DOCS.refresh(); return [r.ok, CRY.unlocked(), DOCS.all().length] }, [code.replace(/(.{4})/g, '$1-'), PASS]); ok(rc2[0] && rc2[1] && rc2[2] === 3, 'code de secours : nouvelle phrase définie, documents relus (3)');
+  const rc2 = await P.evaluate(async ([c, p]) => { const r = await CRY.recover(c, p); await DOCS.refresh(); return [r.ok, CRY.unlocked(), DOCS.all().length] }, [code.replace(/(.{4})/g, '$1-'), PASS]); ok(rc2[0] && rc2[1] && rc2[2] === 4, 'code de secours : nouvelle phrase définie, documents relus (3)');
   await P.evaluate(() => CRY.lock('manual')); ok(await P.evaluate(async (p) => (await CRY.unlock(p)).ok, PASS), 'la phrase définie par le code de secours fonctionne');
   /* ---- altération ---- */
   await P.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('myboat-docs'); q.onsuccess = () => r(q.result) }); const rec = await new Promise(r => { const q = db.transaction('docs').objectStore('docs').get('d3'); q.onsuccess = () => r(q.result) }); window.__orig = rec.pg[0].ct[5]; rec.pg[0].ct[5] ^= 1; await new Promise(r => { const t = db.transaction('docs', 'readwrite'); t.objectStore('docs').put(rec); t.oncomplete = r }); db.close() });
-  const tam = await P.evaluate(async () => { DOCS.dropCache(); await DOCS.refresh(); return [DOCS.all().map(d => d.id).join(), DOCS.bad.join()] }); ok(tam[0] === 'd1,d2' && tam[1] === 'd3', 'page altérée d’un bit : document refusé (non affiché), les autres intacts ' + tam.join(' / '));
+  const tam = await P.evaluate(async () => { DOCS.dropCache(); await DOCS.refresh(); return [DOCS.all().map(d => d.id).join(), DOCS.bad.join()] }); ok(tam[0].split(',').length === 3 && tam[0].startsWith('d1,d2') && tam[1] === 'd3', 'page altérée d’un bit : document refusé (non affiché), les autres intacts ' + tam.join(' / '));
   await P.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('myboat-docs'); q.onsuccess = () => r(q.result) }); const rec = await new Promise(r => { const q = db.transaction('docs').objectStore('docs').get('d2'); q.onsuccess = () => r(q.result) }); rec.ct[0] ^= 255; await new Promise(r => { const t = db.transaction('docs', 'readwrite'); t.objectStore('docs').put(rec); t.oncomplete = r }); db.close() });
   ok(await P.evaluate(async () => { DOCS.dropCache(); await DOCS.refresh(); return DOCS.bad.length === 2 }), 'métadonnées altérées : document refusé');
   await P.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('myboat-docs'); q.onsuccess = () => r(q.result) }); for (const id of ['d2', 'd3']) { const rec = await new Promise(r => { const q = db.transaction('docs').objectStore('docs').get(id); q.onsuccess = () => r(q.result) }); if (id === 'd2') rec.ct[0] ^= 255; else rec.pg[0].ct[5] = window.__orig; await new Promise(r => { const t = db.transaction('docs', 'readwrite'); t.objectStore('docs').put(rec); t.oncomplete = r }) } db.close() });
-  ok(await P.evaluate(async () => { DOCS.dropCache(); await DOCS.refresh(); return DOCS.all().length === 3 && DOCS.bad.length === 0 }), 'enregistrements remis en état : les 3 documents reviennent');
+  ok(await P.evaluate(async () => { DOCS.dropCache(); await DOCS.refresh(); return DOCS.all().length === 4 && DOCS.bad.length === 0 }), 'enregistrements remis en état : les 3 documents reviennent');
   await P.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('myboat-docs'); q.onsuccess = () => r(q.result) }); const a = await new Promise(r => { const q = db.transaction('docs').objectStore('docs').get('d1'); q.onsuccess = () => r(q.result) }), b = await new Promise(r => { const q = db.transaction('docs').objectStore('docs').get('d3'); q.onsuccess = () => r(q.result) }); const x = a.ct; a.ct = b.ct; a.iv = b.iv; await new Promise(r => { const t = db.transaction('docs', 'readwrite'); t.objectStore('docs').put(a); t.oncomplete = r }); db.close() });
   ok(await P.evaluate(async () => { DOCS.dropCache(); await DOCS.refresh(); return DOCS.bad.includes('d1') }), 'échange de métadonnées entre deux documents : détecté (données liées à l’identifiant)');
   /* ---- identité altérée ---- */
@@ -152,18 +152,18 @@ async function wizard(P, T, shots, vp) {
   const dis = await P.evaluate(async (p) => { const r = await CRY.disableBegin(p); await CRYUI.runMigration('off', () => {}); return [r.ok, CRY.st(), CRY.active()] }, PASS);
   ok(dis[0] && dis[1] === 'off' && !dis[2], 'désactivation : tout déchiffré, enveloppe supprimée');
   raw = await rawScan(P); ok(raw.hits.length >= 8 && JSON.parse(await P.evaluate(() => localStorage.getItem('myboatIdent'))).crew.length === 3, 'après désactivation : données de nouveau en clair (équipage, documents, signatures JPEG/PDF)');
-  ok(await P.evaluate(() => DOCS.all().length === 2 && DOCS.all()[0].pages[0].blob.size > 100 && !localStorage.getItem('docsDue')), 'après désactivation : 2 documents lisibles, index supprimé');
+  ok(await P.evaluate(() => DOCS.all().length === 3 && DOCS.all().filter(d => d.pages.length).every(d => d.pages[0].blob.size > 100) && !localStorage.getItem('docsDue')), 'après désactivation : 2 documents + la pièce texte lisibles, index supprimé');
   /* réactivation par API, interrompue au 2e enregistrement */
   const part = await P.evaluate(async (p) => { const P_ = await CRY.prep(p, true); CRY.commit(P_); let err = ''; try { await CRYUI.runMigration('on', (d) => { if (d === 1) throw new Error('coupure simulée') }) } catch (e) { err = e.message }
     const r = await DOCS.raw(); return [err, CRY.st(), r.map(x => !!x.enc).join()] }, PASS);
   ok(part[0] === 'coupure simulée' && part[1] === 'mig-on' && /true/.test(part[2]) && /false/.test(part[2]), 'migration interrompue : état « mig-on », enregistrements mixtes (' + part[2] + '), rien de perdu');
-  ok(await P.evaluate(() => DOCS.all().length === 2), 'pendant l’interruption : les 2 documents restent lisibles');
+  ok(await P.evaluate(() => DOCS.all().length === 3), 'pendant l’interruption : les 2 documents et la pièce restent lisibles');
   await P.reload(); await pause(2500);
   ok(await P.evaluate(() => CRY.locked() && CRY.st() === 'mig-on'), 'après redémarrage : verrouillé, migration en attente');
   await P.evaluate(() => go('docs')); await pause(600); await P.fill('#dcLock input[type=password]', PASS); await P.click('#dcLock button:has-text("Déverrouiller")');
   await P.waitForFunction(() => CRY.st() === 'on', null, { timeout: 30000 }); await pause(500);
   raw = await rawScan(P); ok(raw.hits.length === 0, 'reprise automatique au déverrouillage : migration terminée, aucun témoin en clair ' + raw.hits.join('|'));
-  ok(await P.evaluate(async () => { await DOCS.refresh(); return DOCS.all().length === 2 && IDENT.crew().length === 3 }), 'après reprise : 2 documents et 3 personnes intacts');
+  ok(await P.evaluate(async () => { await DOCS.refresh(); return DOCS.all().length === 3 && IDENT.crew().length === 3 }), 'après reprise : 2 documents et 3 personnes intacts');
   /* ---- restauration sur profil vierge ---- */
   const T2 = await start({ vp: { width: 1440, height: 900 } }); const P2 = T2.P; const dialogs = []; P2.on('dialog', d => { dialogs.push(d.message()); d.dismiss() });
   const restoreIn = async (file, pass) => { await P2.setInputFiles('#bImport', file); await pause(600); if (pass != null) { await P2.fill('.mbm input[type=password]', pass); await P2.click('.mbm button:has-text("Ouvrir la sauvegarde")') } await pause(4500) };
@@ -171,8 +171,8 @@ async function wizard(P, T, shots, vp) {
   const badF = JSON.parse(fs.readFileSync('/tmp/crypt-bk-active.json', 'utf8')); badF.secure.meta = badF.secure.meta.slice(0, 40) + (badF.secure.meta[40] === 'A' ? 'B' : 'A') + badF.secure.meta.slice(41); fs.writeFileSync('/tmp/crypt-bk-bad.json', JSON.stringify(badF));
   dialogs.length = 0; await restoreIn('/tmp/crypt-bk-bad.json', PASS); ok(/altéré/.test(dialogs.join()) && await P2.evaluate(() => IDENT.crew().length === 0), 'restauration : fichier altéré refusé');
   dialogs.length = 0; await restoreIn('/tmp/crypt-bk-active.json', PASS);
-  ok(await P2.evaluate(() => DOCS.all().length === 2 && DOCS.all().every(d => d.pages[0].blob.size > 100) && IDENT.crew().length === 3 && IDENT.crew()[0].idNo === 'EH-PIECE-4242'), 'restauration sur profil vierge : 2 documents et l’équipage restitués après saisie de la phrase');
-  ok(/Sauvegarde restaurée : 2/.test(dialogs.join()), 'restauration : message de confirmation (' + dialogs.filter(x => /restaur/i.test(x)).join(' / ').slice(0, 80) + ')');
+  ok(await P2.evaluate(() => DOCS.all().length === 3 && DOCS.all().every(d => !d.pages.length || d.pages[0].blob.size > 100) && IDENT.crew().length === 3 && IDENT.crew()[0].idNo === 'EH-PIECE-4242'), 'restauration sur profil vierge : 2 documents et l’équipage restitués après saisie de la phrase');
+  ok(/Sauvegarde restaurée : 3/.test(dialogs.join()), 'restauration : message de confirmation (' + dialogs.filter(x => /restaur/i.test(x)).join(' / ').slice(0, 80) + ')');
   /* ---- sauvegarde protégée par phrase (chiffrement inactif) ---- */
   await P2.evaluate(() => IDENT.setBk(true));
   const dp = P2.waitForEvent('download'); const pr2 = P2.evaluate(() => download('carnet-sauvegarde.json', '{"v":2}', 'application/json')); await pause(600);
@@ -182,7 +182,7 @@ async function wizard(P, T, shots, vp) {
   const j2 = JSON.parse(f2); ok(j2.secure && j2.secure.src === 'file' && !j2.ident && !j2.docs && !W.some(x => f2.includes(x)), 'sauvegarde protégée par phrase : section chiffrée, aucun témoin en clair');
   const T3 = await start({ vp: { width: 1440, height: 900 } }); const P3 = T3.P; P3.on('dialog', d => d.dismiss());
   await P3.setInputFiles('#bImport', '/tmp/crypt-bk-file.json'); await pause(600); await P3.fill('.mbm input[type=password]', 'hunter2 hunter2 hunter2'); await P3.click('.mbm button:has-text("Ouvrir la sauvegarde")'); await pause(4500);
-  ok(await P3.evaluate(() => DOCS.all().length === 2 && IDENT.crew().length === 3 && !CRY.active()), 'restauration d’un fichier protégé par phrase sur un profil vierge : données lisibles');
+  ok(await P3.evaluate(() => DOCS.all().length === 3 && IDENT.crew().length === 3 && !CRY.active()), 'restauration d’un fichier protégé par phrase sur un profil vierge : données lisibles');
   ok(T3.errs.length === 0 && T2.errs.length === 0, 'aucune erreur JavaScript (profils de restauration) ' + T2.errs.concat(T3.errs).join('|')); await T3.stop(); await T2.stop();
   /* ---- WebCrypto absent ---- */
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
