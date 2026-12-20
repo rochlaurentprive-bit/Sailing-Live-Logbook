@@ -2112,10 +2112,12 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
   <div class="card hide" id="fxCard" style="margin:0;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.4)">
     <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fxZone" style="width:auto"> Météo de la zone affichée (sans routage)</label>
     <div id="fxZoneRow" class="hide" style="margin-bottom:10px"><div class="row"><button class="b sec" id="fxReload">Charger cette zone</button></div><div class="mut" id="fxZst" style="margin-top:4px">Utilise les modèles choisis dans l'onglet Routage.</div></div>
-    <div class="row"><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option></select>
+    <div class="row"><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="gust">Rafales (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option><option value="pres">Pression (isobares)</option></select>
     <button class="b sec" id="fxPlay" style="width:52px">▶︎</button></div>
+    <select id="fxMode" style="margin-top:8px" aria-label="Affichage de la couche"><option value="auto">Affichage : automatique</option><option value="particles">Particules animées</option><option value="arrows">Flèches fixes</option></select>
     <input type="range" id="fxT" min="0" max="48" value="0" style="margin-top:8px;padding:0">
     <div class="mut" id="fxLbl" style="margin-top:4px"></div>
+    <div class="mut" id="fxSrc" style="margin-top:2px;font-size:11.5px"></div>
     <div class="row noprint depWxR hide"><button class="b sec" type="button" data-depwx="map" id="depWxMap" disabled>Consigner dans le journal</button><span class="mut depWxMsg" role="status" aria-live="polite"></span></div>
   </div>
     <div class="card hide" id="rwCard" style="margin:8px 0 0;padding:8px">
@@ -2166,6 +2168,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="f"><label for="rT">Départ le</label><input id="rT" type="datetime-local"></div>
     <div class="f"><label for="rCruise">Vitesse de croisière (nœuds)</label><input id="rCruise" type="number" step="0.1" class="num"></div>
     <div class="mut w2" id="rGribNote"></div>
+    <div class="mut w2" id="rWxInfo" role="status"></div>
     <div class="f"><label for="rWx">Modèle météo (vent)</label><select id="rWx"></select></div>
     <div class="f"><label for="rWave">Modèle de vagues / houle</label><select id="rWave"></select></div>
     <div class="f"><label for="rMotor">Moteur si vent inférieur à (nœuds, 0 = jamais)</label><input id="rMotor" type="number" step="1" value="5" class="num"></div>
@@ -2497,13 +2500,23 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="mut" style="margin-top:6px">Pour surveiller, l’appli doit rester ouverte et l’appareil alimenté. Aide à la veille, pas un système de sécurité.</div>
     </div>
   </div></details>
-  <details class="sg" data-g="route"><summary>Routage et météo (Windy)</summary><div class="sgb">
+  <details class="sg" data-g="route"><summary>Routage et météo</summary><div class="sgb">
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sAvoid" style="width:auto"> Éviter les terres</label>
     <label>Profondeur minimale à respecter (mètres, 0 = ignorer)</label><input id="sMinDepth" type="number" step="0.1" min="0">
     <div class="mut">Tirant d'eau + marge de sécurité. Données EMODnet (mers d'Europe, résolution selon la taille de la zone), hauteur par rapport au zéro des cartes : à vérifier sur une carte marine officielle.</div>
+    <label for="sWxProv">Source des prévisions</label><select id="sWxProv"><option value="openmeteo">Open-Meteo (gratuit, sans clé, pas horaire)</option><option value="windy">Windy (option : clé payante)</option></select>
+    <div class="mut" id="sWxProvNote"></div>
+    <label for="sWxModel">Modèle météo</label><select id="sWxModel"></select>
+    <div class="mut" id="sWxModelInfo"></div>
+    <label for="sWxModel2">Comparer avec un second modèle (courbes de vent)</label><select id="sWxModel2"></select>
+    <label for="sWxDays">Horizon des prévisions</label><select id="sWxDays"><option value="3">3 jours</option><option value="5">5 jours</option><option value="7">7 jours</option><option value="10">10 jours</option><option value="16">16 jours (selon le modèle)</option></select>
+    <div class="mut">Si le modèle choisi ne couvre pas ta position ou l’horizon demandé, l’appli bascule sur « Automatique » et l’indique à l’écran.</div>
+    <div class="mut" id="sWxUsed"></div>
+    <div class="mut">Accès gratuit d'Open-Meteo réservé à l'usage non commercial, sans garantie de service, données sous licence CC BY 4.0.</div>
+    <details style="margin:8px 0"><summary class="mut" style="min-height:44px;display:flex;align-items:center">Option : clés Windy (payantes)</summary>
     <label>Windy : clé Point Forecast (routage)</label><input id="sKPoint" type="password" autocomplete="off">
     <label>Windy : clé Map Forecast (carte)</label><input id="sKMap" type="password" autocomplete="off">
-    <div class="mut">Les clés restent sur cet appareil (stockage local du navigateur).</div>
+    <div class="mut">Les clés restent sur cet appareil (stockage local du navigateur). Windy n’est pas nécessaire : Open-Meteo suffit.</div></details>
     <label>Tirant d'eau du bateau (mètres)</label><input id="rtDraft" type="number" step="0.1" min="0">
     <label>Marge de sécurité sous la quille (mètres)</label><input id="rtMargin" type="number" step="0.1" min="0">
     <div class="mut">Le routage évite la terre et les fonds inférieurs à tirant d'eau + marge. Le champ « Profondeur minimale » ci-dessus reste un plancher si tu y mets une valeur plus grande.</div>
@@ -2520,7 +2533,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
   </div></details>
 
   <details class="sg" data-g="grib"><summary>Météo GRIB (fichiers importés)</summary><div class="sgb">
-    <div class="mut" style="margin:6px 0 10px">Importe des fichiers GRIB pour naviguer sans Internet. Ils remplacent Windy pour le routage, l'état de mer et la 3D, là où ils couvrent la zone.</div>
+    <div class="mut" style="margin:6px 0 10px">Importe des fichiers GRIB pour naviguer sans Internet. Ils ont priorité sur les prévisions en ligne pour le routage, l'état de mer et la 3D, là où ils couvrent la zone.</div>
     <label>Origine du fichier</label>
     <select id="gribSrc"></select>
     <div class="mut" id="gribHow" style="margin:6px 0"></div>
@@ -2528,7 +2541,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <input type="file" id="gribFile" multiple class="hide">
     <div class="mut" id="gribMsg" style="white-space:pre-wrap;margin-top:6px"></div>
     <div id="gribList" style="margin-top:10px"></div>
-    <div id="gribUseRow" class="hide"><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="gribUse" style="width:auto"> Utiliser les GRIB importés (sinon Windy)</label></div>
+    <div id="gribUseRow" class="hide"><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="gribUse" style="width:auto"> Utiliser les GRIB importés (sinon les prévisions en ligne)</label></div>
     <div class="mut" style="margin-top:10px">Formats gérés : GRIB 1 et GRIB 2, grille latitude/longitude régulière, compression simple ou complexe. Non gérés : JPEG 2000, PNG et CCSDS (ré-exporte alors le fichier en GRIB « simple »). Vent 10 m, rafales, pression, vagues, houle et courant sont lus.</div>
   </div></details>
   <details class="sg" data-g="auto"><summary>Enregistrement automatique</summary><div class="sgb">
@@ -5179,7 +5192,7 @@ Léger|Licht|Light|Leicht|Ligero
 Moyen|Gemiddeld|Medium|Mittel|Medio
 Fort|Sterk|Strong|Stark|Fuerte
 L'alerte MOB vibre toujours à pleine puissance.|De MOB-alarm trilt altijd op volle kracht.|The MOB alert always vibrates at full strength.|Der MOB-Alarm vibriert immer mit voller Stärke.|La alerta MOB siempre vibra a máxima potencia.
-Routage et météo (Windy)|Routering en weer (Windy)|Routing and weather (Windy)|Routenplanung und Wetter (Windy)|Rutas y meteorología (Windy)
+Routage et météo|Routering en weer|Routing and weather|Routenplanung und Wetter|Rutas y meteorología
 Enregistrement automatique|Automatische registratie|Automatic recording|Automatische Aufzeichnung|Registro automático
 Diagnostic et log|Diagnose en log|Diagnostics and log|Diagnose und Protokoll|Diagnóstico y registro
 Enregistrer|Opslaan|Save|Speichern|Guardar
@@ -5554,7 +5567,7 @@ Sur le Cerbo : Réglages › Services › MQTT sur LAN (activé).|Op de Cerbo: I
 Vues 3D : voiles animées (réglées selon le vent, rangées au moteur ou à l'arrêt)|3D-weergaven: bewegende zeilen (afgesteld op de wind, gestreken onder motor of bij stilstand)|3D views: animated sails (trimmed to the wind, furled under engine or at rest)|3D-Ansichten: animierte Segel (nach dem Wind getrimmt, unter Motor oder im Stand eingerollt)|Vistas 3D: velas animadas (reguladas según el viento, recogidas con motor o parado)
 Vues 3D : remous de l'hélice quand le moteur tourne|3D-weergaven: schroefwater wanneer de motor draait|3D views: propeller wake when the engine runs|3D-Ansichten: Schraubenwasser, wenn der Motor läuft|Vistas 3D: estela de la hélice con el motor en marcha
 Météo GRIB (fichiers importés)|GRIB-weer (geïmporteerde bestanden)|GRIB weather (imported files)|GRIB-Wetter (importierte Dateien)|Meteo GRIB (archivos importados)
-Importe des fichiers GRIB pour naviguer sans Internet. Ils remplacent Windy pour le routage, l'état de mer et la 3D, là où ils couvrent la zone.|Importeer GRIB-bestanden om zonder internet te varen. Ze vervangen Windy voor routering, zeegang en 3D, waar ze het gebied dekken.|Import GRIB files to sail without internet. They replace Windy for routing, sea state and 3D wherever they cover the area.|Importiere GRIB-Dateien, um ohne Internet zu segeln. Sie ersetzen Windy für Routing, Seegang und 3D, wo sie das Gebiet abdecken.|Importa archivos GRIB para navegar sin Internet. Sustituyen a Windy para las rutas, el estado de la mar y el 3D donde cubren la zona.
+Importe des fichiers GRIB pour naviguer sans Internet. Ils ont priorité sur les prévisions en ligne pour le routage, l'état de mer et la 3D, là où ils couvrent la zone.|Ze hebben voorrang op de online voorspellingen voor routering, zeegang en 3D, waar ze het gebied dekken.|They take priority over the online forecasts for routing, sea state and 3D wherever they cover the area.|Sie haben Vorrang vor den Online-Vorhersagen für Routing, Seegang und 3D, wo sie das Gebiet abdecken.|Tienen prioridad sobre los pronósticos en línea para las rutas, el estado de la mar y el 3D donde cubren la zona.
 Origine du fichier|Herkomst van het bestand|File source|Herkunft der Datei|Origen del archivo
 Autre logiciel (OpenCPN, Météo Consult…)|Andere software (OpenCPN, Météo Consult…)|Other software (OpenCPN, Météo Consult…)|Andere Software (OpenCPN, Météo Consult …)|Otro programa (OpenCPN, Météo Consult…)
 Dans Squid (logiciel de Great Circle, Rixensart), exporte les prévisions (vent, vagues, courant) au format GRIB, puis importe le fichier ici.|Exporteer in Squid (software van Great Circle, Rixensart) de voorspellingen (wind, golven, stroom) in GRIB-formaat en importeer het bestand hier.|In Squid (Great Circle software, Rixensart), export the forecasts (wind, waves, current) in GRIB format, then import the file here.|Exportiere in Squid (Software von Great Circle, Rixensart) die Vorhersagen (Wind, Wellen, Strom) im GRIB-Format und importiere die Datei hier.|En Squid (programa de Great Circle, Rixensart), exporta las previsiones (viento, olas, corriente) en formato GRIB y luego importa el archivo aquí.
@@ -5731,7 +5744,7 @@ Prod.|Prod.|Prod.|Erz.|Prod.
 Ciel|Lucht|Sky|Himmel|Cielo
 Nav.|Vaart|Sail|Fahrt|Nav.
 Mini|Min.|Min.|Min.|Mín.
-Wh par jour. Ciel : nébulosité moyenne (prévision Windy ou démo).|Wh per dag. Lucht: gemiddelde bewolking (Windy-voorspelling of demo).|Wh per day. Sky: average cloud cover (Windy forecast or demo).|Wh pro Tag. Himmel: mittlere Bewölkung (Windy-Vorhersage oder Demo).|Wh por día. Cielo: nubosidad media (previsión de Windy o demo).
+Wh par jour. Ciel : nébulosité moyenne (prévision météo en ligne ou démo).|Wh per dag. Lucht: gemiddelde bewolking (online weersvoorspelling of demo).|Wh per day. Sky: average cloud cover (online weather forecast or demo).|Wh pro Tag. Himmel: mittlere Bewölkung (Online-Wettervorhersage oder Demo).|Wh por día. Cielo: nubosidad media (previsión meteorológica en línea o demo).
 Période précédente|Vorige periode|Previous period|Vorheriger Zeitraum|Periodo anterior
 Période suivante|Volgende periode|Next period|Nächster Zeitraum|Periodo siguiente
 Mon passage|Mijn overtocht|My passage|Meine Passage|Mi travesía
@@ -5754,7 +5767,7 @@ Batteries vides avant l’arrivée.|Accu's leeg vóór aankomst.|Batteries empty
 réserve {1} %|reserve {1} %|reserve {1} %|Reserve {1} %|reserva {1} %
 départ {1} h|vertrek {1} u|departure {1} h|Abfahrt {1} Uhr|salida {1} h
 Production solaire attendue : {1} Wh par jour (d'après {2} jours de ton historique). Batteries : {3} Ah (réglable dans les Réglages).|Verwachte zonneproductie: {1} Wh per dag (op basis van {2} dagen uit je historiek). Accu's: {3} Ah (instelbaar in Instellingen).|Expected solar production: {1} Wh per day (based on {2} days of your history). Batteries: {3} Ah (adjustable in Settings).|Erwarteter Solarertrag: {1} Wh pro Tag (nach {2} Tagen deines Verlaufs). Batterien: {3} Ah (in den Einstellungen änderbar).|Producción solar prevista: {1} Wh al día (según {2} días de tu historial). Baterías: {3} Ah (ajustable en Ajustes).
-Utiliser la prévision Windy (indisponible : clé Windy Point Forecast et position GPS requises)|Windy-voorspelling gebruiken (niet beschikbaar: Windy Point Forecast-sleutel en gps-positie vereist)|Use the Windy forecast (unavailable: Windy Point Forecast key and GPS position required)|Windy-Vorhersage verwenden (nicht verfügbar: Windy-Point-Forecast-Schlüssel und GPS-Position nötig)|Usar la previsión de Windy (no disponible: se necesita clave Windy Point Forecast y posición GPS)
+Utiliser la prévision météo (indisponible : position GPS et accès aux prévisions requis)|Weersvoorspelling gebruiken (niet beschikbaar: gps-positie en toegang tot de voorspellingen vereist)|Use the weather forecast (unavailable: GPS position and access to the forecasts required)|Wettervorhersage verwenden (nicht verfügbar: GPS-Position und Zugriff auf die Vorhersagen nötig)|Usar la previsión meteorológica (no disponible: se necesita posición GPS y acceso a las previsiones)
 Surveiller ce passage|Deze overtocht bewaken|Monitor this passage|Diese Passage überwachen|Vigilar esta travesía
 Pendant le passage, une alarme te prévient si, au rythme réel, la charge doit passer sous ta réserve avant l'arrivée.|Tijdens de overtocht waarschuwt een alarm je als de lading op het werkelijke tempo onder je reserve zakt vóór aankomst.|During the passage, an alarm warns you if, at the real pace, the charge will drop below your reserve before arrival.|Während der Passage warnt dich ein Alarm, wenn die Ladung im realen Tempo vor der Ankunft unter deine Reserve fallen wird.|Durante la travesía, una alarma te avisa si, al ritmo real, la carga bajará de tu reserva antes de llegar.
 Ce mois-ci|Deze maand|This month|Diesen Monat|Este mes
@@ -6625,6 +6638,119 @@ Distance surface (loch)|Afstand door het water (log)|Distance through water (log
 Temps en route|Tijd onderweg|Time underway|Zeit unterwegs|Tiempo en marcha
 Temps à l’arrêt|Tijd stilstaand|Time stopped|Zeit im Stillstand|Tiempo parado
 // @@/BOARDS-RAW
+@@WXSRC-RAW-START
+Source des prévisions|Bron van de voorspellingen|Forecast source|Quelle der Vorhersagen|Fuente de las previsiones
+Open-Meteo (gratuit, sans clé, pas horaire)|Open-Meteo (gratis, zonder sleutel, uurstappen)|Open-Meteo (free, no key, hourly steps)|Open-Meteo (kostenlos, ohne Schlüssel, stündlich)|Open-Meteo (gratis, sin clave, pasos horarios)
+Windy (option : clé payante)|Windy (optie: betaalde sleutel)|Windy (option: paid key)|Windy (Option: kostenpflichtiger Schlüssel)|Windy (opción: clave de pago)
+Modèle météo|Weermodel|Weather model|Wettermodell|Modelo meteorológico
+Comparer avec un second modèle (courbes de vent)|Vergelijken met een tweede model (windgrafieken)|Compare with a second model (wind curves)|Mit einem zweiten Modell vergleichen (Windkurven)|Comparar con un segundo modelo (curvas de viento)
+Horizon des prévisions|Voorspellingshorizon|Forecast horizon|Vorhersagehorizont|Horizonte de las previsiones
+3 jours|3 dagen|3 days|3 Tage|3 días
+5 jours|5 dagen|5 days|5 Tage|5 días
+7 jours|7 dagen|7 days|7 Tage|7 días
+10 jours|10 dagen|10 days|10 Tage|10 días
+16 jours (selon le modèle)|16 dagen (afhankelijk van het model)|16 days (depending on the model)|16 Tage (je nach Modell)|16 días (según el modelo)
+Si le modèle choisi ne couvre pas ta position ou l’horizon demandé, l’appli bascule sur « Automatique » et l’indique à l’écran.|Dekt het gekozen model je positie of de gevraagde horizon niet, dan schakelt de app over op “Automatisch” en meldt dat op het scherm.|If the chosen model does not cover your position or the requested horizon, the app switches to “Automatic” and says so on screen.|Deckt das gewählte Modell deine Position oder den gewünschten Horizont nicht ab, wechselt die App auf „Automatisch“ und zeigt das auf dem Bildschirm an.|Si el modelo elegido no cubre tu posición o el horizonte pedido, la aplicación pasa a «Automático» y lo indica en pantalla.
+Accès gratuit d'Open-Meteo réservé à l'usage non commercial, sans garantie de service, données sous licence CC BY 4.0.|Het gratis Open-Meteo-toegang is alleen voor niet-commercieel gebruik, zonder servicegarantie, gegevens onder CC BY 4.0-licentie.|Free Open-Meteo access is reserved for non-commercial use, with no service guarantee; data under the CC BY 4.0 licence.|Der kostenlose Open-Meteo-Zugang ist nur für nicht kommerzielle Nutzung, ohne Dienstgarantie; Daten unter CC-BY-4.0-Lizenz.|El acceso gratuito a Open-Meteo está reservado al uso no comercial, sin garantía de servicio; datos bajo licencia CC BY 4.0.
+Option : clés Windy (payantes)|Optie: Windy-sleutels (betaald)|Option: Windy keys (paid)|Option: Windy-Schlüssel (kostenpflichtig)|Opción: claves de Windy (de pago)
+Les clés restent sur cet appareil (stockage local du navigateur). Windy n’est pas nécessaire : Open-Meteo suffit.|De sleutels blijven op dit toestel (lokale opslag van de browser). Windy is niet nodig: Open-Meteo volstaat.|The keys stay on this device (the browser's local storage). Windy is not required: Open-Meteo is enough.|Die Schlüssel bleiben auf diesem Gerät (lokaler Speicher des Browsers). Windy ist nicht nötig: Open-Meteo genügt.|Las claves se quedan en este dispositivo (almacenamiento local del navegador). Windy no es necesario: Open-Meteo basta.
+Open-Meteo est gratuit et horaire : tu peux y passer sans clé.|Open-Meteo is gratis en uurlijks: je kunt zonder sleutel overstappen.|Open-Meteo is free and hourly: you can switch to it without a key.|Open-Meteo ist kostenlos und stündlich: du kannst ohne Schlüssel dorthin wechseln.|Open-Meteo es gratuito y horario: puedes pasarte sin clave.
+Aucun|Geen|None|Keines|Ninguno
+Automatique (meilleur modèle pour la zone)|Automatisch (beste model voor het gebied)|Automatic (best model for the area)|Automatisch (bestes Modell für das Gebiet)|Automático (mejor modelo para la zona)
+Open-Meteo choisit, heure par heure, le modèle le plus fin disponible à cet endroit et complète avec des modèles plus larges. Recommandé.|Open-Meteo kiest uur na uur het fijnste model dat daar beschikbaar is en vult aan met grovere modellen. Aanbevolen.|Open-Meteo picks, hour by hour, the finest model available at that spot and fills the gaps with coarser ones. Recommended.|Open-Meteo wählt Stunde für Stunde das feinste dort verfügbare Modell und ergänzt mit gröberen. Empfohlen.|Open-Meteo elige, hora a hora, el modelo más fino disponible en ese lugar y completa con modelos más amplios. Recomendado.
+HARMONIE-AROME (KNMI)|HARMONIE-AROME (KNMI)|HARMONIE-AROME (KNMI)|HARMONIE-AROME (KNMI)|HARMONIE-AROME (KNMI)
+Pays-Bas et Belgique 2 km ; Europe du Nord et du Centre jusqu’à l’Islande 5,5 km. Haute résolution sur 2,5 jours, puis relais par ECMWF IFS jusqu’à 15 jours. Mise à jour toutes les heures.|Nederland en België 2 km; Noord- en Midden-Europa tot IJsland 5,5 km. Hoge resolutie over 2,5 dagen, daarna overgenomen door ECMWF IFS tot 15 dagen. Elk uur bijgewerkt.|Netherlands and Belgium 2 km; Northern and Central Europe up to Iceland 5.5 km. High resolution for 2.5 days, then handed over to ECMWF IFS up to 15 days. Updated every hour.|Niederlande und Belgien 2 km; Nord- und Mitteleuropa bis Island 5,5 km. Hohe Auflösung über 2,5 Tage, danach übernimmt ECMWF IFS bis 15 Tage. Stündlich aktualisiert.|Países Bajos y Bélgica 2 km; norte y centro de Europa hasta Islandia 5,5 km. Alta resolución durante 2,5 días, luego relevo de ECMWF IFS hasta 15 días. Actualización cada hora.
+ICON (DWD)|ICON (DWD)|ICON (DWD)|ICON (DWD)|ICON (DWD)
+ICON-D2 2,1 km (Europe centrale, 48 h), ICON-EU 6,5 km (Europe, 5 jours), ICON mondial 13 km (7,5 jours). Mise à jour toutes les 3 à 6 heures.|ICON-D2 2,1 km (Midden-Europa, 48 u), ICON-EU 6,5 km (Europa, 5 dagen), ICON wereldwijd 13 km (7,5 dagen). Elke 3 tot 6 uur bijgewerkt.|ICON-D2 2.1 km (Central Europe, 48 h), ICON-EU 6.5 km (Europe, 5 days), global ICON 13 km (7.5 days). Updated every 3 to 6 hours.|ICON-D2 2,1 km (Mitteleuropa, 48 h), ICON-EU 6,5 km (Europa, 5 Tage), globales ICON 13 km (7,5 Tage). Alle 3 bis 6 Stunden aktualisiert.|ICON-D2 2,1 km (Europa central, 48 h), ICON-EU 6,5 km (Europa, 5 días), ICON global 13 km (7,5 días). Actualización cada 3 a 6 horas.
+AROME / ARPEGE (Météo-France)|AROME / ARPEGE (Météo-France)|AROME / ARPEGE (Météo-France)|AROME / ARPEGE (Météo-France)|AROME / ARPEGE (Météo-France)
+AROME 1,5 à 2,5 km (France et environs, 2 jours), puis ARPEGE Europe 11 km et monde 25 km (4 jours). Mise à jour toutes les 3 à 6 heures.|AROME 1,5 tot 2,5 km (Frankrijk en omgeving, 2 dagen), daarna ARPEGE Europa 11 km en wereld 25 km (4 dagen). Elke 3 tot 6 uur bijgewerkt.|AROME 1.5 to 2.5 km (France and surroundings, 2 days), then ARPEGE Europe 11 km and world 25 km (4 days). Updated every 3 to 6 hours.|AROME 1,5 bis 2,5 km (Frankreich und Umgebung, 2 Tage), danach ARPEGE Europa 11 km und Welt 25 km (4 Tage). Alle 3 bis 6 Stunden aktualisiert.|AROME 1,5 a 2,5 km (Francia y alrededores, 2 días), luego ARPEGE Europa 11 km y mundo 25 km (4 días). Actualización cada 3 a 6 horas.
+Met Office (Royaume-Uni)|Met Office (Verenigd Koninkrijk)|Met Office (United Kingdom)|Met Office (Vereinigtes Königreich)|Met Office (Reino Unido)
+UKV 2 km (Royaume-Uni et Irlande, 2 jours), modèle mondial 10 km (7 jours).|UKV 2 km (Verenigd Koninkrijk en Ierland, 2 dagen), wereldmodel 10 km (7 dagen).|UKV 2 km (United Kingdom and Ireland, 2 days), global model 10 km (7 days).|UKV 2 km (Vereinigtes Königreich und Irland, 2 Tage), Globalmodell 10 km (7 Tage).|UKV 2 km (Reino Unido e Irlanda, 2 días), modelo global 10 km (7 días).
+ECMWF IFS (mondial)|ECMWF IFS (wereldwijd)|ECMWF IFS (global)|ECMWF IFS (global)|ECMWF IFS (mundial)
+IFS HRES 9 km, mondial, 15 jours. Données natives toutes les heures jusqu’à 90 h, puis toutes les 3 à 6 h (valeurs horaires interpolées). 4 mises à jour par jour.|IFS HRES 9 km, wereldwijd, 15 dagen. Oorspronkelijke gegevens elk uur tot 90 u, daarna elke 3 tot 6 u (uurwaarden geïnterpoleerd). 4 updates per dag.|IFS HRES 9 km, global, 15 days. Native data every hour up to 90 h, then every 3 to 6 h (hourly values interpolated). 4 updates a day.|IFS HRES 9 km, global, 15 Tage. Originaldaten stündlich bis 90 h, danach alle 3 bis 6 h (Stundenwerte interpoliert). 4 Aktualisierungen pro Tag.|IFS HRES 9 km, mundial, 15 días. Datos nativos cada hora hasta 90 h, luego cada 3 a 6 h (valores horarios interpolados). 4 actualizaciones al día.
+GFS (NOAA, mondial)|GFS (NOAA, wereldwijd)|GFS (NOAA, global)|GFS (NOAA, global)|GFS (NOAA, mundial)
+Mondial 13 à 25 km, 16 jours, horaire jusqu’à 120 h puis toutes les 3 h. 4 mises à jour par jour.|Wereldwijd 13 tot 25 km, 16 dagen, elk uur tot 120 u, daarna elke 3 u. 4 updates per dag.|Global 13 to 25 km, 16 days, hourly up to 120 h then every 3 h. 4 updates a day.|Global 13 bis 25 km, 16 Tage, stündlich bis 120 h, danach alle 3 h. 4 Aktualisierungen pro Tag.|Mundial 13 a 25 km, 16 días, horario hasta 120 h y luego cada 3 h. 4 actualizaciones al día.
+Prévisions : {1}|Voorspellingen: {1}|Forecasts: {1}|Vorhersagen: {1}|Previsiones: {1}
+appels Open-Meteo aujourd’hui : {1} points en {2} requêtes (quota gratuit 10 000 par jour)|Open-Meteo-aanroepen vandaag: {1} punten in {2} verzoeken (gratis quotum 10 000 per dag)|Open-Meteo calls today: {1} points in {2} requests (free quota 10,000 a day)|Open-Meteo-Aufrufe heute: {1} Punkte in {2} Anfragen (kostenloses Kontingent 10 000 pro Tag)|llamadas a Open-Meteo hoy: {1} puntos en {2} solicitudes (cuota gratuita 10 000 al día)
+dernière erreur : {1}|laatste fout: {1}|last error: {1}|letzter Fehler: {1}|último error: {1}
+Vagues Open-Meteo Marine|Golven Open-Meteo Marine|Open-Meteo Marine waves|Wellen Open-Meteo Marine|Olas Open-Meteo Marine
+🗺 Carte du vent|🗺 Windkaart|🗺 Wind map|🗺 Windkarte|🗺 Mapa del viento
+Source : Open-Meteo|Bron: Open-Meteo|Source: Open-Meteo|Quelle: Open-Meteo|Fuente: Open-Meteo
+modèle|model|model|Modell|modelo
+run : non communiqué par l’API|run: niet doorgegeven door de API|run: not provided by the API|Lauf: von der API nicht mitgeteilt|pasada: no comunicada por la API
+téléchargé|gedownload|downloaded|heruntergeladen|descargado
+à l’instant|zojuist|just now|soeben|ahora mismo
+il y a {1}|{1} geleden|{1} ago|vor {1}|hace {1}
+Hors ligne : dernières prévisions reçues|Offline: laatst ontvangen voorspellingen|Offline: last forecasts received|Offline: zuletzt empfangene Vorhersagen|Sin conexión: últimas previsiones recibidas
+Prévisions périmées : ne pas les utiliser pour décider. Actualise dès que la connexion revient.|Verouderde voorspellingen: niet gebruiken om te beslissen. Ververs zodra er weer verbinding is.|Outdated forecasts: do not use them to decide. Refresh as soon as the connection is back.|Veraltete Vorhersagen: nicht für Entscheidungen verwenden. Aktualisiere, sobald die Verbindung wieder da ist.|Previsiones caducadas: no las uses para decidir. Actualiza en cuanto vuelva la conexión.
+Prévisions périmées|Verouderde voorspellingen|Outdated forecasts|Veraltete Vorhersagen|Previsiones caducadas
+Le modèle « {1} » ne couvre pas cette position ou cet horizon : repli automatique sur « Automatique (meilleur modèle) ».|Het model “{1}” dekt deze positie of horizon niet: automatisch teruggevallen op “Automatisch (beste model)”.|The model “{1}” does not cover this position or horizon: automatic fallback to “Automatic (best model)”.|Das Modell „{1}“ deckt diese Position oder diesen Horizont nicht ab: automatischer Wechsel auf „Automatisch (bestes Modell)“.|El modelo «{1}» no cubre esta posición o este horizonte: vuelta automática a «Automático (mejor modelo)».
+Le modèle « {1} » ne couvre pas cette zone ou cet horizon : repli automatique sur « Automatique (meilleur modèle) ».|Het model “{1}” dekt dit gebied of deze horizon niet: automatisch teruggevallen op “Automatisch (beste model)”.|The model “{1}” does not cover this area or horizon: automatic fallback to “Automatic (best model)”.|Das Modell „{1}“ deckt dieses Gebiet oder diesen Horizont nicht ab: automatischer Wechsel auf „Automatisch (bestes Modell)“.|El modelo «{1}» no cubre esta zona o este horizonte: vuelta automática a «Automático (mejor modelo)».
+Vagues indisponibles ici ({1}).|Golven hier niet beschikbaar ({1}).|Waves unavailable here ({1}).|Wellen hier nicht verfügbar ({1}).|Olas no disponibles aquí ({1}).
+Pas de données de vagues ici (terre, zone côtière ou hors couverture du modèle de mer).|Geen golfgegevens hier (land, kustzone of buiten het zeemodel).|No wave data here (land, coastal area or outside the sea model).|Keine Wellendaten hier (Land, Küstenzone oder außerhalb des Seemodells).|Sin datos de olas aquí (tierra, zona costera o fuera del modelo de mar).
+Le modèle ne prévoit que jusqu’à J+{1} : au-delà, pas de valeurs.|Het model voorspelt alleen tot D+{1}: daarna geen waarden.|The model only forecasts up to D+{1}: no values beyond.|Das Modell sagt nur bis T+{1} voraus: danach keine Werte.|El modelo solo prevé hasta D+{1}: más allá, sin valores.
+Deuxième modèle « {1} » indisponible ici.|Tweede model “{1}” hier niet beschikbaar.|Second model “{1}” unavailable here.|Zweites Modell „{1}“ hier nicht verfügbar.|Segundo modelo «{1}» no disponible aquí.
+Hors ligne|Offline|Offline|Offline|Sin conexión
+Open-Meteo ne répond pas (délai de 20 s dépassé)|Open-Meteo reageert niet (time-out van 20 s)|Open-Meteo is not responding (20 s timeout)|Open-Meteo antwortet nicht (Zeitlimit von 20 s überschritten)|Open-Meteo no responde (superado el plazo de 20 s)
+Open-Meteo injoignable (hors ligne, ou bloqué par le navigateur / CORS)|Open-Meteo onbereikbaar (offline of geblokkeerd door de browser / CORS)|Open-Meteo unreachable (offline, or blocked by the browser / CORS)|Open-Meteo nicht erreichbar (offline oder vom Browser blockiert / CORS)|Open-Meteo inaccesible (sin conexión o bloqueado por el navegador / CORS)
+réponse Open-Meteo inattendue|onverwacht antwoord van Open-Meteo|unexpected Open-Meteo response|unerwartete Open-Meteo-Antwort|respuesta inesperada de Open-Meteo
+réponse Open-Meteo Marine inattendue|onverwacht antwoord van Open-Meteo Marine|unexpected Open-Meteo Marine response|unerwartete Open-Meteo-Marine-Antwort|respuesta inesperada de Open-Meteo Marine
+Quota gratuit d’Open-Meteo presque atteint pour aujourd’hui : plus aucun appel avant demain (heure UTC).|Het gratis quotum van Open-Meteo is vandaag bijna op: geen aanroepen meer tot morgen (UTC).|The free Open-Meteo quota is almost used up for today: no more calls until tomorrow (UTC).|Das kostenlose Open-Meteo-Kontingent ist für heute fast erschöpft: keine Aufrufe mehr bis morgen (UTC).|La cuota gratuita de Open-Meteo casi se ha agotado hoy: no habrá más llamadas hasta mañana (UTC).
+Quota gratuit d’Open-Meteo presque atteint pour cette heure : réessaie plus tard.|Het gratis quotum van Open-Meteo is dit uur bijna op: probeer later opnieuw.|The free Open-Meteo quota is almost used up for this hour: try again later.|Das kostenlose Open-Meteo-Kontingent ist für diese Stunde fast erschöpft: versuche es später erneut.|La cuota gratuita de Open-Meteo casi se ha agotado esta hora: vuelve a intentarlo más tarde.
+Trop d’appels Open-Meteo en une minute : réessaie dans un instant.|Te veel Open-Meteo-aanroepen in één minuut: probeer het zo opnieuw.|Too many Open-Meteo calls in one minute: try again in a moment.|Zu viele Open-Meteo-Aufrufe in einer Minute: versuche es gleich erneut.|Demasiadas llamadas a Open-Meteo en un minuto: inténtalo de nuevo en un momento.
+Quota gratuit d’Open-Meteo dépassé ({1}) : nouvel essai possible à {2}. Les dernières prévisions restent affichées.|Het gratis quotum van Open-Meteo is overschreden ({1}): opnieuw proberen kan om {2}. De laatste voorspellingen blijven zichtbaar.|The free Open-Meteo quota is exceeded ({1}): you can retry at {2}. The last forecasts stay displayed.|Das kostenlose Open-Meteo-Kontingent ist überschritten ({1}): erneuter Versuch ab {2} möglich. Die letzten Vorhersagen bleiben sichtbar.|Se ha superado la cuota gratuita de Open-Meteo ({1}): podrás reintentarlo a las {2}. Las últimas previsiones siguen visibles.
+minute|minuut|minute|Minute|minuto
+heure|uur|hour|Stunde|hora
+jour|dag|day|Tag|día
+limite|limiet|limit|Limit|límite
+Aucune donnée de vent pour cette zone avec ce modèle.|Geen winddata voor dit gebied met dit model.|No wind data for this area with this model.|Keine Winddaten für dieses Gebiet mit diesem Modell.|Sin datos de viento para esta zona con este modelo.
+Open-Meteo est gratuit et ne demande aucune clé, mais il faut une connexion Internet. Les prévisions déjà reçues s’affichent ensuite avec leur âge, même hors ligne.|Open-Meteo is gratis en vraagt geen sleutel, maar er is internet nodig. Eerder ontvangen voorspellingen blijven zichtbaar met hun leeftijd, ook offline.|Open-Meteo is free and needs no key, but it needs an Internet connection. Forecasts already received are then shown with their age, even offline.|Open-Meteo ist kostenlos und braucht keinen Schlüssel, aber eine Internetverbindung. Bereits empfangene Vorhersagen werden dann mit ihrem Alter angezeigt, auch offline.|Open-Meteo es gratuito y no necesita clave, pero hace falta conexión a Internet. Las previsiones ya recibidas se muestran luego con su antigüedad, incluso sin conexión.
+Trait fin violet : vent du second modèle|Dunne paarse lijn: wind van het tweede model|Thin purple line: wind from the second model|Dünne violette Linie: Wind des zweiten Modells|Línea fina violeta: viento del segundo modelo
+Tableau (toutes les heures)|Tabel (elk uur)|Table (every hour)|Tabelle (stündlich)|Tabla (cada hora)
+Pas de 3 h|Stap van 3 u|3 h step|3-h-Schritt|Paso de 3 h
+Pas de 1 h|Stap van 1 u|1 h step|1-h-Schritt|Paso de 1 h
+Données Open-Meteo, licence CC BY 4.0|Open-Meteo-gegevens, licentie CC BY 4.0|Open-Meteo data, CC BY 4.0 licence|Open-Meteo-Daten, Lizenz CC BY 4.0|Datos de Open-Meteo, licencia CC BY 4.0
+Démo (sans clé, données fictives)|Demo (zonder sleutel, fictieve gegevens)|Demo (no key, fictitious data)|Demo (ohne Schlüssel, fiktive Daten)|Demo (sin clave, datos ficticios)
+Open-Meteo Marine (vagues et houle)|Open-Meteo Marine (golven en deining)|Open-Meteo Marine (waves and swell)|Open-Meteo Marine (Wellen und Dünung)|Open-Meteo Marine (olas y mar de fondo)
+Appels Open-Meteo pour ce calcul : {1} ({2} points, {3}, grille {4}×{5}, pas {6}°)|Open-Meteo-aanroepen voor deze berekening: {1} ({2} punten, {3}, raster {4}×{5}, stap {6}°)|Open-Meteo calls for this calculation: {1} ({2} points, {3}, grid {4}×{5}, step {6}°)|Open-Meteo-Aufrufe für diese Berechnung: {1} ({2} Punkte, {3}, Raster {4}×{5}, Schritt {6}°)|Llamadas a Open-Meteo para este cálculo: {1} ({2} puntos, {3}, rejilla {4}×{5}, paso {6}°)
+vent et mer|wind en zee|wind and sea|Wind und See|viento y mar
+vent seul|alleen wind|wind only|nur Wind|solo viento
+quota gratuit : 10 000 par jour|gratis quotum: 10 000 per dag|free quota: 10,000 a day|kostenloses Kontingent: 10 000 pro Tag|cuota gratuita: 10 000 al día
+Météo : Open-Meteo|Weer: Open-Meteo|Weather: Open-Meteo|Wetter: Open-Meteo|Meteo: Open-Meteo
+Météo : Windy|Weer: Windy|Weather: Windy|Wetter: Windy|Meteo: Windy
+Météo : GRIB importés|Weer: geïmporteerde GRIB|Weather: imported GRIB|Wetter: importierte GRIB|Meteo: GRIB importados
+repli automatique sur « Automatique »|automatisch teruggevallen op “Automatisch”|automatic fallback to “Automatic”|automatischer Wechsel auf „Automatisch“|vuelta automática a «Automático»
+téléchargée à {1}|gedownload om {1}|downloaded at {1}|heruntergeladen um {1}|descargada a las {1}
+heure du run non communiquée par l’API|tijdstip van de run niet doorgegeven door de API|run time not provided by the API|Laufzeit von der API nicht mitgeteilt|hora de la pasada no comunicada por la API
+{1} points, pas horaire|{1} punten, uurstappen|{1} points, hourly steps|{1} Punkte, Stundenschritte|{1} puntos, pasos horarios
+HORS LIGNE : dernier champ reçu|OFFLINE: laatst ontvangen veld|OFFLINE: last field received|OFFLINE: zuletzt empfangenes Feld|SIN CONEXIÓN: último campo recibido
+Hors ligne : dernier champ téléchargé {1}.|Offline: laatst gedownload veld {1}.|Offline: last downloaded field {1}.|Offline: zuletzt heruntergeladenes Feld {1}.|Sin conexión: último campo descargado {1}.
+Pas de données de vagues sur cette zone (terre ou hors couverture) : routage sans vagues.|Geen golfgegevens in dit gebied (land of buiten dekking): routering zonder golven.|No wave data in this area (land or outside coverage): routing without waves.|Keine Wellendaten in diesem Gebiet (Land oder außerhalb der Abdeckung): Routing ohne Wellen.|Sin datos de olas en esta zona (tierra o fuera de cobertura): ruta sin olas.
+Pas de données de courant sur cette zone : routage sans courant.|Geen stroomgegevens in dit gebied: routering zonder stroom.|No current data in this area: routing without current.|Keine Strömungsdaten in diesem Gebiet: Routing ohne Strömung.|Sin datos de corriente en esta zona: ruta sin corriente.
+Mer indisponible ({1}) : routage sans vagues ni courant.|Zee niet beschikbaar ({1}): routering zonder golven en stroom.|Sea data unavailable ({1}): routing without waves or current.|Seedaten nicht verfügbar ({1}): Routing ohne Wellen und Strömung.|Mar no disponible ({1}): ruta sin olas ni corriente.
+Météo Open-Meteo : {1}/{2} requêtes ({3} points)|Open-Meteo-weer: {1}/{2} verzoeken ({3} punten)|Open-Meteo weather: {1}/{2} requests ({3} points)|Open-Meteo-Wetter: {1}/{2} Anfragen ({3} Punkte)|Meteo Open-Meteo: {1}/{2} solicitudes ({3} puntos)
+aucune source de prévisions : choisis Open-Meteo dans ⚙️ Réglages (gratuit, sans clé) ou importe un GRIB|geen voorspellingsbron: kies Open-Meteo in ⚙️ Instellingen (gratis, zonder sleutel) of importeer een GRIB|no forecast source: choose Open-Meteo in ⚙️ Settings (free, no key) or import a GRIB|keine Vorhersagequelle: wähle Open-Meteo unter ⚙️ Einstellungen (kostenlos, ohne Schlüssel) oder importiere ein GRIB|ninguna fuente de previsiones: elige Open-Meteo en ⚙️ Ajustes (gratis, sin clave) o importa un GRIB
+aucune source de prévisions (Réglages)|geen voorspellingsbron (Instellingen)|no forecast source (Settings)|keine Vorhersagequelle (Einstellungen)|ninguna fuente de previsiones (Ajustes)
+Utiliser les GRIB importés (sinon les prévisions en ligne)|Geïmporteerde GRIB gebruiken (anders de online voorspellingen)|Use the imported GRIB files (otherwise the online forecasts)|Importierte GRIB-Dateien verwenden (sonst die Online-Vorhersagen)|Usar los GRIB importados (si no, las previsiones en línea)
+Rafales (nœuds)|Windstoten (knopen)|Gusts (knots)|Böen (Knoten)|Rachas (nudos)
+Pression (isobares)|Luchtdruk (isobaren)|Pressure (isobars)|Luftdruck (Isobaren)|Presión (isobaras)
+Affichage : automatique|Weergave: automatisch|Display: automatic|Anzeige: automatisch|Visualización: automática
+Particules animées|Geanimeerde deeltjes|Animated particles|Animierte Partikel|Partículas animadas
+Flèches fixes|Vaste pijlen|Fixed arrows|Feste Pfeile|Flechas fijas
+Affichage de la couche|Weergave van de laag|Layer display|Anzeige der Ebene|Visualización de la capa
+Rafales|Windstoten|Gusts|Böen|Rachas
+force|kracht|force|Stärke|fuerza
+houle|deining|swell|Dünung|mar de fondo
+vers|naar|towards|nach|hacia
+nd|kn|kn|kn|nd
+isobares tous les|isobaren om de|isobars every|Isobaren alle|isobaras cada
+HORS LIGNE|OFFLINE|OFFLINE|OFFLINE|SIN CONEXIÓN
+PÉRIMÉ|VEROUDERD|OUTDATED|VERALTET|CADUCADO
+hors ligne|offline|offline|offline|sin conexión
+périmé|verouderd|outdated|veraltet|caducado
+données|gegevens|data|Daten|datos
+pression disponible seulement avec la source Open-Meteo|luchtdruk alleen beschikbaar met de bron Open-Meteo|pressure available only with the Open-Meteo source|Luftdruck nur mit der Quelle Open-Meteo verfügbar|presión disponible solo con la fuente Open-Meteo
+@@WXSRC-RAW-END
 `;
   const EX=new Map(),PAT=[];
   RAW.split('\n').forEach(l=>{const a=l.split('|');if(a.length!==5)return;const fr=a[0],t=a.slice(1);
@@ -7062,7 +7188,7 @@ function updGpsPill(){
   $('#gpsTest').innerHTML=lines.map(esc).join('<br>');
 }
 $('#gpsAsk').onclick=()=>{if(cfg.gpsSrc==='nmea'){cfg.gpsSrc='auto';$('#sGps').value='auto';saveCfg()}GPS.testing=true;GPS.err='';updGpsPill();startPhoneGps(true)};
-const updDiag=()=>{const e=$('#diag');if(!e)return;e.textContent=`Appli ${APPV} · ${NATIVE?'Android':MAC?'Mac':'navigateur'} · source ${cfg.src} · Capacitor ${window.Capacitor?(typeof window.Capacitor.registerPlugin==='function'?'registerPlugin':'Plugins'):'absent'}\nDonnées reçues : vitesse ${fresh('sog')?'oui':'non'}, vent ${fresh('tws')||fresh('aws')?'oui':'non'}, cap ${fresh('cog')||fresh('hdg')?'oui':'non'} · simulation ${simT?'active':'arrêtée'}\nVibration : ${HAP.msg}\nErreurs (${ERRLOG.length}) :\n`+(ERRLOG.length?ERRLOG.slice(-8).join('\n'):'aucune')};
+const updDiag=()=>{const e=$('#diag');if(!e)return;e.textContent=`Appli ${APPV} · ${NATIVE?'Android':MAC?'Mac':'navigateur'} · source ${cfg.src} · Capacitor ${window.Capacitor?(typeof window.Capacitor.registerPlugin==='function'?'registerPlugin':'Plugins'):'absent'}\nDonnées reçues : vitesse ${fresh('sog')?'oui':'non'}, vent ${fresh('tws')||fresh('aws')?'oui':'non'}, cap ${fresh('cog')||fresh('hdg')?'oui':'non'} · simulation ${simT?'active':'arrêtée'}\n${(()=>{try{return WXSRC.diag()}catch(e){return''}})()}\nVibration : ${HAP.msg}\nErreurs (${ERRLOG.length}) :\n`+(ERRLOG.length?ERRLOG.slice(-8).join('\n'):'aucune')};
 setInterval(()=>{updGpsPill();updDiag()},2000);updDiag();
 
 
@@ -7981,11 +8107,11 @@ function wxPick(){
 async function wxUpdate(){
   if(!WXCL||(cfg.b3wx===false&&cfg.b3wind===false)||WXS.busy)return;
   if(cfg.src==='demo'){wxPick();return}
-  if(!cfg.kPoint||!fresh('lat'))return;
+  if(!(cfg.kPoint||WXSRC.useOM())||!fresh('lat'))return;
   const moved=Math.abs(D.lat-WXS.lat)>0.25||Math.abs(D.lon-WXS.lon)>0.25;
   if(WXS.raw&&!moved&&Date.now()-WXS.at<30*60e3){wxPick();return}
   WXS.busy=true;WXS.at=Date.now();
-  try{WXS.raw=await windyPoint(D.lat,D.lon,'gfs',['lclouds','mclouds','hclouds','precip','wind']);WXS.lat=D.lat;WXS.lon=D.lon;WXS.err=''}
+  try{WXS.raw=await wxPoint(D.lat,D.lon,'gfs',['lclouds','mclouds','hclouds','precip','wind']);WXS.lat=D.lat;WXS.lon=D.lon;WXS.err=''}
   catch(e){WXS.raw=null;WXS.err=e.message}
   WXS.busy=false;wxPick();
 }
@@ -8012,12 +8138,12 @@ async function seaUpdate(){
   if(SEA.busy)return;
   if(cfg.src==='demo'){SEA.src='demo';SEA.err='';seaPick();return}
   SEA.src='windy';
-  if(!cfg.kPoint&&!GRIBS.on()){SEA.err='clé Windy Point Forecast absente (Réglages)';SEA.trains=[];return}
+  if(!wxSrcReady()){SEA.err='aucune source de prévisions (Réglages)';SEA.trains=[];return}
   if(!fresh('lat')){SEA.err='pas de position GPS';return}
   const moved=Math.abs(D.lat-SEA.lat)>0.25||Math.abs(D.lon-SEA.lon)>0.25;
   if(SEA.raw&&!moved&&Date.now()-SEA.at<30*60e3){seaPick();return}
   SEA.busy=true;SEA.at=Date.now();
-  try{const r=await windyPoint(D.lat,D.lon,cfg.seaModel||'gfsWave',['waves','windWaves','swell1','swell2']);SEA.lat=D.lat;SEA.lon=D.lon;SEA.raw=r;SEA.err=r?'':'pas de données de vagues ici'}
+  try{const r=await wxPoint(D.lat,D.lon,cfg.seaModel||'gfsWave',['waves','windWaves','swell1','swell2']);SEA.lat=D.lat;SEA.lon=D.lon;SEA.raw=r;SEA.err=r?'':'pas de données de vagues ici'}
   catch(e){SEA.err=e.message;SEA.raw=null}
   SEA.busy=false;seaPick();
 }
@@ -9354,6 +9480,7 @@ function renderMap(){
     else if(RW.open&&ok&&tap&&!tap.moved&&ptrs.size===1&&rwMapTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&phTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&aisTap(x,y)){}
+    else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&FX.layer!=='none'&&fxTap(x,y)){}   // une couche météo active : le toucher donne ses valeurs (sinon, objets marins / profondeur ci-dessous)
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&($('#mapDepth').checked||$('#mapSea').checked))mapObjTap(x,y);
     tap=null;ptrs.delete(e.pointerId);last=0;
   };
@@ -9367,33 +9494,57 @@ function renderMap(){
   addEventListener('resize',scheduleDraw);
 })();
 /* ---------- Météo animée sur la carte ---------- */
+/* ---------- Couche météo de la carte : dessinée par l'appli (aucun service payant) ----------
+   Champ interpolé (grille Open-Meteo, GRIB ou Windy → makeSampler) sur la zone visible. Couches : vent, rafales, vagues, houle, courant, pression (isobares).
+   Rendu : (a) particules animées (canvas séparé #mapFx, 30 images/s, traînées courtes, couleur = force Beaufort) ou (b) flèches fixes chiffrées (défaut sur téléphone, en économie d'énergie,
+   en thème rouge, et toujours si « réduire les animations » est actif). Aplats de couleur lissés, légende, âge et source des données, valeur au toucher.
+   Pause (zéro calcul) : onglet carte masqué, appli en arrière-plan, veille au mouillage active, rendu fixe. */
 let LAST=null,LAST_ROUTE=null,LAST_ZONE=null; // météo active : celle du dernier routage, ou celle de la zone affichée
 const setRouteMeteo=o=>{LAST_ROUTE=o;if(!FX.zone)LAST=o};
-const FX={layer:'none',t:0,playing:false,timer:0,raf:0,parts:[],key:'',field:null,zone:false};
-const FXRANGE={wind:[0,40],waves:[0,5],swell:[0,5],cur:[0,3]}, FXUNIT={wind:'nds',waves:'m',swell:'m',cur:'nds'};
-const FXNAME={wind:'Vent',waves:'Vagues',swell:'Houle',cur:'Courant'};
-const FXSPEED={wind:m=>0.5+0.08*m,waves:m=>0.5+0.5*m,swell:m=>0.5+0.5*m,cur:m=>0.5+0.9*m};
+const FX={layer:'none',t:0,playing:false,timer:0,raf:0,parts:[],key:'',field:null,zone:false,last:0,cost:0,n:0,k:1,paused:'',frames:0,off:null,pk:'',lx:null};
+const FXRANGE={wind:[0,40],gust:[0,50],waves:[0,5],swell:[0,5],cur:[0,3],pres:[990,1040]}, FXUNIT={wind:'nds',gust:'nds',waves:'m',swell:'m',cur:'nds',pres:'hPa'};
+const FXNAME={wind:'Vent',gust:'Rafales',waves:'Vagues',swell:'Houle',cur:'Courant',pres:'Pression'};
+const FXVEC={wind:1,gust:1,waves:1,swell:1,cur:1};   // couches qui ont une direction (particules et flèches) ; la pression n'a que des isobares
+const FXSPEED={wind:m=>1+0.16*m,gust:m=>1+0.14*m,waves:m=>1+1*m,swell:m=>1+1*m,cur:m=>1+1.8*m};   // pixels par image à 30 images/s
+const FXB=[[142,162,176],[111,179,214],[58,154,217],[47,177,196],[47,191,143],[127,200,62],[195,207,42],[240,196,49],[242,155,44],[238,106,42],[224,57,43],[194,31,90],[141,31,156]];   // échelle Beaufort 0 à 12
+const fxTheme=()=>document.documentElement.dataset.theme||'night';
+const fxReduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function fxModeEff(){
+  if(fxReduced())return'arrows';
+  if(cfg.fxMode==='particles'||cfg.fxMode==='arrows')return cfg.fxMode;
+  if(cfg.fluid==='eco'||fxTheme()==='red'||Math.min(innerWidth,innerHeight)<600)return'arrows';
+  return'particles';
+}
+function fxPal(){const th=fxTheme();return th==='red'?{bg:'rgba(20,3,3,.86)',tx:'#FF7A6A',halo:'rgba(7,0,0,.9)',ln:'#FF8C75'}:th==='day'?{bg:'rgba(255,255,255,.88)',tx:'#0B2236',halo:'rgba(255,255,255,.9)',ln:'#0B2236'}:{bg:'rgba(10,22,38,.8)',tx:'#EAF3FA',halo:'rgba(0,0,0,.6)',ln:'#EAF3FA'}}
+const fxCls=(layer,m)=>layer==='wind'||layer==='gust'?bft(m):null;
+function fxColor(layer,m,a){
+  const th=fxTheme(),n=fxCls(layer,m);
+  if(n!=null){if(th==='red')return`hsla(4,88%,${24+n*4}%,${a})`;const c=FXB[n],f=th==='day'?0.82:1;return`rgba(${Math.round(c[0]*f)},${Math.round(c[1]*f)},${Math.round(c[2]*f)},${a})`}
+  const[lo,hi]=FXRANGE[layer]||[0,5],x=Math.max(0,Math.min(1,(m-lo)/(hi-lo)));
+  return th==='red'?`hsla(4,88%,${22+x*46}%,${a})`:`hsla(${210-210*x},${th==='day'?85:90}%,${th==='day'?42:55}%,${a})`;
+}
 function fxVal(layer,s){
   let from,m;
+  if(layer==='pres'){return s.pres==null?null:{u:0,v:0,m:s.pres}}
   if(layer==='cur'){if(s.cu==null)return null;return{u:s.cu,v:s.cv,m:Math.hypot(s.cu,s.cv)}}
   if(layer==='wind'){if(s.tws==null)return null;from=s.wdir;m=s.tws}
+  else if(layer==='gust'){if(s.gust==null||s.wdir==null)return null;from=s.wdir;m=s.gust}
   else if(layer==='waves'){if(s.hs==null)return null;from=s.hd;m=s.hs}
   else{if(s.sh==null)return null;from=s.sd;m=s.sh}
-  const a=(from+180)*D2R;return{u:m*Math.sin(a),v:m*Math.cos(a),m};   // les directions Windy/vent sont « d'où ça vient » : on trace vers où ça va
+  const a=(from+180)*D2R;return{u:m*Math.sin(a),v:m*Math.cos(a),m};   // les directions de vent, de vagues et de houle sont « d'où ça vient » : on trace vers où ça va
 }
-function fxColor(layer,m,a){const[lo,hi]=FXRANGE[layer],x=Math.max(0,Math.min(1,(m-lo)/(hi-lo)));return`hsla(${210-210*x},90%,55%,${a})`}
 function fxMax(){
   if(!LAST)return 48;
-  if(LAST.zone){let z=72;if(LAST.horizon!==Infinity)z=Math.min(z,Math.floor((LAST.horizon-LAST.t0)/3.6e6));return Math.max(6,z)}
+  if(LAST.zone){let z=LAST.meta&&LAST.meta.prov==='openmeteo'?168:72;if(LAST.horizon!==Infinity&&LAST.horizon!=null)z=Math.min(z,Math.floor((LAST.horizon-LAST.t0)/3.6e6));return Math.max(6,z)}
   let h=0;(plan?.routes||[]).forEach(r=>{if(r.stats)h=Math.max(h,r.stats.hours)});h=Math.ceil(h+6);
   if(LAST.horizon!==Infinity)h=Math.min(h,Math.floor((LAST.horizon-LAST.t0)/3.6e6));
   return Math.max(6,Math.min(h||48,168));
 }
 function fxEnsure(W,H,ox,oy,z){
   if(!LAST||FX.layer==='none'){FX.field=null;return null}
-  const key=[FX.layer,FX.t,MV.lat.toFixed(4),MV.lon.toFixed(4),MV.z,W,H].join('|');
+  const key=[FX.layer,FX.t,MV.lat.toFixed(4),MV.lon.toFixed(4),MV.z,W,H,LAST.at||0].join('|');
   if(key===FX.key)return FX.field;
-  const nx=Math.min(12,Math.max(4,Math.round(W/56))),ny=Math.min(16,Math.max(4,Math.round(H/56))),vals=[],t=LAST.t0+FX.t*3600000;
+  const cs=FX.layer==='pres'?44:56,nx=Math.min(30,Math.max(4,Math.round(W/cs))),ny=Math.min(24,Math.max(4,Math.round(H/cs))),vals=[],t=LAST.t0+FX.t*3600000;
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
     const lat=uny(oy+j*H/ny,z),lon=unx(ox+i*W/nx,z),bb=LAST.bb;
     if(bb&&(lat<bb.s||lat>bb.n||lon<bb.w||lon>bb.e)){vals.push(null);continue}
@@ -9425,67 +9576,170 @@ function fxBoat(g,ox,oy,z){
   g.rotate(p.hdg*D2R);g.fillStyle='#fff';g.strokeStyle=p.col||'#e8710a';g.lineWidth=3;g.beginPath();g.moveTo(0,-13);g.lineTo(8,10);g.lineTo(0,5);g.lineTo(-8,10);g.closePath();g.fill();g.stroke();g.restore();
   g.font='bold 11px system-ui';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;g.fillStyle='#fff';g.fillText('+'+FX.t+' h · '+fmtDT(p.t).slice(0,16),x,y-24);g.shadowBlur=0;g.textAlign='left';
 }
-function fxBase(g,W,H,ox,oy,z){   // flèches chiffrées + légende + position prévue (dessinées avec la carte)
+const fxTxt=(g,s,x,y,P)=>{g.lineJoin='round';g.lineWidth=3.2;g.strokeStyle=P.halo;g.strokeText(s,x,y);g.fillStyle=P.tx;g.fillText(s,x,y)};
+/* aplat de couleur lissé : une petite image (un pixel par nœud de la grille), agrandie avec lissage */
+function fxFill(g,f,W,H){
+  const w=f.nx+1,h=f.ny+1,L=FX.layer;if(!FX.off||FX.off.width!==w||FX.off.height!==h){FX.off=document.createElement('canvas');FX.off.width=w;FX.off.height=h;FX.id=null}
+  const o=FX.off.getContext('2d'),im=FX.id||(FX.id=o.createImageData(w,h)),d=im.data,th=fxTheme(),al=L==='pres'?0:th==='day'?0.3:0.36;if(!al)return;
+  for(let k=0;k<f.vals.length;k++){const c=f.vals[k],q=k*4;if(!c){d[q+3]=0;continue}
+    const col=fxColor(L,c.m,1),m=/(\d+(?:\.\d+)?)/g;const n=col.match(m).map(Number);
+    if(col[0]==='h'){const hh=n[0]/360,s=n[1]/100,l=n[2]/100,a=s*Math.min(l,1-l),fn=p=>{const kk=(p+hh*12)%12;return l-a*Math.max(-1,Math.min(kk-3,9-kk,1))};d[q]=fn(0)*255;d[q+1]=fn(8)*255;d[q+2]=fn(4)*255}else{d[q]=n[0];d[q+1]=n[1];d[q+2]=n[2]}
+    d[q+3]=Math.round(al*255)}
+  o.putImageData(im,0,0);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(FX.off,-W/(2*f.nx),-H/(2*f.ny),W*(f.nx+1)/f.nx,H*(f.ny+1)/f.ny);g.restore();
+}
+/* isobares : courbes de niveau (marching squares) sur la grille de pression, valeurs en hPa */
+function fxIso(g,f,W,H,P){
+  const vs=f.vals.filter(Boolean).map(c=>c.m);if(vs.length<4)return;
+  const lo=Math.min(...vs),hi=Math.max(...vs),rg=hi-lo,st=fxIso.st=rg>30?4:rg>8?2:1,w=f.nx+1,V=(i,j)=>{const c=f.vals[j*w+i];return c?c.m:null};
+  const X=i=>i*W/f.nx,Y=j=>j*H/f.ny,labs=[];
+  g.save();g.lineWidth=1.4;g.lineCap='round';g.strokeStyle=P.ln;g.globalAlpha=.85;g.font='bold 11px system-ui';g.textAlign='center';g.textBaseline='middle';
+  for(let L=Math.ceil(lo/st)*st;L<=hi;L+=st){
+    g.beginPath();const segs=[];
+    for(let j=0;j<f.ny;j++)for(let i=0;i<f.nx;i++){
+      const a=V(i,j),b=V(i+1,j),c=V(i+1,j+1),d=V(i,j+1);if(a==null||b==null||c==null||d==null)continue;
+      const pts=[];const ed=(p,q,xp,yp,xq,yq)=>{if((p<L)!==(q<L)){const t=(L-p)/(q-p);pts.push([xp+(xq-xp)*t,yp+(yq-yp)*t])}};
+      ed(a,b,X(i),Y(j),X(i+1),Y(j));ed(b,c,X(i+1),Y(j),X(i+1),Y(j+1));ed(c,d,X(i+1),Y(j+1),X(i),Y(j+1));ed(d,a,X(i),Y(j+1),X(i),Y(j));
+      if(pts.length===2)segs.push(pts);else if(pts.length===4){segs.push([pts[0],pts[1]],[pts[2],pts[3]])}
+    }
+    segs.forEach(s=>{g.moveTo(s[0][0],s[0][1]);g.lineTo(s[1][0],s[1][1])});g.stroke();
+    for(const s of segs){const mx=(s[0][0]+s[1][0])/2,my=(s[0][1]+s[1][1])/2;if(mx<34||mx>W-34||my<34||my>H-34)continue;if(labs.some(q=>Math.hypot(q[0]-mx,q[1]-my)<120))continue;labs.push([mx,my]);
+      const t=String(L),tw=g.measureText(t).width+8;g.globalAlpha=1;g.fillStyle=P.bg;g.fillRect(mx-tw/2,my-8,tw,16);g.fillStyle=P.tx;g.fillText(t,mx,my+.5);g.globalAlpha=.85}
+  }
+  g.restore();
+}
+const fxAge=()=>LAST&&LAST.at?WXSRC.ago(Date.now()-LAST.at):'';
+function fxBase(g,W,H,ox,oy,z){   // aplat, flèches ou valeurs, isobares, légende : dessinés avec la carte
   if(!LAST)return;
   if(FX.layer==='none'){fxBoat(g,ox,oy,z);return}
   const f=fxEnsure(W,H,ox,oy,z);if(!f){fxBoat(g,ox,oy,z);return}
-  const L=FX.layer,dec=L==='wind'?0:1;
-  g.font='bold 12px system-ui';g.textAlign='center';
-  for(let j=0;j<=f.ny;j++)for(let i=0;i<=f.nx;i++){
-    const c=f.vals[j*(f.nx+1)+i];if(!c)continue;const x=i*W/f.nx,y=j*H/f.ny;
-    g.save();g.translate(x,y);g.rotate(Math.atan2(c.u,c.v));
-    g.strokeStyle=fxColor(L,c.m,1);g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.moveTo(0,10);g.lineTo(0,-12);g.moveTo(-5,-6);g.lineTo(0,-13);g.lineTo(5,-6);g.stroke();g.restore();
-    g.shadowColor='#000';g.shadowBlur=4;g.fillStyle='#fff';g.fillText(c.m.toFixed(dec),x,y+25);g.shadowBlur=0;
+  const L=FX.layer,dec=L==='wind'||L==='gust'||L==='pres'?0:1,P=fxPal(),stat=fxModeEff()==='arrows';
+  fxFill(g,f,W,H);
+  if(L==='pres')fxIso(g,f,W,H,P);
+  else{
+    g.font='bold 12px system-ui';g.textAlign='center';const step=stat?1:2;
+    for(let j=0;j<=f.ny;j+=step)for(let i=0;i<=f.nx;i+=step){
+      const c=f.vals[j*(f.nx+1)+i];if(!c)continue;const x=i*W/f.nx,y=j*H/f.ny;
+      if(stat){
+        const len=10+Math.min(14,c.m*(L==='waves'||L==='swell'?4:L==='cur'?8:0.55));
+        g.save();g.translate(x,y);g.rotate(Math.atan2(c.u,c.v));g.lineCap='round';g.lineJoin='round';
+        g.strokeStyle=P.halo;g.lineWidth=5.5;g.beginPath();g.moveTo(0,len*.6);g.lineTo(0,-len);g.moveTo(-5.5,-len*.45);g.lineTo(0,-len-1);g.lineTo(5.5,-len*.45);g.stroke();
+        g.strokeStyle=fxColor(L,c.m,1);g.lineWidth=2.6;g.stroke();g.restore();
+      }
+      fxTxt(g,c.m.toFixed(dec),x,y+(stat?27:4),P);
+    }
   }
   g.textAlign='left';
-  const[lo,hi]=FXRANGE[L],lx=W-128,ly=H-38,gr=g.createLinearGradient(lx,0,lx+110,0);
-  for(let k=0;k<=4;k++)gr.addColorStop(k/4,fxColor(L,lo+(hi-lo)*k/4,1));
-  g.fillStyle='rgba(10,22,38,.75)';g.fillRect(lx-6,ly-16,122,40);g.fillStyle=gr;g.fillRect(lx,ly,110,8);
-  g.fillStyle='#fff';g.font='11px system-ui';g.fillText(`${FXNAME[L]} ${lo}–${hi}+ ${FXUNIT[L]}`,lx,ly-4);
-  g.fillText(lo,lx,ly+20);g.textAlign='right';g.fillText(hi,lx+110,ly+20);g.textAlign='left';
+  /* légende : échelle, source, âge (placée au-dessus de la ligne d'état de la carte) */
+  const bw=236,bh=82,lx=W-bw-8,ly=H-bh-(W<600?64:52),bf=L==='wind'||L==='gust';
+  g.fillStyle=P.bg;g.fillRect(lx,ly,bw,bh);g.font='bold 11px system-ui';g.fillStyle=P.tx;
+  g.fillText(tr(FXNAME[L])+' ('+tr(FXUNIT[L])+')'+(bf?' · Beaufort':''),lx+8,ly+14);
+  if(bf){const sw=(bw-16)/13;for(let n=0;n<13;n++){g.fillStyle=fxColor('wind',n===0?0:BFT[n-1],1);g.fillRect(lx+8+n*sw,ly+20,sw-1,8)}
+    g.fillStyle=P.tx;g.font='10px system-ui';g.textAlign='center';for(let n=0;n<=12;n+=2)g.fillText(n,lx+8+n*sw+sw/2,ly+38);
+    g.font='9px system-ui';for(let n=1;n<=11;n+=2)g.fillText(BFT[n-1],lx+8+n*sw+sw/2,ly+49);g.textAlign='left'}
+  else{const[lo,hi]=FXRANGE[L],gr=g.createLinearGradient(lx+8,0,lx+bw-8,0);for(let k=0;k<=4;k++)gr.addColorStop(k/4,fxColor(L,lo+(hi-lo)*k/4,1));
+    if(L!=='pres'){g.fillStyle=gr;g.fillRect(lx+8,ly+20,bw-16,8)}g.fillStyle=P.tx;g.font='10px system-ui';g.fillText(L==='pres'?tr('isobares tous les')+' '+(fxIso.st||2)+' hPa':lo,lx+8,ly+39);g.textAlign='right';g.fillText(L==='pres'?'':hi+'+',lx+bw-8,ly+39);g.textAlign='left'}
+  const m=LAST.meta,age=fxAge(),old=LAST.at&&Date.now()-LAST.at>WXSRC.STALE_H*3600e3;
+  g.font='10px system-ui';g.fillStyle=P.tx;
+  g.fillText(m&&m.prov==='openmeteo'?'© Open-Meteo.com · CC BY 4.0':m?wxsrcName(m):'',lx+8,ly+63);
+  g.fillStyle=old||LAST.offline?(fxTheme()==='red'?P.tx:'#ff8a7a'):P.tx;
+  g.fillText((m&&m.lbl?String(m.lbl).replace(/ \(.*$/,'')+' · ':'')+(age?tr(age):'')+(LAST.offline?' · '+tr('HORS LIGNE'):old?' · '+tr('PÉRIMÉ'):''),lx+8,ly+76);
   fxBoat(g,ox,oy,z);
 }
-function fxLoop(){
-  const c=$('#mapFx'),map=$('#map');
-  if(FX.layer==='none'||!$('#v-map').classList.contains('on')){FX.raf=0;c.getContext('2d').clearRect(0,0,c.width,c.height);return}
-  const W=map.clientWidth,H=map.clientHeight,dpr=window.devicePixelRatio||1;
+function fxPauseWhy(){
+  if(FX.layer==='none')return'none';
+  if(document.hidden)return'hidden';
+  if(!$('#v-map').classList.contains('on'))return'tab';
+  if(window.ANCHOR&&ANCHOR.on)return'anchor';
+  if(fxModeEff()==='arrows')return'static';
+  if(!FXVEC[FX.layer])return'scalar';
+  return'';
+}
+const fxTarget=(W,H)=>Math.max(60,Math.min(640,Math.round(W*H/3400*FX.k)));
+function fxFrame(){
+  const t0=performance.now(),c=$('#mapFx'),map=$('#map'),W=map.clientWidth,H=map.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);FX.parts=[]}
   const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
   const z=MV.z,f=fxEnsure(W,H,wx(MV.lon,z)-W/2,wy(MV.lat,z)-H/2,z);
-  g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,0.07)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
-  if(f){
-    while(FX.parts.length<260)FX.parts.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*60});
-    g.lineWidth=1.6;
-    for(const p of FX.parts){
+  g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,0.11)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
+  if(f&&FXVEC[FX.layer]){
+    const tg=fxTarget(W,H),P=FX.parts;while(P.length<tg)P.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*60});if(P.length>tg)P.length=tg;
+    const bk=new Map();g.lineWidth=1.7;g.lineCap='round';
+    for(const p of P){
       const v=fxAt(f,p.x,p.y);
-      if(!v||++p.a>90){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0;continue}
-      const sp=FXSPEED[FX.layer](v.m),n=Math.hypot(v.u,v.v)||1,nx=p.x+v.u/n*sp,ny=p.y-v.v/n*sp;
-      g.strokeStyle=fxColor(FX.layer,v.m,0.9);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(nx,ny);g.stroke();p.x=nx;p.y=ny;
+      if(!v||++p.a>80){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0;continue}
+      const sp=FXSPEED[FX.layer](v.m),n=Math.hypot(v.u,v.v)||1,nx=p.x+v.u/n*sp,ny=p.y-v.v/n*sp,k=FX.layer==='wind'||FX.layer==='gust'?bft(v.m):Math.round(v.m*2);
+      let a=bk.get(k);if(!a){a=[];a.m=v.m;bk.set(k,a)}a.push(p.x,p.y,nx,ny);p.x=nx;p.y=ny;
     }
+    for(const[k,a]of bk){g.strokeStyle=fxColor(FX.layer,a.m,0.9);g.beginPath();for(let i=0;i<a.length;i+=4){g.moveTo(a[i],a[i+1]);g.lineTo(a[i+2],a[i+3])}g.stroke()}
   }
+  const dt=performance.now()-t0;FX.cost=FX.cost?FX.cost*0.9+dt*0.1:dt;FX.frames++;
+  if(FX.frames%20===0){if(FX.cost>9&&FX.k>0.25)FX.k*=0.85;else if(FX.cost<3.5&&FX.k<1)FX.k=Math.min(1,FX.k*1.1)}   // la densité s'adapte au coût mesuré par image
+}
+function fxLoop(ts){
+  FX.raf=0;const why=fxPauseWhy();
+  if(why){FX.paused=why;try{const c=$('#mapFx');c.getContext('2d').clearRect(0,0,c.width,c.height)}catch(e){}FX.parts=[];return}
+  FX.paused='';if(ts-FX.last>=31){FX.last=ts;fxFrame()}
   FX.raf=requestAnimationFrame(fxLoop);
 }
-function fxStart(){if(!FX.raf&&FX.layer!=='none')FX.raf=requestAnimationFrame(fxLoop)}
+function fxStart(){if(!FX.raf)FX.raf=requestAnimationFrame(fxLoop)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fxStart()});
+setInterval(()=>{if(FX.layer!=='none'&&!FX.raf&&!fxPauseWhy())fxStart()},3000);   // reprise après la veille au mouillage ou un changement d'onglet
 function fxMiniUp(){const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
-  if(on)m.textContent=({wind:'🌬',waves:'🌊',swell:'🌊',cur:'↗'}[FX.layer]||'')+' '+fmtDT(LAST.t0+FX.t*3600000).slice(0,16)+' (+'+FX.t+' h)';
+  if(on)m.textContent=({wind:'🌬',gust:'💨',waves:'🌊',swell:'🌊',cur:'↗',pres:'🧭'}[FX.layer]||'')+' '+fmtDT(LAST.t0+FX.t*3600000).slice(0,16)+' (+'+FX.t+' h)';
   const b=$('#mWx');b.style.outline=FX.layer!=='none'?'2px solid var(--acc)':'';b.setAttribute('aria-pressed',!$('#fxCard').classList.contains('hide'))}
 $('#mWx').onclick=()=>{rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.toggle('hide');fxMiniUp();mapNameUp()};
+/* temps commun avec l'onglet Météo (zone affichée seulement) */
+function fxSyncFromWx(){
+  if(!LAST||!LAST.zone)return;const mx=fxMax();
+  FX.t=WXV.when==='later'&&WXV.t?Math.max(0,Math.min(mx,Math.round((WXV.t-LAST.t0)/3600e3))):0;FX.key='';const s=$('#fxT');if(s)s.value=FX.t;
+}
+function fxSyncToWx(){
+  if(!LAST||!LAST.zone)return;if(FX.t===0){WXV.when='now';WXV.t=0}else{WXV.when='later';WXV.t=LAST.t0+FX.t*3600e3}
+}
 function updFxLbl(){
   try{depWxMapUI()}catch(e){}
   const mx=fxMax();$('#fxT').max=mx;if(FX.t>mx){FX.t=mx;$('#fxT').value=mx}
-  const e=$('#fxLbl');
-  if(!LAST){e.textContent=FX.zone?'Chargement de la météo de la zone…':"Calcule d'abord un routage (onglet Routage), ou active « Météo de la zone affichée ».";return}
+  const e=$('#fxLbl'),sr=$('#fxSrc');
+  if(!LAST){e.textContent=FX.zone?'Chargement de la météo de la zone…':"Calcule d'abord un routage (onglet Routage), ou active « Météo de la zone affichée ».";if(sr)sr.textContent='';return}
   let m='';
   if((FX.layer==='waves'||FX.layer==='swell')&&!LAST.wave)m=' · pas de données de vagues/houle : choisis un modèle de vagues dans Routage';
   if(FX.layer==='cur'&&!LAST.cur)m=' · pas de données de courant : coche « Courants » dans Routage';
-  e.textContent=(FX.layer==='none'?'Choisis une couche. ':'')+fmtDT(LAST.t0+FX.t*3600000)+' (départ +'+FX.t+' h)'+m;fxMiniUp();
+  if(FX.layer==='pres'&&!(LAST.meta&&LAST.meta.prov==='openmeteo'))m=' · pression disponible seulement avec la source Open-Meteo';
+  e.textContent=(FX.layer==='none'?'Choisis une couche. ':'')+fmtDT(LAST.t0+FX.t*3600000)+' (départ +'+FX.t+' h)'+m;
+  if(sr){const mt=LAST.meta,ag=fxAge();sr.innerHTML=mt&&mt.prov==='openmeteo'?esc(tr('Source : Open-Meteo'))+' · '+esc(tr('modèle'))+' '+esc(tr(mt.lbl))+' · '+esc(tr('données'))+' '+esc(tr(ag))+(LAST.offline?' · <b>'+esc(tr('hors ligne'))+'</b>':'')+' · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)':mt?esc(tr('Source'))+' : '+esc(wxsrcName(mt)):''}
+  fxMiniUp();
 }
-$('#fxLayer').onchange=e=>{FX.layer=e.target.value;FX.key='';FX.parts=[];updFxLbl();scheduleDraw();fxStart()};
-$('#fxT').oninput=e=>{FX.t=+e.target.value;FX.key='';updFxLbl();scheduleDraw()};
+function fxSetZone(on){const z=$('#fxZone');if(z.checked!==on){z.checked=on;z.onchange({target:z})}}
+$('#fxLayer').onchange=e=>{FX.layer=e.target.value;FX.key='';FX.parts=[];
+  if(FX.layer!=='none'&&!FX.zone&&!LAST_ROUTE&&WXSRC.useOM())fxSetZone(true);   // sans routage : la zone affichée se charge toute seule
+  updFxLbl();scheduleDraw();fxStart()};
+$('#fxMode').onchange=e=>{cfg.fxMode=e.target.value;saveCfg();FX.parts=[];FX.key='';scheduleDraw();fxStart()};
+$('#fxT').oninput=e=>{FX.t=+e.target.value;FX.key='';fxSyncToWx();updFxLbl();scheduleDraw()};
 $('#fxPlay').onclick=()=>{
   FX.playing=!FX.playing;$('#fxPlay').textContent=FX.playing?'⏸':'▶︎';clearInterval(FX.timer);
-  if(FX.playing)FX.timer=setInterval(()=>{if(!$('#v-map').classList.contains('on'))return;const mx=+$('#fxT').max;FX.t=FX.t>=mx?0:FX.t+1;$('#fxT').value=FX.t;FX.key='';updFxLbl();scheduleDraw()},1200);
+  if(FX.playing)FX.timer=setInterval(()=>{if(document.hidden||!$('#v-map').classList.contains('on'))return;const mx=+$('#fxT').max;FX.t=FX.t>=mx?0:FX.t+1;$('#fxT').value=FX.t;FX.key='';fxSyncToWx();updFxLbl();scheduleDraw()},1200);
 };
+/* valeur au toucher : vent, rafales, vagues, houle, courant, pression, heure et modèle */
+function fxTap(x,y){
+  if(!LAST||FX.layer==='none'||!LAST.smp)return false;
+  const g=toGeo(x,y),t=LAST.t0+FX.t*3600e3,bb=LAST.bb;if(bb&&(g.lat<bb.s||g.lat>bb.n||g.lon<bb.w||g.lon>bb.e))return false;
+  const s=LAST.smp(g.lat,g.lon,t);if(!s)return false;const L=[],dn=v=>Math.round(v);
+  if(s.tws!=null)L.push('<b>'+esc(tr('Vent'))+'</b> '+dn(s.tws)+' '+esc(tr('nds'))+' · '+esc(tr('force'))+' '+bft(s.tws)+' · '+esc(tr('de'))+' '+cardR(s.wdir)+' ('+aT(s.wdir)+')');
+  if(s.gust!=null)L.push('<b>'+esc(tr('Rafales'))+'</b> '+dn(s.gust)+' '+esc(tr('nds')));
+  if(s.hs!=null)L.push('<b>'+esc(tr('Vagues'))+'</b> '+s.hs.toFixed(1)+' m'+(s.hd!=null?' '+esc(tr('de'))+' '+cardR(s.hd):'')+(s.sh!=null?' · '+esc(tr('houle'))+' '+s.sh.toFixed(1)+' m':''));
+  if(s.cu!=null){const sp=Math.hypot(s.cu,s.cv);L.push('<b>'+esc(tr('Courant'))+'</b> '+sp.toFixed(1)+' '+esc(tr('nd'))+' '+esc(tr('vers'))+' '+cardR((Math.atan2(s.cu,s.cv)*R2D+360)%360))}
+  if(s.pres!=null)L.push('<b>'+esc(tr('Pression'))+'</b> '+dn(s.pres)+' hPa');
+  const mt=LAST.meta;L.push('<span class="mut">'+esc(fmtDT(t).slice(0,16))+' (+'+FX.t+' h) · '+esc(mt&&mt.lbl?tr(String(mt.lbl)):'')+(fxAge()?' · '+esc(tr(fxAge())):'')+'</span>');
+  seaBubble(x,y,L.map(l=>'<div>'+l+'</div>').join(''),9000);return true;
+}
+/* ouvre la couche de vent sur la carte (bouton « Carte du vent » de l'onglet Météo) */
+function fxOpenWind(){
+  go('map');rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.remove('hide');
+  const p=wxPlace();if(p&&WXV.mode==='else'){MV.auto=false;MV.lat=p.lat;MV.lon=p.lon;if(MV.z<7)MV.z=8}
+  const l=$('#fxLayer');if(l.value==='none'){l.value='wind';l.onchange({target:l})}else fxSetZone(true);
+  fxMiniUp();mapNameUp();fxStart();scheduleDraw();
+}
 
 
 const APP_VERSION='4.0',APP_BUILD='40.2-b';
@@ -9524,7 +9778,7 @@ async function rwSmp(pts,t0){
   if(wxM==='demo')return{smp:demoSampler,horizon:Infinity};
   let a=90,b=-90,l=180,r=-180;pts.forEach(p=>{a=Math.min(a,p.lat);b=Math.max(b,p.lat);l=Math.min(l,p.lon);r=Math.max(r,p.lon)});
   const o=LAST_ROUTE;if(o&&o.bb&&a>=o.bb.s&&b<=o.bb.n&&l>=o.bb.w&&r<=o.bb.e)return{smp:o.smp,horizon:o.horizon};
-  if(!cfg.kPoint&&!GRIBS.on())throw new Error('clé Windy Point Forecast manquante (⚙️ Réglages)');
+  if(!wxSrcReady())throw new Error(WX_NOSRC);
   const bb=bboxOf(pts),key=[wxM,wave,cur2,bb.s,bb.n,bb.w,bb.e].join('|');
   let L=gridCache[key];
   if(!L||NOW()-L.at>3600000){L=await loadAll(bb,wxM,wave,cur2,m=>{RW.msg=m;rwUI()});L.at=NOW();gridCache[key]=L}
@@ -9899,18 +10153,18 @@ function viewBBox(){
 async function loadZone(){
   const st=$('#fxZst'),v=viewBBox(),span=Math.max(v.n-v.s,v.e-v.w);
   if(span>40){st.textContent='Zone trop grande : zoome davantage.';return}
-  const wxM=$('#rWx').value,wave=$('#rWave').value,cur2=$('#rCur').checked,t0=Math.floor(NOW()/3600000)*3600000,pad=span*0.35;   // marge large : on reste couvert plus longtemps en se déplaçant
+  const omZ=WXSRC.useOM()&&!GRIBS.on()&&$('#rWx').value!=='demo',wxM=$('#rWx').value,wave=omZ?'om':$('#rWave').value,cur2=omZ?true:$('#rCur').checked,t0=Math.floor(NOW()/3600000)*3600000,pad=span*0.35;   // marge large : on reste couvert plus longtemps en se déplaçant
   const bb={s:Math.max(-85,v.s-pad),n:Math.min(85,v.n+pad),w:Math.max(-180,v.w-pad),e:Math.min(180,v.e+pad)};
   $('#fxReload').disabled=true;
   try{
     if(wxM==='demo'){LAST_ZONE={smp:demoSampler,bb:null,wave:true,cur:true,t0,horizon:Infinity,zone:true};st.textContent='Météo de démonstration (données fictives).'}
     else{
-      if(!cfg.kPoint&&!GRIBS.on())throw new Error('clé Windy Point Forecast manquante (⚙️ Réglages)');
+      if(!wxSrcReady())throw new Error(WX_NOSRC);
       const key='Z|'+[wxM,wave,cur2,bb.s.toFixed(1),bb.n.toFixed(1),bb.w.toFixed(1),bb.e.toFixed(1)].join('|');
       let L=gridCache[key];
-      if(!L||NOW()-L.at>3600000){L=await loadAll(bb,wxM,wave,cur2,m=>{st.textContent=m});L.at=NOW();gridCache[key]=L}
-      LAST_ZONE={smp:makeSampler(L),bb,wave:!!L.wave,cur:!!L.cur,t0,horizon:L.horizon,zone:true,at:L.at};
-      st.textContent='Zone chargée à '+fmtT(NOW())+' · '+wxM+' · rechargement auto si tu sors de la zone ou après 3 h'+(L.warns.length?' · '+L.warns[0]:'');
+      if(!L||NOW()-L.at>3600000){L=await loadAll(bb,wxM,wave,cur2,m=>{st.textContent=m});L.at=L.at||NOW();gridCache[key]=L}
+      LAST_ZONE={smp:makeSampler(L),bb,wave:!!L.wave,cur:!!L.cur,t0,horizon:L.horizon,zone:true,at:L.at,meta:L.meta,offline:!!L.offline};
+      st.textContent='Zone chargée à '+fmtT(NOW())+' · '+((L.meta&&L.meta.lbl)||wxM)+' · rechargement auto si tu sors de la zone ou après 3 h'+(L.warns.length?' · '+L.warns[0]:'');
     }
     if(FX.zone){LAST=LAST_ZONE;FX.key='';FX.parts=[];FX.t=0;$('#fxT').value=0;updFxLbl();scheduleDraw()}
   }catch(e){st.textContent='Erreur : '+e.message}
@@ -10601,7 +10855,7 @@ async function enAnalyse(){
   ${cmpHtml}</div><div class="enc-c2">
   ${ins.length?`<div class="card enc-ins"><b>Ce que disent tes données</b><ul style="margin:8px 0 0 18px;padding:0;line-height:1.5">${ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   ${EN.mode!=='day'&&dd.length>=5?`<div class="card enc-sc"><b>Soleil contre ciel couvert</b>${enScatter(dd)}</div>`:''}
-  </div><div class="enc-c3">${EN.mode!=='day'&&dd.length?`<div class="card enc-tab"><b>Jour par jour</b><div class="scroll"><table style="width:100%;font-size:12px"><tr><th>Jour</th><th>Prod.</th><th>Conso</th><th>Bilan</th><th>Ciel</th><th>Nav.</th><th>Moteur</th><th>Mini</th></tr>${dd.slice(-60).reverse().map(d=>{const pr=d.s.sol+d.s.alt+d.s.shore,bl=pr-d.s.cons;return`<tr><td>${new Date(d.t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}</td><td>${Math.round(pr)}</td><td>${Math.round(d.s.cons)}</td><td style="color:${bl>=0?'var(--ok)':'var(--bad)'}">${bl>=0?'+':''}${Math.round(bl)}</td><td>${d.s.clN?Math.round(d.s.cl/d.s.clN*100)+'%':'–'}</td><td>${(d.s.nav/3600).toFixed(1)} h</td><td>${(d.s.mot/3600).toFixed(1)} h</td><td>${d.s.socMin!=null?Math.round(d.s.socMin)+'%':'–'}</td></tr>`}).join('')}</table></div><div class="mut" style="font-size:11px">Wh par jour. Ciel : nébulosité moyenne (prévision Windy ou démo).</div></div>`:''}</div></div>`}`;
+  </div><div class="enc-c3">${EN.mode!=='day'&&dd.length?`<div class="card enc-tab"><b>Jour par jour</b><div class="scroll"><table style="width:100%;font-size:12px"><tr><th>Jour</th><th>Prod.</th><th>Conso</th><th>Bilan</th><th>Ciel</th><th>Nav.</th><th>Moteur</th><th>Mini</th></tr>${dd.slice(-60).reverse().map(d=>{const pr=d.s.sol+d.s.alt+d.s.shore,bl=pr-d.s.cons;return`<tr><td>${new Date(d.t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}</td><td>${Math.round(pr)}</td><td>${Math.round(d.s.cons)}</td><td style="color:${bl>=0?'var(--ok)':'var(--bad)'}">${bl>=0?'+':''}${Math.round(bl)}</td><td>${d.s.clN?Math.round(d.s.cl/d.s.clN*100)+'%':'–'}</td><td>${(d.s.nav/3600).toFixed(1)} h</td><td>${(d.s.mot/3600).toFixed(1)} h</td><td>${d.s.socMin!=null?Math.round(d.s.socMin)+'%':'–'}</td></tr>`}).join('')}</table></div><div class="mut" style="font-size:11px">Wh par jour. Ciel : nébulosité moyenne (prévision météo en ligne ou démo).</div></div>`:''}</div></div>`}`;
 }
 
 function enRows(){
@@ -10639,7 +10893,7 @@ function enPdf(p,rows){
 }
 /* ----- planificateur de passage ----- */
 function enCloudAt(ts){const r=WXS.raw;if(!r||!r.ts)return null;let k=0,bd=1e18;r.ts.forEach((x,i)=>{const d=Math.abs(x-ts);if(d<bd){bd=d;k=i}});if(bd>6*3600e3)return null;const g=a=>{const v=r[a+'-surface'];return v&&v[k]!=null?v[k]/100:0};return Math.round((1-(1-g('lclouds'))*(1-g('mclouds'))*(1-g('hclouds')))*100)}
-async function enFetchFc(){if(WXS.busy||!cfg.kPoint||!fresh('lat'))return;if(WXS.raw&&Date.now()-WXS.at<30*60e3)return;WXS.busy=true;WXS.at=Date.now();try{WXS.raw=await windyPoint(D.lat,D.lon,'gfs',['lclouds','mclouds','hclouds','precip','wind']);WXS.lat=D.lat;WXS.lon=D.lon;WXS.err=''}catch(e){WXS.raw=null;WXS.err=e.message}WXS.busy=false;if(EN.sub==='pas')renderEnergy()}
+async function enFetchFc(){if(WXS.busy||!(cfg.kPoint||WXSRC.useOM())||!fresh('lat'))return;if(WXS.raw&&Date.now()-WXS.at<30*60e3)return;WXS.busy=true;WXS.at=Date.now();try{WXS.raw=await wxPoint(D.lat,D.lon,'gfs',['lclouds','mclouds','hclouds','precip','wind']);WXS.lat=D.lat;WXS.lon=D.lon;WXS.err=''}catch(e){WXS.raw=null;WXS.err=e.message}WXS.busy=false;if(EN.sub==='pas')renderEnergy()}
 async function enPassage(){
   enFetchFc();
   const e=enNow(),P=EN.P||(EN.P=Object.assign({h:24,start:new Date(NOW()).getHours(),mot:0,cl:null,cons:null,soc:null},cfg.enP||{}));
@@ -10665,8 +10919,8 @@ async function enPassage(){
    <div class="enp-g">${inp('h','Durée',P.h,'h')}${inp('start','Heure de départ',P.start,'h','1','0 à 23')}${inp('soc','Charge au départ',soc0,'%')}${inp('cons','Consommation moyenne',cons,'W','1',navW?'ton historique en navigation : '+Math.round(navW)+' W':'')}${inp('cl','Nébulosité prévue',cl,'%','1',cl0!=null?'prévision : '+cl0+' %':'de ciel couvert')}${inp('mot','Moteur prévu',P.mot,'h','1','recharge ≈ '+Math.round(altW)+' W')}</div></div>
   <div class="card enp-out" style="border-color:${ok?'var(--ok)':'var(--bad)'}"><b style="font-size:18px;color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✔ Passage tenable':'✖ Réserve non tenue'}</b>
    <div style="margin-top:6px;line-height:1.5">Arrivée avec <b>${Math.round(Math.max(0,end))} %</b> · point bas <b>${Math.round(Math.max(0,min))} %</b> (réserve ${res} %).${min<=0?' <b>Batteries vides avant l’arrivée.</b>':''}${ok?'':` Il manque environ <b>${Math.round(miss)} Wh</b> : prévois <b>${extra.toFixed(1)} h de moteur</b> en plus, ou réduis la consommation d'environ <b>${Math.round(miss/Math.max(1,P.h))} W</b>.`}</div>
-   ${chart}<div class="mut" style="font-size:12px">Production solaire attendue : ${Math.round(daily)} Wh par jour (${src}).${useFc?` Prévision Windy utilisée heure par heure (nébulosité moyenne ${Math.round(fcSum/Math.max(1,P.h))} %).`:''} Batteries : ${cfg.batAh||200} Ah (réglable dans les Réglages).</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label style="display:flex;gap:6px;align-items:center;color:var(--tx);font-size:13px"><input type="checkbox" id="pa_fc" style="width:auto" ${useFc?'checked':''} ${fcOk?'':'disabled'}> Utiliser la prévision Windy${fcOk?'':' (indisponible : clé Windy Point Forecast et position GPS requises)'}</label></div>
+   ${chart}<div class="mut" style="font-size:12px">Production solaire attendue : ${Math.round(daily)} Wh par jour (${src}).${useFc?` Prévision météo utilisée heure par heure (nébulosité moyenne ${Math.round(fcSum/Math.max(1,P.h))} %).`:''} Batteries : ${cfg.batAh||200} Ah (réglable dans les Réglages).</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label style="display:flex;gap:6px;align-items:center;color:var(--tx);font-size:13px"><input type="checkbox" id="pa_fc" style="width:auto" ${useFc?'checked':''} ${fcOk?'':'disabled'}> Utiliser la prévision météo${fcOk?'':' (indisponible : position GPS et accès aux prévisions requis)'}</label></div>
    <div style="margin-top:10px">${cfg.enWatch&&cfg.enWatch.t0+cfg.enWatch.h*3600e3>NOW()?`<button type="button" class="b sec" id="pa_unw">Arrêter la surveillance (reste ${((cfg.enWatch.t0+cfg.enWatch.h*3600e3-NOW())/3600e3).toFixed(1)} h)</button>`:`<button type="button" class="b" id="pa_watch">Surveiller ce passage</button><div class="mut" style="font-size:12px;margin-top:4px">Pendant le passage, une alarme te prévient si, au rythme réel, la charge doit passer sous ta réserve avant l'arrivée.</div>`}</div></div>`;
 }
 /* ====== Consommation moteur (carburant) ======
@@ -11772,6 +12026,7 @@ function initHist(){
   };
 }
 function loadSettings(){
+  try{WXSRC.uiInit();WXSRC.ui()}catch(e){}
   $('#boat').textContent=cfg.boat;
   $('#sBoat').value=cfg.boat;$('#sSrc').value=cfg.src;$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
   $('#sDemoSpd').value=String(cfg.demoSpeed||1);buildLogCfg();updDemoBar();
@@ -11797,7 +12052,7 @@ $('#sSave').onclick=()=>{
    cruise:+$('#sCruise').value||DEF.cruise,heelAlert:Math.max(10,Math.min(45,+$('#sHeel').value||25)),kPoint:$('#sKPoint').value.trim(),kMap:$('#sKMap').value.trim(),
    startKn:+$('#sStartKn').value||DEF.startKn,startSec:+$('#sStartSec').value||DEF.startSec,
    stopKn:+$('#sStopKn').value||DEF.stopKn,stopMin:+$('#sStopMin').value||DEF.stopMin,interval:Math.max(1,+$('#sInt').value||DEF.interval),trkVmin:Math.max(0.05,Math.min(2,+$('#sTrkV').value||0.3)),trkUnc:Math.max(3,Math.min(100,Math.round(+$('#sTrkU').value||15)))};
-  localStorage.setItem('cfg',JSON.stringify(cfg));loadSettings();startSource();go('live');
+  localStorage.setItem('cfg',JSON.stringify(cfg));loadSettings();try{wxsrcRouteOpts()}catch(e){}startSource();go('live');
 };
 $('#bExport').onclick=async()=>{
   const photos=[];for(const p of await db.all('photos'))photos.push({...p,blob:await blobToData(p.blob)});
@@ -12227,6 +12482,272 @@ async function windyPoint(lat,lon,model,params){
   if(!r.ok){const txt=(await r.text().catch(()=>'')).slice(0,120);const x=new Error(`Windy ${r.status} ${model} ${txt}`);x.fatal=[400,401,403,429].includes(r.status);throw x}
   return r.json();
 }
+/* @@WXSRC : source des prévisions météo. Open-Meteo (gratuit, sans clé, pas horaire) par défaut ; Windy seulement si l'utilisateur a saisi une clé et le choisit.
+   Format interne normalisé (N) : ts[] en ms UTC (pas horaire), v.ws vent 10 m (nœuds), v.wdir d'OÙ il vient (°), v.gust (nœuds), v.pres (hPa niveau de la mer), v.temp (°C),
+   v.rain (mm sur l'heure précédente), v.cloud (%), v.rh (%), v.vis (m), vagues : v.wh/wp/wvd (hauteur m, période s, direction d'OÙ elles viennent), vent-vagues v.wwh/wwp/wwd, houle v.sh/sp/sd ;
+   courant (grille) : v.cv (nœuds) et v.cd (direction VERS laquelle il porte). Valeur manquante = null (jamais 0).
+   Documentation : https://open-meteo.com/en/docs · /en/docs/marine-weather-api · /en/terms · /en/licence (CC BY 4.0). Gratuit pour l'usage NON commercial, < 10 000 appels/jour, 5 000/h, 600/min. */
+const WXSRC=(()=>{
+const AP='https://api.open-meteo.com/v1/forecast',MP='https://marine-api.open-meteo.com/v1/marine',H1=3600e3;
+const QDAY=9000,QHOUR=4500,QMIN=500,STALE_H=6,OLD_H=24,PTS_REQ=50;
+/* identifiants `models=` : ceux qui figurent TEXTUELLEMENT dans la documentation Open-Meteo (consultée le 2026-12-20) */
+const MODELS=[
+ {id:'auto',om:'auto',lbl:'Automatique (meilleur modèle pour la zone)',ttl:3,info:'Open-Meteo choisit, heure par heure, le modèle le plus fin disponible à cet endroit et complète avec des modèles plus larges. Recommandé.'},
+ {id:'knmi',om:'knmi_seamless',lbl:'HARMONIE-AROME (KNMI)',ttl:3,info:'Pays-Bas et Belgique 2 km ; Europe du Nord et du Centre jusqu’à l’Islande 5,5 km. Haute résolution sur 2,5 jours, puis relais par ECMWF IFS jusqu’à 15 jours. Mise à jour toutes les heures.'},
+ {id:'icon',om:'dwd_icon_seamless',lbl:'ICON (DWD)',ttl:3,info:'ICON-D2 2,1 km (Europe centrale, 48 h), ICON-EU 6,5 km (Europe, 5 jours), ICON mondial 13 km (7,5 jours). Mise à jour toutes les 3 à 6 heures.'},
+ {id:'mf',om:'meteofrance_seamless',lbl:'AROME / ARPEGE (Météo-France)',ttl:3,info:'AROME 1,5 à 2,5 km (France et environs, 2 jours), puis ARPEGE Europe 11 km et monde 25 km (4 jours). Mise à jour toutes les 3 à 6 heures.'},
+ {id:'ukmo',om:'ukmo_seamless',lbl:'Met Office (Royaume-Uni)',ttl:3,info:'UKV 2 km (Royaume-Uni et Irlande, 2 jours), modèle mondial 10 km (7 jours).'},
+ {id:'ecmwf',om:'ecmwf_ifs',lbl:'ECMWF IFS (mondial)',ttl:6,info:'IFS HRES 9 km, mondial, 15 jours. Données natives toutes les heures jusqu’à 90 h, puis toutes les 3 à 6 h (valeurs horaires interpolées). 4 mises à jour par jour.'},
+ {id:'gfs',om:'ncep_gfs_seamless',lbl:'GFS (NOAA, mondial)',ttl:6,info:'Mondial 13 à 25 km, 16 jours, horaire jusqu’à 120 h puis toutes les 3 h. 4 mises à jour par jour.'}];
+const byId=id=>MODELS.find(m=>m.id===id)||MODELS[0];
+const er=(m,c)=>{const e=new Error(m);e.code=c;return e};
+/* ---- réglages ---- */
+const prov=()=>cfg.wxProv==='openmeteo'?'openmeteo':(cfg.wxProv==='windy'||!cfg.wxProv)&&cfg.kPoint?'windy':'openmeteo';
+const useOM=()=>prov()==='openmeteo';
+const model=()=>byId(cfg.wxModel);
+const model2=()=>{const m=cfg.wxModel2?byId(cfg.wxModel2):null;return m&&cfg.wxModel2!=='none'&&m.id!==model().id?m:null};
+const days=()=>[3,5,7,10,16].includes(+cfg.wxDays)?+cfg.wxDays:7;
+/* ---- compteur d'appels (jour UTC) et garde-fous de quota ---- */
+const QK='wxsrcQ',BLOCK={until:0,msg:''},MIN=[];let LASTERR='';
+const qGet=()=>{let o={};try{o=JSON.parse(localStorage.getItem(QK)||'{}')||{}}catch(e){}const d=new Date().toISOString().slice(0,10);if(o.d!==d)o={d,n:0,req:0,h:{}};o.h=o.h||{};return o};
+function qAdd(n){const o=qGet(),hr=new Date().toISOString().slice(0,13);o.n+=n;o.req++;o.h[hr]=(o.h[hr]||0)+n;Object.keys(o.h).sort().slice(0,-3).forEach(k=>delete o.h[k]);MIN.push({t:Date.now(),n});try{localStorage.setItem(QK,JSON.stringify(o))}catch(e){}}
+function qCheck(n){
+  const now=Date.now(),o=qGet(),hr=new Date().toISOString().slice(0,13);while(MIN.length&&now-MIN[0].t>60e3)MIN.shift();
+  if(BLOCK.until>now)throw er(BLOCK.msg,'quota');
+  const m=MIN.reduce((a,x)=>a+x.n,0);
+  if(o.n+n>QDAY)throw er('Quota gratuit d’Open-Meteo presque atteint pour aujourd’hui : plus aucun appel avant demain (heure UTC).','quota');
+  if((o.h[hr]||0)+n>QHOUR)throw er('Quota gratuit d’Open-Meteo presque atteint pour cette heure : réessaie plus tard.','quota');
+  if(m+n>QMIN)throw er('Trop d’appels Open-Meteo en une minute : réessaie dans un instant.','quota');
+}
+/* ---- requête ---- */
+async function omGet(url,n){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)throw er('Hors ligne','offline');
+  qCheck(n);qAdd(n);
+  const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),20000);let r,to=false;
+  try{r=await fetch(url,{signal:ac?ac.signal:undefined})}
+  catch(e){clearTimeout(tm);to=e&&e.name==='AbortError';LASTERR=to?'délai dépassé':'injoignable';throw er(to?'Open-Meteo ne répond pas (délai de 20 s dépassé)':'Open-Meteo injoignable (hors ligne, ou bloqué par le navigateur / CORS)','net')}
+  clearTimeout(tm);
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===429){
+    const why=String(j&&j.reason||'').toLowerCase(),now=new Date();
+    let until=Date.now()+(/minut/.test(why)?60e3:/hour/.test(why)?(3600e3-(Date.now()%3600e3)):/day|daily/.test(why)?(86400e3-(Date.now()%86400e3)):10*60e3);
+    BLOCK.until=until;BLOCK.msg='Quota gratuit d’Open-Meteo dépassé ('+(/minut/.test(why)?'minute':/hour/.test(why)?'heure':/day|daily/.test(why)?'jour':'limite')+') : nouvel essai possible à '+new Date(until).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})+'. Les dernières prévisions restent affichées.';
+    LASTERR='429';throw er(BLOCK.msg,'429');
+  }
+  if(!r.ok){const why=j&&j.reason?String(j.reason).slice(0,140):'';LASTERR=String(r.status);throw er('Open-Meteo '+r.status+(why?' : '+why:''),String(r.status))}
+  return j;
+}
+/* ---- URL (documentées : hourly, wind_speed_unit=kn, timeformat=unixtime, timezone, forecast_days, models, latitude/longitude en listes) ---- */
+const f3=x=>(+x).toFixed(3);
+const V_ATM=['wind_speed_10m','wind_direction_10m','wind_gusts_10m','pressure_msl','temperature_2m','precipitation','cloud_cover','relative_humidity_2m','visibility'];
+const V_GRID=['wind_speed_10m','wind_direction_10m','wind_gusts_10m','pressure_msl'];
+const V_CMP=['wind_speed_10m','wind_direction_10m','wind_gusts_10m'];
+const V_SEA=['wave_height','wave_direction','wave_period','wind_wave_height','wind_wave_direction','wind_wave_period','swell_wave_height','swell_wave_direction','swell_wave_period'];
+const V_WAVES=['wave_height','wave_direction','wave_period','swell_wave_height','swell_wave_direction','swell_wave_period'],V_CUR=['ocean_current_velocity','ocean_current_direction'];
+const urlAtm=(lats,lons,om,nd,vars)=>AP+'?latitude='+lats.map(f3).join(',')+'&longitude='+lons.map(f3).join(',')+'&hourly='+(vars||V_ATM).join(',')+'&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days='+nd+(om&&om!=='auto'?'&models='+om:'');   // « Automatique » = pas de paramètre models (valeur par défaut documentée)
+const urlSea=(lats,lons,nd,vars)=>MP+'?latitude='+lats.map(f3).join(',')+'&longitude='+lons.map(f3).join(',')+'&hourly='+(vars||V_SEA).join(',')+'&timeformat=unixtime&timezone=GMT&forecast_days='+Math.min(8,nd);
+/* ---- analyse des réponses ---- */
+const fin=x=>typeof x==='number'&&isFinite(x)?x:null;
+const ff=u=>{u=String(u||'').toLowerCase();return/km/.test(u)?1/1.852:/m\/s|^ms/.test(u)?1.943844:/mp/.test(u)?0.868976:1};   // facteur → nœuds
+const tsOf=j=>{const t=(j.hourly&&j.hourly.time)||[],off=(+j.utc_offset_seconds||0)*1000;return t.map(x=>typeof x==='number'?x*1000:Date.parse(x+(/(Z|[+-]\d\d:?\d\d)$/.test(x)?'':'Z'))-off)};
+const col=(H,name,mod,multi)=>{let a=H[name];if(multi&&mod&&H[name+'_'+mod])a=H[name+'_'+mod];else if(!a&&mod&&H[name+'_'+mod])a=H[name+'_'+mod];return Array.isArray(a)?a.map(fin):null};
+const mul=(a,f)=>a&&f!==1?a.map(x=>x==null?null:x*f):a;
+const list=j=>Array.isArray(j)?j:[j];
+function parseAtm(j,mod,multi){
+  if(!j||!j.hourly||!Array.isArray(j.hourly.time))throw er('réponse Open-Meteo inattendue','parse');
+  const H=j.hourly,U=j.hourly_units||{},k=ff(U.wind_speed_10m||'kn'),kg=ff(U.wind_gusts_10m||U.wind_speed_10m||'kn');
+  return{lat:fin(j.latitude),lon:fin(j.longitude),ts:tsOf(j),v:{ws:mul(col(H,'wind_speed_10m',mod,multi),k),wdir:col(H,'wind_direction_10m',mod,multi),gust:mul(col(H,'wind_gusts_10m',mod,multi),kg),
+    pres:col(H,'pressure_msl',mod,multi),temp:col(H,'temperature_2m',mod,multi),rain:col(H,'precipitation',mod,multi),cloud:col(H,'cloud_cover',mod,multi),rh:col(H,'relative_humidity_2m',mod,multi),vis:col(H,'visibility',mod,multi)}};
+}
+function parseSea(j){
+  if(!j||!j.hourly||!Array.isArray(j.hourly.time))throw er('réponse Open-Meteo Marine inattendue','parse');
+  const H=j.hourly,U=j.hourly_units||{};
+  return{lat:fin(j.latitude),lon:fin(j.longitude),ts:tsOf(j),v:{wh:col(H,'wave_height'),wvd:col(H,'wave_direction'),wp:col(H,'wave_period'),wwh:col(H,'wind_wave_height'),wwd:col(H,'wind_wave_direction'),wwp:col(H,'wind_wave_period'),
+    sh:col(H,'swell_wave_height'),sd:col(H,'swell_wave_direction'),sp:col(H,'swell_wave_period'),cv:mul(col(H,'ocean_current_velocity'),ff(U.ocean_current_velocity||'km/h')),cd:col(H,'ocean_current_direction')}};
+}
+const hasAny=a=>!!a&&a.some(x=>x!=null);
+function cover(P,now){const ws=P&&P.v.ws;if(!ws)return 0;let last=-1;for(let i=ws.length-1;i>=0;i--)if(ws[i]!=null){last=i;break}return last<0?0:Math.max(0,(P.ts[last]-(now||Date.now()))/H1)}
+/* ---- cache (mémoire + localStorage) ---- */
+const MEM=new Map(),INF=new Map(),CK='wxsrcCache',GC=new Map();let LOADED=false;
+const rd=(a,k)=>a&&a.map(x=>x==null?null:Math.round(x*k)/k);
+function packN(N){const v={};for(const k in N.v){const a=N.v[k];v[k]=a?rd(a,/^(wh|wp|wwh|wwp|sh|sp|cv)$/.test(k)?100:k==='vis'?1:10):a}return Object.assign({},N,{v,cmp:N.cmp?Object.assign({},N.cmp,{ws:rd(N.cmp.ws,10),gust:rd(N.cmp.gust,10),wdir:rd(N.cmp.wdir,1)}):null})}
+function persist(){try{const all=[...MEM.values()].sort((a,b)=>b.at-a.at).slice(0,4);localStorage.setItem(CK,JSON.stringify(all.map(packN)))}catch(e){}}
+function loadStore(){if(LOADED)return;LOADED=true;try{(JSON.parse(localStorage.getItem(CK)||'[]')||[]).forEach(N=>{if(N&&N.ts&&N.v)MEM.set(ck(N.lat,N.lon,N.asked,N.days,N.m2||''),N)})}catch(e){}}
+const ck=(lat,lon,id,nd,m2)=>[(+lat).toFixed(2),(+lon).toFixed(2),id,nd,m2||''].join('|');
+function findCache(lat,lon,id,nd,m2){
+  loadStore();let best=null;const kx=Math.max(.2,Math.cos(lat*D2R));
+  for(const N of MEM.values()){if(N.asked!==id||N.days!==nd||(N.m2||'')!==(m2||''))continue;if(Math.abs(N.lat-lat)>0.1||Math.abs(N.lon-lon)*kx>0.1)continue;if(!best||N.at>best.at)best=N}
+  return best;
+}
+/* ---- un point (onglet Météo, état de mer, énergie, nuages) ---- */
+function build(A,S,o){
+  const ts=A.ts,v=Object.assign({},A.v);let seaWarn='';
+  const SK=['wh','wvd','wp','wwh','wwd','wwp','sh','sd','sp'];
+  if(S&&hasAny(S.v.wh)||S&&hasAny(S.v.sh)){const ix=new Map(S.ts.map((t,i)=>[t,i]));SK.forEach(k=>{const a=S.v[k];v[k]=a?ts.map(t=>{const i=ix.get(t);return i==null?null:a[i]}):null})}
+  else{SK.forEach(k=>v[k]=null);seaWarn=o.seaErr?'Vagues indisponibles ici ('+o.seaErr+').':'Pas de données de vagues ici (terre, zone côtière ou hors couverture du modèle de mer).'}
+  let last=-1;if(v.ws)for(let i=v.ws.length-1;i>=0;i--)if(v.ws[i]!=null){last=i;break}
+  return{prov:'openmeteo',ts,v,lat:o.lat,lon:o.lon,gridLat:A.lat,gridLon:A.lon,model:o.used,asked:o.asked,days:o.days,fb:o.fb||'',run:null,at:o.at,stepH:1,horizonH:last<0?0:(ts[last]-o.at)/H1,seaWarn,cmp:null,m2:o.m2||''};
+}
+async function fetchPoint(lat,lon,mk,nd,m2){
+  const now=Date.now();let used=mk.om,fb='',A;
+  const getA=async om=>{const j=await omGet(urlAtm([lat],[lon],om,nd),1);return parseAtm(list(j)[0],om,false)};
+  try{A=await getA(used);if(cover(A,now)<Math.min(48,nd*24)&&used!=='auto')throw er('couverture insuffisante','cover')}
+  catch(e){
+    if(used!=='auto'&&(e.code==='cover'||e.code==='400')){fb='Le modèle « '+mk.lbl+' » ne couvre pas cette position ou cet horizon : repli automatique sur « Automatique (meilleur modèle) ».';used='auto';A=await getA(used)}
+    else throw e}
+  const sj=omGet(urlSea([lat],[lon],nd),1).then(j=>({S:parseSea(list(j)[0])}),e=>({err:e}));
+  let cmp=null,cj=null;
+  if(m2)cj=omGet(urlAtm([lat],[lon],m2.om,nd,V_CMP),1).then(j=>parseAtm(list(j)[0],m2.om,false),e=>({err:e}));
+  const sr=await sj;const N=build(A,sr.S,{lat,lon,used,asked:mk.id,days:nd,fb,at:Date.now(),seaErr:sr.err&&sr.err.message,m2:m2?m2.id:''});
+  if(cj){const c=await cj;if(c&&!c.err&&hasAny(c.v.ws)){const ix=new Map(c.ts.map((t,i)=>[t,i])),g=a=>a?N.ts.map(t=>{const i=ix.get(t);return i==null?null:a[i]}):null;N.cmp={id:m2.id,lbl:m2.lbl,ws:g(c.v.ws),gust:g(c.v.gust),wdir:g(c.v.wdir)}}
+    else N.fb=(N.fb?N.fb+' ':'')+'Deuxième modèle « '+m2.lbl+' » indisponible ici.'}
+  return N;
+}
+async function point(lat,lon,o){
+  o=o||{};const mk=model(),m2=model2(),nd=days(),key=ck(lat,lon,mk.id,nd,m2?m2.id:'');
+  const c=findCache(lat,lon,mk.id,nd,m2?m2.id:'');
+  if(c){const age=Date.now()-c.at;if(!o.force&&age<mk.ttl*H1)return c;if(o.force&&age<10*60e3)return c}   // « Actualiser » ne retélécharge pas des données de moins de 10 minutes
+  if(INF.has(key))return INF.get(key);
+  const p=(async()=>{
+    try{const N=await fetchPoint(lat,lon,mk,nd,m2);MEM.set(key,N);persist();return N}
+    catch(e){if(c)return Object.assign({},c,{offline:true,err:e.message,errCode:e.code});throw e}
+  })();
+  INF.set(key,p);try{return await p}finally{INF.delete(key)}
+}
+const ageH=N=>(Date.now()-N.at)/H1;
+const stale=N=>!!N&&(ageH(N)>STALE_H||!!N.offline&&ageH(N)>mkTtl(N));
+const mkTtl=N=>byId(N.asked).ttl;
+function ago(ms){const m=Math.max(0,Math.round(ms/60e3));if(m<1)return'à l’instant';if(m<60)return'il y a '+m+' min';const h=Math.floor(m/60),r=m%60;return'il y a '+h+' h'+(r?' '+String(r).padStart(2,'0'):'')}
+/* ---- N → format de l'écran Météo (WXV.data) ---- */
+function toWx(N,place){
+  let i0=N.ts.findIndex(t=>t>=Math.floor(Date.now()/H1)*H1-3*H1);if(i0<0)i0=0;
+  const n=N.ts.length-i0,nul=()=>new Array(n).fill(null),V=k=>N.v[k]?N.v[k].slice(i0):nul();
+  const rr=V('rain'),rain=rr.map((x,i)=>x==null?null:(rr[i]||0)+(i>0&&rr[i-1]!=null?rr[i-1]:0)+(i>1&&rr[i-2]!=null?rr[i-2]:0));   // l'écran affiche le cumul sur 3 h glissantes
+  const S={wind:V('ws'),gust:V('gust'),dir:V('wdir'),temp:V('temp'),pres:V('pres'),rain,cloud:V('cloud'),rh:V('rh'),wh:V('wh'),wp:V('wp'),wd:V('wvd'),sh:V('sh'),sp:V('sp'),sd:V('sd'),s2h:nul()};
+  const mk=byId(N.asked),W=[];
+  if(N.fb)W.push(N.fb);if(N.seaWarn)W.push(N.seaWarn);
+  {const span=(N.ts[N.ts.length-1]-N.ts[0])/H1,lastOk=N.v.ws?N.v.ws.length-1-[...N.v.ws].reverse().findIndex(x=>x!=null):-1;if(lastOk>=0&&lastOk<N.ts.length-12)W.push('Le modèle ne prévoit que jusqu’à J+'+((N.ts[lastOk]-N.ts[0])/H1/24).toFixed(1)+' : au-delà, pas de valeurs.')}
+  const d={ts:N.ts.slice(i0),S,wave:hasAny(S.wh)||hasAny(S.sh),src:'Open-Meteo · '+(N.fb?byId('auto').lbl:mk.lbl),model:N.asked,at:N.at,place,warn:W.join(' '),warns:W,meta:{prov:'openmeteo',asked:N.asked,used:N.model,lbl:N.fb?byId('auto').lbl:mk.lbl,run:N.run,at:N.at,offline:!!N.offline,err:N.err||'',stale:stale(N),old:ageH(N)>OLD_H,step:N.stepH,gridLat:N.gridLat,gridLon:N.gridLon}};
+  if(N.cmp){const m2=byId(N.cmp.id);d.cmp={lbl:m2.lbl,wind:N.cmp.ws?N.cmp.ws.slice(i0):nul(),gust:N.cmp.gust?N.cmp.gust.slice(i0):nul()}}
+  return d;
+}
+async function loadTab(p,force){return toWx(await point(p.lat,p.lon,{force}),p)}
+/* ---- N → format brut de Windy (état de mer, nuages du soleil, énergie : ces modules lisent encore ce format) ---- */
+function legacy(N){
+  const raw={ts:N.ts},k=(n,a)=>{raw[n+'-surface']=a},v=N.v,z=a=>a||N.ts.map(()=>null);
+  const u=v.ws.map((s,i)=>s==null||v.wdir[i]==null?null:-s/MS2KN*Math.sin(v.wdir[i]*D2R)),w=v.ws.map((s,i)=>s==null||v.wdir[i]==null?null:-s/MS2KN*Math.cos(v.wdir[i]*D2R));
+  k('wind_u',u);k('wind_v',w);k('gust',z(v.gust).map(x=>x==null?null:x/MS2KN));k('temp',z(v.temp).map(x=>x==null?null:x+273.15));k('pressure',z(v.pres).map(x=>x==null?null:x*100));
+  const r=z(v.rain);k('past3hprecip',r.map((x,i)=>x==null?null:(r[i]||0)+(r[i-1]||0)+(r[i-2]||0)));
+  k('lclouds',z(v.cloud));k('mclouds',N.ts.map(()=>0));k('hclouds',N.ts.map(()=>0));k('rh',z(v.rh));
+  k('waves_height',z(v.wh));k('waves_period',z(v.wp));k('waves_direction',z(v.wvd));k('windWaves_height',z(v.wwh));k('windWaves_period',z(v.wwp));k('windWaves_direction',z(v.wwd));
+  k('swell1_height',z(v.sh));k('swell1_period',z(v.sp));k('swell1_direction',z(v.sd));
+  return raw;
+}
+async function legacyPoint(lat,lon){return legacy(await point(lat,lon))}
+/* ---- grille (routage, couche de la carte) ---- */
+function gridOM(bb){
+  const span=Math.max(bb.n-bb.s,bb.e-bb.w),step=span<=1.5?0.25:span<=4?0.5:span<=10?1:2;
+  const nLat=Math.min(8,Math.max(2,Math.ceil((bb.n-bb.s)/step)+1)),nLon=Math.min(8,Math.max(2,Math.ceil((bb.e-bb.w)/step)+1));
+  return{lats:lin(bb.s,bb.n,nLat),lons:lin(bb.w,bb.e,nLon),step,n:nLat*nLon};
+}
+function cost(bb,wave,cur){const g=gridOM(bb),sea=(wave&&wave!=='none')||cur;return{pts:g.n,calls:g.n*(sea?2:1),req:Math.ceil(g.n/PTS_REQ)*(sea?2:1),step:g.step,nLat:g.lats.length,nLon:g.lons.length}}
+const wuv=(s,d,sin)=>s==null||d==null?null:-s*(sin?Math.sin(d*D2R):Math.cos(d*D2R));
+const toward=(h,d,sin)=>h==null||d==null?null:h*(sin?Math.sin(d*D2R):Math.cos(d*D2R));
+function layerOf(g,pts){return pts.some(a=>a)?{lats:g.lats,lons:g.lons,pts:g.lats.map((_,i)=>g.lons.map((_,j)=>pts[i*g.lons.length+j]))}:null}
+async function loadGrid(bb,wxM,wvM,useCur,prog){
+  const mk=wxM&&MODELS.some(m=>m.id===wxM)?byId(wxM):model(),nd=days(),g=gridOM(bb),nLon=g.lons.length,n=g.n;
+  const wantW=!!wvM&&wvM!=='none',sea=wantW||!!useCur;
+  const key=['G',mk.id,nd,g.lats.join(),g.lons.join(),wantW?1:0,useCur?1:0].join('|'),hit=GC.get(key);
+  if(hit&&Date.now()-hit.at<mk.ttl*H1)return hit.L;
+  const locs=[];g.lats.forEach(la=>g.lons.forEach(lo=>locs.push([la,lo])));
+  const total=Math.ceil(n/PTS_REQ)*(sea?2:1);let done=0;const tick=()=>{try{prog&&prog('Météo Open-Meteo : '+Math.min(++done,total)+'/'+total+' requêtes ('+n+' points)')}catch(e){}};
+  const chunks=[];for(let i=0;i<n;i+=PTS_REQ)chunks.push(locs.slice(i,i+PTS_REQ));
+  const getAtm=async om=>{const out=[];for(const c of chunks){const j=await omGet(urlAtm(c.map(x=>x[0]),c.map(x=>x[1]),om,nd,V_GRID),c.length);tick();list(j).forEach(x=>out.push(parseAtm(x,om,false)))}return out};
+  let used=mk.om,fb='',A;
+  try{
+    A=await getAtm(used);const ok=A.filter(a=>cover(a)>=Math.min(48,nd*24)).length;
+    if(used!=='auto'&&ok<A.length/2)throw er('couverture insuffisante','cover');
+  }catch(e){
+    if(used!=='auto'&&(e.code==='cover'||e.code==='400')){fb='Le modèle « '+mk.lbl+' » ne couvre pas cette zone ou cet horizon : repli automatique sur « Automatique (meilleur modèle) ».';used='auto';A=await getAtm(used)}
+    else{const z=zoneLoad(bb);if(z&&(e.code==='offline'||e.code==='net'||e.code==='quota'||e.code==='429'))return z;throw e}
+  }
+  const L={warns:[]};if(fb)L.warns.push(fb);
+  const mapA=a=>A.map(x=>a(x));
+  L.wx=layerOf(g,A.map(a=>hasAny(a.v.ws)?{ts:a.ts,s:{u:a.v.ws.map((s,i)=>wuv(s,a.v.wdir[i],true)),v:a.v.ws.map((s,i)=>wuv(s,a.v.wdir[i],false)),g:a.v.gust,p:a.v.pres}}:null));
+  if(!L.wx)throw er('Aucune donnée de vent pour cette zone avec ce modèle.','cover');
+  if(sea){
+    const vars=[...(wantW?V_WAVES:[]),...(useCur?V_CUR:[])];let S=[],seaErr='';
+    try{for(const c of chunks){const j=await omGet(urlSea(c.map(x=>x[0]),c.map(x=>x[1]),nd,vars),c.length);tick();list(j).forEach(x=>S.push(parseSea(x)))}}catch(e){seaErr=e.message;S=[]}
+    if(S.length===n){
+      if(wantW){L.wave=layerOf(g,S.map(s=>hasAny(s.v.wh)||hasAny(s.v.sh)?{ts:s.ts,s:{hx:s.v.wh.map((h,i)=>toward(h,s.v.wvd[i],true)),hy:s.v.wh.map((h,i)=>toward(h,s.v.wvd[i],false)),hp:s.v.wp,sx:s.v.sh.map((h,i)=>toward(h,s.v.sd[i],true)),sy:s.v.sh.map((h,i)=>toward(h,s.v.sd[i],false)),sp:s.v.sp}}:null));
+        if(!L.wave)L.warns.push('Pas de données de vagues sur cette zone (terre ou hors couverture) : routage sans vagues.')}
+      if(useCur){L.cur=layerOf(g,S.map(s=>hasAny(s.v.cv)?{ts:s.ts,s:{u:s.v.cv.map((h,i)=>toward(h,s.v.cd[i],true)),v:s.v.cv.map((h,i)=>toward(h,s.v.cd[i],false))}}:null));
+        if(!L.cur)L.warns.push('Pas de données de courant sur cette zone : routage sans courant.')}
+    }else L.warns.push('Mer indisponible ('+(seaErr||'réponse incomplète')+') : routage sans vagues ni courant.');
+  }
+  let hz=Infinity;for(const k of['wx','wave','cur'])if(L[k]){const d=L[k].pts.flat().find(x=>x);if(d){let last=d.ts.length-1;const a=d.s[k==='wx'?'u':k==='wave'?'hx':'u'];while(last>0&&a[last]==null)last--;hz=Math.min(hz,d.ts[last])}}
+  L.horizon=hz;L.at=Date.now();
+  const sp=Math.max(g.lats[1]-g.lats[0],g.lons[1]-g.lons[0]);if(sp>1.5)L.warns.push('Grille météo grossière (≈ '+sp.toFixed(1)+'° entre points) : ajoute des points « Via » pour un résultat plus précis.');
+  L.meta={prov:'openmeteo',asked:mk.id,used,lbl:fb?byId('auto').lbl:mk.lbl,fb,run:null,at:L.at,pts:n,step:sp,days:nd,calls:n*(sea?2:1),req:total};
+  GC.set(key,{at:L.at,L});zoneSave(L,bb);return L;
+}
+/* dernière zone chargée, conservée pour l'hors-ligne (72 premières heures, valeurs arrondies) */
+function zoneSave(L,bb){try{
+  const sh=(d,H)=>d&&{ts:d.ts.slice(0,H),s:Object.fromEntries(Object.keys(d.s).map(k=>[k,d.s[k]?rd(d.s[k].slice(0,H),/^(hx|hy|sx|sy|hp|sp)$/.test(k)?100:10):null]))},H=72;
+  const pk=l=>l&&{lats:l.lats,lons:l.lons,pts:l.pts.map(r=>r.map(d=>sh(d,H)))};
+  const f0=L.wx.pts.flat().find(x=>x),h72=f0&&f0.ts[Math.min(71,f0.ts.length-1)];
+  localStorage.setItem('wxsrcZone',JSON.stringify({bb,at:L.at,horizon:Math.min(L.horizon,h72==null?Infinity:h72),meta:L.meta,warns:L.warns,wx:pk(L.wx),wave:pk(L.wave),cur:pk(L.cur)}))}catch(e){}}
+function zoneLoad(bb){try{
+  const z=JSON.parse(localStorage.getItem('wxsrcZone')||'null');if(!z||!z.wx)return null;
+  const cx=(bb.s+bb.n)/2,cy=(bb.w+bb.e)/2;if(!(cx>=z.bb.s&&cx<=z.bb.n&&cy>=z.bb.w&&cy<=z.bb.e))return null;
+  return Object.assign({},z,{warns:(z.warns||[]).concat(['Hors ligne : dernier champ téléchargé '+ago(Date.now()-z.at)+'.']),offline:true})}catch(e){return null}}
+function diag(){
+  const o=qGet();return 'Prévisions : '+(useOM()?'Open-Meteo ('+model().om+')':'Windy')+' · appels Open-Meteo aujourd’hui : '+o.n+' points en '+o.req+' requêtes (quota gratuit 10 000 par jour)'+(LASTERR?' · dernière erreur : '+LASTERR:'');
+}
+/* ---- interface des réglages ---- */
+function ui(){
+  const P=$('#sWxProv');if(!P)return;
+  P.value=prov();$('#sWxModel').innerHTML=MODELS.map(m=>`<option value="${m.id}">${esc(m.lbl)}</option>`).join('');
+  $('#sWxModel2').innerHTML='<option value="none">Aucun</option>'+MODELS.filter(m=>m.id!=='auto').map(m=>`<option value="${m.id}">${esc(m.lbl)}</option>`).join('');
+  $('#sWxModel').value=model().id;$('#sWxModel2').value=model2()?model2().id:'none';$('#sWxDays').value=String(days());
+  $('#sWxModelInfo').textContent=model().info;
+  $('#sWxProvNote').textContent=cfg.kPoint&&prov()==='windy'?'Open-Meteo est gratuit et horaire : tu peux y passer sans clé.':'';
+  $('#sWxUsed').textContent=diag();
+}
+function uiInit(){
+  const P=$('#sWxProv');if(!P||P._wx)return;P._wx=1;
+  const sv=()=>{saveCfg();ui();try{wxsrcRouteOpts()}catch(e){}WXV.key='';try{if($('#v-wx').classList.contains('on'))wxLoad(true)}catch(e){}};
+  P.onchange=()=>{cfg.wxProv=P.value;sv()};
+  $('#sWxModel').onchange=e=>{cfg.wxModel=e.target.value;sv()};
+  $('#sWxModel2').onchange=e=>{cfg.wxModel2=e.target.value;sv()};
+  $('#sWxDays').onchange=e=>{cfg.wxDays=+e.target.value;sv()};
+}
+return{MODELS,byId,prov,useOM,model,model2,days,urlAtm,urlSea,parseAtm,parseSea,cover,point,fetchPoint,toWx,loadTab,legacy,legacyPoint,gridOM,cost,loadGrid,zoneLoad,diag,ui,uiInit,stale,ageH,ago,qGet,qCheck,layerOf,
+  state:{MEM,GC,BLOCK,INF},STALE_H,OLD_H,QDAY,QHOUR,QMIN,reset(){MEM.clear();GC.clear();INF.clear();LOADED=true;BLOCK.until=0;localStorage.removeItem(CK);localStorage.removeItem('wxsrcZone');localStorage.removeItem(QK)}};
+})();
+async function wxPoint(lat,lon,model,params){   // même interface que windyPoint : la source est choisie dans les réglages (GRIB importés prioritaires pour le vent)
+  if(WXSRC.useOM()){
+    if(GRIBS.on()&&!(params||[]).some(x=>/clouds|precip/.test(x))){const g=GRIBS.point(lat,lon,params);if(g)return g}
+    return WXSRC.legacyPoint(lat,lon);
+  }
+  return windyPoint(lat,lon,model,params);
+}
+const wxsrcName=m=>!m?'Windy':m.prov==='openmeteo'?'Open-Meteo · '+m.lbl:m.prov==='grib'?'GRIB importés':'Windy';
+function wxsrcNote(m,L){   // phrase de source du routage : source, modèle, heure de téléchargement, heure du run (si l'API la donne)
+  if(!m)return'';const hm=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+  if(m.prov==='openmeteo')return['Météo : Open-Meteo','modèle '+m.lbl,m.fb?'repli automatique sur « Automatique »':'','téléchargée à '+hm(m.at),'heure du run non communiquée par l’API',m.pts+' points, pas horaire',L&&L.offline?'HORS LIGNE : dernier champ reçu':''].filter(Boolean).join(' · ');
+  return['Météo : '+(m.prov==='grib'?'GRIB importés':'Windy'),'modèle '+m.used,'téléchargée à '+hm(m.at)].join(' · ');
+}
+function wxsrcCostUp(){
+  const e=$('#rWxInfo');if(!e)return;
+  if(!WXSRC.useOM()||GRIBS.on()||$('#rWx').value==='demo'){e.textContent='';return}
+  const A=parseLL($('#rA').value),B=parseLL($('#rB').value);if(!A||!B){e.textContent='';return}
+  const vias=$('#rV').value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseLL).filter(Boolean),c=WXSRC.cost(bboxOf([A,...vias,B]),$('#rWave').value,$('#rCur').checked);
+  e.textContent='Appels Open-Meteo pour ce calcul : '+c.calls+' ('+c.pts+' points, '+($('#rWave').value!=='none'||$('#rCur').checked?'vent et mer':'vent seul')+', grille '+c.nLat+'×'+c.nLon+', pas '+c.step+'°) · quota gratuit : 10 000 par jour';
+}
+const wxSrcReady=()=>!!(cfg.kPoint||GRIBS.on()||WXSRC.useOM());
+const WX_NOSRC='aucune source de prévisions : choisis Open-Meteo dans ⚙️ Réglages (gratuit, sans clé) ou importe un GRIB';
+/* @@/WXSRC */
 async function pool(items,n,fn){let k=0;await Promise.all(Array.from({length:n},async()=>{while(k<items.length)await fn(items[k++])}))}
 const lin=(a,b,n)=>Array.from({length:n},(_,i)=>+(a+(b-a)*i/(n-1)).toFixed(2));
 function bboxOf(pts){
@@ -12260,9 +12781,10 @@ async function loadLayer(grid,model,params,conv,tick){
   return any?{lats:grid.lats,lons:grid.lons,pts}:null;
 }
 async function loadAll(bb,wxM,wvM,useCur,prog){
+  if(WXSRC.useOM()&&!GRIBS.on())return WXSRC.loadGrid(bb,wxM,wvM,useCur,prog);   // Open-Meteo : grille multi-points ; les GRIB importés restent prioritaires (chemin ci-dessous)
   const grid=makeGrid(bb),n=grid.lats.length*grid.lons.length,total=n*(1+(wvM!=='none'?1:0)+(useCur?1:0));
-  let done=0;const tick=()=>prog(`Météo Windy : ${Math.min(++done,total)}/${total} requêtes`);
-  const L={warns:[]};
+  let done=0;const tick=()=>prog(`Météo ${GRIBS.on()&&!cfg.kPoint?'GRIB':'Windy'} : ${Math.min(++done,total)}/${total} requêtes`);
+  const L={warns:[],meta:{prov:GRIBS.on()&&!cfg.kPoint?'grib':'windy',asked:wxM,used:wxM,lbl:wxM,run:null,at:Date.now()}};
   L.wx=await loadLayer(grid,wxM,['wind'],convWind,tick);
   if(!L.wx)throw new Error(`le modèle ${wxM} n'a pas de données sur cette zone`);
   if(wvM!=='none'){try{L.wave=await loadLayer(grid,wvM,['waves','swell1'],convWave,tick);if(!L.wave)L.warns.push(`Modèle ${wvM} sans données sur cette zone : routage sans vagues.`)}
@@ -12297,6 +12819,7 @@ function makeSampler(L){
   return(lat,lon,t)=>{
     const o={},u=gI(L.wx,lat,lon,t,'u'),v=gI(L.wx,lat,lon,t,'v');
     if(u!=null&&v!=null){o.tws=Math.hypot(u,v);o.wdir=(Math.atan2(-u,-v)*R2D+360)%360}
+    {const gg=gI(L.wx,lat,lon,t,'g'),pp=gI(L.wx,lat,lon,t,'p');if(gg!=null)o.gust=gg;if(pp!=null)o.pres=pp}
     if(L.wave){
       const hx=gI(L.wave,lat,lon,t,'hx'),hy=gI(L.wave,lat,lon,t,'hy');if(hx!=null&&hy!=null){o.hs=Math.hypot(hx,hy);o.hd=(Math.atan2(hx,hy)*R2D+360)%360}
       const sx=gI(L.wave,lat,lon,t,'sx'),sy=gI(L.wave,lat,lon,t,'sy');if(sx!=null&&sy!=null){o.sh=Math.hypot(sx,sy);o.sd=(Math.atan2(sx,sy)*R2D+360)%360}
@@ -12317,12 +12840,23 @@ function parseLL(s){
   if(!m)return null;const lat=+m[1],lon=+m[2];
   return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
 }
+/* modèles proposés dans l'onglet Routage : ceux d'Open-Meteo (source par défaut) ou ceux de Windy (clé saisie) */
+function wxsrcRouteOpts(f){
+  const om=WXSRC.useOM(),wx=$('#rWx'),wv=$('#rWave');if(!wx||!wv)return;const cw=wx.value,cv=wv.value;
+  const L1=om?[...WXSRC.MODELS.map(m=>[m.id,m.lbl]),['demo','Démo (sans clé, données fictives)']]:WX_MODELS,L2=om?[['om','Open-Meteo Marine (vagues et houle)'],['none','Aucun (pas de vagues)']]:WAVE_MODELS;
+  wx.innerHTML=L1.map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('');wv.innerHTML=L2.map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('');
+  const a=(f&&f.wx)||cw,b=(f&&f.wave)||cv;
+  wx.value=L1.some(m=>m[0]===a)?a:(om?WXSRC.model().id:(cfg.kPoint||GRIBS.on()?'gfs':'demo'));
+  wv.value=L2.some(m=>m[0]===b)?b:(om?'om':(cfg.kPoint||GRIBS.on()?'gfsWave':'none'));
+  const w=$('#rtWindy');if(w)w.classList.toggle('hide',!cfg.kMap);   // la carte animée Windy n'est proposée qu'avec une clé Windy
+  try{wxsrcCostUp()}catch(e){}
+}
+['rA','rB','rV','rWx','rWave','rCur'].forEach(id=>{const e=$('#'+id);if(e){e.addEventListener('input',()=>{try{wxsrcCostUp()}catch(x){}});e.addEventListener('change',()=>{try{wxsrcCostUp()}catch(x){}})}});
+GOX.push(v=>{if(v==='route')try{wxsrcRouteOpts()}catch(e){}});
 function fillRoute(){
-  $('#rWx').innerHTML=WX_MODELS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
-  $('#rWave').innerHTML=WAVE_MODELS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
   const f=plan?.form||{};
   $('#rA').value=f.A||'';$('#rB').value=f.B||'';$('#rV').value=f.V||'';
-  $('#rWx').value=f.wx||(cfg.kPoint||GRIBS.on()?'gfs':'demo');$('#rWave').value=f.wave||(cfg.kPoint||GRIBS.on()?'gfsWave':'none');
+  wxsrcRouteOpts(f);
   $('#rCur').checked=!!f.cur;$('#rMotor').value=f.motor??5;$('#rMaxW').value=f.maxW??22;$('#rMaxH').value=f.maxH??2;
   $('#rT').value=toLocalInput(Math.max(NOW()+3600000,f.t0||0)>NOW()&&f.t0>NOW()?f.t0:NOW()+3600000);
   $('#rCruise').value=cfg.cruise;
@@ -12478,16 +13012,16 @@ async function computePlan(force){
   const wxM=$('#rWx').value,wave=$('#rWave').value,cur2=$('#rCur').checked,motor=+$('#rMotor').value||0;
   const maxW=+$('#rMaxW').value||22,maxH=+$('#rMaxH').value||2;
   const pts=[A,...vias,B];
-  let smp,horizon=Infinity;const common=[];
+  let smp,horizon=Infinity,srcNote='';const common=[];
   $('#rGo').disabled=$('#rUpd').disabled=$('#wpGo').disabled=true;
   try{
     if(wxM==='demo'){smp=demoSampler;setRouteMeteo({smp,bb:null,wave:true,cur:true,t0,horizon:Infinity});common.push('Météo de démonstration (données fictives) : ne pas utiliser pour naviguer.')}
     else{
-      if(!cfg.kPoint&&!GRIBS.on())throw new Error('clé Windy Point Forecast manquante (⚙️ Réglages)');
+      if(!wxSrcReady())throw new Error(WX_NOSRC);
       const bb=bboxOf(pts),key=[wxM,wave,cur2,bb.s,bb.n,bb.w,bb.e].join('|');
       let L=force?null:gridCache[key];
       if(!L||NOW()-L.at>3600000){L=await loadAll(bb,wxM,wave,cur2,m=>{st.textContent=m});L.at=NOW();gridCache[key]=L}
-      smp=makeSampler(L);horizon=L.horizon;common.push(...L.warns);setRouteMeteo({smp,bb:{...bb},wave:!!L.wave,cur:!!L.cur,t0,horizon:L.horizon});
+      smp=makeSampler(L);horizon=L.horizon;common.push(...L.warns);setRouteMeteo({smp,bb:{...bb},wave:!!L.wave,cur:!!L.cur,t0,horizon:L.horizon,meta:L.meta,at:L.at});srcNote=wxsrcNote(L.meta,L);
     }
     let blocked=null,depthNote='';
     const MK=await rtGetMask(pts,m=>{st.textContent=m});blocked=MK.blocked;
@@ -12510,9 +13044,10 @@ async function computePlan(force){
         route:res.path.map(n=>({la:+n.lat.toFixed(4),lo:+n.lon.toFixed(4),t:n.t,h:Math.round(n.hdg||0),w:n.stw||0,g:n.sog||0,ws:n.tws||0,wa:n.twa||0,hs:n.hs||0,sh:n.sh||0,cu:n.cu||0,cv:n.cv||0,m:n.motor?1:0,wd:Math.round(n.wd||0)}))});
     }
     if(!routes.some(r=>r.route)){st.textContent=routes[0].error;return}
+    if(srcNote)common.unshift(srcNote);
     common.unshift(USER_POLAR&&POLAR_ON?`Polaire « ${USER_POLAR.name} » à ${Math.round(POLAR_PERF*100)} %.`:USER_POLAR?'Polaire importée désactivée (Réglages) : polaire générique utilisée.':'Polaire générique (importe celle de ton bateau pour un routage plus fiable).');
     common.push(depthNote||(MK.on?'Le routage ignore ici la terre et les hauts-fonds : vérifie le tracé sur la carte officielle.':'Évitement désactivé : le routage ignore la terre et les hauts-fonds, vérifie le tracé sur la carte officielle.'));
-    plan={at:NOW(),form:{A:$('#rA').value,B:$('#rB').value,V:$('#rV').value,wx:wxM,wave,cur:cur2,motor,maxW,maxH,t0},warns:common,routes,sel:Math.max(0,routes.findIndex(r=>r.route))};
+    plan={at:NOW(),form:{A:$('#rA').value,B:$('#rB').value,V:$('#rV').value,wx:wxM,wave,cur:cur2,motor,maxW,maxH,t0},src:srcNote,warns:common,routes,sel:Math.max(0,routes.findIndex(r=>r.route))};
     localStorage.setItem('plan',JSON.stringify(plan));
     st.textContent='3 routages calculés.';try{rtAfterPlan()}catch(e){}renderPlan();drawPlanOnWindy();FX.key='';updFxLbl();if(RW.open){if(RW.mode!=='here')RW.mode='route';rwBuild()}
   }catch(e){st.textContent='Erreur météo : '+e.message}
@@ -14484,6 +15019,17 @@ const DGL=['calme (glassy)','calme','ridée','belle','peu agitée','agitée','fo
 const dgl=h=>h==null?'':DGL[h<=0?0:h<0.1?2:h<0.5?3:h<1.25?4:h<2.5?5:h<4?6:h<6?7:h<9?8:h<14?9:10];   // codes Douglas OMM 0-9 (DGL[1] « calme » = doublon de « ridée », non utilisé)
 const wxCol=k=>k<7?'#3b9bd6':k<11?'#2fb6a0':k<17?'#8fc43a':k<22?'#e8c534':k<28?'#f08a2c':k<34?'#e0452b':'#a31f7a';
 const wxHCol=h=>h<0.5?'#2fb6a0':h<1.25?'#8fc43a':h<2.5?'#e8c534':h<4?'#f08a2c':'#e0452b';
+const wxModList=()=>WXSRC.useOM()&&!(cfg.src==='demo'&&!cfg.kPoint)?WXSRC.MODELS.map(m=>[m.id,m.lbl]):WXM;
+const wxWavList=()=>WXSRC.useOM()&&!(cfg.src==='demo'&&!cfg.kPoint)?[['om','Vagues Open-Meteo Marine'],['none','Sans vagues']]:WXW;
+function wxSrcLine(d){
+  const mt=d.meta,hm=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+  if(!mt||mt.prov!=='openmeteo')return'Source : '+esc(d.src)+(d.model==='démo'?' (données fictives)':'')+' · mis à jour '+hm(d.at)+'. '+esc(d.warn||'');
+  const ag=WXSRC.ago(Date.now()-mt.at),T=tr;
+  let h=esc(T('Source : Open-Meteo'))+' · '+esc(T('modèle'))+' '+esc(T(mt.lbl))+' · '+esc(T('run : non communiqué par l’API'))+' · '+esc(T('téléchargé'))+' '+esc(T(ag))+' · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
+  if(mt.offline)h+=' · <b>'+esc(T('Hors ligne : dernières prévisions reçues'))+'</b>'+(mt.err?' ('+esc(T(mt.err))+')':'');
+  if(mt.stale)h+='<div style="color:var(--bad);font-weight:700;margin-top:4px">⚠️ '+esc(T('Prévisions périmées : ne pas les utiliser pour décider. Actualise dès que la connexion revient.'))+'</div>';
+  return h+((d.warns||[]).length?'<div style="margin-top:4px">'+d.warns.map(w=>esc(T(w))).join(' ')+'</div>':'');
+}
 function wxPlace(){
   if(WXV.mode==='else'&&WXV.place)return WXV.place;
   if(fresh('lat')&&fresh('lon'))return{name:'Ma position',lat:D.lat,lon:D.lon};
@@ -14516,12 +15062,17 @@ function wxParse(r,w){
 }
 async function wxLoad(force){
   const p=wxPlace();if(!p){WXV.err='Position du bateau inconnue : choisis « Ailleurs » et un lieu.';WXV.data=null;renderWx();return}
-  const key=[p.lat.toFixed(2),p.lon.toFixed(2),WXV.model,WXV.wmodel,cfg.src==='demo'].join('|');
-  if(!force&&WXV.data&&WXV.key===key&&Date.now()-WXV.data.at<20*60e3)return;
+  const om=WXSRC.useOM()&&!(cfg.src==='demo'&&!cfg.kPoint),m2=WXSRC.model2();
+  const key=[p.lat.toFixed(2),p.lon.toFixed(2),om?'om:'+WXSRC.model().id+':'+(m2?m2.id:'')+':'+WXSRC.days():WXV.model,om?(WXV.wmodel==='none'?'none':'om'):WXV.wmodel,cfg.src==='demo'].join('|');
+  if(!force&&WXV.data&&WXV.key===key&&Date.now()-WXV.data.at<(om?WXSRC.model().ttl*3600e3:20*60e3))return;
   const my=++wxSeq;WXV.busy=true;WXV.err='';renderWx();
   try{
     let d;
     if(cfg.src==='demo'&&!cfg.kPoint){d=wxDemo(p)}
+    else if(om){
+      d=await WXSRC.loadTab(p,force);
+      if(WXV.wmodel==='none'){['wh','wp','wd','sh','sp','sd'].forEach(k=>d.S[k]=d.S[k].map(()=>null));d.wave=false}
+    }
     else{
       let r=null,w=null,warn='',used=WXV.model;
       if(!cfg.kPoint&&!GRIBS.on())throw new Error('clé Windy Point Forecast absente (⚙️ Réglages) et aucun GRIB importé');
@@ -14549,7 +15100,7 @@ async function wxLoad(force){
       const nm=Object.fromEntries(WXM);
       d=wxParse(r,w);d.src=(GRIBS.on()&&!cfg.kPoint?'GRIB importés':'Windy')+' · '+((nm[used]||used).replace(/ \(.*$/,''));d.warn=warn;d.model=used;
     }
-    d.at=Date.now();d.place=p;WXV.data=d;WXV.key=key;
+    d.at=d.at||Date.now();d.place=p;WXV.data=d;WXV.key=key;
     if(WXV.when==='later'&&!WXV.t)WXV.t=d.ts[0];
   }catch(e){if(my!==wxSeq)return;WXV.err=e.message;WXV.data=null}
   if(my!==wxSeq)return;WXV.busy=false;renderWx();
@@ -14602,13 +15153,13 @@ function renderWx(){
   if(WXV.when==='later'&&d){const k=wxIdx(d);const days=[];let last='';d.ts.forEach((t,i)=>{const s=new Date(t).toDateString();if(s!==last){last=s;days.push(i)}});
     h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${days.slice(0,6).map(i=>{const t=d.ts[i],dd=new Date(t),noon=d.ts.findIndex(x=>x>=new Date(dd.getFullYear(),dd.getMonth(),dd.getDate(),12).getTime());return`<button class="b sec" data-day="${Math.max(noon,i)}" style="width:auto;padding:5px 10px;font-size:13px">${dd.toLocaleDateString(LOC(),{weekday:'short',day:'numeric'})}</button>`}).join('')}</div>
     <input type="range" id="wxSl" min="0" max="${d.ts.length-1}" value="${k}" style="padding:0"><div class="mut" id="wxSlL" style="margin-top:2px">${fm(d.ts[k])} (dans ${Math.round((d.ts[k]-Date.now())/3600e3)} h)</div>`}
-  h+=`<div class="row" style="margin-top:8px;gap:6px"><select id="wxMod" style="flex:1">${WXM.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select><select id="wxWMod" style="flex:1">${WXW.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select><button class="b sec" id="wxRef" style="width:auto">↻</button></div></div>`;
+  h+=`<div class="row" style="margin-top:8px;gap:6px"><select id="wxMod" style="flex:1">${wxModList().map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')}</select><select id="wxWMod" style="flex:1">${wxWavList().map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')}</select><button class="b sec" id="wxRef" style="width:auto">↻</button></div></div>`;
   if(WXV.busy)h+='<div class="card mut">Chargement des prévisions…</div>';
-  else if(WXV.err)h+=`<div class="card warn">⚠️ ${esc(WXV.err)}${cfg.kPoint?'':'<div class="mut" style="margin-top:6px">Il faut une clé Windy Point Forecast (⚙️ Réglages → Routage et météo) ou des GRIB importés. Le mode démonstration affiche des données fictives.</div>'}</div>`;
+  else if(WXV.err)h+=`<div class="card warn">⚠️ ${esc(WXV.err)}${WXSRC.useOM()?'<div class="mut" style="margin-top:6px">Open-Meteo est gratuit et ne demande aucune clé, mais il faut une connexion Internet. Les prévisions déjà reçues s’affichent ensuite avec leur âge, même hors ligne.</div>':cfg.kPoint?'':'<div class="mut" style="margin-top:6px">Il faut une clé Windy Point Forecast (⚙️ Réglages → Routage et météo) ou des GRIB importés. Le mode démonstration affiche des données fictives.</div>'}</div>`;
   else if(d){
     const k=wxIdx(d),S=d.S,t=d.ts[k],g=a=>S[a][k];const w=g('wind'),gu=g('gust'),dr=g('dir'),wh=g('wh'),sun=sunPos(d.place.lat,d.place.lon,t);
     const dial=(dr==null)?'':`<svg viewBox="0 0 100 100" style="width:104px;height:104px"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="50" cy="50" r="44" fill="none" stroke="${wxCol(w||0)}" stroke-width="5" stroke-dasharray="${Math.min(1,(w||0)/40)*276} 276" transform="rotate(-90 50 50)" stroke-linecap="round"/><g transform="rotate(${Math.round(dr+180)} 50 50)"><path d="M50 14 L60 40 L50 34 L40 40Z" fill="${wxCol(w||0)}"/></g><text x="50" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${w==null?'--':Math.round(w)}</text><text x="50" y="66" text-anchor="middle" font-size="9" fill="var(--mut)">nœuds</text></svg>`;
-    h+=`<div class="card"><div class="mut" style="margin-bottom:6px">${WXV.when==='now'?'Prévision pour maintenant':'Prévision pour le '+fm(t)}${sun.el>0?' · ☀️ jour':' · 🌙 nuit'}</div>
+    h+=`<div class="card"><div class="mut" style="margin-bottom:6px">${d.meta&&d.meta.stale?'<b style="color:var(--bad)">⚠️ '+esc(tr('Prévisions périmées'))+' · '+esc(tr('téléchargé'))+' '+esc(tr(WXSRC.ago(Date.now()-d.meta.at)))+'</b> · ':''}${WXV.when==='now'?'Prévision pour maintenant':'Prévision pour le '+fm(t)}${sun.el>0?' · ☀️ jour':' · 🌙 nuit'}</div>
     <div class="row" style="align-items:center;gap:12px">${dial}<div style="flex:1"><div style="font-size:20px;font-weight:700">Force ${w==null?'--':bft(w)} <span style="font-size:14px;font-weight:500;color:var(--mut)">${dr==null?'':'de '+cardR(dr)+' ('+aT(dr)+')'}</span></div><div>Rafales <b>${gu==null?'--':Math.round(gu)} nd</b></div>
     <div class="mut" style="margin-top:2px">${d.wave&&wh!=null?'Vagues <b style="color:var(--tx)">'+wh.toFixed(1)+' m</b> / '+(g('wp')==null?'--':Math.round(g('wp')))+' s '+(g('wd')==null?'':'de '+cardR(g('wd')))+' — mer '+dgl(wh):'Vagues : pas de donnée ici'}</div></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center">${[
@@ -14620,13 +15171,14 @@ function renderWx(){
     h+=`<div class="card"><b>Fenêtres favorables</b><div class="row" style="margin:6px 0;align-items:center;gap:8px"><label style="margin:0">Vent ≤</label><input id="wxLW" type="number" min="5" max="60" value="${WXV.limW}" style="width:64px"><label style="margin:0">nd · vagues ≤</label><input id="wxLH" type="number" min="0.2" max="8" step="0.1" value="${WXV.limH}" style="width:64px"><label style="margin:0">m</label></div>
     ${win.length?win.slice(0,6).map(([a,b])=>`<div style="padding:4px 0;border-top:1px solid var(--line)">✅ <b>${fm(d.ts[a])}</b> → <b>${fm(d.ts[b])}</b> <span class="mut">(${Math.round((d.ts[b]-d.ts[a])/3600e3+wxStep(d))} h)</span></div>`).join(''):'<div class="mut">Aucune fenêtre de 3 h ou plus avec ces limites dans les prévisions.</div>'}</div>`;
     const cr=(title,body)=>body?`<div class="card" style="padding:10px 10px 6px"><b style="font-size:14px">${title}</b>${body}</div>`:'';
-    h+=`<div id="wxCharts">`+cr('Vent et rafales (nœuds)',wxChart(d,[{v:S.gust,c:'#f08a2c',w:1.2,dash:1},{v:S.wind,c:'#2f7fe0',area:1}],{min:0,lim:WXV.limW}))
+    h+=`<div id="wxCharts">`+cr('Vent et rafales (nœuds)',wxChart(d,[{v:S.gust,c:'#f08a2c',w:1.2,dash:1},{v:S.wind,c:'#2f7fe0',area:1}].concat(d.cmp?[{v:d.cmp.wind,c:'#9b59b6',w:.8}]:[]),{min:0,lim:WXV.limW})+(d.cmp?'<div class="mut" style="font-size:11px;padding:0 4px">'+esc(tr('Trait fin violet : vent du second modèle'))+' · '+esc(tr(d.cmp.lbl))+'</div>':''))
       +(d.wave?cr('Vagues et houle (m)',wxChart(d,[{v:S.sh,c:'#8e6bd6',w:1.2,dash:1},{v:S.wh,c:'#1f9bb5',area:1}],{min:0,dec:1,lim:WXV.limH})):'')
       +cr('Pression (hPa)',wxChart(d,[{v:S.pres,c:'#5b7384'}],{dec:0}))
       +cr('Température (°C) et pluie',wxChart(d,[{v:S.rain.map(x=>x==null?null:x*2),c:'#3b9bd6',bar:1},{v:S.temp,c:'#e0702b'}],{dec:0}))
       +cr('Nuages (%)',wxChart(d,[{v:S.cloud,c:'#8a98a6',area:1}],{min:0,max:100}))+`</div>`;
-    h+=`<div class="card"><b>Tableau (toutes les 3 h)</b><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%Math.max(1,Math.round(3/wxStep(d)))?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':cardR(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).slice(0,60).join('')}</table></div></div>`;
-    h+=`<div class="mut" style="font-size:12px;margin:0 4px 6px">Source : ${esc(d.src)}${d.model==='démo'?' (données fictives)':''} · mis à jour ${new Date(d.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}. ${esc(d.warn||'')}</div><div class="card"><div class="row"><button class="b sec" id="wxMap" style="flex:1">🗺 Carte météo Windy</button><button class="b sec" id="wxRoute" style="flex:1">⛵ Router vers ce lieu</button></div><div class="mut" style="margin-top:6px;font-size:12px">Prévisions : aide à la décision, pas une garantie. Compare plusieurs modèles avant un passage.</div><div class="mut" style="margin-top:4px;font-size:12px">Vent prévu à 10 m au-dessus de la mer (un peu plus fort à la hauteur du mât) ; vagues = hauteur significative Hs : des vagues isolées peuvent atteindre près de 2 × Hs.</div></div>`;
+    const tst=WXV.tab1h?1:3;
+    h+=`<div class="card"><div class="row" style="align-items:center;justify-content:space-between"><b>${WXV.tab1h?'Tableau (toutes les heures)':'Tableau (toutes les 3 h)'}</b><button class="b sec" id="wxTabStep" style="width:auto;padding:6px 12px">${WXV.tab1h?'Pas de 3 h':'Pas de 1 h'}</button></div><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%Math.max(1,Math.round(tst/wxStep(d)))?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':cardR(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).filter(Boolean).slice(0,WXV.tab1h?96:60).join('')}</table></div></div>`;
+    h+=`<div class="mut" id="wxSrc" style="font-size:12px;margin:0 4px 6px">${wxSrcLine(d)}</div><div class="card"><div class="row"><button class="b sec" id="wxMap" style="flex:1">${cfg.kMap&&WXSRC.prov()==='windy'?'🗺 Carte météo Windy':'🗺 Carte du vent'}</button><button class="b sec" id="wxRoute" style="flex:1">⛵ Router vers ce lieu</button></div><div class="mut" style="margin-top:6px;font-size:12px">Prévisions : aide à la décision, pas une garantie. Compare plusieurs modèles avant un passage.</div><div class="mut" style="margin-top:4px;font-size:12px">Vent prévu à 10 m au-dessus de la mer (un peu plus fort à la hauteur du mât) ; vagues = hauteur significative Hs : des vagues isolées peuvent atteindre près de 2 × Hs.</div></div>`;
   }
   B.innerHTML=h;wxWire();try{tideWx(B)}catch(e){}
 }
@@ -14638,8 +15190,9 @@ function wxWire(){
   $('#wxAnch').onclick=()=>{const p=wxPlace();plcDlg({title:'Mouillages, bouées, ports',mode:'anch',center:p?{lat:p.lat,lon:p.lon,name:p.name}:null,actions:[{k:'W',label:'☁️ Météo'},{k:'B',label:'Arrivée'},{k:'V',label:'Via'}],onPick:(q,a)=>{if(a==='W')wxGoPlace(q);else{plcSetField(q,a);go('route')}}})};
   $('#wxNow').onclick=()=>{WXV.when='now';renderWx()};
   $('#wxLater').onclick=()=>{WXV.when='later';if(d&&!WXV.t)WXV.t=d.ts[Math.min(d.ts.length-1,wxIdx(d)+6)];renderWx()};
-  const sel=$('#wxMod');if(sel){sel.value=WXV.model;sel.onchange=()=>{WXV.model=sel.value;wxSave();wxLoad(true)}}
-  const sw=$('#wxWMod');if(sw){sw.value=WXV.wmodel;sw.onchange=()=>{WXV.wmodel=sw.value;wxSave();wxLoad(true)}}
+  const omT=WXSRC.useOM()&&!(cfg.src==='demo'&&!cfg.kPoint);
+  const sel=$('#wxMod');if(sel){sel.value=omT?WXSRC.model().id:WXV.model;sel.onchange=()=>{if(omT){cfg.wxModel=sel.value;saveCfg();try{WXSRC.ui()}catch(e){}}else{WXV.model=sel.value;wxSave()}wxLoad(true)}}
+  const sw=$('#wxWMod');if(sw){sw.value=omT?(WXV.wmodel==='none'?'none':'om'):WXV.wmodel;sw.onchange=()=>{WXV.wmodel=sw.value;wxSave();wxLoad(true)}}
   const rf=$('#wxRef');if(rf)rf.onclick=()=>wxLoad(true);
   if(!d)return;
   $$('#wxBox [data-day]').forEach(b=>b.onclick=()=>{WXV.t=d.ts[+b.dataset.day];renderWx()});
@@ -14651,9 +15204,10 @@ function wxWire(){
     sv.onpointermove=e=>{if(!sv._s)return;if(!sv._d){const dx=Math.abs(e.clientX-sv._s.x),dy=Math.abs(e.clientY-sv._s.y);if(dx>8&&dx>dy*1.3){sv._d=1;try{sv.setPointerCapture(e.pointerId)}catch(_){}}else return}mv(e)};
     sv.onpointerup=e=>{const st=sv._s;sv._s=null;if(!st)return;if(!sv._d){if(Math.abs(e.clientX-st.x)<8&&Math.abs(e.clientY-st.y)<8)mv(e);else return}sv._d=0;wxKeep()};
     sv.onpointercancel=()=>{const was=sv._d;sv._s=null;sv._d=0;if(was)wxKeep()}});
+  const tb=$('#wxTabStep');if(tb)tb.onclick=()=>{WXV.tab1h=!WXV.tab1h;renderWx()};
   const lw=$('#wxLW');if(lw)lw.onchange=()=>{WXV.limW=Math.max(5,+lw.value||20);wxSave();renderWx()};
   const lh=$('#wxLH');if(lh)lh.onchange=()=>{WXV.limH=Math.max(.2,+lh.value||1.5);wxSave();renderWx()};
-  const wm=$('#wxMap');if(wm)wm.onclick=()=>{go('route');if(cfg.kMap)showWindy();else alert('Renseigne la clé Windy Map Forecast dans ⚙️ Réglages.')};
+  const wm=$('#wxMap');if(wm)wm.onclick=()=>{if(cfg.kMap&&WXSRC.prov()==='windy'){go('route');showWindy()}else fxOpenWind()};
   const wr=$('#wxRoute');if(wr)wr.onclick=()=>{const p=d.place;$('#rB').value=p.lat.toFixed(4)+', '+p.lon.toFixed(4);wpFromFields();go('route')};
 }
 let wxLiveT=0;
@@ -14669,7 +15223,7 @@ function go(v){
   $$('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='trips')renderTrips();
-  if(v==='map'){fillMapSel().then(drawMapSel);updFxLbl();fxStart();wpRender()}
+  if(v==='map'){fillMapSel().then(drawMapSel);try{fxSyncFromWx()}catch(e){}updFxLbl();fxStart();wpRender()}
   if(v==='live')updDials();
   if(v==='route'){$('#rCruise').value=cfg.cruise;renderPlan();renderPolar()}
   if(v==='notes'){renderNotes();noteTab(NT)}
@@ -16048,7 +16602,7 @@ const HELP=[
   [["Dans la fiche d'un trajet, « Relire » rejoue la navigation sur la carte : lecture, curseur de temps et vitesses ×1, ×10, ×60 ou ×300. La vue 3D suit le bateau rejoué.","In het trajectoverzicht speelt “Herbekijken” de tocht af op de kaart: afspelen, tijdschuif en snelheden ×1, ×10, ×60 of ×300. De 3D-weergave volgt de afgespeelde boot.","In a trip's page, “Replay” replays the passage on the chart: play, time slider and speeds ×1, ×10, ×60 or ×300. The 3D view follows the replayed boat.","In der Fahrtseite spielt „Wiedergabe“ die Fahrt auf der Karte ab: Wiedergabe, Zeitregler und Tempo ×1, ×10, ×60 oder ×300. Die 3D-Ansicht folgt dem abgespielten Boot.","En la ficha de un trayecto, «Reproducir» reproduce la navegación en el mapa: lectura, cursor de tiempo y velocidades ×1, ×10, ×60 o ×300. La vista 3D sigue al barco reproducido."],
    ["La relecture ne modifie jamais les données en direct. Sur mobile, la barre de lecture reste fixée en bas de l'écran.","Het herbekijken wijzigt nooit de live gegevens. Op een telefoon blijft de afspeelbalk onderaan het scherm staan.","Replay never changes the live data. On a phone the playback bar stays fixed at the bottom of the screen.","Die Wiedergabe verändert nie die Live-Daten. Auf dem Telefon bleibt die Wiedergabeleiste unten am Bildschirm fixiert.","La reproducción nunca modifica los datos en directo. En el teléfono, la barra de reproducción queda fija abajo en la pantalla."]]],
  [["Routage","Routering","Routing","Routing","Rutas"],
-  [["Indique départ, arrivée et points « Via » (touche la carte pour les placer), la date de départ et la vitesse de croisière ; mode « Simple » ou « Avancé ». L'appli calcule trois variantes : « Rapide », « Confort » et « Voilier », avec les prévisions Windy ou un fichier GRIB importé, et ta polaire. Les clés Windy se saisissent dans « Réglages › Routage et météo (Windy) ».","Geef vertrek, aankomst en «Via»-punten op (tik op de kaart om ze te plaatsen), de vertrekdatum en de kruissnelheid; modus “Eenvoudig” of “Geavanceerd”. De app berekent drie varianten: “Snel”, “Comfort” en “Zeilschip”, met Windy-voorspellingen of een geïmporteerd GRIB-bestand, en je polaire. De Windy-sleutels voer je in bij “Instellingen › Routering en weer (Windy)”.","Enter departure, arrival and \"Via\" points (tap the chart to place them), the departure date and the cruising speed; “Simple” or “Advanced” mode. The app computes three variants: “Fast”, “Comfort” and “Sailing vessel”, using Windy forecasts or an imported GRIB file, and your polar. Windy keys are entered in “Settings › Routing and weather (Windy)”.","Gib Start, Ziel und „Via“-Punkte an (Karte antippen, um sie zu setzen), das Abfahrtsdatum und die Reisegeschwindigkeit; Modus „Einfach“ oder „Erweitert“. Die App berechnet drei Varianten: „Schnell“, „Komfort“ und „Segelfahrzeug“, mit Windy-Vorhersagen oder einer importierten GRIB-Datei und deiner Polare. Die Windy-Schlüssel trägst du unter „Einstellungen › Routenplanung und Wetter (Windy)“ ein.","Indica salida, llegada y puntos «Via» (toca el mapa para colocarlos), la fecha de salida y la velocidad de crucero; modo «Simple» o «Avanzado». La aplicación calcula tres variantes: «Rápida», «Confort» y «Velero», con las previsiones de Windy o un archivo GRIB importado, y tu polar. Las claves de Windy se introducen en «Ajustes › Rutas y meteorología (Windy)»."],
+  [["Indique départ, arrivée et points « Via » (touche la carte pour les placer), la date de départ et la vitesse de croisière ; mode « Simple » ou « Avancé ». L'appli calcule trois variantes : « Rapide », « Confort » et « Voilier », avec les prévisions Open-Meteo (gratuites, sans clé) ou un fichier GRIB importé, et ta polaire. La source et le modèle se choisissent dans « Réglages › Routage et météo » ; le résultat indique la source, le modèle et l’heure de téléchargement.","Geef vertrek, aankomst en «Via»-punten op (tik op de kaart om ze te plaatsen), de vertrekdatum en de kruissnelheid; modus “Eenvoudig” of “Geavanceerd”. De app berekent drie varianten: “Snel”, “Comfort” en “Zeilschip”, met Open-Meteo-voorspellingen (gratis, zonder sleutel) of een geïmporteerd GRIB-bestand, en je polaire. Bron en model kies je bij “Instellingen › Routering en weer”; het resultaat toont de bron, het model en het downloadtijdstip.","Enter departure, arrival and \"Via\" points (tap the chart to place them), the departure date and the cruising speed; “Simple” or “Advanced” mode. The app computes three variants: “Fast”, “Comfort” and “Sailing vessel”, using Open-Meteo forecasts (free, no key) or an imported GRIB file, and your polar. The source and model are chosen in “Settings › Routing and weather”; the result states the source, the model and the download time.","Gib Start, Ziel und „Via“-Punkte an (Karte antippen, um sie zu setzen), das Abfahrtsdatum und die Reisegeschwindigkeit; Modus „Einfach“ oder „Erweitert“. Die App berechnet drei Varianten: „Schnell“, „Komfort“ und „Segelfahrzeug“, mit Open-Meteo-Vorhersagen (kostenlos, ohne Schlüssel) oder einer importierten GRIB-Datei und deiner Polare. Quelle und Modell wählst du unter „Einstellungen › Routenplanung und Wetter“; das Ergebnis nennt Quelle, Modell und Download-Zeit.","Indica salida, llegada y puntos «Via» (toca el mapa para colocarlos), la fecha de salida y la velocidad de crucero; modo «Simple» o «Avanzado». La aplicación calcula tres variantes: «Rápida», «Confort» y «Velero», con las previsiones de Open-Meteo (gratuitas, sin clave) o un archivo GRIB importado, y tu polar. La fuente y el modelo se eligen en «Ajustes › Rutas y meteorología»; el resultado indica la fuente, el modelo y la hora de descarga."],
    ["Le routage évite la terre et les fonds inférieurs au tirant d'eau plus la marge (1,8 m et 1 m par défaut). Sous 5 nœuds de vent, le bateau est supposé au moteur à 75 % de la vitesse de croisière ; mer debout, la vitesse baisse de 8 % par mètre de vagues. Le courant s'ajoute si la case est cochée.","De routering vermijdt land en diepten kleiner dan diepgang plus marge (standaard 1,8 m en 1 m). Onder 5 knopen wind vaart de boot op de motor met 75 % van de kruissnelheid; tegen de golven daalt de snelheid met 8 % per meter golfhoogte. De stroom wordt opgeteld als het vakje is aangevinkt.","Routing avoids land and depths below draught plus margin (1.8 m and 1 m by default). Below 5 knots of wind the boat is assumed to motor at 75% of cruising speed; head to sea, speed drops 8% per metre of waves. Current is added if its box is ticked.","Das Routing meidet Land und Tiefen unter Tiefgang plus Reserve (Standard 1,8 m und 1 m). Unter 5 Knoten Wind fährt das Boot unter Motor mit 75 % der Reisegeschwindigkeit; gegen die See sinkt die Fahrt um 8 % je Meter Welle. Der Strom wird addiert, wenn das Kästchen angehakt ist.","La ruta evita tierra y fondos inferiores al calado más el margen (1,8 m y 1 m por defecto). Con menos de 5 nudos de viento se supone el barco a motor al 75 % de la velocidad de crucero; con mar de proa, la velocidad baja un 8 % por metro de olas. La corriente se suma si la casilla está marcada."],
    ["En « Avancé », le planificateur de départ compare plusieurs heures de départ et propose la meilleure fenêtre. Un bouton de météo du parcours (🌦) trace vent, vagues, houle et courant heure par heure le long de ta route. Trois vues : « Routage », « Mon tracé » et « Depuis ici ».","In “Geavanceerd” vergelijkt de vertrekplanner meerdere vertrektijden en stelt het beste venster voor. Een knop voor het weer langs de route (🌦) toont wind, golven, deining en stroom uur voor uur langs je route. Drie weergaven: «Routage», «Mon tracé» en «Depuis ici».","In “Advanced” the departure planner compares several departure times and suggests the best window. A route-weather button (🌦) plots wind, waves, swell and current hour by hour along your route. Three views: \"Routage\", \"Mon tracé\" and \"Depuis ici\".","Im Modus „Erweitert“ vergleicht der Abfahrtsplaner mehrere Abfahrtszeiten und schlägt das beste Fenster vor. Eine Taste für das Wetter entlang der Route (🌦) zeigt Wind, Wellen, Dünung und Strom Stunde für Stunde. Drei Ansichten: „Routage“, „Mon tracé“ und „Depuis ici“.","En «Avanzado», el planificador de salida compara varias horas de salida y propone la mejor ventana. Un botón de meteo del recorrido (🌦) traza viento, olas, mar de fondo y corriente hora por hora a lo largo de tu ruta. Tres vistas: «Routage», «Mon tracé» y «Depuis ici»."],
    ["Le routage est une aide à la décision, fondée sur des prévisions qui peuvent se tromper. Il ne connaît ni les dangers isolés, ni les chenaux, ni les zones interdites, ni les dispositifs de séparation du trafic. Vérifie toujours la route sur la carte officielle.","De routering is een beslissingshulp, gebaseerd op voorspellingen die fout kunnen zijn. Ze kent geen losse gevaren, geen vaargeulen, geen verboden gebieden en geen verkeersscheidingsstelsels. Controleer de route altijd op de officiële kaart.","Routing is a decision aid based on forecasts that can be wrong. It knows nothing of isolated dangers, channels, prohibited areas or traffic separation schemes. Always check the route on the official chart.","Das Routing ist eine Entscheidungshilfe auf Basis von Vorhersagen, die falsch sein können. Es kennt keine Einzelgefahren, keine Fahrwasser, keine Sperrgebiete und keine Verkehrstrennungsgebiete. Prüfe die Route immer auf der amtlichen Karte.","La ruta es una ayuda a la decisión, basada en previsiones que pueden fallar. No conoce peligros aislados, canales, zonas prohibidas ni dispositivos de separación del tráfico. Comprueba siempre la ruta en la carta oficial."]]],
@@ -16057,10 +16611,13 @@ const HELP=[
    ["Le masque terre / mer est demandé au service EMODnet ; s'il est indisponible, un repli prudent traite les zones négatives isolées de la mer ouverte comme de la terre, et l'écran le dit. Pendant un trajet, si tu t'écartes de plus de 2 NM de la route ou si le vent réel s'écarte durablement de la prévision, un bandeau propose « Recalculer depuis ma position ».","Het land-/zeemasker wordt bij de EMODnet-dienst opgevraagd; is die niet beschikbaar, dan behandelt een voorzichtige terugval geïsoleerde negatieve zones van open zee als land, en het scherm meldt dat. Wijk je tijdens een traject meer dan 2 NM van de route af, of wijkt de werkelijke wind blijvend af van de voorspelling, dan stelt een banner “Herberekenen vanaf mijn positie” voor.","The land / sea mask is requested from the EMODnet service; if it is unavailable, a cautious fallback treats isolated negative zones of open sea as land, and the screen says so. During a trip, if you stray more than 2 NM from the route or the real wind keeps differing from the forecast, a banner offers “Recalculate from my position”.","Die Land-/Seemaske wird beim EMODnet-Dienst abgefragt; ist er nicht erreichbar, behandelt ein vorsichtiger Ersatz isolierte negative Zonen der offenen See als Land, und der Bildschirm sagt das. Weichst du während einer Fahrt mehr als 2 NM von der Route ab oder weicht der echte Wind dauerhaft von der Vorhersage ab, schlägt ein Banner „Ab meiner Position neu berechnen“ vor.","La máscara tierra / mar se pide al servicio EMODnet; si no está disponible, un recurso prudente trata las zonas negativas aisladas de mar abierto como tierra, y la pantalla lo indica. Durante un trayecto, si te alejas más de 2 NM de la ruta o el viento real se aparta de forma duradera de la previsión, un banner propone «Recalcular desde mi posición»."],
    ["Cette vérification n'est pas validée sur le service réel : traite-la comme un contrôle indicatif, jamais comme une autorisation de passer.","Deze controle is niet gevalideerd op de echte dienst: beschouw haar als indicatieve controle, nooit als toestemming om te varen.","This check has not been validated on the real service: treat it as an indicative check, never as permission to proceed.","Diese Prüfung ist am echten Dienst nicht validiert: behandle sie als Richtwert, nie als Freigabe zur Durchfahrt.","Esta verificación no se ha validado en el servicio real: trátala como un control indicativo, nunca como permiso para pasar."]]],
  [["Météo, marées et courants","Weer, getij en stroming","Weather, tides and currents","Wetter, Gezeiten und Strömung","Meteo, mareas y corrientes"],
-  [["L'onglet « Météo » a quatre sous-onglets : « Maintenant », « Marée », « Courant » et « Prévisions ». Tu consultes la météo ici (position du bateau) ou ailleurs (un lieu cherché par son nom), maintenant ou plus tard. Nuages et pluie viennent de Windy (clé « Point Forecast »), le vent d'un GRIB importé s'il existe, le soleil est calculé sans réseau.","Het tabblad “Weer” heeft vier subtabs: “Nu”, “Getij”, “Stroom” en “Voorspellingen”. Je bekijkt het weer hier (positie van de boot) of elders (een plaats op naam), nu of later. Wolken en regen komen van Windy (sleutel «Point Forecast»), de wind uit een geïmporteerd GRIB als dat er is, de zon wordt zonder netwerk berekend.","The “Weather” tab has four sub-tabs: “Now”, “Tide”, “Current” and “Forecast”. You read the weather here (boat position) or elsewhere (a place searched by name), now or later. Clouds and rain come from Windy (\"Point Forecast\" key), wind from an imported GRIB if there is one, and the sun is computed without a network.","Der Reiter „Wetter“ hat vier Unterreiter: „Jetzt“, „Gezeiten“, „Strömung“ und „Vorhersage“. Du siehst das Wetter hier (Bootsposition) oder anderswo (ein per Name gesuchter Ort), jetzt oder später. Wolken und Regen kommen von Windy (Schlüssel „Point Forecast“), der Wind aus einem importierten GRIB, falls vorhanden, die Sonne wird ohne Netz berechnet.","La pestaña «Meteo» tiene cuatro subpestañas: «Ahora», «Marea», «Corriente» y «Previsión». Consultas la meteo aquí (posición del barco) o en otro lugar (uno buscado por nombre), ahora o más tarde. Nubes y lluvia vienen de Windy (clave «Point Forecast»), el viento de un GRIB importado si existe, y el sol se calcula sin red."],
+  [["L'onglet « Météo » a quatre sous-onglets : « Maintenant », « Marée », « Courant » et « Prévisions ». Tu consultes la météo ici (position du bateau) ou ailleurs (un lieu cherché par son nom), maintenant ou plus tard. Les prévisions viennent d’Open-Meteo (gratuit, sans clé, pas horaire ; modèle au choix dans « Réglages › Routage et météo »), le soleil est calculé sans réseau. L’écran indique la source, le modèle et l’âge des données ; hors ligne, les dernières prévisions restent affichées avec leur âge, marquées périmées au bout de 6 h.","Het tabblad “Weer” heeft vier subtabs: “Nu”, “Getij”, “Stroom” en “Voorspellingen”. Je bekijkt het weer hier (positie van de boot) of elders (een plaats op naam), nu of later. De voorspellingen komen van Open-Meteo (gratis, zonder sleutel, uurstappen; model naar keuze in “Instellingen › Routering en weer”), de zon wordt zonder netwerk berekend. Het scherm toont de bron, het model en de leeftijd van de gegevens; offline blijven de laatste voorspellingen zichtbaar met hun leeftijd, na 6 u gemarkeerd als verouderd.","The “Weather” tab has four sub-tabs: “Now”, “Tide”, “Current” and “Forecast”. You read the weather here (boat position) or elsewhere (a place searched by name), now or later. Forecasts come from Open-Meteo (free, no key, hourly steps; model of your choice in “Settings › Routing and weather”), and the sun is computed without a network. The screen shows the source, the model and the age of the data; offline, the last forecasts stay displayed with their age, marked outdated after 6 h.","Der Reiter „Wetter“ hat vier Unterreiter: „Jetzt“, „Gezeiten“, „Strömung“ und „Vorhersage“. Du siehst das Wetter hier (Bootsposition) oder anderswo (ein per Name gesuchter Ort), jetzt oder später. Die Vorhersagen kommen von Open-Meteo (kostenlos, ohne Schlüssel, Stundenschritte; Modell nach Wahl unter „Einstellungen › Routenplanung und Wetter“), die Sonne wird ohne Netz berechnet. Der Bildschirm zeigt Quelle, Modell und Alter der Daten; offline bleiben die letzten Vorhersagen mit ihrem Alter sichtbar, nach 6 h als veraltet markiert.","La pestaña «Meteo» tiene cuatro subpestañas: «Ahora», «Marea», «Corriente» y «Previsión». Consultas la meteo aquí (posición del barco) o en otro lugar (uno buscado por nombre), ahora o más tarde. Las previsiones vienen de Open-Meteo (gratis, sin clave, pasos horarios; modelo a tu elección en «Ajustes › Rutas y meteorología»), y el sol se calcula sin red. La pantalla indica la fuente, el modelo y la antigüedad de los datos; sin conexión, las últimas previsiones siguen visibles con su antigüedad, marcadas como caducadas a partir de 6 h."],
    ["« Marée » et « Courant » : courbe sur 48 h, prochaines pleines et basses mers, marnage et courant horaire (force et direction vers laquelle il porte). Ce sont des données de modèle (Open-Meteo Marine), maille d'environ 8 km, hauteurs au niveau moyen de la mer et non au zéro des cartes : peu fiables près des côtes, dans les estuaires et les ports.","“Getij” en “Stroom”: curve over 48 uur, volgende hoog- en laagwaters, verval en stroom per uur (kracht en richting waarheen hij loopt). Het zijn modelgegevens (Open-Meteo Marine), raster van ongeveer 8 km, hoogten t.o.v. gemiddeld zeeniveau en niet t.o.v. het kaartnul: weinig betrouwbaar nabij kusten, in estuaria en havens.","“Tide” and “Current”: a 48 h curve, next high and low waters, tidal range and hourly current (strength and direction it flows towards). These are model data (Open-Meteo Marine), grid of about 8 km, heights relative to mean sea level and not to chart datum: unreliable near coasts, in estuaries and in harbours.","„Gezeiten“ und „Strömung“: Kurve über 48 Std., nächste Hoch- und Niedrigwasser, Tidenhub und stündliche Strömung (Stärke und Richtung, in die sie setzt). Es sind Modelldaten (Open-Meteo Marine), Raster von etwa 8 km, Höhen bezogen auf mittleres Meeresniveau und nicht auf Kartennull: unzuverlässig nahe der Küste, in Ästuaren und Häfen.","«Marea» y «Corriente»: curva de 48 h, próximas pleamares y bajamares, amplitud y corriente horaria (fuerza y dirección hacia la que va). Son datos de modelo (Open-Meteo Marine), malla de unos 8 km, alturas respecto al nivel medio del mar y no al cero de las cartas: poco fiables cerca de la costa, en estuarios y puertos."],
    ["L'eau sous la quille à la prochaine basse mer est estimée avec la profondeur de la sonde, le tirant d'eau (1,8 m) et le niveau du modèle. Dans « Réglages › Marées et courants », règle le décalage de sonde (0 si elle indique déjà la profondeur depuis la surface) et l'alarme, qui sonne sous 0,5 m si tu l'actives.","Het water onder de kiel bij het volgende laagwater wordt geschat met de diepte van het diepteloodje, de diepgang (1,8 m) en het modelniveau. In “Instellingen › Getijden en stromingen” stel je de loodcorrectie in (0 als het al de diepte vanaf het oppervlak toont) en het alarm, dat onder 0,5 m afgaat als je het inschakelt.","Water under the keel at the next low water is estimated from the sounder depth, the draught (1.8 m) and the model level. In “Settings › Tides and currents”, set the sounder offset (0 if it already reads depth from the surface) and the alarm, which sounds below 0.5 m if you enable it.","Das Wasser unter dem Kiel beim nächsten Niedrigwasser wird aus Echolottiefe, Tiefgang (1,8 m) und Modellpegel geschätzt. Unter „Einstellungen › Gezeiten und Strömungen“ stellst du den Lot-Versatz ein (0, wenn es schon die Tiefe ab Oberfläche anzeigt) und den Alarm, der unter 0,5 m auslöst, wenn du ihn aktivierst.","El agua bajo la quilla en la próxima bajamar se estima con la profundidad de la sonda, el calado (1,8 m) y el nivel del modelo. En «Ajustes › Mareas y corrientes», ajusta el desfase de la sonda (0 si ya indica la profundidad desde la superficie) y la alarma, que suena por debajo de 0,5 m si la activas."],
-   ["Marées et courants viennent d'un service en ligne jamais vérifié en conditions réelles : compare toujours avec l'annuaire des marées officiel. « Météo GRIB (fichiers importés) » permet de travailler sans connexion.","Getij en stroom komen van een online dienst die nooit onder echte omstandigheden is geverifieerd: vergelijk altijd met het officiële getijtafelboek. “GRIB-weer (geïmporteerde bestanden)” laat je zonder verbinding werken.","Tides and currents come from an online service never checked in real conditions: always compare with the official tide tables. “GRIB weather (imported files)” lets you work without a connection.","Gezeiten und Strömung stammen von einem Online-Dienst, der nie unter realen Bedingungen geprüft wurde: vergleiche immer mit dem amtlichen Gezeitenkalender. „GRIB-Wetter (importierte Dateien)“ erlaubt das Arbeiten ohne Verbindung.","Mareas y corrientes vienen de un servicio en línea nunca verificado en condiciones reales: compáralas siempre con el anuario de mareas oficial. «Meteo GRIB (archivos importados)» permite trabajar sin conexión."]]],
+   ["Marées et courants viennent d'un service en ligne jamais vérifié en conditions réelles : compare toujours avec l'annuaire des marées officiel. « Météo GRIB (fichiers importés) » permet de travailler sans connexion.","Getij en stroom komen van een online dienst die nooit onder echte omstandigheden is geverifieerd: vergelijk altijd met het officiële getijtafelboek. “GRIB-weer (geïmporteerde bestanden)” laat je zonder verbinding werken.","Tides and currents come from an online service never checked in real conditions: always compare with the official tide tables. “GRIB weather (imported files)” lets you work without a connection.","Gezeiten und Strömung stammen von einem Online-Dienst, der nie unter realen Bedingungen geprüft wurde: vergleiche immer mit dem amtlichen Gezeitenkalender. „GRIB-Wetter (importierte Dateien)“ erlaubt das Arbeiten ohne Verbindung.","Mareas y corrientes vienen de un servicio en línea nunca verificado en condiciones reales: compáralas siempre con el anuario de mareas oficial. «Meteo GRIB (archivos importados)» permite trabajar sin conexión."],
+   ["Prévisions : Open-Meteo est la source par défaut (gratuite, sans clé, pas horaire). Dans « Réglages › Routage et météo », choisis le modèle : Automatique (recommandé), HARMONIE-AROME du KNMI (Pays-Bas, Belgique), ICON du DWD, AROME / ARPEGE de Météo-France, Met Office, ECMWF IFS ou GFS, l’horizon (3 à 16 jours) et un second modèle à comparer sur la courbe de vent. Si le modèle ne couvre pas ta position ou l’horizon, l’appli bascule sur Automatique et le dit à l’écran. Windy reste possible avec une clé payante (option), mais n’est pas nécessaire.","Voorspellingen: Open-Meteo is de standaardbron (gratis, zonder sleutel, uurstappen). Kies bij “Instellingen › Routering en weer” het model: Automatisch (aanbevolen), HARMONIE-AROME van het KNMI (Nederland, België), ICON van de DWD, AROME / ARPEGE van Météo-France, Met Office, ECMWF IFS of GFS, de horizon (3 tot 16 dagen) en een tweede model om te vergelijken op de windgrafiek. Dekt het model je positie of de horizon niet, dan schakelt de app over op Automatisch en meldt dat op het scherm. Windy kan nog met een betaalde sleutel (optie), maar is niet nodig.","Forecasts: Open-Meteo is the default source (free, no key, hourly steps). In “Settings › Routing and weather”, choose the model: Automatic (recommended), KNMI HARMONIE-AROME (Netherlands, Belgium), DWD ICON, Météo-France AROME / ARPEGE, Met Office, ECMWF IFS or GFS, the horizon (3 to 16 days) and a second model to compare on the wind curve. If the model does not cover your position or the horizon, the app switches to Automatic and says so on screen. Windy is still possible with a paid key (option) but is not required.","Vorhersagen: Open-Meteo ist die Standardquelle (kostenlos, ohne Schlüssel, Stundenschritte). Wähle unter „Einstellungen › Routenplanung und Wetter“ das Modell: Automatisch (empfohlen), HARMONIE-AROME des KNMI (Niederlande, Belgien), ICON des DWD, AROME / ARPEGE von Météo-France, Met Office, ECMWF IFS oder GFS, den Horizont (3 bis 16 Tage) und ein zweites Modell zum Vergleich in der Windkurve. Deckt das Modell deine Position oder den Horizont nicht ab, wechselt die App auf Automatisch und zeigt das auf dem Bildschirm an. Windy bleibt mit einem kostenpflichtigen Schlüssel möglich (Option), ist aber nicht nötig.","Previsiones: Open-Meteo es la fuente por defecto (gratuita, sin clave, pasos horarios). En «Ajustes › Rutas y meteorología», elige el modelo: Automático (recomendado), HARMONIE-AROME del KNMI (Países Bajos, Bélgica), ICON del DWD, AROME / ARPEGE de Météo-France, Met Office, ECMWF IFS o GFS, el horizonte (3 a 16 días) y un segundo modelo para comparar en la curva de viento. Si el modelo no cubre tu posición o el horizonte, la aplicación pasa a Automático y lo indica en pantalla. Windy sigue siendo posible con una clave de pago (opción), pero no es necesario."],
+   ["Accès gratuit d'Open-Meteo réservé à l'usage non commercial, sans garantie de service, données sous licence CC BY 4.0.","Het gratis Open-Meteo-toegang is alleen voor niet-commercieel gebruik, zonder servicegarantie, gegevens onder CC BY 4.0-licentie.","Free Open-Meteo access is reserved for non-commercial use, with no service guarantee; data under the CC BY 4.0 licence.","Der kostenlose Open-Meteo-Zugang ist nur für nicht kommerzielle Nutzung, ohne Dienstgarantie; Daten unter CC-BY-4.0-Lizenz.","El acceso gratuito a Open-Meteo está reservado al uso no comercial, sin garantía de servicio; datos bajo licencia CC BY 4.0."],
+   ["Quota et hors ligne : l’appli n’interroge qu’au besoin (zone et modèle gardés en mémoire 3 à 6 h), compte les appels du jour dans « Réglages › Diagnostic » et s’arrête proprement au quota gratuit. Hors ligne, les dernières prévisions restent affichées avec leur âge ; au-delà de 6 h elles sont marquées périmées : ne t’y fie pas pour décider.","Quotum en offline: de app vraagt alleen op als dat nodig is (gebied en model 3 tot 6 u in het geheugen), telt de aanroepen van de dag in “Instellingen › Diagnose” en stopt netjes bij het gratis quotum. Offline blijven de laatste voorspellingen zichtbaar met hun leeftijd; na 6 u worden ze als verouderd gemarkeerd: vertrouw er niet meer op om te beslissen.","Quota and offline: the app only queries when needed (area and model kept in memory for 3 to 6 h), counts the day's calls in “Settings › Diagnostics” and stops cleanly at the free quota. Offline, the last forecasts stay displayed with their age; after 6 h they are marked outdated: do not rely on them to decide.","Kontingent und offline: Die App fragt nur bei Bedarf ab (Gebiet und Modell 3 bis 6 h im Speicher), zählt die Aufrufe des Tages unter „Einstellungen › Diagnose“ und stoppt sauber am kostenlosen Kontingent. Offline bleiben die letzten Vorhersagen mit ihrem Alter sichtbar; nach 6 h werden sie als veraltet markiert: verlasse dich dann nicht mehr darauf.","Cuota y sin conexión: la aplicación solo consulta cuando hace falta (zona y modelo en memoria 3 a 6 h), cuenta las llamadas del día en «Ajustes › Diagnóstico» y se detiene limpiamente al llegar a la cuota gratuita. Sin conexión, las últimas previsiones siguen visibles con su antigüedad; pasadas 6 h se marcan como caducadas: no confíes en ellas para decidir."]]],
  [["Énergie","Energie","Energy","Energie","Energía"],
   [["« Énergie › Direct » : un schéma animé montre les flux entre panneaux, MPPT, quai 230 V, chargeur, alternateur, batteries et consommateurs ; dessous, des cadrans de charge, tension, courant, autonomie, solaire, consommation, gasoil, eau douce, eaux grises et noires.","“Energie › Live”: een geanimeerd schema toont de stromen tussen zonnepanelen, MPPT, walstroom 230 V, lader, dynamo, accu's en verbruikers; eronder instrumenten voor lading, spanning, stroom, autonomie, zon, verbruik, diesel, zoet water, grijs en zwart water.","“Energy › Live”: an animated diagram shows flows between panels, MPPT, 230 V shore power, charger, alternator, batteries and loads; below, dials for charge, voltage, current, endurance, solar, consumption, diesel, fresh water, grey and black water.","„Energie › Live“: ein animiertes Schema zeigt die Flüsse zwischen Solarmodulen, MPPT, Landstrom 230 V, Ladegerät, Lichtmaschine, Batterien und Verbrauchern; darunter Anzeigen für Ladung, Spannung, Strom, Reichweite, Solar, Verbrauch, Diesel, Frischwasser, Grau- und Schwarzwasser.","«Energía › En vivo»: un esquema animado muestra los flujos entre paneles, MPPT, pantalán 230 V, cargador, alternador, baterías y consumidores; debajo, diales de carga, tensión, corriente, autonomía, solar, consumo, gasoil, agua dulce, aguas grises y negras."],
    ["« Énergie › Analyse » : jour, semaine, mois, trimestre, année ou saison avec ‹ › ; production, consommation, bilan, heures de moteur et constats écrits ; « Comparer » met deux périodes côte à côte ; exports CSV et PDF. « Énergie › Passage » : indique durée, charge et consommation, l'appli dit si la réserve tient et combien d'heures de moteur ajouter ; « Surveiller ce passage » alerte si la réserve ne sera pas tenue.","“Energie › Analyse”: dag, week, maand, kwartaal, jaar of seizoen met ‹ ›; productie, verbruik, balans, motoruren en geschreven bevindingen; “Vergelijken” zet twee perioden naast elkaar; export naar CSV en PDF. “Energie › Overtocht”: geef duur, lading en verbruik op, de app zegt of de reserve volstaat en hoeveel motoruren erbij moeten; “Deze overtocht bewaken” waarschuwt als de reserve niet gehaald wordt.","“Energy › Analysis”: day, week, month, quarter, year or season with ‹ ›; production, consumption, balance, engine hours and written findings; “Compare” puts two periods side by side; CSV and PDF exports. “Energy › Crossing”: enter duration, charge and consumption, and the app says whether the reserve holds and how many engine hours to add; “Monitor this passage” alerts if the reserve will not be kept.","„Energie › Analyse“: Tag, Woche, Monat, Quartal, Jahr oder Saison mit ‹ ›; Erzeugung, Verbrauch, Bilanz, Motorstunden und schriftliche Befunde; „Vergleichen“ stellt zwei Zeiträume nebeneinander; Export als CSV und PDF. „Energie › Überfahrt“: gib Dauer, Ladung und Verbrauch an, die App sagt, ob die Reserve reicht und wie viele Motorstunden fehlen; „Diese Passage überwachen“ warnt, wenn die Reserve nicht gehalten wird.","«Energía › Análisis»: día, semana, mes, trimestre, año o temporada con ‹ ›; producción, consumo, balance, horas de motor y conclusiones escritas; «Comparar» pone dos periodos lado a lado; exportaciones CSV y PDF. «Energía › Travesía»: indica duración, carga y consumo, y la aplicación dice si la reserva aguanta y cuántas horas de motor añadir; «Vigilar esta travesía» avisa si no se mantendrá la reserva."],
@@ -16138,7 +16695,7 @@ const VIS=[
    ['Choisir le trajet affiché : en cours, un ancien trajet ou les routages prévus.','Getoonde traject kiezen: lopend, een eerder traject of geplande routes.','Choose the trip shown: current, a past trip or planned routes.','Angezeigten Törn wählen: laufend, früherer oder geplante Routen.','Elegir el trayecto mostrado: actual, uno anterior o las rutas previstas.'],
    ['Zoom avant / arrière (ou pince avec deux doigts).','In- / uitzoomen (of knijp met twee vingers).','Zoom in / out (or pinch with two fingers).','Vergrößern / verkleinern (oder zwei Finger).','Acercar / alejar (o pellizca con dos dedos).'],
    ['Recentrer sur le bateau.','Op de boot centreren.','Re-centre on the boat.','Auf das Boot zentrieren.','Centrar en el barco.'],
-   ['Météo animée (vent, vagues, houle, courants) : un panneau s\'ouvre sur la carte ; fermé, une pastille indique l\'heure de la prévision.','Geanimeerd weer (wind, golven, deining, stroming): een paneel opent op de kaart; gesloten toont een label het prognose-uur.','Animated weather (wind, waves, swell, currents): a panel opens on the chart; when closed, a tag shows the forecast time.','Animiertes Wetter (Wind, Wellen, Dünung, Strömung): ein Panel öffnet sich auf der Karte; geschlossen zeigt ein Label die Prognosezeit.','Meteo animada (viento, olas, mar de fondo, corrientes): se abre un panel en el mapa; cerrado, una etiqueta indica la hora.'],
+   ['Couche météo de la carte (vent, rafales, vagues, houle, courant, pression) : dessinée par l\'appli, sans service payant. Un panneau s\'ouvre sur la carte ; fermé, une pastille indique l\'heure de la prévision. Particules animées ou flèches fixes (automatique : flèches sur téléphone, en économie d\'énergie, en thème rouge ou si « réduire les animations » est actif ; l\'animation se met en pause quand la carte est masquée, l\'appli en arrière-plan ou la veille au mouillage active). Touche la carte pour lire la valeur au point ; le curseur de temps est le même que dans l\'onglet Météo.','Weerlaag op de kaart (wind, windstoten, golven, deining, stroming, luchtdruk): getekend door de app, zonder betaalde dienst. Een paneel opent op de kaart; gesloten toont een label het prognose-uur. Geanimeerde deeltjes of vaste pijlen (automatisch: pijlen op een telefoon, in energiebesparing, in rood thema of als “animaties beperken” actief is; de animatie pauzeert als de kaart verborgen is, de app op de achtergrond staat of de ankerwacht actief is). Tik op de kaart voor de waarde op die plek; de tijdschuif is dezelfde als in het tabblad Weer.','Map weather layer (wind, gusts, waves, swell, current, pressure): drawn by the app, no paid service. A panel opens on the chart; when closed, a tag shows the forecast time. Animated particles or fixed arrows (automatic: arrows on a phone, in power saving, in the red theme or when “reduce motion” is on; the animation pauses when the chart is hidden, the app is in the background or the anchor watch is active). Tap the chart to read the value at that point; the time slider is the same as in the Weather tab.','Wetterebene auf der Karte (Wind, Böen, Wellen, Dünung, Strömung, Luftdruck): von der App gezeichnet, ohne kostenpflichtigen Dienst. Ein Panel öffnet sich auf der Karte; geschlossen zeigt ein Label die Prognosezeit. Animierte Partikel oder feste Pfeile (automatisch: Pfeile auf dem Telefon, im Energiesparmodus, im Rotlicht-Thema oder bei aktivierter Bewegungsreduzierung; die Animation pausiert, wenn die Karte verborgen ist, die App im Hintergrund läuft oder die Ankerwache aktiv ist). Tippe auf die Karte, um den Wert an der Stelle zu lesen; der Zeitregler ist derselbe wie im Reiter Wetter.','Capa meteorológica del mapa (viento, rachas, olas, mar de fondo, corriente, presión): dibujada por la aplicación, sin servicio de pago. Se abre un panel en el mapa; cerrado, una etiqueta indica la hora. Partículas animadas o flechas fijas (automático: flechas en el teléfono, en ahorro de energía, en tema rojo o si «reducir movimiento» está activo; la animación se pausa si el mapa está oculto, la aplicación en segundo plano o la guardia de fondeo activa). Toca el mapa para leer el valor en ese punto; el control de tiempo es el mismo que en la pestaña Meteo.'],
    ['Rechargement automatique : avec « Météo de la zone affichée », quand tu sors de la zone chargée ou que tu zoomes beaucoup, la zone est rechargée seule avec une grille plus fine (environ une seconde après ton geste). Les données ne sont pas rechargées à chaque zoom : l\'affichage est interpolé entre les points de la grille.','Automatisch herladen: met «Weer van het getoonde gebied» wordt het gebied vanzelf opnieuw geladen met een fijner raster wanneer je het geladen gebied verlaat of sterk inzoomt (ongeveer een seconde na je gebaar). De gegevens worden niet bij elke zoom herladen: de weergave wordt geïnterpoleerd tussen de rasterpunten.','Automatic reload: with «Weather of the displayed area», when you leave the loaded area or zoom in a lot, the area reloads by itself with a finer grid (about a second after your gesture). Data is not reloaded at every zoom: the display is interpolated between grid points.','Automatisches Neuladen: Mit «Wetter des angezeigten Gebiets» wird das Gebiet von selbst mit feinerem Raster neu geladen, wenn du es verlässt oder stark zoomst (etwa eine Sekunde nach deiner Geste). Die Daten werden nicht bei jedem Zoom neu geladen: die Anzeige wird zwischen den Rasterpunkten interpoliert.','Recarga automática: con «Meteo de la zona mostrada», al salir de la zona cargada o al ampliar mucho, la zona se recarga sola con una malla más fina (un segundo después de tu gesto). Los datos no se recargan en cada zoom: la vista se interpola entre los puntos de la malla.'],
    ['Cibles AIS : afficher ou masquer (grisé = masqué).','AIS-doelen tonen of verbergen (grijs = verborgen).','AIS targets: show or hide (dimmed = hidden).','AIS-Ziele ein-/ausblenden (grau = aus).','Objetivos AIS: mostrar u ocultar (atenuado = oculto).'],
    ['Vue 3D inclinée qui suit le bateau.','Gekantelde 3D-weergave die de boot volgt.','Tilted 3D view following the boat.','Geneigte 3D-Ansicht, folgt dem Boot.','Vista 3D inclinada que sigue al barco.']]],
@@ -16232,7 +16789,7 @@ const VIS=[
    <rect x="240" y="48" width="50" height="68" rx="8" fill="var(--map)" stroke="var(--line)"/><path d="M250 60l20 8M252 82l24 4M250 102l20 -6" stroke="#2f9bff" stroke-width="2"/>${nb(250,42,3)}`),
   [['Télécharge un fichier GRIB (vent, vagues…) depuis un fournisseur, par exemple Great Circle (Genval), Windy, Saildocs ou NOAA.','Download een GRIB-bestand (wind, golven…) bij een aanbieder, bv. Great Circle (Genval), Windy, Saildocs of NOAA.','Download a GRIB file (wind, waves…) from a provider such as Great Circle (Genval), Windy, Saildocs or NOAA.','GRIB-Datei (Wind, Wellen…) bei einem Anbieter laden, z. B. Great Circle (Genval), Windy, Saildocs oder NOAA.','Descarga un archivo GRIB (viento, olas…) de un proveedor, p. ej. Great Circle (Genval), Windy, Saildocs o NOAA.'],
    ['Importe-le dans Réglages › Météo GRIB (GRIB 1 et 2). Il reste enregistré sur le téléphone.','Importeer het in Instellingen › GRIB-weer (GRIB 1 en 2). Het blijft op de telefoon bewaard.','Import it in Settings › GRIB weather (GRIB 1 and 2). It stays stored on the phone.','In Einstellungen › GRIB-Wetter importieren (GRIB 1 und 2). Bleibt auf dem Telefon gespeichert.','Impórtalo en Ajustes › Meteo GRIB (GRIB 1 y 2). Queda guardado en el móvil.'],
-   ['Le routage et la météo animée l\'utilisent automatiquement, sans connexion ni clé Windy.','Routering en geanimeerd weer gebruiken het automatisch, zonder verbinding of Windy-sleutel.','Routing and animated weather use it automatically, with no connection or Windy key.','Routing und animiertes Wetter nutzen es automatisch, ohne Verbindung oder Windy-Schlüssel.','La ruta y la meteo animada lo usan automáticamente, sin conexión ni clave Windy.']]],
+   ['Le routage et la météo animée l\'utilisent automatiquement, sans connexion : ils sont prioritaires sur les prévisions en ligne là où le fichier couvre la zone.','Routering en geanimeerd weer gebruiken het automatisch, zonder verbinding: ze hebben voorrang op de online voorspellingen waar het bestand het gebied dekt.','Routing and animated weather use it automatically, with no connection: they take priority over the online forecasts wherever the file covers the area.','Routing und animiertes Wetter nutzen es automatisch, ohne Verbindung: sie haben Vorrang vor den Online-Vorhersagen, wo die Datei das Gebiet abdeckt.','La ruta y la meteo animada lo usan automáticamente, sin conexión: tienen prioridad sobre las previsiones en línea donde el archivo cubre la zona.']]],
  [['Check-lists et entretien','Checklists en onderhoud','Checklists and maintenance','Checklisten und Wartung','Listas de control y mantenimiento'],
   hv(`<rect x="10" y="8" width="170" height="154" rx="10" fill="var(--card)" stroke="var(--line)"/>
    ${[['#34d27b',1,'OK'],['#ffb224',0,''],['#ff5a4d',0,'']].map(([c,ck,t],i)=>`<rect x="20" y="${20+i*34}" width="22" height="22" rx="5" fill="${ck?'var(--acc)':'none'}" stroke="var(--tx)" stroke-width="1.5"/>${ck?`<path d="M25 ${31+i*34}l5 5 8-10" stroke="#fff" stroke-width="2.5" fill="none"/>`:''}<rect x="52" y="${22+i*34}" width="100" height="6" rx="3" fill="var(--mut)"/><circle cx="56" cy="${38+i*34}" r="4" fill="${c}"/><rect x="66" y="${35+i*34}" width="60" height="5" rx="2.5" fill="${c}" opacity=".7"/>`).join('')}
@@ -16780,7 +17337,7 @@ function gribUI(){
     return`<div class="gf"><div><b>${esc2(p.name)}</b><div class="mut">${esc2(ks.map(k=>tr(k)).join(' · '))}</div><div class="mut">${fmtDT(Math.min(...ts))} → ${fmtDT(Math.max(...ts))}</div><div class="mut">${Math.min(g.la1,la2).toFixed(1)}…${Math.max(g.la1,la2).toFixed(1)}° N · ${Math.min(g.lo1,lo2).toFixed(1)}…${Math.max(g.lo1,lo2).toFixed(1)}° E · ${Math.round(p.size/1024)} ko</div></div><button class="b sec" data-gdel="${i}">Supprimer</button></div>`}).join(''):'<div class="mut">Aucun fichier GRIB importé.</div>';
   $('#gribUseRow').classList.toggle('hide',!fs.length);
   $('#gribUse').checked=cfg.gribUse!==false;
-  const n=$('#rGribNote');if(n)n.textContent=GRIBS.on()?'✓ Fichiers GRIB importés : ils remplacent Windy là où ils couvrent la zone.':'';
+  const n=$('#rGribNote');if(n)n.textContent=GRIBS.on()?'✓ Fichiers GRIB importés : ils ont priorité sur les prévisions en ligne là où ils couvrent la zone.':'';
 }
 {
   const sel=$('#gribSrc');sel.innerHTML=GRIB_SRC.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
@@ -16818,7 +17375,7 @@ async function computeWindow(){
     let smp,horizon=Infinity;const notes=[];
     if(wxM==='demo'){smp=demoSampler;notes.push('Météo de démonstration (données fictives) : ne pas utiliser pour naviguer.')}
     else{
-      if(!cfg.kPoint&&!GRIBS.on())throw new Error('clé Windy Point Forecast manquante (⚙️ Réglages)');
+      if(!wxSrcReady())throw new Error(WX_NOSRC);
       const bb=bboxOf(pts),key=[wxM,wave,cur2,bb.s,bb.n,bb.w,bb.e].join('|');let L=gridCache[key];
       if(!L||NOW()-L.at>3600000){L=await loadAll(bb,wxM,wave,cur2,m=>{st.textContent=m});L.at=NOW();gridCache[key]=L}
       smp=makeSampler(L);horizon=L.horizon;notes.push(...L.warns);
@@ -17155,7 +17712,7 @@ function depWxFromTab(){
   const d=WXV.data;if(!d||WXV.busy||WXV.err||!d.ts||!d.ts.length)return null;
   const t0=Date.now(),end=depEnd();let i0=0,bd=1e18;d.ts.forEach((x,i)=>{const e=Math.abs(x-t0);if(e<bd){bd=e;i0=i}});
   const S=d.S,sm=[];for(let i=i0;i<d.ts.length&&(i===i0||d.ts[i]<=end);i++)sm.push({t:d.ts[i],w:S.wind[i],g:S.gust[i],dir:S.dir[i],h:d.wave?S.wh[i]:null,r:S.rain[i],p:S.pres[i]});
-  const src=/^Windy/.test(d.src||'')?'Windy':/^GRIB/.test(d.src||'')?'GRIB importés':'Démonstration (fictif)',p=d.place||{};
+  const src=/^Windy/.test(d.src||'')?'Windy':/^Open-Meteo/.test(d.src||'')?d.src:/^GRIB/.test(d.src||'')?'GRIB importés':'Démonstration (fictif)',p=d.place||{};
   return depWxStats(sm,{at:Date.now(),from:'tab',src,place:{n:p.name||'',lat:p.lat,lon:p.lon},t0:sm[0].t});
 }
 function depWxFromMap(){
@@ -17163,7 +17720,7 @@ function depWxFromMap(){
   const t0=Date.now(),end=depEnd(),sm=[];
   for(let t=Math.floor(t0/3600e3)*3600e3;t<=end&&t<=Z.horizon;t+=3600e3){const s=Z.smp(MV.lat,MV.lon,t);if(s&&s.tws!=null)sm.push({t,w:s.tws,dir:s.wdir,h:s.hs})}
   if(!sm.length)return null;
-  const demo=$('#rWx').value==='demo',src=demo?'Démonstration (fictif)':(GRIBS.on()&&!cfg.kPoint?'GRIB importés':'Windy');
+  const demo=$('#rWx').value==='demo',src=demo?'Démonstration (fictif)':wxsrcName(Z.meta);
   return depWxStats(sm,{at:Date.now(),from:'map',src,place:{n:'Zone affichée (centre)',lat:MV.lat,lon:MV.lon},t0:sm[0].t});
 }
 function depWxText(c){
