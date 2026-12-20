@@ -1535,6 +1535,27 @@ html.as-open,html.as-open body{overflow:hidden}
  .dpm>div,.lk-relief .dpm>div{width:min(1840px,95vw);height:min(94vh,1080px)}
 }
 /* @@/FILL */
+/* @@SETMENU : menu des Réglages en groupes, avec un pictogramme par sujet */
+.sgt,.sgt-m{font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:16px 6px 6px;padding-top:12px;border-top:1px solid var(--rl-bd,var(--line))}
+.sgt:first-child,.sgt-m:first-of-type{margin-top:4px;border-top:0;padding-top:0}
+.sgt[hidden],.sgt-m[hidden]{display:none}
+.sgi{width:34px;height:34px;flex:none;border-radius:11px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:12px;background:linear-gradient(180deg,var(--rl-hi,var(--surf2)),var(--rl-lo,var(--surf2)));border:1px solid var(--rl-bd,var(--line));box-shadow:var(--rl-in,none);color:color-mix(in srgb,var(--gc,var(--mut)) 72%,var(--tx))}
+.sgi svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sgi[data-gr=g]{--gc:#9AA9B3}.sgi[data-gr=b]{--gc:#4FB3D9}.sgi[data-gr=n]{--gc:#3DD68C}.sgi[data-gr=w]{--gc:#7C9CFF}.sgi[data-gr=j]{--gc:#FFB224}.sgi[data-gr=d]{--gc:#B58CFF}.sgi[data-gr=o]{--gc:#9AA9B3}
+[data-theme=red] .sgi{--gc:var(--tx)!important}
+#v-set>#appVer{order:9999}#v-set>#setNav{order:-1}
+@media(max-width:999px){#v-set.on{display:flex;flex-direction:column}.sg>summary{display:flex;align-items:center}}
+@media(min-width:1000px){
+ html:not(.lk-relief) #v-set.on{display:flex;flex-direction:column}
+ html:not(.lk-relief) .sg>summary{display:flex;align-items:center}
+ .lk-relief .sgt-m{display:none}
+ .lk-relief #setList button{display:flex;align-items:center;gap:0;min-height:44px;padding:5px 12px 5px 8px}
+ .lk-relief #setList button .sgi{width:32px;height:32px;margin-right:12px}
+ .lk-relief #setList button .sgl{min-width:0;overflow-wrap:anywhere}
+ .lk-relief #setList button.on .sgi{color:var(--acc);border-color:var(--acc)}
+ .lk-relief #v-set>details.sg>summary{display:flex;align-items:center}
+}
+/* @@/SETMENU */
 </style>
 </head>
 <body>
@@ -2206,6 +2227,11 @@ Ce trajet n’a pas assez de points pour être relu.|Deze reis heeft te weinig p
 Notes|Notities|Notes|Notizen|Notas
 Rechercher un réglage…|Instelling zoeken…|Search a setting…|Einstellung suchen…|Buscar un ajuste…
 Aucun réglage trouvé.|Geen instelling gevonden.|No setting found.|Keine Einstellung gefunden.|Ningún ajuste encontrado.
+Général|Algemeen|General|Allgemein|General
+Bateau et équipements|Boot en uitrusting|Boat and equipment|Boot und Ausrüstung|Barco y equipos
+Météo et routage|Weer en routering|Weather and routing|Wetter und Routing|Meteorología y rutas
+Données et système|Gegevens en systeem|Data and system|Daten und System|Datos y sistema
+Autres|Overige|Other|Weitere|Otros
 Préparer|Voorbereiden|Prepare|Vorbereiten|Preparar
 Résultat|Resultaat|Result|Ergebnis|Resultado
 Prévisions|Voorspellingen|Forecast|Vorhersage|Previsión
@@ -15671,8 +15697,44 @@ let sel=null;try{sel=localStorage.getItem('l2sel')||null}catch(e){}
 const nav=document.createElement('div');nav.id='setNav';
 nav.innerHTML='<input type="search" id="setQ" autocomplete="off" aria-label="" placeholder=""><div id="setList"></div><div class="mut" id="setNone" hidden></div>';
 set.insertBefore(nav,set.firstChild);
+/* menu groupé : table « sujet → groupe, pictogramme » ; un sujet absent de la table va dans « Autres » avec un pictogramme générique */
+const SGG=[['g','Général'],['b','Bateau et équipements'],['n','Navigation'],['w','Météo et routage'],['j','Journal'],['d','Données et système'],['o','Autres']];
+const SGM={lang:['g','globe'],dials:['g','gauge'],hap:['g','vib'],boat:['b','boat'],equip:['b','batt'],climat:['b','therm'],pol:['b','polar'],map:['n','map'],radar:['n','radar'],pilot:['n','wheel'],anchor:['n','anchor'],route:['w','wind'],tide:['w','waves'],grib:['w','grid'],logbook:['j','book'],watch:['j','clock'],auto:['j','rec'],demo:['d','play'],audit:['d','checks'],save:['d','save'],storage:['d','db'],diag:['d','pulse']};
+const SGI={gen:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>',
+ vib:'<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M2 10.5v3M22 10.5v3"/>',
+ boat:'<path d="M12 3v14"/><path d="M12 4l6 11h-6"/><path d="M12 7l-5 8h5"/><path d="M4 18h16l-2 3H6z"/>',
+ batt:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M7 11v3M11 11v3"/>',
+ therm:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/>',
+ polar:'<path d="M4 20h16"/><path d="M4 20a8 8 0 0 1 16 0"/><path d="M12 20v-8M6.3 14.3L12 20M17.7 14.3L12 20"/>',
+ map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-5"/>',
+ wheel:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M12 14v6M4 12h6M14 12h6"/>',
+ anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v13M6 12h12M5 15c1 3 4 5 7 5s6-2 7-5"/>',
+ wind:'<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 13h15a3 3 0 1 1-3 3"/><path d="M3 17h7"/>',
+ waves:'<path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/>',
+ grid:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/>',
+ book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ rec:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+ checks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 1.8-2M3.5 12l1 1 1.8-2M3.5 18l1 1 1.8-2"/>',
+ save:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19h16"/>',
+ db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+ pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>'};
+const sgOf=g=>SGM[g]||['o','gen'];
+const sgSvg=g=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(SGI[sgOf(g)[1]]||SGI.gen)+'</svg>';
 function navBuild(){const L=q('#setList');q('#setQ').placeholder=T('Rechercher un réglage…');q('#setQ').setAttribute('aria-label',T('Rechercher un réglage…'));q('#setNone').textContent=T('Aucun réglage trouvé.');
-  L.innerHTML='';G().forEach(d=>{const b=document.createElement('button');b.type='button';b.dataset.sg=d.dataset.g;b.textContent=gtitle(d);b.onclick=()=>select(d.dataset.g,true);L.appendChild(b)});mark()}
+  L.innerHTML='';qa('#v-set>.sgt-m').forEach(e=>e.remove());const ds=G();
+  SGG.forEach(([k,t],i)=>{const m=ds.filter(d=>sgOf(d.dataset.g)[0]===k);if(!m.length)return;
+    const h=document.createElement('div');h.className='sgt';h.dataset.gr=k;h.setAttribute('data-notr','');h.textContent=T(t);L.appendChild(h);
+    const h2=h.cloneNode(true);h2.className='sgt-m';h2.style.order=i*100;set.insertBefore(h2,m[0]);
+    m.forEach((d,j)=>{const g=d.dataset.g,b=document.createElement('button');b.type='button';b.dataset.sg=g;b.dataset.gr=k;
+      b.innerHTML='<span class="sgi" data-gr="'+k+'">'+sgSvg(g)+'</span><span class="sgl"></span>';b.lastChild.textContent=gtitle(d);b.onclick=()=>select(g,true);L.appendChild(b);
+      d.style.order=i*100+1+j;const sm=d.querySelector(':scope>summary');
+      if(sm&&!sm.querySelector('.sgi')){const ic=document.createElement('span');ic.className='sgi';ic.dataset.gr=k;ic.innerHTML=sgSvg(g);sm.insertBefore(ic,sm.firstChild)}})});
+  mark()}
 function mark(){qa('#setList button').forEach(b=>{const on=b.dataset.sg===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function select(g,scroll){const gs=G();if(g!=null&&!gs.some(d=>d.dataset.g===g))g=gs[0].dataset.g;sel=g;
   gs.forEach(d=>{const o=d.dataset.g===g;if(d.open!==o)d.open=o});mark();
@@ -15685,6 +15747,7 @@ function search(){const k=norm(q('#setQ').value.trim());let first=null,n=0;
   G().forEach(d=>{const t=[...d.querySelectorAll('summary,label,.mut,.muted,button,legend')].map(e=>e.textContent).join(' ');const hit=!k||norm(t).includes(k);d.dataset.hit=hit?'1':'0';n+=hit;if(hit&&!first)first=d.dataset.g});
   qa('#setList button').forEach(b=>{const d=G().find(x=>x.dataset.g===b.dataset.sg);b.hidden=d.dataset.hit==='0'});
   q('#setNone').hidden=n>0;
+  qa('#setList .sgt,#v-set>.sgt-m').forEach(t=>{t.hidden=!G().some(d=>sgOf(d.dataset.g)[0]===t.dataset.gr&&d.dataset.hit!=='0')});
   if(k&&first&&wide()){const d=G().find(x=>x.dataset.g===sel);if(!d||d.dataset.hit==='0')select(first)}}
 q('#setQ').addEventListener('input',search);
 function setSync(){navBuild();search();
