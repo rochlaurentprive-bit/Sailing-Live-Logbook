@@ -12044,9 +12044,9 @@ MAPX.push((g,P,W,H)=>{
 function rtXtd(pos,rt){
   const kx=Math.cos(pos.lat*D2R)*60,ky=60;let best=Infinity;
   for(let i=0;i<rt.length;i++){
-    const ax=(rt[i].lo-pos.lon)*kx,ay=(rt[i].la-pos.lat)*ky;
+    const ax=dLon(rt[i].lo-pos.lon)*kx,ay=(rt[i].la-pos.lat)*ky;
     if(i===0){best=Math.min(best,Math.hypot(ax,ay));continue}
-    const bx=(rt[i-1].lo-pos.lon)*kx,by=(rt[i-1].la-pos.lat)*ky,dx=ax-bx,dy=ay-by,L2=dx*dx+dy*dy;
+    const bx=dLon(rt[i-1].lo-pos.lon)*kx,by=(rt[i-1].la-pos.lat)*ky,dx=ax-bx,dy=ay-by,L2=dx*dx+dy*dy;
     const u=L2>0?Math.max(0,Math.min(1,-(bx*dx+by*dy)/L2)):0;best=Math.min(best,Math.hypot(bx+u*dx,by+u*dy));
   }
   return best;
