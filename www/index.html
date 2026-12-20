@@ -1896,6 +1896,48 @@ html:not(.lk-relief) .bwc.top{padding-top:31px}
 .bsl{position:absolute;inset:24px 8px 6px;display:flex;flex-direction:column;gap:4px;min-height:0}.bslv{flex:1 1 0;min-height:0}.bslv svg{width:100%;height:100%;display:block}.bsl .bws{white-space:normal;margin:0;text-align:center;font-size:clamp(11px,3.2cqmin,13px);color:var(--mut)}.bsl .bt{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.bsl .bt button{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--rl-bd,var(--line));background:linear-gradient(180deg,var(--rl-hi,var(--card)),var(--rl-lo,var(--card)));color:var(--tx);font:700 13px system-ui}
 
 .bsl{position:absolute;inset:24px 8px 6px;display:flex;flex-direction:column;gap:4px;min-height:0}.bslv{flex:1 1 0;min-height:0}.bslv svg{width:100%;height:100%;display:block}.bsl .bws{white-space:normal;margin:0;text-align:center;font-size:clamp(11px,3.2cqmin,13px);color:var(--mut)}.bsl .bt{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.bsl .bt button{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--rl-bd,var(--line));background:linear-gradient(180deg,var(--rl-hi,var(--card)),var(--rl-lo,var(--card)));color:var(--tx);font:700 13px system-ui}
+/* @@PHOTOS-CSS : visionneuse de photos, couche « Photos » de la carte */
+img.ph[role=button]:focus-visible,.nphb:focus-visible,.phm:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+img.ph[role=button],.nphb{min-width:44px;min-height:44px}
+.pvw{position:fixed;inset:0;z-index:70;background:#000;color:#fff;display:flex;flex-direction:column;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.pvTop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px 16px;flex:none}
+.pvCnt{flex:1;min-width:0;font:600 14px var(--num);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvIb,.pvNv{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:20px;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.pvStg{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#000}
+.pvStg.pz{cursor:move}
+.pvStg>img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;filter:none;opacity:0}
+.pvStg>img.on{opacity:1;transition:opacity .15s}
+.pvNv{position:absolute;top:50%;margin-top:-22px;z-index:2;opacity:.9}.pvP{left:8px}.pvN{right:8px}
+.pvErr{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;font-size:14px;pointer-events:none}
+.pvCap{flex:none;padding:8px 16px 4px;background:color-mix(in srgb,var(--card) 94%,transparent);color:var(--tx);max-height:30vh;overflow:auto;border-top:1px solid var(--line)}
+.pvCap .pd{font:600 15px var(--num)}.pvCap .pt{margin-top:3px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.pvCap .pm{margin-top:3px;font-size:12px;color:var(--mut)}
+.pvAct{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:color-mix(in srgb,var(--card) 94%,transparent);align-items:center}
+.pvAct .pvB{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surf2,var(--card));color:var(--tx);font:600 13px system-ui;cursor:pointer}
+.pvAct .pvB.bad{color:var(--bad);border-color:var(--bad)}
+.pvAct label.pvK{flex:1 1 100%;display:flex;gap:8px;align-items:center;min-height:32px;font-size:12px;color:var(--mut);margin:0}.pvAct label.pvK input{width:auto;margin:0}
+#phPill{pointer-events:auto!important;position:relative}
+#phPill>#phBtn{min-height:44px;min-width:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:600 13px var(--num);padding:0 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#phPill>#phBtn[aria-pressed=false]{opacity:.65}
+#phPill #phBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+#phMenu{margin:6px 0 0!important;padding:10px!important;width:min(300px,calc(100vw - 110px));box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#phMenu label{display:flex;gap:8px;align-items:center;color:var(--tx);min-height:40px;font-size:14px}#phMenu label input[type=checkbox]{width:auto}
+html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
+.lk-relief #phPrev{right:calc(var(--bw,52px) + 16px);bottom:40px}
+#mapStage.m3d #phPrev{display:none!important}
+#phPrev{position:absolute;left:8px;right:8px;max-width:460px;bottom:8px;z-index:6;display:flex;gap:10px;align-items:stretch;padding:8px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.5)}
+#phPrev .pth{flex:none;width:60px;height:60px;align-self:flex-start;border-radius:50%;border:0;padding:0;overflow:hidden;cursor:pointer;background:var(--surf2,#222);box-shadow:0 4px 10px rgba(0,0,0,.45)}
+#phPrev .pth img{width:100%;height:100%;object-fit:cover;display:block}
+#phPrev .pbd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#phPrev .pdt{font:600 14px var(--num);padding-right:46px}#phPrev .pcl{position:absolute;top:2px;right:2px}#phPrev .ptx{font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}#phPrev .pmt{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phPrev .pbt{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+#phPrev .pbt button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--surf2,var(--card));color:var(--tx);font:600 13px system-ui;padding:0 10px;cursor:pointer}
+#mapStage.anc #phPill,#mapStage.anc #phPrev{display:none!important}
+#phBan{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:65;background:var(--card);color:var(--tx);border:2px solid var(--acc);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 14px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#phBan span{flex:1 1 200px}#phBan button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf2,var(--card));color:var(--tx);font:600 14px system-ui;cursor:pointer}#phBan button.go{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.phm circle.phmc{fill:#fff;stroke:#0b1316;stroke-width:2}.phm path{fill:none;stroke:#0b1316;stroke-width:1.6;stroke-linejoin:round}.phm{cursor:pointer}.phm:focus-visible circle.phmc{stroke:var(--acc);stroke-width:4}
+@media (prefers-reduced-motion:reduce){.pvStg>img.on{transition:none}}
+#phToast[hidden],#phPrev[hidden],.pvw [hidden]{display:none!important}
+/* @@/PHOTOS-CSS */
 /* @@FILL : occupation de l'écran sur Mac et tablette (>= 1000 px) : plus de largeur maximale sur les onglets, tout remplit la zone utile */
 @media(min-width:1000px){
  .lk-relief section{max-width:none}
@@ -4747,6 +4789,42 @@ Le bateau|Het schip|The boat|Das Boot|El barco
 Date prévue|Geplande datum|Planned date|Geplantes Datum|Fecha prevista
 Nom du bateau|Naam van het schip|Boat name|Bootsname|Nombre del barco
 @@FORMAL-RAW-END
+@@PHOTOS-RAW-START
+Placer {1} photo(s) sur la carte d’après la trace du trajet, à l’heure de la prise de vue ?|Plaats {1} foto('s) op de kaart volgens het spoor van het traject, op het tijdstip van de opname?|Place {1} photo(s) on the map from the trip track, at the time each was taken?|{1} Foto(s) anhand der Törnspur zur Aufnahmezeit auf der Karte platzieren?|¿Colocar {1} foto(s) en el mapa según la traza del trayecto, a la hora de la toma?
+Position déduite de la trace pour {1} photo(s)|Positie afgeleid uit het spoor voor {1} foto('s)|Position taken from the track for {1} photo(s)|Position aus der Spur für {1} Foto(s) abgeleitet|Posición deducida de la traza para {1} foto(s)
+Entrée de {1}|Invoer van {1}|Entry at {1}|Eintrag von {1}|Entrada de {1}
+Photo précédente|Vorige foto|Previous photo|Vorheriges Foto|Foto anterior
+Photo suivante|Volgende foto|Next photo|Nächstes Foto|Foto siguiente
+date de prise de vue (EXIF)|opnamedatum (EXIF)|date taken (EXIF)|Aufnahmedatum (EXIF)|fecha de la toma (EXIF)
+Photo en attente (pas encore enregistrée)|Foto in afwachting (nog niet opgeslagen)|Pending photo (not saved yet)|Wartendes Foto (noch nicht gespeichert)|Foto pendiente (aún sin guardar)
+Pas de position|Geen positie|No position|Keine Position|Sin posición
+Position enregistrée|Positie opgeslagen|Position saved|Position gespeichert|Posición guardada
+Corriger la position|Positie corrigeren|Correct the position|Position korrigieren|Corregir la posición
+Placer sur la carte|Op de kaart plaatsen|Place on the map|Auf der Karte platzieren|Colocar en el mapa
+Retirer la position|Positie verwijderen|Remove the position|Position entfernen|Quitar la posición
+Retirer la position de cette photo ?|De positie van deze foto verwijderen?|Remove the position of this photo?|Die Position dieses Fotos entfernen?|¿Quitar la posición de esta foto?
+Partager / enregistrer|Delen / opslaan|Share / save|Teilen / speichern|Compartir / guardar
+Joindre la position au message partagé (le fichier image n’en contient jamais)|Positie bij het gedeelde bericht voegen (het beeldbestand bevat nooit een positie)|Add the position to the shared message (the image file never contains one)|Position der geteilten Nachricht beifügen (die Bilddatei enthält nie eine)|Añadir la posición al mensaje compartido (el archivo de imagen nunca la contiene)
+Image illisible|Afbeelding onleesbaar|Unreadable image|Bild nicht lesbar|Imagen ilegible
+Ouvrir la photo|Foto openen|Open the photo|Foto öffnen|Abrir la foto
+Position du bateau à la prise de vue|Positie van de boot bij de opname|Boat position when the photo was taken|Bootsposition bei der Aufnahme|Posición del barco al hacer la foto
+Position du téléphone à la prise de vue|Positie van de telefoon bij de opname|Phone position when the photo was taken|Telefonposition bei der Aufnahme|Posición del teléfono al hacer la foto
+Coordonnées de la photo (EXIF)|Coördinaten van de foto (EXIF)|Photo coordinates (EXIF)|Koordinaten des Fotos (EXIF)|Coordenadas de la foto (EXIF)
+Déduite de la trace à l’heure de la photo|Afgeleid uit het spoor op het tijdstip van de foto|Deduced from the track at the photo time|Aus der Spur zur Aufnahmezeit abgeleitet|Deducida de la traza a la hora de la foto
+Placée à la main sur la carte|Met de hand op de kaart geplaatst|Placed by hand on the map|Von Hand auf der Karte platziert|Colocada a mano en el mapa
+Aperçu de la photo|Voorbeeld van de foto|Photo preview|Fotovorschau|Vista previa de la foto
+Agrandir|Vergroten|Enlarge|Vergrößern|Ampliar
+Touche la carte ou glisse l’épingle pour placer la photo|Tik op de kaart of sleep de speld om de foto te plaatsen|Tap the map or drag the pin to place the photo|Tippe auf die Karte oder ziehe die Nadel, um das Foto zu platzieren|Toca el mapa o arrastra el alfiler para colocar la foto
+Photos sur la carte|Foto's op de kaart|Photos on the map|Fotos auf der Karte|Fotos en el mapa
+{1} photo(s) géolocalisée(s)|{1} gelokaliseerde foto('s)|{1} geolocated photo(s)|{1} georeferenzierte(s) Foto(s)|{1} foto(s) geolocalizada(s)
+masquées|verborgen|hidden|ausgeblendet|ocultas
+Afficher les photos|Foto's tonen|Show the photos|Fotos anzeigen|Mostrar las fotos
+Photos affichées|Getoonde foto's|Photos shown|Angezeigte Fotos|Fotos mostradas
+Toutes les photos|Alle foto's|All photos|Alle Fotos|Todas las fotos
+Photos géolocalisées sur la carte (épingles rondes, regroupées quand elles se chevauchent)|Gelokaliseerde foto's op de kaart (ronde spelden, gegroepeerd als ze overlappen)|Geolocated photos on the map (round pins, grouped when they overlap)|Georeferenzierte Fotos auf der Karte (runde Nadeln, gruppiert bei Überlappung)|Fotos geolocalizadas en el mapa (alfileres redondos, agrupados al solaparse)
+Position de la photo|Positie van de foto|Photo position|Position des Fotos|Posición de la foto
+Export impossible : |Export mislukt: |Export failed: |Export nicht möglich: |No se pudo exportar: 
+@@PHOTOS-RAW-END
 Numéros utiles|Nuttige nummers|Useful numbers|Nützliche Nummern|Números útiles
 Alphabet phonétique|Spellingalfabet|Phonetic alphabet|Buchstabiertafel|Alfabeto fonético
 Signaux de détresse (RIPAM, annexe IV)|Noodsignalen (BPR, bijlage IV)|Distress signals (COLREG, Annex IV)|Notsignale (KVR, Anlage IV)|Señales de socorro (RIPA, anexo IV)
@@ -8052,7 +8130,7 @@ function miniMap(t,big){
   let seg='';for(let i=step;i<p.length;i+=step){const q0=p[i-step],q1=p[i];seg+=`<line x1="${X(q0.lon)}" y1="${Y(q0.lat)}" x2="${X(q1.lon)}" y2="${Y(q1.lat)}" stroke="${spdColor((q1.sog||0)/mx)}"/>`}
   let dots='';if(big)(t.log||[]).forEach(e=>{const d=e.d||{};if(d.lat==null)return;dots+=`<circle data-goto="${e.id}" cx="${X(d.lon)}" cy="${Y(d.lat)}" r="${e.kind==='auto'?5:7}" fill="#fff" stroke="#0b1316" stroke-width="2" style="cursor:pointer"/><circle data-goto="${e.id}" cx="${X(d.lon)}" cy="${Y(d.lat)}" r="16" fill="transparent" style="cursor:pointer"/>`});
   const s=p[0],f=p[p.length-1];
-  return`<svg class="mm" viewBox="0 0 ${W} ${H}" ${big?`style="height:auto;border-radius:12px"`:''}><g stroke-width="${big?4:3}" stroke-linecap="round">${seg}</g>${dots}<circle cx="${X(s.lon)}" cy="${Y(s.lat)}" r="${big?8:6}" fill="#2fbf71" stroke="#fff" stroke-width="2"/><circle cx="${X(f.lon)}" cy="${Y(f.lat)}" r="${big?8:6}" fill="#e5484d" stroke="#fff" stroke-width="2"/></svg>`;
+  return`<svg class="mm" viewBox="0 0 ${W} ${H}" ${big?`style="height:auto;border-radius:12px"`:''}><g stroke-width="${big?4:3}" stroke-linecap="round">${seg}</g>${dots}${big?phMiniDots(X,Y,W,H,t.id):''}<circle cx="${X(s.lon)}" cy="${Y(s.lat)}" r="${big?8:6}" fill="#2fbf71" stroke="#fff" stroke-width="2"/><circle cx="${X(f.lon)}" cy="${Y(f.lat)}" r="${big?8:6}" fill="#e5484d" stroke="#fff" stroke-width="2"/></svg>`;
 }
 function chart(t,key,name,unit,col,zero){
   const pts=t.points.filter(p=>p[key]!=null);if(pts.length<3)return'';
@@ -8086,7 +8164,7 @@ async function showTrip(id){
   openTrip=id;const s=tripStats(t),S=logSec(),F=logFields();
   const notes=(await db.all('notes')).filter(n=>n.trip===id).sort((a,b)=>a.t-b.t);
   const log=(t.log||[]).slice().sort((a,b)=>a.t-b.t);
-  const photos=(await db.all('photos')).filter(p=>p.trip===id).sort((a,b)=>a.t-b.t),phOf=eid=>photos.filter(p=>p.entry===eid);
+  const photos=(await db.all('photos')).filter(p=>p.trip===id).sort((a,b)=>a.t-b.t),phOf=eid=>photos.filter(p=>p.entry===eid);PH_MM=photos.filter(phHas);
   const x={sog:Math.max(6,s.maxS,...log.map(e=>e.d?.sog||0)),depth:Math.max(5,...t.points.map(p=>p.depth||0),...log.map(e=>e.d?.depth||0))};
   const pct=(v,m)=>Math.round(Math.max(0,Math.min(100,v/m*100)));
   const hasEng=t.points.some(p=>p.rpm!=null),engPct=hasEng&&s.dur>0?Math.round(Math.min(100,s.eng/s.dur*100)):null;
@@ -8171,7 +8249,7 @@ function openLogEdit(t,eid){
     m.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const p=ph.find(q=>q.id===b.dataset.x);if(!confirm('Supprimer cette photo ?'))return;await removePhoto(t,e,p);drawPh();refresh()});
   };
   drawPh();
-  const onFiles=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;await addPhotos(t,e,fs);drawPh();refresh()};
+  const onFiles=async ev=>{const po=phOpts(ev.target),fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;await addPhotos(t,e,fs,po);drawPh();refresh()};
   $('#lePhCam').onchange=onFiles;$('#lePhGal').onchange=onFiles;
   m.onclick=ev=>{if(ev.target===m)close()};$('#leX').onclick=close;
   $('#leS').onclick=async()=>{
@@ -8518,6 +8596,7 @@ function renderMap(){
     if(PICK&&ok&&tap&&!tap.moved&&ptrs.size===1){const f=PICK;PICK=null;f(toGeo(x,y))}
     else if(WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&NOW()-tap.t<700)wpTap(x,y);
     else if(RW.open&&ok&&tap&&!tap.moved&&ptrs.size===1&&rwMapTap(x,y)){}
+    else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&phTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&aisTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&($('#mapDepth').checked||$('#mapSea').checked))mapObjTap(x,y);
     tap=null;ptrs.delete(e.pointerId);last=0;
@@ -9153,12 +9232,14 @@ const ico=k=>`<svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[k]||''
 $$('#v-notes i[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico)});
 const ntIdx=t=>{const i=NOTE_TYPES.indexOf(t);return i<0?5:i};
 const noteTrip=n=>({id:null,name:'Note',_note:true,_n:n});
-async function addNotePhotos(n,files){
-  const done=[];
+async function addNotePhotos(n,files,o){
+  const done=[],qs=[];
   for(const f of files){
-    try{const r=await shrinkImage(f),rec={id:uid(),trip:null,entry:n.id,note:true,t:Date.now(),name:f.name||'photo.jpg',w:r.w,h:r.h,blob:r.blob,thumb:r.thumb};await db.put('photos',rec);done.push(rec)}
+    try{const rec={id:uid(),trip:null,entry:n.id,note:true,t:Date.now(),name:f.name||'photo.jpg'},sr=await phStamp(rec,f,o);   // EXIF lu sur le fichier d'origine, avant le ré-encodage
+      const r=await shrinkImage(f);Object.assign(rec,{w:r.w,h:r.h,blob:r.blob,thumb:r.thumb});await db.put('photos',rec);done.push(rec);if(sr.q!=null)qs.push({q:sr.q,rec})}
     catch(err){alert('Photo non ajoutée : '+(err.message||err))}
   }
+  try{await phTrackBatch(qs)}catch(err){}
   return done;
 }
 const notePhotos=async id=>(await db.all('photos')).filter(p=>p.entry===id).sort((a,b)=>a.t-b.t);
@@ -9333,7 +9414,7 @@ async function openNoteEdit(id){
     m.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer cette photo ?'))return;await db.del('photos',b.dataset.x);draw();renderNotes()});
   };
   draw();
-  const onF=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;await addNotePhotos(n,fs);draw();renderNotes()};
+  const onF=async ev=>{const po=phOpts(ev.target),fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;await addNotePhotos(n,fs,po);draw();renderNotes()};
   m.querySelector('#nnCam').onchange=onF;m.querySelector('#nnGal').onchange=onF;
   m.onclick=ev=>{if(ev.target===m)close()};m.querySelector('#nnX').onclick=close;
   const pI=m.querySelector('#nnP'),pF=m.querySelector('#nnPf');
@@ -9364,8 +9445,9 @@ async function openNoteEdit(id){
 function drawNPend(){
   const el=$('#nPend');el.innerHTML=NPEND.map((f,i)=>`<div class="phw npv"><img class="ph" src="${f.u}" alt="Photo"><button type="button" data-px="${i}" aria-label="Retirer la photo"><i>${ico('x')}</i></button></div>`).join('');
   el.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(NPEND[+b.dataset.px].u);NPEND.splice(+b.dataset.px,1);drawNPend()});
+  el.querySelectorAll('img.ph').forEach((im,i)=>im.onclick=()=>{const L=NPEND.map((x,k)=>({id:'pend'+k,pend:true,blob:x.f,t:(x.f._ph&&x.f._ph.at)||Date.now(),name:x.f.name}));viewPhotos(L,i,null,null,null,{onDelete:k=>{URL.revokeObjectURL(NPEND[k].u);NPEND.splice(k,1);drawNPend()}})});
 }
-const nPick=ev=>{[...ev.target.files].forEach(f=>NPEND.push({f,u:URL.createObjectURL(f)}));ev.target.value='';drawNPend()};
+const nPick=ev=>{const po=phOpts(ev.target);[...ev.target.files].forEach(f=>{f._ph=po;NPEND.push({f,u:URL.createObjectURL(f)})});ev.target.value='';drawNPend()};
 $('#nCam').onchange=nPick;$('#nGal').onchange=nPick;
 $('#nAdd').onclick=async()=>{
   const ta=$('#nText'),text=ta.value.trim(),er=$('#nErr');
@@ -10248,35 +10330,563 @@ async function shrinkImage(file){
   const big=draw(1600),blob=await new Promise(r=>big.toBlob(r,'image/jpeg',0.82)),thumb=draw(260).toDataURL('image/jpeg',0.72);
   return{blob,thumb,w:big.width,h:big.height};
 }
-async function addPhotos(t,e,files){
-  const done=[];
+async function addPhotos(t,e,files,o){
+  const done=[],qs=[];
   for(const f of files){
-    try{const r=await shrinkImage(f),rec={id:uid(),trip:t.id,entry:e.id,t:Date.now(),name:f.name||'photo.jpg',w:r.w,h:r.h,blob:r.blob,thumb:r.thumb};
-      await db.put('photos',rec);done.push(rec);
+    try{const rec={id:uid(),trip:t.id,entry:e.id,t:Date.now(),name:f.name||'photo.jpg'},sr=await phStamp(rec,f,o);   // EXIF lu sur le fichier d'origine, avant le ré-encodage
+      const r=await shrinkImage(f);Object.assign(rec,{w:r.w,h:r.h,blob:r.blob,thumb:r.thumb});
+      await db.put('photos',rec);done.push(rec);if(sr.q!=null)qs.push({q:sr.q,rec});
       await audit('photo_add',t,e,[{label:'Photo ajoutée',from:null,to:`${rec.name} (${Math.round(r.blob.size/1024)} Ko)`}]);
     }catch(err){alert('Photo non ajoutée : '+(err.message||err))}
   }
+  try{await phTrackBatch(qs)}catch(err){}
   return done;
 }
 async function removePhoto(t,e,p){
   await db.del('photos',p.id);if(t._note)return;
   await audit('photo_del',t,e,[{label:'Photo supprimée',from:p.name,to:null}]);
 }
-function viewPhotos(list,i,t,e,onChange){
-  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column';
-  let url=null;
-  const show=async()=>{
-    if(url)URL.revokeObjectURL(url);const p=(await db.all('photos')).find(x=>x.id===list[i]);if(!p){v.remove();return}
-    url=URL.createObjectURL(p.blob);
-    v.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 18px 10px;color:#fff"><span style="flex:1;font-size:14px">${t._note?'Note · '+fmtDT(e.t):esc(t.name)+' · entrée de '+fmtT(e.t)} · ${i+1}/${list.length}</span><button class="b sec" id="pvX" style="color:#fff;border-color:#888;padding:12px 18px">Fermer</button></div>
-     <div style="flex:1;min-height:0;display:grid;place-items:center"><img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain" alt="Photo du carnet"></div>
-     <div style="display:flex;gap:10px;padding:10px 18px calc(16px + env(safe-area-inset-bottom))"><button class="b sec" id="pvP" style="flex:1;color:#fff;border-color:#888">‹</button><button class="b red" id="pvD" style="flex:2">Supprimer</button><button class="b sec" id="pvN" style="flex:1;color:#fff;border-color:#888">›</button></div>`;
-    $('#pvX').onclick=close;$('#pvP').onclick=()=>{i=(i-1+list.length)%list.length;show()};$('#pvN').onclick=()=>{i=(i+1)%list.length;show()};
-    $('#pvD').onclick=async()=>{if(!confirm('Supprimer cette photo ?'))return;await removePhoto(t,e,p);list.splice(i,1);onChange&&onChange();if(!list.length){close();return}i=Math.min(i,list.length-1);show()};
-  };
-  const close=()=>{if(url)URL.revokeObjectURL(url);v.remove()};
-  document.body.appendChild(v);show();
+/* @@PHOTOS : visionneuse commune, géolocalisation des photos et couche « Photos » de la carte.
+   Champs facultatifs d'une photo (les anciennes photos restent lisibles telles quelles) :
+   lat, lon (degrés décimaux), alt (m, EXIF seulement), gsrc = provenance de la position ('boat' | 'phone' | 'exif' | 'track' | 'manual'),
+   dsrc = 'exif' si la date de la photo vient de la date de prise de vue EXIF.
+   L'image stockée est ré-encodée par canvas (shrinkImage) : elle ne contient plus aucun EXIF. L'EXIF est donc lu sur le fichier d'origine, avant tout ré-encodage. */
+const PH_SRC={boat:'Position du bateau à la prise de vue',phone:'Position du téléphone à la prise de vue',exif:'Coordonnées de la photo (EXIF)',track:'Déduite de la trace à l’heure de la photo',manual:'Placée à la main sur la carte'};
+const phOk=(a,b)=>typeof a==='number'&&typeof b==='number'&&isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0);
+const phHas=p=>!!p&&phOk(p.lat,p.lon);
+/* Analyseur EXIF minimal (JPEG, segment APP1 / TIFF, les deux boutismes). Ne lève jamais d'exception :
+   un fichier sans EXIF, tronqué, malformé ou qui n'est pas un JPEG (PNG, HEIC…) rend simplement {}. */
+function phExif(buf){
+  const out={};
+  try{
+    const dv=new DataView(buf),n=dv.byteLength;
+    if(n<12||dv.getUint16(0)!==0xFFD8)return out;
+    let p=2,tiff=-1,end=n;
+    while(p+4<=n){
+      if(dv.getUint8(p)!==0xFF)break;
+      const m=dv.getUint8(p+1);
+      if(m===0xFF){p++;continue}
+      if(m===0xD8||m===0x01||(m>=0xD0&&m<=0xD7)){p+=2;continue}
+      if(m===0xDA||m===0xD9)break;
+      const L=dv.getUint16(p+2);if(L<2)break;
+      if(m===0xE1&&p+10<=n&&dv.getUint32(p+4)===0x45786966&&dv.getUint16(p+8)===0){tiff=p+10;end=Math.min(n,p+2+L);break}
+      p+=2+L;
+    }
+    if(tiff<0||tiff+8>end)return out;
+    const bo=dv.getUint16(tiff);if(bo!==0x4949&&bo!==0x4D4D)return out;
+    const le=bo===0x4949;
+    const chk=(o,s)=>{if(o<tiff||o+s>end)throw new RangeError('exif')};
+    const u8=o=>{chk(o,1);return dv.getUint8(o)},u16=o=>{chk(o,2);return dv.getUint16(o,le)},u32=o=>{chk(o,4);return dv.getUint32(o,le)};
+    if(u16(tiff+2)!==42)return out;
+    const SZ={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+    const ifd=off=>{   // {tag:{type,count,at}}
+      const r={};if(!off)return r;const a=tiff+off,c=u16(a);if(c>1024)return r;
+      for(let k=0;k<c;k++){const e=a+2+12*k,tag=u16(e),type=u16(e+2),count=u32(e+4),sz=(SZ[type]||1)*count;
+        r[tag]={type,count,at:sz<=4?e+8:tiff+u32(e+8),ok:SZ[type]>0&&count<=65535}}
+      return r};
+    const rat=o=>{const d=u32(o+4);return d?u32(o)/d:NaN};
+    const asc=(e,max)=>{if(!e||!e.ok||e.type!==2)return'';let s='';for(let k=0;k<Math.min(e.count,max||64);k++){const c=u8(e.at+k);if(!c)break;s+=String.fromCharCode(c)}return s};
+    const rats=(e,k)=>{if(!e||!e.ok||e.type!==5||e.count<k)return null;const r=[];for(let j=0;j<k;j++)r.push(rat(e.at+8*j));return r.every(isFinite)?r:null};
+    const i0=ifd(u32(tiff+4));
+    if(i0[0x0112]&&i0[0x0112].type===3&&i0[0x0112].count>=1){const o=u16(i0[0x0112].at);if(o>=1&&o<=8)out.ori=o}
+    let dt='',off='',gdate='',gtime=null;
+    try{
+      if(i0[0x8769]){const ex=ifd(u32(i0[0x8769].at));dt=asc(ex[0x9003],19)||asc(ex[0x9004],19);off=asc(ex[0x9011],6)}
+      if(!dt)dt=asc(i0[0x0132],19);
+    }catch(e){}
+    try{
+      if(i0[0x8825]){
+        const gp=ifd(u32(i0[0x8825].at));
+        const ref=e=>asc(e,2).toUpperCase();
+        const la=rats(gp[2],3),lo=rats(gp[4],3),lr=ref(gp[1]),or=ref(gp[3]);
+        if(la&&lo&&(lr==='N'||lr==='S')&&(or==='E'||or==='W')&&la[1]<60&&lo[1]<60&&la[2]<60&&lo[2]<60){
+          let a=la[0]+la[1]/60+la[2]/3600,b=lo[0]+lo[1]/60+lo[2]/3600;if(lr==='S')a=-a;if(or==='W')b=-b;
+          if(phOk(a,b)){out.lat=a;out.lon=b;
+            const e6=gp[6];if(e6&&e6.ok&&e6.type===5&&e6.count>=1){const al=rat(e6.at);if(isFinite(al)){const e5=gp[5];out.alt=(e5&&e5.type===1&&u8(e5.at)===1)?-al:al}}}
+        }
+        gdate=asc(gp[0x1D],10);gtime=rats(gp[7],3);
+      }
+    }catch(e){}
+    const md=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(dt);
+    if(md){const Y=+md[1],M=+md[2],Dd=+md[3],h=+md[4],mi=+md[5],s=+md[6];
+      if(Y>=1990&&M>=1&&M<=12&&Dd>=1&&Dd<=31&&h<24&&mi<60&&s<=60){
+        const mo=/^([+-])(\d\d):(\d\d)$/.exec(off),gd=/^(\d{4}):(\d\d):(\d\d)$/.exec(gdate);
+        let t;
+        if(mo)t=Date.UTC(Y,M-1,Dd,h,mi,s)-(mo[1]==='-'?-1:1)*(+mo[2]*60+ +mo[3])*60000;
+        else if(gd&&gtime&&gtime[0]<24)t=Date.UTC(+gd[1],+gd[2]-1,+gd[3],0,0,0)+Math.round((gtime[0]*3600+gtime[1]*60+gtime[2])*1000);
+        else t=new Date(Y,M-1,Dd,h,mi,s).getTime();
+        if(isFinite(t)&&t<Date.now()+864e5)out.t=t;
+      }}
+  }catch(e){}
+  return out;
 }
+async function phReadExif(file){
+  try{if(!file||!file.slice)return{};return phExif(await file.slice(0,262144).arrayBuffer())}catch(e){return{}}
+}
+/* position du bateau à l'instant présent : jamais une valeur périmée (même fraîcheur que le reste de l'appli : 15 s) */
+function phBoatPos(){
+  if(fresh('lat')&&fresh('lon')&&phOk(+D.lat,+D.lon))return{lat:+D.lat,lon:+D.lon,gsrc:SRC.lat==='phone'?'phone':'boat'};
+  const g=typeof GPS!=='undefined'&&GPS.phone;
+  if(g&&Date.now()-g.t<15000&&phOk(g.lat,g.lon)&&!(g.acc>150))return{lat:g.lat,lon:g.lon,gsrc:'phone'};
+  return null;
+}
+/* position interpolée sur la trace d'un trajet enregistré à l'heure t (trous > 30 min : rien) */
+function phInterp(trips,t){
+  for(const tp of trips){
+    const pts=tp&&tp.points;if(!pts||pts.length<2||!(t>=pts[0].t&&t<=pts[pts.length-1].t))continue;
+    let lo=0,hi=pts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(pts[m].t<=t)lo=m;else hi=m}
+    const a=pts[lo],b=pts[hi];if(t===a.t&&phOk(a.lat,a.lon))return{lat:a.lat,lon:a.lon,trip:tp.id};if(t===b.t&&phOk(b.lat,b.lon))return{lat:b.lat,lon:b.lon,trip:tp.id};
+    if(!phOk(a.lat,a.lon)||!phOk(b.lat,b.lon)||b.t-a.t>1800000)continue;
+    const f=b.t>a.t?(t-a.t)/(b.t-a.t):0;let dl=b.lon-a.lon;if(dl>180)dl-=360;if(dl<-180)dl+=360;
+    let lon=a.lon+dl*f;if(lon>180)lon-=360;if(lon<-180)lon+=360;
+    return{lat:a.lat+(b.lat-a.lat)*f,lon,trip:tp.id};
+  }
+  return null;
+}
+async function phTrackAt(t){
+  const trips=await db.all('trips');
+  if(typeof cur!=='undefined'&&cur&&cur.points){const i=trips.findIndex(x=>x.id===cur.id);if(i>=0)trips[i]=cur;else trips.push(cur)}
+  return phInterp(trips,t);
+}
+/* options d'une prise de photo, relevées à l'instant où le fichier arrive (bouton « appareil photo » = prise de vue) */
+const phOpts=inp=>({cap:!!(inp&&inp.hasAttribute&&inp.hasAttribute('capture')),pos:phBoatPos(),at:Date.now()});
+/* complète la fiche rec : date et position. À appeler sur le fichier d'origine (l'EXIF disparaît au ré-encodage). Rend {q:heure}
+   si une position pourrait être déduite de la trace (proposée ensuite, une fois pour tout le lot). */
+async function phStamp(rec,f,o){
+  o=o||f._ph||{};const cap=!!o.cap,ex=await phReadExif(f),res={q:null},ge=()=>{rec.lat=ex.lat;rec.lon=ex.lon;if(ex.alt!=null)rec.alt=+ex.alt.toFixed(1);rec.gsrc='exif'};
+  if(cap){
+    const bp=o.pos!==undefined?o.pos:phBoatPos();
+    if(bp){rec.lat=bp.lat;rec.lon=bp.lon;rec.gsrc=bp.gsrc}
+    else if(ex.lat!=null)ge();
+  }else{
+    if(ex.t!=null){rec.t=ex.t;rec.dsrc='exif'}
+    if(ex.lat!=null)ge();else if(ex.t!=null)res.q=ex.t;
+  }
+  return res;
+}
+async function phTrackBatch(qs){
+  qs=qs.filter(x=>x&&x.q!=null);if(!qs.length)return 0;
+  const trips=await db.all('trips');if(typeof cur!=='undefined'&&cur&&cur.points){const i=trips.findIndex(x=>x.id===cur.id);if(i>=0)trips[i]=cur;else trips.push(cur)}
+  const f=qs.map(x=>({x,p:phInterp(trips,x.q)})).filter(y=>y.p);if(!f.length)return 0;
+  if(!confirm(tr('Placer {1} photo(s) sur la carte d’après la trace du trajet, à l’heure de la prise de vue ?').replace('{1}',f.length)))return 0;
+  for(const y of f){y.x.rec.lat=y.p.lat;y.x.rec.lon=y.p.lon;y.x.rec.gsrc='track';await db.put('photos',y.x.rec)}
+  phToast(tr('Position déduite de la trace pour {1} photo(s)').replace('{1}',f.length));
+  return f.length;
+}
+async function phGet(s,id){
+  if(window.PIBOX&&PIBOX.has(s))return(await db.all(s)).find(x=>x.id===id)||null;
+  return await db.req(db.st(s).get(id))||null;
+}
+async function phSetGeo(id,g){
+  const p=await phGet('photos',id);if(!p)return null;
+  const had=phHas(p)?fmtPos(p.lat,p.lon):null;
+  if(g){p.lat=+g.lat;p.lon=+g.lon;p.gsrc=g.gsrc||'manual';if(g.gsrc!=='exif')delete p.alt}else{delete p.lat;delete p.lon;delete p.alt;delete p.gsrc}
+  await db.put('photos',p);
+  if(p.trip&&!p.note){try{const t=await phGet('trips',p.trip),e=t&&(t.log||[]).find(q=>q.id===p.entry);if(t)await audit('entry_edit',t,e||null,[{label:'Position de la photo',from:had,to:g?fmtPos(p.lat,p.lon):null,text:true}])}catch(e){}}
+  return p;
+}
+/* contexte d'une photo : texte de la note / de l'entrée, trajet */
+async function phCtx(p,cache){
+  const c={text:'',trip:'',tripId:p.trip||null,where:'',t:null,e:null};
+  try{
+    if(p.note){const n=await phGet('notes',p.entry);if(n){c.text=n.text||'';c.tripId=n.trip||null;c.where=tr('Note')+(n.type?' · '+tr(n.type):'');c.t=noteTrip(n);c.e=n}else{c.t=noteTrip({id:p.entry});c.e={id:p.entry,t:p.t}}}
+    if(c.tripId){const tp=(cache&&cache.trips&&cache.trips.get(c.tripId))||await phGet('trips',c.tripId);if(tp){c.trip=tp.name||'';if(!p.note){c.t=tp;c.e=(tp.log||[]).find(q=>q.id===p.entry)||null;if(c.e){c.text=c.e.note||'';c.where=tr('Entrée de {1}').replace('{1}',fmtT(c.e.t))}}}}
+  }catch(e){}
+  return c;
+}
+async function phShare(p,withPos,ctx){
+  const u8=new Uint8Array(await p.blob.arrayBuffer()),nm=((p.name||'photo').replace(/\.[^.]+$/,'')||'photo')+'.jpg';
+  const txt=[fmtDT(p.t),ctx&&ctx.text,withPos&&phHas(p)?fmtPos(p.lat,p.lon)+' ('+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+')':''].filter(Boolean).join('\n');
+  if(NATIVE){
+    try{FS=FS||plug('Filesystem');SH=SH||plug('Share');let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+      const r=await FS.writeFile({path:nm,data:btoa(s),directory:'CACHE'});await SH.share({title:nm,text:txt,url:r.uri})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))alert(tr('Export impossible : ')+(e.message||e))}
+    return}
+  try{const f=new File([u8],nm,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm,text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  await downloadBin(nm,u8,'image/jpeg');
+}
+const PH_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+function phToast(m){let e=$('#phToast');if(!e){e=document.createElement('div');e.id='phToast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:80;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:600 14px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 24px)';document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(phToast.t);phToast.t=setTimeout(()=>{e.hidden=true},2600)}
+/* ----- Visionneuse commune (une seule, partout) ----- */
+const PHV=(()=>{
+  let V=null;
+  const clamp=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));
+  function close(opts){
+    if(!V)return;const v=V;V=null;document.removeEventListener('keydown',v.key,true);
+    if(v.url&&v.url.startsWith('blob:'))URL.revokeObjectURL(v.url);
+    v.el.remove();try{v.back&&v.back.focus&&v.back.focus()}catch(e){}
+    if(!(opts&&opts.silent)&&v.o.onClose)try{v.o.onClose()}catch(e){}
+  }
+  function open(list,i,t,e,onChange,o){
+    close({silent:true});o=o||{};
+    const ids=Array.from(list||[]);if(!ids.length)return null;
+    let idx=clamp(i|0,0,ids.length-1),s=1,x=0,y=0,rec=null,ctx=null,tok=0;
+    const cache={trips:new Map()};
+    const el=document.createElement('div');el.className='pvw';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tr('Photo du carnet'));
+    el.innerHTML=`<div class="pvTop"><span class="pvCnt" aria-live="polite"></span><button type="button" class="pvIb" id="pvX" data-pv="x" aria-label="${esc(tr('Fermer'))}">✕</button></div>
+     <div class="pvStg"><img alt="" draggable="false"><button type="button" class="pvNv pvP" id="pvP" data-pv="p" aria-label="${esc(tr('Photo précédente'))}">‹</button><button type="button" class="pvNv pvN" id="pvN" data-pv="n" aria-label="${esc(tr('Photo suivante'))}">›</button><div class="pvErr" hidden></div></div>
+     <div class="pvCap"></div><div class="pvAct"></div>`;
+    document.body.appendChild(el);
+    const V0={el,o,back:document.activeElement,url:null,key:null};V=V0;
+    const stg=el.querySelector('.pvStg'),img=stg.querySelector('img'),cap=el.querySelector('.pvCap'),act=el.querySelector('.pvAct'),cnt=el.querySelector('.pvCnt'),err=el.querySelector('.pvErr');
+    const cx=()=>{const r=stg.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+    const clampPan=()=>{const sw=stg.clientWidth,sh=stg.clientHeight,bw=img.offsetWidth*s,bh=img.offsetHeight*s,mx=Math.max(0,(bw-sw)/2),my=Math.max(0,(bh-sh)/2);x=clamp(x,-mx,mx);y=clamp(y,-my,my)};
+    const apply=an=>{img.style.transition=an?'transform .2s ease':'none';img.style.transform=`translate(${x}px,${y}px) scale(${s})`;stg.classList.toggle('pz',s>1.001);V0.s=s;V0.x=x;V0.y=y};
+    const zoomAt=(ns,px,py,an)=>{const[c0,c1]=cx(),mx=px-c0,my=py-c1,ux=(mx-x)/s,uy=(my-y)/s;s=clamp(ns,1,8);if(s<=1.001){s=1;x=0;y=0}else{x=mx-s*ux;y=my-s*uy;clampPan()}apply(an)};
+    V0.zoomAt=zoomAt;V0.reset=()=>{s=1;x=0;y=0;apply(false)};
+    const refresh=async()=>{   // légende et boutons de la photo courante
+      const p=rec,g=phHas(p),pend=!!p.pend,c=ctx||{};
+      cnt.textContent=tr('Photo {1} / {2}').replace('{1}',idx+1).replace('{2}',ids.length);
+      const place=pend?tr('Photo en attente (pas encore enregistrée)'):(c.where||'');
+      cap.innerHTML=`<div class="pd">${esc(fmtDT(p.t))}${p.dsrc==='exif'?' <span class="pm" style="display:inline">· '+esc(tr('date de prise de vue (EXIF)'))+'</span>':''}</div>${c.text?`<div class="pt">${esc(c.text)}</div>`:''}
+       <div class="pm">${esc([c.trip,place].filter(Boolean).join(' · '))}</div>
+       <div class="pm">${g?esc(fmtPos(p.lat,p.lon))+' · '+esc(tr(PH_SRC[p.gsrc]||'Position enregistrée')):esc(pend?tr('Pas de position'):tr('Pas de position'))}</div>`;
+      const B=[];
+      if(!pend&&g)B.push(['map',tr('Voir sur la carte')]);
+      if(!pend)B.push(['place',g?tr('Corriger la position'):tr('Placer sur la carte')]);
+      if(!pend&&g)B.push(['unpl',tr('Retirer la position')]);
+      B.push(['share',tr('Partager / enregistrer')]);B.push(['del',tr('Supprimer'),'bad']);
+      act.innerHTML=(g?`<label class="pvK"><input type="checkbox" data-pv="pos"> ${esc(tr('Joindre la position au message partagé (le fichier image n’en contient jamais)'))}</label>`:'')+B.map(b=>`<button type="button" class="pvB${b[2]?' '+b[2]:''}" data-pv="${b[0]}">${esc(b[1])}</button>`).join('');
+      el.querySelectorAll('.pvNv').forEach(b=>b.hidden=ids.length<2);
+    };
+    const show=async()=>{
+      const my=++tok;const id=ids[idx];
+      const p=typeof id==='object'?id:await phGet('photos',id);
+      if(my!==tok||V!==V0)return;
+      if(!p){ids.splice(idx,1);if(!ids.length){close();return}idx=Math.min(idx,ids.length-1);return show()}
+      if(!cache.trips.size&&!p.note&&p.trip){try{const tp=await phGet('trips',p.trip);if(tp)cache.trips.set(tp.id,tp)}catch(e){}}
+      const c=p.pend?{}:await phCtx(p,cache);if(my!==tok||V!==V0)return;
+      rec=p;ctx=c;s=1;x=0;y=0;
+      if(V0.url&&V0.url.startsWith('blob:'))URL.revokeObjectURL(V0.url);
+      V0.url=p.blob?URL.createObjectURL(p.blob):(p.thumb||'');   // image pleine résolution stockée, pas la vignette
+      err.hidden=true;img.classList.remove('on');apply(false);
+      img.onload=()=>{if(my===tok)img.classList.add('on')};img.onerror=()=>{if(my===tok){err.hidden=false;err.textContent=tr('Image illisible')}};
+      img.alt=tr('Photo du carnet');img.src=V0.url;
+      await refresh();
+    };
+    V0.show=show;V0.rec=()=>rec;V0.ids=ids;V0.idx=()=>idx;
+    const nav=(d,an)=>{
+      if(ids.length<2){x=0;apply(true);return}
+      if(an){const W=stg.clientWidth;x=-d*W;img.style.opacity='0';apply(true);setTimeout(()=>{if(V!==V0)return;img.style.opacity='';idx=(idx+d+ids.length)%ids.length;show()},170)}
+      else{idx=(idx+d+ids.length)%ids.length;show()}
+    };
+    V0.nav=nav;
+    const reopen=()=>({ids:ids.slice(),i:idx,t,e,onChange,o});
+    const doDel=async()=>{
+      if(!confirm(tr('Supprimer cette photo ?')))return;
+      if(rec.pend){const k=idx;ids.splice(k,1);o.onDelete&&o.onDelete(k)}
+      else{const c=ctx||{};await removePhoto(c.t||t||{_note:true},c.e||e||{},rec);ids.splice(idx,1);onChange&&onChange()}
+      if(!ids.length){close();return}idx=Math.min(idx,ids.length-1);show();
+    };
+    el.addEventListener('click',async ev=>{
+      const b=ev.target.closest('[data-pv]');if(!b||b.dataset.pv==='pos')return;const k=b.dataset.pv;
+      if(k==='x')close();else if(k==='p')nav(-1);else if(k==='n')nav(1);
+      else if(k==='del')doDel();
+      else if(k==='share'){const w=el.querySelector('[data-pv=pos]');await phShare(rec,!!(w&&w.checked),ctx)}
+      else if(k==='unpl'){if(!confirm(tr('Retirer la position de cette photo ?')))return;const p=await phSetGeo(rec.id,null);if(p){rec=p;await refresh();onChange&&onChange()}}
+      else if(k==='map'){const id=rec.id;close();PHM_show(id)}
+      else if(k==='place'){const id=rec.id,r=reopen();close({silent:true});PHM_place(id,()=>PHV.open(r.ids,r.i,r.t,r.e,r.onChange,r.o))}
+    });
+    // gestes : glisser (suivant / précédent, fermer vers le bas), pincer, double toucher, molette
+    const ptr=new Map();let g0=null,sw=null,tapT=0,tapX=0,tapY=0;
+    stg.addEventListener('pointerdown',ev=>{
+      if(ev.target.closest('.pvNv'))return;
+      try{stg.setPointerCapture(ev.pointerId)}catch(e){}
+      ptr.set(ev.pointerId,{x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,t:performance.now()});
+      if(ptr.size===2){const[a,b]=[...ptr.values()],[c0,c1]=cx();g0={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s,x,y,mx:(a.x+b.x)/2-c0,my:(a.y+b.y)/2-c1};sw=null}
+      else if(ptr.size===1)sw={mode:null,dx:0,dy:0};
+    });
+    stg.addEventListener('pointermove',ev=>{
+      const p=ptr.get(ev.pointerId);if(!p)return;const ddx=ev.clientX-p.x,ddy=ev.clientY-p.y;p.x=ev.clientX;p.y=ev.clientY;
+      if(ptr.size>=2&&g0){const[a,b]=[...ptr.values()],[c0,c1]=cx(),d=Math.hypot(a.x-b.x,a.y-b.y),ns=clamp(g0.s*d/g0.d,1,8),mx=(a.x+b.x)/2-c0,my=(a.y+b.y)/2-c1;
+        s=ns;x=mx-ns*((g0.mx-g0.x)/g0.s);y=my-ns*((g0.my-g0.y)/g0.s);clampPan();apply(false);return}
+      if(s>1.001){x+=ddx;y+=ddy;clampPan();apply(false);return}
+      if(sw){sw.dx+=ddx;sw.dy+=ddy;
+        if(!sw.mode&&Math.hypot(sw.dx,sw.dy)>8)sw.mode=Math.abs(sw.dx)>Math.abs(sw.dy)?'h':(sw.dy>0?'v':'n');
+        if(sw.mode==='h'){x=sw.dx;apply(false)}
+        else if(sw.mode==='v'){y=sw.dy;el.style.background='rgba(0,0,0,'+(1-Math.min(.8,sw.dy/500))+')';apply(false)}}
+    });
+    const up=ev=>{
+      const p=ptr.get(ev.pointerId);if(!p)return;ptr.delete(ev.pointerId);if(ptr.size<2)g0=null;if(ptr.size)return;
+      const moved=Math.hypot(ev.clientX-p.sx,ev.clientY-p.sy),dt=performance.now()-p.t,w=sw;sw=null;
+      if(w&&s<=1.001){
+        if(w.mode==='h'){if(ids.length>1&&(Math.abs(w.dx)>60||(Math.abs(w.dx)/Math.max(1,dt)>.5&&Math.abs(w.dx)>25))){nav(w.dx<0?1:-1,true);return}x=0;apply(true)}
+        else if(w.mode==='v'){if(w.dy>100){close();return}y=0;el.style.background='';apply(true)}
+      }
+      if(ev.type==='pointerup'&&moved<10&&dt<350){
+        const now=performance.now();
+        if(now-tapT<350&&Math.hypot(ev.clientX-tapX,ev.clientY-tapY)<40){zoomAt(s>1.01?1:2.5,ev.clientX,ev.clientY,true);tapT=0}else{tapT=now;tapX=ev.clientX;tapY=ev.clientY}
+      }
+    };
+    stg.addEventListener('pointerup',up);stg.addEventListener('pointercancel',up);
+    stg.addEventListener('wheel',ev=>{ev.preventDefault();zoomAt(s*Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0022)),ev.clientX,ev.clientY,false)},{passive:false});
+    V0.key=ev=>{
+      if(!V||V!==V0)return;const k=ev.key;
+      if(k==='Escape'){ev.preventDefault();ev.stopPropagation();close()}
+      else if(k==='ArrowLeft'&&s<=1.001){ev.preventDefault();nav(-1,true)}
+      else if(k==='ArrowRight'&&s<=1.001){ev.preventDefault();nav(1,true)}
+      else if(k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown'){ev.preventDefault();const d=60;if(k==='ArrowLeft')x+=d;else if(k==='ArrowRight')x-=d;else if(k==='ArrowUp')y+=d;else y-=d;clampPan();apply(true)}
+      else if(k==='+'||k==='='){ev.preventDefault();const[a,b]=cx();zoomAt(s*1.4,a,b,true)}
+      else if(k==='-'){ev.preventDefault();const[a,b]=cx();zoomAt(s/1.4,a,b,true)}
+      else if(k==='0'){ev.preventDefault();zoomAt(1,0,0,true)}
+      else if(k==='Tab'){const f=[...el.querySelectorAll('button:not([hidden]),input')].filter(n=>n.offsetWidth);if(!f.length)return;const a=document.activeElement,j=f.indexOf(a);
+        if(ev.shiftKey&&(j<=0)){ev.preventDefault();f[f.length-1].focus()}else if(!ev.shiftKey&&(j<0||j===f.length-1)){ev.preventDefault();f[0].focus()}}
+      if(['Escape','ArrowLeft','ArrowRight','+','-','='].includes(k))ev.stopPropagation();
+    };
+    document.addEventListener('keydown',V0.key,true);
+    show().then(()=>{if(V===V0){const c=el.querySelector('[data-pv=x]');c&&c.focus()}});
+    return V0;
+  }
+  return{open,close,get cur(){return V}};
+})();
+function viewPhotos(list,i,t,e,onChange,o){return PHV.open(list,i,t,e,onChange,o)}
+/* chaque vignette de photo est un bouton pour le clavier et les lecteurs d'écran : Entrée / Espace l'ouvrent */
+(()=>{
+  const fix=n=>{if(n.nodeType!==1)return;const a=n.matches&&n.matches('img.ph')?[n]:(n.querySelectorAll?[...n.querySelectorAll('img.ph')]:[]);
+    a.forEach(im=>{if(im.hasAttribute('role'))return;im.setAttribute('role','button');im.tabIndex=0;im.setAttribute('aria-label',tr('Ouvrir la photo'))})};
+  try{new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(fix))).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  fix(document.body);
+  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.matches&&ev.target.matches('img.ph[role=button]')){ev.preventDefault();ev.target.click()}});
+})();
+/* ----- Couche « Photos » de la carte ----- */
+const PHM={idx:null,dirty:true,busy:null,ver:0,spr:new Map(),cl:[],clKey:'',hits:[],hl:null,sel:null,fan:null,place:null,focus:null,prev:null,ph:null};
+const phOn=()=>cfg.phMap!==false;
+const phFilt=()=>cfg.phFilter==='shown'||cfg.phFilter==='cur'?cfg.phFilter:'all';
+function phDirty(){PHM.dirty=true;clearTimeout(phDirty.t);phDirty.t=setTimeout(()=>{if($('#v-map')&&$('#v-map').classList.contains('on')||PHM.idx)phIdx().catch(()=>{})},60)}
+['put','del'].forEach(k=>{const o=db[k];db[k]=function(s,...a){const r=o.call(this,s,...a);if(s==='photos'||s==='notes')Promise.resolve(r).then(phDirty,phDirty);return r}});
+function phIdx(){
+  if(!PHM.dirty&&PHM.idx)return Promise.resolve(PHM.idx);
+  if(PHM.busy)return PHM.busy;
+  PHM.dirty=false;
+  PHM.busy=(async()=>{
+    const[ps,ns]=await Promise.all([db.all('photos'),db.all('notes')]),nt=new Map(ns.map(n=>[n.id,n])),L=[];
+    for(const p of ps){if(!phHas(p))continue;let trip=p.trip||null;if(p.note){const n=nt.get(p.entry);trip=n?n.trip||null:null}
+      L.push({id:p.id,lat:+p.lat,lon:+p.lon,t:p.t||0,trip,thumb:p.thumb,gsrc:p.gsrc})}
+    L.sort((a,b)=>a.t-b.t);
+    const ids=new Set(L.map(p=>p.id));PHM.spr.forEach((v,k)=>{if(!ids.has(k))PHM.spr.delete(k)});
+    PHM.idx=L;PHM.ver++;PHM.clKey='';PHM.busy=null;
+    phUi();scheduleDraw();
+    if(PHM.dirty)setTimeout(()=>phIdx().catch(()=>{}),30);
+    return L})().catch(e=>{PHM.busy=null;PHM.idx=PHM.idx||[];throw e});
+  return PHM.busy;
+}
+function phShownTrip(){const v=$('#mapSel')&&$('#mapSel').value;return v==='live'?(cur&&cur.id||null):(v==='plan'||!v?null:v)}
+function phVisible(){
+  const L=PHM.idx||[],f=phFilt();if(f==='all')return L;
+  const id=f==='cur'?(cur&&cur.id||null):phShownTrip();
+  return id?L.filter(p=>p.trip===id):[];
+}
+function phSprite(p){
+  let s=PHM.spr.get(p.id);if(s)return s.cv;
+  s={cv:null};PHM.spr.set(p.id,s);
+  const im=new Image();im.onload=()=>{s.cv=phMakeSprite(im);scheduleDraw()};im.onerror=()=>{s.cv=phMakeSprite(null);scheduleDraw()};im.src=p.thumb||'';
+  return null;
+}
+const PH_R=20;
+function phMakeSprite(im){
+  const k=Math.min(2,window.devicePixelRatio||1),R=PH_R,S=(R+7)*2,c=document.createElement('canvas');c.width=c.height=Math.round(S*k);
+  const x=c.getContext('2d');x.scale(k,k);
+  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=6;x.shadowOffsetY=2.5;x.fillStyle='#fff';x.beginPath();x.arc(S/2,S/2,R,0,7);x.fill();x.restore();
+  x.save();x.beginPath();x.arc(S/2,S/2,R-2.5,0,7);x.clip();
+  if(im&&(im.naturalWidth||im.width)){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,m=Math.min(w,h),d=(R-2.5)*2;x.drawImage(im,(w-m)/2,(h-m)/2,m,m,S/2-d/2,S/2-d/2,d,d)}
+  else{x.fillStyle='#3a4a5a';x.fillRect(0,0,S,S);x.strokeStyle='#fff';x.lineWidth=1.6;x.beginPath();x.moveTo(S/2-8,S/2-3);x.lineTo(S/2-4,S/2-3);x.lineTo(S/2-2,S/2-6);x.lineTo(S/2+2,S/2-6);x.lineTo(S/2+4,S/2-3);x.lineTo(S/2+8,S/2-3);x.lineTo(S/2+8,S/2+7);x.lineTo(S/2-8,S/2+7);x.closePath();x.stroke();x.beginPath();x.arc(S/2,S/2+2,3,0,7);x.stroke()}
+  const gl=x.createLinearGradient(0,S/2-R,0,S/2+R);gl.addColorStop(0,'rgba(255,255,255,.28)');gl.addColorStop(.45,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=gl;x.fillRect(0,0,S,S);
+  x.restore();x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=1;x.beginPath();x.arc(S/2,S/2,R-2.5,0,7);x.stroke();
+  c._S=S;return c;
+}
+function phClusters(vis,z){
+  const key=PHM.ver+'|'+z.toFixed(3)+'|'+phFilt()+'|'+phShownTrip()+'|'+(cur&&cur.id||'');
+  if(key===PHM.clKey)return PHM.cl;
+  const R=2*PH_R-4,cells=new Map(),cl=[];
+  for(const p of vis){
+    const X=wx(p.lon,z),Y=wy(p.lat,z),cx=Math.floor(X/R),cy=Math.floor(Y/R);let hit=null;
+    for(let a=-1;a<=1&&!hit;a++)for(let b=-1;b<=1&&!hit;b++){const q=cells.get((cx+a)+','+(cy+b));if(q)for(const c of q)if(Math.hypot(c.X-X,c.Y-Y)<R){hit=c;break}}
+    if(hit){hit.m.push(p);hit.sx+=X;hit.sy+=Y;hit.X=hit.sx/hit.m.length;hit.Y=hit.sy/hit.m.length}
+    else{const c={X,Y,sx:X,sy:Y,m:[p]},k=cx+','+cy;cl.push(c);if(cells.has(k))cells.get(k).push(c);else cells.set(k,[c])}
+  }
+  PHM.cl=cl;PHM.clKey=key;return cl;
+}
+function phSpot(g,sx,sy,p,ring){
+  const c=phSprite(p),S=2*(PH_R+7);
+  if(c)g.drawImage(c,sx-S/2,sy-S/2,S,S);
+  else{g.fillStyle='#3a4a5a';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(sx,sy,PH_R-1.5,0,7);g.fill();g.stroke()}
+  if(ring){g.save();g.strokeStyle=ring;g.lineWidth=3;g.beginPath();g.arc(sx,sy,PH_R+4,0,7);g.stroke();g.restore()}
+}
+function phDraw(g,P,W,H){
+  PHM.hits=[];
+  if(window.ANCMAP&&ANCMAP.on())return;   // veille au mouillage : pas de photos sur la carte
+  if(PHM.dirty||!PHM.idx)phIdx().catch(()=>{});
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim()||'#FFB224',onAcc=cs.getPropertyValue('--on-acc').trim()||'#111';
+  const now=Date.now(),hlId=PHM.hl&&now<PHM.hl.until?PHM.hl.id:null,selId=PHM.sel;
+  if(PHM.hl&&now>=PHM.hl.until)PHM.hl=null;
+  const z=VT.z,ox=VT.ox,oy=VT.oy,drawn=new Set();
+  if(phOn()&&PHM.idx){
+    const cl=phClusters(phVisible(),z);
+    for(const c of cl){
+      const sx=c.X-ox,sy=c.Y-oy;if(sx<-40||sx>W+40||sy<-40||sy>H+40)continue;
+      if(c.m.length===1){const p=c.m[0];drawn.add(p.id);phSpot(g,sx,sy,p,p.id===hlId||p.id===selId?acc:null);PHM.hits.push({x:sx,y:sy,r:24,c})}
+      else{
+        const top=c.m[c.m.length-1],sec=c.m[c.m.length-2];
+        if(sec)phSpot(g,sx-4,sy-3,sec);
+        phSpot(g,sx,sy,top,c.m.some(p=>p.id===hlId||p.id===selId)?acc:null);
+        c.m.forEach(p=>drawn.add(p.id));
+        const bx=sx+PH_R*.72,by=sy-PH_R*.72,t=c.m.length>99?'99+':String(c.m.length);
+        g.fillStyle=acc;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(bx,by,10.5,0,7);g.fill();g.stroke();
+        g.fillStyle=onAcc;g.font='bold 11px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(t,bx,by+.5);g.textAlign='left';g.textBaseline='alphabetic';
+        PHM.hits.push({x:sx,y:sy,r:26,c});
+      }
+    }
+    // éventail : membres d'une grappe étalés autour de son centre
+    const f=PHM.fan;
+    if(f){const c=cl.find(q=>q.m.length>1&&q.m.some(p=>p.id===f.ids[0]));
+      if(!c||c.m.length!==f.ids.length)PHM.fan=null;
+      else{const sx=c.X-ox,sy=c.Y-oy,n=c.m.length,r=Math.max(52,n*(PH_R*2+4)/6.2832+14);
+        g.save();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.arc(sx,sy,r+PH_R+6,0,7);g.fill();g.restore();
+        PHM.hits=PHM.hits.filter(h=>h.c!==c);
+        c.m.forEach((p,k)=>{const a=-Math.PI/2+k*2*Math.PI/n,px=sx+r*Math.cos(a),py=sy+r*Math.sin(a);
+          g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;g.beginPath();g.moveTo(sx,sy);g.lineTo(px,py);g.stroke();
+          phSpot(g,px,py,p,p.id===selId?acc:null);PHM.hits.push({x:px,y:py,r:24,p,fan:true})});
+        g.fillStyle=acc;g.beginPath();g.arc(sx,sy,4,0,7);g.fill()}}
+  }
+  // photo mise en évidence (« Voir sur la carte ») : toujours dessinée, même si le filtre ou la couche la masque
+  if(hlId&&!drawn.has(hlId)){const p=(PHM.idx||[]).find(q=>q.id===hlId);if(p){const[sx,sy]=P(p);phSpot(g,sx,sy,p,acc);PHM.hits.push({x:sx,y:sy,r:24,c:{m:[p],X:wx(p.lon,z),Y:wy(p.lat,z)}})}}
+  if(hlId){const p=(PHM.idx||[]).find(q=>q.id===hlId);if(p){const[sx,sy]=P(p),ph=(now%1400)/1400,red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    g.save();g.strokeStyle=acc;g.globalAlpha=red?.8:1-ph;g.lineWidth=3;g.beginPath();g.arc(sx,sy,PH_R+6+(red?4:ph*22),0,7);g.stroke();g.restore();if(!red)scheduleDraw()}}
+  // placement manuel : épingle déplaçable
+  const pl=PHM.place;
+  if(pl&&phOk(pl.lat,pl.lon)){const[sx,sy]=P(pl);g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle=acc;g.strokeStyle='#fff';g.lineWidth=2.5;
+    g.beginPath();g.moveTo(sx,sy);g.lineTo(sx-9,sy-17);g.arc(sx,sy-26,14,Math.PI*.7,Math.PI*.3);g.closePath();g.fill();g.stroke();g.restore();
+    g.fillStyle=onAcc;g.beginPath();g.arc(sx,sy-26,5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(sx,sy,3,0,7);g.stroke()}
+}
+MAPX.push((g,P,W,H)=>{try{phDraw(g,P,W,H)}catch(e){try{logErr('photos carte : '+e.message)}catch(_){}}});
+/* cadrage demandé (« Voir sur la carte ») : l'ajustement automatique du trajet ne le défait pas pendant quelques secondes */
+const _phFit=fitView;
+fitView=function(W,H){const f=PHM.focus;if(f&&Date.now()<f.until){MV.lat=f.lat;MV.lon=f.lon;MV.z=f.z;MV.auto=false;return}return _phFit(W,H)};
+function phTap(x,y){
+  if(PHM.place||!PHM.hits.length&&!PHM.prev&&!PHM.fan)return false;
+  let best=null,bd=1e9;
+  for(const h of PHM.hits){const d=Math.hypot(h.x-x,h.y-y);if(d<=h.r&&d<bd){bd=d;best=h}}
+  if(!best){if(PHM.fan){PHM.fan=null;scheduleDraw();return true}if(PHM.prev){phPrevClose();return false}return false}
+  const h=best;
+  if(h.fan){phPreview(h.p.id,PHM.fan?PHM.fan.ids:null);return true}
+  const c=h.c;
+  if(c.m.length===1){phPreview(c.m[0].id,null);return true}
+  // grappe : on zoome pour la séparer ; impossible (zoom maximal) → éventail
+  const zmax=Math.min(18,window.ANCMAP?ANCMAP.zmax():18),z=MV.z;
+  let x0=1e12,x1=-1e12,y0=1e12,y1=-1e12;c.m.forEach(p=>{const X=wx(p.lon,z),Y=wy(p.lat,z);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});
+  const w=Math.max(x1-x0,.01),hh=Math.max(y1-y0,.01),dz=Math.log2(Math.min(VT.W*.6/w,VT.H*.6/hh));
+  if(z<zmax-.05&&dz>.4){const nz=Math.min(zmax,z+Math.max(1,Math.floor(dz)));MV.auto=false;MV.lon=unx((x0+x1)/2*2**(nz-z),nz);MV.lat=uny((y0+y1)/2*2**(nz-z),nz);MV.z=nz;PHM.fan=null;scheduleDraw()}
+  else{PHM.fan={ids:c.m.map(p=>p.id)};scheduleDraw()}
+  return true;
+}
+/* aperçu au toucher : vignette, date, texte ; ‹ › entre photos voisines ; ouverture de la visionneuse */
+function phNeighbors(id,pool){
+  const L=pool?pool.map(i=>(PHM.idx||[]).find(p=>p.id===i)).filter(Boolean).sort((a,b)=>a.t-b.t):phVisible().slice();
+  if(!L.some(p=>p.id===id)){const p=(PHM.idx||[]).find(q=>q.id===id);if(p){L.push(p);L.sort((a,b)=>a.t-b.t)}}
+  return L.map(p=>p.id);
+}
+async function phPreview(id,pool){
+  const list=phNeighbors(id,pool),p=(PHM.idx||[]).find(q=>q.id===id);if(!p)return;
+  PHM.sel=id;PHM.prev={id,list};
+  let el=$('#phPrev');if(!el){el=document.createElement('div');el.id='phPrev';el.setAttribute('role','group');el.setAttribute('aria-label',tr('Aperçu de la photo'));$('#mapTilt').appendChild(el)}
+  const rec=await phGet('photos',id),c=rec?await phCtx(rec):{};
+  if(!PHM.prev||PHM.prev.id!==id)return;
+  const k=list.indexOf(id);
+  el.innerHTML=`<button type="button" class="pth" data-pp="open" aria-label="${esc(tr('Ouvrir la photo'))}"><img alt="" src="${esc(p.thumb||'')}"></button>
+   <div class="pbd"><div class="pdt">${esc(fmtDT(p.t))} <span class="pmt" style="display:inline">· ${k+1}/${list.length}</span></div><div class="ptx">${esc(c.text||'')}</div><div class="pmt">${esc([c.trip,c.where].filter(Boolean).join(' · ')||tr(PH_SRC[p.gsrc]||''))}</div>
+   <div class="pbt"><button type="button" data-pp="prev" aria-label="${esc(tr('Photo précédente'))}"${list.length<2?' disabled':''}>‹</button><button type="button" data-pp="next" aria-label="${esc(tr('Photo suivante'))}"${list.length<2?' disabled':''}>›</button><button type="button" data-pp="open">${esc(tr('Agrandir'))}</button></div></div><button type="button" class="pcl" data-pp="x" aria-label="${esc(tr('Fermer'))}" style="min-height:44px;min-width:44px;border:0;background:none;color:var(--tx);font-size:18px;cursor:pointer">✕</button>`;
+  el.hidden=false;
+  el.onclick=ev=>{const b=ev.target.closest('[data-pp]');if(!b||b.disabled)return;const a=b.dataset.pp,L=PHM.prev.list,i=L.indexOf(PHM.prev.id);
+    if(a==='x')phPrevClose();
+    else if(a==='prev'||a==='next'){const n=L[(i+(a==='next'?1:-1)+L.length)%L.length];const q=PHM.idx.find(r=>r.id===n);if(q){PHM.hl=null;MV.auto=false;MV.lat=q.lat;MV.lon=q.lon;phPreview(n,PHM.prev.list)}}
+    else{const L2=PHM.prev.list.slice();viewPhotos(L2,L2.indexOf(PHM.prev.id),null,null,()=>{scheduleDraw();phUi()})}};
+  scheduleDraw();
+}
+function phPrevClose(){PHM.prev=null;PHM.sel=null;const el=$('#phPrev');if(el){el.hidden=true;el.innerHTML=''}scheduleDraw()}
+/* « Voir sur la carte » */
+async function PHM_show(id){
+  const p=await phGet('photos',id);if(!phHas(p))return;
+  go('map');await fillMapSel();
+  const tid=p.note?((await phGet('notes',p.entry))||{}).trip:p.trip,sel=$('#mapSel');
+  if(tid&&phShownTrip()!==tid&&[...sel.options].some(o=>o.value===tid))sel.value=tid;
+  await drawMapSel(false);await phIdx();
+  const z=Math.max(MV.z>=15?MV.z:15,15);
+  PHM.focus={lat:p.lat,lon:p.lon,z,until:Date.now()+6000};MV.auto=false;MV.lat=p.lat;MV.lon=p.lon;MV.z=z;
+  PHM.hl={id,until:Date.now()+10000};scheduleDraw();
+  phPreview(id,null);
+}
+/* placement / correction manuelle : toucher la carte ou glisser l'épingle, puis Valider */
+function PHM_place(id,back){
+  phGet('photos',id).then(p=>{if(!p){back&&back();return}
+    const prevTab=($$('section.on')[0]||{id:'v-trips'}).id.replace('v-','');
+    go('map');
+    const bp=phHas(p)?p:phBoatPos(),pl={id,lat:bp?bp.lat:MV.lat,lon:bp?bp.lon:MV.lon,had:phHas(p),drag:null,prevTab,back};
+    PHM.place=pl;MV.auto=false;MV.lat=pl.lat;MV.lon=pl.lon;if(MV.z<14)MV.z=14;
+    PHM.focus={lat:pl.lat,lon:pl.lon,z:MV.z,until:Date.now()+4000};
+    phPrevClose();
+    let ban=$('#phBan');if(ban)ban.remove();ban=document.createElement('div');ban.id='phBan';ban.setAttribute('role','status');
+    ban.innerHTML=`<span>${esc(tr('Touche la carte ou glisse l’épingle pour placer la photo'))}</span><button type="button" class="go" data-pb="ok">${esc(tr('Valider'))}</button><button type="button" data-pb="no">${esc(tr('Annuler'))}</button>`;
+    document.body.appendChild(ban);
+    ban.onclick=ev=>{const b=ev.target.closest('[data-pb]');if(b)phPlaceEnd(b.dataset.pb==='ok')};
+    phArm();scheduleDraw();
+  });
+}
+function phArm(){PICK=g=>{const pl=PHM.place;if(!pl)return;pl.lat=g.lat;pl.lon=g.lon;scheduleDraw();phArm()}}
+async function phPlaceEnd(ok){
+  const pl=PHM.place;if(!pl)return;PHM.place=null;PICK=null;const b=$('#phBan');if(b)b.remove();
+  if(ok){await phSetGeo(pl.id,{lat:pl.lat,lon:pl.lon,gsrc:'manual'});phToast(tr('Position enregistrée'));}
+  PHM.focus=null;scheduleDraw();
+  if(pl.prevTab&&pl.prevTab!=='map')go(pl.prevTab);
+  try{pl.back&&pl.back()}catch(e){}
+}
+(()=>{   // glisser l'épingle de placement (écoute en capture : le déplacement de la carte ne démarre pas)
+  const mt=$('#mapTilt'),cv=$('#map');if(!mt||!cv)return;
+  const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  mt.addEventListener('pointerdown',e=>{PHM.focus=null;const pl=PHM.place;if(!pl||!phOk(pl.lat,pl.lon))return;
+    const[x,y]=rel(e),[px,py]=toXY(pl);
+    if(Math.hypot(x-px,y-(py-26))<=30||Math.hypot(x-px,y-py)<=18){pl.drag={id:e.pointerId,dx:x-px,dy:y-py};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation();e.preventDefault()}},true);
+  mt.addEventListener('pointermove',e=>{const pl=PHM.place;if(!pl||!pl.drag||pl.drag.id!==e.pointerId)return;const[x,y]=rel(e),g=toGeo(x-pl.drag.dx,y-pl.drag.dy);pl.lat=g.lat;pl.lon=g.lon;scheduleDraw();e.stopPropagation()},true);
+  const end=e=>{const pl=PHM.place;if(!pl||!pl.drag||pl.drag.id!==e.pointerId)return;pl.drag=null;e.stopPropagation()};
+  mt.addEventListener('pointerup',end,true);mt.addEventListener('pointercancel',end,true);
+})();
+GOX.push(v=>{if(v!=='map'&&PHM.place)phPlaceEnd(false);if(v!=='map')phPrevClose();if(v==='map'){phIdx().catch(()=>{});phUi()}});
+/* pastille « Photos » de la carte + réglages */
+function phUi(){
+  const pill=$('#phPill');if(!pill)return;
+  const n=PHM.idx?PHM.idx.length:0,v=PHM.idx&&phOn()?phVisible().length:0;
+  pill.classList.toggle('hide',!n);
+  const b=$('#phBtn');b.setAttribute('aria-pressed',phOn()?'true':'false');
+  $('#phCnt').textContent=phOn()?String(v):tr('Photos');
+  b.setAttribute('aria-label',tr('Photos sur la carte')+' : '+(phOn()?tr('{1} photo(s) géolocalisée(s)').replace('{1}',v):tr('masquées')));
+  $('#phChk').checked=phOn();$('#phFlt').value=phFilt();
+  const s=$('#sPhMap');if(s){s.checked=phOn();$('#sPhFilt').value=phFilt()}
+}
+function phSetCfg(on,f){if(on!=null)cfg.phMap=!!on;if(f)cfg.phFilter=f;saveCfg();PHM.clKey='';if(!phOn())phPrevClose();phUi();scheduleDraw()}
+(()=>{
+  const tl=$('#mapTL');if(!tl)return;
+  const pill=document.createElement('div');pill.id='phPill';pill.className='hide';
+  pill.innerHTML=`<button type="button" id="phBtn" aria-pressed="true" aria-expanded="false" aria-controls="phMenu">${PH_ICO}<span id="phCnt"></span></button>
+   <div id="phMenu" class="card hide" role="group" aria-label="${esc(tr('Photos sur la carte'))}"><label><input type="checkbox" id="phChk"> <span>${esc(tr('Afficher les photos'))}</span></label>
+   <select id="phFlt" aria-label="${esc(tr('Photos affichées'))}"><option value="all">${esc(tr('Toutes les photos'))}</option><option value="shown">${esc(tr('Trajet affiché'))}</option><option value="cur">${esc(tr('Trajet en cours'))}</option></select></div>`;
+  tl.appendChild(pill);
+  $('#phBtn').onclick=()=>{const m=$('#phMenu'),o=m.classList.toggle('hide');$('#phBtn').setAttribute('aria-expanded',o?'false':'true')};
+  $('#phChk').onchange=e=>phSetCfg(e.target.checked);$('#phFlt').onchange=e=>phSetCfg(null,e.target.value);
+  const sg=document.querySelector('details[data-g="map"] .sgb');
+  if(sg){const d=document.createElement('div');d.id='phSet';d.innerHTML=`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sPhMap" style="width:auto"> ${esc(tr('Photos géolocalisées sur la carte (épingles rondes, regroupées quand elles se chevauchent)'))}</label>
+    <select id="sPhFilt" aria-label="${esc(tr('Photos affichées'))}"><option value="all">${esc(tr('Toutes les photos'))}</option><option value="shown">${esc(tr('Trajet affiché'))}</option><option value="cur">${esc(tr('Trajet en cours'))}</option></select>`;
+    sg.appendChild(d);$('#sPhMap').onchange=e=>phSetCfg(e.target.checked);$('#sPhFilt').onchange=e=>phSetCfg(null,e.target.value)}
+  $('#mapSel').addEventListener('change',()=>{PHM.clKey='';phUi()});
+  phUi();
+})();
+/* photos du trajet sur sa trace (miniature du détail d'un trajet) : points cliquables */
+let PH_MM=[];
+function phMiniDots(X,Y,W,H,tid){
+  return PH_MM.filter(p=>p.trip===tid).map(p=>{const x=+X(p.lon),y=+Y(p.lat);if(!(x>=0&&x<=W&&y>=0&&y<=H))return'';
+    return`<g class="phm" data-phm="${p.id}" role="button" tabindex="0" aria-label="${esc(tr('Ouvrir la photo'))}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle class="phmc" cx="${x}" cy="${y}" r="10"/><path transform="translate(${x-6},${y-6}) scale(.5)" d="M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></g>`}).join('');
+}
+document.addEventListener('click',ev=>{const g=ev.target.closest&&ev.target.closest('[data-phm]');if(!g||!g.closest('#tripDetail'))return;
+  const ids=PH_MM.map(p=>p.id);viewPhotos(ids,ids.indexOf(g.dataset.phm),null,null,()=>{if(openTrip)showTrip(openTrip)})});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.matches&&ev.target.matches('[data-phm]')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+/* @@/PHOTOS */
 async function deleteTrip(t,why){
   const ph=(await db.all('photos')).filter(p=>p.trip===t.id);
   for(const p of ph)await db.del('photos',p.id);
@@ -14498,6 +15108,7 @@ const HELP=[
    ["Rien n'est appris en démo ni au moteur. Un speedomètre mal étalonné donnera une polaire fausse : c'est une aide à la décision.","In de demo en onder motor wordt niets geleerd. Een slecht gekalibreerd log geeft een foute polaire: het is een beslissingshulp.","Nothing is learned in demo mode or under engine. A badly calibrated speed log will give a wrong polar: it is a decision aid.","In der Demo und unter Motor wird nichts gelernt. Ein schlecht kalibriertes Log liefert eine falsche Polare: sie ist eine Entscheidungshilfe.","No se aprende nada en la demo ni a motor. Una corredera mal calibrada dará una polar falsa: es una ayuda a la decisión."]]],
  [["Notes, Stats, check-lists et entretien","Notities, statistieken, checklists en onderhoud","Notes, Stats, checklists and maintenance","Notizen, Statistik, Checklisten und Wartung","Notas, estadísticas, listas de comprobación y mantenimiento"],
   [["« Notes » : journal illustré. Choisis un type (pastilles colorées), écris, ajoute des photos : l’heure et la position sont notées toutes seules, avec le cap, la vitesse, le vent, la profondeur et le baromètre quand ces mesures sont à jour (sinon rien n’est affiché ni inventé). Le fil est classé par jour et par trajet ; recherche, filtres par type, trajet et période, épingle pour garder une note en tête. Check-lists prêtes à l’emploi avec anneau de progression (avant le départ, à l’arrivée, contrôles réguliers). Entretien : une carte par opération avec jauge d’échéance (vert, orange, rouge) en mois, jours ou heures moteur, « Fait aujourd’hui » et historique ; l’interrupteur 🔔 active les rappels.","“Notities”: geïllustreerd logboek. Kies een type (gekleurde knoppen), schrijf, voeg foto’s toe: tijd en positie worden vanzelf genoteerd, samen met koers, snelheid, wind, diepte en barometer als die metingen actueel zijn (anders wordt niets getoond of verzonnen). De tijdlijn is per dag en per traject gegroepeerd; zoeken, filters op type, traject en periode, vastpinnen om een notitie bovenaan te houden. Kant-en-klare checklists met voortgangsring (voor vertrek, bij aankomst, regelmatige controles). Onderhoud: een kaart per werkzaamheid met termijnmeter (groen, oranje, rood) in maanden, dagen of motoruren, “Vandaag gedaan” en historie; met de schakelaar 🔔 zet je herinneringen aan.","“Notes”: an illustrated journal. Pick a type (coloured buttons), write, add photos: the time and position are recorded automatically, with heading, speed, wind, depth and barometer when those readings are current (otherwise nothing is shown or invented). The timeline is grouped by day and by trip; search, filters by type, trip and period, and a pin to keep a note at the top. Ready-made checklists with a progress ring (before departure, on arrival, regular checks). Maintenance: one card per job with a due gauge (green, orange, red) in months, days or engine hours, “Done today” and history; the 🔔 switch turns reminders on.","„Notizen“: illustriertes Journal. Wähle einen Typ (farbige Schaltflächen), schreibe, füge Fotos hinzu: Uhrzeit und Position werden automatisch erfasst, dazu Kurs, Fahrt, Wind, Tiefe und Barometer, wenn diese Messwerte aktuell sind (sonst wird nichts angezeigt oder erfunden). Die Zeitleiste ist nach Tag und Törn gegliedert; Suche, Filter nach Typ, Törn und Zeitraum, Anheften hält eine Notiz oben. Fertige Checklisten mit Fortschrittsring (vor dem Auslaufen, bei der Ankunft, regelmäßige Kontrollen). Wartung: eine Karte je Arbeit mit Fälligkeitsanzeige (grün, orange, rot) in Monaten, Tagen oder Motorstunden, „Heute erledigt“ und Verlauf; der Schalter 🔔 aktiviert Erinnerungen.","«Notas»: diario ilustrado. Elige un tipo (botones de colores), escribe, añade fotos: la hora y la posición se anotan solas, con rumbo, velocidad, viento, profundidad y barómetro cuando esas medidas están al día (si no, no se muestra ni se inventa nada). La cronología se agrupa por día y por travesía; búsqueda, filtros por tipo, travesía y periodo, y una chincheta para dejar una nota arriba. Listas de control listas para usar con anillo de progreso (antes de salir, al llegar, controles regulares). Mantenimiento: una tarjeta por operación con indicador de vencimiento (verde, naranja, rojo) en meses, días u horas de motor, «Hecho hoy» e historial; el interruptor 🔔 activa los recordatorios."],
+   ["Photos : toucher une vignette (journal du trajet, notes, fenêtres de modification) ouvre la photo en grand : plein écran, glisser pour passer à la photo suivante ou précédente, pincer ou double-toucher pour zoomer, glisser vers le bas ou Échap pour fermer ; la légende donne la date, le texte de la note ou de l’entrée, le trajet et la position, avec « Voir sur la carte », le partage et la suppression. Chaque photo peut être géolocalisée. Prise avec l’appareil depuis l’appli, elle reçoit la position du bateau à cet instant (ou celle du téléphone), seulement si elle est à jour, jamais une ancienne. Importée de la galerie, elle reçoit les coordonnées GPS de ses métadonnées EXIF si elles existent (la date de prise de vue EXIF devient alors sa date) ; sinon, si sa date tombe pendant un trajet enregistré, l’appli propose la position du bateau à cette heure-là d’après la trace. La provenance est toujours indiquée ; « Placer sur la carte » ou « Corriger la position » (toucher la carte ou glisser l’épingle) et « Retirer la position » permettent de la changer. Attention : certains téléphones et sélecteurs de fichiers Android retirent la position des photos partagées (réglage « supprimer la localisation » ou comportement du système) : l’appli ne peut alors pas la retrouver, place la photo à la main. Les photos géolocalisées apparaissent sur la carte en épingles rondes (couche « Photos » : pastille de la carte ou Réglages › Carte ; filtre toutes, trajet affiché ou trajet en cours), regroupées avec un compteur quand elles se chevauchent : touche une grappe pour zoomer ou l’étaler, une épingle pour l’aperçu, puis la vignette pour la visionneuse. Pendant la veille au mouillage, la carte n’affiche pas les photos. Vie privée : les positions restent sur l’appareil comme le reste du carnet ; l’image enregistrée est ré-encodée par l’appli et ne contient plus aucune coordonnée EXIF ; le partage ne joint la position au message que si tu coches l’option.","Foto’s: tik op een miniatuur (reisjournaal, notities, bewerkvensters) om de foto groot te openen: schermvullend, veeg voor de volgende of vorige foto, knijp of tik dubbel om te zoomen, veeg omlaag of druk op Esc om te sluiten; het bijschrift toont datum, de tekst van de notitie of invoer, het traject en de positie, met “Op de kaart tonen”, delen en verwijderen. Elke foto kan een positie krijgen. Een foto die je met de camera vanuit de app maakt, krijgt de positie van de boot op dat moment (of die van de telefoon), alleen als die actueel is, nooit een oude. Een foto uit de galerij krijgt de GPS-coördinaten uit de EXIF-metagegevens als die bestaan (de EXIF-opnamedatum wordt dan haar datum); anders stelt de app, als de datum binnen een opgenomen traject valt, de positie van de boot op dat tijdstip voor, volgens het spoor. De herkomst wordt altijd getoond; met “Op de kaart plaatsen” of “Positie corrigeren” (tik op de kaart of sleep de speld) en “Positie verwijderen” pas je haar aan. Let op: sommige telefoons en Android-bestandskiezers verwijderen de positie van gedeelde foto’s (instelling “locatie verwijderen” of systeemgedrag): de app kan haar dan niet terugvinden, plaats de foto met de hand. Foto’s met positie staan op de kaart als ronde spelden (laag “Foto’s”: knop op de kaart of Instellingen › Kaart; filter alle, getoond traject of lopend traject), gegroepeerd met een teller als ze overlappen: tik op een groep om in te zoomen of uit te waaieren, op een speld voor het voorbeeld, daarna op de miniatuur voor de viewer. Tijdens de ankerwacht toont de kaart geen foto’s. Privacy: posities blijven op het toestel, zoals de rest van het logboek; het door de app opgeslagen beeld is opnieuw gecodeerd en bevat geen EXIF-coördinaten meer; bij delen wordt de positie alleen aan het bericht toegevoegd als je die optie aanvinkt.","Photos: tap a thumbnail (trip journal, notes, edit windows) to open the photo full size: full screen, swipe to the next or previous photo, pinch or double-tap to zoom, swipe down or press Esc to close; the caption gives the date, the note or entry text, the trip and the position, with “Show on the map”, sharing and deletion. Each photo can be geolocated. A photo taken with the camera from the app gets the boat position at that moment (or the phone position), only if it is up to date, never an old one. A photo imported from the gallery gets the GPS coordinates from its EXIF metadata if there are any (the EXIF date taken then becomes its date); otherwise, if its date falls during a recorded trip, the app offers the boat position at that time from the track. The source is always shown; “Place on the map” or “Correct the position” (tap the map or drag the pin) and “Remove the position” let you change it. Warning: some phones and Android file pickers strip the location from shared photos (a “remove location” setting or system behaviour): the app cannot recover it then, place the photo by hand. Geolocated photos appear on the map as round pins (“Photos” layer: the map pill or Settings › Map; filter all, displayed trip or current trip), grouped with a counter when they overlap: tap a cluster to zoom in or fan it out, a pin for the preview, then the thumbnail for the viewer. During the anchor watch the map does not show photos. Privacy: positions stay on the device like the rest of the logbook; the image saved by the app is re-encoded and no longer contains any EXIF coordinates; sharing only adds the position to the message if you tick the option.","Fotos: Tippe auf eine Vorschau (Törnjournal, Notizen, Bearbeitungsfenster), um das Foto groß zu öffnen: Vollbild, wischen für das nächste oder vorherige Foto, Pinch oder Doppeltipp zum Zoomen, nach unten wischen oder Esc zum Schließen; die Beschriftung zeigt Datum, Text der Notiz oder des Eintrags, Törn und Position, mit „Auf der Karte zeigen“, Teilen und Löschen. Jedes Foto kann eine Position haben. Ein Foto, das du mit der Kamera aus der App aufnimmst, erhält die Bootsposition in diesem Moment (oder die des Telefons), nur wenn sie aktuell ist, nie eine alte. Ein Foto aus der Galerie erhält die GPS-Koordinaten aus seinen EXIF-Metadaten, falls vorhanden (das EXIF-Aufnahmedatum wird dann sein Datum); sonst schlägt die App, wenn das Datum in einen aufgezeichneten Törn fällt, die Bootsposition zu dieser Zeit anhand der Spur vor. Die Herkunft wird immer angezeigt; mit „Auf der Karte platzieren“ oder „Position korrigieren“ (auf die Karte tippen oder die Nadel ziehen) und „Position entfernen“ änderst du sie. Achtung: Manche Telefone und Android-Dateiauswahlen entfernen die Position geteilter Fotos (Einstellung „Standort entfernen“ oder Systemverhalten): Die App kann sie dann nicht wiederfinden, platziere das Foto von Hand. Fotos mit Position erscheinen auf der Karte als runde Nadeln (Ebene „Fotos“: Schaltfläche auf der Karte oder Einstellungen › Karte; Filter alle, angezeigter Törn oder laufender Törn), mit Zähler gruppiert, wenn sie sich überlappen: Tippe auf eine Gruppe zum Hineinzoomen oder Auffächern, auf eine Nadel für die Vorschau, dann auf die Vorschau für die Ansicht. Während der Ankerwache zeigt die Karte keine Fotos. Datenschutz: Positionen bleiben auf dem Gerät wie der Rest des Logbuchs; das von der App gespeicherte Bild ist neu kodiert und enthält keine EXIF-Koordinaten mehr; beim Teilen wird die Position nur dann an die Nachricht angehängt, wenn du die Option ankreuzt.","Fotos: toca una miniatura (diario del trayecto, notas, ventanas de edición) para abrir la foto en grande: pantalla completa, desliza para ir a la foto siguiente o anterior, pellizca o toca dos veces para hacer zoom, desliza hacia abajo o pulsa Esc para cerrar; el pie indica la fecha, el texto de la nota o de la entrada, el trayecto y la posición, con «Ver en el mapa», compartir y eliminar. Cada foto puede geolocalizarse. Una foto hecha con la cámara desde la app recibe la posición del barco en ese momento (o la del teléfono), solo si está actualizada, nunca una antigua. Una foto importada de la galería recibe las coordenadas GPS de sus metadatos EXIF si existen (la fecha de la toma EXIF pasa a ser su fecha); si no, y si su fecha cae durante un trayecto grabado, la app propone la posición del barco a esa hora según la traza. El origen siempre se indica; «Colocar en el mapa» o «Corregir la posición» (toca el mapa o arrastra el alfiler) y «Quitar la posición» permiten cambiarla. Atención: algunos teléfonos y selectores de archivos de Android quitan la posición de las fotos compartidas (ajuste «eliminar la ubicación» o comportamiento del sistema): la app no puede recuperarla, coloca la foto a mano. Las fotos geolocalizadas aparecen en el mapa como alfileres redondos (capa «Fotos»: pastilla del mapa o Ajustes › Mapa; filtro todas, trayecto mostrado o trayecto en curso), agrupadas con un contador cuando se solapan: toca un grupo para acercar o abrirlo en abanico, un alfiler para la vista previa y luego la miniatura para el visor. Durante la guardia de fondeo el mapa no muestra fotos. Privacidad: las posiciones se quedan en el dispositivo como el resto del cuaderno; la imagen guardada por la app se recodifica y ya no contiene coordenadas EXIF; al compartir, la posición solo se añade al mensaje si marcas la opción."],
    ["« Stats » : choisis Total, Saison, Mois, Semaine ou Jour (‹ › pour naviguer), filtre par type de navigation (voile, mixte, moteur) ou par équipage. La saison va du 1er avril au 31 octobre par défaut. Les trajets de démonstration sont exclus.","“Statistieken”: kies Totaal, Seizoen, Maand, Week of Dag (‹ › om te bladeren), filter op soort vaart (zeil, gemengd, motor) of op bemanning. Het seizoen loopt standaard van 1 april tot 31 oktober. Demotrajecten worden uitgesloten.","“Stats”: pick Total, Season, Month, Week or Day (‹ › to browse), filter by sailing type (sail, mixed, engine) or by crew. The season runs from 1 April to 31 October by default. Demo trips are excluded.","„Statistik“: wähle Gesamt, Saison, Monat, Woche oder Tag (‹ › zum Blättern), filtere nach Fahrtart (Segel, gemischt, Motor) oder nach Crew. Die Saison läuft standardmäßig vom 1. April bis 31. Oktober. Demo-Fahrten sind ausgeschlossen.","«Estadísticas»: elige Total, Temporada, Mes, Semana o Día (‹ › para navegar), filtra por tipo de navegación (vela, mixta, motor) o por tripulación. La temporada va por defecto del 1 de abril al 31 de octubre. Los trayectos de demostración se excluyen."]]],
  [["Réglages et connexion au bateau","Instellingen en verbinding met de boot","Settings and boat connection","Einstellungen und Verbindung zum Boot","Ajustes y conexión con el barco"],
   [["Dans « Réglages › Bateau et connexion », choisis la « Source de données » : YDWG-02 direct (Wi-Fi du boîtier Yacht Devices, adresse 192.168.4.1, port 1456) dans l'appli Android et l'appli Mac, Signal K, ou démo pour essayer sans bateau. Rejoins d'abord le Wi-Fi du boîtier ; les pastilles en haut passent au vert quand des trames arrivent.","Kies in “Instellingen › Boot en verbinding” de “Gegevensbron”: YDWG-02 direct (wifi van de Yacht Devices-gateway, adres 192.168.4.1, poort 1456) in de Android- en de Mac-app, Signal K, of demo om zonder boot te proberen. Maak eerst verbinding met het wifi van de gateway; de bolletjes bovenaan worden groen zodra er gegevens binnenkomen.","In “Settings › Boat and connection”, choose the “Data source”: YDWG-02 direct (Yacht Devices gateway Wi-Fi, address 192.168.4.1, port 1456) in the Android and Mac apps, Signal K, or demo to try without a boat. Join the gateway's Wi-Fi first; the dots at the top turn green when frames arrive.","Wähle unter „Einstellungen › Boot und Verbindung“ die „Datenquelle“: YDWG-02 direkt (WLAN des Yacht-Devices-Gateways, Adresse 192.168.4.1, Port 1456) in der Android- und der Mac-App, Signal K oder Demo zum Ausprobieren ohne Boot. Tritt zuerst dem WLAN des Gateways bei; die Punkte oben werden grün, sobald Daten ankommen.","En «Ajustes › Barco y conexión», elige la «Fuente de datos»: YDWG-02 directo (Wi-Fi de la pasarela Yacht Devices, dirección 192.168.4.1, puerto 1456) en la aplicación Android y en la de Mac, Signal K, o demo para probar sin barco. Conéctate primero al Wi-Fi de la pasarela; los indicadores de arriba pasan a verde cuando llegan tramas."],

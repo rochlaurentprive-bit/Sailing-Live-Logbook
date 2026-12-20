@@ -83,7 +83,7 @@ const png = (p, n) => p.evaluate(async n => {   // n photos de test générées 
     t(await p.$$eval('#noteList .nphb', a => a.length) === 2, 'vignettes dans la carte');
     await p.click('#noteList .nphb'); await p.waitForTimeout(500);
     t(await p.$('#pvN') !== null, 'visionneuse ouverte, navigation entre photos');
-    await p.click('#pvN'); await p.waitForTimeout(300); t((await p.textContent('body')).includes('2/2'), 'photo suivante');
+    await p.click('#pvN'); await p.waitForTimeout(300); t((await p.textContent('body')).includes('2 / 2'), 'photo suivante');
     await p.click('#pvX'); await p.waitForTimeout(200);
     // recherche, filtres, compteur
     const cnt = () => p.evaluate(() => $$('#noteList .nc').length);
