@@ -105,7 +105,7 @@ const crop = async (P, key, o = {}) => { await P.evaluate(([key, o]) => { window
   await P.evaluate(() => { DOCS.edit(null, null, {}) }); await pause(300);
   await P.evaluate(async () => { const dt = new DataTransfer(); ['p1', 'p2', 'p3'].forEach(k => dt.items.add(new File([window.__src[k].blob], k + '.jpg', { type: 'image/jpeg' }))); const i = document.getElementById('de_gal'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })) });
   await P.waitForSelector('#scView[data-ready]'); ok(/Tout garder tel quel \(3\)/.test(await P.textContent('#scView .scp')), 'import de 3 images : « Tout garder tel quel (3) » proposé'); await P.click('#scSkip'); await P.waitForSelector('#scView', { state: 'detached', timeout: 30000 }); await pause(500);
-  ok(await P.evaluate(() => document.querySelectorAll('#de_pg .pw').length) === 3, 'import multiple : 3 pages ajoutées sans recadrage'); await P.fill('#de_title', 'Import galerie'); await P.click('#de_save'); await pause(800);
+  await P.waitForFunction(() => document.querySelectorAll('#de_pg .pw').length === 3, null, { timeout: 20000 }).catch(() => {}); ok(await P.evaluate(() => document.querySelectorAll('#de_pg .pw').length) === 3, 'import multiple : 3 pages ajoutées sans recadrage'); await P.fill('#de_title', 'Import galerie'); await P.click('#de_save'); await pause(800);
   /* ---------- PDF d’un document multi-pages ---------- */
   const pdf = await P.evaluate(async (id) => { const u = await DOCS.pdfBytes(DOCS.all().find(x => x.id === id)); return [...u].map(b => String.fromCharCode(b)).join('') }, doc.id).then(s => Buffer.from(s, 'latin1'));
   fs.writeFileSync('/tmp/scan-doc.pdf', pdf); const txt = pdf.toString('latin1');

@@ -12,16 +12,17 @@ const { start, ok, count } = require('./_dh'); const fs = require('fs');
   }, o);
   const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   ok(await add({ id: 'd1', title: 'Assurance Amazone', kind: 'insurance', exp: d(200) }) === 1, 'ajout d’un document image (2 pages)');
-  ok(await add({ id: 'd2', title: 'Passeport Jean', kind: 'passport', who: 'Jean', exp: d(45), pdf: 1 }) === 2, 'ajout d’un document avec image + PDF (3 pages)');
+  ok(await add({ id: 'd2', title: 'Carte européenne Jean', kind: 'ehic', who: 'Jean', exp: d(45), pdf: 1 }) === 2, 'ajout d’un document avec image + PDF (3 pages)');
   await add({ id: 'd3', title: 'Radeau révision', exp: d(-5) });
+  ok(await P.evaluate(async () => { try { await DOCS.put({ id: 'dx', title: 'Passeport', kind: 'passport', cat: 'crew', pages: [{ id: 'p', type: 'image/jpeg', blob: new Blob([1]), thumb: '' }] }); return 'écrit' } catch (e) { return e.code } }) === 'idcrypt', 'pièce d’identité avec image : refusée sans chiffrement (jamais écrite en clair)');
   const st = await P.evaluate(() => DOCS.all().map(x => [x.id, DOCS.status(x).k, x.pages.length, x.pages.map(p => p.type)]));
   ok(JSON.stringify(st.map(s => s[1])) === JSON.stringify(['ok', 'warn', 'bad']), 'échéances : vert (200 j), orange (45 j), rouge (expiré)');
   ok(st[1][2] === 3 && st[1][3].includes('application/pdf') && st[1][3].includes('image/jpeg'), 'plusieurs pages, PDF conservé tel quel, image ré-encodée en JPEG');
   /* écran, recherche, tri */
   await P.evaluate(() => go('docs')); await T.pause(800);
   ok(await P.evaluate(() => document.getElementById('v-docs').classList.contains('on') && document.querySelectorAll('#dcGrid > *').length >= 3), 'écran Documents : 3 cartes affichées');
-  await P.fill('#dcQ', 'passeport'); await T.pause(400);
-  ok(await P.evaluate(() => document.querySelectorAll('#dcGrid > *').length) === 1, 'recherche : 1 résultat pour « passeport »');
+  await P.fill('#dcQ', 'européenne'); await T.pause(400);
+  ok(await P.evaluate(() => document.querySelectorAll('#dcGrid > *').length) === 1, 'recherche : 1 résultat pour « européenne »');
   await P.fill('#dcQ', ''); await T.pause(300);
   ok(await P.evaluate(() => document.querySelector('nav [data-v=docs]').classList.contains('dbad')), 'onglet : pastille rouge (document expiré)');
   /* persistance */
