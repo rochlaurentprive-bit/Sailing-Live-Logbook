@@ -9488,7 +9488,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-a';
+const APP_VERSION='4.0',APP_BUILD='40.2-b';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -20071,12 +20071,22 @@ function reveal(){
   const margin=24;
   /* si le clavier ne réduit pas la fenêtre (Android sans resize), on suppose ~42 % de l'écran */
   const visBottom=top+vh-(h>50?0:Math.round(window.innerHeight*.42))-margin;
-  if(r.bottom>visBottom||r.top<top+margin){
-    try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){e.scrollIntoView()}
-    /* dernier recours : décaler le conteneur défilant le plus proche */
-    setTimeout(()=>{const r2=e.getBoundingClientRect();if(r2.bottom>visBottom+margin){let n=e.parentElement;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){n.scrollTop+=r2.bottom-visBottom;break}n=n.parentElement}window.scrollBy(0,Math.max(0,r2.bottom-visBottom))}},350);
-  }
+  /* Un seul déplacement, exactement de ce qu'il faut, et rien si le champ est déjà visible : pas de recentrage à chaque frappe
+     (l'ancien « centrer puis corriger » faisait descendre puis remonter l'écran à chaque caractère quand le champ ne pouvait pas être centré). */
+  const visTop=top+margin;let d=0;
+  if(r.height>visBottom-visTop)d=r.top-visTop;else if(r.bottom>visBottom)d=r.bottom-visBottom;else if(r.top<visTop)d=r.top-visTop;
+  if(Math.abs(d)<2)return;
+  let rem=d,n=e.parentElement;
+  while(n&&n!==document.body&&n!==document.documentElement){
+    if(n.scrollHeight>n.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){const b=n.scrollTop;n.scrollTop=b+rem;rem-=n.scrollTop-b;if(Math.abs(rem)<1)break}
+    n=n.parentElement}
+  if(Math.abs(rem)>=1){const y=window.scrollY;window.scrollBy(0,rem);rem-=window.scrollY-y}
+  /* dernier champ d'une liste : plus rien à faire défiler → on ajoute provisoirement de la place sous le contenu du cadre défilant, le temps de la saisie */
+  if(rem>=1){let m=e.parentElement,sc=null;while(m&&m!==document.body&&m!==document.documentElement){if(/(auto|scroll)/.test(getComputedStyle(m).overflowY)&&m.clientHeight>0){sc=m;break}m=m.parentElement}
+    if(sc&&!sc._kbPad){sc._kbPad=1;sc._kbOld=sc.style.paddingBottom;sc.style.paddingBottom=Math.ceil(rem+margin+(parseFloat(getComputedStyle(sc).paddingBottom)||0))+'px';padded.push(sc);sc.scrollTop+=rem}}
 }
+const padded=[];
+function unpad(){while(padded.length){const sc=padded.pop();sc.style.paddingBottom=sc._kbOld||'';sc._kbPad=0}}
 function later(d){clearTimeout(t);t=setTimeout(reveal,d)}
 function setKb(){kb=kbH();document.documentElement.style.setProperty('--kb',kb+'px');document.body.classList.toggle('kbopen',kb>50)}
 /* Fenêtres plaquées en bas de l'écran (feuilles modales) : on les remonte en haut tant qu'on saisit, pour qu'elles ne passent pas sous le clavier */
@@ -20084,7 +20094,7 @@ function fixedRoot(e){let n=e;while(n&&n!==document.body){const cs=getComputedSt
 function lift(e){const o=fixedRoot(e);if(!o)return;const d=getComputedStyle(o).display;if(d==='flex'||d==='grid')o.classList.add('kbt')}
 function unlift(){}
 document.addEventListener('focusin',e=>{if(isTxt(e.target)){lift(e.target);later(120);later(350);setTimeout(reveal,700)}});
-document.addEventListener('focusout',()=>setTimeout(unlift,250));
+document.addEventListener('focusout',()=>setTimeout(()=>{unlift();if(!isTxt(document.activeElement))unpad()},250));
 document.addEventListener('input',e=>{if(isTxt(e.target))later(60)},true);
 if(vv){vv.addEventListener('resize',()=>{setKb();later(80)});vv.addEventListener('scroll',()=>later(80))}
 window.addEventListener('resize',()=>{setKb();later(120)});
