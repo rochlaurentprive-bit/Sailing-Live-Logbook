@@ -1209,7 +1209,7 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 #ancScr .ancAsk b{flex:1 1 100%;font-size:15px;line-height:1.2}
 #ancScr .ancAsk button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 8px;font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;text-align:center}
 @media (max-width:999px){
- #ancScr.as-bad #asGg,#ancScr:has(#asAsk:not([hidden])) #asGg,#ancScr.as-bad #asPanel .asNums,#ancScr:has(#asAsk:not([hidden])) #asPanel .asNums,
+ #ancScr.as-bad .asVw,#ancScr:has(#asAsk:not([hidden])) .asVw,#ancScr.as-bad #asVh,#ancScr.as-bad #asGg,#ancScr:has(#asAsk:not([hidden])) #asGg,#ancScr.as-bad #asPanel .asNums,#ancScr:has(#asAsk:not([hidden])) #asPanel .asNums,
  #ancScr.as-bad #asPanel .asGr,#ancScr:has(#asAsk:not([hidden])) #asPanel .asGr,
  #ancScr.as-bad #asPanel .asFoot,#ancScr:has(#asAsk:not([hidden])) #asPanel .asFoot{display:none}
  #ancScr.as-bad .asTop,#ancScr:has(#asAsk:not([hidden])) .asTop{min-height:44px}
@@ -1279,10 +1279,12 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 #ancScr .asHd{justify-content:space-between}
 #ancScr .asNudge .asS{flex:1}
 #ancScr button[aria-pressed=true].on,#ancScr .asVw button.on{border-color:var(--acc);background:var(--surf2);color:var(--acc)}
+#ancScr .asVw button.b.on{border:2px solid var(--acc)!important;color:var(--acc)!important;background:var(--surf2)!important;box-shadow:none!important}
 #ancScr .asHistL{display:flex;flex-direction:column;gap:8px}
 #ancScr .asH{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 #ancScr .asH:last-child{border:0}
-#ancScr .asVw{display:flex;gap:6px;align-items:center}
+#ancScr .asVw{display:flex;gap:6px;align-items:center;flex:none}
+#ancScr .asFoot.hide{display:none}
 #ancScr .asVw>span{font-size:12px;color:var(--mut);flex:none}
 #ancScr .asVw button{flex:1;min-height:44px;font-weight:700;border-radius:12px}
 #ancScr.as-bad{box-shadow:inset 0 0 0 3px var(--bad),0 -12px 32px rgba(0,0,0,.42)}
@@ -2482,6 +2484,11 @@ Poignée ◉ sur le cercle rouge : glisse-la pour régler la chaîne. Glisse aus
 Glisse le pictogramme d’ancre sur la carte (confirmation demandée), ou décale-la de 2 m :|Sleep het ankersymbool over de kaart (bevestiging gevraagd), of verschuif het 2 m:|Drag the anchor icon on the chart (confirmation required), or nudge it by 2 m:|Ziehe das Ankersymbol auf der Karte (Bestätigung erforderlich) oder verschiebe es um 2 m:|Arrastra el icono del ancla en el mapa (se pide confirmación) o desplázala 2 m:
 Zone visée|Beoogd gebied|Target area|Zielbereich|Zona prevista
 Silence {1} min|Stilte {1} min|Snooze {1} min|Stumm {1} Min.|Silenciar {1} min
+Vue|Weergave|View|Ansicht|Vista
+Grille|Raster|Grid|Raster|Cuadrícula
+Passer en 2D|Naar 2D|Switch to 2D|Zu 2D wechseln|Pasar a 2D
+Pour déplacer l’ancre ou régler le rayon, repasse en vue 2D.|Om het anker te verplaatsen of de straal in te stellen, schakel je terug naar 2D.|To move the anchor or set the radius, switch back to the 2D view.|Zum Verschieben des Ankers oder Einstellen des Radius wechsle zur 2D-Ansicht.|Para mover el ancla o ajustar el radio, vuelve a la vista 2D.
+3D : glisse pour tourner la vue, pince ou molette pour zoomer. Pour déplacer l’ancre ou régler le rayon, repasse en 2D.|3D: sleep om de weergave te draaien, knijp of gebruik het wiel om te zoomen. Om het anker te verplaatsen of de straal in te stellen, ga terug naar 2D.|3D: drag to rotate the view, pinch or use the wheel to zoom. To move the anchor or set the radius, go back to 2D.|3D: ziehen zum Drehen der Ansicht, Pinch oder Mausrad zum Zoomen. Zum Verschieben des Ankers oder Einstellen des Radius zurück zu 2D.|3D: arrastra para girar la vista, pellizca o usa la rueda para ampliar. Para mover el ancla o ajustar el radio, vuelve a 2D.
 Assistant de mouillage|Ankerassistent|Anchoring assistant|Ankerassistent|Asistente de fondeo
 ⚓ Assistant de mouillage|⚓ Ankerassistent|⚓ Anchoring assistant|⚓ Ankerassistent|⚓ Asistente de fondeo
 Chaîne, profondeur, cercles d’évitage et de dérapage, tendance, marée.|Ketting, diepte, zwaai- en krabcirkels, trend, getij.|Chain, depth, swinging and drag circles, trend, tide.|Kette, Tiefe, Schwoje- und Slip-Kreise, Trend, Gezeiten.|Cadena, profundidad, círculos de borneo y de garreo, tendencia, marea.
@@ -7170,6 +7177,7 @@ function renderMap(){
   g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;g.shadowColor='#000';g.shadowBlur=3;
   g.beginPath();g.moveTo(12,H-24);g.lineTo(12+nm*nmPx,H-24);g.stroke();g.font='12px system-ui';g.fillText(nm+' NM',12,H-30);g.shadowBlur=0;
   }
+  if(window.ANCMAP&&ANCMAP.post)ANCMAP.post(g,W,H);   // vue 3D du mouillage : repeint tout le canevas en perspective
   const msg=[];
   if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
   if(layers.length&&tileErr>0)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
@@ -10828,8 +10836,8 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     if(stage){stage.classList.toggle('m3d',!!M3D)}
     const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true;
     try{scheduleDraw()}catch(e){}}
-  function suspend(){if(!frOn()||!FR.follow)return;FR.follow=false;const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=false}
-  function resumeFollow(){FR.follow=true;FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true;scheduleDraw()}
+  function suspend(){if(!frOn()||!FR.follow||is3())return;FR.follow=false;const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=false}
+  function resumeFollow(){V3.man=false;V3.k=1;V3.az=null;V3.d=null;FR.follow=true;FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true;scheduleDraw()}
   function pre(W_,H_){
     if(!frOn()){if(FR.prev)frRelease();return false}
     frTake();MV.auto=false;
@@ -10848,7 +10856,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};FR.T=T;
     return true}
   /* ----- fonds de carte : pas de sur-zoom grossier des couches annexes, repli sur la dernière tuile connue ----- */
-  const skip=(layer,z)=>frOn()&&z-MAPSRC[layer].max>4;
+  const skip=(layer,z)=>frOn()&&(is3()||z-MAPSRC[layer].max>4);
   function fb(g,layer,zz,tx,ty,s2,ox,oy){   // tuile absente (hors ligne, zoom non couvert) : on peint un morceau agrandi d'une tuile parente déjà chargée
     if(!frOn())return;const nn=Math.pow(2,zz);
     for(let k=1;k<=4&&zz-k>=0;k++){const m=Math.pow(2,k),px=Math.floor((((tx%nn)+nn)%nn)/m),py=Math.floor(ty/m),e=tileCache[layer+'/'+(zz-k)+'/'+px+'/'+py];
@@ -10871,6 +10879,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   function mdraw(g,P,W_,H_){
     const sc=scene();FR.boat=false;
     if(!sc){FR.hit=null;return}
+    if(is3()){FR.boat=true;FR.hit=null;return}   // vue 3D : tout est dessiné par post3 (fin de renderMap)
     const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
     const cOk=V('--ok'),cBad=V('--bad'),cWarn=V('--warn'),cAcc=V('--acc'),cTx=V('--tx'),cMut=V('--mut'),cCard=V('--card'),cWind=V('--wind');
     const a=sc.a,o=P(a),cx=o[0],cy=o[1],z=VT.z,ppm=1/mppAt(a.lat,z),sw=sc.sw,out=sc.out,pre=sc.pre;
@@ -10962,7 +10971,150 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     g.restore();
   }
   MAPX.push((g,P,W_,H_)=>{try{mdraw(g,P,W_,H_)}catch(e){try{logErr('mouillage carte : '+e.message)}catch(_){}}});
-  window.ANCMAP={pre,skip,fb,hideBoat:()=>FR.boat,zmax:()=>frOn()?22:18,on:frOn,ready:true,FR,_:{freeRect,target,scene,suspend,resumeFollow}};
+  /* ----- vue 3D optionnelle : perspective explicite dessinée dans le canevas (indépendante du 3D général de la carte) ----- */
+  const V3={az:null,azT:null,man:false,k:1,d:null,ox:0,oy:0,f:1,hit:null,dbg:null,ms:0,n:0,ptr:new Map()};
+  const is3=()=>cfg.ancView3d===true&&frOn()&&U.view==='watch'&&S.on&&S.m==='a'&&!!S.sw;
+  const angd=(a,b)=>Math.abs(((a-b+540)%360+360)%360-180);
+  function cam3(az,el,d,F,T){   // caméra en orbite : regarde T depuis derrière (cap az), élévation el ; renvoie la projection (E,N,Z) → [x,y,profondeur]
+    const A_=az*D2R,ce=Math.cos(el),se=Math.sin(el),fx=Math.sin(A_)*ce,fy=Math.cos(A_)*ce,fz=-se,rx=fy/ce,ry=-fx/ce,ux=ry*fz,uy=-rx*fz,uz=rx*fy-ry*fx;
+    const px=T[0]-fx*d,py=T[1]-fy*d,pz=T[2]-fz*d;
+    const f=(E,N,Z)=>{const vx=E-px,vy=N-py,vz=Z-pz,zc=vx*fx+vy*fy+vz*fz;if(zc<.5)return[0,0,zc];const k=F/zc;return[(vx*rx+vy*ry)*k,-(vx*ux+vy*uy+vz*uz)*k,zc]};
+    f.pos=[px,py,pz];return f}
+  function rgbOf(c){c=String(c||'').trim();let m;if((m=/^#([0-9a-f]{3})$/i.exec(c)))return[...m[1]].map(x=>parseInt(x+x,16));if((m=/^#([0-9a-f]{6})/i.exec(c)))return[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));if((m=/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c)))return[+m[1],+m[2],+m[3]];return[200,200,200]}
+  const shade=(c,k)=>{const r=rgbOf(c).map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return`rgb(${r[0]},${r[1]},${r[2]})`};
+  function draw3(g,W,H){
+    const sc=scene();if(!sc||sc.k!=='watch'||!sc.sw)return false;
+    const t0=performance.now(),fr=freeRect(),a=sc.a,cosL=Math.cos(a.lat*D2R),sw=sc.sw,out=sc.out,pre=sc.pre;
+    const th=document.documentElement.dataset.theme,day=th==='day',red=th==='red',cs=getComputedStyle(document.documentElement),Vv=n=>cs.getPropertyValue(n).trim();
+    const cBad=Vv('--bad')||'#ff5d4d',cOk=Vv('--ok')||'#3ddc97',cWarn=Vv('--warn')||'#ffb224',cAcc=Vv('--acc')||'#ffb224',cTx=Vv('--tx')||'#fff',cMut=Vv('--mut')||'#9ab',cCard=Vv('--card')||'#112',cWind=day?'#2a86c8':(Vv('--wind')||'#5CC8FF');
+    const col=out?cBad:pre?cWarn:cOk,loc=q=>[(q.lon-a.lon)*M_DEG*cosL,(q.lat-a.lat)*M_DEG];
+    const live=A.pos()?{lat:D.lat,lon:D.lon}:null,hd=A.headA(),loa=sc.loa||9,bow=sc.bow||0,fb=Math.max(.5,loa*.07),Rlim=sw.limit,Rg=sw.rGps;
+    const bpos=live?loc(live):[0,0];let hh=hd!=null?hd:((Math.atan2(bpos[0],bpos[1])*R2D+180)%360);if(!live)hh=0;
+    const th_=hh*D2R,f=V3.f,bpt=(x,y,z)=>[bpos[0]+(x*f*Math.cos(th_)+y*f*Math.sin(th_)),bpos[1]+(-x*f*Math.sin(th_)+y*f*Math.cos(th_)),z*f];
+    // ----- caméra : cap = vent (on regarde « au vent », le bateau devant, ancre au fond), rotation libre au doigt
+    const wd=windNow();
+    if(V3.az==null){V3.az=V3.azT=wd!=null?(wd+28)%360:live?((Math.atan2(-bpos[0],-bpos[1])*R2D+360)%360):0}
+    if(!V3.man&&wd!=null&&angd((wd+28)%360,V3.azT)>25)V3.azT=(wd+28)%360;
+    let df=(((V3.azT-V3.az+540)%360)+360)%360-180;V3.az=(V3.az+df*.3+360)%360;let more=Math.abs(df)>.4;
+    const az=V3.az,el=42*D2R,F=Math.max(fr.w,fr.h)*1.05;
+    // ----- points à cadrer : cercle d'alarme entier + coque, rouf et mât du bateau
+    const B=loa*.34,hull=[[0,bow],[B*.46,bow-loa*.2],[B*.5,bow-loa*.52],[B*.44,-(loa-bow)],[-B*.44,-(loa-bow)],[-B*.5,bow-loa*.52],[-B*.46,bow-loa*.2]];
+    const mastH=loa*.95,mx=bow-loa*.45;
+    const pts=[];for(let i=0;i<72;i++){const b=i*Math.PI/36;pts.push([Math.sin(b)*Rlim,Math.cos(b)*Rlim,0])}
+    if(live){hull.forEach(p=>{pts.push(bpt(p[0],p[1],0));pts.push(bpt(p[0],p[1],fb))});pts.push(bpt(0,mx,fb+mastH));if(out&&S.dist!=null&&S.dist>Rlim){const dl=Math.hypot(bpos[0],bpos[1])||1,ux=bpos[0]/dl,uy=bpos[1]/dl,se=dl+loa*.75*f+Math.max(8,loa*.9)+loa*.5;pts.push([ux*se,uy*se,0])}}
+    let e0=1e9,e1=-1e9,n0=1e9,n1=-1e9;pts.forEach(p=>{e0=Math.min(e0,p[0]);e1=Math.max(e1,p[0]);n0=Math.min(n0,p[1]);n1=Math.max(n1,p[1])});
+    const T=[(e0+e1)/2,(n0+n1)/2,0],fx0=fr.x0+6,fx1=fr.x1-6,fy0=fr.y0+32,fy1=fr.y1-8,fw=fx1-fx0,fh=fy1-fy0;
+    const bb=d=>{const pj=cam3(az,el,d,F,T);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){const q=pj(p[0],p[1],p[2]);if(q[2]<1)return{w:1e9,h:1e9};x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}return{w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}};
+    let lo=Rlim*.4,hi=Rlim*90;for(let i=0;i<28;i++){const m=(lo+hi)/2,b=bb(m);if(b.w<=.94*fw&&b.h<=.94*fh)hi=m;else lo=m}
+    const dT=hi;if(V3.d==null)V3.d=dT;else{V3.d+=(dT-V3.d)*.3;if(Math.abs(dT-V3.d)>dT*.003)more=true}
+    const dV=V3.d*V3.k,bV=bb(dV),otx=(fx0+fx1)/2-bV.cx,oty=(fy0+fy1)/2-bV.cy;
+    if(V3.n===0){V3.ox=otx;V3.oy=oty}else{V3.ox+=(otx-V3.ox)*.3;V3.oy+=(oty-V3.oy)*.3;if(Math.abs(otx-V3.ox)+Math.abs(oty-V3.oy)>.6)more=true}
+    const pj=cam3(az,el,dV,F,T),P3=(E,N,Z)=>{const q=pj(E,N,Z);return[q[0]+V3.ox,q[1]+V3.oy,q[2]]};
+    // taille minimale du bateau à l'écran (comme en 2D : toujours repérable)
+    const pxm=F/(pj(bpos[0],bpos[1],0)[2]||dV);V3.f=Math.max(1,Math.min(6,46/(loa*pxm)));
+    // ----- fond : ciel discret (s'il est dans le cadre), plan d'eau dégradé, quadrillage à l'échelle
+    g.save();V3.ex=null;
+    const far=day?'#e4f0f5':red?'#2b0d0d':'#173646',near=day?'#b4d3e0':red?'#0f0303':'#06161f',sky=day?'#f2f8fb':red?'#3a1212':'#25465a';
+    const yH=V3.oy-F*Math.tan(el);
+    const wg=g.createLinearGradient(0,Math.max(-10,yH),0,H);wg.addColorStop(0,far);wg.addColorStop(1,near);g.fillStyle=wg;g.fillRect(0,0,W,H);
+    if(yH>0){const sg=g.createLinearGradient(0,0,0,yH);sg.addColorStop(0,day?'#cfe6f2':red?'#120303':'#0a1b27');sg.addColorStop(1,sky);g.fillStyle=sg;g.fillRect(0,0,W,yH)}
+    const Rx=Math.max(Rlim,Math.hypot(bpos[0],bpos[1])),nice=[1,2,5,10,20,50,100,200,500],tgt=Rx*2/9;let step=nice[nice.length-1];for(const v of nice)if(v>=tgt){step=v;break}
+    const ext=Math.ceil(Rx*2.8/step)*step,dN=dV-Rlim*1.3,dF=dV+Rlim*3,bk=[[],[],[],[]],gl=day?'#1d4a63':'#bfe4f5',al=[.34,.24,.15,.07].map(v=>v*(day?1.15:1));
+    const gline=(E0,N0,E1,N1,major)=>{const S_=18;let pp=P3(E0,N0,0);for(let i=1;i<=S_;i++){const E=E0+(E1-E0)*i/S_,N=N0+(N1-N0)*i/S_,q=P3(E,N,0);if(q[2]>2&&pp[2]>2){const m=Math.min(3,Math.max(0,Math.floor(((q[2]+pp[2])/2-dN)/(dF-dN)*4)));bk[m].push([pp[0],pp[1],q[0],q[1],major])}pp=q}};
+    for(let x=-ext;x<=ext+1e-6;x+=step)gline(x,-ext,x,ext,Math.round(x/step)%5===0);
+    for(let y=-ext;y<=ext+1e-6;y+=step)gline(-ext,y,ext,y,Math.round(y/step)%5===0);
+    g.strokeStyle=gl;g.lineCap='butt';bk.forEach((arr,m)=>{[false,true].forEach(mj=>{g.globalAlpha=al[m]*(mj?1.7:1);g.lineWidth=mj?1.5:1;g.beginPath();arr.forEach(s=>{if(!!s[4]===mj){g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3])}});g.stroke()})});g.globalAlpha=1;
+    // ----- dessins au sol
+    g.lineJoin='round';g.lineCap='round';
+    const ring=(r,n=96)=>{const o=[];for(let i=0;i<n;i++){const b=i*2*Math.PI/n;o.push(P3(Math.sin(b)*r,Math.cos(b)*r,0))}return o};
+    const path=(o,close)=>{g.beginPath();o.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath()};
+    const rl=ring(Rlim),rg=ring(Rg),rs=ring(sw.rStern);
+    g.fillStyle=col;g.globalAlpha=out?.26:.14;path(rl,true);g.fill();g.globalAlpha=1;
+    if(sc.pts&&sc.pts.length>3){const bins=new Array(36).fill(0);sc.pts.forEach(q=>{const dx=(q[1]-a.lon)*M_DEG*cosL,dy=(q[0]-a.lat)*M_DEG,d=Math.hypot(dx,dy),i=Math.floor(((Math.atan2(dx,dy)*R2D+360)%360)/10)%36;if(d>bins[i])bins[i]=d});
+      g.fillStyle=cAcc;g.globalAlpha=.2;bins.forEach((d,i)=>{if(d>.5){const r=Math.min(d,Rlim*1.6);g.beginPath();let p=P3(0,0,0);g.moveTo(p[0],p[1]);for(let s=0;s<=4;s++){const b=(i*10+s*2.5)*D2R;p=P3(Math.sin(b)*r,Math.cos(b)*r,0);g.lineTo(p[0],p[1])}g.closePath();g.fill()}});g.globalAlpha=1}
+    g.setLineDash([2,5]);g.strokeStyle=cMut;g.lineWidth=1.4;path(rs,true);g.stroke();g.setLineDash([]);
+    g.strokeStyle=day?'rgba(255,255,255,.85)':'rgba(0,0,0,.45)';g.lineWidth=4.6;path(rg,true);g.stroke();g.strokeStyle=cTx;g.lineWidth=2.2;path(rg,true);g.stroke();
+    g.strokeStyle='rgba(0,0,0,.42)';g.lineWidth=out?7:5.4;g.setLineDash(out?[]:[10,6]);path(rl,true);g.stroke();g.strokeStyle=out?cBad:pre?cWarn:cBad;g.lineWidth=out?4.2:2.8;path(rl,true);g.stroke();g.setLineDash([]);
+    if(sc.pts&&sc.pts.length>1){const lp=sc.pts.map(q=>P3(...loc({lat:q[0],lon:q[1]}),0));g.strokeStyle=cAcc;g.lineWidth=1.3;g.globalAlpha=.4;path(lp,false);g.stroke();g.globalAlpha=.95;g.lineWidth=2.4;path(lp.slice(-90),false);g.stroke();g.globalAlpha=1}
+    // étiquettes de cercle (côté éloigné de la caméra)
+    const along=r=>P3(Math.sin(az*D2R)*r,Math.cos(az*D2R)*r,0),pl=along(Rlim),pg=along(Rg);
+    pill(g,f0(Rlim)+' m '+t('limite'),pl[0],pl[1]-1,out?'#ffb4ad':'#ffd0cb','rgba(8,16,22,.8)');
+    if(Math.abs(pl[1]-pg[1])>24)pill(g,f0(Rg)+' m '+t('évitage'),pg[0],pg[1],'#fff','rgba(8,16,22,.8)');
+    // ----- bateau : ombre, coque extrudée ombrée, rouf, mât, bôme
+    const an=P3(0,0,0);let boatTop=null,bscr=null;const ci=pj.pos;
+    const dp=Math.min(Math.max(S.depth||6,2),14);
+    if(live){
+      const hc=out?'#d8372d':'#eef2f4',dc=out?'#ff8f84':'#ffffff',cabC=out?'#b02a22':'#dfe5e9',sx=-Math.sin((az+135)*D2R),sy=-Math.cos((az+135)*D2R),Lh=[Math.sin((az+135)*D2R),Math.cos((az+135)*D2R)];
+      // ombre portée
+      g.fillStyle='rgba(0,0,0,.28)';g.beginPath();hull.forEach((p,i)=>{const w=bpt(p[0],p[1],0),q=P3(w[0]+sx*fb*1.6,w[1]+sy*fb*1.6,0);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();
+      {const m0=bpt(0,mx,0),m1=P3(m0[0]+sx*(fb+mastH)*.9,m0[1]+sy*(fb+mastH)*.9,0),m2=P3(m0[0],m0[1],0);g.strokeStyle='rgba(0,0,0,.26)';g.lineWidth=3;g.beginPath();g.moveTo(m2[0],m2[1]);g.lineTo(m1[0],m1[1]);g.stroke()}
+      // chaîne : de l'étrave (hors de l'eau) à l'ancre posée au fond ; partie immergée plus discrète
+      const bo=bpt(0,bow,fb*.8),sea=[0,0,-dp*.9];
+      const tz=bo[2]/(bo[2]-sea[2]),cz=[bo[0]+(sea[0]-bo[0])*tz,bo[1]+(sea[1]-bo[1])*tz,0],qa=P3(bo[0],bo[1],bo[2]),qb=P3(cz[0],cz[1],0),qc=P3(sea[0],sea[1],sea[2]);
+      g.setLineDash([4,3]);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=4.4;g.beginPath();g.moveTo(qa[0],qa[1]);g.lineTo(qb[0],qb[1]);g.stroke();g.strokeStyle=cTx;g.lineWidth=2.4;g.stroke();
+      g.globalAlpha=.55;g.beginPath();g.moveTo(qb[0],qb[1]);g.lineTo(qc[0],qc[1]);g.stroke();g.globalAlpha=1;g.setLineDash([]);
+      g.fillStyle=cTx;g.globalAlpha=.7;g.beginPath();g.arc(qc[0],qc[1],2.6,0,6.2832);g.fill();g.globalAlpha=1;
+      // coque : flancs visibles (non cachés), du plus loin au plus proche, puis pont, rouf, mât
+      const cx0=hull.reduce((s,p)=>s+p[0],0)/hull.length,cy0=hull.reduce((s,p)=>s+p[1],0)/hull.length,faces=[];
+      for(let i=0;i<hull.length;i++){const p0=hull[i],p1=hull[(i+1)%hull.length],ex=p1[0]-p0[0],ey=p1[1]-p0[1];let nx=ey,ny=-ex;const mxp=(p0[0]+p1[0])/2-cx0,myp=(p0[1]+p1[1])/2-cy0;if(nx*mxp+ny*myp<0){nx=-nx;ny=-ny}
+        const wn=[nx*Math.cos(th_)+ny*Math.sin(th_),-nx*Math.sin(th_)+ny*Math.cos(th_)],nl=Math.hypot(wn[0],wn[1])||1,w0=bpt(p0[0],p0[1],0),w1=bpt(p1[0],p1[1],0),mid=[(w0[0]+w1[0])/2,(w0[1]+w1[1])/2,fb*f/2];
+        const vis=((ci[0]-mid[0])*wn[0]+(ci[1]-mid[1])*wn[1])/nl>0;if(!vis)continue;
+        const br=.5+.5*Math.max(0,(wn[0]*Lh[0]+wn[1]*Lh[1])/nl);faces.push({w0,w1,br,z:pj(mid[0],mid[1],mid[2])[2]})}
+      faces.sort((x,y)=>y.z-x.z).forEach(fc=>{const q=[P3(fc.w0[0],fc.w0[1],0),P3(fc.w1[0],fc.w1[1],0),P3(fc.w1[0],fc.w1[1],fb*f),P3(fc.w0[0],fc.w0[1],fb*f)];g.fillStyle=shade(hc,.55+.45*fc.br);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;path(q,true);g.fill();g.stroke()});
+      const dk=hull.map(p=>{const w=bpt(p[0],p[1],fb*f/f);return P3(w[0],w[1],fb*f)});g.fillStyle=shade(dc,.92);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.1;path(dk,true);g.fill();g.stroke();
+      // ligne de flottaison
+      g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;path(hull.map(p=>{const w=bpt(p[0],p[1],0);return P3(w[0],w[1],0)}),true);g.stroke();
+      // rouf : boîte
+      const cw=B*.28,y0=bow-loa*.36,y1=bow-loa*.64,ch=Math.max(.5,loa*.05),cp=[[-cw,y0],[cw,y0],[cw*1.08,y1],[-cw*1.08,y1]],cf=[];
+      for(let i=0;i<4;i++){const p0=cp[i],p1=cp[(i+1)%4];const w0=bpt(p0[0],p0[1],fb),w1=bpt(p1[0],p1[1],fb),mid=[(w0[0]+w1[0])/2,(w0[1]+w1[1])/2,0];const ex=p1[0]-p0[0],ey=p1[1]-p0[1];let nx=ey,ny=-ex;const mxp=(p0[0]+p1[0])/2,myp=(p0[1]+p1[1])/2-(y0+y1)/2;if(nx*mxp+ny*myp<0){nx=-nx;ny=-ny}
+        const wn=[nx*Math.cos(th_)+ny*Math.sin(th_),-nx*Math.sin(th_)+ny*Math.cos(th_)],nl=Math.hypot(wn[0],wn[1])||1;if(((ci[0]-mid[0])*wn[0]+(ci[1]-mid[1])*wn[1])/nl<=0)continue;cf.push({w0,w1,br:.5+.5*Math.max(0,(wn[0]*Lh[0]+wn[1]*Lh[1])/nl),z:pj(mid[0],mid[1],fb)[2]})}
+      cf.sort((x,y)=>y.z-x.z).forEach(fc=>{const q=[P3(fc.w0[0],fc.w0[1],fb*f),P3(fc.w1[0],fc.w1[1],fb*f),P3(fc.w1[0],fc.w1[1],(fb+ch)*f),P3(fc.w0[0],fc.w0[1],(fb+ch)*f)];g.fillStyle=shade(cabC,.55+.45*fc.br);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;path(q,true);g.fill();g.stroke()});
+      g.fillStyle=shade(cabC,1.05);g.strokeStyle='rgba(0,0,0,.4)';path(cp.map(p=>{const w=bpt(p[0],p[1],0);return P3(w[0],w[1],(fb+ch)*f)}),true);g.fill();g.stroke();
+      // mât et bôme
+      const m0=bpt(0,mx,fb+ch),m1=bpt(0,mx,fb+mastH),b1=bpt(0,mx-loa*.3,fb+ch+mastH*.16),q0=P3(m0[0],m0[1],m0[2]),q1=P3(m1[0],m1[1],m1[2]),qb2=P3(b1[0],b1[1],b1[2]);
+      g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=4.4;g.beginPath();g.moveTo(q0[0],q0[1]);g.lineTo(q1[0],q1[1]);g.moveTo(q0[0],q0[1]+(q1[1]-q0[1])*.16);g.lineTo(qb2[0],qb2[1]);g.stroke();
+      g.strokeStyle=out?'#ffd9d4':'#f3f6f8';g.lineWidth=2.4;g.stroke();
+      boatTop=q1;bscr=P3(bpos[0],bpos[1],0);
+      // dérapage : flèche au sol vers l'extérieur + dépassement
+      if(out&&S.dist!=null){const ex=S.dist-Rlim;if(ex>0){const dl=Math.hypot(bpos[0],bpos[1])||1,ux=bpos[0]/dl,uy=bpos[1]/dl,s0=dl+loa*.75*f,s1=s0+Math.max(8,loa*.9);
+        const A0=P3(ux*s0,uy*s0,0),A1=P3(ux*s1,uy*s1,0),hd0=P3(ux*(s1+loa*.4)+0,uy*(s1+loa*.4),0),pxv=-uy,pyv=ux,hw=loa*.22,H1=P3(ux*s1+pxv*hw,uy*s1+pyv*hw,0),H2=P3(ux*s1-pxv*hw,uy*s1-pyv*hw,0);
+        g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=8;g.beginPath();g.moveTo(A0[0],A0[1]);g.lineTo(A1[0],A1[1]);g.stroke();g.strokeStyle=cBad;g.lineWidth=5;g.stroke();
+        g.fillStyle=cBad;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.beginPath();g.moveTo(hd0[0],hd0[1]);g.lineTo(H1[0],H1[1]);g.lineTo(H2[0],H2[1]);g.closePath();g.fill();g.stroke();
+        V3.ex=[hd0[0],hd0[1],Math.round(ex)]}else V3.ex=null}else V3.ex=null}
+    // ----- ancre (pastille), distance, dépassement
+    anchorIcon(g,an[0],an[1],15,out?cBad:cTx,cCard,out?cBad:cAcc);
+    const cl=(x,y,m=24)=>[Math.min(fr.x1-m,Math.max(fr.x0+m,x)),Math.min(fr.y1-14,Math.max(fr.y0+14,y))];
+    if(live&&S.dist!=null){const p=cl(boatTop[0],boatTop[1]-17);pill(g,Math.round(S.dist)+' m',p[0],p[1],'#fff',out?cBad:'rgba(8,16,22,.85)')}
+    if(V3.ex){const p=cl(V3.ex[0],V3.ex[1]-20);pill(g,'+'+V3.ex[2]+' m',p[0],p[1],'#fff',cBad)}
+    // ----- HUD : distance / limite, boussole (nord), vent, échelle de la grille
+    const hx=(fr.x0+fr.x1)/2;
+    {const txt=(S.dist!=null?f0(S.dist):'--')+' / '+f0(Rlim)+' m'+(out&&S.dist!=null?'  ·  +'+f0(S.dist-Rlim)+' m':'');g.font='800 14px system-ui,sans-serif';const w=g.measureText(txt).width+22;g.fillStyle=out?cBad:'rgba(8,16,22,.84)';g.strokeStyle=out?'rgba(255,255,255,.7)':'rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(hx-w/2,fr.y0+4,w,24,12);else g.rect(hx-w/2,fr.y0+4,w,24);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,hx,fr.y0+16.5)}
+    {const cx=fr.x0+26,cy=fr.y0+34,ph=-az*D2R,ux=Math.sin(ph),uy=-Math.cos(ph);g.fillStyle='rgba(8,16,22,.8)';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,19,0,6.2832);g.fill();g.stroke();
+      g.fillStyle='#ff6b5d';g.beginPath();g.moveTo(cx+ux*14,cy+uy*14);g.lineTo(cx-uy*5,cy+ux*5);g.lineTo(cx+uy*5,cy-ux*5);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(cx-ux*14,cy-uy*14);g.lineTo(cx-uy*5,cy+ux*5);g.lineTo(cx+uy*5,cy-ux*5);g.closePath();g.fill();
+      g.font='800 10px system-ui,sans-serif';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('N',cx+ux*7,cy+uy*7+0)}
+    if(wd!=null){const wx0=fr.x1-34,wy0=fr.y0+34,ph=(wd+180-az)*D2R,ux=Math.sin(ph),uy=-Math.cos(ph),px=-uy,py=ux;g.fillStyle='rgba(8,16,22,.8)';g.strokeStyle=day?'#8fd6ff':cWind;g.lineWidth=1.5;g.beginPath();g.arc(wx0,wy0,23,0,6.2832);g.fill();g.stroke();
+      const cW=day?'#8fd6ff':cWind;g.strokeStyle=cW;g.fillStyle=cW;g.lineWidth=3;g.beginPath();g.moveTo(wx0-ux*12,wy0-uy*12);g.lineTo(wx0+ux*6,wy0+uy*6);g.stroke();const tx=wx0+ux*14,ty=wy0+uy*14;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-ux*10+px*6,ty-uy*10+py*6);g.lineTo(tx-ux*10-px*6,ty-uy*10-py*6);g.closePath();g.fill();
+      if(fresh('tws')&&D.tws!=null)pill(g,f0(D.tws)+' '+t('nds'),wx0,wy0+34,'#fff','rgba(8,16,22,.8)')}
+    pill(g,t('Grille')+' '+step+' m',fr.x0+14+36,fr.y1-14,'#fff','rgba(8,16,22,.78)');
+    g.restore();
+    // zone de contact pour « repasser en 2D » : ancre et cercle d'alarme
+    V3.hit={anchor:an,ring:rl.map(p=>[p[0],p[1]])};
+    V3.dbg={ring:rl.map(p=>[p[0],p[1]]),boat:live?hull.flatMap(p=>[0,fb*f].map(z=>{const w=bpt(p[0],p[1],0),q=P3(w[0],w[1],z);return[q[0],q[1]]})).concat(boatTop?[boatTop]:[]):[],fit:[fx0,fy0,fx1,fy1],fr,az,d:dV,step};
+    FR.boat=true;V3.n++;const ms=performance.now()-t0;V3.ms=V3.ms?V3.ms*.8+ms*.2:ms;V3.last=ms;
+    if(more)setTimeout(()=>{try{scheduleDraw()}catch(e){}},16);
+    const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=!(V3.man||Math.abs(V3.k-1)>.02);
+    return true}
+  function setV3(v){cfg.ancView3d=!!v;saveCfg();Object.assign(V3,{az:null,azT:null,man:false,k:1,d:null,n:0,hit:null,dbg:null});V3.ptr.clear();U.to2=false;const e=root&&root.querySelector('#asCfm');if(e&&!U.cfm){e.hidden=true;e.innerHTML=''}
+    if(!v){FR.follow=true;FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true}
+    if(U.open)upd();try{scheduleDraw()}catch(_){}}
+  function to2Prompt(){const e=root&&root.querySelector('#asCfm');if(!e)return;U.to2=true;U.col=false;root.classList.remove('col');e.hidden=false;
+    e.innerHTML=`<span>${esc(t('Pour déplacer l’ancre ou régler le rayon, repasse en vue 2D.'))}</span><button type="button" class="b" id="asCfmOk">${t('Passer en 2D')}</button><button type="button" class="b sec" id="asCfmNo">${t('Annuler')}</button>`;
+    e.querySelector('#asCfmOk').onclick=()=>setV3(false);e.querySelector('#asCfmNo').onclick=()=>{U.to2=false;e.hidden=true;e.innerHTML=''}}
+  function tap3(x,y){const H=V3.hit;if(!H)return;let near=Math.hypot(x-H.anchor[0],y-H.anchor[1])<=30;
+    if(!near){const r=H.ring;for(let i=0;i<r.length&&!near;i++){const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l2));if(Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy)<=16)near=true}}
+    if(near)to2Prompt()}
+  function post3(g,W,H){if(!is3()){V3.n=0;V3.hit=null;V3.dbg=null;return}try{if(!draw3(g,W,H)){V3.hit=null}}catch(e){V3.hit=null;try{logErr('mouillage 3D : '+e.message)}catch(_){}}}
+  window.ANCMAP={pre,skip,fb,hideBoat:()=>FR.boat,zmax:()=>frOn()?22:18,on:frOn,ready:true,FR,post:post3,is3,v3:V3,_:{freeRect,target,scene,suspend,resumeFollow,draw3}};
   /* ----- interactions sur la carte : glisser l'ancre, poignée de rayon, suspension du suivi ----- */
   const PT=new Map();
   function pvFromDist(d,sc){   // distance d (m) de la poignée → paramètre à aperçu
@@ -10982,27 +11134,34 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     const cv=document.getElementById('map');if(!cv)return;
     const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     cv.addEventListener('pointerdown',e=>{
-      if(!frOn())return;const[x,y]=xy(e);PT.set(e.pointerId,{x,y,m:false});if(PT.size>1)suspend();
+      if(!frOn())return;
+      if(is3()){const[x3,y3]=xy(e);e.stopImmediatePropagation();e.preventDefault();V3.ptr.set(e.pointerId,{x:x3,y:y3,x0:x3,y0:y3,mv:false});if(V3.ptr.size>1)V3.ptr.forEach(q=>{q.mv=true});try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+      const[x,y]=xy(e);PT.set(e.pointerId,{x,y,m:false});if(PT.size>1)suspend();
       const H=FR.hit;if(!H||PT.size>1)return;let k=null;
       if(H.handle&&Math.hypot(x-H.handle[0],y-H.handle[1])<=26)k='r';else if(H.anchor&&Math.hypot(x-H.anchor[0],y-H.anchor[1])<=30&&(S.on||W))k='a';
       if(!k)return;
       DR={k,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopImmediatePropagation();e.preventDefault();U.cfm=null;cfmShow()},true);
     cv.addEventListener('pointermove',e=>{
+      if(is3()&&V3.ptr.has(e.pointerId)){e.stopImmediatePropagation();const p=V3.ptr.get(e.pointerId),[x,y]=xy(e),dx=x-p.x;
+        if(V3.ptr.size===2){const o=[...V3.ptr.entries()].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(x-o.x,y-o.y);if(d0>10&&d1>10){V3.k=Math.max(.35,Math.min(3,V3.k*d0/d1));V3.man=true}}
+        else if(p.mv||Math.hypot(x-p.x0,y-p.y0)>8){p.mv=true;V3.man=true;V3.az=(((V3.az==null?0:V3.az)-dx*.4)%360+360)%360;V3.azT=V3.az}
+        p.x=x;p.y=y;scheduleDraw();return}
       if(DR&&DR.id===e.pointerId){e.stopImmediatePropagation();const[x,y]=xy(e),g=toGeo(x,y),sc=scene();
         if(DR.k==='a'){U.dpos=g;U.dpos.lat=g.lat;scheduleDraw()}
         else if(sc){const d=A.mDist(sc.a,g),pv=pvFromDist(d,sc);U.pv=pv;scheduleDraw()}
         return}
       const p=PT.get(e.pointerId);if(p&&!p.m){const[x,y]=xy(e);if(Math.hypot(x-p.x,y-p.y)>8){p.m=true;suspend()}}},true);
     const up=e=>{
+      if(is3()&&V3.ptr.has(e.pointerId)){const p=V3.ptr.get(e.pointerId);V3.ptr.delete(e.pointerId);e.stopImmediatePropagation();if(!p.mv)tap3(p.x,p.y);return}
       PT.delete(e.pointerId);
       if(!DR||DR.id!==e.pointerId)return;e.stopImmediatePropagation();
       const k=DR.k;DR=null;
       if(k==='a'){const p=U.dpos;U.dpos=null;if(p){U.cfm={lat:p.lat,lon:p.lon};cfmShow()}scheduleDraw()}
       else{const pv=U.pv;U.pv=null;if(pv){if(U.view==='watch'||(S.on&&S.m==='a'&&!W)){A.adjust(pv)}else if(W){setW(pv)}
         const sc=scene();if(sc)try{toast(rep(t('Réglé : limite de dérapage {1} m.'),f0(sc.lim)))}catch(_){}}upd()}};
-    cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);if(DR&&DR.id===e.pointerId){DR=null;U.dpos=null;U.pv=null;scheduleDraw()}},true);
-    cv.addEventListener('wheel',()=>suspend(),{passive:true,capture:true});
-    ['mZin','mZout','mBoat'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>suspend())});
+    cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);V3.ptr.delete(e.pointerId);if(DR&&DR.id===e.pointerId){DR=null;U.dpos=null;U.pv=null;scheduleDraw()}},true);
+    cv.addEventListener('wheel',e=>{if(is3()){V3.k=Math.max(.35,Math.min(3,V3.k*(e.deltaY>0?1.12:.89)));V3.man=true;scheduleDraw()}else suspend()},{passive:true,capture:true});
+    ['mZin','mZout','mBoat'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(is3()&&id!=='mBoat'){V3.k=Math.max(.35,Math.min(3,V3.k*(id==='mZin'?.8:1.25)));V3.man=true;scheduleDraw()}else suspend()})});
     const mf=document.getElementById('mFit');if(mf)mf.addEventListener('click',()=>{if(frOn())resumeFollow()});
   }
   /* ----- construction du panneau ----- */
@@ -11079,9 +11238,11 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     const dm=cfg.src==='demo'&&A.demo.on;
     return `<div class="asCol">
     ${dm?`<div class="asRow asDemo"><button type="button" class="b sec" id="asSlip"></button><button type="button" class="b sec" id="asGust">${t('Rafale')}</button><button type="button" class="b sec" id="asDemoX">${t('Fin de la démo')}</button></div>`:''}
+    <div class="asVw" role="group" aria-label="${t('Vue')}"><span>${t('Vue')}</span><button type="button" class="b sec" id="asV2">2D</button><button type="button" class="b sec" id="asV3">3D</button></div>
     <div class="asGauge" id="asGg" role="img"><i></i><s></s><span id="asGgT"></span></div>
     <div id="asPanel" class="asCol"><div class="asNums">${cell('asNd','Distance à l’ancre')}${cell('asNb','Relèvement de l’ancre')}${cell('asNp','Profondeur')}${cell('asNc','Chaîne')}${cell('asNw','Vent')}${cell('asNt','Au mouillage')}</div>
     <svg class="asGr" id="asGr" viewBox="0 0 300 54" preserveAspectRatio="none" role="img" aria-label="${t('Distance à l’ancre dans le temps')}"></svg>
+    <div class="mut asFoot hide" id="asVh">${t('3D : glisse pour tourner la vue, pince ou molette pour zoomer. Pour déplacer l’ancre ou régler le rayon, repasse en 2D.')}</div>
     <div class="mut asFoot">${t('Pour surveiller, l’appli doit rester ouverte et l’appareil alimenté. Aide à la veille, pas un système de sécurité.')}</div></div>
     <div id="asSheet" class="hide card asC"></div>
     <div class="asFt asRow"><button type="button" class="b sec asB2" id="asAdj">⚙ ${t('Ajuster')}</button><button type="button" class="b asB2 danger" id="asLift">⚓ ${t('Lever l’ancre')}</button></div></div>`}
@@ -11147,6 +11308,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
       on('#asBack2',()=>{W.step=2;wSave();show('s2')});on('#asHook',hookNow);
     }
     if(U.view==='watch'){
+      on('#asV2',()=>setV3(false));on('#asV3',()=>setV3(true));
       on('#asAdj',()=>{U.sheet=true;sheet()});on('#asLift',()=>show('end'));
       on('#asSlip',()=>{A.demo.slip();upd()});on('#asGust',()=>{A.demo.gust();upd()});on('#asDemoX',()=>{A.demo.stop();render()});
     }
@@ -11172,7 +11334,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     try{({s1:updS1,s2:updS2,s3:updS3,watch:updWatch}[U.view]||(()=>{}))()}catch(e){try{logErr('mouillage ui : '+e.message)}catch(_){}}
     updAl();brief();cfmShow2();try{scheduleDraw()}catch(e){}
   }
-  function cfmShow2(){const e=root.querySelector('#asCfm');if(e&&!U.cfm&&!e.hidden){e.hidden=true;e.innerHTML=''}}
+  function cfmShow2(){const e=root.querySelector('#asCfm');if(e&&!U.cfm&&!U.to2&&!e.hidden){e.hidden=true;e.innerHTML=''}}
   function brief(){
     const b=root.querySelector('#asBrief');let h='';
     if(U.view==='watch'&&S.on){const d=S.dist,lim=S.r;h=`<span style="color:var(${S.out?'--bad':'--ok'})">${d!=null?f0(d):'--'} / ${f0(lim)} m</span><span>${d!=null?R(100*d/lim)+' %':''}</span>`}
@@ -11236,6 +11398,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     const lim=S.r,d=S.dist,pr=d!=null?d/lim:0,col=S.out?'var(--bad)':pr>=.9?'var(--warn)':'var(--ok)';
     const g=q('#asGg');if(g){g.firstElementChild.style.width=Math.min(100,pr*100/1.2)+'%';g.firstElementChild.style.background=col;g.querySelector('s').style.left=(100/1.2)+'%';g.querySelector('span').textContent=d!=null?R(pr*100)+' % '+t('de la limite'):t('Position GPS absente');g.setAttribute('aria-label',g.querySelector('span').textContent)}
     root.classList.toggle('as-bad',!!S.out);
+    {const v3=cfg.ancView3d===true;[['#asV2',!v3],['#asV3',v3]].forEach(([i,on])=>{const e=q(i);if(e){e.classList.toggle('on',on);e.setAttribute('aria-pressed',on?'true':'false')}});const h=q('#asVh');if(h)h.classList.toggle('hide',!v3)}
     set('asNd',d!=null?f0(d)+'\u2009/\u2009'+f0(lim)+' m':'--\u2009/\u2009'+f0(lim)+' m',rep(t('max {1} m'),f0(S.maxD)));q('#asNd').style.color=S.out?'var(--bad)':'';
     set('asNb',S.brg!=null?f0(S.brg)+'°':'--',t('du bateau vers l’ancre'));
     const dn=A.depNow(),dr=parseFloat(cfg.draft)>=0&&cfg.draft!==''&&cfg.draft!=null?parseFloat(cfg.draft):1.8;
@@ -12748,7 +12911,7 @@ const HELP=[
    ["Avec « Réglages › Veille au mouillage », tu peux décaler l'ancre devant le bateau de la longueur de chaîne. La veille est une aide : elle ne remplace pas une vigie.","In “Instellingen › Ankerwacht” kun je het anker voor de boot plaatsen over de lengte van de ketting. De wacht is een hulpmiddel: ze vervangt geen uitkijk.","In “Settings › Anchor watch” you can offset the anchor ahead of the boat by the chain length. The watch is an aid: it does not replace a look-out.","Unter „Einstellungen › Ankerwache“ kannst du den Anker um die Kettenlänge vor das Boot versetzen. Die Wache ist eine Hilfe: sie ersetzt keine Wache an Deck.","En «Ajustes › Vigilancia de fondeo» puedes adelantar el ancla respecto al barco la longitud de cadena. La vigilancia es una ayuda: no sustituye a una vigía."]]],
  [["Assistant de mouillage","Ankerassistent","Anchoring assistant","Ankerassistent","Asistente de fondeo"],
   [
-   ["Tout se passe SUR LA CARTE. Le bouton ⚓ (ou « Réglages › Veille au mouillage ») ouvre l'onglet Carte avec le panneau de l'assistant par-dessus : panneau latéral droit sur Mac / tablette (à partir de 1000 px de large), feuille basse repliable (flèche ▾) sur téléphone. La carte reste visible avec ses couches (fonds, profondeurs, balises, AIS) et se cadre toute seule à chaque étape pour montrer le bateau et le cercle d'alarme (environ 70 % de la zone libre, jamais sous le panneau) ; elle se recadre si tu changes la chaîne ou si le bateau sort du cadre. Dessin à l'échelle : ancre, cercle d'évitage (trait plein), cercle de poupe (pointillé fin), limite d'alarme (tireté, rouge en alarme), chaîne, coque du bateau orientée au cap, trace des positions, secteur parcouru, flèche du vent (si la donnée est récente) et échelle en mètres. En alarme, le cercle et le bateau passent au rouge avec une flèche et la distance de dépassement. Si tu déplaces ou zoomes la carte à la main, le cadrage automatique se met en pause : « Recentrer sur le mouillage » le reprend (le bouton ⌖ aussi). Tu peux glisser le pictogramme d'ancre pour corriger sa position (une confirmation est demandée) et la poignée ◉ du cercle rouge pour régler la chaîne. Sans réseau, la carte s'affiche sur fond uni avec le cercle et l'échelle. Si tu quittes l'onglet, la veille continue ; l'indicateur du Direct ramène à la carte. « Lever l'ancre » arrête la veille et rend la carte à son comportement habituel.", "Alles gebeurt OP DE KAART. De ⚓-knop (of “Instellingen › Ankerwacht”) opent het tabblad Kaart met het paneel van de assistent erboven: zijpaneel rechts op Mac / tablet (vanaf 1000 px breed), inklapbaar onderpaneel (pijl ▾) op telefoon. De kaart blijft zichtbaar met haar lagen (ondergrond, dieptes, tonnen, AIS) en kadert zichzelf bij elke stap: boot en alarmcirkel (ongeveer 70 % van de vrije ruimte, nooit onder het paneel); ze kadert opnieuw als je de ketting wijzigt of de boot uit beeld raakt. Tekening op schaal: anker, zwaaicirkel (volle lijn), achtersteven-cirkel (fijn stippellijntje), alarmgrens (streeplijn, rood bij alarm), ketting, romp in koersrichting, spoor van de posities, bestreken sector, windpijl (als de gegevens recent zijn) en schaal in meters. Bij alarm worden cirkel en boot rood, met een pijl en de afstand buiten de grens. Verschuif of zoom je de kaart zelf, dan pauzeert de automatische kadrering: “Terug naar het ankerplaats” hervat ze (de knop ⌖ ook). Je kunt het ankersymbool slepen om de positie te corrigeren (bevestiging gevraagd) en de greep ◉ op de rode cirkel om de ketting in te stellen. Zonder netwerk toont de kaart een effen achtergrond met cirkel en schaal. Verlaat je het tabblad, dan loopt de wacht door; de indicator in Direct brengt je terug naar de kaart. “Anker lichten” stopt de wacht en geeft de kaart haar gewone gedrag terug.", "Everything happens ON THE CHART. The ⚓ button (or “Settings › Anchor watch”) opens the Chart tab with the assistant panel on top: a right-hand side panel on Mac / tablet (from 1000 px wide), a collapsible bottom sheet (▾ arrow) on a phone. The chart stays visible with its layers (base map, depths, marks, AIS) and frames itself at each step to show the boat and the alarm circle (about 70 % of the free area, never under the panel); it reframes if you change the chain or if the boat leaves the frame. Drawn to scale: anchor, swinging circle (solid), stern circle (fine dotted), alarm limit (dashed, red in alarm), chain, hull oriented to the heading, track of positions, swept sector, wind arrow (when the data is fresh) and a scale bar in metres. In alarm the circle and the boat turn red with an arrow and the overshoot distance. If you pan or zoom the chart yourself, automatic framing pauses: “Recentre on the anchorage” resumes it (so does the ⌖ button). You can drag the anchor icon to correct its position (a confirmation is asked) and the ◉ handle on the red circle to set the chain. Without a network the chart shows a plain background with the circle and the scale. If you leave the tab, the watch goes on; the indicator on Live brings you back to the chart. “Raise anchor” stops the watch and gives the chart its usual behaviour back.", "Alles passiert AUF DER KARTE. Die ⚓-Taste (oder „Einstellungen › Ankerwache“) öffnet den Reiter Karte mit dem Assistenten-Bedienfeld darüber: seitliches Bedienfeld rechts auf Mac / Tablet (ab 1000 px Breite), einklappbares Bedienfeld unten (Pfeil ▾) auf dem Telefon. Die Karte bleibt mit ihren Ebenen (Grundkarte, Tiefen, Seezeichen, AIS) sichtbar und rahmt sich bei jedem Schritt selbst, um Boot und Alarmkreis zu zeigen (etwa 70 % der freien Fläche, nie unter dem Bedienfeld); sie rahmt neu, wenn du die Kette änderst oder das Boot den Ausschnitt verlässt. Maßstabsgetreu gezeichnet: Anker, Schwojekreis (durchgezogen), Heckkreis (fein gepunktet), Alarmgrenze (gestrichelt, bei Alarm rot), Kette, Rumpf in Kursrichtung, Spur der Positionen, überstrichener Sektor, Windpfeil (wenn die Daten aktuell sind) und Maßstab in Metern. Bei Alarm werden Kreis und Boot rot, mit Pfeil und Überschreitung in Metern. Verschiebst oder zoomst du die Karte selbst, pausiert die automatische Rahmung: „Auf den Ankerplatz zentrieren“ setzt sie fort (die Taste ⌖ ebenfalls). Du kannst das Ankersymbol ziehen, um die Position zu korrigieren (Bestätigung erforderlich), und den Griff ◉ am roten Kreis, um die Kette einzustellen. Ohne Netz zeigt die Karte einen einfarbigen Hintergrund mit Kreis und Maßstab. Verlässt du den Reiter, läuft die Wache weiter; die Anzeige im Live-Reiter führt zur Karte zurück. „Anker lichten“ beendet die Wache und gibt der Karte ihr gewohntes Verhalten zurück.", "Todo ocurre EN EL MAPA. El botón ⚓ (o «Ajustes › Vigilancia de fondeo») abre la pestaña Mapa con el panel del asistente encima: panel lateral derecho en Mac / tableta (desde 1000 px de ancho), hoja inferior plegable (flecha ▾) en el teléfono. El mapa sigue visible con sus capas (fondo, profundidades, balizas, AIS) y se encuadra solo en cada paso para mostrar el barco y el círculo de alarma (hacia el 70 % de la zona libre, nunca bajo el panel); se reencuadra si cambias la cadena o si el barco sale del encuadre. Dibujo a escala: ancla, círculo de borneo (trazo continuo), círculo de popa (punteado fino), límite de alarma (discontinuo, rojo en alarma), cadena, casco orientado al rumbo, rastro de posiciones, sector recorrido, flecha de viento (si el dato es reciente) y escala en metros. En alarma, el círculo y el barco pasan a rojo con una flecha y la distancia sobrepasada. Si mueves o amplías el mapa a mano, el encuadre automático se pausa: «Recentrar en el fondeo» lo reanuda (el botón ⌖ también). Puedes arrastrar el icono del ancla para corregir su posición (se pide confirmación) y el tirador ◉ del círculo rojo para ajustar la cadena. Sin red, el mapa se muestra sobre fondo liso con el círculo y la escala. Si sales de la pestaña, la vigilancia continúa; el indicador de En vivo te devuelve al mapa. «Levar el ancla» detiene la vigilancia y devuelve al mapa su comportamiento habitual."],
+   ["Tout se passe SUR LA CARTE. Le bouton ⚓ (ou « Réglages › Veille au mouillage ») ouvre l'onglet Carte avec le panneau de l'assistant par-dessus : panneau latéral droit sur Mac / tablette (à partir de 1000 px de large), feuille basse repliable (flèche ▾) sur téléphone. La carte reste visible avec ses couches (fonds, profondeurs, balises, AIS) et se cadre toute seule à chaque étape pour montrer le bateau et le cercle d'alarme (environ 70 % de la zone libre, jamais sous le panneau) ; elle se recadre si tu changes la chaîne ou si le bateau sort du cadre. Dessin à l'échelle : ancre, cercle d'évitage (trait plein), cercle de poupe (pointillé fin), limite d'alarme (tireté, rouge en alarme), chaîne, coque du bateau orientée au cap, trace des positions, secteur parcouru, flèche du vent (si la donnée est récente) et échelle en mètres. En alarme, le cercle et le bateau passent au rouge avec une flèche et la distance de dépassement. Si tu déplaces ou zoomes la carte à la main, le cadrage automatique se met en pause : « Recentrer sur le mouillage » le reprend (le bouton ⌖ aussi). Tu peux glisser le pictogramme d'ancre pour corriger sa position (une confirmation est demandée) et la poignée ◉ du cercle rouge pour régler la chaîne. Sans réseau, la carte s'affiche sur fond uni avec le cercle et l'échelle. Si tu quittes l'onglet, la veille continue ; l'indicateur du Direct ramène à la carte. « Lever l'ancre » arrête la veille et rend la carte à son comportement habituel. Vue 3D (option « Vue : 2D / 3D » du panneau, désactivée par défaut) : la carte passe en perspective, le cercle d'alarme et le bateau (coque en volume, orientée au cap) restent entiers dans la zone libre ; glisse pour tourner autour de l'ancre, pince ou molette pour zoomer, « Recentrer » rétablit la vue. Le déplacement de l'ancre et la poignée de rayon sont réservés à la vue 2D (un appui dessus propose de repasser en 2D). En 3D, le fond de carte est remplacé par un plan d'eau quadrillé à l'échelle (pas de tuiles) ; les calculs et l'alarme ne dépendent pas de l'affichage.", "Alles gebeurt OP DE KAART. De ⚓-knop (of “Instellingen › Ankerwacht”) opent het tabblad Kaart met het paneel van de assistent erboven: zijpaneel rechts op Mac / tablet (vanaf 1000 px breed), inklapbaar onderpaneel (pijl ▾) op telefoon. De kaart blijft zichtbaar met haar lagen (ondergrond, dieptes, tonnen, AIS) en kadert zichzelf bij elke stap: boot en alarmcirkel (ongeveer 70 % van de vrije ruimte, nooit onder het paneel); ze kadert opnieuw als je de ketting wijzigt of de boot uit beeld raakt. Tekening op schaal: anker, zwaaicirkel (volle lijn), achtersteven-cirkel (fijn stippellijntje), alarmgrens (streeplijn, rood bij alarm), ketting, romp in koersrichting, spoor van de posities, bestreken sector, windpijl (als de gegevens recent zijn) en schaal in meters. Bij alarm worden cirkel en boot rood, met een pijl en de afstand buiten de grens. Verschuif of zoom je de kaart zelf, dan pauzeert de automatische kadrering: “Terug naar het ankerplaats” hervat ze (de knop ⌖ ook). Je kunt het ankersymbool slepen om de positie te corrigeren (bevestiging gevraagd) en de greep ◉ op de rode cirkel om de ketting in te stellen. Zonder netwerk toont de kaart een effen achtergrond met cirkel en schaal. Verlaat je het tabblad, dan loopt de wacht door; de indicator in Direct brengt je terug naar de kaart. “Anker lichten” stopt de wacht en geeft de kaart haar gewone gedrag terug. 3D-weergave (optie « Weergave: 2D / 3D » in het paneel, standaard uit): de kaart gaat in perspectief, de alarmcirkel en de boot (romp in volume, op koers gericht) blijven volledig in beeld; sleep om rond het anker te draaien, knijp of gebruik het wiel om te zoomen, « Terug naar het ankerplaats » herstelt de weergave. Het anker verplaatsen en de straalgreep kunnen alleen in 2D (een tik erop stelt voor terug te gaan naar 2D). In 3D vervangt een geschaald raster van water de kaartachtergrond (geen tegels); berekeningen en alarm hangen niet af van de weergave.", "Everything happens ON THE CHART. The ⚓ button (or “Settings › Anchor watch”) opens the Chart tab with the assistant panel on top: a right-hand side panel on Mac / tablet (from 1000 px wide), a collapsible bottom sheet (▾ arrow) on a phone. The chart stays visible with its layers (base map, depths, marks, AIS) and frames itself at each step to show the boat and the alarm circle (about 70 % of the free area, never under the panel); it reframes if you change the chain or if the boat leaves the frame. Drawn to scale: anchor, swinging circle (solid), stern circle (fine dotted), alarm limit (dashed, red in alarm), chain, hull oriented to the heading, track of positions, swept sector, wind arrow (when the data is fresh) and a scale bar in metres. In alarm the circle and the boat turn red with an arrow and the overshoot distance. If you pan or zoom the chart yourself, automatic framing pauses: “Recentre on the anchorage” resumes it (so does the ⌖ button). You can drag the anchor icon to correct its position (a confirmation is asked) and the ◉ handle on the red circle to set the chain. Without a network the chart shows a plain background with the circle and the scale. If you leave the tab, the watch goes on; the indicator on Live brings you back to the chart. “Raise anchor” stops the watch and gives the chart its usual behaviour back. 3D view (« View: 2D / 3D » option in the panel, off by default): the map switches to perspective, with the alarm circle and the boat (hull in volume, oriented to the heading) kept whole in the free area; drag to rotate around the anchor, pinch or use the wheel to zoom, « Recentre on the anchorage » restores the view. Moving the anchor and the radius handle are 2D only (a tap on them offers to go back to 2D). In 3D the map background is replaced by a scaled water grid (no tiles); calculations and the alarm do not depend on the display.", "Alles passiert AUF DER KARTE. Die ⚓-Taste (oder „Einstellungen › Ankerwache“) öffnet den Reiter Karte mit dem Assistenten-Bedienfeld darüber: seitliches Bedienfeld rechts auf Mac / Tablet (ab 1000 px Breite), einklappbares Bedienfeld unten (Pfeil ▾) auf dem Telefon. Die Karte bleibt mit ihren Ebenen (Grundkarte, Tiefen, Seezeichen, AIS) sichtbar und rahmt sich bei jedem Schritt selbst, um Boot und Alarmkreis zu zeigen (etwa 70 % der freien Fläche, nie unter dem Bedienfeld); sie rahmt neu, wenn du die Kette änderst oder das Boot den Ausschnitt verlässt. Maßstabsgetreu gezeichnet: Anker, Schwojekreis (durchgezogen), Heckkreis (fein gepunktet), Alarmgrenze (gestrichelt, bei Alarm rot), Kette, Rumpf in Kursrichtung, Spur der Positionen, überstrichener Sektor, Windpfeil (wenn die Daten aktuell sind) und Maßstab in Metern. Bei Alarm werden Kreis und Boot rot, mit Pfeil und Überschreitung in Metern. Verschiebst oder zoomst du die Karte selbst, pausiert die automatische Rahmung: „Auf den Ankerplatz zentrieren“ setzt sie fort (die Taste ⌖ ebenfalls). Du kannst das Ankersymbol ziehen, um die Position zu korrigieren (Bestätigung erforderlich), und den Griff ◉ am roten Kreis, um die Kette einzustellen. Ohne Netz zeigt die Karte einen einfarbigen Hintergrund mit Kreis und Maßstab. Verlässt du den Reiter, läuft die Wache weiter; die Anzeige im Live-Reiter führt zur Karte zurück. „Anker lichten“ beendet die Wache und gibt der Karte ihr gewohntes Verhalten zurück. 3D-Ansicht (Option « Ansicht: 2D / 3D » im Panel, standardmäßig aus): die Karte wechselt in die Perspektive, Alarmkreis und Boot (Rumpf als Volumen, nach dem Kurs ausgerichtet) bleiben vollständig im freien Bereich; zum Drehen um den Anker ziehen, zum Zoomen pinchen oder das Mausrad nutzen, « Auf den Ankerplatz zentrieren » stellt die Ansicht wieder her. Ankerverschiebung und Radiusgriff gibt es nur in 2D (ein Tipp darauf bietet den Wechsel zu 2D an). In 3D ersetzt ein maßstäbliches Wasserraster den Kartenhintergrund (keine Kacheln); Berechnungen und Alarm hängen nicht von der Anzeige ab.", "Todo ocurre EN EL MAPA. El botón ⚓ (o «Ajustes › Vigilancia de fondeo») abre la pestaña Mapa con el panel del asistente encima: panel lateral derecho en Mac / tableta (desde 1000 px de ancho), hoja inferior plegable (flecha ▾) en el teléfono. El mapa sigue visible con sus capas (fondo, profundidades, balizas, AIS) y se encuadra solo en cada paso para mostrar el barco y el círculo de alarma (hacia el 70 % de la zona libre, nunca bajo el panel); se reencuadra si cambias la cadena o si el barco sale del encuadre. Dibujo a escala: ancla, círculo de borneo (trazo continuo), círculo de popa (punteado fino), límite de alarma (discontinuo, rojo en alarma), cadena, casco orientado al rumbo, rastro de posiciones, sector recorrido, flecha de viento (si el dato es reciente) y escala en metros. En alarma, el círculo y el barco pasan a rojo con una flecha y la distancia sobrepasada. Si mueves o amplías el mapa a mano, el encuadre automático se pausa: «Recentrar en el fondeo» lo reanuda (el botón ⌖ también). Puedes arrastrar el icono del ancla para corregir su posición (se pide confirmación) y el tirador ◉ del círculo rojo para ajustar la cadena. Sin red, el mapa se muestra sobre fondo liso con el círculo y la escala. Si sales de la pestaña, la vigilancia continúa; el indicador de En vivo te devuelve al mapa. «Levar el ancla» detiene la vigilancia y devuelve al mapa su comportamiento habitual. Vista 3D (opción « Vista: 2D / 3D » del panel, desactivada por defecto): el mapa pasa a perspectiva, el círculo de alarma y el barco (casco en volumen, orientado al rumbo) permanecen enteros en la zona libre; arrastra para girar alrededor del ancla, pellizca o usa la rueda para ampliar, « Recentrar en el fondeo » restablece la vista. Mover el ancla y el tirador del radio solo están en 2D (un toque sobre ellos propone volver a 2D). En 3D el fondo del mapa se sustituye por una cuadrícula de agua a escala (sin teselas); los cálculos y la alarma no dependen de la visualización."],
    ["Le bouton ⚓ de la carte (ou « Réglages › Veille au mouillage ») ouvre l'assistant en trois étapes. 1) « Ancre au fond » : appuie quand l'ancre touche le fond ; l'appli enregistre la position de l'ANCRE (position GPS décalée de la distance étrave–GPS dans l'axe du cap ; sans cap, la position GPS), la profondeur du sondeur (modifiable) et l'heure. 2) « Chaîne filée » : règle la longueur de chaîne avec −5 −1 +1 +5 ; le ratio s'affiche en direct. 3) « Ancre crochée » : démarre la surveillance. Les réglages du bateau (longueur, étrave–GPS, davier, chaîne à bord) ne sont demandés qu'au premier mouillage. Le mode « rayon simple » reste disponible dans la fiche ⚓.","De ⚓-knop op de kaart (of “Instellingen › Ankerwacht”) opent de assistent in drie stappen. 1) “Anker op de bodem”: tik zodra het anker de bodem raakt; de app legt de positie van het ANKER vast (GPS-positie verschoven met de afstand voorsteven–GPS in de koerslijn; zonder koers de GPS-positie), de diepte van de dieptemeter (aanpasbaar) en het tijdstip. 2) “Ketting uit”: stel de kettinglengte in met −5 −1 +1 +5; de verhouding verschijnt direct. 3) “Anker gehapt”: start de bewaking. De bootgegevens (lengte, voorsteven–GPS, kluis, ketting aan boord) worden alleen bij het eerste ankeren gevraagd. De eenvoudige modus met vaste straal blijft beschikbaar in het ⚓-venster.","The ⚓ button on the chart (or “Settings › Anchor watch”) opens the three-step assistant. 1) “Anchor on the bottom”: tap when the anchor touches the bottom; the app records the ANCHOR position (GPS position offset by the bow–GPS distance along the heading; without a heading, the GPS position), the sounder depth (editable) and the time. 2) “Chain out”: set the chain length with −5 −1 +1 +5; the ratio is shown live. 3) “Anchor set”: starts the watch. Boat settings (length, bow–GPS, bow roller, chain on board) are asked only at the first anchorage. The simple-radius mode remains available in the ⚓ panel.","Die ⚓-Taste auf der Karte (oder „Einstellungen › Ankerwache“) öffnet den Assistenten in drei Schritten. 1) „Anker am Grund“: tippe, wenn der Anker den Grund berührt; die App speichert die Position des ANKERS (GPS-Position, um den Abstand Bug–GPS in Kursrichtung versetzt; ohne Kurs die GPS-Position), die Echolot-Tiefe (änderbar) und die Uhrzeit. 2) „Kette gesteckt“: stelle die Kettenlänge mit −5 −1 +1 +5 ein; das Verhältnis wird live angezeigt. 3) „Anker eingefahren“: startet die Überwachung. Die Bootsdaten (Länge, Bug–GPS, Ankerrolle, Kette an Bord) werden nur beim ersten Ankern abgefragt. Der einfache Radius-Modus bleibt im ⚓-Fenster verfügbar.","El botón ⚓ de la carta (o «Ajustes › Vigilancia de fondeo») abre el asistente en tres pasos. 1) «Ancla en el fondo»: pulsa cuando el ancla toque el fondo; la app guarda la posición del ANCLA (posición GPS desplazada la distancia proa–GPS en el eje del rumbo; sin rumbo, la posición GPS), la profundidad de la sonda (editable) y la hora. 2) «Cadena filada»: ajusta la longitud de cadena con −5 −1 +1 +5; la relación se muestra en directo. 3) «Ancla clavada»: inicia la vigilancia. Los datos del barco (eslora, proa–GPS, escobén, cadena a bordo) solo se piden en el primer fondeo. El modo de radio simple sigue disponible en la ficha ⚓."],
    ["Formules (chaîne tendue, cas le plus défavorable). h = profondeur + hauteur du davier. Portée horizontale = √(chaîne² − h²). Ratio = chaîne ÷ h. Rayon d'évitage (antenne GPS) = portée + distance étrave–GPS. Rayon de la poupe = portée + longueur du bateau. Limite de dérapage = rayon d'évitage + marge (10 m par défaut, ou la précision du GPS si elle est connue et plus grande). Exemple : profondeur 6 m, davier 1 m, chaîne 35 m, étrave–GPS 9 m : portée √(35² − 7²) = 34,29 m ; évitage 43,29 m ; limite 53,29 m ; ratio 5,0. Option « sans la profondeur » : rayon = chaîne + étrave–GPS. Si la chaîne est plus courte que h, elle ne touche pas le fond : il faut en filer plus.","Formules (gespannen ketting, ongunstigste geval). h = diepte + hoogte van de kluis. Horizontaal bereik = √(ketting² − h²). Verhouding = ketting ÷ h. Zwaaistraal (GPS-antenne) = bereik + afstand voorsteven–GPS. Straal van de achtersteven = bereik + lengte van de boot. Krablimiet = zwaaistraal + marge (standaard 10 m, of de GPS-nauwkeurigheid als die bekend en groter is). Voorbeeld: diepte 6 m, kluis 1 m, ketting 35 m, voorsteven–GPS 9 m: bereik √(35² − 7²) = 34,29 m; zwaaistraal 43,29 m; limiet 53,29 m; verhouding 5,0. Optie “zonder diepte”: straal = ketting + voorsteven–GPS. Is de ketting korter dan h, dan raakt ze de bodem niet: er moet meer uit.","Formulas (taut chain, worst case). h = depth + height of the bow roller. Horizontal reach = √(chain² − h²). Ratio = chain ÷ h. Swinging radius (GPS antenna) = reach + bow–GPS distance. Stern radius = reach + boat length. Drag limit = swinging radius + margin (10 m by default, or the GPS accuracy if known and larger). Example: depth 6 m, bow roller 1 m, chain 35 m, bow–GPS 9 m: reach √(35² − 7²) = 34.29 m; swinging radius 43.29 m; limit 53.29 m; ratio 5.0. “Without depth” option: radius = chain + bow–GPS. If the chain is shorter than h it does not reach the bottom: pay out more.","Formeln (gespannte Kette, ungünstigster Fall). h = Tiefe + Höhe der Ankerrolle. Horizontale Reichweite = √(Kette² − h²). Verhältnis = Kette ÷ h. Schwojeradius (GPS-Antenne) = Reichweite + Abstand Bug–GPS. Heckradius = Reichweite + Bootslänge. Slip-Grenze = Schwojeradius + Reserve (standardmäßig 10 m oder die GPS-Genauigkeit, wenn bekannt und größer). Beispiel: Tiefe 6 m, Ankerrolle 1 m, Kette 35 m, Bug–GPS 9 m: Reichweite √(35² − 7²) = 34,29 m; Schwojeradius 43,29 m; Grenze 53,29 m; Verhältnis 5,0. Option „ohne Tiefe“: Radius = Kette + Bug–GPS. Ist die Kette kürzer als h, erreicht sie den Grund nicht: mehr Kette stecken.","Fórmulas (cadena tensa, caso más desfavorable). h = profundidad + altura del escobén. Alcance horizontal = √(cadena² − h²). Relación = cadena ÷ h. Radio de borneo (antena GPS) = alcance + distancia proa–GPS. Radio de la popa = alcance + eslora. Límite de garreo = radio de borneo + margen (10 m por defecto, o la precisión del GPS si se conoce y es mayor). Ejemplo: profundidad 6 m, escobén 1 m, cadena 35 m, proa–GPS 9 m: alcance √(35² − 7²) = 34,29 m; borneo 43,29 m; límite 53,29 m; relación 5,0. Opción «sin la profundidad»: radio = cadena + proa–GPS. Si la cadena es más corta que h, no llega al fondo: hay que filar más."],
    ["Repères de ratio (usages de plaisance, pas une règle) : environ 3:1 par temps calme, 5:1 usuel, 7:1 par vent fort. Choisis ton ratio cible dans les réglages ; l'appli te donne la longueur de chaîne correspondante. Une chaîne plus longue réduit l'effort sur l'ancre mais agrandit le cercle d'évitage : vérifie la place disponible, les voisins et les dangers.","Richtlijnen voor de verhouding (gebruik in de pleziervaart, geen regel): ongeveer 3:1 bij windstil weer, 5:1 gebruikelijk, 7:1 bij harde wind. Kies je doelverhouding in de instellingen; de app geeft de bijbehorende kettinglengte. Meer ketting vermindert de kracht op het anker maar vergroot de zwaaicirkel: controleer de ruimte, de buren en de gevaren.","Ratio guides (cruising customs, not a rule): about 3:1 in calm weather, 5:1 usual, 7:1 in strong wind. Choose your target ratio in the settings; the app gives the matching chain length. More chain lowers the load on the anchor but enlarges the swinging circle: check the room, your neighbours and the hazards.","Richtwerte für das Verhältnis (Gebrauch in der Sportschifffahrt, keine Regel): etwa 3:1 bei Flaute, 5:1 üblich, 7:1 bei starkem Wind. Wähle dein Zielverhältnis in den Einstellungen; die App nennt die passende Kettenlänge. Mehr Kette entlastet den Anker, vergrößert aber den Schwojekreis: prüfe Platz, Nachbarn und Gefahren.","Referencias de relación (usos de náutica de recreo, no una regla): unos 3:1 con calma, 5:1 habitual, 7:1 con viento fuerte. Elige tu relación objetivo en los ajustes; la app da la longitud de cadena correspondiente. Más cadena reduce el esfuerzo sobre el ancla pero agranda el círculo de borneo: comprueba el espacio, los vecinos y los peligros."],
