@@ -441,19 +441,17 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief .dial.stale .big,.lk-relief .dial.stale .dnum{fill:var(--dl-hubl);opacity:.6}
 .lk-relief .dial text.dlab{fill:var(--dl-hubl)}
 .lk-relief .dial .dHubT text{stroke:none}
-.lk-relief .dial .hlA{font-size:9px!important;transform:translateY(6px);fill:var(--dl-hubl)!important}
-.lk-relief .dial .dAsv{font-size:30px!important;transform:translateY(-6px);fill:var(--dl-a2)!important;stroke-width:2px}
-.lk-relief[data-theme=night] .dial .dAsv{fill:#9ADBF8!important}
-.lk-relief[data-theme=red] .dial .dAsv{fill:#FF9A8C!important}
-.lk-relief .dial .hlV{font-size:9px!important;transform:translateY(-14px);fill:var(--dl-hubl)!important}
-.lk-relief .dial .dTsv{font-size:24px!important;transform:translateY(-27px);fill:var(--dl-hubt)!important;stroke-width:2px}
-.lk-relief .dial .hlN{font-size:8.5px!important;transform:translateY(-33px);fill:var(--dl-hubl)!important}
 .dial .cpV{font-size:40px;font-weight:700;fill:var(--tx);stroke:none}
 .dial .cpL{font-size:10.5px;fill:var(--mut);font-family:system-ui;font-weight:600;letter-spacing:.02em}
 .dial .cpR{font-size:11px;fill:var(--tx);font-weight:700;font-family:var(--num)}
 .dial .cpR.rl{font-family:system-ui;font-weight:600;font-size:9.5px;fill:var(--mut)}
 .lk-relief .dial .cpV{fill:var(--dl-hubt);stroke:none;filter:none}.lk-relief .dial .cpL,.lk-relief .dial .cpR.rl{fill:var(--dl-hubl)}.lk-relief .dial .cpR{fill:var(--dl-hubt)}
 .dial.stale .cpV{opacity:.55}
+.dial .wLab{font-size:9.5px;font-weight:600;font-family:system-ui;fill:var(--mut)}.dial .wUn{font-size:8.5px;font-weight:600;font-family:system-ui;fill:var(--mut)}
+.dial .wVal{font-size:24px;font-weight:700;font-family:var(--num);fill:var(--tx);stroke:none}.dial .wVal.dAsv{fill:var(--wind)}
+.lk-relief .dial .wLab,.lk-relief .dial .wUn{fill:var(--dl-hubl)}.lk-relief .dial .wVal{fill:var(--dl-hubt);stroke:none}.lk-relief .dial .wVal.dAsv{fill:var(--dl-a2)}
+.lk-relief[data-theme=night] .dial .wVal.dAsv{fill:#9ADBF8}.lk-relief[data-theme=red] .dial .wVal.dAsv{fill:#FF9A8C}
+.dial.nohull .wHull{display:none}.dial.stale .wVal{opacity:.55}
 .lk-relief .dial .ltb text{stroke:none}
 .lk-relief .dial .dArcS,.lk-relief .dial .dArcP{stroke-width:7}
 .lk-relief .dial .needle.dAw,.lk-relief .dial .needle.dTw{will-change:transform}
@@ -5715,27 +5713,30 @@ function rlWindFace(){   // cadran relief : graduations fines, repères majeurs 
   return`<path d="${a5}" stroke="var(--dl-tk)" stroke-width="1.1" opacity=".75" fill="none"/><path d="${a10}" stroke="var(--dl-tk)" stroke-width="1.6" fill="none"/><path d="${a30}" stroke="var(--dl-tkm)" stroke-width="3" stroke-linecap="round" fill="none"/>${t}`;
 }
 /* aiguille « lame » à deux faces (claire / sombre) + pastille portant la lettre ; ombre décalée (pas de filtre sur la partie qui tourne) */
-const rlBlade=(tip,hw,c1,c2,cy,ab,at)=>`<g class="rl-only"><path d="M${150+4} ${tip+6}L${150+hw+4} 156L${150-hw+4} 156Z" fill="#000" opacity=".32"/><path d="M150 ${tip}L${150+hw} 150L150 158Z" fill="var(${c2})"/><path d="M150 ${tip}L${150-hw} 150L150 158Z" fill="var(${c1})"/><path d="M150 ${tip}L${150+hw} 150L150 158L${150-hw} 150Z" fill="none" stroke="var(--dl-ln)" stroke-width=".9" stroke-linejoin="round"/><g class="ltb"><circle cx="150" cy="${cy}" r="9.5" fill="var(${ab})" stroke="var(--dl-ln)" stroke-width="1"/><circle cx="150" cy="${cy}" r="8.2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><text class="lt" data-cy="${cy}" x="150" y="${cy+4.7}" text-anchor="middle" style="font:800 13px var(--num);fill:var(${at});stroke:none"></text></g></g>`;
+const rlBlade=(tip,hw,c1,c2,cy,ab,at,yw,yb)=>`<g class="rl-only"><path d="M${150+3} ${tip+4}L${150+hw+3} ${yw+3}L${150+3} ${yb+3}Z" fill="#000" opacity=".32"/><path d="M150 ${tip}L${150+hw} ${yw}L150 ${yb}Z" fill="var(${c2})"/><path d="M150 ${tip}L${150-hw} ${yw}L150 ${yb}Z" fill="var(${c1})"/><path d="M150 ${tip}L${150+hw} ${yw}L150 ${yb}L${150-hw} ${yw}Z" fill="none" stroke="var(--dl-ln)" stroke-width=".9" stroke-linejoin="round"/><g class="ltb"><circle cx="150" cy="${cy}" r="9.5" fill="var(${ab})" stroke="var(--dl-ln)" stroke-width="1"/><circle cx="150" cy="${cy}" r="8.2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><text class="lt" data-cy="${cy}" x="150" y="${cy+4.7}" text-anchor="middle" style="font:800 13px var(--num);fill:var(${at});stroke:none"></text></g></g>`;
+/* bateau du cadran de vent : coque entière en volume, étrave en haut, bords bâbord rouge / tribord vert ; masqué si trop petit (< 40 px de long) */
+const BOATW=`<g class="wHull"><g class="cl-only"><path d="M150 98C163 112 168 140 167 168C167 190 162 202 158 206L142 206C138 202 133 190 133 168C132 140 137 112 150 98Z" fill="var(--mut)" fill-opacity=".22" stroke="var(--mut)" stroke-width="1.4"/><path d="M150 112V196" stroke="var(--mut)" stroke-opacity=".5"/></g><g class="rl-only"><path d="M154 102C167 116 172 142 171 170C171 192 166 204 162 210L146 210C142 206 137 194 137 170C136 142 141 116 154 102Z" fill="#000" opacity=".3"/><path d="M150 98C163 112 168 140 167 168C167 190 162 202 158 206L142 206C138 202 133 190 133 168C132 140 137 112 150 98Z" fill="url(#gHullR)" stroke="var(--dl-hs)" stroke-width="1.2"/><path d="M150 98C137 112 132 140 133 168C133 190 138 202 142 206" fill="none" stroke="var(--port)" stroke-width="2.6" stroke-linecap="round"/><path d="M150 98C163 112 168 140 167 168C167 190 162 202 158 206" fill="none" stroke="var(--stbd)" stroke-width="2.6" stroke-linecap="round"/><path d="M150 114V198" stroke="var(--dl-hs)" stroke-opacity=".55" stroke-width="1"/><path d="M141 140C141 128 145 118 148 112" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/></g></g>`;
+/* fenêtre gravée (vent apparent à gauche, vrai à droite) : x0 = bord gauche, largeur 48, y 126..178 */
+const WINW=x=>`<g class="cl-only"><rect x="${x}" y="126" width="48" height="52" rx="9" fill="var(--surf2)" fill-opacity=".55" stroke="var(--line)" stroke-width="1.2"/></g><g class="rl-only"><rect x="${x}" y="128.5" width="48" height="52" rx="9" fill="#000" opacity=".28"/><rect x="${x-1.5}" y="124.5" width="51" height="55" rx="10.5" fill="url(#gBez)"/><rect x="${x}" y="126" width="48" height="52" rx="9" fill="url(#gHubR)"/><rect x="${x}" y="126" width="48" height="52" rx="9" fill="none" stroke="url(#gInset)" stroke-width="2.6"/><path d="M${x+4} 146Q${x+4} 129 ${x+13} 129H${x+35}Q${x+44} 129 ${x+44} 146Q${x+24} 138 ${x+4} 146Z" fill="url(#gGlassR)" pointer-events="none"/></g>`;
+
 /* 1. Vent : cap, vitesse fond, vent apparent / vrai */
 function mkWind(root){
   root.innerHTML=SVG(' stale',`${FACE(146)}<g class="dArcs" style="filter:url(#fGlow)"><path class="dArcS" d="${arcPath(138,25,110)}" fill="none" stroke="var(--stbd)" stroke-width="5" stroke-linecap="round" opacity=".95"/><path class="dArcP" d="${arcPath(138,-110,-25)}" fill="none" stroke="var(--port)" stroke-width="5" stroke-linecap="round" opacity=".95"/></g>
-   <g class="dNoGo"></g>${BOATTOP}<g class="dRing cl-only">${staticFace()}</g><g class="rl-only">${rlWindFace()}</g><path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>
+   <g class="dNoGo"></g>${BOATW}${WINW(80)}${WINW(172)}<g class="dRing cl-only">${staticFace()}</g><g class="rl-only">${rlWindFace()}</g><path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>
    <defs><linearGradient id="gAwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".35" stop-color="var(--wind)"/><stop offset="1" stop-color="#14527f"/></linearGradient>
      <linearGradient id="gTwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe6ea"/><stop offset="1" stop-color="#8d9aa3"/></linearGradient></defs>
-   <g class="dAw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 84 Q150 86 148.4 84 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 80" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px" data-cy="48">A</text></g>${rlBlade(22,14,'--dl-a1','--dl-a2',41,'--dl-ab','--dl-at')}</g>
-   <g class="dTw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 80 Q150 82 148.6 80 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 76" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(30,11,'--dl-t1','--dl-t2',64,'--dl-tb','--dl-tt')}</g>
-   <g class="rl-only"><circle cx="150" cy="155" r="63" fill="#000" opacity=".5"/><circle cx="150" cy="150" r="61" fill="url(#gBez)"/><circle cx="150" cy="150" r="56.5" fill="url(#gHubR)"/><circle cx="150" cy="150" r="56.5" fill="none" stroke="url(#gInset)" stroke-width="3"/></g>
-   <text x="150" y="108" text-anchor="middle" class="dlab hlA" style="font-size:12px;fill:var(--wind)">vent apparent</text>
-   <text class="dAsv dnum" x="150" y="150" text-anchor="middle" style="font-size:44px;fill:var(--wind)">--</text>
-   <text x="150" y="172" text-anchor="middle" class="dlab hlV" style="font-size:12px">vent vrai</text>
-   <text class="dTsv dnum" x="150" y="212" text-anchor="middle" style="font-size:44px">--</text>
-   <text x="150" y="230" text-anchor="middle" class="dlab hlN" style="font-size:11px">nœuds</text>
+   <g class="dAw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 64 Q150 66 148.4 64 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 62" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px" data-cy="48">A</text></g>${rlBlade(14,13,'--dl-a1','--dl-a2',34,'--dl-ab','--dl-at',38,66)}</g>
+   <g class="dTw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 66 Q150 68 148.6 66 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 62" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(36,9,'--dl-t1','--dl-t2',56,'--dl-tb','--dl-tt',52,66)}</g>
+   <text x="104" y="139" text-anchor="middle" class="wLab hlA">apparent</text><text class="wVal dAsv" x="104" y="163" text-anchor="middle">--</text><text x="104" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
+   <text x="196" y="139" text-anchor="middle" class="wLab hlV">vrai</text><text class="wVal dTsv" x="196" y="163" text-anchor="middle">--</text><text x="196" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
    <g class="dSideA"><text class="dlab" x="338" y="8" text-anchor="end" style="font-size:10px">apparent</text><text class="dAv" x="338" y="31" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dAs" x="338" y="44" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
    <g class="dSideT"><text class="dlab" x="338" y="250" text-anchor="end" style="font-size:10px">vrai</text><text class="dTv" x="338" y="273" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dTs" x="338" y="286" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
    <g class="dCornS"><text class="dlab" x="-38" y="8" text-anchor="start" style="font-size:10px">vitesse fond</text><text class="dSogV" x="-38" y="31" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--tx)">--</text><text class="dlab" x="-38" y="44" text-anchor="start" style="font-size:10px">nœuds</text></g>
    <g class="dCornW"><text class="dStwV" x="-38" y="262" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--tx)">--</text><text class="dlab" x="-38" y="285" text-anchor="start" style="font-size:9.5px">vitesse surface</text><text class="dlab" x="-38" y="297" text-anchor="start" style="font-size:9.5px">nœuds</text></g>
    <g class="dCurG" transform="translate(-24 150)"><text class="dlab" x="-14" y="-21" text-anchor="start" style="font-size:9.5px">courant</text><g class="dCurA" opacity=".25"><path transform="scale(.58)" d="M0 -23 L9.5 -5 L3.4 -5 L3.4 23 L-3.4 23 L-3.4 -5 L-9.5 -5 Z" fill="var(--wind)" stroke="var(--tx)" stroke-opacity=".4" stroke-width="1.4"/></g><text class="dCur" x="-14" y="28" text-anchor="start" style="font-family:var(--num);font-size:10px;font-weight:600;fill:var(--wind)">--</text><text class="dCurD" x="-14" y="40" text-anchor="start" style="font-family:var(--num);font-size:9.5px;fill:var(--mut)"></text></g>`);
   const q=s=>root.querySelector(s);let dh=0;
+  const wv=(sel,t)=>{const e=q(sel);if(e.textContent!==t){e.textContent=t;e.style.fontSize=t.length>=4?'18px':'24px'}};
+  const hull=()=>{const w=root.getBoundingClientRect().width;q('svg').classList.toggle('nohull',w>0&&w*108/380<40)};if(window.ResizeObserver)new ResizeObserver(hull).observe(root);hull();
   return()=>{
     const h=hdgNow();
     q('svg').classList.toggle('stale',!fresh('aws')&&!fresh('tws'));
@@ -5750,9 +5751,9 @@ function mkWind(root){
         ok=true;q('.dCur').textContent=num(c)+' nds';q('.dCurD').textContent=c>=0.2?String(Math.round(dr)%360).padStart(3,'0')+'°':'';
         const A=q('.dCurA');A.setAttribute('transform','rotate('+(c>=0.2?((dr-D.hdg+360)%360):0).toFixed(0)+')');A.setAttribute('opacity',c>=0.2?1:.3)}
       if(!ok){q('.dCur').textContent='--';q('.dCurD').textContent='';q('.dCurA').setAttribute('opacity',.25)}}
-    q('.dAsv').textContent=fresh('aws')?num(D.aws):'--';q('.dTsv').textContent=fresh('tws')?num(D.tws):'--';
+    wv('.dAsv',fresh('aws')?num(D.aws):'--');wv('.dTsv',fresh('tws')?num(D.tws):'--');
     side(fresh('awa'),D.awa,'.dAv','.dAs');side(fresh('twa'),D.twa,'.dTv','.dTs');
-    q('.dAsv').textContent=fresh('aws')?num(D.aws):'--';q('.dTsv').textContent=fresh('tws')?num(D.tws):'--';
+    wv('.dAsv',fresh('aws')?num(D.aws):'--');wv('.dTsv',fresh('tws')?num(D.tws):'--');
     side(fresh('awa'),D.awa,'.dAv','.dAs');side(fresh('twa'),D.twa,'.dTv','.dTs');
     const ng=Math.max(0,Math.min(80,+cfg.noGo||0)),gE=q('.dNoGo');
     if(gE.dataset.n!==String(ng)){gE.dataset.n=String(ng);const a0=ng>0?ng:25;q('.dArcS').setAttribute('d',arcPath(138,a0,110));q('.dArcP').setAttribute('d',arcPath(138,-110,-a0));
@@ -5760,8 +5761,8 @@ function mkWind(root){
       else{const[xa,ya]=polar(104,-ng),[xb,yb]=polar(104,ng),[xc,yc]=polar(150,-ng),[xd,yd]=polar(150,ng);
         gE.innerHTML=`<path class="ngB" d="${arcPath(130,-ng,ng)}" fill="none" stroke="var(--bad)" stroke-width="26" opacity=".32"/>
         <path d="M${xa.toFixed(1)} ${ya.toFixed(1)}L${xc.toFixed(1)} ${yc.toFixed(1)}M${xb.toFixed(1)} ${yb.toFixed(1)}L${xd.toFixed(1)} ${yd.toFixed(1)}" stroke="var(--bad)" stroke-width="2.4" stroke-linecap="round"/>
-        <text x="${polar(80,-ng)[0].toFixed(1)}" y="${(polar(80,-ng)[1]+4).toFixed(1)}" text-anchor="middle" style="font-size:12px;fill:var(--bad);font-weight:600">${ng}°</text>
-        <text x="${polar(80,ng)[0].toFixed(1)}" y="${(polar(80,ng)[1]+4).toFixed(1)}" text-anchor="middle" style="font-size:12px;fill:var(--bad);font-weight:600">${ng}°</text>`}}
+        <text x="${polar(ng>55?97:80,-ng)[0].toFixed(1)}" y="${(polar(ng>55?97:80,-ng)[1]+4).toFixed(1)}" text-anchor="middle" style="font-size:12px;fill:var(--bad);font-weight:600">${ng}°</text>
+        <text x="${polar(ng>55?97:80,ng)[0].toFixed(1)}" y="${(polar(ng>55?97:80,ng)[1]+4).toFixed(1)}" text-anchor="middle" style="font-size:12px;fill:var(--bad);font-weight:600">${ng}°</text>`}}
     const nb=gE.querySelector('.ngB');if(nb)nb.setAttribute('opacity',fresh('twa')&&Math.abs(D.twa)<ng?'.7':'.32');
   };
 }
