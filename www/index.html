@@ -5187,6 +5187,10 @@ vent arrière|wind achter|downwind|vor dem Wind|viento en popa
 meilleur VMG au près|beste VMG aan de wind|best upwind VMG|bester VMG am Wind|mejor VMG de ceñida
 meilleur VMG portant|beste VMG voor de wind|best downwind VMG|bester VMG raumschots|mejor VMG de empopada
 O|W|W|W|O
+Houle 2|Deining 2|Swell 2|Dünung 2|Mar de fondo 2
+Houle 3|Deining 3|Swell 3|Dünung 3|Mar de fondo 3
+SO|ZW|SW|SW|SO
+NO|NW|NW|NW|NO
 E|O|E|O|E
 S|Z|S|S|S
 Angle mort au près : angle minimal au vent vrai (degrés, 0 = masqué)|Dode hoek aan de wind: minimale hoek met de ware wind (graden, 0 = verborgen)|No-go zone upwind: minimum angle to the true wind (degrees, 0 = hidden)|Toter Winkel am Wind: Mindestwinkel zum wahren Wind (Grad, 0 = ausgeblendet)|Ángulo muerto de ceñida: ángulo mínimo al viento real (grados, 0 = oculto)
@@ -8430,7 +8434,7 @@ function mkAtt3D(root,opts){
     g.fillText(S.ok?(pit>0.5?'tangage étrave haute':pit<-0.5?'tangage étrave basse':'tangage'):'',W*0.75,W*0.955);
     g.font=`${Math.round(W*0.032)}px system-ui`;g.textAlign='left';g.fillStyle=mut;g.fillText(S.vn,W*0.03,CL?W*0.05:W*0.06);
     g.textAlign='right';let yy=CL?W*0.05:W*0.06;
-    if(SEA.trains.length){for(const w of SEA.trains){g.fillText(`${w.n} ${w.h.toFixed(1)} m · ${w.T.toFixed(0)} s · ${cardR(w.dir)}`,W*0.97,yy);yy+=W*0.045}if(SEA.lbl)g.fillText(SEA.lbl+(SEA.src==='windy'?' · Windy':''),W*0.97,yy)}
+    if(SEA.trains.length){for(const w of SEA.trains){g.fillText(`${tr(w.n)} ${w.h.toFixed(1)} m · ${w.T.toFixed(0)} s · ${tr(cardR(w.dir))}`,W*0.97,yy);yy+=W*0.045}if(SEA.lbl)g.fillText(SEA.lbl+(SEA.src==='windy'?' · Windy':''),W*0.97,yy)}
     else g.fillText(SEA.err||(SEA.busy?'état de mer…':'mer calme'),W*0.97,yy);
     yy+=W*0.045;
     if(wxOn){g.fillText(`${WX.sunEl>-4?'soleil '+Math.max(0,Math.round(WX.sunEl))+'°':'nuit'} · nuages ${Math.round(WX.cloud*100)} %${WX.rain>0.05?' · pluie '+WX.rain.toFixed(1)+' mm':''}`,W*0.97,yy);yy+=W*0.045}
