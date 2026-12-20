@@ -16599,8 +16599,10 @@ const aisSos=m=>/^(970|972|974)/.test(String(m));
 function aisCalc(a){   // distance, relèvement, CPA / TCPA par rapport à notre bateau
   if(!fresh('lat')||!fresh('lon'))return null;
   const dy=(a.lat-D.lat)*60,dx=dLon(a.lon-D.lon)*Math.cos(D.lat*D2R)*60,dist=Math.hypot(dx,dy),brg=(Math.atan2(dx,dy)*R2D+360)%360;
-  const so=fresh('sog')&&fresh('cog')?D.sog:0,co=fresh('cog')?D.cog:0,st=a.sog||0,ct=a.cog==null?0:a.cog;
-  const vx=st*Math.sin(ct*D2R)-so*Math.sin(co*D2R),vy=st*Math.cos(ct*D2R)-so*Math.cos(co*D2R),v2=vx*vx+vy*vy;
+  const so=fresh('sog')&&fresh('cog')?D.sog:0,co=fresh('cog')?D.cog:0,st=a.sog||0,ct=a.cog!=null?a.cog:a.hdg;
+  if(ct==null&&st>=0.3)return{dist,brg,cpa:dist,tcpa:null,danger:false,alarm:false};   // cible qui avance sans route connue (COG « non disponible ») : pas de CPA inventé
+  const ct0=ct==null?0:ct;
+  const vx=st*Math.sin(ct0*D2R)-so*Math.sin(co*D2R),vy=st*Math.cos(ct0*D2R)-so*Math.cos(co*D2R),v2=vx*vx+vy*vy;
   let tcpa=null,cpa=dist;
   if(v2>0.01){const t=-(dx*vx+dy*vy)/v2;if(t>0){tcpa=t*60;cpa=Math.hypot(dx+vx*t,dy+vy*t)}}
   const danger=tcpa!=null&&tcpa<=aisC('aisTcpa')&&cpa<aisC('aisCpa')&&dist<12;
