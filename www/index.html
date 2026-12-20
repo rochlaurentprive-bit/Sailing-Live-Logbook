@@ -1477,99 +1477,129 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 #ancMsgB{position:fixed;left:10px;right:10px;top:calc(var(--sat,0px) + 8px);z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r);background:var(--card);color:var(--tx);border:1px solid var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px}
 #ancMsgB span{flex:1}
 #ancMsgB button{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;font-weight:700}
-#ancScr .asBody.adj .asMain{flex:0 0 130px;min-height:100px}
-#ancScr .asBody.adj .asSide{flex:1;min-height:0}
-html.as-open,html.as-open body{overflow:hidden}
-#ancScr{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;gap:6px;background:var(--bg);color:var(--tx);overflow:hidden;padding:calc(var(--sat,0px) + 6px) max(env(safe-area-inset-right),10px) calc(env(safe-area-inset-bottom) + 8px) max(env(safe-area-inset-left),10px)}
-.lk-relief #ancScr{background:var(--rl-bg)}
+/* Panneau de mouillage SUR la carte : feuille basse (téléphone) / panneau latéral droit (≥ 1000 px) */
+#mapStage.anc #ancStMap,#mapStage.anc #mapInfo{display:none!important}
+#ancScr{position:absolute;z-index:5;left:0;right:0;bottom:var(--ancB,0px);max-height:min(47%,400px);display:flex;flex-direction:column;gap:4px;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 8px);color:var(--tx);overflow:hidden;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.42)}
+.lk-relief #ancScr{background:linear-gradient(180deg,var(--rl-hi),var(--rl-mid));border-color:var(--rl-bd);box-shadow:0 -12px 32px rgba(0,0,0,.45),var(--rl-in);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #ancScr.hide{display:none}
+#ancScr.col{max-height:none}
+#ancScr.col #asBody,#ancScr.col #asAl,#ancScr.col #asAsk:not([hidden]){display:none}
 #ancScr .asTop{display:flex;align-items:center;gap:6px;min-height:48px;flex:none}
-#ancScr .asTop b{flex:1;font:700 18px var(--num);text-shadow:var(--rl-txt-sh,none)}
-#ancScr button.ic{width:48px;min-height:48px;height:48px;padding:0;font-size:20px;border-radius:14px}
-#ancScr #asAl{flex:none}
+#ancScr .asTop b{flex:1;min-width:0;font:700 17px var(--num);line-height:1.1;white-space:normal;overflow-wrap:anywhere;text-shadow:var(--rl-txt-sh,none)}
+#ancScr .asTop b i{font-style:normal;color:var(--acc)}
+#ancScr button.ic{width:44px;min-width:44px;min-height:44px;height:44px;padding:0;font-size:18px;border-radius:14px;flex:none}
+#ancScr #asGrip{display:grid;place-items:center}
+#ancScr #asGrip svg{width:18px;height:18px;transition:transform .2s}
+#ancScr.col #asGrip svg{transform:rotate(180deg)}
+#ancScr #asBrief{display:none;font:700 15px var(--num);padding:0 2px 4px}
+#ancScr.col #asBrief{display:flex;gap:10px;align-items:center}
+#ancScr #asAl,#ancScr #asAsk{flex:none;overflow-y:auto}
+#ancScr.as-bad,#ancScr:has(#asAsk:not([hidden])){max-height:min(64%,520px)}
 #ancScr #asAl .card{margin-bottom:6px!important}
 #ancScr #asAl button{min-height:44px;min-width:44px}
-#ancScr .asBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-#ancScr .asCol{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:640px;margin:0 auto;overflow:auto;-webkit-overflow-scrolling:touch}
-#ancScr .asCol.wiz{overflow:hidden}
-#ancScr .asMain{flex:1;min-height:150px;display:flex}
-#ancScr .asSide{flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}
-#ancScr canvas.asCv{flex:1;width:100%;min-height:150px;border-radius:16px;border:1px solid var(--line);background:var(--map);touch-action:none;display:block}
-#ancScr .asC{padding:10px 12px;margin:0}
-#ancScr .asC label{display:block;margin:8px 0 3px;font-size:13px;color:var(--mut)}
+#ancScr #asAsk.ancAsk{margin:0}
+#ancScr #asAl .card{padding:8px 10px}
+#ancScr .asAlc{display:flex;flex-direction:column;gap:2px;padding:6px 10px;margin-bottom:4px;border-radius:14px;border:1px solid var(--bad);background:var(--card)}
+#ancScr .asAlc b{color:var(--bad);font-size:13.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#ancScr .asAlc button{align-self:flex-end;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:13px;font-weight:600;white-space:normal;line-height:1.15;text-align:center}
+#ancScr .ancAsk{gap:4px 6px;padding:6px 10px}
+#ancScr .ancAsk b{flex:1 1 100%;font-size:15px;line-height:1.2}
+#ancScr .ancAsk button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 8px;font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media (max-width:999px){
+ #ancScr.as-bad .asVw,#ancScr:has(#asAsk:not([hidden])) .asVw,#ancScr.as-bad #asVh,#ancScr.as-bad #asGg,#ancScr:has(#asAsk:not([hidden])) #asGg,#ancScr.as-bad #asPanel .asNums,#ancScr:has(#asAsk:not([hidden])) #asPanel .asNums,
+ #ancScr.as-bad #asPanel .asGr,#ancScr:has(#asAsk:not([hidden])) #asPanel .asGr,
+ #ancScr.as-bad #asPanel .asFoot,#ancScr:has(#asAsk:not([hidden])) #asPanel .asFoot{display:none}
+ #ancScr.as-bad .asTop,#ancScr:has(#asAsk:not([hidden])) .asTop{min-height:44px}
+ #ancScr.as-bad,#ancScr:has(#asAsk:not([hidden])){gap:3px;padding-top:4px}
+}
+#ancScr #asCfm{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:1px solid var(--acc);background:var(--surf2);font-size:13.5px}
+#ancScr #asCfm[hidden]{display:none}
+#ancScr #asCfm span{flex:1 1 100%}
+#ancScr #asCfm button{flex:1;min-height:48px;font-weight:700;border-radius:14px}
+#ancScr #asFoot{flex:none;padding-top:6px}
+#ancScr #asFoot:empty{display:none}
+#ancScr.col #asFoot{display:none}
+#ancScr .asFt.asRow{gap:8px}
+#ancScr .asBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
+#ancScr .asCol{display:flex;flex-direction:column;gap:8px;width:100%}
+#ancScr .asC{padding:2px 0;margin:0;background:none;border:0;box-shadow:none;border-radius:0}
+#ancScr .asC label{display:block;margin:6px 0 3px;font-size:13px;color:var(--mut)}
 #ancScr .asC label.ckrow{display:flex;gap:10px;align-items:center;color:var(--tx);min-height:44px}
 #ancScr .asC input[type=checkbox]{width:22px;height:22px;flex:none}
 #ancScr .asC input[type=number]{width:100%;min-height:44px;font-size:17px}
 #ancScr .asRow{display:flex;align-items:center;gap:8px}
-#ancScr .asRow>input{flex:1;text-align:center;font:700 24px var(--num);min-height:52px}
+#ancScr .asRow>input{flex:1;min-width:0;text-align:center;font:700 22px var(--num);min-height:48px}
 #ancScr .asBtns{justify-content:space-between}
 #ancScr .asBtns .asS{flex:1}
-#ancScr .asS{min-width:52px;min-height:52px;font-size:20px;font-weight:700;padding:0 10px;border-radius:14px}
-#ancScr .asB{width:100%;min-height:62px;font-size:20px;font-weight:800;border-radius:16px;flex:none}
-#ancScr .asB2{flex:1;min-height:52px;font-size:16px;font-weight:700;border-radius:14px}
-#ancScr .asBig{flex:1;text-align:center;font:800 30px var(--num);text-shadow:var(--rl-txt-sh,none)}
-#ancScr .asRat{font:800 22px var(--num);min-width:76px;text-align:right}
-#ancScr .asLines{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.35}
+#ancScr .asS{min-width:48px;min-height:48px;font-size:19px;font-weight:700;padding:0 10px;border-radius:14px}
+#ancScr .asB{width:100%;min-height:56px;font-size:19px;font-weight:800;border-radius:16px;flex:none}
+#ancScr .asB2{flex:1;min-width:0;min-height:48px;font-size:15px;font-weight:700;border-radius:14px}
+#ancScr .asBig{flex:1;text-align:center;font:800 28px var(--num);text-shadow:var(--rl-txt-sh,none)}
+#ancScr .asRat{font:800 21px var(--num);min-width:72px;text-align:right}
+#ancScr .asLines{display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35}
 #ancScr .asLines small{opacity:.8}
 #ancScr .asErr{min-height:0;color:var(--bad);font-size:13px}
 #ancScr .asErr:empty{display:none}
-#ancScr .asSteps{display:flex;gap:6px;flex:none}
-#ancScr .asSteps span{flex:1;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mut);line-height:1.15}
-#ancScr .asSteps span i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font:700 12px var(--num)}
+#ancScr .asSteps{display:flex;gap:5px;flex:none}
+#ancScr .asSteps span{flex:1;min-width:0;display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:12px;border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--mut);line-height:1.15}
+#ancScr .asSteps span i{font-style:normal;flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font:700 12px var(--num)}
 #ancScr .asSteps span.on{color:var(--tx);border-color:var(--acc);background:var(--surf2)}
 #ancScr .asSteps span.on i{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 #ancScr .asSteps span.done i{border-color:var(--ok);color:var(--ok)}
-#ancScr .asBar{position:relative;height:14px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);margin:6px 0 16px}
+#ancScr .asBar{position:relative;height:14px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);margin:4px 0 16px}
 .lk-relief #ancScr .asBar{background:var(--rl-hole);box-shadow:var(--rl-hole-sh)}
 #ancScr .asBar>i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;min-width:2px}
 #ancScr .asBar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mut);text-decoration:none}
 #ancScr .asBar s u{position:absolute;top:100%;left:-6px;font:600 10px var(--num);color:var(--mut);text-decoration:none}
 #ancScr .asBar em{position:absolute;top:-6px;width:0;height:0;border:6px solid transparent;border-top:8px solid var(--tx);margin-left:-6px}
-#ancScr .asGauge{position:relative;height:26px;border-radius:13px;background:var(--surf2);border:1px solid var(--line);overflow:hidden;flex:none}
-.lk-relief #ancScr .asGauge{background:var(--rl-hole);box-shadow:var(--rl-hole-sh)}
+#ancScr .asGauge{position:relative;height:28px;border-radius:14px;background:rgba(9,22,31,.86);border:1px solid var(--line);overflow:hidden;flex:none}
+.lk-relief #ancScr .asGauge{box-shadow:var(--rl-hole-sh)}
 #ancScr .asGauge i{position:absolute;left:0;top:0;bottom:0;transition:width .5s}
 #ancScr .asGauge s{position:absolute;top:0;bottom:0;width:2px;background:var(--tx);opacity:.8}
-#ancScr .asGauge span{position:absolute;inset:0;display:grid;place-items:center;font:700 12px var(--num);text-shadow:0 1px 2px rgba(0,0,0,.5);color:#fff}
+#ancScr .asGauge span{position:absolute;inset:0;display:grid;place-items:center;font:700 12.5px var(--num);text-shadow:0 1px 2px rgba(0,0,0,.55);color:#fff}
+[data-theme=red] #ancScr .asGauge{background:#1c0606}
 [data-theme=red] #ancScr .asGauge span{color:var(--tx);text-shadow:none}
-#ancScr #asNd{font-size:18px}
 #ancScr .asNums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#ancScr .asN{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 8px;min-width:0;display:flex;flex-direction:column;gap:0}
+#ancScr .asN{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px 8px;min-width:0;display:flex;flex-direction:column;gap:0}
 .lk-relief #ancScr .asN{background:linear-gradient(180deg,var(--rl-hi),var(--rl-mid));border-color:var(--rl-bd);box-shadow:var(--rl-in)}
-#ancScr .asN i{font-style:normal;font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ancScr .asN b{font:800 21px var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ancScr .asN small{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
-#ancScr .asGr{width:100%;height:54px;flex:none;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}
+#ancScr .asN i{font-style:normal;font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.12;overflow-wrap:anywhere}
+#ancScr .asN b{font:800 19px var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ancScr .asN small{font-size:10.5px;color:var(--mut);white-space:normal;line-height:1.12;overflow-wrap:anywhere}
+#ancScr .asGr{width:100%;height:48px;flex:none;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}
 #ancScr .asGp{fill:none;stroke:var(--acc);stroke-width:1.8;vector-effect:non-scaling-stroke}
 #ancScr .asGl{stroke:var(--bad);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 #ancScr .asGt{font:600 9px var(--num);fill:var(--mut)}
 #ancScr .asFoot{font-size:11px;line-height:1.3}
 #ancScr .asDemo{flex:none}
 #ancScr .asDemo button{flex:1;min-height:44px;font-size:13px;padding:4px 6px}
-#ancScr #asSheet{overflow:auto;max-height:100%;flex:1;min-height:0}
+#ancScr #asSheet{flex:none}
 #ancScr .asHd{justify-content:space-between}
 #ancScr .asNudge .asS{flex:1}
-#ancScr button[aria-pressed=true].on,#ancScr #aDrag.on{border-color:var(--acc);background:var(--surf2);color:var(--acc)}
+#ancScr button[aria-pressed=true].on,#ancScr .asVw button.on{border-color:var(--acc);background:var(--surf2);color:var(--acc)}
+#ancScr .asVw button.b.on{border:2px solid var(--acc)!important;color:var(--acc)!important;background:var(--surf2)!important;box-shadow:none!important}
 #ancScr .asHistL{display:flex;flex-direction:column;gap:8px}
 #ancScr .asH{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 #ancScr .asH:last-child{border:0}
-#ancScr.as-bad{box-shadow:inset 0 0 0 4px var(--bad)}
+#ancScr .asVw{display:flex;gap:6px;align-items:center;flex:none}
+#ancScr .asFoot.hide{display:none}
+#ancScr .asVw>span{font-size:12px;color:var(--mut);flex:none}
+#ancScr .asVw button{flex:1;min-height:44px;font-weight:700;border-radius:12px}
+#ancScr.as-bad{box-shadow:inset 0 0 0 3px var(--bad),0 -12px 32px rgba(0,0,0,.42)}
 #ancScr.as-bad .asTop b{color:var(--bad)}
 [data-theme=red] #ancScr button.b{box-shadow:none}
-[data-theme=red] #ancScr canvas.asCv{filter:brightness(.92)}
-@media (min-width:900px) and (min-height:560px){
- #ancScr{padding:calc(var(--sat,0px) + 14px) 28px 18px}
- #ancScr .asBody.v-watch{flex-direction:row;gap:16px}
- #ancScr .v-watch .asMain{flex:1 1 60%}
- #ancScr .v-watch .asSide{flex:0 0 min(440px,38%);overflow:auto}
- #ancScr .v-watch .asN b{font-size:26px}
- #ancScr .asBody.v-s2,#ancScr .asBody.v-s3{flex-direction:row}
- #ancScr .asCol.wiz{max-width:none;display:grid;grid-template-columns:1fr minmax(380px,440px);grid-template-rows:auto 1fr auto;gap:10px 16px;overflow:hidden}
- #ancScr .asCol.wiz .asSteps{grid-column:1/3}
- #ancScr .asCol.wiz canvas.asCv{grid-column:1;grid-row:2/4}
- #ancScr .asCol.wiz>.card{grid-column:2;grid-row:2;overflow:auto}
- #ancScr .asCol.wiz>.asRow,#ancScr .asCol.wiz>.asErr{grid-column:2;grid-row:3}
+#ancRecenter{position:absolute;z-index:5;left:50%;top:48px;transform:translateX(-50%);min-height:44px;padding:0 16px;border-radius:22px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#ancRecenter[hidden]{display:none}
+@media (min-width:1000px) and (max-width:1199px){#ancScr .asNums .asN b{font-size:14.5px}}
+@media (min-width:1000px){
+ #mapStage.anc #mapOv{right:calc(var(--ancR,116px) + clamp(330px,38%,400px) + 12px)}
+ #ancScr{left:auto;right:var(--ancR,116px);top:8px;bottom:auto;width:clamp(330px,38%,400px);max-height:calc(100% - var(--ancB,0px) - 16px);padding:8px 12px 12px;border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 32px rgba(0,0,0,.45)}
+ .lk-relief #ancScr{border-color:var(--rl-bd);box-shadow:0 14px 32px rgba(0,0,0,.45),var(--rl-in)}
+ #ancScr.as-bad,#ancScr:has(#asAsk:not([hidden])){max-height:calc(100% - var(--ancB,0px) - 16px)}
+ #ancScr #asGrip{display:none}
+ #ancScr .asN b{font-size:21px}
+ #ancScr .asGr{height:60px}
 }
-@media (max-height:700px) and (max-width:899px){#ancScr .asN b{font-size:18px}#ancScr .asGr{height:40px}#ancScr .asB{min-height:54px}}
+@media (max-width:999px) and (max-height:760px){#ancScr .asN b{font-size:18px}#ancScr .asGr{height:38px}#ancScr .asB{min-height:52px}}
 /* @@BOARDS-CSS : onglet « Écrans » (constructeur de cadrans, bibliothèque, graphiques temporels) */
 #v-boards{--bdg:8px;--bdh:#fff;position:relative}
 #v-boards.on{display:flex;flex-direction:column;gap:8px;max-width:none!important;padding-top:8px!important}
@@ -2847,6 +2877,20 @@ Le graphique se remplit au fil du temps.|De grafiek vult zich na verloop van tij
 Distance à l’ancre|Afstand tot het anker|Distance from the anchor|Abstand zum Anker|Distancia al ancla
 poupe|achtersteven|stern|Heck|popa
 Glisse l’ancre à sa vraie position|Sleep het anker naar de echte positie|Drag the anchor to its true position|Ziehe den Anker an seine wahre Position|Arrastra el ancla a su posición real
+Replier ou déplier le panneau|Paneel in- of uitklappen|Collapse or expand the panel|Bedienfeld ein- oder ausklappen|Plegar o desplegar el panel
+Recentrer sur le mouillage|Terug naar het ankerplaats|Recentre on the anchorage|Auf den Ankerplatz zentrieren|Recentrar en el fondeo
+Déplacer l’ancre de {1} m vers {2}° ?|Anker {1} m verplaatsen richting {2}°?|Move the anchor {1} m towards {2}°?|Anker um {1} m in Richtung {2}° verschieben?|¿Mover el ancla {1} m hacia {2}°?
+Valider|Bevestigen|Confirm|Bestätigen|Confirmar
+Réglé : limite de dérapage {1} m.|Ingesteld: krablimiet {1} m.|Set: drag limit {1} m.|Eingestellt: Slip-Grenze {1} m.|Ajustado: límite de garreo {1} m.
+Poignée ◉ sur le cercle rouge : glisse-la pour régler la chaîne. Glisse aussi l’ancre pour corriger sa position.|Greep ◉ op de rode cirkel: sleep om de ketting in te stellen. Sleep ook het anker om de positie te corrigeren.|Handle ◉ on the red circle: drag it to set the chain. Also drag the anchor to correct its position.|Griff ◉ am roten Kreis: ziehen, um die Kette einzustellen. Auch den Anker ziehen, um seine Position zu korrigieren.|Tirador ◉ en el círculo rojo: arrástralo para ajustar la cadena. Arrastra también el ancla para corregir su posición.
+Glisse le pictogramme d’ancre sur la carte (confirmation demandée), ou décale-la de 2 m :|Sleep het ankersymbool over de kaart (bevestiging gevraagd), of verschuif het 2 m:|Drag the anchor icon on the chart (confirmation required), or nudge it by 2 m:|Ziehe das Ankersymbol auf der Karte (Bestätigung erforderlich) oder verschiebe es um 2 m:|Arrastra el icono del ancla en el mapa (se pide confirmación) o desplázala 2 m:
+Zone visée|Beoogd gebied|Target area|Zielbereich|Zona prevista
+Silence {1} min|Stilte {1} min|Snooze {1} min|Stumm {1} Min.|Silenciar {1} min
+Vue|Weergave|View|Ansicht|Vista
+Grille|Raster|Grid|Raster|Cuadrícula
+Passer en 2D|Naar 2D|Switch to 2D|Zu 2D wechseln|Pasar a 2D
+Pour déplacer l’ancre ou régler le rayon, repasse en vue 2D.|Om het anker te verplaatsen of de straal in te stellen, schakel je terug naar 2D.|To move the anchor or set the radius, switch back to the 2D view.|Zum Verschieben des Ankers oder Einstellen des Radius wechsle zur 2D-Ansicht.|Para mover el ancla o ajustar el radio, vuelve a la vista 2D.
+3D : glisse pour tourner la vue, pince ou molette pour zoomer. Pour déplacer l’ancre ou régler le rayon, repasse en 2D.|3D: sleep om de weergave te draaien, knijp of gebruik het wiel om te zoomen. Om het anker te verplaatsen of de straal in te stellen, ga terug naar 2D.|3D: drag to rotate the view, pinch or use the wheel to zoom. To move the anchor or set the radius, go back to 2D.|3D: ziehen zum Drehen der Ansicht, Pinch oder Mausrad zum Zoomen. Zum Verschieben des Ankers oder Einstellen des Radius zurück zu 2D.|3D: arrastra para girar la vista, pellizca o usa la rueda para ampliar. Para mover el ancla o ajustar el radio, vuelve a 2D.
 Assistant de mouillage|Ankerassistent|Anchoring assistant|Ankerassistent|Asistente de fondeo
 ⚓ Assistant de mouillage|⚓ Ankerassistent|⚓ Anchoring assistant|⚓ Ankerassistent|⚓ Asistente de fondeo
 Chaîne, profondeur, cercles d’évitage et de dérapage, tendance, marée.|Ketting, diepte, zwaai- en krabcirkels, trend, getij.|Chain, depth, swinging and drag circles, trend, tide.|Kette, Tiefe, Schwoje- und Slip-Kreise, Trend, Gezeiten.|Cadena, profundidad, círculos de borneo y de garreo, tendencia, marea.
@@ -8070,7 +8114,8 @@ function fitView(W,H){
 function renderMap(){
   const c=$('#map'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
-  if(M3D&&window.RPV){MV.lat=RPV.lat;MV.lon=RPV.lon}   // relecture en 3D : la vue suit le bateau rejoué, pas la position réelle
+  if(window.ANCMAP&&ANCMAP.pre(W,H)){}   // mouillage : cadrage automatique de la carte (voir ANCMAP)
+  else if(M3D&&window.RPV){MV.lat=RPV.lat;MV.lon=RPV.lon}   // relecture en 3D : la vue suit le bateau rejoué, pas la position réelle
   else if(M3D&&fresh('lat')){MV.lat=D.lat;MV.lon=D.lon}else if(MV.auto)fitView(W,H);
   const z=MV.z,ox=wx(MV.lon,z)-W/2,oy=wy(MV.lat,z)-H/2;
   VT={ox,oy,z,W,H};
@@ -8087,13 +8132,15 @@ function renderMap(){
   const base=$('#mapBase').value,layers=[];if(base!=='none')layers.push(base);if($('#mapDepth').checked)layers.push('depth');if(encL())layers.push(encL());if($('#mapIso').checked&&(ISO.span>2.5||!ISO.segs))layers.push('iso');if($('#mapSea').checked)layers.push('sea');
   const tz=Math.min(z,Math.max(...layers.map(l=>MAPSRC[l].max),0)),sc=2**(z-tz),n=2**tz;
   for(const layer of layers){
-    const zz=Math.min(z,MAPSRC[layer].max),s2=2**(z-zz),nn=2**zz;
+    if(window.ANCMAP&&ANCMAP.skip(layer,z))continue;
+    const zz=Math.min(Math.floor(z+1e-9),MAPSRC[layer].max),s2=2**(z-zz),nn=2**zz;
     const x0=Math.floor(ox/s2/256),x1=Math.floor((ox+W)/s2/256),y0=Math.floor(oy/s2/256),y1=Math.floor((oy+H)/s2/256);
     for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
       if(ty<0||ty>=nn)continue;
       const bb=MAPSRC[layer].bb;if(bb){const a=unx(tx*256,zz),b=unx((tx+1)*256,zz),c2=uny((ty+1)*256,zz),d=uny(ty*256,zz);if(b<bb[0]||a>bb[2]||d<bb[1]||c2>bb[3])continue}
       const im=tileImg(layer,zz,((tx%nn)+nn)%nn,ty);
       if(im){if(MAPSRC[layer].alpha)g.globalAlpha=MAPSRC[layer].alpha;g.drawImage(im,tx*256*s2-ox,ty*256*s2-oy,256*s2,256*s2);g.globalAlpha=1}
+      else if(window.ANCMAP)ANCMAP.fb(g,layer,zz,tx,ty,s2,ox,oy);
     }
   }
   const line=(arr,col,dash)=>{if(arr.length<2)return;g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=3;g.lineJoin='round';g.beginPath();arr.forEach((p,i)=>{const[x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
@@ -8101,8 +8148,9 @@ function renderMap(){
   if(MD.ov)line(MD.ov,'#3fb6ff',[8,6]);
   (MD.alt||[]).forEach(a=>line(a.pts,a.color));
   const sc0=plan?.routes?.[plan.sel||0];line(MD.pts,MD.ov||!sc0||$('#mapSel').value!=='plan'?'#ff7a1a':sc0.color);
-  if(MD.pts.length){dot(MD.pts[0],'#3ddc97');dot(MD.pts[MD.pts.length-1],'#ff5d6c')}
-  if(MD.ov&&MD.ov.length){dot(MD.ov[0],'#3fb6ff');dot(MD.ov[MD.ov.length-1],'#3fb6ff')}
+  const ancOn=!!(window.ANCMAP&&ANCMAP.on());   // pendant le mouillage : ni points départ/arrivée, ni lignes de cap/fond/laylines, ni échelle NM (le mouillage dessine la sienne)
+  if(!ancOn&&MD.pts.length){dot(MD.pts[0],'#3ddc97');dot(MD.pts[MD.pts.length-1],'#ff5d6c')}
+  if(!ancOn&&MD.ov&&MD.ov.length){dot(MD.ov[0],'#3fb6ff');dot(MD.ov[MD.ov.length-1],'#3fb6ff')}
   fxBase(g,W,H,ox,oy,z);
   wpDraw(g,P);
   try{rwDraw(g,P)}catch(e){}
@@ -8113,9 +8161,9 @@ function renderMap(){
   MAPX.forEach(f=>{try{f(g,P,W,H)}catch(e){}});
   try{seaDraw(g,P)}catch(e){}
   if(!$('#offCard').classList.contains('hide')&&Date.now()-(renderMap.ou||0)>400){renderMap.ou=Date.now();try{offUi()}catch(e){}}
-  mapNav(g,P,W,H);
+  if(!ancOn)mapNav(g,P,W,H);
   // position du bateau
-  if(fresh('lat')){const[x,y]=P({lat:D.lat,lon:D.lon});g.save();g.translate(x,y);g.rotate((fresh('cog')?D.cog:0)*D2R);
+  if(fresh('lat')&&!(window.ANCMAP&&ANCMAP.hideBoat())){const[x,y]=P({lat:D.lat,lon:D.lon});g.save();g.translate(x,y);g.rotate((fresh('cog')?D.cog:0)*D2R);
     const cs=getComputedStyle(document.documentElement),ac=cs.getPropertyValue('--acc').trim()||'#FFB224',wd=cs.getPropertyValue('--wind').trim()||'#5CC8FF';
     const hg=g.createRadialGradient(0,0,4,0,0,34);hg.addColorStop(0,wd+'88');hg.addColorStop(1,wd+'00');g.fillStyle=hg;g.beginPath();g.arc(0,0,34,0,6.2832);g.fill();
     if(fresh('sog')&&D.sog>0.5){const wk=g.createLinearGradient(0,10,0,10+Math.min(46,D.sog*7));wk.addColorStop(0,'rgba(255,255,255,.55)');wk.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=wk;g.beginPath();g.moveTo(-4,11);g.lineTo(4,11);g.lineTo(11,11+Math.min(46,D.sog*7));g.lineTo(-11,11+Math.min(46,D.sog*7));g.closePath();g.fill()}
@@ -8126,10 +8174,13 @@ function renderMap(){
     g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(3.8,-2,2.6,6);g.lineTo(0,6);g.closePath();g.fill();
     g.restore()}}
   // échelle
+  if(!ancOn){
   const mPx=156543.03*Math.cos(MV.lat*D2R)/2**z, nmPx=1852/mPx, nice=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500];
   let nm=nice[0];for(const v of nice)if(v*nmPx<=120)nm=v;
   g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;g.shadowColor='#000';g.shadowBlur=3;
   g.beginPath();g.moveTo(12,H-24);g.lineTo(12+nm*nmPx,H-24);g.stroke();g.font='12px system-ui';g.fillText(nm+' NM',12,H-30);g.shadowBlur=0;
+  }
+  if(window.ANCMAP&&ANCMAP.post)ANCMAP.post(g,W,H);   // vue 3D du mouillage : repeint tout le canevas en perspective
   const msg=[];
   if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
   if(layers.length&&tileErr>0)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
@@ -8142,7 +8193,7 @@ function renderMap(){
 }
 (()=>{
   const c=$('#map'),ptrs=new Map();let last=0,tap=null;
-  const zoomBy=d=>{MV.z=Math.max(3,Math.min(18,MV.z+d));MV.auto=false;scheduleDraw()};
+  const zoomBy=d=>{MV.z=Math.max(3,Math.min(window.ANCMAP?ANCMAP.zmax():18,MV.z+d));MV.auto=false;scheduleDraw()};
   const rel=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   c.onpointerdown=e=>{
     c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});last=0;
@@ -11786,6 +11837,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   const ringPx=(P,r)=>{const o=P(S),e=P({lat:S.lat+r/M_DEG,lon:S.lon});return Math.hypot(e[0]-o[0],e[1]-o[1])};
   MAPX.push((g,P)=>{
     if(!S.on)return;
+    if(S.m==='a'&&window.ANCMAP&&ANCMAP.ready)return;   // mode assisté : dessin à l'échelle par le panneau de la carte (module suivant)
     const o=P(S),r=ringPx(P,S.r),col=S.out?'#ff3b30':'#2ecc71';
     g.save();
     if(S.m==='a'&&S.sw){
@@ -11914,7 +11966,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     demo:{start:demoStart,stop:demoStop,slip:demoSlip,gust:demoGust,get on(){return DMO.on},get slipping(){return DMO.slip},tick:demoTick,_:DMO},
     hist:()=>{try{return JSON.parse(localStorage.getItem('ancH')||'[]')}catch(e){return[]}}});
 })();
-/* ---------- Mouillage assisté : écran dédié (assistant 3 étapes, surveillance, historique) ---------- */
+/* ---------- Mouillage assisté : panneau SUR la carte (assistant 3 étapes, surveillance, historique) + dessin à l'échelle + cadrage automatique ---------- */
 (()=>{
   const A=window.ANCHOR,S=A._s,CALC=A.calc,t=s=>tr(s),R=Math.round,M_DEG=111120;
   const c=(k,d)=>cfg[k]!=null&&cfg[k]!==''&&!isNaN(+cfg[k])?+cfg[k]:d;
@@ -11923,8 +11975,8 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   const rep=(s,...a)=>{a.forEach((x,i)=>{s=s.split('{'+(i+1)+'}').join(x)});return s};
   const hhmm=ms=>new Date(ms).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
   const durF=ms=>{const m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);return h?h+' h '+String(m%60).padStart(2,'0'):m+' min'};
-  const U={open:false,view:null,sheet:false,drag:false,dpos:null,prop:null,msg:'',depMan:false,fin:null,confirm:false,inited:false};
-  let W=null,root=null,body=null,cv=null,raf=0;
+  const U={open:false,view:null,sheet:false,dpos:null,prop:null,msg:'',depMan:false,fin:null,confirm:false,col:false,cfm:null,pv:null,drag:false};
+  let W=null,root=null,body=null,stage=null,cvm=null,DR=null;
   const WK='ancW';
   const wSave=()=>{try{W?localStorage.setItem(WK,JSON.stringify(W)):localStorage.removeItem(WK)}catch(e){}};
   const wLoad=()=>{try{const o=JSON.parse(localStorage.getItem(WK)||'null');if(o&&isFinite(o.lat)&&NOW()-o.t<12*3600e3)W=o}catch(e){}};
@@ -11934,31 +11986,418 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   const margin=()=>c('ancMargin',10);
   const wprm=()=>({chain:W.chain,depth:W.depth,davit:bp().davit,bow:bp().bow,loa:bp().loa,margin:W.margin!=null?W.margin:margin(),acc:A.gpsAcc(),noDepth:!!W.noDepth});
   const tideOn=()=>{try{return !!(window.TIDE&&TIDE.at&&TIDE.next&&TIDE.next())}catch(e){return false}};
-  /* ----- construction du conteneur ----- */
+  const VIEWS=['s1','s2','s3','watch'];
+  const mapOn=()=>{const v=document.getElementById('v-map');return !!v&&v.classList.contains('on')};
+  /* ===== cadrage automatique de la carte (FR) =====
+     Règle : le contenu (cercle d'alarme entier + bateau avec sa coque) est centré dans la zone LIBRE de la carte (hors panneau, hors colonne de boutons),
+     le cercle occupe FRAC = 70 % de la plus petite dimension libre ; si le bateau sort du cercle, l'ensemble ne dépasse jamais 92 % de la zone libre. */
+  const FRAC=.70,FILL=.92,TOPINS=44,Z_MIN=3,Z_CAP=21.5;
+  const FR={prev:null,follow:true,last:null,free:null,hit:null,boat:false,m3:false};
+  const frOn=()=>!!(U.open&&VIEWS.includes(U.view)&&mapOn());
+  const mppAt=(lat,z)=>156543.03*Math.cos(lat*D2R)/Math.pow(2,z);
+  function freeRect(){
+    const c0=cvm||(cvm=document.getElementById('map')),W_=c0.clientWidth,H_=c0.clientHeight,cr=c0.getBoundingClientRect();
+    let x0=8,x1=W_-8,y0=TOPINS,y1=H_-8;
+    if(root&&!root.classList.contains('hide')){const pr=root.getBoundingClientRect();
+      if(innerWidth>=1000)x1=Math.min(x1,pr.left-cr.left-12);else y1=Math.min(y1,pr.top-cr.top-8)}
+    if(innerWidth<1000){const bt=document.getElementById('mapBtns');if(bt){const b=bt.getBoundingClientRect();if(b.width&&b.height&&b.left>cr.left+W_*.4)x1=Math.min(x1,b.left-cr.left-8)}}
+    x1=Math.max(x1,x0+60);y1=Math.max(y1,y0+60);
+    return{x0,x1,y0,y1,w:x1-x0,h:y1-y0,W:W_,H:H_}}
+  function zmax(){const b=(document.getElementById('mapBase')||{}).value;const m=b&&b!=='none'&&MAPSRC[b]?MAPSRC[b].max:22;return Math.min(Z_CAP,m+4)}
+  /* scène à dessiner / cadrer selon l'étape : veille (S), étapes 2-3 (W), étape 1 (zone visée) */
+  function scene(){
+    let sc=null;
+    if(S.on&&S.m==='a'&&S.sw){sc={k:'watch',a:{lat:S.lat,lon:S.lon},sw:S.sw,lim:S.r,loa:S.loa,bow:S.bow,out:S.out,pre:S.pre,pts:S.pts,prm:A.prm()}}
+    else if(U.open&&W&&(U.view==='s2'||U.view==='s3')){const P=wprm();sc={k:'wiz',a:{lat:W.lat,lon:W.lon},prm:P,loa:P.loa,bow:P.bow,out:false,pre:false,pts:[]}}
+    else if(U.open&&U.view==='s1'&&A.pos()){
+      const b=bp(),h=A.headA(),dn=A.depNow(),dvE=body&&body.querySelector('#asDepV'),nd=body&&body.querySelector('#asNoDep'),noDep=!!(nd&&nd.checked),dv=dvE?parseFloat(dvE.value):NaN;
+      const dep=isFinite(dv)&&dv>0?dv:(dn!=null?dn:6),ch=Math.min(b.chainMax||999,noDep?30:CALC.chainFor(ratioT(),dep,b.davit));
+      const P={chain:ch,depth:dep,davit:b.davit,bow:b.bow,loa:b.loa,margin:margin(),acc:A.gpsAcc(),noDepth:noDep};
+      sc={k:'s1',a:h!=null&&b.bow>0?A.dest(D.lat,D.lon,h,b.bow):{lat:D.lat,lon:D.lon},prm:P,loa:b.loa,bow:b.bow,out:false,pre:false,pts:[]}}
+    if(!sc)return null;
+    let P=sc.prm;if(U.pv&&sc.k!=='s1')P=Object.assign({},P,U.pv);   // aperçu pendant le glissement de la poignée
+    if(sc.k!=='watch'||U.pv){sc.sw=CALC.swing(P);sc.lim=sc.sw.limit}
+    return sc}
+  function target(sc,fr){
+    const a=sc.a,cs=Math.cos(a.lat*D2R),Rm=Math.max(8,sc.lim);
+    let x0=-Rm,x1=Rm,y0=-Rm,y1=Rm;
+    if(A.pos()){const bx=(D.lon-a.lon)*M_DEG*cs,by=(D.lat-a.lat)*M_DEG,e=Math.max(8,(sc.loa||8)*.7),fl=v=>Math.floor(v/5)*5,ce=v=>Math.ceil(v/5)*5;
+      x0=Math.min(x0,fl(bx-e));x1=Math.max(x1,ce(bx+e));y0=Math.min(y0,fl(by-e));y1=Math.max(y1,ce(by+e))}
+    const bw=x1-x0,bh=y1-y0,mx=(x0+x1)/2,my=(y0+y1)/2,lat=a.lat+my/M_DEG,lon=a.lon+mx/(M_DEG*cs);
+    const pxm=Math.min(FRAC*Math.min(fr.w,fr.h)/(2*Rm),FILL*fr.w/bw,FILL*fr.h/bh);
+    const z=Math.max(Z_MIN,Math.min(zmax(),Math.round(Math.log2(pxm*156543.03*Math.cos(lat*D2R))*1000)/1000));
+    const wxp=wx(lon,z)+(fr.W/2-(fr.x0+fr.x1)/2),wyp=wy(lat,z)+(fr.H/2-(fr.y0+fr.y1)/2);
+    return{lat:uny(wyp,z),lon:unx(wxp,z),z,pxm,Rm}}
+  function frTake(){if(FR.prev)return;FR.prev={lat:MV.lat,lon:MV.lon,z:MV.z,auto:MV.auto};FR.last=null;MV.auto=false;FR.m3=M3D}
+  function frRelease(){
+    if(FR.prev){const p=FR.prev;FR.prev=null;MV.lat=p.lat;MV.lon=p.lon;MV.z=p.z;MV.auto=p.auto}
+    FR.last=null;FR.free=null;FR.hit=null;FR.boat=false;
+    if(stage){stage.classList.toggle('m3d',!!M3D)}
+    const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true;
+    try{scheduleDraw()}catch(e){}}
+  function suspend(){if(!frOn()||!FR.follow||is3())return;FR.follow=false;const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=false}
+  function resumeFollow(){V3.man=false;V3.k=1;V3.az=null;V3.d=null;FR.follow=true;FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true;scheduleDraw()}
+  function pre(W_,H_){
+    if(!frOn()){if(FR.prev)frRelease();return false}
+    frTake();MV.auto=false;
+    if(stage)stage.classList.remove('m3d');
+    const fr=FR.free=freeRect();
+    if(!FR.follow)return true;
+    const l=FR.last;
+    if(l&&(Math.abs(MV.z-l.z)>.01||Math.hypot(wx(MV.lon,l.z)-wx(l.lon,l.z),wy(MV.lat,l.z)-wy(l.lat,l.z))>3)){suspend();return true}   // la carte a été déplacée ailleurs (doigt, boutons…)
+    if(DR)return true;   // pendant le glissement de la poignée / de l'ancre, la carte ne bouge pas
+    const sc=scene();if(!sc)return true;
+    const T=target(sc,fr);
+    if(!l){MV.lat=T.lat;MV.lon=T.lon;MV.z=T.z}
+    else{const k=.32,dz=T.z-MV.z,dx=wx(T.lon,T.z)-wx(MV.lon,T.z),dy=wy(T.lat,T.z)-wy(MV.lat,T.z);
+      if(Math.abs(dz)<.003&&Math.hypot(dx,dy)<.6){MV.lat=T.lat;MV.lon=T.lon;MV.z=T.z}
+      else{MV.z+=dz*k;const z=MV.z;MV.lon=unx(wx(MV.lon,z)+(wx(T.lon,z)-wx(MV.lon,z))*k,z);MV.lat=uny(wy(MV.lat,z)+(wy(T.lat,z)-wy(MV.lat,z))*k,z);scheduleDraw()}}
+    FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};FR.T=T;
+    return true}
+  /* ----- fonds de carte : pas de sur-zoom grossier des couches annexes, repli sur la dernière tuile connue ----- */
+  const skip=(layer,z)=>frOn()&&(is3()||z-MAPSRC[layer].max>4);
+  function fb(g,layer,zz,tx,ty,s2,ox,oy){   // tuile absente (hors ligne, zoom non couvert) : on peint un morceau agrandi d'une tuile parente déjà chargée
+    if(!frOn())return;const nn=Math.pow(2,zz);
+    for(let k=1;k<=4&&zz-k>=0;k++){const m=Math.pow(2,k),px=Math.floor((((tx%nn)+nn)%nn)/m),py=Math.floor(ty/m),e=tileCache[layer+'/'+(zz-k)+'/'+px+'/'+py];
+      if(e&&e.ok){const sz=256/m,sx=((((tx%nn)+nn)%nn)%m)*sz,sy=(ty%m)*sz,al=MAPSRC[layer].alpha;if(al)g.globalAlpha=al;g.drawImage(e.img,sx,sy,sz,sz,tx*256*s2-ox,ty*256*s2-oy,256*s2,256*s2);g.globalAlpha=1;return}}}
+  /* ===== dessin sur la carte (crochet MAPX) ===== */
+  const nice=[1,2,5,10,20,50,100,200,500,1000,2000];
+  function anchorIcon(g,x,y,s,col,bg,ring){
+    g.save();g.translate(x,y);
+    g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle=bg;g.beginPath();g.arc(0,0,s*1.05,0,6.2832);g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+    g.lineWidth=2.2;g.strokeStyle=ring;g.stroke();
+    g.strokeStyle=col;g.fillStyle=col;g.lineWidth=s*.16;g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.arc(0,-s*.62,s*.17,0,6.2832);g.stroke();
+    g.beginPath();g.moveTo(0,-s*.45);g.lineTo(0,s*.58);g.moveTo(-s*.3,-s*.22);g.lineTo(s*.3,-s*.22);g.stroke();
+    g.beginPath();g.arc(0,s*.06,s*.52,.12*Math.PI,.88*Math.PI);g.stroke();
+    [-1,1].forEach(sg=>{const ex=sg*Math.cos(.12*Math.PI)*s*.52,ey=s*.06+Math.sin(.12*Math.PI)*s*.52;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+sg*s*.02-sg*s*.0,ey-s*.2);g.lineTo(ex-sg*s*.2,ey-s*.04);g.closePath();g.fill()});
+    g.restore()}
+  function halo(g,w){g.save();g.strokeStyle='rgba(0,0,0,.38)';g.lineWidth=w+2.6;g.stroke();g.restore()}
+  function pill(g,txt,x,y,fg,bg,bd){g.font='700 11.5px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width+12;g.fillStyle=bg;g.strokeStyle=bd||'transparent';g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(x-w/2,y-9,w,18,9);else g.rect(x-w/2,y-9,w,18);g.fill();if(bd)g.stroke();g.fillStyle=fg;g.fillText(txt,x,y+.5)}
+  const windNow=()=>{if(fresh('twd')&&D.twd!=null)return(D.twd%360+360)%360;const h=A.headA();return fresh('twa')&&D.twa!=null&&h!=null?((h+D.twa)%360+360)%360:null};
+  function mdraw(g,P,W_,H_){
+    const sc=scene();FR.boat=false;
+    if(!sc){FR.hit=null;return}
+    if(is3()){FR.boat=true;FR.hit=null;return}   // vue 3D : tout est dessiné par post3 (fin de renderMap)
+    const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+    const cOk=V('--ok'),cBad=V('--bad'),cWarn=V('--warn'),cAcc=V('--acc'),cTx=V('--tx'),cMut=V('--mut'),cCard=V('--card'),cWind=V('--wind');
+    const a=sc.a,o=P(a),cx=o[0],cy=o[1],z=VT.z,ppm=1/mppAt(a.lat,z),sw=sc.sw,out=sc.out,pre=sc.pre;
+    const col=out?cBad:pre?cWarn:cOk,cosL=Math.cos(a.lat*D2R);
+    const rLim=sw.limit*ppm,rGps=sw.rGps*ppm,rSt=sw.rStern*ppm;
+    const live=A.pos()?{lat:D.lat,lon:D.lon}:null,hd=A.headA();
+    const free=FR.free||freeRect(),panelOpen=U.open&&!!root&&!root.classList.contains('hide');
+    g.save();g.lineCap='round';g.lineJoin='round';
+    // zone de dérapage (remplissage dégradé) — sc.k==='s1' : zone visée, plus discrète
+    const vis=sc.k==='s1'?.55:1;
+    if(rLim>2){const gr=g.createRadialGradient(cx,cy,rGps*.2,cx,cy,rLim);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.7,col);gr.addColorStop(1,col);g.globalAlpha=(out?.2:.12)*vis;g.fillStyle=col;g.beginPath();g.arc(cx,cy,rLim,0,6.2832);g.fill();
+      g.globalAlpha=(out?.16:.08)*vis;g.fillStyle=gr;g.beginPath();g.arc(cx,cy,rLim,0,6.2832);g.fill();g.globalAlpha=1}
+    // secteur parcouru (par tranches de 10° autour de l'ancre, jusqu'à la distance maximale atteinte dans la tranche)
+    if(sc.k==='watch'&&sc.pts&&sc.pts.length>3){
+      const bins=new Array(36).fill(0);sc.pts.forEach(q=>{const dx=(q[1]-a.lon)*M_DEG*cosL,dy=(q[0]-a.lat)*M_DEG,d=Math.hypot(dx,dy),br=(Math.atan2(dx,dy)*R2D+360)%360,i=Math.floor(br/10)%36;if(d>bins[i])bins[i]=d});
+      g.fillStyle=cAcc;g.globalAlpha=.16;bins.forEach((d,i)=>{if(d>0.5){const a0=(i*10-90)*D2R,a1=((i+1)*10-90)*D2R;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,Math.min(d*ppm,rLim*1.6),a0,a1);g.closePath();g.fill()}});g.globalAlpha=1}
+    // cercles : poupe (pointillé fin), évitage (plein), limite / alarme (tireté)
+    g.setLineDash([2,5]);g.strokeStyle=cMut;g.lineWidth=1.4;g.globalAlpha=.9*vis;g.beginPath();g.arc(cx,cy,rSt,0,6.2832);g.stroke();g.globalAlpha=1;g.setLineDash([]);
+    g.beginPath();g.arc(cx,cy,rGps,0,6.2832);halo(g,2.2);g.strokeStyle=cTx;g.lineWidth=2.2;g.globalAlpha=vis;g.stroke();g.globalAlpha=1;
+    g.setLineDash(out?[]:[10,6]);g.beginPath();g.arc(cx,cy,rLim,0,6.2832);halo(g,out?4:2.6);g.strokeStyle=out?cBad:pre?cWarn:cBad;g.lineWidth=out?4:2.6;g.stroke();g.setLineDash([]);
+    // étiquettes sur les cercles (en haut)
+    const lab=(txt,r,fg)=>pill(g,txt,cx,cy-r,fg,'rgba(8,16,22,.78)');
+    if(rLim>40){lab(f0(sw.limit)+' m '+t('limite'),rLim,out?'#ff9d94':'#ffd0cb');if(rLim-rGps>26)lab(f0(sw.rGps)+' m '+t('évitage'),rGps,'#fff')}
+    // trace du bateau pendant le mouillage (nuage d'évitage)
+    if(sc.pts&&sc.pts.length>1){const n=sc.pts.length,tn=NOW()/1000;
+      g.strokeStyle=cAcc;g.lineWidth=1.4;g.globalAlpha=.4;g.beginPath();sc.pts.forEach((q,i)=>{const p=P({lat:q[0],lon:q[1]});i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.stroke();
+      g.globalAlpha=.95;g.lineWidth=2.4;g.beginPath();sc.pts.slice(-90).forEach((q,i)=>{const p=P({lat:q[0],lon:q[1]});i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.stroke();g.globalAlpha=1;
+      g.fillStyle=cAcc;sc.pts.forEach((q,i)=>{if(i%4)return;const p=P({lat:q[0],lon:q[1]}),age=q[2]?Math.min(1,(tn-q[2])/21600):(n-i)/n;g.globalAlpha=Math.max(.18,.8-age*.6);g.beginPath();g.arc(p[0],p[1],1.8,0,6.2832);g.fill()});g.globalAlpha=1}
+    // proposition de recentrage (ajustement d'un cercle aux positions)
+    if(U.prop){const p=P(U.prop);g.strokeStyle=cWarn;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(p[0],p[1],11,0,6.2832);g.stroke();g.beginPath();g.moveTo(p[0]-15,p[1]);g.lineTo(p[0]+15,p[1]);g.moveTo(p[0],p[1]-15);g.lineTo(p[0],p[1]+15);g.stroke();g.setLineDash([])}
+    // bateau à l'échelle (coque orientée au cap) + chaîne ancre → étrave
+    let bpx=null;
+    if(live){
+      const bpos=P(live),loa=sc.loa||9,bow=sc.bow||0,f=Math.max(1,24/(loa*ppm)),
+        xy=(live.lon-a.lon)*M_DEG*cosL,yy=(live.lat-a.lat)*M_DEG,
+        hh=hd!=null?hd:((Math.atan2(xy,yy)*R2D+180)%360),th=hh*D2R;
+      const rot=(x,y)=>{x*=f;y*=f;return[bpos[0]+(x*Math.cos(th)+y*Math.sin(th))*ppm,bpos[1]-(-x*Math.sin(th)+y*Math.cos(th))*ppm]};
+      const bo=rot(0,bow),B=loa*.34;
+      // chaîne
+      g.beginPath();g.moveTo(cx,cy);g.lineTo(bo[0],bo[1]);halo(g,2.4);g.strokeStyle=cTx;g.lineWidth=2.4;g.setLineDash([4,2.5]);g.stroke();g.setLineDash([]);
+      const hull=[[0,bow],[B*.46,bow-loa*.2],[B*.5,bow-loa*.52],[B*.44,-(loa-bow)],[-B*.44,-(loa-bow)],[-B*.5,bow-loa*.52],[-B*.46,bow-loa*.2]].map(p=>rot(p[0],p[1]));
+      const st=rot(0,-(loa-bow));
+      const gr=g.createLinearGradient(st[0],st[1],bo[0],bo[1]);
+      if(out){gr.addColorStop(0,'#7a0f0a');gr.addColorStop(.6,cBad);gr.addColorStop(1,'#ffb4ad')}else{gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.55,cAcc);gr.addColorStop(1,'#ffffff')}
+      g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=10;g.shadowOffsetY=3;g.fillStyle=gr;g.beginPath();hull.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.restore();
+      g.strokeStyle=out?'#fff':cTx;g.lineWidth=1.8;g.beginPath();hull.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+      // pont : ligne de foi et rouf
+      const l0=rot(0,bow-loa*.12),l1=rot(0,-(loa-bow)+loa*.08);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.4;g.beginPath();g.moveTo(l0[0],l0[1]);g.lineTo(l1[0],l1[1]);g.stroke();
+      const r0=[rot(-B*.26,bow-loa*.38),rot(B*.26,bow-loa*.38),rot(B*.3,bow-loa*.66),rot(-B*.3,bow-loa*.66)];g.fillStyle='rgba(255,255,255,.55)';g.beginPath();r0.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+      g.fillStyle=cTx;g.beginPath();g.arc(bpos[0],bpos[1],2.4,0,6.2832);g.fill();
+      bpx=bpos;FR.boat=true;
+      // distance à l'ancre
+      if(sc.k==='watch'&&S.dist!=null){const ddx=bo[0]-cx,ddy=bo[1]-cy,dl=Math.hypot(ddx,ddy)||1,nx=-ddy/dl,ny=ddx/dl,sd=ny>0?-1:1,dmx=(cx+bo[0])/2+nx*sd*19,dmy=(cy+bo[1])/2+ny*sd*19;pill(g,Math.round(S.dist)+' m',dmx,dmy,'#fff',out?cBad:'rgba(8,16,22,.8)')}
+      // dérapage : flèche vers l'extérieur et dépassement de la limite
+      if(out&&S.dist!=null){const ex=S.dist-sw.limit;if(ex>0){const dxp=bpos[0]-cx,dyp=bpos[1]-cy,bl=Math.max(1,Math.hypot(dxp,dyp)),ux=dxp/bl,uy=dyp/bl,r0_=bl+Math.max(20,loa*ppm*f*.6+8),sx=cx+ux*r0_,sy=cy+uy*r0_,px0=-uy,py0=ux;
+        let av=1e9;if(ux>1e-6)av=Math.min(av,(free.x1-14-sx)/ux);if(ux<-1e-6)av=Math.min(av,(free.x0+14-sx)/ux);if(uy>1e-6)av=Math.min(av,(free.y1-14-sy)/uy);if(uy<-1e-6)av=Math.min(av,(free.y0+14-sy)/uy);
+        const L=Math.max(0,Math.min(26,av-14)),sgn=((free.x0+free.x1)/2-sx)*px0+((free.y0+free.y1)/2-sy)*py0>=0?1:-1,px=px0*sgn,py=py0*sgn;
+        if(L>4){g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+ux*L,sy+uy*L);halo(g,5);g.strokeStyle=cBad;g.lineWidth=5;g.stroke()}
+        g.fillStyle=cBad;g.beginPath();g.moveTo(sx+ux*(L+14),sy+uy*(L+14));g.lineTo(sx+ux*(L-4)+px*10,sy+uy*(L-4)+py*10);g.lineTo(sx+ux*(L-4)-px*10,sy+uy*(L-4)-py*10);g.closePath();g.fill();
+        pill(g,'+'+Math.round(ex)+' m',Math.min(free.x1-24,Math.max(free.x0+24,sx+px*34+ux*4)),Math.min(free.y1-14,Math.max(free.y0+14,sy+py*34+uy*4)),'#fff',cBad)}}
+    }
+    // ancre (pictogramme) — grisée en attente de confirmation d'un déplacement
+    const dp=U.dpos||(U.cfm?U.cfm:null);
+    if(dp){const gp=P(dp);g.strokeStyle=cAcc;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(cx,cy);g.lineTo(gp[0],gp[1]);g.stroke();g.setLineDash([]);
+      g.globalAlpha=.9;anchorIcon(g,gp[0],gp[1],14,cAcc,cCard,cAcc);g.globalAlpha=1}
+    anchorIcon(g,cx,cy,sc.k==='s1'?12:15,out?cBad:cTx,cCard,out?cBad:cAcc);
+    if(sc.k==='s1'){pill(g,t('Zone visée')+' · '+f0(sw.limit)+' m',cx,cy+Math.min(rLim,60)+20,cTx,'rgba(8,16,22,.78)')}
+    // poignée de réglage du rayon (étapes 2-3 et veille, panneau ouvert)
+    let hnd=null;
+    if(panelOpen&&sc.k!=='s1'&&!U.cfm){const fx0=free.x0+22,fx1=free.x1-22,fy0=free.y0+22,fy1=free.y1-22;
+      for(const an of[-45,-135,45,135,0,180,-90,90]){const ar=an*D2R,hx=cx+Math.cos(ar)*rLim,hy=cy+Math.sin(ar)*rLim;if(hx>=fx0&&hx<=fx1&&hy>=fy0&&hy<=fy1){hnd=[hx,hy,ar];break}}
+      if(hnd){g.fillStyle=cCard;g.strokeStyle=cBad;g.lineWidth=2.5;g.beginPath();g.arc(hnd[0],hnd[1],12,0,6.2832);g.fill();g.stroke();
+        g.strokeStyle=cTx;g.lineWidth=2;const ux=Math.cos(hnd[2]),uy=Math.sin(hnd[2]);g.beginPath();g.moveTo(hnd[0]-ux*6,hnd[1]-uy*6);g.lineTo(hnd[0]+ux*6,hnd[1]+uy*6);g.stroke();
+        g.beginPath();g.moveTo(hnd[0]+ux*6,hnd[1]+uy*6);g.lineTo(hnd[0]+ux*3-uy*3,hnd[1]+uy*3+ux*3);g.moveTo(hnd[0]+ux*6,hnd[1]+uy*6);g.lineTo(hnd[0]+ux*3+uy*3,hnd[1]+uy*3-ux*3);
+        g.moveTo(hnd[0]-ux*6,hnd[1]-uy*6);g.lineTo(hnd[0]-ux*3-uy*3,hnd[1]-uy*3+ux*3);g.moveTo(hnd[0]-ux*6,hnd[1]-uy*6);g.lineTo(hnd[0]-ux*3+uy*3,hnd[1]-uy*3-ux*3);g.stroke()}}
+    FR.hit={anchor:(sc.k==='s1'||!panelOpen)?null:[cx,cy],handle:hnd,k:sc.k,ppm,a,ax:cx,ay:cy};
+    // vent (flèche, seulement si la donnée est récente)
+    const wd=windNow();
+    if(wd!=null){const wx0=free.x1-36,wy0=free.y0+36,ph=(wd+180)*D2R,ux=Math.sin(ph),uy=-Math.cos(ph),px=-uy,py=ux;
+      const cW=document.documentElement.dataset.theme==='day'?'#8fd6ff':cWind;g.fillStyle='rgba(8,16,22,.78)';g.strokeStyle=cW;g.lineWidth=1.5;g.beginPath();g.arc(wx0,wy0,25,0,6.2832);g.fill();g.stroke();
+      g.strokeStyle=cW;g.fillStyle=cW;g.lineWidth=3;g.beginPath();g.moveTo(wx0-ux*13,wy0-uy*13);g.lineTo(wx0+ux*6,wy0+uy*6);g.stroke();
+      const tx=wx0+ux*15,ty=wy0+uy*15;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-ux*11+px*6,ty-uy*11+py*6);g.lineTo(tx-ux*11-px*6,ty-uy*11-py*6);g.closePath();g.fill();
+      if(fresh('tws')&&D.tws!=null)pill(g,f0(D.tws)+' '+t('nds'),wx0,wy0+37,'#fff','rgba(8,16,22,.78)')}
+    // échelle graphique en mètres
+    {const mpp=1/ppm;let n=nice[0];for(const v of nice)if(v/mpp<=130)n=v;const len=n/mpp,bx=free.x0+6,by=free.y1-46;
+      g.lineCap='butt';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=7;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+len,by);g.stroke();
+      g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+len,by);g.moveTo(bx,by-5);g.lineTo(bx,by+5);g.moveTo(bx+len,by-5);g.lineTo(bx+len,by+5);g.stroke();
+      g.font='700 12px system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';g.fillStyle='#fff';const lt=n+' m';g.strokeText(lt,bx,by-8);g.fillText(lt,bx,by-8)}
+    g.restore();
+  }
+  MAPX.push((g,P,W_,H_)=>{try{mdraw(g,P,W_,H_)}catch(e){try{logErr('mouillage carte : '+e.message)}catch(_){}}});
+  /* ----- vue 3D optionnelle : perspective explicite dessinée dans le canevas (indépendante du 3D général de la carte) ----- */
+  const V3={az:null,azT:null,man:false,k:1,d:null,ox:0,oy:0,f:1,hit:null,dbg:null,ms:0,n:0,ptr:new Map()};
+  const is3=()=>cfg.ancView3d===true&&frOn()&&U.view==='watch'&&S.on&&S.m==='a'&&!!S.sw;
+  const angd=(a,b)=>Math.abs(((a-b+540)%360+360)%360-180);
+  function cam3(az,el,d,F,T){   // caméra en orbite : regarde T depuis derrière (cap az), élévation el ; renvoie la projection (E,N,Z) → [x,y,profondeur]
+    const A_=az*D2R,ce=Math.cos(el),se=Math.sin(el),fx=Math.sin(A_)*ce,fy=Math.cos(A_)*ce,fz=-se,rx=fy/ce,ry=-fx/ce,ux=ry*fz,uy=-rx*fz,uz=rx*fy-ry*fx;
+    const px=T[0]-fx*d,py=T[1]-fy*d,pz=T[2]-fz*d;
+    const f=(E,N,Z)=>{const vx=E-px,vy=N-py,vz=Z-pz,zc=vx*fx+vy*fy+vz*fz;if(zc<.5)return[0,0,zc];const k=F/zc;return[(vx*rx+vy*ry)*k,-(vx*ux+vy*uy+vz*uz)*k,zc]};
+    f.pos=[px,py,pz];return f}
+  function rgbOf(c){c=String(c||'').trim();let m;if((m=/^#([0-9a-f]{3})$/i.exec(c)))return[...m[1]].map(x=>parseInt(x+x,16));if((m=/^#([0-9a-f]{6})/i.exec(c)))return[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));if((m=/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c)))return[+m[1],+m[2],+m[3]];return[200,200,200]}
+  const shade=(c,k)=>{const r=rgbOf(c).map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return`rgb(${r[0]},${r[1]},${r[2]})`};
+  function draw3(g,W,H){
+    const sc=scene();if(!sc||sc.k!=='watch'||!sc.sw)return false;
+    const t0=performance.now(),fr=freeRect(),a=sc.a,cosL=Math.cos(a.lat*D2R),sw=sc.sw,out=sc.out,pre=sc.pre;
+    const th=document.documentElement.dataset.theme,day=th==='day',red=th==='red',cs=getComputedStyle(document.documentElement),Vv=n=>cs.getPropertyValue(n).trim();
+    const cBad=Vv('--bad')||'#ff5d4d',cOk=Vv('--ok')||'#3ddc97',cWarn=Vv('--warn')||'#ffb224',cAcc=Vv('--acc')||'#ffb224',cTx=Vv('--tx')||'#fff',cMut=Vv('--mut')||'#9ab',cCard=Vv('--card')||'#112',cWind=day?'#2a86c8':(Vv('--wind')||'#5CC8FF');
+    const col=out?cBad:pre?cWarn:cOk,loc=q=>[(q.lon-a.lon)*M_DEG*cosL,(q.lat-a.lat)*M_DEG];
+    const live=A.pos()?{lat:D.lat,lon:D.lon}:null,hd=A.headA(),loa=sc.loa||9,bow=sc.bow||0,fb=Math.max(.5,loa*.07),Rlim=sw.limit,Rg=sw.rGps;
+    const bpos=live?loc(live):[0,0];let hh=hd!=null?hd:((Math.atan2(bpos[0],bpos[1])*R2D+180)%360);if(!live)hh=0;
+    const th_=hh*D2R,f=V3.f,bpt=(x,y,z)=>[bpos[0]+(x*f*Math.cos(th_)+y*f*Math.sin(th_)),bpos[1]+(-x*f*Math.sin(th_)+y*f*Math.cos(th_)),z*f];
+    // ----- caméra : cap = vent (on regarde « au vent », le bateau devant, ancre au fond), rotation libre au doigt
+    const wd=windNow();
+    if(V3.az==null){V3.az=V3.azT=wd!=null?(wd+28)%360:live?((Math.atan2(-bpos[0],-bpos[1])*R2D+360)%360):0}
+    if(!V3.man&&wd!=null&&angd((wd+28)%360,V3.azT)>25)V3.azT=(wd+28)%360;
+    let df=(((V3.azT-V3.az+540)%360)+360)%360-180;V3.az=(V3.az+df*.3+360)%360;let more=Math.abs(df)>.4;
+    const az=V3.az,el=42*D2R,F=Math.max(fr.w,fr.h)*1.05;
+    // ----- points à cadrer : cercle d'alarme entier + coque, rouf et mât du bateau
+    const B=loa*.34,hull=[[0,bow],[B*.46,bow-loa*.2],[B*.5,bow-loa*.52],[B*.44,-(loa-bow)],[-B*.44,-(loa-bow)],[-B*.5,bow-loa*.52],[-B*.46,bow-loa*.2]];
+    const mastH=loa*.95,mx=bow-loa*.45;
+    const pts=[];for(let i=0;i<72;i++){const b=i*Math.PI/36;pts.push([Math.sin(b)*Rlim,Math.cos(b)*Rlim,0])}
+    if(live){hull.forEach(p=>{pts.push(bpt(p[0],p[1],0));pts.push(bpt(p[0],p[1],fb))});pts.push(bpt(0,mx,fb+mastH));if(out&&S.dist!=null&&S.dist>Rlim){const dl=Math.hypot(bpos[0],bpos[1])||1,ux=bpos[0]/dl,uy=bpos[1]/dl,se=dl+loa*.75*f+Math.max(8,loa*.9)+loa*.5;pts.push([ux*se,uy*se,0])}}
+    let e0=1e9,e1=-1e9,n0=1e9,n1=-1e9;pts.forEach(p=>{e0=Math.min(e0,p[0]);e1=Math.max(e1,p[0]);n0=Math.min(n0,p[1]);n1=Math.max(n1,p[1])});
+    const T=[(e0+e1)/2,(n0+n1)/2,0],fx0=fr.x0+6,fx1=fr.x1-6,fy0=fr.y0+32,fy1=fr.y1-8,fw=fx1-fx0,fh=fy1-fy0;
+    const bb=d=>{const pj=cam3(az,el,d,F,T);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){const q=pj(p[0],p[1],p[2]);if(q[2]<1)return{w:1e9,h:1e9};x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}return{w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}};
+    let lo=Rlim*.4,hi=Rlim*90;for(let i=0;i<28;i++){const m=(lo+hi)/2,b=bb(m);if(b.w<=.94*fw&&b.h<=.94*fh)hi=m;else lo=m}
+    const dT=hi;if(V3.d==null)V3.d=dT;else{V3.d+=(dT-V3.d)*.3;if(Math.abs(dT-V3.d)>dT*.003)more=true}
+    const dV=V3.d*V3.k,bV=bb(dV),otx=(fx0+fx1)/2-bV.cx,oty=(fy0+fy1)/2-bV.cy;
+    if(V3.n===0){V3.ox=otx;V3.oy=oty}else{V3.ox+=(otx-V3.ox)*.3;V3.oy+=(oty-V3.oy)*.3;if(Math.abs(otx-V3.ox)+Math.abs(oty-V3.oy)>.6)more=true}
+    const pj=cam3(az,el,dV,F,T),P3=(E,N,Z)=>{const q=pj(E,N,Z);return[q[0]+V3.ox,q[1]+V3.oy,q[2]]};
+    // taille minimale du bateau à l'écran (comme en 2D : toujours repérable)
+    const pxm=F/(pj(bpos[0],bpos[1],0)[2]||dV);V3.f=Math.max(1,Math.min(6,46/(loa*pxm)));
+    // ----- fond : ciel discret (s'il est dans le cadre), plan d'eau dégradé, quadrillage à l'échelle
+    g.save();V3.ex=null;
+    const far=day?'#e4f0f5':red?'#2b0d0d':'#173646',near=day?'#b4d3e0':red?'#0f0303':'#06161f',sky=day?'#f2f8fb':red?'#3a1212':'#25465a';
+    const yH=V3.oy-F*Math.tan(el);
+    const wg=g.createLinearGradient(0,Math.max(-10,yH),0,H);wg.addColorStop(0,far);wg.addColorStop(1,near);g.fillStyle=wg;g.fillRect(0,0,W,H);
+    if(yH>0){const sg=g.createLinearGradient(0,0,0,yH);sg.addColorStop(0,day?'#cfe6f2':red?'#120303':'#0a1b27');sg.addColorStop(1,sky);g.fillStyle=sg;g.fillRect(0,0,W,yH)}
+    const Rx=Math.max(Rlim,Math.hypot(bpos[0],bpos[1])),nice=[1,2,5,10,20,50,100,200,500],tgt=Rx*2/9;let step=nice[nice.length-1];for(const v of nice)if(v>=tgt){step=v;break}
+    const ext=Math.ceil(Rx*2.8/step)*step,dN=dV-Rlim*1.3,dF=dV+Rlim*3,bk=[[],[],[],[]],gl=day?'#1d4a63':'#bfe4f5',al=[.34,.24,.15,.07].map(v=>v*(day?1.15:1));
+    const gline=(E0,N0,E1,N1,major)=>{const S_=18;let pp=P3(E0,N0,0);for(let i=1;i<=S_;i++){const E=E0+(E1-E0)*i/S_,N=N0+(N1-N0)*i/S_,q=P3(E,N,0);if(q[2]>2&&pp[2]>2){const m=Math.min(3,Math.max(0,Math.floor(((q[2]+pp[2])/2-dN)/(dF-dN)*4)));bk[m].push([pp[0],pp[1],q[0],q[1],major])}pp=q}};
+    for(let x=-ext;x<=ext+1e-6;x+=step)gline(x,-ext,x,ext,Math.round(x/step)%5===0);
+    for(let y=-ext;y<=ext+1e-6;y+=step)gline(-ext,y,ext,y,Math.round(y/step)%5===0);
+    g.strokeStyle=gl;g.lineCap='butt';bk.forEach((arr,m)=>{[false,true].forEach(mj=>{g.globalAlpha=al[m]*(mj?1.7:1);g.lineWidth=mj?1.5:1;g.beginPath();arr.forEach(s=>{if(!!s[4]===mj){g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3])}});g.stroke()})});g.globalAlpha=1;
+    // ----- dessins au sol
+    g.lineJoin='round';g.lineCap='round';
+    const ring=(r,n=96)=>{const o=[];for(let i=0;i<n;i++){const b=i*2*Math.PI/n;o.push(P3(Math.sin(b)*r,Math.cos(b)*r,0))}return o};
+    const path=(o,close)=>{g.beginPath();o.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath()};
+    const rl=ring(Rlim),rg=ring(Rg),rs=ring(sw.rStern);
+    g.fillStyle=col;g.globalAlpha=out?.26:.14;path(rl,true);g.fill();g.globalAlpha=1;
+    if(sc.pts&&sc.pts.length>3){const bins=new Array(36).fill(0);sc.pts.forEach(q=>{const dx=(q[1]-a.lon)*M_DEG*cosL,dy=(q[0]-a.lat)*M_DEG,d=Math.hypot(dx,dy),i=Math.floor(((Math.atan2(dx,dy)*R2D+360)%360)/10)%36;if(d>bins[i])bins[i]=d});
+      g.fillStyle=cAcc;g.globalAlpha=.2;bins.forEach((d,i)=>{if(d>.5){const r=Math.min(d,Rlim*1.6);g.beginPath();let p=P3(0,0,0);g.moveTo(p[0],p[1]);for(let s=0;s<=4;s++){const b=(i*10+s*2.5)*D2R;p=P3(Math.sin(b)*r,Math.cos(b)*r,0);g.lineTo(p[0],p[1])}g.closePath();g.fill()}});g.globalAlpha=1}
+    g.setLineDash([2,5]);g.strokeStyle=cMut;g.lineWidth=1.4;path(rs,true);g.stroke();g.setLineDash([]);
+    g.strokeStyle=day?'rgba(255,255,255,.85)':'rgba(0,0,0,.45)';g.lineWidth=4.6;path(rg,true);g.stroke();g.strokeStyle=cTx;g.lineWidth=2.2;path(rg,true);g.stroke();
+    g.strokeStyle='rgba(0,0,0,.42)';g.lineWidth=out?7:5.4;g.setLineDash(out?[]:[10,6]);path(rl,true);g.stroke();g.strokeStyle=out?cBad:pre?cWarn:cBad;g.lineWidth=out?4.2:2.8;path(rl,true);g.stroke();g.setLineDash([]);
+    if(sc.pts&&sc.pts.length>1){const lp=sc.pts.map(q=>P3(...loc({lat:q[0],lon:q[1]}),0));g.strokeStyle=cAcc;g.lineWidth=1.3;g.globalAlpha=.4;path(lp,false);g.stroke();g.globalAlpha=.95;g.lineWidth=2.4;path(lp.slice(-90),false);g.stroke();g.globalAlpha=1}
+    // étiquettes de cercle (côté éloigné de la caméra)
+    const along=r=>P3(Math.sin(az*D2R)*r,Math.cos(az*D2R)*r,0),pl=along(Rlim),pg=along(Rg);
+    pill(g,f0(Rlim)+' m '+t('limite'),pl[0],pl[1]-1,out?'#ffb4ad':'#ffd0cb','rgba(8,16,22,.8)');
+    if(Math.abs(pl[1]-pg[1])>24)pill(g,f0(Rg)+' m '+t('évitage'),pg[0],pg[1],'#fff','rgba(8,16,22,.8)');
+    // ----- bateau : ombre, coque extrudée ombrée, rouf, mât, bôme
+    const an=P3(0,0,0);let boatTop=null,bscr=null;const ci=pj.pos;
+    const dp=Math.min(Math.max(S.depth||6,2),14);
+    if(live){
+      const hc=out?'#d8372d':'#eef2f4',dc=out?'#ff8f84':'#ffffff',cabC=out?'#b02a22':'#dfe5e9',sx=-Math.sin((az+135)*D2R),sy=-Math.cos((az+135)*D2R),Lh=[Math.sin((az+135)*D2R),Math.cos((az+135)*D2R)];
+      // ombre portée
+      g.fillStyle='rgba(0,0,0,.28)';g.beginPath();hull.forEach((p,i)=>{const w=bpt(p[0],p[1],0),q=P3(w[0]+sx*fb*1.6,w[1]+sy*fb*1.6,0);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();
+      {const m0=bpt(0,mx,0),m1=P3(m0[0]+sx*(fb+mastH)*.9,m0[1]+sy*(fb+mastH)*.9,0),m2=P3(m0[0],m0[1],0);g.strokeStyle='rgba(0,0,0,.26)';g.lineWidth=3;g.beginPath();g.moveTo(m2[0],m2[1]);g.lineTo(m1[0],m1[1]);g.stroke()}
+      // chaîne : de l'étrave (hors de l'eau) à l'ancre posée au fond ; partie immergée plus discrète
+      const bo=bpt(0,bow,fb*.8),sea=[0,0,-dp*.9];
+      const tz=bo[2]/(bo[2]-sea[2]),cz=[bo[0]+(sea[0]-bo[0])*tz,bo[1]+(sea[1]-bo[1])*tz,0],qa=P3(bo[0],bo[1],bo[2]),qb=P3(cz[0],cz[1],0),qc=P3(sea[0],sea[1],sea[2]);
+      g.setLineDash([4,3]);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=4.4;g.beginPath();g.moveTo(qa[0],qa[1]);g.lineTo(qb[0],qb[1]);g.stroke();g.strokeStyle=cTx;g.lineWidth=2.4;g.stroke();
+      g.globalAlpha=.55;g.beginPath();g.moveTo(qb[0],qb[1]);g.lineTo(qc[0],qc[1]);g.stroke();g.globalAlpha=1;g.setLineDash([]);
+      g.fillStyle=cTx;g.globalAlpha=.7;g.beginPath();g.arc(qc[0],qc[1],2.6,0,6.2832);g.fill();g.globalAlpha=1;
+      // coque : flancs visibles (non cachés), du plus loin au plus proche, puis pont, rouf, mât
+      const cx0=hull.reduce((s,p)=>s+p[0],0)/hull.length,cy0=hull.reduce((s,p)=>s+p[1],0)/hull.length,faces=[];
+      for(let i=0;i<hull.length;i++){const p0=hull[i],p1=hull[(i+1)%hull.length],ex=p1[0]-p0[0],ey=p1[1]-p0[1];let nx=ey,ny=-ex;const mxp=(p0[0]+p1[0])/2-cx0,myp=(p0[1]+p1[1])/2-cy0;if(nx*mxp+ny*myp<0){nx=-nx;ny=-ny}
+        const wn=[nx*Math.cos(th_)+ny*Math.sin(th_),-nx*Math.sin(th_)+ny*Math.cos(th_)],nl=Math.hypot(wn[0],wn[1])||1,w0=bpt(p0[0],p0[1],0),w1=bpt(p1[0],p1[1],0),mid=[(w0[0]+w1[0])/2,(w0[1]+w1[1])/2,fb*f/2];
+        const vis=((ci[0]-mid[0])*wn[0]+(ci[1]-mid[1])*wn[1])/nl>0;if(!vis)continue;
+        const br=.5+.5*Math.max(0,(wn[0]*Lh[0]+wn[1]*Lh[1])/nl);faces.push({w0,w1,br,z:pj(mid[0],mid[1],mid[2])[2]})}
+      faces.sort((x,y)=>y.z-x.z).forEach(fc=>{const q=[P3(fc.w0[0],fc.w0[1],0),P3(fc.w1[0],fc.w1[1],0),P3(fc.w1[0],fc.w1[1],fb*f),P3(fc.w0[0],fc.w0[1],fb*f)];g.fillStyle=shade(hc,.55+.45*fc.br);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;path(q,true);g.fill();g.stroke()});
+      const dk=hull.map(p=>{const w=bpt(p[0],p[1],fb*f/f);return P3(w[0],w[1],fb*f)});g.fillStyle=shade(dc,.92);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.1;path(dk,true);g.fill();g.stroke();
+      // ligne de flottaison
+      g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;path(hull.map(p=>{const w=bpt(p[0],p[1],0);return P3(w[0],w[1],0)}),true);g.stroke();
+      // rouf : boîte
+      const cw=B*.28,y0=bow-loa*.36,y1=bow-loa*.64,ch=Math.max(.5,loa*.05),cp=[[-cw,y0],[cw,y0],[cw*1.08,y1],[-cw*1.08,y1]],cf=[];
+      for(let i=0;i<4;i++){const p0=cp[i],p1=cp[(i+1)%4];const w0=bpt(p0[0],p0[1],fb),w1=bpt(p1[0],p1[1],fb),mid=[(w0[0]+w1[0])/2,(w0[1]+w1[1])/2,0];const ex=p1[0]-p0[0],ey=p1[1]-p0[1];let nx=ey,ny=-ex;const mxp=(p0[0]+p1[0])/2,myp=(p0[1]+p1[1])/2-(y0+y1)/2;if(nx*mxp+ny*myp<0){nx=-nx;ny=-ny}
+        const wn=[nx*Math.cos(th_)+ny*Math.sin(th_),-nx*Math.sin(th_)+ny*Math.cos(th_)],nl=Math.hypot(wn[0],wn[1])||1;if(((ci[0]-mid[0])*wn[0]+(ci[1]-mid[1])*wn[1])/nl<=0)continue;cf.push({w0,w1,br:.5+.5*Math.max(0,(wn[0]*Lh[0]+wn[1]*Lh[1])/nl),z:pj(mid[0],mid[1],fb)[2]})}
+      cf.sort((x,y)=>y.z-x.z).forEach(fc=>{const q=[P3(fc.w0[0],fc.w0[1],fb*f),P3(fc.w1[0],fc.w1[1],fb*f),P3(fc.w1[0],fc.w1[1],(fb+ch)*f),P3(fc.w0[0],fc.w0[1],(fb+ch)*f)];g.fillStyle=shade(cabC,.55+.45*fc.br);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;path(q,true);g.fill();g.stroke()});
+      g.fillStyle=shade(cabC,1.05);g.strokeStyle='rgba(0,0,0,.4)';path(cp.map(p=>{const w=bpt(p[0],p[1],0);return P3(w[0],w[1],(fb+ch)*f)}),true);g.fill();g.stroke();
+      // mât et bôme
+      const m0=bpt(0,mx,fb+ch),m1=bpt(0,mx,fb+mastH),b1=bpt(0,mx-loa*.3,fb+ch+mastH*.16),q0=P3(m0[0],m0[1],m0[2]),q1=P3(m1[0],m1[1],m1[2]),qb2=P3(b1[0],b1[1],b1[2]);
+      g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=4.4;g.beginPath();g.moveTo(q0[0],q0[1]);g.lineTo(q1[0],q1[1]);g.moveTo(q0[0],q0[1]+(q1[1]-q0[1])*.16);g.lineTo(qb2[0],qb2[1]);g.stroke();
+      g.strokeStyle=out?'#ffd9d4':'#f3f6f8';g.lineWidth=2.4;g.stroke();
+      boatTop=q1;bscr=P3(bpos[0],bpos[1],0);
+      // dérapage : flèche au sol vers l'extérieur + dépassement
+      if(out&&S.dist!=null){const ex=S.dist-Rlim;if(ex>0){const dl=Math.hypot(bpos[0],bpos[1])||1,ux=bpos[0]/dl,uy=bpos[1]/dl,s0=dl+loa*.75*f,s1=s0+Math.max(8,loa*.9);
+        const A0=P3(ux*s0,uy*s0,0),A1=P3(ux*s1,uy*s1,0),hd0=P3(ux*(s1+loa*.4)+0,uy*(s1+loa*.4),0),pxv=-uy,pyv=ux,hw=loa*.22,H1=P3(ux*s1+pxv*hw,uy*s1+pyv*hw,0),H2=P3(ux*s1-pxv*hw,uy*s1-pyv*hw,0);
+        g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=8;g.beginPath();g.moveTo(A0[0],A0[1]);g.lineTo(A1[0],A1[1]);g.stroke();g.strokeStyle=cBad;g.lineWidth=5;g.stroke();
+        g.fillStyle=cBad;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.beginPath();g.moveTo(hd0[0],hd0[1]);g.lineTo(H1[0],H1[1]);g.lineTo(H2[0],H2[1]);g.closePath();g.fill();g.stroke();
+        V3.ex=[hd0[0],hd0[1],Math.round(ex)]}else V3.ex=null}else V3.ex=null}
+    // ----- ancre (pastille), distance, dépassement
+    anchorIcon(g,an[0],an[1],15,out?cBad:cTx,cCard,out?cBad:cAcc);
+    const cl=(x,y,m=24)=>[Math.min(fr.x1-m,Math.max(fr.x0+m,x)),Math.min(fr.y1-14,Math.max(fr.y0+14,y))];
+    if(live&&S.dist!=null){const p=cl(boatTop[0],boatTop[1]-17);pill(g,Math.round(S.dist)+' m',p[0],p[1],'#fff',out?cBad:'rgba(8,16,22,.85)')}
+    if(V3.ex){const p=cl(V3.ex[0],V3.ex[1]-20);pill(g,'+'+V3.ex[2]+' m',p[0],p[1],'#fff',cBad)}
+    // ----- HUD : distance / limite, boussole (nord), vent, échelle de la grille
+    const hx=(fr.x0+fr.x1)/2;
+    {const txt=(S.dist!=null?f0(S.dist):'--')+' / '+f0(Rlim)+' m'+(out&&S.dist!=null?'  ·  +'+f0(S.dist-Rlim)+' m':'');g.font='800 14px system-ui,sans-serif';const w=g.measureText(txt).width+22;g.fillStyle=out?cBad:'rgba(8,16,22,.84)';g.strokeStyle=out?'rgba(255,255,255,.7)':'rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(hx-w/2,fr.y0+4,w,24,12);else g.rect(hx-w/2,fr.y0+4,w,24);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,hx,fr.y0+16.5)}
+    {const cx=fr.x0+26,cy=fr.y0+34,ph=-az*D2R,ux=Math.sin(ph),uy=-Math.cos(ph);g.fillStyle='rgba(8,16,22,.8)';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,19,0,6.2832);g.fill();g.stroke();
+      g.fillStyle='#ff6b5d';g.beginPath();g.moveTo(cx+ux*14,cy+uy*14);g.lineTo(cx-uy*5,cy+ux*5);g.lineTo(cx+uy*5,cy-ux*5);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(cx-ux*14,cy-uy*14);g.lineTo(cx-uy*5,cy+ux*5);g.lineTo(cx+uy*5,cy-ux*5);g.closePath();g.fill();
+      g.font='800 10px system-ui,sans-serif';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('N',cx+ux*7,cy+uy*7+0)}
+    if(wd!=null){const wx0=fr.x1-34,wy0=fr.y0+34,ph=(wd+180-az)*D2R,ux=Math.sin(ph),uy=-Math.cos(ph),px=-uy,py=ux;g.fillStyle='rgba(8,16,22,.8)';g.strokeStyle=day?'#8fd6ff':cWind;g.lineWidth=1.5;g.beginPath();g.arc(wx0,wy0,23,0,6.2832);g.fill();g.stroke();
+      const cW=day?'#8fd6ff':cWind;g.strokeStyle=cW;g.fillStyle=cW;g.lineWidth=3;g.beginPath();g.moveTo(wx0-ux*12,wy0-uy*12);g.lineTo(wx0+ux*6,wy0+uy*6);g.stroke();const tx=wx0+ux*14,ty=wy0+uy*14;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-ux*10+px*6,ty-uy*10+py*6);g.lineTo(tx-ux*10-px*6,ty-uy*10-py*6);g.closePath();g.fill();
+      if(fresh('tws')&&D.tws!=null)pill(g,f0(D.tws)+' '+t('nds'),wx0,wy0+34,'#fff','rgba(8,16,22,.8)')}
+    pill(g,t('Grille')+' '+step+' m',fr.x0+14+36,fr.y1-14,'#fff','rgba(8,16,22,.78)');
+    g.restore();
+    // zone de contact pour « repasser en 2D » : ancre et cercle d'alarme
+    V3.hit={anchor:an,ring:rl.map(p=>[p[0],p[1]])};
+    V3.dbg={ring:rl.map(p=>[p[0],p[1]]),boat:live?hull.flatMap(p=>[0,fb*f].map(z=>{const w=bpt(p[0],p[1],0),q=P3(w[0],w[1],z);return[q[0],q[1]]})).concat(boatTop?[boatTop]:[]):[],fit:[fx0,fy0,fx1,fy1],fr,az,d:dV,step};
+    FR.boat=true;V3.n++;const ms=performance.now()-t0;V3.ms=V3.ms?V3.ms*.8+ms*.2:ms;V3.last=ms;
+    if(more)setTimeout(()=>{try{scheduleDraw()}catch(e){}},16);
+    const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=!(V3.man||Math.abs(V3.k-1)>.02);
+    return true}
+  function setV3(v){cfg.ancView3d=!!v;saveCfg();Object.assign(V3,{az:null,azT:null,man:false,k:1,d:null,n:0,hit:null,dbg:null});V3.ptr.clear();U.to2=false;const e=root&&root.querySelector('#asCfm');if(e&&!U.cfm){e.hidden=true;e.innerHTML=''}
+    if(!v){FR.follow=true;FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true}
+    if(U.open)upd();try{scheduleDraw()}catch(_){}}
+  function to2Prompt(){const e=root&&root.querySelector('#asCfm');if(!e)return;U.to2=true;U.col=false;root.classList.remove('col');e.hidden=false;
+    e.innerHTML=`<span>${esc(t('Pour déplacer l’ancre ou régler le rayon, repasse en vue 2D.'))}</span><button type="button" class="b" id="asCfmOk">${t('Passer en 2D')}</button><button type="button" class="b sec" id="asCfmNo">${t('Annuler')}</button>`;
+    e.querySelector('#asCfmOk').onclick=()=>setV3(false);e.querySelector('#asCfmNo').onclick=()=>{U.to2=false;e.hidden=true;e.innerHTML=''}}
+  function tap3(x,y){const H=V3.hit;if(!H)return;let near=Math.hypot(x-H.anchor[0],y-H.anchor[1])<=30;
+    if(!near){const r=H.ring;for(let i=0;i<r.length&&!near;i++){const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l2));if(Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy)<=16)near=true}}
+    if(near)to2Prompt()}
+  function post3(g,W,H){if(!is3()){V3.n=0;V3.hit=null;V3.dbg=null;return}try{if(!draw3(g,W,H)){V3.hit=null}}catch(e){V3.hit=null;try{logErr('mouillage 3D : '+e.message)}catch(_){}}}
+  window.ANCMAP={pre,skip,fb,hideBoat:()=>FR.boat,zmax:()=>frOn()?22:18,on:frOn,ready:true,FR,post:post3,is3,v3:V3,_:{freeRect,target,scene,suspend,resumeFollow,draw3}};
+  /* ----- interactions sur la carte : glisser l'ancre, poignée de rayon, suspension du suivi ----- */
+  const PT=new Map();
+  function pvFromDist(d,sc){   // distance d (m) de la poignée → paramètre à aperçu
+    const P=sc.prm,marg=Math.max(P.margin==null?10:P.margin,P.acc||0),bow=P.bow||0;
+    if(U.view==='s3')return{margin:Math.max(0,Math.min(100,R(d-sc.sw.rGps)))};
+    const reach=d-bow-marg;if(!(reach>0))return null;
+    if(P.noDepth)return{chain:Math.max(1,Math.min(300,R(reach)))};
+    const h=(P.depth||0)+(P.davit||0);return{chain:Math.max(1,Math.min(300,Math.max(Math.ceil(h)+1,R(Math.sqrt(reach*reach+h*h)))))}}
+  function cfmShow(){
+    const e=root&&root.querySelector('#asCfm');if(!e)return;
+    if(!U.cfm){e.hidden=true;e.innerHTML='';return}
+    const sc=scene(),a=sc?sc.a:{lat:S.lat,lon:S.lon},d=A.mDist(a,U.cfm),br=(bearing(a,U.cfm)+360)%360;
+    e.hidden=false;e.innerHTML=`<span>${esc(rep(t('Déplacer l’ancre de {1} m vers {2}° ?'),f0(d),String(R(br)%360)))}</span><button type="button" class="b" id="asCfmOk">${t('Valider')}</button><button type="button" class="b sec" id="asCfmNo">${t('Annuler')}</button>`;
+    e.querySelector('#asCfmOk').onclick=()=>{const p=U.cfm;U.cfm=null;if(U.view==='watch'||(S.on&&S.m==='a'&&!W))A.adjust({lat:p.lat,lon:p.lon});else if(W){setW({lat:p.lat,lon:p.lon})}U.prop=null;cfmShow();upd()};
+    e.querySelector('#asCfmNo').onclick=()=>{U.cfm=null;cfmShow();scheduleDraw()}}
+  function mapPointer(){
+    const cv=document.getElementById('map');if(!cv)return;
+    const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    cv.addEventListener('pointerdown',e=>{
+      if(!frOn())return;
+      if(is3()){const[x3,y3]=xy(e);e.stopImmediatePropagation();e.preventDefault();V3.ptr.set(e.pointerId,{x:x3,y:y3,x0:x3,y0:y3,mv:false});if(V3.ptr.size>1)V3.ptr.forEach(q=>{q.mv=true});try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+      const[x,y]=xy(e);PT.set(e.pointerId,{x,y,m:false});if(PT.size>1)suspend();
+      const H=FR.hit;if(!H||PT.size>1)return;let k=null;
+      if(H.handle&&Math.hypot(x-H.handle[0],y-H.handle[1])<=26)k='r';else if(H.anchor&&Math.hypot(x-H.anchor[0],y-H.anchor[1])<=30&&(S.on||W))k='a';
+      if(!k)return;
+      DR={k,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopImmediatePropagation();e.preventDefault();U.cfm=null;cfmShow()},true);
+    cv.addEventListener('pointermove',e=>{
+      if(is3()&&V3.ptr.has(e.pointerId)){e.stopImmediatePropagation();const p=V3.ptr.get(e.pointerId),[x,y]=xy(e),dx=x-p.x;
+        if(V3.ptr.size===2){const o=[...V3.ptr.entries()].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(x-o.x,y-o.y);if(d0>10&&d1>10){V3.k=Math.max(.35,Math.min(3,V3.k*d0/d1));V3.man=true}}
+        else if(p.mv||Math.hypot(x-p.x0,y-p.y0)>8){p.mv=true;V3.man=true;V3.az=(((V3.az==null?0:V3.az)-dx*.4)%360+360)%360;V3.azT=V3.az}
+        p.x=x;p.y=y;scheduleDraw();return}
+      if(DR&&DR.id===e.pointerId){e.stopImmediatePropagation();const[x,y]=xy(e),g=toGeo(x,y),sc=scene();
+        if(DR.k==='a'){U.dpos=g;U.dpos.lat=g.lat;scheduleDraw()}
+        else if(sc){const d=A.mDist(sc.a,g),pv=pvFromDist(d,sc);U.pv=pv;scheduleDraw()}
+        return}
+      const p=PT.get(e.pointerId);if(p&&!p.m){const[x,y]=xy(e);if(Math.hypot(x-p.x,y-p.y)>8){p.m=true;suspend()}}},true);
+    const up=e=>{
+      if(is3()&&V3.ptr.has(e.pointerId)){const p=V3.ptr.get(e.pointerId);V3.ptr.delete(e.pointerId);e.stopImmediatePropagation();if(!p.mv)tap3(p.x,p.y);return}
+      PT.delete(e.pointerId);
+      if(!DR||DR.id!==e.pointerId)return;e.stopImmediatePropagation();
+      const k=DR.k;DR=null;
+      if(k==='a'){const p=U.dpos;U.dpos=null;if(p){U.cfm={lat:p.lat,lon:p.lon};cfmShow()}scheduleDraw()}
+      else{const pv=U.pv;U.pv=null;if(pv){if(U.view==='watch'||(S.on&&S.m==='a'&&!W)){A.adjust(pv)}else if(W){setW(pv)}
+        const sc=scene();if(sc)try{toast(rep(t('Réglé : limite de dérapage {1} m.'),f0(sc.lim)))}catch(_){}}upd()}};
+    cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);V3.ptr.delete(e.pointerId);if(DR&&DR.id===e.pointerId){DR=null;U.dpos=null;U.pv=null;scheduleDraw()}},true);
+    cv.addEventListener('wheel',e=>{if(is3()){V3.k=Math.max(.35,Math.min(3,V3.k*(e.deltaY>0?1.12:.89)));V3.man=true;scheduleDraw()}else suspend()},{passive:true,capture:true});
+    ['mZin','mZout','mBoat'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(is3()&&id!=='mBoat'){V3.k=Math.max(.35,Math.min(3,V3.k*(id==='mZin'?.8:1.25)));V3.man=true;scheduleDraw()}else suspend()})});
+    const mf=document.getElementById('mFit');if(mf)mf.addEventListener('click',()=>{if(frOn())resumeFollow()});
+  }
+  /* ----- construction du panneau ----- */
   function mk(){
-    root=document.createElement('div');root.id='ancScr';root.className='hide';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Mouillage');
-    root.innerHTML=`<div class="asTop"><b id="asTitle"></b><button type="button" class="b sec ic" id="asHist" aria-label="Historique des mouillages">🕘</button><button type="button" class="b sec ic" id="asSet" aria-label="Réglages du mouillage">⚙</button><button type="button" class="b sec ic" id="asX" aria-label="Fermer">✕</button></div><div id="asAl"></div><div id="asAsk" class="ancAsk" hidden></div><div id="asBody"></div>`;
-    document.body.appendChild(root);body=root.querySelector('#asBody');
+    stage=document.getElementById('mapStage');cvm=document.getElementById('map');
+    root=document.createElement('div');root.id='ancScr';root.className='hide';root.setAttribute('role','region');root.setAttribute('aria-label',t('Assistant de mouillage'));
+    root.innerHTML=`<div class="asTop"><b id="asTitle"></b><button type="button" class="b sec ic" id="asGrip" aria-label="${t('Replier ou déplier le panneau')}" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="b sec ic" id="asHist" aria-label="${t('Historique des mouillages')}">🕘</button><button type="button" class="b sec ic" id="asSet" aria-label="${t('Réglages du mouillage')}">⚙</button><button type="button" class="b sec ic" id="asX" aria-label="${t('Fermer')}">✕</button></div><div id="asBrief"></div><div id="asAl"></div><div id="asAsk" class="ancAsk" hidden></div><div id="asCfm" hidden></div><div id="asBody"></div><div id="asFoot"></div>`;
+    stage.appendChild(root);body=root.querySelector('#asBody');
+    const rb=document.createElement('button');rb.type='button';rb.id='ancRecenter';rb.className='b';rb.hidden=true;rb.textContent='◎ '+t('Recentrer sur le mouillage');stage.appendChild(rb);rb.onclick=resumeFollow;
     root.querySelector('#asX').onclick=close;
+    root.querySelector('#asGrip').onclick=()=>{U.col=!U.col;root.classList.toggle('col',U.col);root.querySelector('#asGrip').setAttribute('aria-expanded',!U.col);scheduleDraw()};
     root.querySelector('#asHist').onclick=()=>show('hist');
     root.querySelector('#asSet').onclick=()=>{close();try{go('set');const d=document.querySelector('details[data-g="anchor"]');if(d){d.open=true;setTimeout(()=>d.scrollIntoView(),50)}}catch(e){}};
     root.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-al]'))setTimeout(updAl,40)});
-    try{new ResizeObserver(()=>draw()).observe(root)}catch(e){addEventListener('resize',draw)}
-    window.addEventListener('langchange',()=>{if(U.open)render()});
+    try{const ro=new ResizeObserver(()=>{ancR();try{scheduleDraw()}catch(e){}});ro.observe(root);ro.observe(stage)}catch(e){addEventListener('resize',()=>{ancR();scheduleDraw()})}
+    window.addEventListener('langchange',()=>{if(U.open){rb.textContent='◎ '+t('Recentrer sur le mouillage');render()}});
+    mapPointer();
   }
+  function ancR(){   // décalages du panneau : à gauche de la colonne de boutons (s'ils flottent sur la carte), au-dessus de la rangée de boutons du thème classique
+    if(!stage)return;const bt=document.getElementById('mapBtns'),sr=stage.getBoundingClientRect(),cr=(cvm||stage).getBoundingClientRect();let r=8;
+    if(bt&&bt.offsetWidth){const br=bt.getBoundingClientRect();if(br.width<sr.width*.45&&br.left>=sr.left-1&&br.right<=sr.right+1&&br.top>=sr.top-1&&br.bottom<=sr.bottom+1)r=Math.max(8,Math.round(sr.right-br.left+8))}
+    stage.style.setProperty('--ancR',r+'px');stage.style.setProperty('--ancB',Math.max(0,Math.round(sr.bottom-cr.bottom))+'px')}
   function openUI(v){
-    if(!root)mk();wLoad();U.open=true;root.classList.remove('hide');document.documentElement.classList.add('as-open');
+    if(!root)mk();wLoad();
+    if(!mapOn()){try{go('map')}catch(e){}}
+    U.open=true;U.col=false;root.classList.remove('hide','col');stage.classList.add('anc');FR.follow=true;ancR();
     try{if(window.TIDE&&TIDE.ensure)TIDE.ensure().then(()=>{if(U.open)upd()}).catch(()=>{})}catch(e){}
     show(v||(S.on&&S.m==='a'?'watch':!boatOk()?'boat':(W&&W.step?'s'+W.step:'s1')))}
-  function close(){U.open=false;U.sheet=false;U.drag=false;U.prop=null;if(root)root.classList.add('hide');document.documentElement.classList.remove('as-open')}
-  function show(v){U.view=v;U.msg='';U.confirm=false;U.sheet=false;U.drag=false;U.prop=null;render()}
+  function close(){U.open=false;U.sheet=false;U.prop=null;U.cfm=null;U.dpos=null;U.pv=null;DR=null;if(root){root.classList.add('hide');root.querySelector('#asCfm').hidden=true}if(stage)stage.classList.remove('anc');frRelease()}
+  function show(v){U.view=v;U.msg='';U.confirm=false;U.sheet=false;U.prop=null;U.cfm=null;U.pv=null;FR.follow=true;const rb=document.getElementById('ancRecenter');if(rb)rb.hidden=true;if(FR.last)FR.last={lat:MV.lat,lon:MV.lon,z:MV.z};render();try{scheduleDraw()}catch(e){}}
   const stepper=n=>`<div class="asSteps" role="list">${[['1','Ancre au fond'],['2','Chaîne filée'],['3','Ancre crochée']].map(([k,l],i)=>`<span role="listitem" class="${n===i+1?'on':n>i+1?'done':''}"><i>${k}</i>${t(l)}</span>`).join('')}</div>`;
   const titles={boat:'Mon bateau',s1:'Mouillage',s2:'Mouillage',s3:'Mouillage',watch:'Veille au mouillage',hist:'Mouillages passés',end:'Ancre relevée'};
   function render(){
     if(!root)return;
-    root.querySelector('#asTitle').textContent='⚓ '+t(titles[U.view]||'Mouillage');
+    root.querySelector('#asTitle').innerHTML='<i>⚓</i> '+esc(t(innerWidth<520&&U.view==='watch'?'Mouillage':titles[U.view]||'Mouillage'));
     const fn={boat:vBoat,s1:vS1,s2:vS2,s3:vS3,watch:vWatch,hist:vHist,end:vEnd}[U.view];
-    body.className='asBody v-'+U.view;body.innerHTML=fn();cv=body.querySelector('canvas.asCv');bind();upd();
+    body.className='asBody v-'+U.view;body.innerHTML=fn();const ft=body.querySelector('.asFt'),fo=root.querySelector('#asFoot');fo.innerHTML='';fo.classList.remove('hide');if(ft)fo.appendChild(ft);bind();upd();body.scrollTop=0;
   }
   /* ----- vues ----- */
   function vBoat(){
@@ -11969,55 +12408,57 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     <label for="bDav">${t('Hauteur du davier au-dessus de l’eau (m)')}</label><input id="bDav" type="number" min="0" max="6" step="0.1" inputmode="decimal" value="${b.davit}">
     <label for="bChn">${t('Longueur de chaîne à bord, maximum (m)')}</label><input id="bChn" type="number" min="5" max="500" step="1" inputmode="numeric" value="${b.chainMax||''}">
     <div class="mut">${t('Unité : mètres.')}</div><div class="mut asErr" id="bErr"></div></div>
-    <button type="button" class="b asB" id="bOk">${t('Enregistrer et continuer')}</button></div>`}
+    <div class="asFt"><button type="button" class="b asB" id="bOk">${t('Enregistrer et continuer')}</button></div></div>`}
   function vS1(){
     return `<div class="asCol">${stepper(1)}<div class="card asC"><div id="asI1" class="asLines"></div>
     <label for="asDepV">${t('Profondeur (m)')}</label><div class="asRow"><button type="button" class="b sec asS" data-dep="-0.5" aria-label="−0,5 m">−</button><input id="asDepV" type="number" min="0.5" max="100" step="0.1" inputmode="decimal"><button type="button" class="b sec asS" data-dep="0.5" aria-label="+0,5 m">+</button></div>
     <label class="ckrow"><input type="checkbox" id="asNoDep"> ${t('Calcul sans la profondeur (rayon = chaîne + étrave–GPS)')}</label>
     <div class="mut">${t('Dirige le bateau face au vent, laisse tomber l’ancre, et appuie dès qu’elle touche le fond.')}</div></div>
     <div class="mut asErr" id="asErr">${esc(U.msg)}</div>
-    <button type="button" class="b asB" id="asMark">⚓ ${t('Ancre au fond')}</button>
-    ${cfg.src==='demo'?`<button type="button" class="b sec asB2" id="asDemo">${t(A.demo.on?'Mouillage simulé en cours':'Lancer le mouillage simulé (démo)')}</button>`:''}</div>`}
+    ${cfg.src==='demo'?`<button type="button" class="b sec asB2" id="asDemo">${t(A.demo.on?'Mouillage simulé en cours':'Lancer le mouillage simulé (démo)')}</button>`:''}
+    <div class="asFt"><button type="button" class="b asB" id="asMark">⚓ ${t('Ancre au fond')}</button></div></div>`}
   function vS2(){
-    return `<div class="asCol wiz">${stepper(2)}<canvas class="asCv" aria-label="${t('Cercles d’évitage')}"></canvas><div class="card asC">
+    return `<div class="asCol">${stepper(2)}<div class="card asC">
     <div class="mut" id="asI2"></div>
     <div class="asRow"><b class="asBig" id="asChV">--</b><span class="asRat" id="asRat">--</span></div>
     <div class="asRow asBtns"><button type="button" class="b sec asS" data-ch="-5">−5</button><button type="button" class="b sec asS" data-ch="-1">−1</button><button type="button" class="b sec asS" data-ch="1">+1</button><button type="button" class="b sec asS" data-ch="5">+5</button></div>
     <div class="asBar" id="asBar"><i></i><s style="left:30%"><u>3</u></s><s style="left:50%"><u>5</u></s><s style="left:70%"><u>7</u></s><em id="asTg"></em></div>
+    <div class="mut">${t('Poignée ◉ sur le cercle rouge : glisse-la pour régler la chaîne. Glisse aussi l’ancre pour corriger sa position.')}</div>
     <div id="asAdv" class="asLines"></div></div>
-    <div class="asRow"><button type="button" class="b sec asB2" id="asBack1">← ${t('Retour')}</button><button type="button" class="b asB2" id="asNext">${t('Chaîne filée')} →</button></div></div>`}
+    <div class="asFt asRow"><button type="button" class="b sec asB2" id="asBack1">← ${t('Retour')}</button><button type="button" class="b asB2" id="asNext">${t('Chaîne filée')} →</button></div></div>`}
   function vS3(){
-    return `<div class="asCol wiz">${stepper(3)}<canvas class="asCv" aria-label="${t('Cercles d’évitage')}"></canvas><div class="card asC">
+    return `<div class="asCol">${stepper(3)}<div class="card asC">
     <div id="asS3" class="asLines"></div>
     <label>${t('Marge de dérapage (m)')}</label><div class="asRow"><button type="button" class="b sec asS" data-mg="-5">−5</button><b class="asBig" id="asMgV">--</b><button type="button" class="b sec asS" data-mg="5">+5</button></div>
     <div class="mut">${t('Recule doucement sur l’ancre pour la crocher, puis vérifie que le bateau ne bouge plus. Appuie ensuite : la surveillance démarre.')}</div><div class="mut asErr" id="asErr">${esc(U.msg)}</div></div>
-    <div class="asRow"><button type="button" class="b sec asB2" id="asBack2">← ${t('Retour')}</button><button type="button" class="b asB2" id="asHook">⚓ ${t('Ancre crochée')}</button></div></div>`}
+    <div class="asFt asRow"><button type="button" class="b sec asB2" id="asBack2">← ${t('Retour')}</button><button type="button" class="b asB2" id="asHook">⚓ ${t('Ancre crochée')}</button></div></div>`}
   const cell=(id,lab)=>`<div class="asN"><i>${t(lab)}</i><b id="${id}">--</b><small id="${id}s"></small></div>`;
   function vWatch(){
     const dm=cfg.src==='demo'&&A.demo.on;
-    return `<div class="asMain"><canvas class="asCv" aria-label="${t('Plan du mouillage')}"></canvas></div><div class="asSide">
+    return `<div class="asCol">
     ${dm?`<div class="asRow asDemo"><button type="button" class="b sec" id="asSlip"></button><button type="button" class="b sec" id="asGust">${t('Rafale')}</button><button type="button" class="b sec" id="asDemoX">${t('Fin de la démo')}</button></div>`:''}
+    <div class="asVw" role="group" aria-label="${t('Vue')}"><span>${t('Vue')}</span><button type="button" class="b sec" id="asV2">2D</button><button type="button" class="b sec" id="asV3">3D</button></div>
     <div class="asGauge" id="asGg" role="img"><i></i><s></s><span id="asGgT"></span></div>
-    <div id="asPanel"><div class="asNums">${cell('asNd','Distance à l’ancre')}${cell('asNb','Relèvement de l’ancre')}${cell('asNp','Profondeur')}${cell('asNc','Chaîne')}${cell('asNw','Vent')}${cell('asNt','Au mouillage')}</div>
+    <div id="asPanel" class="asCol"><div class="asNums">${cell('asNd','Distance à l’ancre')}${cell('asNb','Relèvement de l’ancre')}${cell('asNp','Profondeur')}${cell('asNc','Chaîne')}${cell('asNw','Vent')}${cell('asNt','Au mouillage')}</div>
     <svg class="asGr" id="asGr" viewBox="0 0 300 54" preserveAspectRatio="none" role="img" aria-label="${t('Distance à l’ancre dans le temps')}"></svg>
-    <div class="asRow"><button type="button" class="b sec asB2" id="asAdj">⚙ ${t('Ajuster')}</button><button type="button" class="b sec asB2" id="asLift">${t('Ancre relevée')}</button></div>
+    <div class="mut asFoot hide" id="asVh">${t('3D : glisse pour tourner la vue, pince ou molette pour zoomer. Pour déplacer l’ancre ou régler le rayon, repasse en 2D.')}</div>
     <div class="mut asFoot">${t('Pour surveiller, l’appli doit rester ouverte et l’appareil alimenté. Aide à la veille, pas un système de sécurité.')}</div></div>
-    <div id="asSheet" class="hide card asC"></div></div>`}
+    <div id="asSheet" class="hide card asC"></div>
+    <div class="asFt asRow"><button type="button" class="b sec asB2" id="asAdj">⚙ ${t('Ajuster')}</button><button type="button" class="b asB2 danger" id="asLift">⚓ ${t('Lever l’ancre')}</button></div></div>`}
   function vSheet(){
-    const sw=S.sw||{};
     return `<div class="asRow asHd"><b>${t('Ajuster')}</b><button type="button" class="b sec asS" id="asSheetX" style="width:auto;padding:0 16px">${t('Terminé')}</button></div>
     <label>${t('Profondeur (m)')}</label><div class="asRow"><button type="button" class="b sec asS" data-adep="-0.5">−</button><b class="asBig" id="aDep">${f1(S.depth)}</b><button type="button" class="b sec asS" data-adep="0.5">+</button></div>
     <label>${t('Longueur de chaîne filée (m)')}</label><div class="asRow asBtns"><button type="button" class="b sec asS" data-ach="-5">−5</button><button type="button" class="b sec asS" data-ach="-1">−1</button><b class="asBig" id="aCh">${f0(S.chain)}</b><button type="button" class="b sec asS" data-ach="1">+1</button><button type="button" class="b sec asS" data-ach="5">+5</button></div>
     <div class="mut" id="aRat"></div>
     <label>${t('Marge de dérapage (m)')}</label><div class="asRow"><button type="button" class="b sec asS" data-amg="-5">−5</button><b class="asBig" id="aMg">${f0(S.margin)}</b><button type="button" class="b sec asS" data-amg="5">+5</button></div>
     <label class="ckrow"><input type="checkbox" id="aNoDep" ${S.noDepth?'checked':''}> ${t('Calcul sans la profondeur (rayon = chaîne + étrave–GPS)')}</label>
-    <label>${t('Position de l’ancre')}</label><div class="asRow"><button type="button" class="b sec asB2" id="aDrag" aria-pressed="${U.drag}">${t('Déplacer l’ancre sur le plan')}</button></div>
+    <label>${t('Position de l’ancre')}</label><div class="mut">${t('Glisse le pictogramme d’ancre sur la carte (confirmation demandée), ou décale-la de 2 m :')}</div>
     <div class="asRow asNudge"><button type="button" class="b sec asS" data-nd="W" aria-label="${t('Ancre vers l’ouest')}">←</button><button type="button" class="b sec asS" data-nd="N" aria-label="${t('Ancre vers le nord')}">↑</button><button type="button" class="b sec asS" data-nd="S" aria-label="${t('Ancre vers le sud')}">↓</button><button type="button" class="b sec asS" data-nd="E" aria-label="${t('Ancre vers l’est')}">→</button></div>
     <div id="aFit" class="asLines"></div>`}
   function vHist(){
     const h=A.hist();
     return `<div class="asCol"><div class="card asC">${h.length?`<div class="asHistL">${h.map(x=>`<div class="asH"><b>${new Date(x.t0).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><span>${t('Durée')} ${durF(x.dur)} · ${t('vent max')} ${f0(x.windMax)} ${t('nds')} · ${t('rafale')} ${f0(x.gust)} ${t('nds')}</span><span>${t('Distance max')} ${f0(x.distMax)} m · ${t('chaîne')} ${f0(x.chain)} m · ${t('dérapage')} : <b style="color:var(--${x.drag?'bad':'ok'})">${t(x.drag?'oui':'non')}</b></span></div>`).join('')}</div>`:`<div class="mut">${t('Aucun mouillage enregistré.')}</div>`}</div>
-    <button type="button" class="b sec asB2" id="asHBack">← ${t('Retour')}</button></div>`}
+    <div class="asFt"><button type="button" class="b sec asB2" id="asHBack" style="width:100%">← ${t('Retour')}</button></div></div>`}
   function vEnd(){
     const s=U.fin||A.summary(),done=!!U.fin;
     return `<div class="asCol"><div class="card asC"><b>${t(done?'Mouillage terminé':'Lever l’ancre ?')}</b><div class="asLines">
@@ -12025,9 +12466,9 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     <div>${t('Distance max à l’ancre')} : <b>${f0(s.distMax)} m</b> (${t('limite')} ${f0(s.limit)} m)</div>
     <div>${t('Dérapage')} : <b style="color:var(--${s.drag?'bad':'ok'})">${t(s.drag?'oui':'non')}</b></div></div>
     ${done?`<div class="mut">${t('Enregistré dans le journal de bord et dans la liste des mouillages.')}</div>`:''}</div>
-    ${done?`<button type="button" class="b asB" id="asEndX">${t('Fermer')}</button>`:`<div class="asRow"><button type="button" class="b sec asB2" id="asEndNo">${t('Annuler')}</button><button type="button" class="b asB2" id="asEndOk">${t('Confirmer : ancre relevée')}</button></div>`}</div>`}
+    <div class="asFt">${done?`<button type="button" class="b asB" id="asEndX">${t('Fermer')}</button>`:`<div class="asRow"><button type="button" class="b sec asB2" id="asEndNo">${t('Annuler')}</button><button type="button" class="b asB2 danger" id="asEndOk">${t('Confirmer : ancre relevée')}</button></div>`}</div></div>`}
   /* ----- actions ----- */
-  const q=s=>body.querySelector(s),qa=s=>[...body.querySelectorAll(s)];
+  const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)];
   function setW(o){Object.assign(W,o);wSave();upd()}
   function mark(){
     const e=q('#asErr');
@@ -12052,8 +12493,8 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
       if(er){q('#bErr').textContent=t(er);return}
       Object.assign(cfg,{loa,bowGps:bow,davit:dav,chainMax:ch,ancBoatOk:true});saveCfg();A.fill();show('s1')})}
     if(U.view==='s1'){
-      const dv=q('#asDepV');dv.oninput=()=>{U.depMan=true};dv.onchange=()=>{U.depMan=true};
-      qa('[data-dep]').forEach(b=>b.onclick=()=>{U.depMan=true;dv.value=f1(Math.max(.5,(parseFloat(dv.value)||A.depNow()||5)+ +b.dataset.dep))});
+      const dv=q('#asDepV');dv.oninput=()=>{U.depMan=true;scheduleDraw()};dv.onchange=()=>{U.depMan=true;scheduleDraw()};
+      qa('[data-dep]').forEach(b=>b.onclick=()=>{U.depMan=true;dv.value=f1(Math.max(.5,(parseFloat(dv.value)||A.depNow()||5)+ +b.dataset.dep));scheduleDraw()});
       q('#asNoDep').onchange=()=>upd();on('#asMark',mark);
       on('#asDemo',()=>{A.demo.start();U.depMan=false;setTimeout(()=>{render()},700)});
     }
@@ -12066,43 +12507,42 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
       on('#asBack2',()=>{W.step=2;wSave();show('s2')});on('#asHook',hookNow);
     }
     if(U.view==='watch'){
+      on('#asV2',()=>setV3(false));on('#asV3',()=>setV3(true));
       on('#asAdj',()=>{U.sheet=true;sheet()});on('#asLift',()=>show('end'));
       on('#asSlip',()=>{A.demo.slip();upd()});on('#asGust',()=>{A.demo.gust();upd()});on('#asDemoX',()=>{A.demo.stop();render()});
-      bindDrag();
     }
     if(U.view==='hist')on('#asHBack',()=>show(S.on&&S.m==='a'?'watch':'s1'));
     if(U.view==='end'){on('#asEndNo',()=>show('watch'));on('#asEndOk',()=>{U.fin=A.lift()||U.fin;render()});on('#asEndX',()=>{U.fin=null;close()})}
   }
   function sheet(){
     const sh=q('#asSheet'),pn=q('#asPanel');if(!sh)return;
-    sh.classList.toggle('hide',!U.sheet);pn.classList.toggle('hide',U.sheet);body.classList.toggle('adj',U.sheet);
-    if(!U.sheet){U.drag=false;U.prop=null;return}
+    sh.classList.toggle('hide',!U.sheet);pn.classList.toggle('hide',U.sheet);root.querySelector('#asFoot').classList.toggle('hide',U.sheet);
+    if(!U.sheet){U.prop=null;return}
     sh.innerHTML=vSheet();const o=s=>sh.querySelector(s),oa=s=>[...sh.querySelectorAll(s)];
-    o('#asSheetX').onclick=()=>{U.sheet=false;U.drag=false;U.prop=null;sheet();draw()};
+    o('#asSheetX').onclick=()=>{U.sheet=false;U.prop=null;sheet();upd()};
     oa('[data-adep]').forEach(b=>b.onclick=()=>{A.adjust({depth:(S.depth||5)+ +b.dataset.adep});upd()});
     oa('[data-ach]').forEach(b=>b.onclick=()=>{A.adjust({chain:S.chain+ +b.dataset.ach});upd()});
     oa('[data-amg]').forEach(b=>b.onclick=()=>{A.adjust({margin:S.margin+ +b.dataset.amg});upd()});
     o('#aNoDep').onchange=function(){A.adjust({noDepth:this.checked});upd()};
-    o('#aDrag').onclick=()=>{U.drag=!U.drag;o('#aDrag').setAttribute('aria-pressed',U.drag);o('#aDrag').classList.toggle('on',U.drag);upd()};
     oa('[data-nd]').forEach(b=>b.onclick=()=>{const d={N:0,E:90,S:180,W:270}[b.dataset.nd],p=A.dest(S.lat,S.lon,d,2);A.adjust({lat:p.lat,lon:p.lon});U.prop=null;upd()});
     upd();
-  }
-  /* glisser l'ancre sur le plan (mode « Déplacer l'ancre ») */
-  function bindDrag(){
-    if(!cv)return;let down=false;
-    const ptM=e=>{const r=cv.getBoundingClientRect(),T=cv._tr;if(!T)return null;const x=(e.clientX-r.left-T.cx)/T.ppm,y=-(e.clientY-r.top-T.cy)/T.ppm;return{lat:T.a.lat+y/M_DEG,lon:T.a.lon+x/(M_DEG*T.cos)}};
-    cv.onpointerdown=e=>{if(!U.drag)return;down=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}U.dpos=ptM(e);draw();e.preventDefault()};
-    cv.onpointermove=e=>{if(!down)return;U.dpos=ptM(e);draw()};
-    const up=e=>{if(!down)return;down=false;const p=U.dpos;U.dpos=null;if(p){A.adjust({lat:p.lat,lon:p.lon});U.prop=null}upd()};
-    cv.onpointerup=up;cv.onpointercancel=()=>{down=false;U.dpos=null;draw()};
   }
   /* ----- mise à jour (1 Hz et à chaque action) ----- */
   function upd(){
     if(!U.open||!root)return;
     try{({s1:updS1,s2:updS2,s3:updS3,watch:updWatch}[U.view]||(()=>{}))()}catch(e){try{logErr('mouillage ui : '+e.message)}catch(_){}}
-    updAl();draw();
+    updAl();brief();cfmShow2();try{scheduleDraw()}catch(e){}
   }
-  function updAl(){const b=$('#alBar'),a=root&&root.querySelector('#asAl');if(!a)return;const h=b&&!b.classList.contains('hide')?b.innerHTML:'';if(a.innerHTML!==h)a.innerHTML=h}
+  function cfmShow2(){const e=root.querySelector('#asCfm');if(e&&!U.cfm&&!U.to2&&!e.hidden){e.hidden=true;e.innerHTML=''}}
+  function brief(){
+    const b=root.querySelector('#asBrief');let h='';
+    if(U.view==='watch'&&S.on){const d=S.dist,lim=S.r;h=`<span style="color:var(${S.out?'--bad':'--ok'})">${d!=null?f0(d):'--'} / ${f0(lim)} m</span><span>${d!=null?R(100*d/lim)+' %':''}</span>`}
+    else h=`<span>${esc(t(titles[U.view]||'Mouillage'))}</span>`;
+    if(b.innerHTML!==h)b.innerHTML=h}
+  function updAl(){const b=$('#alBar'),a=root&&root.querySelector('#asAl');if(!a)return;
+    const cs=b&&!b.classList.contains('hide')?[...b.querySelectorAll(':scope>.card')]:[];
+    const h=cs.map(c=>{const bt=c.querySelector('button[data-al]'),m=c.querySelector('b');return `<div class="asAlc"><b>${esc(m?m.textContent:'')}</b>${bt?`<button type="button" data-al="${esc(bt.dataset.al)}">${esc(t('Silence {1} min').replace('{1}',(bt.textContent.match(/\d+/)||[30])[0]))}</button>`:''}</div>`}).join('');
+    if(a.innerHTML!==h)a.innerHTML=h}
   function gpsLines(){
     const b=bp(),h=A.headA(),L=[];
     L.push(A.pos()?`<span style="color:var(--ok)">✓ ${t('Position GPS')}${A.gpsAcc()?' ±'+f0(A.gpsAcc())+' m':''}</span>`:`<span style="color:var(--bad)">✗ ${t('Position GPS absente')}</span>`);
@@ -12153,11 +12593,12 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   }
   function updWatch(){
     const set=(id,v,s)=>{const e=q('#'+id);if(e&&e.textContent!==v)e.textContent=v;const z=q('#'+id+'s');if(z&&s!=null&&z.textContent!==s)z.textContent=s};
-    if(!S.on||S.m!=='a'){if(!U.fin&&U.view==='watch')show(!boatOk()?'boat':'s1');return}
+    if(!S.on||S.m!=='a'){if(!U.fin&&U.view==='watch')close();return}   // veille arrêtée (ancre relevée, route franche…) : le panneau se retire, la carte revient à la normale
     const lim=S.r,d=S.dist,pr=d!=null?d/lim:0,col=S.out?'var(--bad)':pr>=.9?'var(--warn)':'var(--ok)';
     const g=q('#asGg');if(g){g.firstElementChild.style.width=Math.min(100,pr*100/1.2)+'%';g.firstElementChild.style.background=col;g.querySelector('s').style.left=(100/1.2)+'%';g.querySelector('span').textContent=d!=null?R(pr*100)+' % '+t('de la limite'):t('Position GPS absente');g.setAttribute('aria-label',g.querySelector('span').textContent)}
     root.classList.toggle('as-bad',!!S.out);
-    set('asNd',d!=null?f0(d)+' / '+f0(lim)+' m':'-- / '+f0(lim)+' m',rep(t('max {1} m'),f0(S.maxD)));q('#asNd').style.color=S.out?'var(--bad)':'';
+    {const v3=cfg.ancView3d===true;[['#asV2',!v3],['#asV3',v3]].forEach(([i,on])=>{const e=q(i);if(e){e.classList.toggle('on',on);e.setAttribute('aria-pressed',on?'true':'false')}});const h=q('#asVh');if(h)h.classList.toggle('hide',!v3)}
+    set('asNd',d!=null?f0(d)+'\u2009/\u2009'+f0(lim)+' m':'--\u2009/\u2009'+f0(lim)+' m',rep(t('max {1} m'),f0(S.maxD)));q('#asNd').style.color=S.out?'var(--bad)':'';
     set('asNb',S.brg!=null?f0(S.brg)+'°':'--',t('du bateau vers l’ancre'));
     const dn=A.depNow(),dr=parseFloat(cfg.draft)>=0&&cfg.draft!==''&&cfg.draft!=null?parseFloat(cfg.draft):1.8;
     set('asNp',dn!=null?f1(dn)+' m':'--',dn!=null?rep(t('sous la quille {1} m'),f1(dn-dr)):'');
@@ -12183,70 +12624,9 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     const t0=dh[0][0],t1=dh[dh.length-1][0],mx=Math.max(S.r*1.15,...dh.map(x=>x[1])),X=x=>6+(x-t0)/Math.max(1,t1-t0)*288,Y=v=>50-v/mx*46;
     const pa=dh.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('');
     return `<line x1="6" x2="294" y1="${Y(S.r).toFixed(1)}" y2="${Y(S.r).toFixed(1)}" class="asGl"/><path d="${pa}" class="asGp"/><text x="8" y="12" class="asGt">${t('Distance à l’ancre')} · ${f0(mx)} m</text>`}
-  /* ----- dessin du plan ----- */
-  function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{scene()}catch(e){try{logErr('plan mouillage : '+e.message)}catch(_){}}})}
-  function scene(){
-    if(!U.open||!cv||!cv.isConnected)return;
-    const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
-    if(cv.width!==R(w*dpr)||cv.height!==R(h*dpr)){cv.width=R(w*dpr);cv.height=R(h*dpr)}
-    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-    const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
-    const cTx=V('--tx'),cMut=V('--mut'),cLine=V('--line'),cOk=V('--ok'),cBad=V('--bad'),cWarn=V('--warn'),cAcc=V('--acc'),cWind=V('--wind'),cMap=V('--map');
-    let a,sw,lim,P,pts=[],loa,bow,out=false,pre=false;
-    if(S.on&&S.m==='a'&&U.view==='watch'){a=U.dpos||{lat:S.lat,lon:S.lon};sw=S.sw;lim=S.r;pts=S.pts;loa=S.loa;bow=S.bow;out=S.out;pre=S.pre}
-    else if(W&&(U.view==='s2'||U.view==='s3')){a={lat:W.lat,lon:W.lon};P=wprm();sw=CALC.swing(P);lim=sw.limit;loa=P.loa;bow=P.bow}
-    else return;
-    if(!sw)return;
-    const cosL=Math.cos(a.lat*D2R),live=A.pos()?{lat:D.lat,lon:D.lon}:null,hd=A.headA();
-    const xy=p=>[(p.lon-a.lon)*M_DEG*cosL,(p.lat-a.lat)*M_DEG];
-    let Rm=Math.max(lim,sw.rStern)*1.12;if(live){const d=Math.hypot(...xy(live));if(d>Rm&&d<Rm*3)Rm=d*1.1}
-    const ppm=(Math.min(w,h)/2-16)/Rm,cx=w/2,cy=h/2,pxy=p=>{const m=xy(p);return[cx+m[0]*ppm,cy-m[1]*ppm]};
-    cv._tr={cx,cy,ppm,a,cos:cosL};
-    g.fillStyle=cMap;g.globalAlpha=.55;g.fillRect(0,0,w,h);g.globalAlpha=1;
-    // anneaux de distance
-    const stepR=[5,10,20,25,50,100,200,500].find(s=>Rm/s<=6)||500;g.lineWidth=1;g.strokeStyle=cLine;g.fillStyle=cMut;g.font='10px '+getComputedStyle(document.body).fontFamily;g.textAlign='left';g.textBaseline='middle';
-    for(let r=stepR;r<Rm*1.4;r+=stepR){g.globalAlpha=.55;g.beginPath();g.arc(cx,cy,r*ppm,0,6.2832);g.stroke();g.globalAlpha=.8;g.fillText(r+' m',cx+r*ppm*.7071+3,cy-r*ppm*.7071)}
-    g.globalAlpha=1;
-    // zone de dérapage
-    g.fillStyle=out?cBad:cOk;g.globalAlpha=out?.16:.08;g.beginPath();g.arc(cx,cy,lim*ppm,0,6.2832);g.fill();g.globalAlpha=1;
-    const lab=(txt,r,ang,col)=>{const x=cx+Math.cos(ang)*r*ppm,y=cy+Math.sin(ang)*r*ppm;g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(txt).width+8;g.globalAlpha=.85;g.fillStyle=cMap;g.fillRect(x-tw/2,y-8,tw,16);g.globalAlpha=1;g.fillStyle=col;g.fillText(txt,x,y)};
-    // poupe (fin, pointillé), évitage (plein), limite (alerte)
-    g.setLineDash([2,4]);g.strokeStyle=cMut;g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,sw.rStern*ppm,0,6.2832);g.stroke();g.setLineDash([]);
-    g.strokeStyle=cTx;g.lineWidth=2.4;g.beginPath();g.arc(cx,cy,sw.rGps*ppm,0,6.2832);g.stroke();
-    g.strokeStyle=out?cBad:pre?cWarn:cBad;g.lineWidth=2.2;g.setLineDash([9,6]);g.beginPath();g.arc(cx,cy,lim*ppm,0,6.2832);g.stroke();g.setLineDash([]);
-    lab(f0(sw.rStern)+' m '+t('poupe'),sw.rStern,-2.4,cMut);lab(f0(sw.rGps)+' m '+t('évitage'),sw.rGps,-0.75,cTx);lab(f0(lim)+' m '+t('limite'),lim,2.35,out?cBad:cBad);
-    // AIS voisins
-    try{if(typeof aisList==='function')aisList().forEach(t0=>{const p=pxy(t0);if(p[0]<-20||p[0]>w+20||p[1]<-20||p[1]>h+20)return;g.save();g.translate(p[0],p[1]);g.rotate(((t0.cog||0)*D2R));g.fillStyle=cMut;g.strokeStyle=cTx;g.lineWidth=1;g.beginPath();g.moveTo(0,-7);g.lineTo(5,6);g.lineTo(-5,6);g.closePath();g.fill();g.stroke();g.restore()})}catch(e){}
-    // trace
-    if(pts.length>1){const tn=NOW()/1000,n=pts.length;g.lineJoin='round';
-      for(let i=0;i<n;i++){const q0=pts[i],age=q0[2]?Math.min(1,(tn-q0[2])/21600):(n-i)/n,p=pxy({lat:q0[0],lon:q0[1]});g.globalAlpha=Math.max(.15,.95-age*.8);g.fillStyle=cAcc;g.beginPath();g.arc(p[0],p[1],2,0,6.2832);g.fill()}
-      g.globalAlpha=1}
-    // proposition de recentrage
-    if(U.prop){const p=pxy(U.prop);g.strokeStyle=cWarn;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.arc(p[0],p[1],11,0,6.2832);g.stroke();g.beginPath();g.moveTo(p[0]-15,p[1]);g.lineTo(p[0]+15,p[1]);g.moveTo(p[0],p[1]-15);g.lineTo(p[0],p[1]+15);g.stroke();g.setLineDash([])}
-    // bateau à l'échelle + chaîne
-    if(live){
-      const hh=hd!=null?hd:(((Math.atan2(xy(live)[0],xy(live)[1])*R2D)+180)%360),th=hh*D2R,f=Math.max(1,22/(loa*ppm));
-      const rot=(x,y)=>{x*=f;y*=f;const e=x*Math.cos(th)+y*Math.sin(th),n=-x*Math.sin(th)+y*Math.cos(th);const m=xy(live);return[cx+(m[0]+e)*ppm,cy-(m[1]+n)*ppm]};
-      const bo=rot(0,bow),B=loa*.32;
-      g.strokeStyle=cTx;g.lineWidth=1.6;g.setLineDash([]);g.beginPath();g.moveTo(cx,cy);g.lineTo(bo[0],bo[1]);g.stroke();
-      const hull=[[0,bow],[B*.42,bow-loa*.22],[B/2,bow-loa*.55],[B*.45,-(loa-bow)],[-B*.45,-(loa-bow)],[-B/2,bow-loa*.55],[-B*.42,bow-loa*.22]].map(p=>rot(p[0],p[1]));
-      g.fillStyle=out?cBad:cAcc;g.globalAlpha=.85;g.beginPath();hull.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.globalAlpha=1;g.strokeStyle=cTx;g.lineWidth=1.4;g.stroke();
-      const gp=pxy(live);g.fillStyle=cTx;g.beginPath();g.arc(gp[0],gp[1],2.4,0,6.2832);g.fill();
-    }
-    // ancre
-    g.font='700 22px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-    if(U.drag){g.strokeStyle=cAcc;g.lineWidth=2.5;g.beginPath();g.arc(cx,cy,19,0,6.2832);g.stroke()}
-    g.fillStyle=cMap;g.beginPath();g.arc(cx,cy,13,0,6.2832);g.fill();g.fillStyle=cTx;g.fillText('⚓',cx,cy+1);
-    // vent et nord
-    const wd=S.on&&U.view==='watch'?S.wdS:(fresh('twd')?D.twd:null);
-    if(wd!=null){const ax=38,ay=44,ph=(wd+180)*D2R,ux=Math.sin(ph),uy=-Math.cos(ph);g.strokeStyle=cWind;g.fillStyle=cWind;g.lineWidth=2.5;g.beginPath();g.moveTo(ax-ux*14,ay-uy*14);g.lineTo(ax+ux*14,ay+uy*14);g.stroke();
-      const tx=ax+ux*16,ty=ay+uy*16,px=-uy,py=ux;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-ux*10+px*5,ty-uy*10+py*5);g.lineTo(tx-ux*10-px*5,ty-uy*10-py*5);g.closePath();g.fill();
-      g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(fresh('tws')?f0(D.tws)+' '+t('nds'):'',ax,ay+34)}
-    g.fillStyle=cMut;g.font='700 12px system-ui,sans-serif';g.textAlign='right';g.fillText('N ↑',w-10,16);
-    if(U.drag){g.fillStyle=cAcc;g.font='600 12px system-ui,sans-serif';g.textAlign='center';g.fillText(t('Glisse l’ancre à sa vraie position'),w/2,h-12)}
-  }
   setInterval(()=>{if(U.open)upd()},1000);
-  window.addEventListener('anchorui',()=>{if(U.open&&U.view==='watch'&&(!S.on||S.m!=='a')&&!U.fin){}});
+  window.addEventListener('anchorui',()=>{if(U.open)upd()});
+  GOX.push(v=>{if(v==='map'&&U.open){setTimeout(()=>{ancR();scheduleDraw()},80)}});
   Object.assign(window.ANCHOR,{openUI,closeUI:close,_ui:U,_W:()=>W,view:()=>U.view,showUI:show});
 })();
 
@@ -13730,16 +14110,17 @@ const HELP=[
    ["Avec « Réglages › Veille au mouillage », tu peux décaler l'ancre devant le bateau de la longueur de chaîne. La veille est une aide : elle ne remplace pas une vigie.","In “Instellingen › Ankerwacht” kun je het anker voor de boot plaatsen over de lengte van de ketting. De wacht is een hulpmiddel: ze vervangt geen uitkijk.","In “Settings › Anchor watch” you can offset the anchor ahead of the boat by the chain length. The watch is an aid: it does not replace a look-out.","Unter „Einstellungen › Ankerwache“ kannst du den Anker um die Kettenlänge vor das Boot versetzen. Die Wache ist eine Hilfe: sie ersetzt keine Wache an Deck.","En «Ajustes › Vigilancia de fondeo» puedes adelantar el ancla respecto al barco la longitud de cadena. La vigilancia es una ayuda: no sustituye a una vigía."]]],
  [["Assistant de mouillage","Ankerassistent","Anchoring assistant","Ankerassistent","Asistente de fondeo"],
   [
+   ["Tout se passe SUR LA CARTE. Le bouton ⚓ (ou « Réglages › Veille au mouillage ») ouvre l'onglet Carte avec le panneau de l'assistant par-dessus : panneau latéral droit sur Mac / tablette (à partir de 1000 px de large), feuille basse repliable (flèche ▾) sur téléphone. La carte reste visible avec ses couches (fonds, profondeurs, balises, AIS) et se cadre toute seule à chaque étape pour montrer le bateau et le cercle d'alarme (environ 70 % de la zone libre, jamais sous le panneau) ; elle se recadre si tu changes la chaîne ou si le bateau sort du cadre. Dessin à l'échelle : ancre, cercle d'évitage (trait plein), cercle de poupe (pointillé fin), limite d'alarme (tireté, rouge en alarme), chaîne, coque du bateau orientée au cap, trace des positions, secteur parcouru, flèche du vent (si la donnée est récente) et échelle en mètres. En alarme, le cercle et le bateau passent au rouge avec une flèche et la distance de dépassement. Si tu déplaces ou zoomes la carte à la main, le cadrage automatique se met en pause : « Recentrer sur le mouillage » le reprend (le bouton ⌖ aussi). Tu peux glisser le pictogramme d'ancre pour corriger sa position (une confirmation est demandée) et la poignée ◉ du cercle rouge pour régler la chaîne. Sans réseau, la carte s'affiche sur fond uni avec le cercle et l'échelle. Si tu quittes l'onglet, la veille continue ; l'indicateur du Direct ramène à la carte. « Lever l'ancre » arrête la veille et rend la carte à son comportement habituel. Vue 3D (option « Vue : 2D / 3D » du panneau, désactivée par défaut) : la carte passe en perspective, le cercle d'alarme et le bateau (coque en volume, orientée au cap) restent entiers dans la zone libre ; glisse pour tourner autour de l'ancre, pince ou molette pour zoomer, « Recentrer » rétablit la vue. Le déplacement de l'ancre et la poignée de rayon sont réservés à la vue 2D (un appui dessus propose de repasser en 2D). En 3D, le fond de carte est remplacé par un plan d'eau quadrillé à l'échelle (pas de tuiles) ; les calculs et l'alarme ne dépendent pas de l'affichage.", "Alles gebeurt OP DE KAART. De ⚓-knop (of “Instellingen › Ankerwacht”) opent het tabblad Kaart met het paneel van de assistent erboven: zijpaneel rechts op Mac / tablet (vanaf 1000 px breed), inklapbaar onderpaneel (pijl ▾) op telefoon. De kaart blijft zichtbaar met haar lagen (ondergrond, dieptes, tonnen, AIS) en kadert zichzelf bij elke stap: boot en alarmcirkel (ongeveer 70 % van de vrije ruimte, nooit onder het paneel); ze kadert opnieuw als je de ketting wijzigt of de boot uit beeld raakt. Tekening op schaal: anker, zwaaicirkel (volle lijn), achtersteven-cirkel (fijn stippellijntje), alarmgrens (streeplijn, rood bij alarm), ketting, romp in koersrichting, spoor van de posities, bestreken sector, windpijl (als de gegevens recent zijn) en schaal in meters. Bij alarm worden cirkel en boot rood, met een pijl en de afstand buiten de grens. Verschuif of zoom je de kaart zelf, dan pauzeert de automatische kadrering: “Terug naar het ankerplaats” hervat ze (de knop ⌖ ook). Je kunt het ankersymbool slepen om de positie te corrigeren (bevestiging gevraagd) en de greep ◉ op de rode cirkel om de ketting in te stellen. Zonder netwerk toont de kaart een effen achtergrond met cirkel en schaal. Verlaat je het tabblad, dan loopt de wacht door; de indicator in Direct brengt je terug naar de kaart. “Anker lichten” stopt de wacht en geeft de kaart haar gewone gedrag terug. 3D-weergave (optie « Weergave: 2D / 3D » in het paneel, standaard uit): de kaart gaat in perspectief, de alarmcirkel en de boot (romp in volume, op koers gericht) blijven volledig in beeld; sleep om rond het anker te draaien, knijp of gebruik het wiel om te zoomen, « Terug naar het ankerplaats » herstelt de weergave. Het anker verplaatsen en de straalgreep kunnen alleen in 2D (een tik erop stelt voor terug te gaan naar 2D). In 3D vervangt een geschaald raster van water de kaartachtergrond (geen tegels); berekeningen en alarm hangen niet af van de weergave.", "Everything happens ON THE CHART. The ⚓ button (or “Settings › Anchor watch”) opens the Chart tab with the assistant panel on top: a right-hand side panel on Mac / tablet (from 1000 px wide), a collapsible bottom sheet (▾ arrow) on a phone. The chart stays visible with its layers (base map, depths, marks, AIS) and frames itself at each step to show the boat and the alarm circle (about 70 % of the free area, never under the panel); it reframes if you change the chain or if the boat leaves the frame. Drawn to scale: anchor, swinging circle (solid), stern circle (fine dotted), alarm limit (dashed, red in alarm), chain, hull oriented to the heading, track of positions, swept sector, wind arrow (when the data is fresh) and a scale bar in metres. In alarm the circle and the boat turn red with an arrow and the overshoot distance. If you pan or zoom the chart yourself, automatic framing pauses: “Recentre on the anchorage” resumes it (so does the ⌖ button). You can drag the anchor icon to correct its position (a confirmation is asked) and the ◉ handle on the red circle to set the chain. Without a network the chart shows a plain background with the circle and the scale. If you leave the tab, the watch goes on; the indicator on Live brings you back to the chart. “Raise anchor” stops the watch and gives the chart its usual behaviour back. 3D view (« View: 2D / 3D » option in the panel, off by default): the map switches to perspective, with the alarm circle and the boat (hull in volume, oriented to the heading) kept whole in the free area; drag to rotate around the anchor, pinch or use the wheel to zoom, « Recentre on the anchorage » restores the view. Moving the anchor and the radius handle are 2D only (a tap on them offers to go back to 2D). In 3D the map background is replaced by a scaled water grid (no tiles); calculations and the alarm do not depend on the display.", "Alles passiert AUF DER KARTE. Die ⚓-Taste (oder „Einstellungen › Ankerwache“) öffnet den Reiter Karte mit dem Assistenten-Bedienfeld darüber: seitliches Bedienfeld rechts auf Mac / Tablet (ab 1000 px Breite), einklappbares Bedienfeld unten (Pfeil ▾) auf dem Telefon. Die Karte bleibt mit ihren Ebenen (Grundkarte, Tiefen, Seezeichen, AIS) sichtbar und rahmt sich bei jedem Schritt selbst, um Boot und Alarmkreis zu zeigen (etwa 70 % der freien Fläche, nie unter dem Bedienfeld); sie rahmt neu, wenn du die Kette änderst oder das Boot den Ausschnitt verlässt. Maßstabsgetreu gezeichnet: Anker, Schwojekreis (durchgezogen), Heckkreis (fein gepunktet), Alarmgrenze (gestrichelt, bei Alarm rot), Kette, Rumpf in Kursrichtung, Spur der Positionen, überstrichener Sektor, Windpfeil (wenn die Daten aktuell sind) und Maßstab in Metern. Bei Alarm werden Kreis und Boot rot, mit Pfeil und Überschreitung in Metern. Verschiebst oder zoomst du die Karte selbst, pausiert die automatische Rahmung: „Auf den Ankerplatz zentrieren“ setzt sie fort (die Taste ⌖ ebenfalls). Du kannst das Ankersymbol ziehen, um die Position zu korrigieren (Bestätigung erforderlich), und den Griff ◉ am roten Kreis, um die Kette einzustellen. Ohne Netz zeigt die Karte einen einfarbigen Hintergrund mit Kreis und Maßstab. Verlässt du den Reiter, läuft die Wache weiter; die Anzeige im Live-Reiter führt zur Karte zurück. „Anker lichten“ beendet die Wache und gibt der Karte ihr gewohntes Verhalten zurück. 3D-Ansicht (Option « Ansicht: 2D / 3D » im Panel, standardmäßig aus): die Karte wechselt in die Perspektive, Alarmkreis und Boot (Rumpf als Volumen, nach dem Kurs ausgerichtet) bleiben vollständig im freien Bereich; zum Drehen um den Anker ziehen, zum Zoomen pinchen oder das Mausrad nutzen, « Auf den Ankerplatz zentrieren » stellt die Ansicht wieder her. Ankerverschiebung und Radiusgriff gibt es nur in 2D (ein Tipp darauf bietet den Wechsel zu 2D an). In 3D ersetzt ein maßstäbliches Wasserraster den Kartenhintergrund (keine Kacheln); Berechnungen und Alarm hängen nicht von der Anzeige ab.", "Todo ocurre EN EL MAPA. El botón ⚓ (o «Ajustes › Vigilancia de fondeo») abre la pestaña Mapa con el panel del asistente encima: panel lateral derecho en Mac / tableta (desde 1000 px de ancho), hoja inferior plegable (flecha ▾) en el teléfono. El mapa sigue visible con sus capas (fondo, profundidades, balizas, AIS) y se encuadra solo en cada paso para mostrar el barco y el círculo de alarma (hacia el 70 % de la zona libre, nunca bajo el panel); se reencuadra si cambias la cadena o si el barco sale del encuadre. Dibujo a escala: ancla, círculo de borneo (trazo continuo), círculo de popa (punteado fino), límite de alarma (discontinuo, rojo en alarma), cadena, casco orientado al rumbo, rastro de posiciones, sector recorrido, flecha de viento (si el dato es reciente) y escala en metros. En alarma, el círculo y el barco pasan a rojo con una flecha y la distancia sobrepasada. Si mueves o amplías el mapa a mano, el encuadre automático se pausa: «Recentrar en el fondeo» lo reanuda (el botón ⌖ también). Puedes arrastrar el icono del ancla para corregir su posición (se pide confirmación) y el tirador ◉ del círculo rojo para ajustar la cadena. Sin red, el mapa se muestra sobre fondo liso con el círculo y la escala. Si sales de la pestaña, la vigilancia continúa; el indicador de En vivo te devuelve al mapa. «Levar el ancla» detiene la vigilancia y devuelve al mapa su comportamiento habitual. Vista 3D (opción « Vista: 2D / 3D » del panel, desactivada por defecto): el mapa pasa a perspectiva, el círculo de alarma y el barco (casco en volumen, orientado al rumbo) permanecen enteros en la zona libre; arrastra para girar alrededor del ancla, pellizca o usa la rueda para ampliar, « Recentrar en el fondeo » restablece la vista. Mover el ancla y el tirador del radio solo están en 2D (un toque sobre ellos propone volver a 2D). En 3D el fondo del mapa se sustituye por una cuadrícula de agua a escala (sin teselas); los cálculos y la alarma no dependen de la visualización."],
    ["Le bouton ⚓ de la carte (ou « Réglages › Veille au mouillage ») ouvre l'assistant en trois étapes. 1) « Ancre au fond » : appuie quand l'ancre touche le fond ; l'appli enregistre la position de l'ANCRE (position GPS décalée de la distance étrave–GPS dans l'axe du cap ; sans cap, la position GPS), la profondeur du sondeur (modifiable) et l'heure. 2) « Chaîne filée » : règle la longueur de chaîne avec −5 −1 +1 +5 ; le ratio s'affiche en direct. 3) « Ancre crochée » : démarre la surveillance. Les réglages du bateau (longueur, étrave–GPS, davier, chaîne à bord) ne sont demandés qu'au premier mouillage. Le mode « rayon simple » reste disponible dans la fiche ⚓.","De ⚓-knop op de kaart (of “Instellingen › Ankerwacht”) opent de assistent in drie stappen. 1) “Anker op de bodem”: tik zodra het anker de bodem raakt; de app legt de positie van het ANKER vast (GPS-positie verschoven met de afstand voorsteven–GPS in de koerslijn; zonder koers de GPS-positie), de diepte van de dieptemeter (aanpasbaar) en het tijdstip. 2) “Ketting uit”: stel de kettinglengte in met −5 −1 +1 +5; de verhouding verschijnt direct. 3) “Anker gehapt”: start de bewaking. De bootgegevens (lengte, voorsteven–GPS, kluis, ketting aan boord) worden alleen bij het eerste ankeren gevraagd. De eenvoudige modus met vaste straal blijft beschikbaar in het ⚓-venster.","The ⚓ button on the chart (or “Settings › Anchor watch”) opens the three-step assistant. 1) “Anchor on the bottom”: tap when the anchor touches the bottom; the app records the ANCHOR position (GPS position offset by the bow–GPS distance along the heading; without a heading, the GPS position), the sounder depth (editable) and the time. 2) “Chain out”: set the chain length with −5 −1 +1 +5; the ratio is shown live. 3) “Anchor set”: starts the watch. Boat settings (length, bow–GPS, bow roller, chain on board) are asked only at the first anchorage. The simple-radius mode remains available in the ⚓ panel.","Die ⚓-Taste auf der Karte (oder „Einstellungen › Ankerwache“) öffnet den Assistenten in drei Schritten. 1) „Anker am Grund“: tippe, wenn der Anker den Grund berührt; die App speichert die Position des ANKERS (GPS-Position, um den Abstand Bug–GPS in Kursrichtung versetzt; ohne Kurs die GPS-Position), die Echolot-Tiefe (änderbar) und die Uhrzeit. 2) „Kette gesteckt“: stelle die Kettenlänge mit −5 −1 +1 +5 ein; das Verhältnis wird live angezeigt. 3) „Anker eingefahren“: startet die Überwachung. Die Bootsdaten (Länge, Bug–GPS, Ankerrolle, Kette an Bord) werden nur beim ersten Ankern abgefragt. Der einfache Radius-Modus bleibt im ⚓-Fenster verfügbar.","El botón ⚓ de la carta (o «Ajustes › Vigilancia de fondeo») abre el asistente en tres pasos. 1) «Ancla en el fondo»: pulsa cuando el ancla toque el fondo; la app guarda la posición del ANCLA (posición GPS desplazada la distancia proa–GPS en el eje del rumbo; sin rumbo, la posición GPS), la profundidad de la sonda (editable) y la hora. 2) «Cadena filada»: ajusta la longitud de cadena con −5 −1 +1 +5; la relación se muestra en directo. 3) «Ancla clavada»: inicia la vigilancia. Los datos del barco (eslora, proa–GPS, escobén, cadena a bordo) solo se piden en el primer fondeo. El modo de radio simple sigue disponible en la ficha ⚓."],
    ["Formules (chaîne tendue, cas le plus défavorable). h = profondeur + hauteur du davier. Portée horizontale = √(chaîne² − h²). Ratio = chaîne ÷ h. Rayon d'évitage (antenne GPS) = portée + distance étrave–GPS. Rayon de la poupe = portée + longueur du bateau. Limite de dérapage = rayon d'évitage + marge (10 m par défaut, ou la précision du GPS si elle est connue et plus grande). Exemple : profondeur 6 m, davier 1 m, chaîne 35 m, étrave–GPS 9 m : portée √(35² − 7²) = 34,29 m ; évitage 43,29 m ; limite 53,29 m ; ratio 5,0. Option « sans la profondeur » : rayon = chaîne + étrave–GPS. Si la chaîne est plus courte que h, elle ne touche pas le fond : il faut en filer plus.","Formules (gespannen ketting, ongunstigste geval). h = diepte + hoogte van de kluis. Horizontaal bereik = √(ketting² − h²). Verhouding = ketting ÷ h. Zwaaistraal (GPS-antenne) = bereik + afstand voorsteven–GPS. Straal van de achtersteven = bereik + lengte van de boot. Krablimiet = zwaaistraal + marge (standaard 10 m, of de GPS-nauwkeurigheid als die bekend en groter is). Voorbeeld: diepte 6 m, kluis 1 m, ketting 35 m, voorsteven–GPS 9 m: bereik √(35² − 7²) = 34,29 m; zwaaistraal 43,29 m; limiet 53,29 m; verhouding 5,0. Optie “zonder diepte”: straal = ketting + voorsteven–GPS. Is de ketting korter dan h, dan raakt ze de bodem niet: er moet meer uit.","Formulas (taut chain, worst case). h = depth + height of the bow roller. Horizontal reach = √(chain² − h²). Ratio = chain ÷ h. Swinging radius (GPS antenna) = reach + bow–GPS distance. Stern radius = reach + boat length. Drag limit = swinging radius + margin (10 m by default, or the GPS accuracy if known and larger). Example: depth 6 m, bow roller 1 m, chain 35 m, bow–GPS 9 m: reach √(35² − 7²) = 34.29 m; swinging radius 43.29 m; limit 53.29 m; ratio 5.0. “Without depth” option: radius = chain + bow–GPS. If the chain is shorter than h it does not reach the bottom: pay out more.","Formeln (gespannte Kette, ungünstigster Fall). h = Tiefe + Höhe der Ankerrolle. Horizontale Reichweite = √(Kette² − h²). Verhältnis = Kette ÷ h. Schwojeradius (GPS-Antenne) = Reichweite + Abstand Bug–GPS. Heckradius = Reichweite + Bootslänge. Slip-Grenze = Schwojeradius + Reserve (standardmäßig 10 m oder die GPS-Genauigkeit, wenn bekannt und größer). Beispiel: Tiefe 6 m, Ankerrolle 1 m, Kette 35 m, Bug–GPS 9 m: Reichweite √(35² − 7²) = 34,29 m; Schwojeradius 43,29 m; Grenze 53,29 m; Verhältnis 5,0. Option „ohne Tiefe“: Radius = Kette + Bug–GPS. Ist die Kette kürzer als h, erreicht sie den Grund nicht: mehr Kette stecken.","Fórmulas (cadena tensa, caso más desfavorable). h = profundidad + altura del escobén. Alcance horizontal = √(cadena² − h²). Relación = cadena ÷ h. Radio de borneo (antena GPS) = alcance + distancia proa–GPS. Radio de la popa = alcance + eslora. Límite de garreo = radio de borneo + margen (10 m por defecto, o la precisión del GPS si se conoce y es mayor). Ejemplo: profundidad 6 m, escobén 1 m, cadena 35 m, proa–GPS 9 m: alcance √(35² − 7²) = 34,29 m; borneo 43,29 m; límite 53,29 m; relación 5,0. Opción «sin la profundidad»: radio = cadena + proa–GPS. Si la cadena es más corta que h, no llega al fondo: hay que filar más."],
    ["Repères de ratio (usages de plaisance, pas une règle) : environ 3:1 par temps calme, 5:1 usuel, 7:1 par vent fort. Choisis ton ratio cible dans les réglages ; l'appli te donne la longueur de chaîne correspondante. Une chaîne plus longue réduit l'effort sur l'ancre mais agrandit le cercle d'évitage : vérifie la place disponible, les voisins et les dangers.","Richtlijnen voor de verhouding (gebruik in de pleziervaart, geen regel): ongeveer 3:1 bij windstil weer, 5:1 gebruikelijk, 7:1 bij harde wind. Kies je doelverhouding in de instellingen; de app geeft de bijbehorende kettinglengte. Meer ketting vermindert de kracht op het anker maar vergroot de zwaaicirkel: controleer de ruimte, de buren en de gevaren.","Ratio guides (cruising customs, not a rule): about 3:1 in calm weather, 5:1 usual, 7:1 in strong wind. Choose your target ratio in the settings; the app gives the matching chain length. More chain lowers the load on the anchor but enlarges the swinging circle: check the room, your neighbours and the hazards.","Richtwerte für das Verhältnis (Gebrauch in der Sportschifffahrt, keine Regel): etwa 3:1 bei Flaute, 5:1 üblich, 7:1 bei starkem Wind. Wähle dein Zielverhältnis in den Einstellungen; die App nennt die passende Kettenlänge. Mehr Kette entlastet den Anker, vergrößert aber den Schwojekreis: prüfe Platz, Nachbarn und Gefahren.","Referencias de relación (usos de náutica de recreo, no una regla): unos 3:1 con calma, 5:1 habitual, 7:1 con viento fuerte. Elige tu relación objetivo en los ajustes; la app da la longitud de cadena correspondiente. Más cadena reduce el esfuerzo sobre el ancla pero agranda el círculo de borneo: comprueba el espacio, los vecinos y los peligros."],
    ["Marée : si l'appli connaît la marée (modèle Open-Meteo, indicatif), elle calcule aussi la chaîne à filer pour garder ton ratio à la prochaine pleine mer, le rayon d'évitage à la basse mer (moins d'eau : portée plus grande) et l'eau sous la quille attendue. Ce sont des estimations de modèle, par rapport au niveau moyen de la mer : à recouper avec les annuaires de marée. Raymarine ne tient pas compte de la marée ; ici elle n'intervient que dans ces estimations, pas dans le calcul de la limite de dérapage, qui suit la profondeur que tu règles (ajuste-la au besoin).","Getij: kent de app het getij (Open-Meteo-model, indicatief), dan berekent ze ook de ketting die nodig is om je verhouding bij het volgende hoogwater te houden, de zwaaistraal bij laagwater (minder water: groter bereik) en het verwachte water onder de kiel. Dit zijn modelschattingen ten opzichte van het gemiddelde zeeniveau: controleer met getijtabellen. Raymarine houdt geen rekening met het getij; hier zit het alleen in deze schattingen, niet in de berekening van de krablimiet, die de diepte volgt die je instelt (pas ze zo nodig aan).","Tide: if the app knows the tide (Open-Meteo model, indicative), it also computes the chain needed to keep your ratio at the next high water, the swinging radius at low water (less water: longer reach) and the expected water under the keel. These are model estimates relative to mean sea level: cross-check with tide tables. Raymarine ignores the tide; here it only appears in these estimates, not in the drag-limit computation, which follows the depth you set (adjust it when needed).","Gezeiten: Kennt die App die Gezeiten (Open-Meteo-Modell, unverbindlich), berechnet sie auch die Kette, die bei nächstem Hochwasser für dein Verhältnis nötig ist, den Schwojeradius bei Niedrigwasser (weniger Wasser: größere Reichweite) und das erwartete Wasser unter dem Kiel. Es sind Modellschätzungen bezogen auf den mittleren Meeresspiegel: mit Gezeitentafeln abgleichen. Raymarine berücksichtigt die Gezeiten nicht; hier erscheinen sie nur in diesen Schätzungen, nicht in der Berechnung der Slip-Grenze, die der von dir eingestellten Tiefe folgt (bei Bedarf anpassen).","Marea: si la app conoce la marea (modelo Open-Meteo, orientativo), calcula también la cadena necesaria para mantener tu relación en la próxima pleamar, el radio de borneo en la bajamar (menos agua: mayor alcance) y el agua prevista bajo la quilla. Son estimaciones de modelo respecto al nivel medio del mar: contrástalas con las tablas de mareas. Raymarine no tiene en cuenta la marea; aquí solo interviene en estas estimaciones, no en el cálculo del límite de garreo, que sigue la profundidad que fijes (ajústala si hace falta)."],
-   ["Alarmes (réglables dans « Réglages › Veille au mouillage ») : dérapage (hors de la limite pendant N secondes de suite, 20 s par défaut, pour ignorer un saut de GPS) avec pré-alerte à 90 % ; dérapage lent (la distance moyenne augmente régulièrement sur ~30 min tout en restant dans le cercle) ; GPS perdu ou position figée (« je ne surveille plus ») ; profondeur sous la quille trop faible ; saute de vent (le bateau va éviter de l'autre côté) ; vent au-dessus d'un seuil ; cible AIS dans la zone de la poupe. Sirène forte répétée et vibration (volume réglable). Tu peux ajuster la profondeur, la longueur de chaîne, la marge et la position de l'ancre (la glisser sur le plan, ou « recentrer sur l'arc observé » : estimation du centre par ajustement d'un cercle aux positions, proposée seulement avec assez de points et d'arc).","Alarmen (instelbaar in “Instellingen › Ankerwacht”): krabben (N seconden achtereen buiten de limiet, standaard 20 s, om een GPS-sprong te negeren) met voorwaarschuwing bij 90 %; langzaam krabben (de gemiddelde afstand neemt ~30 min gestaag toe terwijl je binnen de cirkel blijft); GPS verloren of positie bevroren (“ik bewaak niet meer”); te weinig water onder de kiel; windsprong (de boot gaat naar de andere kant zwaaien); wind boven een drempel; AIS-doel in de achtersteven-zone. Luide herhaalde sirene en trillen (volume instelbaar). Je kunt diepte, kettinglengte, marge en positie van het anker aanpassen (sleep het op de plattegrond, of “centreren op de waargenomen boog”: middelpunt geschat door een cirkel door de posities te fitten, alleen voorgesteld bij genoeg punten en boog).","Alarms (adjustable in “Settings › Anchor watch”): dragging (beyond the limit for N seconds in a row, 20 s by default, to ignore a GPS jump) with an early warning at 90 %; slow drag (the mean distance keeps growing over ~30 min while still inside the circle); GPS lost or position frozen (“I am no longer monitoring”); depth under the keel too low; wind shift (the boat will swing to the other side); wind above a threshold; AIS target in the stern zone. Loud repeated siren and vibration (adjustable volume). You can adjust depth, chain length, margin and anchor position (drag it on the plan, or “recentre on the observed arc”: centre estimated by fitting a circle to the positions, offered only with enough points and arc).","Alarme (einstellbar unter „Einstellungen › Ankerwache“): Slippen (N Sekunden in Folge außerhalb der Grenze, standardmäßig 20 s, um einen GPS-Sprung zu ignorieren) mit Vorwarnung bei 90 %; langsames Slippen (der mittlere Abstand wächst über ~30 min stetig, während du im Kreis bleibst); GPS verloren oder Position eingefroren („ich überwache nicht mehr“); zu wenig Wasser unter dem Kiel; Windsprung (das Boot schwojt zur anderen Seite); Wind über einer Schwelle; AIS-Ziel in der Heckzone. Laute, wiederholte Sirene und Vibration (Lautstärke einstellbar). Du kannst Tiefe, Kettenlänge, Reserve und Ankerposition anpassen (auf dem Plan ziehen oder „auf den beobachteten Bogen zentrieren“: Mittelpunkt durch Anpassen eines Kreises an die Positionen geschätzt, nur bei genügend Punkten und Bogen angeboten).","Alarmas (ajustables en «Ajustes › Vigilancia de fondeo»): garreo (fuera del límite N segundos seguidos, 20 s por defecto, para ignorar un salto del GPS) con preaviso al 90 %; garreo lento (la distancia media aumenta de forma continua durante ~30 min aún dentro del círculo); GPS perdido o posición congelada («ya no vigilo»); profundidad bajo la quilla demasiado baja; salto de viento (el barco borneará hacia el otro lado); viento por encima de un umbral; objetivo AIS en la zona de la popa. Sirena fuerte repetida y vibración (volumen ajustable). Puedes ajustar la profundidad, la cadena, el margen y la posición del ancla (arrástrala sobre el plano, o «recentrar en el arco observado»: centro estimado ajustando un círculo a las posiciones, propuesto solo con suficientes puntos y arco)."],
-   ["Arrêt de la veille quand tu lèves l'ancre : appuie sur « Ancre relevée » (écran de mouillage), ou « Oui, arrêter la veille » dans la question « Tu as levé l'ancre ? » qui apparaît dès que le bateau sort de la limite ou s'éloigne à 1,5 nœud ou plus. Démarrer un trajet à la main (« Démarrer un trajet », fiche de départ) arrête aussi la veille ; le démarrage automatique d'un trajet ne l'arrête pas. Arrêt automatique : seulement après que l'alarme de dérapage a sonné, et si le bateau garde au moins 3 nœuds de vitesse fond pendant 2 minutes de suite (réglable, désactivable dans « Réglages › Veille au mouillage ») ; un bouton « Reprendre la veille » reste affiché 5 minutes en cas d'erreur.",
-    "Veille stoppen als je het anker licht: tik op “Anker gelicht” (ankerscherm) of op “Ja, wacht stoppen” bij de vraag “Heb je het anker gelicht?”, die verschijnt zodra de boot de limiet verlaat of met 1,5 knoop of meer wegdrijft. Een traject met de hand starten (“Traject starten”, vertrekformulier) stopt de wacht ook; het automatisch starten van een traject niet. Automatisch stoppen: pas nadat het krabalarm is afgegaan en als de boot minstens 3 knopen over de grond houdt gedurende 2 minuten achter elkaar (instelbaar, uitschakelbaar in “Instellingen › Ankerwacht”); een knop “Wacht hervatten” blijft 5 minuten staan voor het geval van een vergissing.",
-    "Stopping the watch when you raise the anchor: tap “Anchor raised” (anchor screen), or “Yes, stop the watch” in the “Did you raise the anchor?” question that appears as soon as the boat leaves the limit or moves away at 1.5 knots or more. Starting a trip by hand (“Start a trip”, departure sheet) also stops the watch; an automatic trip start does not. Automatic stop: only after the drag alarm has sounded, and if the boat keeps at least 3 knots over ground for 2 minutes in a row (adjustable, can be switched off in “Settings › Anchor watch”); a “Resume the watch” button stays for 5 minutes in case of a mistake.",
-    "Wache beenden, wenn du den Anker hievst: tippe auf „Anker gehievt“ (Ankerbildschirm) oder auf „Ja, Wache beenden“ bei der Frage „Hast du den Anker gehievt?“, die erscheint, sobald das Boot die Grenze verlässt oder sich mit 1,5 Knoten oder mehr entfernt. Auch ein von Hand gestarteter Törn („Törn starten“, Abfahrtsblatt) beendet die Wache; ein automatischer Törnstart nicht. Automatisches Beenden: erst nachdem der Slip-Alarm ertönt ist und wenn das Boot mindestens 3 Knoten über Grund 2 Minuten lang hält (einstellbar, abschaltbar unter „Einstellungen › Ankerwache“); eine Taste „Wache fortsetzen“ bleibt 5 Minuten für den Fall eines Irrtums.",
-    "Detener la vigilancia al levar el ancla: pulsa «Ancla levada» (pantalla de fondeo) o «Sí, detener la vigilancia» en la pregunta «¿Has levado el ancla?», que aparece en cuanto el barco sale del límite o se aleja a 1,5 nudos o más. Iniciar un trayecto a mano («Iniciar un trayecto», hoja de salida) también detiene la vigilancia; el inicio automático de un trayecto no. Parada automática: solo después de que haya sonado la alarma de garreo y si el barco mantiene al menos 3 nudos sobre el fondo durante 2 minutos seguidos (ajustable, desactivable en «Ajustes › Vigilancia de fondeo»); un botón «Reanudar la vigilancia» permanece 5 minutos por si te equivocas."],
+   ["Alarmes (réglables dans « Réglages › Veille au mouillage ») : dérapage (hors de la limite pendant N secondes de suite, 20 s par défaut, pour ignorer un saut de GPS) avec pré-alerte à 90 % ; dérapage lent (la distance moyenne augmente régulièrement sur ~30 min tout en restant dans le cercle) ; GPS perdu ou position figée (« je ne surveille plus ») ; profondeur sous la quille trop faible ; saute de vent (le bateau va éviter de l'autre côté) ; vent au-dessus d'un seuil ; cible AIS dans la zone de la poupe. Sirène forte répétée et vibration (volume réglable). Tu peux ajuster la profondeur, la longueur de chaîne, la marge et la position de l'ancre (la glisser sur la carte, ou « recentrer sur l'arc observé » : estimation du centre par ajustement d'un cercle aux positions, proposée seulement avec assez de points et d'arc).","Alarmen (instelbaar in “Instellingen › Ankerwacht”): krabben (N seconden achtereen buiten de limiet, standaard 20 s, om een GPS-sprong te negeren) met voorwaarschuwing bij 90 %; langzaam krabben (de gemiddelde afstand neemt ~30 min gestaag toe terwijl je binnen de cirkel blijft); GPS verloren of positie bevroren (“ik bewaak niet meer”); te weinig water onder de kiel; windsprong (de boot gaat naar de andere kant zwaaien); wind boven een drempel; AIS-doel in de achtersteven-zone. Luide herhaalde sirene en trillen (volume instelbaar). Je kunt diepte, kettinglengte, marge en positie van het anker aanpassen (sleep het op de kaart, of “centreren op de waargenomen boog”: middelpunt geschat door een cirkel door de posities te fitten, alleen voorgesteld bij genoeg punten en boog).","Alarms (adjustable in “Settings › Anchor watch”): dragging (beyond the limit for N seconds in a row, 20 s by default, to ignore a GPS jump) with an early warning at 90 %; slow drag (the mean distance keeps growing over ~30 min while still inside the circle); GPS lost or position frozen (“I am no longer monitoring”); depth under the keel too low; wind shift (the boat will swing to the other side); wind above a threshold; AIS target in the stern zone. Loud repeated siren and vibration (adjustable volume). You can adjust depth, chain length, margin and anchor position (drag it on the chart, or “recentre on the observed arc”: centre estimated by fitting a circle to the positions, offered only with enough points and arc).","Alarme (einstellbar unter „Einstellungen › Ankerwache“): Slippen (N Sekunden in Folge außerhalb der Grenze, standardmäßig 20 s, um einen GPS-Sprung zu ignorieren) mit Vorwarnung bei 90 %; langsames Slippen (der mittlere Abstand wächst über ~30 min stetig, während du im Kreis bleibst); GPS verloren oder Position eingefroren („ich überwache nicht mehr“); zu wenig Wasser unter dem Kiel; Windsprung (das Boot schwojt zur anderen Seite); Wind über einer Schwelle; AIS-Ziel in der Heckzone. Laute, wiederholte Sirene und Vibration (Lautstärke einstellbar). Du kannst Tiefe, Kettenlänge, Reserve und Ankerposition anpassen (auf der Karte ziehen oder „auf den beobachteten Bogen zentrieren“: Mittelpunkt durch Anpassen eines Kreises an die Positionen geschätzt, nur bei genügend Punkten und Bogen angeboten).","Alarmas (ajustables en «Ajustes › Vigilancia de fondeo»): garreo (fuera del límite N segundos seguidos, 20 s por defecto, para ignorar un salto del GPS) con preaviso al 90 %; garreo lento (la distancia media aumenta de forma continua durante ~30 min aún dentro del círculo); GPS perdido o posición congelada («ya no vigilo»); profundidad bajo la quilla demasiado baja; salto de viento (el barco borneará hacia el otro lado); viento por encima de un umbral; objetivo AIS en la zona de la popa. Sirena fuerte repetida y vibración (volumen ajustable). Puedes ajustar la profundidad, la cadena, el margen y la posición del ancla (arrástrala sobre el mapa, o «recentrar en el arco observado»: centro estimado ajustando un círculo a las posiciones, propuesto solo con suficientes puntos y arco)."],
+   ["Arrêt de la veille quand tu lèves l'ancre : appuie sur « Lever l'ancre » puis « Confirmer : ancre relevée » (panneau de mouillage, sur la carte), ou « Oui, arrêter la veille » dans la question « Tu as levé l'ancre ? » qui apparaît dès que le bateau sort de la limite ou s'éloigne à 1,5 nœud ou plus. Démarrer un trajet à la main (« Démarrer un trajet », fiche de départ) arrête aussi la veille ; le démarrage automatique d'un trajet ne l'arrête pas. Arrêt automatique : seulement après que l'alarme de dérapage a sonné, et si le bateau garde au moins 3 nœuds de vitesse fond pendant 2 minutes de suite (réglable, désactivable dans « Réglages › Veille au mouillage ») ; un bouton « Reprendre la veille » reste affiché 5 minutes en cas d'erreur.",
+    "Veille stoppen als je het anker licht: tik op “Anker lichten” en dan “Bevestigen: anker gelicht” (ankerpaneel op de kaart) of op “Ja, wacht stoppen” bij de vraag “Heb je het anker gelicht?”, die verschijnt zodra de boot de limiet verlaat of met 1,5 knoop of meer wegdrijft. Een traject met de hand starten (“Traject starten”, vertrekformulier) stopt de wacht ook; het automatisch starten van een traject niet. Automatisch stoppen: pas nadat het krabalarm is afgegaan en als de boot minstens 3 knopen over de grond houdt gedurende 2 minuten achter elkaar (instelbaar, uitschakelbaar in “Instellingen › Ankerwacht”); een knop “Wacht hervatten” blijft 5 minuten staan voor het geval van een vergissing.",
+    "Stopping the watch when you raise the anchor: tap “Raise anchor” then “Confirm: anchor raised” (anchor panel on the chart), or “Yes, stop the watch” in the “Did you raise the anchor?” question that appears as soon as the boat leaves the limit or moves away at 1.5 knots or more. Starting a trip by hand (“Start a trip”, departure sheet) also stops the watch; an automatic trip start does not. Automatic stop: only after the drag alarm has sounded, and if the boat keeps at least 3 knots over ground for 2 minutes in a row (adjustable, can be switched off in “Settings › Anchor watch”); a “Resume the watch” button stays for 5 minutes in case of a mistake.",
+    "Wache beenden, wenn du den Anker hievst: tippe auf „Anker lichten“ und dann „Bestätigen: Anker gehievt“ (Ankerbedienfeld auf der Karte) oder auf „Ja, Wache beenden“ bei der Frage „Hast du den Anker gehievt?“, die erscheint, sobald das Boot die Grenze verlässt oder sich mit 1,5 Knoten oder mehr entfernt. Auch ein von Hand gestarteter Törn („Törn starten“, Abfahrtsblatt) beendet die Wache; ein automatischer Törnstart nicht. Automatisches Beenden: erst nachdem der Slip-Alarm ertönt ist und wenn das Boot mindestens 3 Knoten über Grund 2 Minuten lang hält (einstellbar, abschaltbar unter „Einstellungen › Ankerwache“); eine Taste „Wache fortsetzen“ bleibt 5 Minuten für den Fall eines Irrtums.",
+    "Detener la vigilancia al levar el ancla: pulsa «Levar el ancla» y luego «Confirmar: ancla levada» (panel de fondeo en el mapa) o «Sí, detener la vigilancia» en la pregunta «¿Has levado el ancla?», que aparece en cuanto el barco sale del límite o se aleja a 1,5 nudos o más. Iniciar un trayecto a mano («Iniciar un trayecto», hoja de salida) también detiene la vigilancia; el inicio automático de un trayecto no. Parada automática: solo después de que haya sonado la alarma de garreo y si el barco mantiene al menos 3 nudos sobre el fondo durante 2 minutos seguidos (ajustable, desactivable en «Ajustes › Vigilancia de fondeo»); un botón «Reanudar la vigilancia» permanece 5 minutos por si te equivocas."],
    ["Limites : la précision du GPS (quelques mètres) limite la finesse de la veille ; l'appli doit rester ouverte et l'appareil alimenté (l'écran est maintenu allumé si « maintien d'écran » est activé) ; sur un téléphone, un écran éteint ou une appli suspendue arrête la surveillance et le son. Le Raspberry Pi, une fois installé à bord, pourra surveiller en continu. Comme chez les fabricants : c'est une aide à la veille, jamais une garantie ni un système de sécurité. Ne t'éloigne pas du bord sans vigie et vérifie le mouillage par les relèvements. Fin de mouillage : « Ancre relevée » enregistre un résumé (durée, vent max, distance max, dérapage) dans le journal de bord ; la liste 🕘 garde les derniers mouillages.","Beperkingen: de nauwkeurigheid van de GPS (enkele meters) beperkt de fijnheid van de wacht; de app moet open blijven en het toestel aan de stroom (het scherm blijft aan als “scherm aanhouden” aan staat); op een telefoon stopt een uitgeschakeld scherm of een onderbroken app de bewaking en het geluid. De Raspberry Pi kan, eenmaal aan boord geïnstalleerd, continu bewaken. Zoals bij de fabrikanten: het is een hulp bij de wacht, nooit een garantie of veiligheidssysteem. Ga niet van boord zonder uitkijk en controleer het anker met peilingen. Einde: “Anker gelicht” bewaart een samenvatting (duur, max. wind, max. afstand, krabben) in het scheepsjournaal; de lijst 🕘 bewaart de laatste ankerplaatsen.","Limits: GPS accuracy (a few metres) limits how fine the watch can be; the app must stay open and the device powered (the screen is kept on if “keep screen on” is enabled); on a phone, a switched-off screen or a suspended app stops the monitoring and the sound. The Raspberry Pi, once installed on board, will be able to monitor continuously. As with the manufacturers: it is a watch aid, never a guarantee or a safety system. Do not leave the boat without a look-out and check the anchor with bearings. At the end, “Anchor raised” saves a summary (duration, max wind, max distance, dragging) in the logbook; the 🕘 list keeps the latest anchorages.","Grenzen: Die GPS-Genauigkeit (einige Meter) begrenzt die Feinheit der Wache; die App muss geöffnet und das Gerät am Strom bleiben (der Bildschirm bleibt an, wenn „Bildschirm anlassen“ aktiv ist); auf einem Telefon beendet ein ausgeschalteter Bildschirm oder eine angehaltene App die Überwachung und den Ton. Der Raspberry Pi kann nach dem Einbau an Bord dauerhaft überwachen. Wie bei den Herstellern: Es ist eine Wachhilfe, nie eine Garantie und kein Sicherheitssystem. Verlasse das Boot nicht ohne Ausguck und prüfe den Anker mit Peilungen. Am Ende speichert „Anker gehievt“ eine Zusammenfassung (Dauer, max. Wind, max. Abstand, Slippen) im Logbuch; die Liste 🕘 behält die letzten Ankerplätze.","Límites: la precisión del GPS (unos metros) limita la finura de la vigilancia; la app debe seguir abierta y el dispositivo alimentado (la pantalla se mantiene encendida si «mantener pantalla» está activado); en un teléfono, una pantalla apagada o una app suspendida detienen la vigilancia y el sonido. La Raspberry Pi, una vez instalada a bordo, podrá vigilar de forma continua. Como con los fabricantes: es una ayuda a la guardia, nunca una garantía ni un sistema de seguridad. No dejes el barco sin vigía y comprueba el fondeo con demoras. Al final, «Ancla levada» guarda un resumen (duración, viento máx., distancia máx., garreo) en el diario de a bordo; la lista 🕘 conserva los últimos fondeos."]]],
  [["Logbook et journal de bord automatique","Logboek en automatisch scheepsjournaal","Logbook and automatic ship's log","Logbook und automatisches Logbuch","Logbook y diario de a bordo automático"],
   [["Un trajet démarre tout seul quand le bateau avance (30 s à plus de 1,5 nœud) et se termine à l'arrêt (5 min sous 0,5 nœud), ou à la main avec « Démarrer un trajet ». Ces seuils se règlent dans « Réglages › Enregistrement automatique ».","Een traject start vanzelf als de boot vaart (30 s boven 1,5 knoop) en eindigt bij stilstand (5 min onder 0,5 knoop), of handmatig met “Traject starten”. Deze drempels stel je in bij “Instellingen › Automatische registratie”.","A trip starts by itself when the boat moves (30 s above 1.5 knots) and ends when it stops (5 min below 0.5 knot), or by hand with “Start a trip”. These thresholds are set in “Settings › Automatic recording”.","Eine Fahrt startet von selbst, wenn das Boot fährt (30 s über 1,5 Knoten), und endet im Stand (5 Min. unter 0,5 Knoten), oder von Hand mit „Törn starten“. Die Schwellen stellst du unter „Einstellungen › Automatische Aufzeichnung“ ein.","Un trayecto empieza solo cuando el barco avanza (30 s por encima de 1,5 nudos) y termina al parar (5 min por debajo de 0,5 nudos), o a mano con «Iniciar travesía». Estos umbrales se ajustan en «Ajustes › Registro automático»."],

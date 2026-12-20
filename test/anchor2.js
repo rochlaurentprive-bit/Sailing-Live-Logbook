@@ -186,7 +186,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
       const root = document.getElementById('ancScr'), W = innerWidth, H = innerHeight, bad = [];
       const de = document.documentElement; if (de.scrollWidth > W + 1) bad.push('page scrollWidth ' + de.scrollWidth);
       if (root.scrollHeight > root.clientHeight + 1) bad.push('overlay scrollHeight ' + root.scrollHeight + '>' + root.clientHeight);
-      root.querySelectorAll('#asBody *, .asTop *').forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('svg')) return; if (r.right > W + 1 || r.left < -1 || (r.bottom > H + 1 && !e.closest('#asSheet'))) bad.push((e.id || e.className || e.tagName) + ' ' + Math.round(r.left) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom)); });
+      root.querySelectorAll('#asBody *, .asTop *').forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('svg')) return; if (r.right > W + 1 || r.left < -1 || (r.bottom > H + 1 && !e.closest('#asBody'))) bad.push((e.id || e.className || e.tagName) + ' ' + Math.round(r.left) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom)); });
       const small = [...root.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5); }).map(b => b.id || b.textContent.slice(0, 12));
       return { bad: bad.slice(0, 6), small };
     });
