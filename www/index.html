@@ -2789,6 +2789,7 @@ hors ligne|offline|offline|offline|sin conexión
 repos|rust|idle|Ruhe|reposo
 GPS --|GPS --|GPS --|GPS --|GPS --
 GPS : aucun signal|GPS: geen signaal|GPS: no signal|GPS: kein Signal|GPS: sin señal
+GPS simulé (démo)|GPS gesimuleerd (demo)|GPS simulated (demo)|GPS simuliert (Demo)|GPS simulado (demo)
 DÉMO · données fictives|DEMO · fictieve gegevens|DEMO · fictitious data|DEMO · fiktive Daten|DEMO · datos ficticios
 DÉMO ×{1}|DEMO ×{1}|DEMO ×{1}|DEMO ×{1}|DEMO ×{1}
 démo|demo|demo|Demo|demo
@@ -4390,6 +4391,7 @@ Automatique (bateau, sinon téléphone)|Automatisch (boot, anders telefoon)|Auto
 GPS du bateau uniquement (NMEA 2000)|Alleen GPS van de boot (NMEA 2000)|Boat GPS only (NMEA 2000)|Nur Boots-GPS (NMEA 2000)|Solo GPS del barco (NMEA 2000)
 GPS du téléphone uniquement|Alleen GPS van de telefoon|Phone GPS only|Nur Handy-GPS|Solo GPS del teléfono
 Autoriser / tester le GPS du téléphone|GPS van de telefoon toestaan / testen|Allow / test the phone GPS|Handy-GPS erlauben / testen|Permitir / probar el GPS del teléfono
+Position simulée (mode démo)|Gesimuleerde positie (demomodus)|Simulated position (demo mode)|Simulierte Position (Demomodus)|Posición simulada (modo demo)
 Bateau (NMEA 2000) : pas de position reçue|Boot (NMEA 2000): geen positie ontvangen|Boat (NMEA 2000): no position received|Boot (NMEA 2000): keine Position empfangen|Barco (NMEA 2000): sin posición recibida
 Bateau (NMEA 2000) : position reçue ✓|Boot (NMEA 2000): positie ontvangen ✓|Boat (NMEA 2000): position received ✓|Boot (NMEA 2000): Position empfangen ✓|Barco (NMEA 2000): posición recibida ✓
 Téléphone : |Telefoon: |Phone: |Handy: |Teléfono: 
@@ -7049,6 +7051,7 @@ async function startPhoneGps(force){
 }
 function gpsState(){
   const nm=NOW()-GPS.nmeaT<6000,ph=GPS.phone&&Date.now()-GPS.phone.t<10000,a=cfg.gpsSrc||'auto';
+  if(cfg.src==='demo'&&a!=='phone')return{t:'GPS simulé (démo)',c:'ok'};
   if(a==='nmea')return nm?{t:'GPS bateau',c:'ok'}:{t:'GPS bateau : aucun signal',c:'bad'};
   if(a==='phone')return ph?{t:`GPS téléphone ±${Math.round(GPS.phone.acc)} m`,c:'ok'}:{t:'GPS téléphone : attente…',c:'bad'};
   return nm?{t:'GPS bateau',c:'ok'}:ph?{t:`GPS téléphone ±${Math.round(GPS.phone.acc)} m`,c:'ok'}:{t:'GPS : aucun signal',c:'bad'};
@@ -7056,7 +7059,7 @@ function gpsState(){
 function updGpsPill(){
   const s=gpsState(),e=$('#gpsp');e.textContent=s.t;e.className='pill '+s.c;
   const p=GPS.phone,lines=[];
-  lines.push(NOW()-GPS.nmeaT<6000?'Bateau (NMEA 2000) : position reçue ✓':'Bateau (NMEA 2000) : pas de position reçue');
+  lines.push(cfg.src==='demo'?'Position simulée (mode démo)':NOW()-GPS.nmeaT<6000?'Bateau (NMEA 2000) : position reçue ✓':'Bateau (NMEA 2000) : pas de position reçue');
   if(GPS.diag&&NATIVE)lines.push('Diagnostic : '+GPS.diag);
   lines.push(GPS.err?'Téléphone : '+GPS.err:GPS.testing&&!(p&&Date.now()-p.t<10000)?'Téléphone : demande en cours… accepte la fenêtre d\'autorisation, puis patiente quelques secondes':p&&Date.now()-p.t<10000?`Téléphone : ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} · précision ±${Math.round(p.acc)} m ✓`:cfg.gpsSrc==='nmea'?'Téléphone : GPS non utilisé':cfg.src==='demo'?'Téléphone : GPS non utilisé en mode démo':'Téléphone : en attente d\'un point GPS…');
   $('#gpsTest').innerHTML=lines.map(esc).join('<br>');
