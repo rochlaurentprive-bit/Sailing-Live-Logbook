@@ -1,10 +1,10 @@
 'use strict';
 /* Audit du module pilote (assistants de barre + automatisme), LECTURE SEULE sur la copie du module la plus récente.
-   Lancer : PNKE_WWW=/home/claude/wt/pnke/www NODE_PATH=$(npm root -g) node test/calc-audit-pilot.js
+   Lancer : PNKE_WWW=<www portant le module pilote, défaut : www/> NODE_PATH=$(npm root -g) node test/calc-audit-pilot.js
    La page est servie depuis une COPIE (/tmp) : rien n'est écrit dans l'arbre qui porte le module.
    Sortie : ✓ conforme · ✗ ERREUR · ~ écart documenté. Écrit test/oracle/results-pilot.json. */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
-const SRC=process.env.PNKE_WWW||'/home/claude/wt/pnke/www';
+const SRC=process.env.PNKE_WWW||path.join(__dirname,'..','www');
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'pilot-audit-'));fs.copyFileSync(path.join(SRC,'index.html'),path.join(TMP,'index.html'));
 let ok=0,ko=0,doc=0;const RES={},FIND=[];
 const T=(g,name,c,info)=>{if(c)ok++;else{ko++;FIND.push(g+' · '+name+(info?' — '+info:''))}console.log((c?'✓ ':'✗ ')+g+' · '+name+(info?' — '+info:''));const r=RES[g]=RES[g]||{n:0,fail:0};r.n++;if(!c)r.fail++};
