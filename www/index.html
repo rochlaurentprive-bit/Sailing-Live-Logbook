@@ -8856,7 +8856,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.1-i';
+const APP_VERSION='4.0',APP_BUILD='40.1-j';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -12330,14 +12330,37 @@ function parsePolar(text,name){
   const delim=lines[0].includes(';')?';':lines[0].includes('\t')?'\t':lines[0].includes(',')?',':/\s+/;
   const rows=lines.map(l=>l.split(delim).map(c=>(delim===','?c:c.replace(/,/g,'.')).trim()));
   const nums=a=>a.map(x=>x===''?NaN:Number(x));
-  let tws=nums(rows[0].slice(1)),twaList=[],grid=[];
+  let tws=nums(rows[0].slice(1)),twaList=[],grid=[];let optB=null,optR=null;
   const asc=tws.length>=3&&tws.every((v,i)=>isFinite(v)&&(i===0||v>tws[i-1]));
   if(asc){   // tableau : première ligne = vitesses de vent, première colonne = angles
-    rows.slice(1).forEach(r=>{const a=Number(r[0]);if(!isFinite(a))return;twaList.push(a);grid.push(nums(r.slice(1)))});
-    grid=grid.map(r=>{const o=tws.map((_,j)=>r[j]);   // trous : on interpole entre voisins
-      for(let j=0;j<o.length;j++)if(!isFinite(o[j])){let l=j-1,h=j+1;while(l>=0&&!isFinite(o[l]))l--;while(h<o.length&&!isFinite(o[h]))h++;
-        o[j]=l>=0&&h<o.length?o[l]+(o[h]-o[l])*(tws[j]-tws[l])/(tws[h]-tws[l]):l>=0?o[l]:h<o.length?o[h]:0}
-      return o});
+    rows.slice(1).forEach(r=>{const a=Number(r[0]);if(!isFinite(a))return;twaList.push(a);grid.push(tws.map((_,j)=>{const v=nums(r.slice(1))[j];return isFinite(v)?v:NaN}))});
+    /* Une vitesse nulle à un angle > 0 n'est pas une mesure : c'est une case vide (fichiers « étendus » : une ligne par angle optimal de près / de portant,
+       remplie pour un seul vent). On ne la lit jamais comme « 0 nœud », sinon les courbes plongent vers le centre et le routage est faussé. */
+    grid=grid.map((r,i)=>r.map((v,j)=>twaList[i]>0&&tws[j]>0&&!(v>0)?NaN:v));
+    const cnt=grid.map(r=>r.filter(isFinite).length),reg=cnt.map(c=>c>tws.length/2);   // lignes régulières (remplies) / lignes d'angle optimal (une valeur)
+    /* Les lignes d'angle optimal donnent souvent le VMG (vitesse × |cos angle|) et non la vitesse du bateau : on tranche en comparant à la courbe régulière. */
+    let eV=0,eS=0,nC=0;
+    grid.forEach((r,i)=>{if(reg[i])return;r.forEach((v,j)=>{if(!isFinite(v))return;const pts=twaList.map((a,k)=>reg[k]&&isFinite(grid[k][j])?[a,grid[k][j]]:null).filter(Boolean).sort((x,y)=>x[0]-y[0]);
+      if(pts.length<2||twaList[i]<=pts[0][0]||twaList[i]>=pts[pts.length-1][0])return;const ref=lerpTab(pts,twaList[i]),c=Math.abs(Math.cos(twaList[i]*D2R));if(c<.05)return;
+      eV+=Math.abs(v/c-ref);eS+=Math.abs(v-ref);nC++})});
+    let vmg=nC?eV<eS:false;
+    if(!nC){let n=0,m=0;grid.forEach((r,i)=>{if(reg[i])return;r.forEach((v,j)=>{if(!isFinite(v))return;const pts=twaList.map((a,k)=>reg[k]&&isFinite(grid[k][j])?[a,grid[k][j]]:null).filter(Boolean).sort((x,y)=>x[0]-y[0]);
+      if(!pts.length||twaList[i]>=pts[0][0])return;const c=Math.cos(twaList[i]*D2R);m++;if(c>.05&&v/c<=pts[0][1]*1.02&&v<pts[0][1]*.8)n++})});vmg=m>0&&n===m}
+    if(vmg)grid=grid.map((r,i)=>reg[i]?r:r.map(v=>{const c=Math.abs(Math.cos(twaList[i]*D2R));return isFinite(v)&&c>.05?v/c:v}));
+    /* chaque vent a sa propre courbe (ses angles réguliers + ses angles optimaux) : on la complète le long de l'ANGLE */
+    const beatOpt=tws.map((_,j)=>{let o=null;grid.forEach((r,i)=>{if(!reg[i]&&twaList[i]<90&&isFinite(r[j])&&(!o||twaList[i]<o[0]))o=[twaList[i],r[j]*Math.cos(twaList[i]*D2R)]});return o});
+    const runOpt=tws.map((_,j)=>{let o=null;grid.forEach((r,i)=>{if(!reg[i]&&twaList[i]>90&&isFinite(r[j])&&(!o||twaList[i]>o[0]))o=[twaList[i],r[j]*Math.abs(Math.cos(twaList[i]*D2R))]});return o});   // [angle, VMG] du meilleur portant donné par le fichier
+    {const m=new Map();twaList.forEach((a,i)=>{if(m.has(a)){const k=m.get(a);grid[k]=grid[k].map((v,j)=>isFinite(v)?v:grid[i][j]);reg[k]=reg[k]||reg[i]}else m.set(a,i)});   // angles en double : une seule ligne
+     const keep=[...m.values()];twaList=keep.map(i=>twaList[i]);grid=keep.map(i=>grid[i])}
+    if(beatOpt.some(Boolean))optB=beatOpt.map(o=>o?o[0]:null);if(runOpt.some(Boolean))optR=runOpt.map(o=>o?o[0]:null);
+    const ordA=twaList.map((_,i)=>i).sort((x,y)=>twaList[x]-twaList[y]);
+    const real=grid.map(r=>r.map(isFinite));   // les valeurs du fichier ne sont jamais retouchées : les plafonds ne visent que les cases complétées
+    tws.forEach((_,j)=>{const pts=ordA.filter(i=>isFinite(grid[i][j])).map(i=>[twaList[i],grid[i][j]]);if(!pts.length){grid.forEach(r=>r[j]=0);return}
+      const a0=pts[0][0],v0=pts[0][1],aN=pts[pts.length-1][0],vN=pts[pts.length-1][1];
+      grid.forEach((r,i)=>{if(isFinite(r[j]))return;const a=twaList[i];
+        r[j]=a<a0?(a0>0?v0*Math.max(0,(a-a0*.6)/(a0*.4)):0):a>aN?vN*(aN<180?1-.07*(a-aN)/(180-aN):1):lerpTab(pts,a)});
+      const ro=runOpt[j];if(ro)grid.forEach((r,i)=>{const a=twaList[i];if(a>90&&!real[i][j]){const c=Math.abs(Math.cos(a*D2R));if(c>.05)r[j]=Math.min(r[j],ro[1]*(a>ro[0]&&ro[0]<180?1-.03*(a-ro[0])/(180-ro[0]):1)/c)}});   // portant : le VMG ne dépasse jamais l'optimum donné par le fichier (ni entre deux points, ni au-delà)
+      const bo=beatOpt[j];if(bo)grid.forEach((r,i)=>{const a=twaList[i];if(a>0&&a<90&&!real[i][j]){const c=Math.cos(a*D2R);if(c>.05)r[j]=Math.min(r[j],bo[1]/c)}})});   // près : idem
   }else{     // lignes « vent  angle vitesse  angle vitesse … »
     const rs=rows.map(r=>nums(r)).filter(r=>r.length>=3&&r.length%2===1&&r.every(isFinite));
     if(rs.length<3)throw new Error('format non reconnu (attendu : tableau angle × vent)');
@@ -12352,8 +12375,9 @@ function parsePolar(text,name){
   let twa=idx.map(i=>twaList[i]),bs=idx.map(i=>grid[i]);
   if(Math.max(...bs.flat())>60||Math.min(...bs.flat())<0)throw new Error('vitesses incohérentes');
   if(twa[0]>0){bs=[tws.map(()=>0),tws.map(()=>0),...bs];twa=[0,twa[0]*0.6,...twa]}   // pas de progression face au vent
-  if(twa[twa.length-1]<180){bs.push(bs[bs.length-1].map(v=>v*0.93));twa.push(180)}      // vent arrière : légère baisse
-  return{name:name||'Polaire',tws,twa,bs};
+  if(twa[twa.length-1]<180){bs.push(bs[bs.length-1].map(v=>v*(twa[twa.length-1]>170?0.985:0.93)));twa.push(180)}      // vent arrière : légère baisse
+  const P={name:name||'Polaire',tws,twa,bs};if(optB)P.optB=optB;if(optR)P.optR=optR;   // angles optimaux donnés par le fichier (facultatif)
+  return P;
 }
 function polarInfo(){
   const P=USER_POLAR;
@@ -12367,6 +12391,7 @@ function polarCurves(P){
   return pick.map((j,k)=>{const w=P.tws[j];let au=[40,-9],ad=[150,-9];
     for(let a=20;a<=90;a+=.5){const v=polarSpeed(P,w,a)*Math.cos(a*D2R);if(v>au[1])au=[a,v]}
     for(let a=90;a<=180;a+=.5){const v=-polarSpeed(P,w,a)*Math.cos(a*D2R);if(v>ad[1])ad=[a,v]}
+    if(P.optB&&P.optB[j]!=null)au[0]=P.optB[j];if(P.optR&&P.optR[j]!=null)ad[0]=P.optR[j];   // le fichier fait foi quand il donne l'angle optimal
     return{w,col:POLCOL[k%POLCOL.length],au:au[0],ad:ad[0]}});
 }
 function polarSvg(){
@@ -12391,7 +12416,7 @@ function polarSvg(){
   g+=`<text x="${cx+8}" y="${cy-R-12}" fill="var(--mut)" style="font-size:11px">face au vent</text><text x="${cx+8}" y="${cy+R+22}" fill="var(--mut)" style="font-size:11px">vent arrière</text>`;
   g+=`<path d="M10 ${H-9}l7 0-3.5-9z" fill="var(--mut)"/><text x="22" y="${H-9}" fill="var(--mut)" style="font-size:11px">meilleur VMG au près</text><path d="M182 ${H-18}l7 0-3.5 9z" fill="var(--mut)"/><text x="194" y="${H-9}" fill="var(--mut)" style="font-size:11px">meilleur VMG portant</text>`;
   g+=`<g id="polTip" style="display:none;pointer-events:none"><circle id="polTipDot" r="6" fill="none" stroke="var(--tx)" stroke-width="2"/><rect id="polTipBg" rx="7" height="24" fill="var(--bg)" stroke="var(--line)"/><text id="polTipTx" y="16" fill="var(--tx)" style="font:12px ui-monospace,Menlo,monospace"></text></g>`;
-  return`<svg class="chart" id="polChart" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block;margin:8px auto;touch-action:none" data-cx="${cx}" data-cy="${cy}" data-sc="${sc}">${g}</svg>`;
+  return`<svg class="chart" id="polChart" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:min(100%,760px);max-height:74vh;display:block;margin:8px auto;touch-action:none" data-cx="${cx}" data-cy="${cy}" data-sc="${sc}">${g}</svg>`;
 }
 function polarBind(){
   const svg=$('#polChart');if(!svg||!USER_POLAR)return;
