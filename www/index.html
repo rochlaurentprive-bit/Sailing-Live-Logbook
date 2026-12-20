@@ -3921,6 +3921,12 @@ IMAGE FIGÉE|BEELD VASTGEZET|FROZEN IMAGE|BILD EINGEFROREN|IMAGEN CONGELADA
 âge|leeftijd|age|Alter|antigüedad
 CAP EN HAUT|KOERS BOVEN|HEAD UP|KURS OBEN|PROA ARRIBA
 NORD EN HAUT|NOORD BOVEN|NORTH UP|NORD OBEN|NORTE ARRIBA
+ROUTE FOND EN HAUT|GRONDKOERS BOVEN|COURSE UP (COG)|KURS ÜBER GRUND OBEN|RUMBO SOBRE FONDO ARRIBA
+ÉTRAVE EN HAUT|BOEG BOVEN|BOW UP|BUG OBEN|PROA ARRIBA (SIN RUMBO)
+PAS DE CAP : orienté sur la route fond|GEEN KOERS: gericht op grondkoers|NO HEADING: oriented on course over ground|KEIN KURS: nach Kurs über Grund ausgerichtet|SIN RUMBO: orientado al rumbo sobre fondo
+PAS DE CAP : relèvements vrais inconnus|GEEN KOERS: ware peilingen onbekend|NO HEADING: true bearings unknown|KEIN KURS: rechtweisende Peilungen unbekannt|SIN RUMBO: demoras verdaderas desconocidas
+sur la route fond|op grondkoers|on course over ground|auf Kurs über Grund|sobre el rumbo sobre fondo
+Relèvement vrai inconnu (pas de cap)|Ware peiling onbekend (geen koers)|True bearing unknown (no heading)|Rechtweisende Peilung unbekannt (kein Kurs)|Demora verdadera desconocida (sin rumbo)
 Cap en haut|Koers boven|Head up|Kurs oben|Proa arriba
 Nord en haut|Noord boven|North up|Nord oben|Norte arriba
 Radar : écho persistant dans la zone de garde|Radar: echo blijft in de bewakingszone|Radar: persistent echo in the guard zone|Radar: anhaltendes Echo in der Wachzone|Radar: eco persistente en la zona de guardia
@@ -9482,7 +9488,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.1-n';
+const APP_VERSION='4.0',APP_BUILD='40.2-a';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -23920,6 +23926,8 @@ const $r=s=>document.getElementById(s);
 const mod=(a,n)=>((a%n)+n)%n;
 const fmtNM=m=>{const n=m/NM,F={0.125:'1/8',0.25:'1/4',0.375:'3/8',0.5:'1/2',0.75:'3/4'},k=Math.round(n*1000)/1000;return(F[k]||(+n.toFixed(2)).toLocaleString(LOC()))+' NM'};
 const hdgOwn=()=>(R.mode==='sim'&&SIM.sc.own&&SIM.sc.own.hdg!=null)?SIM.sc.own.hdg:fresh('hdg')?D.hdg:(fresh('cog')?D.cog:0);
+/* d'où vient l'orientation de l'image : 'hdg' (cap), 'cog' (route fond à défaut de cap), null (rien : image non orientée, les relèvements vrais sont inconnus) */
+const hdgSrc=()=>(R.mode==='sim'&&SIM.sc.own&&SIM.sc.own.hdg!=null)?'hdg':fresh('hdg')?'hdg':fresh('cog')?'cog':null;
 
 /* ================= Couche d'adaptation à l'interface radar Signal K =================
    Tout ce qui vient de la documentation ET tout ce qui est SUPPOSÉ est isolé ici (voir le rapport).
@@ -24191,7 +24199,7 @@ function paint(T,off,tab){if(!R.buf||!R.S)return;lut(T);if(T.sm)return paintSm(T
 const PPI=mkTarget(512),MAPT=mkTarget(384);
 function ensureTarget(T,cv,N){if(T.cv!==cv||T.N!==N){T.N=N;T.u32=new Uint32Array(N*N);T.key='';T.cv=cv;cv.width=N;cv.height=N;T.ctx=cv.getContext('2d')}}
 const headUp=()=>!rc.north();
-const rotNow=()=>headUp()?hdgOwn():0;
+const rotNow=()=>headUp()?hdgOwn():0;   // sans cap ni route fond, hdgOwn() vaut 0 : l'image est alors « étrave en haut », et l'écran le dit (hdgSrc)
 const ownPos=()=>(R.mode==='sim'&&SIM.sc.own)?SIM.sc.own:fresh('lat')&&fresh('lon')?{lat:D.lat,lon:D.lon}:{lat:DEMO.start.lat,lon:DEMO.start.lon};
 
 /* ---- zone de garde : un écho doit persister N tours ---- */
@@ -24259,13 +24267,14 @@ function drawOv(now){
   else if(R.power==='warming'){g.fillText(tr('Préparation…'),cx,cx-Rd*0.3)}
   if(R.link==='lost'){const age=R.lastSpoke?Math.round((now-R.lastSpoke)/1000):0;g.fillStyle='rgba(255,90,70,.95)';g.fillText(tr('IMAGE FIGÉE'),cx,cx+Rd*0.28);g.font=`${Math.round(big*0.7)}px system-ui`;g.fillText(tr('Âge')+' '+age+' s',cx,cx+Rd*0.28+big*1.1)}
   g.textAlign='left';g.font=`600 ${Math.round(W*0.034)}px var(--num),system-ui`;g.fillStyle=`rgba(${ui},.95)`;g.fillText(Rm?fmtNM(Rm):'—',W*0.025,W*0.03);
-  g.font=`${Math.round(W*0.026)}px system-ui`;g.fillStyle=`rgba(${ui},.75)`;g.fillText((headUp()?tr('CAP EN HAUT'):tr('NORD EN HAUT')),W*0.025,W*0.065);
+  g.font=`${Math.round(W*0.026)}px system-ui`;g.fillStyle=`rgba(${ui},.75)`;{const hs=hdgSrc();g.fillText(hs==='hdg'?(headUp()?tr('CAP EN HAUT'):tr('NORD EN HAUT')):hs==='cog'?(headUp()?tr('ROUTE FOND EN HAUT'):tr('NORD EN HAUT')):tr('ÉTRAVE EN HAUT'),W*0.025,W*0.065);
+   if(hs!=='hdg'){g.save();g.fillStyle=`rgba(${WARM},.95)`;g.font=`600 ${Math.round(W*0.022)}px system-ui`;g.fillText(hs==='cog'?tr('PAS DE CAP : orienté sur la route fond'):tr('PAS DE CAP : relèvements vrais inconnus'),W*0.025,W*0.098);g.restore()}}
   if(R.mode==='sim'){g.textAlign='right';g.font=`700 ${Math.round(W*0.03)}px system-ui`;g.fillStyle=`rgba(${WARM},.95)`;g.fillText(tr('DÉMONSTRATION'),W*0.975,W*0.03)}
 }
 function measAt(x,y){if(!R.rangeM)return;const W=V.W,cx=W/2,Rd=W*0.435,dx=x-cx,dy=cx-y,r=Math.hypot(dx,dy);if(r>Rd*1.04){return}
   const ang=mod(Math.atan2(dx,dy)/rad+rotNow(),360);V.meas={b:ang,d:r/Rd*R.rangeM};measText()}
 function measText(){const e=$r('rdMeas');if(!e)return;const m=V.meas;if(!m){e.textContent=tr('Touche l’image pour mesurer (relèvement et distance).');return}
-  let rel=mod(m.b-hdgOwn()+180,360)-180;e.textContent=tr('Relèvement')+' '+aT(m.b,{hdg:true})+' · '+tr('relatif')+' '+(rel>=0?'+':'−')+Math.abs(Math.round(rel))+'° · '+tr('Distance')+' '+fmtNM(m.d)}
+  let rel=mod(m.b-hdgOwn()+180,360)-180;e.textContent=(hdgSrc()?tr('Relèvement')+' '+aT(m.b,{hdg:true})+(hdgSrc()==='cog'?' ('+tr('sur la route fond')+')':'')+' · ':tr('Relèvement vrai inconnu (pas de cap)')+' · ')+tr('relatif')+' '+(rel>=0?'+':'−')+Math.abs(Math.round(rel))+'° · '+tr('Distance')+' '+fmtNM(m.d)}
 
 /* ================= Client réel : découverte, flux de rayons (Worker), contrôles ================= */
 const NET={base:'',radar:null,list:[],worker:null,ws:null,wsOpen:false,run:false,poll:0,retry:0,ctlOk:0,wsRetry:0,fails:0};
