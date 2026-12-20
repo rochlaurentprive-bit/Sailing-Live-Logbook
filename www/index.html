@@ -14249,7 +14249,10 @@ M('clock','trip','Heure','sec',0,0,1,()=>NOW(),{kind:'time',hist:false});
 M('tripDist','trip','Distance du trajet','dist',1,0,200,()=>cur&&cur.points&&cur.points.length>1?tripStats(cur).dist:null);
 M('tripDur','trip','Durée du trajet','sec',0,0,86400,()=>cur?(NOW()-cur.start)/1000:null,{kind:'dur',tmul:1,hist:false});
 M('tripEng','trip','Durée moteur du trajet','sec',0,0,86400,()=>cur&&cur.points&&cur.points.length>1?tripStats(cur).eng:null,{kind:'dur',tmul:1,hist:false});
-const sunEv=()=>memo('sun',()=>{if(!fr('lat')||!fr('lon'))return null;const t0=NOW(),r={};let prev=sunPos(D.lat,D.lon,t0).el;for(let k=1;k<=150;k++){const t=t0+k*600000,e=sunPos(D.lat,D.lon,t).el;if(prev<0&&e>=0&&!r.rise)r.rise=t;if(prev>=0&&e<0&&!r.set)r.set=t;prev=e;if(r.rise&&r.set)break}return r},30000);
+const SUN_H0=-0.833;   // lever / coucher officiels (almanachs, NOAA) : centre du soleil à −0,833° (réfraction 34′ + demi-diamètre 16′), pas à 0°
+const sunEv=()=>memo('sun',()=>{if(!fr('lat')||!fr('lon'))return null;const t0=NOW(),r={},el=t=>sunPos(D.lat,D.lon,t).el-SUN_H0;let prev=el(t0);
+  const cut=(a,b,up)=>{let lo=a,hi=b;for(let i=0;i<14;i++){const m=(lo+hi)/2;if((el(m)>=0)===up)hi=m;else lo=m}return(lo+hi)/2};   // bissection dans le pas de 10 min : précision < 0,1 min
+  for(let k=1;k<=150;k++){const t=t0+k*600000,e=el(t);if(prev<0&&e>=0&&!r.rise)r.rise=cut(t-600000,t,true);if(prev>=0&&e<0&&!r.set)r.set=cut(t-600000,t,false);prev=e;if(r.rise&&r.set)break}return r},30000);
 M('sunrise','trip','Prochain lever du soleil','sec',0,0,1,()=>{const s=sunEv();return s&&s.rise?s.rise:null},{kind:'time',hist:false});
 M('sunset','trip','Prochain coucher du soleil','sec',0,0,1,()=>{const s=sunEv();return s&&s.set?s.set:null},{kind:'time',hist:false});
 M('sunLeft','trip','Temps avant le coucher du soleil','mn',0,0,1000,()=>{const s=sunEv();return s&&s.set&&(!s.rise||s.set<s.rise)?(s.set-NOW())/60000:null},{kind:'dur',tmul:60,hist:false});
