@@ -6570,7 +6570,8 @@ function computeTrueWind(){
   if(ref==='ground'){if(!fresh('sog'))return;v=D.sog;r='ground'}
   else if(fresh('stw')){v=D.stw;r='water'}
   else if(ref==='water')return;
-  else{v=fresh('sog')?D.sog:0;r='ground'}
+  else if(fresh('sog')){v=D.sog;r='ground'}
+  else return;   // ni vitesse surface ni vitesse fond : on ne présente pas le vent apparent comme un vent vrai
   const ax=D.aws*Math.cos(D.awa*D2R), ay=D.aws*Math.sin(D.awa*D2R);
   const tx=ax-v, ty=ay;
   D.tws=Math.hypot(tx,ty); D.twa=Math.atan2(ty,tx)*R2D; T.tws=T.twa=NOW();SRC.tws=SRC.twa='calc';D.twRef=r;
