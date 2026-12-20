@@ -139,4 +139,21 @@ const FIX=path.join(__dirname,'fixtures');
  T('mouillage','rayon d\'alarme = portée + distance antenne-étrave + marge = '+(rr+3+10).toFixed(2),Math.abs(R.sw.limit-(rr+3+10))<1e-9&&Math.abs(R.sw.rStern-(rr+12))<1e-9,`${R.sw.limit.toFixed(2)} / poupe ${R.sw.rStern.toFixed(2)}`);
  T('mouillage','pleine mer +2,0 m : profondeur 7 m, chaîne nécessaire 5 × 8 = 40 m ; basse mer −1,5 m : 3,5 m',Math.abs(R.tide.high.depth-7)<1e-9&&R.tide.high.chainFor===40&&Math.abs(R.tide.low.depth-3.5)<1e-9&&Math.abs(R.tide.low.ukc-1.7)<1e-9,JSON.stringify({h:R.tide.high.depth,c:R.tide.high.chainFor,l:R.tide.low.depth,u:R.tide.low.ukc}))}
 
+/* ---------- Open-Meteo : unités, sens des directions, heures, valeurs manquantes (réponses au format de https://open-meteo.com/en/docs et /en/docs/marine-weather-api) ---------- */
+{const R=await p.evaluate(()=>{const T0=1797724800,H=k=>({time:[T0,T0+3600,T0+7200],...k});
+  const a=WXSRC.parseAtm({latitude:51,longitude:3,utc_offset_seconds:0,hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'m/s',wind_direction_10m:'°',pressure_msl:'hPa'},hourly:H({wind_speed_10m:[18.52,null,37.04],wind_gusts_10m:[10,5,null],wind_direction_10m:[270,0,90],pressure_msl:[1013.25,null,1000]})});
+  const s=WXSRC.parseSea({hourly_units:{ocean_current_velocity:'km/h'},hourly:H({wave_height:[2,null,1],wave_direction:[270,270,270],ocean_current_velocity:[3.704,1.852,null],ocean_current_direction:[90,180,null]})});
+  const loc=WXSRC.parseAtm({utc_offset_seconds:3600,hourly_units:{wind_speed_10m:'kn'},hourly:{time:['2026-12-20T01:00'],wind_speed_10m:[8]}});
+  const N={ts:a.ts,v:Object.assign({},a.v,{temp:[10,10,10],rain:[0,0,0],cloud:[0,0,0],rh:[0,0,0],vis:null,wh:s.v.wh,wvd:s.v.wvd,wp:[null,null,null],wwh:null,wwd:null,wwp:null,sh:null,sd:null,sp:null}),at:Date.now(),asked:'auto',model:'auto',days:7,fb:'',m2:'',cmp:null,lat:51,lon:3,stepH:1};
+  const w=WXSRC.toWx(N,{lat:51,lon:3});
+  return{a,s,loc,step:typeof wxStep==='function'?wxStep({ts:a.ts}):null,w:{wind:w.S.wind,dir:w.S.dir,pres:w.S.pres,wh:w.S.wh}}});
+ const nr=(x,y,e)=>x!=null&&Math.abs(x-y)<=e;
+ T('météo','Open-Meteo : vent 18,52 km/h → 10,00 nds ; 37,04 km/h → 20,00 nds (÷ 1,852) ; manquant reste null',nr(R.a.v.ws[0],10,1e-9)&&nr(R.a.v.ws[2],20,1e-9)&&R.a.v.ws[1]===null,R.a.v.ws.join(' / '));
+ T('météo','Open-Meteo : rafale 10 m/s → 19,44 nds ; manquant reste null (jamais 0)',nr(R.a.v.gust[0],19.43844,1e-6)&&R.a.v.gust[2]===null,R.a.v.gust.join(' / '));
+ T('météo','Open-Meteo : direction du vent conservée « d\'où il vient » (270, 0, 90)',R.a.v.wdir.join()==='270,0,90',R.a.v.wdir.join());
+ T('météo','Open-Meteo : temps unixtime (s) → ms UTC, pas d\'une heure ; heure locale ISO + décalage 3600 s → UTC',R.a.ts[1]-R.a.ts[0]===3600e3&&R.a.ts[0]===1797724800e3&&R.loc.ts[0]===Date.UTC(2026,11,20,0,0),R.a.ts.join()+' / '+R.loc.ts[0]);
+ T('météo','Open-Meteo : courant 3,704 km/h → 2,00 nds (÷ 1,852), direction « vers où il porte » 90° inchangée, manquant null',nr(R.s.v.cv[0],2,1e-9)&&R.s.v.cd[0]===90&&R.s.v.cv[2]===null&&R.s.v.cd[2]===null,R.s.v.cv.join(' / '));
+ T('météo','Open-Meteo : vagues null conservées jusqu\'à l\'écran (pas de 0 inventé), vent et pression identiques',R.w.wh[1]===null&&nr(R.w.wind[0],10,1e-9)&&R.w.pres[1]===null&&R.w.dir.join()==='270,0,90',JSON.stringify(R.w));
+ T('météo','Open-Meteo : pas de temps détecté = 1 h (les durées se comptent en heures, pas en pas)',R.step===1,'pas = '+R.step+' h')}
+
 };
