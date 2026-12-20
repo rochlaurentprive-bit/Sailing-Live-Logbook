@@ -447,7 +447,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .dial .cpR.rl{font-family:system-ui;font-weight:600;font-size:9.5px;fill:var(--mut)}
 .lk-relief .dial .cpV{fill:var(--dl-hubt);stroke:none;filter:none}.lk-relief .dial .cpL,.lk-relief .dial .cpR.rl{fill:var(--dl-hubl)}.lk-relief .dial .cpR{fill:var(--dl-hubt)}
 .dial.stale .cpV{opacity:.55}
-.dial .wLab{font-size:9.5px;font-weight:600;font-family:system-ui;fill:var(--mut)}.dial .wUn{font-size:8.5px;font-weight:600;font-family:system-ui;fill:var(--mut)}
+.dial .wLab{font-size:10px;font-weight:600;font-family:system-ui;fill:var(--mut)}.dial .wUn{font-size:10px;font-weight:600;font-family:system-ui;fill:var(--mut)}
 .dial .wVal{font-size:24px;font-weight:700;font-family:var(--num);fill:var(--tx);stroke:none}.dial .wVal.dAsv{fill:var(--wind)}
 .lk-relief .dial .wLab,.lk-relief .dial .wUn{fill:var(--dl-hubl)}.lk-relief .dial .wVal{fill:var(--dl-hubt);stroke:none}.lk-relief .dial .wVal.dAsv{fill:var(--dl-a2)}
 .lk-relief[data-theme=night] .dial .wVal.dAsv{fill:#9ADBF8}.lk-relief[data-theme=red] .dial .wVal.dAsv{fill:#FF9A8C}
@@ -1611,6 +1611,7 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .bdtop{display:flex;align-items:center;gap:8px;min-height:48px;flex:none}
 .bdtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
 .bdtabs::-webkit-scrollbar{display:none}
+.bdtabs.ov{padding-left:16px;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
 .bdt{flex:none;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--rl-bd,var(--line));background:linear-gradient(180deg,var(--rl-hi,var(--card)),var(--rl-lo,var(--surf2)));color:var(--tx);font-weight:600;font-size:14px;cursor:pointer;box-shadow:var(--rl-in,none);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .bdt.on{background:linear-gradient(180deg,var(--rl-b1,var(--acc)),var(--rl-b2,var(--acc)));color:var(--rl-bt,var(--on-acc));border-color:transparent;box-shadow:0 6px 16px var(--rl-bg-glow,transparent),var(--rl-bsh,none)}
 .bdi{flex:none;min-width:44px;min-height:44px;border-radius:14px;border:1px solid var(--rl-bd,var(--line));background:linear-gradient(180deg,var(--rl-hi,var(--card)),var(--rl-lo,var(--surf2)));color:var(--tx);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-weight:600;font-size:14px;box-shadow:var(--rl-in,none)}
@@ -1628,7 +1629,9 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .bwc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px;text-align:center;overflow:hidden}
 .bwn{position:absolute;left:12px;top:8px;right:12px;font:600 clamp(11px,6.2cqmin,15px)/1.2 system-ui;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;pointer-events:none;z-index:2}
 .bwn small{font-size:inherit;opacity:.8;text-transform:none;letter-spacing:0}
-.bwv{display:flex;align-items:baseline;justify-content:center;gap:.25em;max-width:100%;white-space:nowrap;line-height:1}
+.bwv{display:flex;align-items:baseline;justify-content:center;gap:.25em;width:max-content;max-width:none;white-space:nowrap;line-height:1;transform:scale(var(--fit,1));transform-origin:center}
+.bwv.uv{flex-direction:column;align-items:center;gap:.12em}
+.bwc.top .bwv{transform-origin:left center}
 .bwv b{font:700 clamp(18px,min(var(--k,34cqw),44cqh),150px)/1 var(--num);color:var(--vc,var(--tx));text-shadow:var(--rl-txt-sh,none);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .bwv i{font:600 clamp(11px,min(8cqw,12cqh),26px)/1 system-ui;color:var(--mut);font-style:normal}
 .bws{font:500 clamp(11px,min(5cqw,8cqh),14px)/1.25 system-ui;color:var(--mut);margin-top:.5em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1640,8 +1643,25 @@ details.depx>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .bwf canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bwg{position:absolute;inset:26px 8px 6px;display:flex;align-items:center;justify-content:center}
 .bwg svg{width:100%;height:100%;position:static}
-.bwgv{position:absolute;left:0;right:0;bottom:8%;text-align:center;pointer-events:none}
+.bwgv{position:absolute;left:0;right:0;bottom:8%;display:flex;justify-content:center;text-align:center;pointer-events:none}
 .bwgv.mid{bottom:auto;top:50%;transform:translateY(-8%)}
+@container (max-height:300px){.bw-b .bwr .bph{display:none}}
+@container (max-height:250px){.bwr .bt button.adj{display:none}}
+@container (max-height:330px){.bsl .bt button.mp{display:none}}
+@container (max-width:150px){.bw-b .bwstat{display:none}}
+.bwstat>div{min-width:0}
+@container (max-height:200px){.bwc.st .bws{display:none}}
+.bw[data-type=rose] .bwgv .bwv b{font-size:clamp(12px,min(9cqw,8cqh),34px)}
+.bw[data-type=rose] .bwgv .bwv i{font-size:clamp(10px,min(5cqw,4.5cqh),16px)}
+.bwx{display:none;position:absolute;left:10px;right:10px;bottom:10px;height:var(--xh,0);pointer-events:none}
+.tall .bwx{display:block}
+.bwx svg{width:100%;height:100%;display:block;overflow:visible}
+.tall .bwg.ft{bottom:calc(24px + var(--xh) + 8px)}
+.tall .bwmm{bottom:calc(6px + var(--xh) + 8px)}
+.tall .bwgv.cl-only{bottom:calc(24px + 2% + var(--xh) + 8px)}
+.tall .bwa.ft{bottom:calc(5px + var(--xh) + 8px)}
+.bw-b.tall .bwc.win{padding-bottom:calc(var(--xh) + 16px)}
+.bwc .bwx{left:12px;right:12px;bottom:12px}
 .bwgv .bwv b{font-size:clamp(16px,min(20cqw,17cqh),70px)}
 .bwmm{position:absolute;bottom:4px;font:600 11px/1 system-ui;color:var(--mut)}
 .bwmm.l{left:10px}.bwmm.r{right:10px}
@@ -1691,6 +1711,16 @@ html:not(.lk-relief) .bwc.top{padding-top:31px}
 .bwl .r.bad b,.bwl .r.bad span{color:var(--bad)}
 .bwl .none{color:var(--mut);padding:10px 0}
 /* cadrans riches enveloppés */
+.bw-rich{flex-direction:column}
+.bw-rich .rx{position:absolute;left:10px;right:10px;bottom:8px;height:var(--xh,0);display:none}
+.dial .dCornS .dlab,.dial .dCornW .dlab,.dial .dCurG .dlab{font-size:11.5px!important}
+.dial text.dodge{opacity:0!important}
+.dial.cmp .dCornS,.dial.cmp .dCornW,.dial.cmp .dCurG,.dial.cmp .dSideA,.dial.cmp .dSideT,.dial.cmp .wLab,.dial.cmp .wUn,.dial.nolab .wLab,.dial.nolab .wUn{display:none}
+.dial.tiny .cpn,.dial.tiny .cpL,.dial.tiny .cpR{display:none}
+.dial.cmp.tiny text{display:none}.dial.cmp.tiny .wVal,.dial.cmp.tiny .dStrip text{display:inline}
+.dial .dStrip{display:none}.dial.cmp .dStrip{display:inline}.bdcard .dial .dStrip{display:none!important}
+.dial .sLab{text-anchor:middle;fill:var(--mut);font-family:system-ui;font-weight:600}.dial .sVal{text-anchor:middle;font-family:var(--num);font-weight:700}
+.lk-relief .dial .sLab{fill:var(--tx);opacity:.75}
 .bw-rich{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px}
 .bw-rich>svg.dial,.bw-rich svg.dial{width:100%;height:100%;max-width:none;margin:0;filter:none}
 .bw-rich .dial3d,.bw-rich canvas{max-width:100%;max-height:100%}
@@ -1790,7 +1820,8 @@ html:not(.lk-relief) .bwc.top{padding-top:31px}
  .bdgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--pr,84px);height:auto}
  .bdside{display:none!important}
  .bdtop{position:sticky;top:0;z-index:20;background:var(--bg);padding-bottom:4px;flex-wrap:wrap;row-gap:6px}
- .bdtabs{order:-1;flex:1 1 100%}
+ .bdtabs{order:-2;flex:1 1 calc(100% - 60px)}
+ .bdt.bdnew{order:-1}
  #bdEdit{flex:1}
  .bdt{max-width:140px}
  .ed .bw-t{display:flex;top:auto;bottom:6px;right:6px;left:6px;justify-content:flex-end;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);padding-top:10px}
@@ -1803,6 +1834,7 @@ html:not(.lk-relief) .bwc.top{padding-top:31px}
 }
 @media(min-width:1000px){
  #v-boards.on{height:calc(var(--vh,100vh) - var(--hh,104px) - var(--sab,0px) - 30px);overflow:hidden;margin-bottom:0}
+ html:not(.lk-relief) #v-boards.on{height:calc(var(--vh,100vh) - var(--hh,104px) - var(--sab,0px) - 106px)}
  .bdadd{display:none}
 }
 .lk-relief nav [data-v=boards]{display:none}
@@ -1864,6 +1896,7 @@ html:not(.lk-relief) .bwc.top{padding-top:31px}
 .lk-relief .bwc.win .bwv b{font-size:clamp(18px,min(var(--k,34cqw),32cqh),130px)}
 .lk-relief .bwc.sp .bwv b,.lk-relief .bwc.st .bwv b{font-size:clamp(18px,min(var(--k,34cqw),26cqh),96px)}
 .lk-relief .bwc.top.win{padding-top:6px}
+.bwc.top.st{justify-content:center}
 @container (max-height:150px){.lk-relief .bwc.win .bws{display:none}}
 .lk-relief .bwstat>div{padding:4px 2px 5px;border-radius:9px;background:rgba(0,0,0,.2);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.12);text-align:center}
 .lk-relief .bwspk{left:11px;right:11px;bottom:11px;height:40%;overflow:hidden;border-radius:0 0 10px 10px}
@@ -2251,6 +2284,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 <section id="v-boards" aria-label="Écrans">
   <div class="bdtop">
     <div class="bdtabs" id="bdTabs" role="tablist" aria-label="Pages de cadrans"></div>
+    <button type="button" class="bdt bdnew" id="bdNew" aria-label="Nouvelle page" title="Nouvelle page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nouvelle page</span></button>
     <button type="button" class="bdi" id="bdUndo" aria-label="Annuler" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 8h-3"/></svg></button>
     <button type="button" class="bdi" id="bdRedo" aria-label="Rétablir" disabled><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 8h3"/></svg></button>
     <button type="button" class="bdi" id="bdEdit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span>Modifier</span></button>
@@ -6194,6 +6228,85 @@ Durée affichée|Getoonde duur|Displayed duration|Angezeigte Dauer|Duración mos
 Moy|Gem|Avg|Ø|Prom
 Batterie|Accu|Battery|Batterie|Batería
 Réservoir|Tank|Tank|Tank|Depósito
+Angle app.|Schijnb. hoek|App. angle|Scheinb. Wkl.|Áng. aparente
+Vit. app.|Schijnb. snelh.|App. speed|Scheinb. Gesch.|Vel. aparente
+Angle vrai|Ware hoek|True angle|Wahrer Wkl.|Áng. real
+Vit. vrai|Ware snelh.|True speed|Wahre Gesch.|Vel. real
+Dir. vent|Windrichting|Wind dir.|Windrichtung|Dir. viento
+Angle vrai abs.|Ware hoek abs.|True angle abs.|Wahr. Wkl. abs.|Áng. real abs.
+Angle app. abs.|Schijnb. hoek abs.|App. angle abs.|Scheinb. Wkl. abs.|Áng. ap. abs.
+Accalmie|Luwte|Lull|Flaute|Calma
+Beaufort|Beaufort|Beaufort|Beaufort|Beaufort
+Angle cible|Doelhoek|Target angle|Zielwinkel|Áng. objetivo
+Bascule|Winddraai|Wind shift|Winddrehung|Rolada
+Adon. / refus.|Ruim / schraal|Lift / header|Dreher +/−|Fav. / desfav.
+Vit. fond|Snelh. grond|SOG|Fahrt ü. Gr.|Vel. fondo
+Vit. surface|Snelh. water|STW|Fahrt d. Wasser|Vel. superf.
+VMG marque|VMG merk|VMG mark|VMG Marke|VMG baliza
+Rendement|Rendement|Polar %|Polar %|% polar
+Vit. cible|Doelsnelh.|Target speed|Zielgeschw.|Vel. objetivo
+Vit. fond moy.|Gem. snelh.|Avg. SOG|Ø Fahrt|Vel. fondo med.
+Vit. fond max|Max. snelh.|Max SOG|Max. Fahrt|Vel. fondo máx.
+Vit. moy. trajet|Gem. snelh. rit|Trip avg.|Ø Törn|Vel. media viaje
+Courant axial|Stroom in as|Axial current|Strom in Achse|Corr. axial
+Force courant|Stroomkracht|Current speed|Strömung Stärke|Fuerza corr.
+Dir. courant|Stroomrichting|Current dir.|Strömungsrichtung|Dir. corriente
+Giration|Draaisnelheid|Turn rate|Drehrate|Giro
+Dist. point|Afst. punt|Dist. WPT|Dist. Wegpkt.|Dist. punto
+Relèv. point|Peiling punt|Brg. WPT|Peil. Wegpkt.|Rumbo punto
+Temps restant|Resterende tijd|TTG|Restzeit|Tiempo rest.
+XTE|XTE|XTE|XTE|XTE
+Virement|Overstag|Tack in|Wende in|Viraje en
+Vers marque|Naar merk|To mark|Zur Marke|A la baliza
+Dist. layline|Afst. layline|Dist. layline|Dist. Layline|Dist. layline
+Sous quille|Onder kiel|Under keel|Unter Kiel|Bajo quilla
+Prof. min|Min. diepte|Min. depth|Min. Tiefe|Prof. mín.
+Temp. eau|Watertemp.|Water temp.|Wassertemp.|Temp. agua
+Gîte ±|Helling ±|Heel ±|Krängung ±|Escora ±
+Gîte|Helling|Heel|Krängung|Escora
+Gîte max|Max. helling|Max heel|Max. Kräng.|Escora máx.
+Gîte max sess.|Max. helling sess.|Max heel sess.|Max. Kräng. Sess.|Escora máx. ses.
+H. moteur|Motoruren|Eng. hours|Motorstd.|H. motor
+Pr. huile|Oliedruk|Oil press.|Öldruck|Pres. aceite
+Débit|Verbruik|Fuel rate|Verbrauch|Consumo
+Conso. moy.|Gem. verbruik|Avg. use|Ø Verbr.|Cons. media
+Tension bat.|Accuspanning|Batt. volt.|Batt.-Spann.|Tensión bat.
+Courant bat.|Accustroom|Batt. current|Batt.-Strom|Corr. bat.
+Puiss. bat.|Accuvermogen|Batt. power|Batt.-Leist.|Pot. bat.
+Autonomie bat.|Accu-autonomie|Batt. runtime|Batt.-Laufzeit|Autonomía bat.
+Temp. bat.|Accutemp.|Batt. temp.|Batt.-Temp.|Temp. bat.
+Solaire jour|Zon vandaag|Solar today|Solar heute|Solar hoy
+Conso.|Verbruik|Usage|Verbrauch|Consumo
+Eaux noires|Zwart water|Black water|Schwarzwasser|Aguas negras
+Gasoil (L)|Diesel (L)|Diesel (L)|Diesel (L)|Gasóleo (L)
+Baro|Baro|Baro|Baro|Baro
+Tendance 3 h|Trend 3 u|3 h trend|3-h-Trend|Tend. 3 h
+Temp. air|Luchttemp.|Air temp.|Lufttemp.|Temp. aire
+Temp. int.|Binnentemp.|Inside temp.|Innentemp.|Temp. int.
+Humid. int.|Vocht binnen|Inside hum.|Innenfeuchte|Hum. int.
+Rosée int.|Dauwpunt|Dew point|Taupunkt|Rocío int.
+AIS CPA|AIS CPA|AIS CPA|AIS CPA|AIS CPA
+AIS TCPA|AIS TCPA|AIS TCPA|AIS TCPA|AIS TCPA
+AIS dist.|AIS afst.|AIS dist.|AIS Abst.|AIS dist.
+Cibles AIS|AIS-doelen|AIS targets|AIS-Ziele|Blancos AIS
+Dist. mouillage|Afst. anker|Anchor dist.|Anker-Abst.|Dist. fondeo
+Rayon utilisé|Straal gebruikt|Radius used|Radius genutzt|Radio usado
+Alarmes|Alarmen|Alarms|Alarme|Alarmas
+Dist. trajet|Afstand rit|Trip dist.|Törn-Distanz|Dist. viaje
+Durée trajet|Duur rit|Trip time|Törn-Dauer|Dur. viaje
+Moteur trajet|Motor rit|Trip engine|Törn Motor|Motor viaje
+Lever soleil|Zonsopgang|Sunrise|Sonnenaufg.|Amanecer
+Coucher soleil|Zonsondergang|Sunset|Sonnenunterg.|Atardecer
+Avant coucher|Tot zonsond.|To sunset|Bis Sonnenunt.|Hasta ocaso
+Dist. ligne|Afst. lijn|Line dist.|Linienabst.|Dist. línea
+À brûler|Over tijd|Time to burn|Zeitpuffer|Margen
+Biais ligne|Lijnbias|Line bias|Linienbias|Sesgo línea
+Tps ligne|Tijd lijn|To line|Zur Linie|A la línea
+Tps layline|Tijd layline|To layline|Zur Layline|A layline
+Tps marque|Tijd merk|To mark|Zur Marke|A baliza
+Bascule ligne|Draai lijn|Line shift|Linien-Drehung|Rolada línea
+Ligne|Lijn|Line|Linie|Línea
+Polaire|Polair|Polar|Polare|Polar
 // @@/BOARDS-RAW
 `;
   const EX=new Map(),PAT=[];
@@ -7091,7 +7204,7 @@ function staticFace(){   // graduations fixes (angles par rapport à l'étrave),
   for(let a=0;a<360;a+=10){const m=a%30===0,[x0,y0]=polar(m?102:107,a),[x1,y1]=polar(120,a);
     h+=`<line class="tick${m?' m':''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`}
   [[60,60],[90,90],[120,120],[240,120],[270,90],[300,60]].forEach(([a,l])=>{const[x,y]=polar(93,a);
-    h+=`<text class="sm" x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" style="font-size:10px;opacity:.6">${l}</text>`});
+    h+=`<text class="sm" data-a="${a}" x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" style="font-size:11px;opacity:.6">${l}</text>`});
   return h;
 }
 function ringFace(){   // graduations + points cardinaux (anneau qui tourne avec le cap)
@@ -7113,7 +7226,7 @@ function rlWindFace(){   // cadran relief : graduations fines, repères majeurs 
     if(m)a30+=d;else if(md)a10+=d;else a5+=d}
   let t='';
   [[30,30],[60,60],[90,90],[120,120],[150,150],[210,150],[240,120],[270,90],[300,60],[330,30]].forEach(([a,l])=>{const[x,y]=polar(87,a);
-    t+=`<text x="${x.toFixed(1)}" y="${(y+4.6).toFixed(1)}" text-anchor="middle" style="font:800 13px var(--num);fill:var(--dl-num);stroke:none">${l}</text>`});
+    t+=`<text data-a="${a}" x="${x.toFixed(1)}" y="${(y+4.6).toFixed(1)}" text-anchor="middle" style="font:800 13px var(--num);fill:var(--dl-num);stroke:none">${l}</text>`});
   return`<path d="${a5}" stroke="var(--dl-tk)" stroke-width="1.1" opacity=".75" fill="none"/><path d="${a10}" stroke="var(--dl-tk)" stroke-width="1.6" fill="none"/><path d="${a30}" stroke="var(--dl-tkm)" stroke-width="3" stroke-linecap="round" fill="none"/>${t}`;
 }
 /* aiguille « lame » à deux faces (claire / sombre) + pastille portant la lettre ; ombre décalée (pas de filtre sur la partie qui tourne) */
@@ -7133,13 +7246,22 @@ function mkWind(root){
    <g class="dTw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 66 Q150 68 148.6 66 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 62" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(36,9,'--dl-t1','--dl-t2',56,'--dl-tb','--dl-tt',52,66)}</g>
    <text x="104" y="139" text-anchor="middle" class="wLab hlA">apparent</text><text class="wVal dAsv" x="104" y="163" text-anchor="middle">--</text><text x="104" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
    <text x="196" y="139" text-anchor="middle" class="wLab hlV">vrai</text><text class="wVal dTsv" x="196" y="163" text-anchor="middle">--</text><text x="196" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
-   <g class="dSideA"><text class="dlab" x="338" y="8" text-anchor="end" style="font-size:10px">apparent</text><text class="dAv" x="338" y="31" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dAs" x="338" y="44" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
-   <g class="dSideT"><text class="dlab" x="338" y="250" text-anchor="end" style="font-size:10px">vrai</text><text class="dTv" x="338" y="273" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dTs" x="338" y="286" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
-   <g class="dCornS"><text class="dlab" x="-38" y="8" text-anchor="start" style="font-size:10px">vitesse fond</text><text class="dSogV" x="-38" y="31" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--tx)">--</text><text class="dlab" x="-38" y="44" text-anchor="start" style="font-size:10px">nœuds</text></g>
-   <g class="dCornW"><text class="dStwV" x="-38" y="262" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--tx)">--</text><text class="dlab" x="-38" y="285" text-anchor="start" style="font-size:9.5px">vitesse surface</text><text class="dlab" x="-38" y="297" text-anchor="start" style="font-size:9.5px">nœuds</text></g>
-   <g class="dCurG" transform="translate(-24 150)"><text class="dlab" x="-14" y="-21" text-anchor="start" style="font-size:9.5px">courant</text><g class="dCurA" opacity=".25"><path transform="scale(.58)" d="M0 -23 L9.5 -5 L3.4 -5 L3.4 23 L-3.4 23 L-3.4 -5 L-9.5 -5 Z" fill="var(--wind)" stroke="var(--tx)" stroke-opacity=".4" stroke-width="1.4"/></g><text class="dCur" x="-14" y="28" text-anchor="start" style="font-family:var(--num);font-size:10px;font-weight:600;fill:var(--wind)">--</text><text class="dCurD" x="-14" y="40" text-anchor="start" style="font-family:var(--num);font-size:9.5px;fill:var(--mut)"></text></g>`);
+   <g class="dSideA"><text class="dlab" x="338" y="8" text-anchor="end" style="font-size:12px">apparent</text><text class="dAv" x="338" y="31" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dAs" x="338" y="44" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
+   <g class="dSideT"><text class="dlab" x="338" y="250" text-anchor="end" style="font-size:12px">vrai</text><text class="dTv" x="338" y="273" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dTs" x="338" y="286" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
+   <g class="dCornS"><text class="dlab" x="-38" y="8" text-anchor="start" style="font-size:12px">vitesse fond</text><text class="dSogV" x="-38" y="31" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--tx)">--</text><text class="dlab" x="-38" y="44" text-anchor="start" style="font-size:12px">nœuds</text></g>
+   <g class="dCornW"><text class="dStwV" x="-38" y="262" text-anchor="start" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--tx)">--</text><text class="dlab" x="-38" y="285" text-anchor="start" style="font-size:12px">vitesse surface</text><text class="dlab" x="-38" y="297" text-anchor="start" style="font-size:12px">nœuds</text></g>
+   <g class="dCurG" transform="translate(-24 150)"><text class="dlab" x="-14" y="-21" text-anchor="start" style="font-size:12px">courant</text><g class="dCurA" opacity=".25"><path transform="scale(.58)" d="M0 -23 L9.5 -5 L3.4 -5 L3.4 23 L-3.4 23 L-3.4 -5 L-9.5 -5 Z" fill="var(--wind)" stroke="var(--tx)" stroke-opacity=".4" stroke-width="1.4"/></g><text class="dCur" x="-14" y="28" text-anchor="start" style="font-family:var(--num);font-size:12px;font-weight:600;fill:var(--wind)">--</text><text class="dCurD" x="-14" y="42" text-anchor="start" style="font-family:var(--num);font-size:12px;fill:var(--mut)"></text></g>`);
   const q=s=>root.querySelector(s);let dh=0;
-  const wv=(sel,t)=>{const e=q(sel);if(e.textContent!==t){e.textContent=t;e.style.fontSize=t.length>=4?'18px':'24px'}};
+  const wv=(sel,t)=>{const e=q(sel),bo=+(q('svg').dataset.boost||1);if(e.textContent!==t||e.dataset.bo!==String(bo)){e.textContent=t;e.dataset.bo=String(bo);e.style.fontSize=((t.length>=4?18:24)*bo).toFixed(1)+'px'}};
+  /* libellés latéraux (vitesse fond / surface, courant) : jamais sur la couronne, quelle que soit la langue — police réduite (mini 10.5), puis forme abrégée */
+  const SF=(t,v)=>t.style.setProperty('font-size',(typeof v==='number'?v+'px':v),'important');const sideFit=(()=>{let key='';const SH={dCornS:['Vitesse fond','Vit. fond'],dCornW:['Vitesse surface','Vit. surface']};return()=>{const svg=q('svg');if(svg.classList.contains('cmp'))return;
+    const els=[...svg.querySelectorAll('.dCornS text,.dCornW text,.dCurG text')];const k=I18N.lang+'|'+els.map(e=>e.textContent).join('|');if(k===key)return;
+    const ring=y=>150-Math.sqrt(Math.max(0,156*156-(y-150)*(y-150)))-3,inv=svg.getCTM()&&svg.getCTM().inverse();if(!inv)return;
+    const fits=t=>{const bb=t.getBBox();if(!bb.width)return true;const M=inv.multiply(t.getCTM()),r=M.a*(bb.x+bb.width)+M.c*bb.y+M.e,yT=M.b*bb.x+M.d*bb.y+M.f,yB=M.b*bb.x+M.d*(bb.y+bb.height)+M.f,lim=Math.min(ring(yT),ring(yB),ring(150+(yT+yB)/2-150));return r<=lim};
+    els.forEach(t=>{if(t.__fs==null){t.__fs=t.classList.contains('dlab')?11.5:12;t.__tx=null}SF(t,t.__fs+'px')});
+    els.forEach(t=>{if(fits(t))return;let f=t.__fs;while(f>10.5&&!fits(t)){f-=.5;SF(t,f+'px')}
+      if(!fits(t)&&t.classList.contains('dlab')){const g=t.parentNode.getAttribute('class'),sh=SH[g];if(sh){const w=tr(sh[0]),a=w.charAt(0).toLowerCase()+w.slice(1);if(t.textContent.length>a.length&&!/^\d|^nœuds|^knots|^nds/.test(t.textContent)){t.textContent=tr(sh[1]).replace(/^./,c=>c.toLowerCase());SF(t,t.__fs+'px');while(parseFloat(t.style.fontSize)>10.5&&!fits(t))SF(t,(parseFloat(t.style.fontSize)-.5)+'px')}}}});
+    key=I18N.lang+'|'+els.map(e=>e.textContent).join('|')}})();
   const hull=()=>{const w=root.getBoundingClientRect().width;q('svg').classList.toggle('nohull',w>0&&w*108/380<40)};if(window.ResizeObserver)new ResizeObserver(hull).observe(root);hull();
   return()=>{
     const h=hdgNow();
@@ -7148,6 +7270,7 @@ function mkWind(root){
     const WLt=({fr:['V','A'],en:['T','A'],nl:['W','S'],de:['W','S'],es:['R','A']})[I18N.lang]||['V','A'];
     const nd=(s,ok,ang,L,lt)=>{const e=q(s);e.setAttribute('opacity',ok?1:0);if(ok){e.style.transform=`rotate(${ang}deg)`;e.querySelectorAll('.lt').forEach(t=>{t.textContent=lt;t.setAttribute('transform',`rotate(${(-ang).toFixed(1)} 150 ${t.dataset.cy||L})`)})}};
     nd('.dAw',fresh('awa'),D.awa,48,WLt[1]);nd('.dTw',fresh('twa'),D.twa,46,WLt[0]);
+    {const mk=[fresh('awa')?D.awa:null,fresh('twa')?D.twa:null].filter(x=>x!=null);root.querySelectorAll('text[data-a]').forEach(t=>{const a=+t.dataset.a,hit=mk.some(m=>Math.abs(((m-a+540)%360)-180)<14);if(t.__h!==hit){t.__h=hit;t.classList.toggle('dodge',hit)}})}
     const side=(ok,ang,v,sd)=>{const ev=q(v),es=q(sd);if(!ok){ev.textContent='--';ev.style.fill='var(--mut)';es.textContent='';return}
       const a=((ang%360)+540)%360-180;ev.textContent=Math.round(Math.abs(a))+'°';es.textContent=tr(a>=0?'tribord':'bâbord');const c=a>=0?'var(--stbd)':'var(--port)';ev.style.fill=c;es.style.fill=c};
     {const st=fresh('stw')?D.stw:null;q('.dStwV').textContent=st!=null?num(st):'--';
@@ -7159,6 +7282,7 @@ function mkWind(root){
     side(fresh('awa'),D.awa,'.dAv','.dAs');side(fresh('twa'),D.twa,'.dTv','.dTs');
     wv('.dAsv',fresh('aws')?num(D.aws):'--');wv('.dTsv',fresh('tws')?num(D.tws):'--');
     side(fresh('awa'),D.awa,'.dAv','.dAs');side(fresh('twa'),D.twa,'.dTv','.dTs');
+    sideFit();
     const ng=Math.max(0,Math.min(80,+cfg.noGo||0)),gE=q('.dNoGo');
     if(gE.dataset.n!==String(ng)){gE.dataset.n=String(ng);const a0=ng>0?ng:25;q('.dArcS').setAttribute('d',arcPath(138,a0,110));q('.dArcP').setAttribute('d',arcPath(138,-110,-a0));
       if(!ng)gE.innerHTML='';
@@ -14248,10 +14372,54 @@ const FORM={};
 const FAM=[['num','Chiffres et jauges'],['bar','Barres et volumes'],['time','Graphiques dans le temps'],['nav','Compas, caps et vent'],['sea','Mer, sécurité et régate'],['rich','Cadrans riches'],['txt','Texte']];
 function F(id,fam,n,min,def,demo,o){FORM[id]=Object.assign({id,fam,n,min,def,demo,any:true},o||{})}
 const isNum=m=>m&&m.kind==='num';
-const head=(S,sub)=>`<div class="bwn">${esc(S.name())}${sub?` <small>${esc(sub)}</small>`:''}</div>`;
+const head=(S,sub)=>`<div class="bwn"${!S.o.title&&S.m?` data-k="${esc(S.m.n)}"`:''}>${esc(S.name())}${sub?` <small>${esc(sub)}</small>`:''}</div>`;
 const subName=(S)=>{const W=S.W;if(!W.sub||!S.m.subs)return'';const e=S.m.subs().find(x=>x.id===W.sub);return e?e.name:W.sub};
 function setTxt(n,t){if(n.textContent!==t)n.textContent=t}
 const staleTxt='donnée absente';
+/* ----- finition : textes ajustés à la taille réelle de la tuile (jamais de points de suspension si une formulation plus courte existe) ----- */
+const ABBR={'Angle du vent apparent':'Angle app.','Vitesse du vent apparent':'Vit. app.','Angle du vent vrai':'Angle vrai','Vitesse du vent vrai':'Vit. vrai','Direction du vent vrai':'Dir. vent','Angle du vent vrai (valeur absolue)':'Angle vrai abs.','Angle du vent apparent (valeur absolue)':'Angle app. abs.','Rafale (vent vrai, max 10 min)':'Rafale','Accalmie (vent vrai, min 10 min)':'Accalmie','Vent vrai moyen (10 min)':'Vent moyen','Force Beaufort':'Beaufort','Angle cible de la polaire':'Angle cible','Bascule en cours (écart à la moyenne 10 min)':'Bascule','Adonnante (+) / refusante (−)':'Adon. / refus.',
+ 'Vitesse fond':'Vit. fond','Vitesse surface':'Vit. surface','VMG vers la marque':'VMG marque','Rendement polaire':'Rendement','Vitesse cible (polaire)':'Vit. cible','Vitesse fond moyenne (10 min)':'Vit. fond moy.','Vitesse fond maximale (session)':'Vit. fond max','Vitesse moyenne du trajet':'Vit. moy. trajet','Courant dans l’axe (fond − surface)':'Courant axial','Courant : force':'Force courant','Courant : direction (vers)':'Dir. courant','Angle de barre':'Barre','Vitesse de giration':'Giration','Distance au prochain point':'Dist. point','Relèvement du prochain point':'Relèv. point','Temps jusqu’au prochain point':'Temps restant','Heure d’arrivée au prochain point':'Arrivée','Écart de route (XTE)':'XTE','Temps avant virement / empannage':'Virement','Temps jusqu’à la marque (laylines)':'Vers marque','Distance à la layline':'Dist. layline',
+ 'Eau sous la quille':'Sous quille','Profondeur minimale (10 min)':'Prof. min','Température de l’eau':'Temp. eau','Hauteur de marée':'Marée','Prochaine pleine mer (dans)':'Pleine mer','Prochaine basse mer (dans)':'Basse mer','Gîte (signée)':'Gîte ±','Gîte (valeur absolue)':'Gîte','Gîte maximale (10 min)':'Gîte max','Gîte maximale (session)':'Gîte max sess.',
+ 'Régime moteur':'Régime','Heures moteur':'H. moteur','Température moteur':'Temp. moteur','Pression d’huile':'Pr. huile','Débit carburant':'Débit','Consommation moyenne (L/h, trajet)':'Conso. moy.','Autonomie moteur':'Autonomie','Charge batterie (SOC)':'Batterie','Tension batterie':'Tension bat.','Courant batterie (+ charge / − décharge)':'Courant bat.','Puissance batterie':'Puiss. bat.','Autonomie batterie':'Autonomie bat.','Température batterie':'Temp. bat.','Production solaire':'Solaire','Rendement solaire du jour':'Solaire jour','Consommation à bord':'Conso.','Puissance quai':'Quai',
+ 'Niveau gasoil':'Gasoil','Niveau eau douce':'Eau douce','Niveau eaux noires':'Eaux noires','Gasoil restant (litres)':'Gasoil (L)','Baromètre':'Baro','Tendance barométrique (3 h)':'Tendance 3 h','Température de l’air':'Temp. air','Température intérieure (capteur)':'Temp. int.','Humidité intérieure (capteur)':'Humid. int.','Point de rosée intérieur':'Rosée int.',
+ 'AIS le plus proche : CPA':'AIS CPA','AIS le plus proche : TCPA':'AIS TCPA','AIS le plus proche : distance':'AIS dist.','Nombre de cibles AIS':'Cibles AIS','Mouillage : distance au point':'Dist. mouillage','Mouillage : part du rayon utilisée':'Rayon utilisé','Alarmes actives':'Alarmes','Distance du trajet':'Dist. trajet','Durée du trajet':'Durée trajet','Durée moteur du trajet':'Moteur trajet','Prochain lever du soleil':'Lever soleil','Prochain coucher du soleil':'Coucher soleil','Temps avant le coucher du soleil':'Avant coucher',
+ 'Compte à rebours du départ':'Départ','Distance à la ligne de départ':'Dist. ligne','Temps à brûler':'À brûler','Biais de la ligne (+ comité / − viseur)':'Biais ligne','Temps pour atteindre la ligne':'Tps ligne','Temps avant layline':'Tps layline','Temps jusqu’à la marque':'Tps marque','Bascule : adonnante (+) / refusante (−)':'Bascule ligne','Départ de course':'Départ','Ligne de départ':'Ligne','Polaire en direct':'Polaire','Radar AIS':'Radar','Cibles AIS les plus proches':'Cibles AIS'};
+const ttl=(o,key)=>`<div class="bwn"${o.title?'':` data-k="${esc(key)}"`}>${esc(o.title||tr(key))}</div>`;
+const shortOf=k=>{const s=ABBR[k];if(s)return tr(s);const f=tr(k),p=f.replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+/g,' ').trim();return p||f};
+/* une ligne de texte à variantes : la plus longue qui tient dans la tuile, sinon la plus courte, sinon rien (jamais de points de suspension) */
+function setLine(e,alts,tip){const k=alts.join('\u0001');if(e.dataset.al!==k){e.dataset.al=k;e.textContent=alts[0];e.style.display='';if(tip)e.dataset.tip=tip;else delete e.dataset.tip;const b=e.closest('.bw-b');if(b)b.__d=1}}
+function fitLines(body){const bw=body.parentElement;body.querySelectorAll('.bwa').forEach(e=>{if(!e.dataset.al){e.dataset.al=e.textContent;e.dataset.tip=e.textContent}});body.querySelectorAll('[data-al]').forEach(e=>{const a=e.dataset.al.split('\u0001');e.style.display='';let ok=false;
+  for(let i=0;i<a.length;i++){if(e.textContent!==a[i])e.textContent=a[i];if(!a[i]){break}if(e.scrollWidth<=e.clientWidth+.5){ok=true;break}}
+  if(!ok){e.style.display='none';if(e.dataset.tip)bw.title=e.dataset.tip}})}
+function fitTitle(n){if(n.__h==null){n.__h=n.innerHTML;const sm=n.querySelector('small');n.__sub=sm?sm.textContent:'';n.__full=n.textContent.slice(0,n.textContent.length-(n.__sub?n.__sub.length+1:0))}
+  const k=n.dataset.k,sh=k?shortOf(k):'',ss=n.__sub?` <small>${esc(n.__sub)}</small>`:'',bw=n.closest('.bw'),user=!k;
+  const c=[n.__h];if(n.__sub)c.push(esc(n.__full));if(sh&&sh!==n.__full){c.push(esc(sh)+ss);if(n.__sub)c.push(esc(sh))}
+  if(!user){const base=sh||n.__full;for(let N=6;N>=3;N--){const a=base.split(' ').map(w=>w.length>N+1?w.slice(0,N)+'.':w).join(' ');if(c.indexOf(esc(a))<0)c.push(esc(a))}}
+  n.style.fontSize='';n.style.display='';let ok=false;
+  for(const h of c){if(n.innerHTML!==h)n.innerHTML=h;if(n.scrollWidth<=n.clientWidth+.5){ok=true;break}}
+  if(!ok&&!user){const f0=parseFloat(getComputedStyle(n).fontSize);for(const q of [.9,.82]){n.style.fontSize=(f0*q).toFixed(1)+'px';if(n.scrollWidth<=n.clientWidth+.5){ok=true;break}}}
+  if(!ok&&!user){n.style.fontSize='';n.style.display='none';ok=true;if(bw)bw.title=n.__full+(n.__sub?' '+n.__sub:'')}
+  else if(!ok&&bw)bw.title=n.__full+(n.__sub?' '+n.__sub:'');
+  if(ok&&bw&&n.innerHTML!==n.__h&&n.style.display!=='none')bw.title=n.__full+(n.__sub?' '+n.__sub:'')}
+/* valeur principale : entière dans sa fenêtre (réduite au besoin, unité sous la valeur quand c'est plus lisible) */
+function fitVal(v){const b=v.querySelector('b'),u=v.querySelector('i');if(!b)return;v.style.removeProperty('--fit');v.classList.remove('uv');
+  let lim=Infinity;const body=v.closest('.bw-b');for(let c=v.parentElement;c&&c!==body.parentElement;c=c.parentElement){const cs=getComputedStyle(c);if(cs.display==='contents')continue;lim=Math.min(lim,c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))}
+  const cs=getComputedStyle(v),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth),avail=lim-(v.classList.contains('pl')?6:2);
+  const hasU=u&&u.textContent,nat=()=>b.offsetWidth+(hasU&&!v.classList.contains('uv')?parseFloat(cs.columnGap||0)+u.offsetWidth:0)+pad;
+  let w=nat();if(w<=avail){return}let s=avail/w;
+  if(hasU&&s<.88){v.classList.add('uv');const w2=Math.max(b.offsetWidth,u.offsetWidth)+pad,s2=Math.min(1,avail/w2);if(s2>s+.04){s=s2}else v.classList.remove('uv')}
+  v.style.setProperty('--fit',Math.max(.35,s).toFixed(3))}
+function fitTall(body,bw){const x=body.querySelector('.bwx');if(!x)return;const w=body.clientWidth,h=body.clientHeight,t=bw.dataset.type;let lo=0;
+  if(t==='big')lo=h-34-(.34*w*1.25+44)-10;else{const dh=(w-16)*(t==='half'?.74:1);lo=h-26-24-dh-14}
+  const xh=lo>=70?Math.min(Math.round(lo),220):0;body.classList.toggle('tall',xh>0);body.style.setProperty('--xh',xh+'px')}
+function fitCell(d){const b=d.querySelector('b');if(!b)return;b.style.transform='';b.style.display='inline-block';const av=d.clientWidth-4,nw=b.offsetWidth;if(av>0&&nw>av){b.style.transform='scale('+(av/nw).toFixed(3)+')';b.style.transformOrigin='center top'}else b.style.display=''}
+function fitTile(bw){if(!bw||!bw.isConnected)return;const body=bw.firstElementChild;if(!body||!body.classList.contains('bw-b'))return;
+  const key=bw.className+'|'+bw.textContent;if(!body.__d&&body.__k===key)return;body.__d=0;
+  fitTall(body,bw);bw.removeAttribute('title');
+  const n=body.querySelector('.bwn');if(n&&n.offsetParent!==null)fitTitle(n);
+  body.querySelectorAll('.bwv').forEach(fitVal);body.querySelectorAll('.bwstat>div').forEach(fitCell);fitLines(body);body.__k=bw.className+'|'+bw.textContent}
+const fitQ=new Set();let fitR=0;const fitSoon=bw=>{fitQ.add(bw);if(!fitR)fitR=requestAnimationFrame(()=>{fitR=0;const q=[...fitQ];fitQ.clear();q.forEach(fitTile)})};
+const fitRO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{e.target.__d=1;fitSoon(e.target.parentElement)})):null;
 function standard(S,host,inner,upd){   // gabarit commun : en-tête + corps + mise à jour sûre
   host.innerHTML=head(S,subName(S))+inner;return{}}
 const gaugeDefs=id=>`<defs><radialGradient id="${id}p" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="var(--dl-f0,var(--card))"/><stop offset=".7" stop-color="var(--dl-f1,var(--surf2))"/><stop offset="1" stop-color="var(--dl-f2,var(--bg))"/></radialGradient>
@@ -14294,13 +14462,23 @@ F('big','num','Grand chiffre',[2,1],[2,2],'sog',{mk(host,W){const S=Src(W);
   host.innerHTML=head(S,subName(S))+`<div class="bwc win"><div class="bwv"><b>--</b><i></i></div><div class="bws"></div></div>`;
   const b=host.querySelector('.bwv b'),u=host.querySelector('.bwv i'),s=host.querySelector('.bws'),bw=host.closest('.bw');let last='';
   return{upd(){const v=S.read();bw.classList.toggle('stale',v==null);const t=v==null?'--':S.txt(v);b.textContent=t;b.style.setProperty('--vc',S.col(v)||'');u.textContent=v==null?'':S.unit();{const L=t.length+u.textContent.length*.55+.4;b.style.setProperty('--k',Math.max(9,Math.min(34,94/(L*.6)))+'cqw')}
-    let st=tr(staleTxt);if(v!=null){const a=S.m.hist===false||S.m.kind!=='num'?null:H.agg(S.key(),600000);st=a&&a.n>2?'min '+S.txt(a.min)+' · max '+S.txt(a.max)+' (10 min)':''}if(s.textContent!==st)s.textContent=st}}}});
+    let al=[tr(staleTxt),''],tip=tr(staleTxt);if(v!=null){const a=S.m.hist===false||S.m.kind!=='num'?null:H.agg(S.key(),600000);tip='';al=a&&a.n>2?['min '+S.txt(a.min)+' · max '+S.txt(a.max)+' (10 min)','min '+S.txt(a.min)+' · max '+S.txt(a.max),S.txt(a.min)+' – '+S.txt(a.max),'']:['']}setLine(s,al,tip)}}}});
 F('stat','num','Statistiques',[2,2],[3,2],'tws',{mk(host,W){const S=Src(W),sp=()=>+S.o.span||900000;
   host.innerHTML=head(S,subName(S))+`<div class="bwc top win st"><div class="bwv"><b>--</b><i></i></div><div class="bwstat"><div>Min<b>--</b></div><div>Moy<b>--</b></div><div>Max<b>--</b></div></div><div class="bws"></div></div>`;
   const b=host.querySelector('.bwv b'),u=host.querySelector('.bwv i'),sb=host.querySelectorAll('.bwstat b'),s=host.querySelector('.bws'),bw=host.closest('.bw');
-  return{upd(){const v=S.read();bw.classList.toggle('stale',v==null);b.textContent=v==null?'--':S.txt(v);b.style.setProperty('--vc',S.col(v)||'');u.textContent=S.unit();
+  return{upd(){const v=S.read();bw.classList.toggle('stale',v==null);b.textContent=v==null?'--':S.txt(v);b.style.setProperty('--vc',S.col(v)||'');u.textContent=v==null?'':S.unit();
     const a=S.m.hist===false?null:H.agg(S.key(),sp());const f=x=>a&&a.n&&fin(x)?S.txt(S.m.circ&&S.m.circ==='n'?nrm(x):x):'--';sb[0].textContent=f(a&&a.min);sb[1].textContent=f(a&&a.avg);sb[2].textContent=f(a&&a.max);
-    const sc=spanLbl(sp());setTxt(s,v==null?tr(staleTxt):tr('sur')+' '+sc)}}}});
+    const sc=spanLbl(sp());setLine(s,v==null?[tr(staleTxt),'']:[tr('sur')+' '+sc,sc,''],v==null?tr(staleTxt):'')}}}});
+/* tuile haute et étroite : le cadran garde sa taille maximale (limitée par la largeur) et une mini-tendance occupe la place libre dessous */
+function sparkPath(m,key,span,ln,lg,fl){const s=H.series(key,span,60);if(!s||s.n<2){ln.setAttribute('d','');lg.setAttribute('d','');fl.setAttribute('d','');return}
+  let lo=Math.min(...s.v),hi=Math.max(...s.v);const pad=Math.max((hi-lo)*.15,(m.max-m.min)*.01);lo-=pad;hi+=pad;
+  let d='',pt=null;for(let i=0;i<s.n;i++){const x=100*(s.t[i]-s.t0)/(s.t1-s.t0),y=38-34*(s.v[i]-lo)/(hi-lo);d+=(pt!=null&&s.t[i]-pt<=s.gap?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);pt=s.t[i]}
+  ln.setAttribute('d',d);lg.setAttribute('d',d);const x0=100*(s.t[0]-s.t0)/(s.t1-s.t0),xe=100*(s.t[s.n-1]-s.t0)/(s.t1-s.t0);fl.setAttribute('d',d+`L${xe.toFixed(2)} 40L${x0.toFixed(2)} 40Z`)}
+function withTrend(id,inWin){const f=FORM[id],mk0=f.mk;f.mk=(host,W)=>{const inst=mk0(host,W),m=MEAS[W.data];if(!inst||!m||m.hist===false||m.kind!=='num'||m.circ)return inst;
+  const key=subKey(W.data,W.sub||null),gi=gid('x'),x=el('div','bwx',`<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gi}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".5"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path class="fl" d="" fill="url(#${gi})" opacity=".5"/><path class="lg" d="" fill="none" stroke="var(--acc)" stroke-width="5" opacity=".22" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path class="ln" d="" fill="none" stroke="var(--acc)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`);
+  (inWin?host.querySelector('.bwc'):host).appendChild(x);const u0=inst.upd,ln=x.querySelector('.ln'),lg=x.querySelector('.lg'),fl=x.querySelector('.fl');let lt=0;
+  inst.upd=function(){u0.apply(this,arguments);if(x.offsetParent===null)return;const n=performance.now();if(n-lt<(reduced()?4000:1500))return;lt=n;sparkPath(m,key,+((W.opt&&W.opt.span)||900000),ln,lg,fl)};return inst}}
+['needle','half','arc'].forEach(id=>withTrend(id,false));withTrend('big',true);
 const SPANS=[[300000,'5 min'],[900000,'15 min'],[3600000,'1 h'],[21600000,'6 h'],[86400000,'24 h'],[172800000,'48 h']];
 const spanLbl=ms=>(SPANS.find(s=>s[0]===ms)||[0,Math.round(ms/60000)+' min'])[1];
 /* barres */
@@ -14435,7 +14613,7 @@ F('histo','time','Histogramme',[3,2],[5,3],'sog',{mk(host,W){const S=Src(W),o=W.
   return{anim:true,upd(){const n=performance.now();if(n-lt<(reduced()?2000:1000))return;lt=n;btn.textContent=spanLbl(+o.span||3600000);draw()},destroy(){C.destroy()}}}});
 /* profil de fond défilant */
 F('profile','sea','Profil de fond défilant',[4,2],[8,3],'depth',{any:false,accepts:m=>m.dim==='len'&&m.kind==='num',mk(host,W){const S=Src(W),o=W.opt;host.innerHTML='<div class="bwf"></div>';const f=host.firstChild,C=Cv(f),bw=host.closest('.bw');let lt=0;const btn=bindSpan(host,W,()=>{lt=0;draw()}),hv=hoverBind(f);
-  function draw(){const g=C.begin(),w=C.w,h=C.h,P=PAL(),now=NOW(),span=+o.span||600000,m=S.m,u=S.o.unit||m.u,small=h<120,pl=small?34:44,pr=10,pt=26,pb=small?6:20,pw=w-pl-pr,ph=h-pt-pb;if(pw<20||ph<20)return;
+  function draw(){const g=C.begin(),w=C.w,h=C.h,P=PAL(),now=NOW(),span=+o.span||600000,m=S.m,u=S.o.unit||m.u,small=h<120,pl=small?34:44,pr=10,pt=26,lgd=h>=84,pb=(small?6:20)+(lgd?18:0),pw=w-pl-pr,ph=h-pt-pb;if(pw<20||ph<20)return;
     const d=m.hist===false?null:H.series(S.key(),span,Math.max(40,Math.round(pw/2)),now),cf=x=>cv(x,m.dim,u),dr=cf(draftV()),thr=cf(o.thr!=null&&o.thr!==''?+o.thr:rtThr());
     bw.classList.toggle('stale',!d||!d.n);g.font=FONT(12,700);g.textBaseline='middle';g.textAlign='left';g.fillStyle=P.tx;
     if(!d||!d.n){g.fillStyle=P.mut;g.textAlign='center';g.fillText(tr('En attente de données…'),pl+pw/2,pt+ph/2);return}
@@ -14449,15 +14627,19 @@ F('profile','sea','Profil de fond défilant',[4,2],[8,3],'depth',{any:false,acce
       g.strokeStyle=P.tx;g.lineWidth=2.4;g.lineJoin='round';g.beginPath();g.moveTo(xx(d.t[i]),yy(V[i]));for(let k=i;k<=j;k++)g.lineTo(xx(d.t[k]),yy(V[k]));g.stroke();
       i=j+1}
     const line=(v,col,txt,dy)=>{const y=yy(v);if(y>pt+ph)return;g.strokeStyle=col;g.lineWidth=1.6;g.setLineDash([7,5]);g.beginPath();g.moveTo(pl,y);g.lineTo(pl+pw,y);g.stroke();g.setLineDash([]);if(txt==null)return;g.fillStyle=col;g.font=FONT(11,700);g.textAlign='left';g.fillText(txt,pl+6,y+dy<pt+7?y+13:y+dy)};
-    {const tl=tr('tirant d’eau')+' '+dr.toFixed(1)+' '+tr(u),sl=tr('seuil')+' '+thr.toFixed(1)+' '+tr(u),close=Math.abs(yy(thr)-yy(dr))<22;
-    if(close&&Math.min(yy(dr),yy(thr))<pt+30){line(dr,P.wind,null,0);line(thr,P.bad,null,0);g.font=FONT(11,700);g.textAlign='left';g.fillStyle=P.wind;g.fillText(tl,pl+6,Math.max(yy(dr),yy(thr))+14);const w1=g.measureText(tl+'  ').width;g.fillStyle=P.bad;if(pl+6+w1+g.measureText(sl).width<pl+pw)g.fillText(sl,pl+6+w1,Math.max(yy(dr),yy(thr))+14);else g.fillText(sl,pl+6,Math.max(yy(dr),yy(thr))+27)}
-    else{line(dr,P.wind,tl,-8);line(thr,P.bad,sl,close?14:-8)}}
+    line(dr,P.wind,null,0);line(thr,P.bad,null,0);
     const lx=xx(d.t[n-1]),ly=yy(V[n-1]);if(now-d.t[n-1]<d.gap){const r=reduced()?5:5+2*Math.sin(performance.now()/240);g.fillStyle=P.tx;g.beginPath();g.arc(lx,ly,r,0,6.3);g.fill()}
     g.restore();
-    const mn=Math.min(...A);g.font=FONT(12,700);g.textAlign='left';g.fillStyle=mn<thr?P.bad:P.tx;g.fillText(S.name()+' · min '+mn.toFixed(1)+' '+tr(u)+(mn<thr?' ⚠':''),8,12);
+    if(lgd){/* légende sous le graphique : jamais sur la courbe ; variantes de plus en plus courtes selon la largeur */
+      const ly2=h-9,sw=22,mk=(c,x)=>{g.strokeStyle=c;g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo(x,ly2);g.lineTo(x+sw,ly2);g.stroke();g.setLineDash([])},U=' '+tr(u),
+        V2=[[tr('tirant d’eau')+' '+dr.toFixed(1)+U,tr('seuil')+' '+thr.toFixed(1)+U],[tr('tirant')+' '+dr.toFixed(1)+U,tr('seuil')+' '+thr.toFixed(1)+U],[dr.toFixed(1)+U,thr.toFixed(1)+U]];
+      g.font=FONT(11,700);g.textAlign='left';let ch=V2[2];for(const c of V2){if(2*(sw+6)+g.measureText(c[0]).width+g.measureText(c[1]).width+22<=w-pl-6){ch=c;break}}
+      const w1=g.measureText(ch[0]).width,w2=g.measureText(ch[1]).width,tot=2*(sw+6)+w1+w2+16;let x=Math.max(pl,pl+(pw-tot)/2);
+      mk(P.wind,x);g.fillStyle=P.wind;g.fillText(ch[0],x+sw+6,ly2+.5);x+=sw+6+w1+16;mk(P.bad,x);g.fillStyle=P.bad;g.fillText(ch[1],x+sw+6,ly2+.5)}
+    const mn=Math.min(...A);g.font=FONT(12,700);g.textAlign='left';g.fillStyle=mn<thr?P.bad:P.tx;{const t2=' · min '+mn.toFixed(1)+' '+tr(u)+(mn<thr?' ⚠':''),c=[S.name()+t2,(S.o.title?S.name():shortOf(S.m.n))+t2,'min '+mn.toFixed(1)+' '+tr(u)+(mn<thr?' ⚠':'')];let tx=c[c.length-1];for(const q of c){if(g.measureText(q).width<=w-8-66){tx=q;break}}g.fillText(tx,8,12)}
     const hh=hv();if(hh&&hh.x>=pl&&hh.x<=pl+pw){const tH=now-span+(hh.x-pl)/pw*span;let b=-1,bd=1e18;for(let k=0;k<n;k++){const dd=Math.abs(d.t[k]-tH);if(dd<bd){bd=dd;b=k}}if(b>=0&&bd<d.gap*1.2){const X=xx(d.t[b]),Y=yy(V[b]);g.strokeStyle=P.tx;g.globalAlpha=.6;g.beginPath();g.moveTo(Math.round(X)+.5,pt);g.lineTo(Math.round(X)+.5,pt+ph);g.stroke();g.globalAlpha=1;g.fillStyle=P.tx;g.beginPath();g.arc(X,Y,4.5,0,6.3);g.fill();
       const L=[hhmmss(d.t[b]),V[b].toFixed(1)+' '+tr(u)+' · '+tr('sous la quille')+' '+(V[b]-dr).toFixed(1)];g.font=FONT(12,600);const bw2=Math.max(...L.map(s=>g.measureText(s).width))+18;let bx=X+12;if(bx+bw2>w-4)bx=X-12-bw2;g.fillStyle=P.bg;g.globalAlpha=.92;g.fillRect(bx,pt+4,bw2,42);g.globalAlpha=1;g.strokeStyle=P.line;g.strokeRect(bx,pt+4,bw2,42);g.fillStyle=P.tx;g.textAlign='left';g.fillText(L[0],bx+9,pt+18);g.fillText(L[1],bx+9,pt+36)}}
-    if(!small){const tt=timeTicks(now-span,now,Math.max(2,Math.floor(pw/90)));g.fillStyle=P.mut;g.textAlign='center';g.font=FONT(11,600);tt.ticks.forEach(t=>{const x=xx(t);if(x>pl+14&&x<pl+pw-14)g.fillText(hhmmss(t,tt.step<60e3),x,h-9)})}}
+    if(!small){const tt=timeTicks(now-span,now,Math.max(2,Math.floor(pw/90)));g.fillStyle=P.mut;g.textAlign='center';g.font=FONT(11,600);tt.ticks.forEach(t=>{const x=xx(t);if(x>pl+14&&x<pl+pw-14)g.fillText(hhmmss(t,tt.step<60e3),x,pt+ph+11)})}}
   return{anim:true,upd(){const n=performance.now();if(n-lt<(reduced()?1000:Math.max(66,fluid().dial>=1000?1000:fluid().dial*.8)))return;lt=n;btn.textContent=spanLbl(+o.span||600000);draw()},destroy(){C.destroy()}}}});
 
 
@@ -14476,7 +14658,7 @@ F('tape','nav','Ruban de cap',[4,1],[6,1],'hdg',{accepts:m=>m.circ==='n',mk(host
     for(let a=Math.ceil((cur-half)/5)*5;a<=cur+half;a+=5){const x=w/2+(a-cur)*ppd,n=nrm(a),M=n%10===0;g.strokeStyle=P.mut;g.lineWidth=M?2:1;g.beginPath();g.moveTo(x,yb);g.lineTo(x,yb-(M?tk:tk*.62));g.stroke();
       if(M){const t=CARD[n]||String(n/10|0).padStart(2,'0');g.fillStyle=CARD[n]?(n===0?P.bad:P.acc):P.tx;g.fillText(t,x,yb-tk-7)}}
     g.fillStyle=P.acc;g.beginPath();g.moveTo(w/2,yb+1);g.lineTo(w/2-6,h-1);g.lineTo(w/2+6,h-1);g.closePath();g.fill();
-    g.fillStyle=P.tx;g.font=FONT(Math.min(22,band*.85),700);g.fillText(String(Math.round(nrm(v))).padStart(3,'0')+'°',w/2,band/2+1)},destroy(){C.destroy()}}}});
+    g.fillStyle=P.tx;g.font=FONT(Math.min(22,band*.8),700);g.fillText(String(Math.round(nrm(v))).padStart(3,'0')+'°',w/2,band/2+4)},destroy(){C.destroy()}}}});
 /* rose des vents : répartition direction / force de la sortie */
 F('windrose','nav','Rose des vents (répartition)',[3,3],[4,4],'twd',{any:false,accepts:m=>m.id==='twd',mk(host,W){const o=W.opt;host.innerHTML='<div class="bwf"></div>';const f=host.firstChild,C=Cv(f),bw=host.closest('.bw');let lt=0;const kd=trackKey('twd'),ks=trackKey('tws');const btn=bindSpan(host,W,()=>{lt=0;draw()});
   const CL=[[0,6],[6,12],[12,20],[20,99]];
@@ -14493,7 +14675,7 @@ F('windrose','nav','Rose des vents (répartition)',[3,3],[4,4],'twd',{any:false,
     if(tot){const dm=nrm(Math.atan2(sx,sy)*R2D);g.textAlign='center';g.fillStyle=P.mut;g.fillText(tr('dominant')+' '+Math.round(dm)+'°',cx,h-7)}}
   return{anim:true,upd(){const n=performance.now();if(n-lt<(reduced()?4000:2000))return;lt=n;btn.textContent=spanLbl(+o.span||3600000);draw()},destroy(){C.destroy()}}}});
 /* radar AIS */
-F('radar','sea','Radar AIS',[3,3],[4,4],null,{any:false,mk(host,W){const o=W.opt;host.innerHTML=`<div class="bwn">${esc(o.title||tr('Radar AIS'))}</div><div class="bwf" style="top:20px"></div>`;const f=host.querySelector('.bwf'),C=Cv(f),bw=host.closest('.bw'),RG=[.5,1,2,3,6,12];
+F('radar','sea','Radar AIS',[3,3],[4,4],null,{any:false,mk(host,W){const o=W.opt;host.innerHTML=`${ttl(o,'Radar AIS')}<div class="bwf" style="top:20px"></div>`;const f=host.querySelector('.bwf'),C=Cv(f),bw=host.closest('.bw'),RG=[.5,1,2,3,6,12];
     const btn=el('button','bwsp',(o.range||3)+' NM');btn.type='button';host.appendChild(btn);btn.onclick=()=>{const i=RG.indexOf(+o.range||3);o.range=RG[(i+1)%RG.length];btn.textContent=o.range+' NM';saveSoon()};
   return{anim:true,upd(){const g=C.begin(),w=C.w,h=C.h,P=PAL(),rg=+o.range||3,cx=w/2,cy=h/2,R=Math.min(w,h)/2-16,ok=fr('lat')&&fr('lon');bw.classList.toggle('stale',!ok);btn.textContent=rg+' NM';if(R<12)return;
     g.strokeStyle=P.line;g.lineWidth=1;g.fillStyle=P.mut;g.font=FONT(11,600);g.textAlign='left';g.textBaseline='middle';[.25,.5,.75,1].forEach(k=>{g.globalAlpha=.7;g.beginPath();g.arc(cx,cy,R*k,0,6.3);g.stroke();g.globalAlpha=1;if(k===.5||k===1)g.fillText((rg*k).toFixed(rg*k<1?1:0),cx+3,cy-R*k-7)});
@@ -14510,7 +14692,7 @@ F('radar','sea','Radar AIS',[3,3],[4,4],null,{any:false,mk(host,W){const o=W.opt
     g.fillStyle=P.mut;g.font=FONT(11,700);g.textAlign='center';g.fillText(o.north?tr('nord en haut'):tr('cap en haut'),cx,h-6)},destroy(){C.destroy()}}}});
 /* listes : alarmes actives, cibles AIS */
 F('list','sea','Liste (alarmes, cibles AIS)',[3,2],[4,3],null,{any:false,mk(host,W){const o=W.opt,kind=()=>o.kind||'alarms';host.innerHTML=`<div class="bwn"></div><div class="bwl"></div>`;const n=host.querySelector('.bwn'),L=host.querySelector('.bwl');let lt=0;
-  return{upd(){const t=performance.now();if(t-lt<900)return;lt=t;const k=kind();setTxt(n,o.title||tr(k==='ais'?'Cibles AIS les plus proches':'Alarmes actives'));let rows=[];
+  return{upd(){const t=performance.now();if(t-lt<900)return;lt=t;const k=kind();{const key=k==='ais'?'Cibles AIS les plus proches':'Alarmes actives',sg=key+'|'+(o.title||'');if(n.dataset.sg!==sg){n.dataset.sg=sg;n.textContent=o.title||tr(key);if(o.title)delete n.dataset.k;else n.dataset.k=key;n.__h=null;const b=n.closest('.bw-b');if(b)b.__d=1}}let rows=[];
     if(k==='ais'){if(aisOn()&&fr('lat'))rows=aisList().map(a=>({a,c:aisCalc(a)})).filter(x=>x.c).sort((p,q)=>(p.c.tcpa!=null?p.c.cpa:p.c.dist+50)-(q.c.tcpa!=null?q.c.cpa:q.c.dist+50)).slice(0,8).map(x=>`<div class="r${x.c.danger?' bad':''}"><b>${esc(String(x.a.name||x.a.mmsi))}</b><span>${x.c.dist.toFixed(1)} NM${x.c.tcpa!=null?' · CPA '+x.c.cpa.toFixed(2)+' / '+Math.round(x.c.tcpa)+' min':''}</span></div>`)}
     else rows=[...document.querySelectorAll('#alBar .card b')].map(b=>`<div class="r bad"><b>${esc(b.textContent.replace(/^⚠\s*/,''))}</b></div>`);
     const h=rows.length?rows.join(''):`<div class="none">${esc(tr(k==='ais'?'Aucune cible AIS':'Aucune alarme active'))}</div>`;if(L.dataset.h!==h){L.dataset.h=h;L.innerHTML=h}}}}});
@@ -14524,14 +14706,14 @@ F('tide','sea','Courbe de marée',[4,2],[6,3],'tideH',{any:false,mk(host,W){cons
     const tk=niceTicks(lo,hi,3);g.strokeStyle=P.line;g.globalAlpha=.55;g.lineWidth=1;g.beginPath();tk.ticks.forEach(v=>{const y=Math.round(yy(v))+.5;g.moveTo(pl,y);g.lineTo(pl+pw,y)});g.stroke();g.globalAlpha=1;g.fillStyle=P.mut;g.font=FONT(11,600);g.textAlign='right';tk.ticks.forEach(v=>g.fillText(v.toFixed(1),pl-5,yy(v)));
     const gr=g.createLinearGradient(0,pt,0,pt+ph);gr.addColorStop(0,P.red?'rgba(255,100,80,.4)':'rgba(80,170,240,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(xx(pts[0][0]),pt+ph);pts.forEach(p=>g.lineTo(xx(p[0]),yy(p[1])));g.lineTo(xx(pts[pts.length-1][0]),pt+ph);g.closePath();g.fill();
     g.strokeStyle=P.s[0];g.lineWidth=2.4;g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](xx(p[0]),yy(p[1])));g.stroke();
-    const nx=TIDE.next&&TIDE.next();g.font=FONT(11,700);g.textAlign='center';((nx&&nx.list)||[]).forEach(e=>{if(e.t>now+fwd)return;const x=xx(e.t),y=yy(e.h);g.fillStyle=P.acc;g.beginPath();g.arc(x,y,3.5,0,6.3);g.fill();g.fillStyle=P.tx;g.fillText(e.type+' '+hhmmss(e.t),x,e.type==='PM'?y-12:y+13)});
-    const xn=xx(now);g.strokeStyle=P.acc;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(xn,pt);g.lineTo(xn,pt+ph);g.stroke();g.setLineDash([]);g.fillStyle=P.acc;g.beginPath();g.arc(xn,yy(cur.h),5,0,6.3);g.fill();
+    const xn=xx(now),nx=TIDE.next&&TIDE.next();g.font=FONT(11,700);g.textAlign='center';((nx&&nx.list)||[]).forEach(e=>{if(e.t>now+fwd)return;const x=xx(e.t),y=yy(e.h);g.fillStyle=P.acc;g.beginPath();g.arc(x,y,3.5,0,6.3);g.fill();g.fillStyle=P.tx;const lb=e.type+' '+hhmmss(e.t),tw=g.measureText(lb).width;let lx=x;if(Math.abs(x-xn)<tw/2+8)lx=x<xn?xn-tw/2-9:xn+tw/2+9;lx=Math.max(pl+tw/2,Math.min(pl+pw-tw/2,lx));g.fillText(lb,lx,e.type==='PM'?y-12:y+13)});
+    g.strokeStyle=P.acc;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(xn,pt);g.lineTo(xn,pt+ph);g.stroke();g.setLineDash([]);g.fillStyle=P.acc;g.beginPath();g.arc(xn,yy(cur.h),5,0,6.3);g.fill();
     g.fillStyle=P.tx;g.font=FONT(12,700);g.textAlign='left';g.fillText(tr('Hauteur')+' '+cur.h.toFixed(2)+' m',8,11);
     const tt=timeTicks(t0,now+fwd,Math.max(2,Math.floor(pw/80)));g.fillStyle=P.mut;g.font=FONT(11,600);g.textAlign='center';tt.ticks.forEach(t=>{const x=xx(t);if(x>pl+14&&x<pl+pw-14)g.fillText(hhmmss(t),x,h-9)})},destroy(){C.destroy()}}}});
 /* polaire en direct */
-F('polar','perf','Polaire en direct',[3,3],[4,4],null,{any:false,mk(host,W){host.innerHTML=`<div class="bwn">${esc(W.opt.title||tr('Polaire en direct'))}</div><div class="bwf" style="top:20px"></div>`;const f=host.querySelector('.bwf'),C=Cv(f),bw=host.closest('.bw');let lt=0;
+F('polar','perf','Polaire en direct',[3,3],[4,4],null,{any:false,mk(host,W){host.innerHTML=`${ttl(W.opt,'Polaire en direct')}<div class="bwf" style="top:20px"></div>`;const f=host.querySelector('.bwf'),C=Cv(f),bw=host.closest('.bw');let lt=0;
   return{anim:true,upd(){const n=performance.now();if(n-lt<(reduced()?2000:300))return;lt=n;const g=C.begin(),w=C.w,h=C.h,P=PAL(),ok=fr('tws');bw.classList.toggle('stale',!ok);g.textBaseline='middle';
-    const cx=w/2,cy=h-18,R=Math.min(w/2-22,h-34);if(!ok||R<30){g.fillStyle=P.mut;g.font=FONT(13,600);g.textAlign='center';g.fillText(tr(staleTxt),w/2,h/2);return}
+    const R=Math.min(w/2-22,h-34),cx=w/2,cy=Math.min(h-18,(h+R)/2+4);if(!ok||R<30){g.fillStyle=P.mut;g.font=FONT(13,600);g.textAlign='center';g.fillText(tr(staleTxt),w/2,h/2);return}
     const tws=D.tws,vmax=Math.max(4,Math.ceil(Math.max(...[...Array(19).keys()].map(i=>sailSpeed(cfg.cruise||6,tws,i*10)))*1.25)),rr=v=>v/vmax*R;
     g.strokeStyle=P.line;g.lineWidth=1;g.fillStyle=P.mut;g.font=FONT(11,600);g.textAlign='center';for(let v=2;v<=vmax;v+=2){g.globalAlpha=.7;g.beginPath();g.arc(cx,cy,rr(v),-Math.PI,0);g.stroke();g.globalAlpha=1;g.fillText(v,cx+rr(v)-6,cy+9)}
     for(let a=0;a<=180;a+=30){const x=cx+R*Math.sin(a*D2R),y=cy-R*Math.cos(a*D2R);g.globalAlpha=.5;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.globalAlpha=1}
@@ -14541,11 +14723,11 @@ F('polar','perf','Polaire en direct',[3,3],[4,4],null,{any:false,mk(host,W){host
     g.fillStyle=P.tx;g.font=FONT(12,700);g.textAlign='left';g.fillText(tr('vent vrai')+' '+num(tws)+' '+tr('nds'),8,12)},destroy(){C.destroy()}}}});
 /* régate : compte à rebours 5-4-1-0 et chronomètre */
 F('chrono','sea','Départ et chronomètre',[3,3],[4,3],'startCd',{any:false,mk(host,W){const o=W.opt,mode=()=>o.mode||'start';
-  host.innerHTML=`<div class="bwn">${esc(o.title||tr(mode()==='chrono'?'Chronomètre':'Départ de course'))}</div><div class="bwr"><div class="bph"></div><div class="tm">--:--</div><div class="bt"></div></div>`;
+  host.innerHTML=`${ttl(o,mode()==='chrono'?'Chronomètre':'Départ de course')}<div class="bwr"><div class="bph"></div><div class="tm">--:--</div><div class="bt"></div></div>`;
   const ph=host.querySelector('.bph'),tm=host.querySelector('.tm'),bt=host.querySelector('.bt'),bw=host.closest('.bw');let lastP=-1,lk='';
   const btn=(t,cl,fn)=>{const b=el('button',cl,esc(tr(t)));b.type='button';b.onclick=e=>{e.stopPropagation();fn();hap&&hap('tick')};return b};
   const build=()=>{bt.innerHTML='';if(mode()==='chrono'){bt.append(btn(REG.chrono()>0||REG.state().cr.run?(REG.state().cr.run?'Pause':'Reprendre'):'Départ','go',()=>REG.chronoToggle()),btn('Remise à zéro','',()=>REG.chronoReset()))}
-    else bt.append(btn('5 min','go',()=>REG.start(5)),btn('Sync','',()=>REG.sync()),btn('−1 min','',()=>REG.adj(-60)),btn('+1 min','',()=>REG.adj(60)),btn('Arrêt','',()=>REG.stop()))};
+    else bt.append(btn('5 min','go',()=>REG.start(5)),btn('Sync','',()=>REG.sync()),btn('−1 min','adj',()=>REG.adj(-60)),btn('+1 min','adj',()=>REG.adj(60)),btn('Arrêt','',()=>REG.stop()))};
   const PH=[['Attention',300],['Préparation',240],['1 minute',60],['Départ',0]];
   return{upd(){const k=mode()+(REG.state().cr.run?'r':'s');if(k!==lk){lk=k;build()}
     if(mode()==='chrono'){const s=REG.chrono();ph.innerHTML='';tm.textContent=fmtDur(s,{tmul:1});tm.style.setProperty('--vc','');bw.classList.remove('stale');if(bt.firstChild)bt.firstChild.textContent=tr(REG.state().cr.run?'Pause':REG.chrono()>0?'Reprendre':'Départ');return}
@@ -14555,11 +14737,11 @@ F('chrono','sea','Départ et chronomètre',[3,3],[4,3],'startCd',{any:false,mk(h
     if(p!==lastP){if(lastP>=0&&p>=0&&!reduced()){bw.classList.remove('flash');void bw.offsetWidth;bw.classList.add('flash');try{hap('strong',[120,80,120])}catch(e){}}lastP=p}
     if(c==null){tm.textContent='-- : --';tm.style.setProperty('--vc','')}else{tm.textContent=(c<0?'+':'')+fmtDur(Math.abs(Math.ceil(c)),{tmul:1});tm.style.setProperty('--vc',c<=0?'var(--ok)':c<=60?'var(--warn)':'')}}}}});
 /* ligne de départ */
-F('startline','sea','Ligne de départ',[4,3],[5,4],'lineDist',{any:false,mk(host,W){host.innerHTML=`<div class="bwn">${esc(W.opt.title||tr('Ligne de départ'))}</div><div class="bsl"><div class="bslv"><svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div><div class="bws"></div><div class="bt"></div></div>`;
+F('startline','sea','Ligne de départ',[4,3],[5,4],'lineDist',{any:false,mk(host,W){host.innerHTML=`${ttl(W.opt,'Ligne de départ')}<div class="bsl"><div class="bslv"><svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div><div class="bws"></div><div class="bt"></div></div>`;
   const svg=host.querySelector('svg'),bt=host.querySelector('.bt'),inf=host.querySelector('.bws'),bw=host.closest('.bw');
-  const btn=(t,fn)=>{const b=el('button','',esc(tr(t)));b.type='button';b.onclick=e=>{e.stopPropagation();fn()};return b};
+  const btn=(t,fn,cl)=>{const b=el('button',cl||'',esc(tr(t)));b.type='button';b.onclick=e=>{e.stopPropagation();fn()};return b};
   const mapC=()=>({lat:MV.lat,lon:MV.lon});let lk='';
-  const build=()=>{bt.innerHTML='';bt.append(btn('Viseur ici',()=>REG.mark('pin')),btn('Comité ici',()=>REG.mark('com')),btn('Viseur (carte)',()=>REG.mark('pin',mapC())),btn('Comité (carte)',()=>REG.mark('com',mapC())),btn('Effacer',()=>REG.clearLine()))};
+  const build=()=>{bt.innerHTML='';bt.append(btn('Viseur ici',()=>REG.mark('pin')),btn('Comité ici',()=>REG.mark('com')),btn('Viseur (carte)',()=>REG.mark('pin',mapC()),'mp'),btn('Comité (carte)',()=>REG.mark('com',mapC()),'mp'),btn('Effacer',()=>REG.clearLine()))};
   build();bt.style.cssText='display:flex;gap:4px;flex-wrap:wrap;justify-content:center';
   return{upd(){const L=REG.line(),st=REG.state().line;bw.classList.toggle('stale',!L);
     const mm=(v)=>fmtV(MEAS.lineDist,v,W.opt)+' '+tr(W.opt.unit||'m');
@@ -14579,7 +14761,34 @@ F('startline','sea','Ligne de départ',[4,3],[5,4],'lineDist',{any:false,mk(host
 const twdSm0=()=>{const a=H.agg('twd',300000);return a&&a.n>=10?nrm(a.avg):twdNow()};
 /* texte « mesure » générique de repli : liste de mesures numériques */
 /* cadrans riches existants, enveloppés tels quels */
-function richForm(id){const d=DIALS[id];F('dial:'+id,'rich',d.name,[3,3],[4,4],null,{any:false,rich:id,mk(host){const w=el('div','bw-rich');host.appendChild(w);const up=d.mk(w),walk=()=>{const t=document.createTreeWalker(w,NodeFilter.SHOW_TEXT);let n;while(n=t.nextNode()){const v=n.data;if(v.trim().length>1){const o=tr(v);if(o!==v)n.data=o}}w.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){const o=tr(v);if(o!==v)e.setAttribute(a,o)}}))};return{upd(){up();if(I18N.lang!=='fr')walk()}}}})}
+/* cadrans riches : mode compact (essentiel seul, valeurs sous le cadran) quand la tuile est trop petite pour des textes ≥ 11 px, cadran à la taille maximale et mini-tendance dans la place restante */
+const SVGNS='http://www.w3.org/2000/svg',svgEl=(t,c)=>{const e=document.createElementNS(SVGNS,t);if(c)e.setAttribute('class',c);return e};
+function richFit(id,w,compact){const svg=w.querySelector('svg.dial');if(!svg)return null;let st=null,tx=null,sz='';
+  const trendKeys=id==='wind'?['tws','aws']:id==='compass'?['hdg']:null;
+  if(compact){st=svgEl('g','dStrip');['La','Lt'].forEach(c=>st.append(svgEl('text','sLab '+c)));['Va','Vt'].forEach(c=>st.append(svgEl('text','sVal '+c)));svg.append(st)}
+  if(trendKeys){tx=el('div','bwx rx',`<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fl0" fill="var(--wind)" opacity=".16"/><path class="ln0" fill="none" stroke="var(--wind)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path class="ln1" fill="none" stroke="var(--tx)" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".9"/></svg>`);w.append(tx)}
+  const draw=()=>{if(!tx||tx.style.display==='none')return;const circ=id==='compass',ss=trendKeys.map(k=>H.series(k,900000,60)),ok=ss.filter(x=>x&&x.n>=2);const L=tx.querySelector('.ln0'),M=tx.querySelector('.ln1'),F0=tx.querySelector('.fl0');
+    if(!ok.length){L.setAttribute('d','');M.setAttribute('d','');F0.setAttribute('d','');return}
+    const V=x=>circ?x.v.map(v=>((v-x.v[x.n-1]+540)%360)-180):x.v;let lo=Infinity,hi=-Infinity;ok.forEach(x=>V(x).forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v}));if(circ){lo=Math.min(lo,-8);hi=Math.max(hi,8)}const pad=Math.max((hi-lo)*.15,1);lo-=pad;hi+=pad;
+    const pth=x=>{if(!x||x.n<2)return'';const v=V(x);let d='',pt=null;for(let i=0;i<x.n;i++){d+=(pt!=null&&x.t[i]-pt<=x.gap?'L':'M')+(100*(x.t[i]-x.t0)/(x.t1-x.t0)).toFixed(2)+' '+(38-34*(v[i]-lo)/(hi-lo)).toFixed(2);pt=x.t[i]}return d};
+    const d0=pth(ss[circ?0:1]),d1=circ?'':pth(ss[0]);L.setAttribute('d',d0);M.setAttribute('d',d1);F0.setAttribute('d',d0&&!circ?d0+'L100 40L0 40Z':'')};
+  const layout=()=>{const W=w.clientWidth-8,Hh=w.clientHeight-8;if(W<20||Hh<20)return;const k=W+'x'+Hh;if(k===sz)return;sz=k;
+    const full=id==='wind'?Math.min(W/380,Hh/316):1;
+    if(id==='wind'&&full>=.96){svg.classList.remove('cmp','tiny');svg.classList.toggle('nolab',full<1.1);svg.dataset.boost='1';svg.setAttribute('viewBox','-40 -8 380 316');svg.style.height='';svg.style.marginBottom='';if(tx)tx.style.display='none';return}
+    const card=!!w.closest('.bdcard'),strip=id==='wind'&&!card?46:0,dh=id==='wind'?302:304,dw=id==='wind'?296:300,sc=Math.min(W/dw,(Hh-strip)/dh),extra=Hh-(dh*sc+strip);let th=0;
+    if(id==='compass'){svg.classList.toggle('tiny',sc<.8);svg.querySelectorAll('.dRing text').forEach(t=>{if(/^\d+$/.test(t.textContent))t.classList.add('cpn')})}
+    if(id==='wind'){svg.classList.add('cmp');svg.classList.toggle('tiny',sc<.92);svg.dataset.boost=Math.min(1.35,Math.max(1,11.2/(sc*18))).toFixed(2);if(st){st.dataset.nos=W<215?'1':'';st.dataset.k=''}}
+    if(tx&&extra>=96){th=Math.min(Math.round(extra-12),170);tx.style.display='block';tx.style.setProperty('--xh',th+'px')}else if(tx)tx.style.display='none';
+    const bt=th?th+8:0,ex2=Math.max(0,Hh-bt-(dh*sc+strip)),y0=(id==='wind'?-2:-4)-ex2/2/sc;
+    svg.setAttribute('viewBox',`${id==='wind'?2:0} ${y0.toFixed(1)} ${dw} ${((Hh-bt)/sc).toFixed(1)}`);svg.style.height=(Hh-bt)+'px';svg.style.flex='none';svg.style.marginBottom=bt+'px';
+    if(id==='wind'){const yb=300+8/sc,fl=12/sc,fv=17/sc;st.querySelectorAll('.sLab').forEach(t=>{t.setAttribute('y',(yb+13/sc).toFixed(1));t.style.fontSize=fl.toFixed(1)+'px'});st.querySelectorAll('.sVal').forEach(t=>{t.setAttribute('y',(yb+35/sc).toFixed(1));t.style.fontSize=fv.toFixed(1)+'px'});
+      [['La',75],['Va',75],['Lt',225],['Vt',225]].forEach(([c,x])=>st.querySelector('.'+c).setAttribute('x',x))}};
+  if(window.ResizeObserver)new ResizeObserver(layout).observe(w);layout();
+  return{upd(){layout();if(st){const g=(c)=>svg.querySelector(c),a=g('.dAv'),as=g('.dAs'),t=g('.dTv'),ts=g('.dTs'),set=(c,txt,fill,sd,sf)=>{const e=st.querySelector(c);e.textContent='';const t1=svgEl('tspan');t1.textContent=txt;t1.style.fill=fill;e.append(t1);if(sd&&!st.dataset.nos){const t2=svgEl('tspan');t2.setAttribute('dx','4');t2.style.fontSize='.66em';t2.style.fill=sf;t2.textContent=sd;e.append(t2)}};
+      st.querySelector('.La').textContent=tr('apparent');st.querySelector('.Lt').textContent=tr('vrai');
+      const k=[a&&a.textContent,as&&as.textContent,t&&t.textContent,ts&&ts.textContent,a&&a.style.fill,t&&t.style.fill,I18N.lang,st.dataset.nos].join('|');if(st.dataset.k!==k){st.dataset.k=k;set('.Va',a?a.textContent:'--',a&&a.style.fill||'var(--mut)',as?as.textContent:'',a&&a.style.fill);set('.Vt',t?t.textContent:'--',t&&t.style.fill||'var(--mut)',ts?ts.textContent:'',t&&t.style.fill)}}
+    if(tx&&tx.style.display!=='none'){const n=performance.now();if(n-(tx.__t||0)>1500){tx.__t=n;draw()}}}}}
+function richForm(id){const d=DIALS[id];F('dial:'+id,'rich',d.name,[3,3],[4,4],null,{any:false,rich:id,mk(host){const w=el('div','bw-rich');host.appendChild(w);const up=d.mk(w),rf=(id==='wind'||id==='compass')?richFit(id,w,id==='wind'):null,walk=()=>{const t=document.createTreeWalker(w,NodeFilter.SHOW_TEXT);let n;while(n=t.nextNode()){const v=n.data;if(v.trim().length>1){const o=tr(v);if(o!==v)n.data=o}}w.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){const o=tr(v);if(o!==v)e.setAttribute(a,o)}}))};return{upd(){up();if(rf)rf.upd();if(I18N.lang!=='fr')walk()}}}})}
 Object.keys(DIALS).forEach(richForm);
 
 
@@ -14719,15 +14928,15 @@ const ICON={
 const isVis=()=>root.classList.contains('on')&&!document.hidden;
 const safe=(f,tag)=>{const t0=performance.now();try{f()}catch(e){logErr('écran '+(tag||'')+' : '+e.message)}const d=performance.now()-t0;PERF.n++;PERF.t+=d;if(d>PERF.max)PERF.max=d};
 function loop(){raf=0;if(!isVis())return;const now=performance.now(),per=reduced()?1000:fluid().dial>=1000?1000:Math.max(120,fluid().dial*1.2);
-  LIVE.forEach(L=>{if(!L.inst)return;if(L.inst.anim)safe(()=>L.inst.upd(),L.W.type);else if(now-L.t>=per){L.t=now;safe(()=>L.inst.upd(),L.W.type)}});
-  PREV.forEach(L=>{if(now-L.t>=Math.max(per,400)||L.inst.anim){L.t=now;safe(()=>L.inst.upd(),'aperçu')}});
+  LIVE.forEach(L=>{if(!L.inst)return;if(L.inst.anim)safe(()=>{L.inst.upd();fitTile(L.bw)},L.W.type);else if(now-L.t>=per){L.t=now;safe(()=>{L.inst.upd();fitTile(L.bw)},L.W.type)}});
+  PREV.forEach(L=>{if(now-L.t>=Math.max(per,400)||L.inst.anim){L.t=now;safe(()=>{L.inst.upd();fitTile(L.bw)},'aperçu')}});
   raf=requestAnimationFrame(loop)}
 function kick(){if(!raf&&isVis())raf=requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',kick);
 /* ----- cadrans ----- */
 function instantiate(W,host,reg){const f=FORM[W.type];let inst=null;
   if(f){try{inst=f.mk(host,W)}catch(e){logErr('écran '+W.type+' : '+e.message);host.innerHTML='<div class="bwc"><div class="bws">'+esc(tr('Cadran indisponible'))+'</div></div>'}}
-  const L={W,inst,t:0};if(reg)reg.add(L);if(inst){const t0=performance.now();try{inst.upd()}catch(e){logErr('écran '+W.type+' : '+e.message)}}return L}
+  const L={W,inst,t:0,bw:host.closest('.bw')};if(reg)reg.add(L);if(fitRO)fitRO.observe(host);if(inst){const t0=performance.now();try{inst.upd()}catch(e){logErr('écran '+W.type+' : '+e.message)}fitTile(L.bw)}return L}
 function destroyAll(){LIVE.forEach(L=>{try{L.inst&&L.inst.destroy&&L.inst.destroy()}catch(e){}});LIVE.clear()}
 function mkWidgetEl(b,W){const e=el('div','bw'),body=el('div','bw-b');body.setAttribute('data-notr','');e.dataset.id=W.id;e.dataset.type=W.type;e.append(body);
   const t=el('div','bw-t');
@@ -14753,13 +14962,16 @@ function render(){destroyAll();WIDE=MQ.matches;const b=getB();
 function phoneRow(){if(WIDE)return;const w=gridEl.clientWidth||root.clientWidth-24;gridEl.style.setProperty('--pr',Math.max(60,Math.floor((w-24)/4))+'px')}
 function updHist(){const b=getB(),u=UN[b.id]||{u:[],r:[]};const bu=document.getElementById('bdUndo'),br=document.getElementById('bdRedo');if(bu)bu.disabled=!u.u.length;if(br)br.disabled=!u.r.length;
   const be=document.getElementById('bdEdit');if(be){be.setAttribute('aria-pressed',EDIT);be.querySelector('span').textContent=tr(EDIT?'Terminer':'Modifier')}}
+/* barre des pages : l'onglet actif défile toujours dans le champ, « + Nouvelle page » reste hors de la zone défilante, un fondu signale les onglets cachés */
+function tabsFit(on){const f=()=>{const t=tabsEl;if(!t)return;const ov=t.scrollWidth>t.clientWidth+1;t.classList.toggle('ov',ov);if(!on||!on.isConnected||!ov)return;const a=on.getBoundingClientRect(),b=t.getBoundingClientRect(),d=a.left-b.left-(t.clientWidth-a.width)/2;t.scrollTo?t.scrollTo({left:Math.max(0,t.scrollLeft+d),behavior:'auto'}):(t.scrollLeft+=d)};f();requestAnimationFrame(f)}
 function renderTabs(){const T=k=>esc(tr(k));
-  tabsEl.innerHTML=ST.list.map(b=>`<div class="bdt${b.id===ST.cur?' on':''}" role="tab" tabindex="0" aria-selected="${b.id===ST.cur}" data-id="${b.id}" title="${esc(dispName(b))}"><span class="bdtn">${esc(dispName(b))}</span></div>`).join('')+`<button type="button" class="bdt bdnew" id="bdNew" aria-label="${T('Nouvelle page')}" title="${T('Nouvelle page')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${T('Nouvelle page')}</span></button>`;
-  const on=tabsEl.querySelector('.on'),cb=getB(),i=ST.list.findIndex(x=>x.id===ST.cur);if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+  tabsEl.innerHTML=ST.list.map(b=>`<div class="bdt${b.id===ST.cur?' on':''}" role="tab" tabindex="0" aria-selected="${b.id===ST.cur}" data-id="${b.id}" title="${esc(dispName(b))}"><span class="bdtn">${esc(dispName(b))}</span></div>`).join('');
+  const on=tabsEl.querySelector('.on'),cb=getB(),i=ST.list.findIndex(x=>x.id===ST.cur);tabsFit(on)
   const tt=document.getElementById('bdTitle');if(tt){tt.textContent=dispName(cb);tt.dataset.notr='1'}
   const cn=document.getElementById('bdCnt');if(cn)cn.textContent=ST.list.length>1?(i+1)+' / '+ST.list.length:'';
   const dt=document.getElementById('bdDots');if(dt)dt.innerHTML=ST.list.length>1?ST.list.map(x=>`<i${x.id===ST.cur?' class="on"':''}></i>`).join(''):''}
-tabsEl.addEventListener('click',e=>{const nb=e.target.closest('#bdNew');if(nb){toggleMenu('new');return}if(e.target.closest('input'))return;const b=e.target.closest('.bdt');if(!b||!b.dataset.id)return;if(b.dataset.id===ST.cur){if(!LP.fired)editTitle(b.dataset.id)}else setCur(b.dataset.id)});
+document.getElementById('bdNew').addEventListener('click',()=>toggleMenu('new'));
+tabsEl.addEventListener('click',e=>{if(e.target.closest('input'))return;const b=e.target.closest('.bdt');if(!b||!b.dataset.id)return;if(b.dataset.id===ST.cur){if(!LP.fired)editTitle(b.dataset.id)}else setCur(b.dataset.id)});
 tabsEl.addEventListener('dblclick',e=>{const b=e.target.closest('.bdt');if(b&&b.dataset.id)editTitle(b.dataset.id)});
 tabsEl.addEventListener('keydown',e=>{const b=e.target.closest('.bdt');if(!b||!b.dataset.id||e.target.tagName==='INPUT')return;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(b.dataset.id===ST.cur)editTitle(b.dataset.id);else setCur(b.dataset.id)}else if(e.key==='F2')editTitle(b.dataset.id)});
 /* appui long ou clic droit sur un onglet : menu de la page (renommer, dupliquer, déplacer, supprimer) */
@@ -14883,6 +15095,9 @@ function buildLib(host,onAdd){const T=k=>esc(tr(k));
   host.innerHTML=`<div class="bdtabs2" role="tablist"><button type="button" data-t="d" class="${LIB.tab==='d'?'on':''}" role="tab">${T('Par donnée')}</button><button type="button" data-t="f" class="${LIB.tab==='f'?'on':''}" role="tab">${T('Par forme')}</button></div>
    <div class="bdsrch"><input type="search" value="${esc(LIB.q)}" placeholder="${T('Rechercher une mesure ou un cadran…')}" aria-label="${T('Rechercher')}" data-notr></div><div class="bdbody"></div>`;
   const body=host.querySelector('.bdbody'),inp=host.querySelector('input');
+  /* invite de recherche : la version longue si elle tient, sinon la courte (jamais coupée) */
+  {const long=tr('Rechercher une mesure ou un cadran…'),sh=tr('Rechercher')+'…',fp=()=>{if(!inp.isConnected||!inp.clientWidth)return;const cs=getComputedStyle(inp),c=fp.c||(fp.c=document.createElement('canvas').getContext('2d'));c.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const av=inp.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-30;inp.placeholder=c.measureText(long).width<=av?long:sh};
+    if(window.ResizeObserver)new ResizeObserver(fp).observe(inp);requestAnimationFrame(fp)}
   host.querySelectorAll('.bdtabs2 button').forEach(b=>b.onclick=()=>{LIB.tab=b.dataset.t;LIB.sc=0;buildLib(host,onAdd)});
   const mk=()=>{libCleanup();body.innerHTML='';const q=nz(LIB.q.trim());
     if(LIB.tab==='d')renderByData(body,q,onAdd);else renderByForm(body,q,onAdd);body.scrollTop=LIB.sc};

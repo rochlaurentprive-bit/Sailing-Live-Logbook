@@ -84,6 +84,34 @@ const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m
       await P.reload(); await pause(2500); await P.evaluate(() => go('boards')); await pause(800); await P.click('#bdEdit'); await pause(600); assert(await P.evaluate(() => { const s = document.getElementById('bdSide').getBoundingClientRect(), g = document.getElementById('bdGrid').getBoundingClientRect(); return s.right <= g.left + 2 }), 'ancrage mémorisé');
       await P.click('#bdSide [data-p=dock]'); await pause(300);
       ok(`panneau replié (${cw} px, la grille reprend la place), ancrage gauche / droite mémorisé après rechargement`);
+      /* vrai glisser-déposer à la souris : carte de la bibliothèque → case vide de la grille (page vierge) */
+      await P.evaluate(() => { BOARDS.newBoard('Dépôt', []); BOARDS.setEdit(true) }); await pause(700);
+      const lib = async () => { await P.evaluate(() => { const b = [...document.querySelectorAll('#bdSide button')].find(x => /^Biblioth/.test(x.textContent.trim())); if (b) b.click() }); await pause(400) };
+      const dnd = async (cardIdx, fx, fy) => {
+        await lib(); const card = P.locator('#bdSide .bdcard').nth(cardIdx), cb = await card.boundingBox(), g = await P.locator('#bdGrid').boundingBox(), n0 = await P.evaluate(() => BOARDS.board().widgets.length);
+        const tx = g.x + g.width * fx, ty = g.y + g.height * fy;
+        await P.mouse.move(cb.x + cb.width / 2, cb.y + 40); await P.mouse.down(); await P.mouse.move(cb.x + cb.width / 2 - 30, cb.y + 40, { steps: 4 }); await pause(80);
+        const ghost = await P.evaluate(() => !!document.querySelector('.bdghost'));
+        await P.mouse.move(tx, ty, { steps: 14 }); await pause(120);
+        const ph = await P.evaluate(() => { const e = document.querySelector('#bdGrid .bdph'); return e && !e.classList.contains('bad') });
+        await P.mouse.up(); await pause(400);
+        const r = await P.evaluate(() => { const b = BOARDS.board(), w = b.widgets[b.widgets.length - 1], e = document.querySelector('#bdGrid .bw[data-id="' + w.id + '"]').getBoundingClientRect(); return { n: b.widgets.length, w, rect: [e.left, e.top, e.right, e.bottom], ghost: !!document.querySelector('.bdghost'), ph: !!document.querySelector('#bdGrid .bdph'), fade: document.getElementById('bdSide').classList.contains('fade') } });
+        assert(ghost && ph, 'fantôme et repère visibles pendant le glissement : ' + ghost + ph); assert.strictEqual(r.n, n0 + 1, 'un cadran ajouté');
+        assert(tx >= r.rect[0] - 2 && tx <= r.rect[2] + 2 && ty >= r.rect[1] - 2 && ty <= r.rect[3] + 2, 'le cadran est posé sous le pointeur : ' + JSON.stringify(r.rect) + ' ' + tx + ',' + ty);
+        assert(!r.ghost && !r.ph && !r.fade, 'fantôme et repère retirés après le dépôt'); return r.w.type };
+      const t1 = await dnd(0, .2, .25), t2 = await dnd(2, .6, .6);
+      /* lâcher hors de la grille : rien n'est ajouté ; lâcher sur une zone occupée : le cadran est déplacé à la case libre la plus proche (jamais superposé) */
+      { await lib(); const n0 = await P.evaluate(() => BOARDS.board().widgets.length), card = P.locator('#bdSide .bdcard').nth(1), cb = await card.boundingBox();
+        await P.mouse.move(cb.x + cb.width / 2, cb.y + 40); await P.mouse.down(); await P.mouse.move(cb.x + 10, cb.y + 100, { steps: 5 }); await P.mouse.move(300, 20, { steps: 5 }); await P.mouse.up(); await pause(300);
+        assert.strictEqual(await P.evaluate(() => BOARDS.board().widgets.length), n0, 'lâcher hors de la grille : rien d’ajouté') }
+      const ov = await P.evaluate(() => { const ws = BOARDS.board().widgets; for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) return true } return false }); assert(!ov, 'aucun chevauchement après les dépôts');
+      ok(`vrai glisser-déposer à la souris (mouse.down / move / up) : « ${t1} » et « ${t2} » déposés sous le pointeur, fantôme et repère pendant le glissement, retirés ensuite, lâcher hors grille sans effet, aucun chevauchement`);
+      /* même geste au toucher (événements tactiles réels via le protocole DevTools) quand le module l'accepte : la carte de la bibliothèque porte touch-action:pan-y, le glissé horizontal doit être pris en charge */
+      { await lib(); const cdp = await P.context().newCDPSession(P), card = P.locator('#bdSide .bdcard').nth(3), cb = await card.boundingBox(), g = await P.locator('#bdGrid').boundingBox(), n0 = await P.evaluate(() => BOARDS.board().widgets.length);
+        const tp = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+        const sx = cb.x + cb.width / 2, sy = cb.y + 40; await tp('touchStart', sx, sy); for (let i = 1; i <= 6; i++) { await tp('touchMove', sx - i * 8, sy); await pause(16) } for (let i = 1; i <= 14; i++) { await tp('touchMove', sx - 48 + (g.x + g.width * .75 - sx + 48) * i / 14, sy + (g.y + g.height * .8 - sy) * i / 14); await pause(16) } await tp('touchEnd'); await pause(500);
+        const n1 = await P.evaluate(() => BOARDS.board().widgets.length); ok(n1 === n0 + 1 ? 'glisser-déposer au toucher (DevTools touchStart / touchMove / touchEnd) : cadran déposé' : 'glisser-déposer au toucher : NON pris en charge par le module (n = ' + n1 + ')'); if (n1 !== n0 + 1) process.exitCode = 1 }
+      await P.evaluate(() => { BOARDS.delBoard(true); BOARDS.setEdit(true) }); await pause(500);
       /* glisser-déposer bibliothèque → grille toujours fonctionnel (ajout par API de glisser simulé : clic « + » de la carte) */
       const added = await P.evaluate(async () => { const b = BOARDS.board(), n0 = b.widgets.length; const c = document.querySelector('#bdSide .bdcard .ad'); if (c) c.click(); await new Promise(r => setTimeout(r, 300)); return BOARDS.board().widgets.length - n0 });
       ok('ajout depuis la bibliothèque toujours possible (' + added + ' cadran)');
