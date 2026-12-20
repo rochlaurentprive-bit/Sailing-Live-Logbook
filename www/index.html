@@ -8732,7 +8732,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.1-g';
+const APP_VERSION='4.0',APP_BUILD='40.1-h';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -13764,7 +13764,7 @@ function wxChart(d,series,o){
   const W=360,H=o.h||120,L=30,R=6,T=8,B=18,n=d.ts.length,x=i=>L+(W-L-R)*i/(n-1);
   const all=series.flatMap(s=>s.v).filter(v=>v!=null);if(!all.length)return'';
   let lo=o.min!=null?o.min:Math.min(...all),hi=o.max!=null?Math.max(o.max,Math.max(...all)):Math.max(...all);if(hi-lo<1e-6)hi=lo+1;const pad=(hi-lo)*.08;if(o.min==null)lo-=pad;hi+=pad;
-  const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;touch-action:none" data-wxc>`;
+  const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;touch-action:pan-y" data-wxc>`;
   const step=(hi-lo)/3;for(let k=0;k<=3;k++){const v=lo+step*k;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-3}" y="${y(v)+3}" text-anchor="end" font-size="8" fill="var(--mut)">${Math.abs(v)>=100?Math.round(v):v.toFixed(o.dec??0)}</text>`}
   // jours
   let last='';d.ts.forEach((t,i)=>{const dd=new Date(t),k=dd.toDateString();if(k!==last){last=k;if(i>0)s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="var(--mut)" stroke-width=".5" stroke-dasharray="2 2"/>`;s+=`<text x="${x(i)+2}" y="${H-5}" font-size="8" fill="var(--mut)">${dd.toLocaleDateString(LOC(),{weekday:'short',day:'numeric'})}</text>`}});
@@ -13846,8 +13846,13 @@ function wxWire(){
   if(!d)return;
   $$('#wxBox [data-day]').forEach(b=>b.onclick=()=>{WXV.t=d.ts[+b.dataset.day];renderWx()});
   const sl=$('#wxSl');if(sl){sl.oninput=()=>{WXV.t=d.ts[+sl.value];wxLive()};sl.onchange=()=>renderWx()}
+  const wxKeep=()=>{const tops=$$('.wxcol').map(c=>c.scrollTop);renderWx();$$('.wxcol').forEach((c,i)=>{if(tops[i]!=null)c.scrollTop=tops[i]})};   // le curseur de temps ne fait pas remonter la colonne
   $$('#wxCharts [data-wxc]').forEach(sv=>{const mv=e=>{const r=sv.getBoundingClientRect(),f=((e.clientX-r.left)/r.width*360-30)/(360-36);const i=Math.max(0,Math.min(d.ts.length-1,Math.round(f*(d.ts.length-1))));WXV.when='later';WXV.t=d.ts[i];wxLive()};
-    sv.onpointerdown=e=>{sv.setPointerCapture(e.pointerId);mv(e);sv._d=1};sv.onpointermove=e=>{if(sv._d)mv(e)};sv.onpointerup=()=>{sv._d=0;renderWx()}});
+    /* doigt : glissement vertical = défilement de la colonne (touch-action:pan-y) ; glissement horizontal ou simple toucher = curseur de temps */
+    sv.onpointerdown=e=>{sv._s={x:e.clientX,y:e.clientY};sv._d=e.pointerType==='mouse'?1:0;if(sv._d){try{sv.setPointerCapture(e.pointerId)}catch(_){}mv(e)}};
+    sv.onpointermove=e=>{if(!sv._s)return;if(!sv._d){const dx=Math.abs(e.clientX-sv._s.x),dy=Math.abs(e.clientY-sv._s.y);if(dx>8&&dx>dy*1.3){sv._d=1;try{sv.setPointerCapture(e.pointerId)}catch(_){}}else return}mv(e)};
+    sv.onpointerup=e=>{const st=sv._s;sv._s=null;if(!st)return;if(!sv._d){if(Math.abs(e.clientX-st.x)<8&&Math.abs(e.clientY-st.y)<8)mv(e);else return}sv._d=0;wxKeep()};
+    sv.onpointercancel=()=>{const was=sv._d;sv._s=null;sv._d=0;if(was)wxKeep()}});
   const lw=$('#wxLW');if(lw)lw.onchange=()=>{WXV.limW=Math.max(5,+lw.value||20);wxSave();renderWx()};
   const lh=$('#wxLH');if(lh)lh.onchange=()=>{WXV.limH=Math.max(.2,+lh.value||1.5);wxSave();renderWx()};
   const wm=$('#wxMap');if(wm)wm.onclick=()=>{go('route');if(cfg.kMap)showWindy();else alert('Renseigne la clé Windy Map Forecast dans ⚙️ Réglages.')};
@@ -18435,6 +18440,7 @@ wxs.insertBefore(wsb,wxs.firstChild);
 function wxSub(s){wsub=s;wxs.dataset.sub=s;qa('#wSub button').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s)})}
 qa('#wSub button').forEach(b=>{b.textContent=T({now:'Maintenant',tide:'Marée',cur:'Courant',fc:'Prévisions'}[b.dataset.s]);b.onclick=()=>{wxSub(b.dataset.s);scrollTo(0,0)}});
 wxSub('now');
+const wxTops={a:0,b:0,c:0};
 function wxGroup(){if(grouping||!wxb)return;grouping=true;
   try{qa('#wxBox>.wxcol').forEach(c=>{while(c.firstChild)wxb.insertBefore(c.firstChild,c);c.remove()});
     const kids=[...wxb.children];if(!kids.length)return;
@@ -18445,7 +18451,8 @@ function wxGroup(){if(grouping||!wxb)return;grouping=true;
     if(wide()&&root.classList.contains('lk-relief')){const cols={a:document.createElement('div'),b:document.createElement('div'),c:document.createElement('div')};
       for(const k in cols){cols[k].className='wxcol';cols[k].dataset.c=k;wxb.appendChild(cols[k])}
       kids.forEach(e=>cols[e.dataset.wx].appendChild(e));
-      const hasB=cols.b.children.length;cols.b.hidden=!hasB;wxb.classList.toggle('nob',!hasB)}
+      const hasB=cols.b.children.length;cols.b.hidden=!hasB;wxb.classList.toggle('nob',!hasB)
+      for(const k in cols){const c=cols[k];if(wxTops[k])c.scrollTop=wxTops[k];c.addEventListener('scroll',()=>{wxTops[k]=c.scrollTop},{passive:true})}}   // une reconstruction (curseur de temps, nouvelles données) ne fait pas remonter les colonnes
   }finally{wxObs.takeRecords();grouping=false}}
 const wxObs=new MutationObserver(()=>wxGroup());wxObs.observe(wxb,{childList:true});
 /* ---- ajustement général ---- */
