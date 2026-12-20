@@ -88,7 +88,7 @@ const FIX=path.join(__dirname,'fixtures');
   const m=[{t:t0,lat:48,lon:-4.5,sog:6},{t:t0+3600e3,lat:48.1,lon:-4.5,sog:6}];const b=tripStats({points:m,start:t0});
   return{rest:a.dist,run:b.dist}});
  T('trajet','6 NM parcourues en 1 h : distance = 6,00 NM (1/10 de degré de latitude)',Math.abs(R.run-6.0)<0.02,R.run.toFixed(3)+' NM');
- D_('trajet','1 h à l\'arrêt avec un bruit GPS de 2 m (σ), un point toutes les 5 s : distance cumulée '+R.rest.toFixed(2)+' NM au lieu de 0 (C : pas de seuil de bruit ni de filtre de sauts)',null,R.rest)}
+ D_('trajet','trajet sans marque de filtre (enregistré avant le filtre du bruit) : 1 h à l\'arrêt avec 2 m de bruit, un point toutes les 5 s : '+R.rest.toFixed(2)+' NM conservés au lieu de 0 ; le nouveau filtre (TRK, test calc-audit-dist) donne < 0,02 NM et se déclenche par le bouton « Recalculer la distance »',null,R.rest)}
 /* ---------- onglet Météo : durées en heures réelles pour un modèle à pas de 3 h (GFS) ---------- */
 {const R=await p.evaluate(()=>{const st=3*3600e3,t0=Math.floor(Date.now()/st)*st,n=60,ts=[],S={wind:[],gust:[],dir:[],temp:[],pres:[],rain:[],cloud:[],rh:[],wh:[],wp:[],wd:[],sh:[],sp:[],sd:[],s2h:[]};
   for(let i=0;i<n;i++){ts.push(t0+i*st);S.wind.push(i>=2&&i<=5?12:30);S.gust.push(15);S.dir.push(200);S.temp.push(15);S.pres.push(1015-3*i);S.rain.push(3);S.cloud.push(50);S.rh.push(70);S.wh.push(1);S.wp.push(6);S.wd.push(200);S.sh.push(0.5);S.sp.push(9);S.sd.push(200);S.s2h.push(0)}

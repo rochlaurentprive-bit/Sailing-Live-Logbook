@@ -2537,6 +2537,9 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <label>Arrêt auto : vitesse sous (nœuds)</label><input id="sStopKn" type="number" step="0.1">
     <label>Arrêt auto : durée (minutes)</label><input id="sStopMin" type="number">
     <label>Intervalle d'enregistrement (secondes)</label><input id="sInt" type="number">
+    <label>Distance du trajet : vitesse fond sous laquelle le bateau est à l'arrêt (nœuds)</label><input id="sTrkV" type="number" step="0.05" min="0.05" max="2" inputmode="decimal">
+    <label>Distance du trajet : incertitude du GPS ignorée à l'arrêt (mètres)</label><input id="sTrkU" type="number" step="1" min="3" max="100" inputmode="numeric">
+    <div class="mut">Le bruit du GPS à l'arrêt (quelques mètres, qui bougent sans cesse) n'est pas compté dans la distance : seul un déplacement net au-delà de cette incertitude, avec une vitesse fond au-dessus du seuil, l'est.</div>
     <div class="row" style="margin-top:12px"><button class="b" id="sSave">Enregistrer</button></div>
   </div></details>
   <details class="sg" data-g="pol" id="polCard" style="border-color:var(--acc)"><summary>Polaire du bateau <span class="pill" id="polBadge"></span></summary><div class="sgb">
@@ -6428,6 +6431,24 @@ VMG (fond)|VMG (over de grond)|VMG (over ground)|VMG (über Grund)|VMG (sobre el
 speedo à vérifier|speedo controleren|check the speed log|Logge prüfen|revisar la corredera
 pas de vitesse surface|geen snelheid door het water|no speed through water|keine Fahrt durchs Wasser|sin velocidad por el agua
 rendement sur vitesse fond|rendement op snelheid over de grond|performance on speed over ground|Leistung auf Basis der Fahrt über Grund|rendimiento sobre velocidad fondo
+Distance du trajet : vitesse fond sous laquelle le bateau est à l'arrêt (nœuds)|Afstand van de tocht: snelheid over de grond waaronder de boot stilligt (knopen)|Trip distance: speed over ground below which the boat is stopped (knots)|Fahrtstrecke: Fahrt über Grund, unter der das Boot als stillstehend gilt (Knoten)|Distancia del viaje: velocidad fondo por debajo de la cual el barco está parado (nudos)
+Distance du trajet : incertitude du GPS ignorée à l'arrêt (mètres)|Afstand van de tocht: GPS-onzekerheid die bij stilstand wordt genegeerd (meter)|Trip distance: GPS uncertainty ignored when stopped (metres)|Fahrtstrecke: GPS-Unsicherheit, die im Stillstand ignoriert wird (Meter)|Distancia del viaje: incertidumbre del GPS ignorada al estar parado (metros)
+Le bruit du GPS à l'arrêt (quelques mètres, qui bougent sans cesse) n'est pas compté dans la distance : seul un déplacement net au-delà de cette incertitude, avec une vitesse fond au-dessus du seuil, l'est.|De GPS-ruis bij stilstand (enkele meters die steeds bewegen) telt niet mee in de afstand: alleen een netto verplaatsing voorbij deze onzekerheid, met een snelheid boven de drempel, telt mee.|GPS noise when stopped (a few metres that keep wandering) is not counted in the distance: only a net displacement beyond this uncertainty, at a speed above the threshold, is.|Das GPS-Rauschen im Stillstand (einige Meter, die ständig wandern) zählt nicht zur Strecke: Nur eine Nettoverschiebung jenseits dieser Unsicherheit bei einer Fahrt über der Schwelle wird gezählt.|El ruido del GPS parado (unos metros que cambian sin cesar) no se cuenta en la distancia: solo un desplazamiento neto más allá de esta incertidumbre, con velocidad por encima del umbral.
+Distance sur le fond|Afstand over de grond|Distance over ground|Strecke über Grund|Distancia sobre el fondo
+distance surface (loch)|afstand door het water (log)|distance through water (log)|Distanz durchs Wasser (Logge)|distancia por el agua (corredera)
+En route|Onderweg|Underway|Unterwegs|En marcha
+À l’arrêt|Stilstaand|Stopped|Im Stillstand|Parado
+vitesse moyenne en route|gemiddelde snelheid onderweg|average speed underway|Durchschnittsfahrt unterwegs|velocidad media en marcha
+trou(s) de réception : segment direct|ontvangstgat(en): rechte lijn|reception gap(s): straight segment|Empfangslücke(n): direkte Strecke|corte(s) de recepción: tramo directo
+point(s) aberrant(s) écarté(s)|uitschieter(s) verwijderd|outlier point(s) discarded|Ausreißer entfernt|punto(s) anómalo(s) descartado(s)
+évitage(s) autour de l’ancre non compté(s)|zwaaien om het anker niet geteld|swinging at anchor not counted|Schwojen am Anker nicht gezählt|bordadas alrededor del ancla no contadas
+Ancienne valeur (bruit du GPS compté)|Oude waarde (GPS-ruis meegeteld)|Old value (GPS noise counted)|Alter Wert (GPS-Rauschen mitgezählt)|Valor anterior (ruido del GPS contado)
+Rétablir l’ancienne valeur|Oude waarde herstellen|Restore the old value|Alten Wert wiederherstellen|Restablecer el valor anterior
+Cette distance additionne tous les points, y compris le bruit du GPS à l’arrêt.|Deze afstand telt alle punten op, ook de GPS-ruis bij stilstand.|This distance adds up every point, including GPS noise when stopped.|Diese Strecke addiert alle Punkte, auch das GPS-Rauschen im Stillstand.|Esta distancia suma todos los puntos, incluido el ruido del GPS parado.
+Recalculer la distance (filtre du bruit)|Afstand herberekenen (ruisfilter)|Recalculate the distance (noise filter)|Strecke neu berechnen (Rauschfilter)|Recalcular la distancia (filtro de ruido)
+Distance surface (loch)|Afstand door het water (log)|Distance through water (log)|Distanz durchs Wasser (Logge)|Distancia por el agua (corredera)
+Temps en route|Tijd onderweg|Time underway|Zeit unterwegs|Tiempo en marcha
+Temps à l’arrêt|Tijd stilstaand|Time stopped|Zeit im Stillstand|Tiempo parado
 // @@/BOARDS-RAW
 `;
   const EX=new Map(),PAT=[];
@@ -7340,12 +7361,12 @@ function enStats(t){
 function snapshot(){
   return{t:NOW(),lat:D.lat,lon:D.lon,sog:D.sog,cog:D.cog,tws:fresh('tws')?D.tws:null,twa:fresh('twa')?D.twa:null,
     aws:fresh('aws')?D.aws:null,awa:fresh('awa')?D.awa:null,depth:fresh('depth')?D.depth:null,rpm:fresh('rpm')?D.rpm:null,
-    engT:fresh('engT')?D.engT:null,bat:Object.values(D.bats)[0]?.v??null,stw:fresh('stw')?D.stw:null,roll:fresh('roll')?D.roll:null,...enSnap()};
+    engT:fresh('engT')?D.engT:null,bat:Object.values(D.bats)[0]?.v??null,stw:fresh('stw')?D.stw:null,roll:fresh('roll')?D.roll:null,...(window.ANCHOR&&ANCHOR.on?{an:1}:{}),...enSnap()};
 }
 function startTrip(auto,dep){
   if(cur)return;
   if(!auto)try{window.ANCHOR&&ANCHOR.tripStart&&ANCHOR.tripStart()}catch(e){}   // départ manuel : la veille au mouillage s'arrête
-  cur={id:uid(),name:'',auto:!!auto,open:true,start:NOW(),end:null,crew:'',points:[],log:[],demo:cfg.src==='demo',dep:dep||{}};
+  cur={id:uid(),name:'',auto:!!auto,open:true,start:NOW(),end:null,crew:'',points:[],log:[],demo:cfg.src==='demo',dep:dep||{},flt:1};
   try{if(!cur.dep.lvA){const a=depAuto();if(Object.keys(a).length)cur.dep.lvA=a}}catch(e){}
   cur.name=(cfg.src==='demo'?'Navigation démo du ':'Navigation du ')+new Date(NOW()).toLocaleDateString(LOC());
   lastPt=0;idleCnt=0;lastLog=0;db.put('trips',cur);updateRecUI();addLog('start');
@@ -7359,6 +7380,8 @@ async function endTrip(){
   if(cur.points.length<2){await db.del('trips',cur.id)}else await db.put('trips',cur);
   cur=null;updateRecUI();renderTrips();renderStats();
 }
+/* à l'arrêt (vitesse fond lissée sous 80 % du seuil), un point par minute au lieu d'un toutes les 10 s : plus de nuage de points autour de l'ancre */
+function ptIv(sog){if(!cur||!cur.flt||sog>=TRK.vmin()*0.8)return cfg.interval;const p=cur.points,n=p.length;if(n<3)return cfg.interval;let a=0;for(let i=n-3;i<n;i++)a+=p[i].sog||0;return a/3<TRK.vmin()*0.8?Math.max(cfg.interval,60):cfg.interval}
 let lastTick=0;
 function tick(){
   const now=NOW(),dt=lastTick?Math.min(120,(now-lastTick)/1000):1;lastTick=now;   // durée réelle écoulée (s)
@@ -7369,7 +7392,7 @@ function tick(){
     else if(!cur){
       if(sog>=cfg.startKn){moveCnt+=dt;if(moveCnt>=cfg.startSec)startTrip(true)}else moveCnt=0;
     }else{
-      if(now-lastPt>=cfg.interval*1000){cur.points.push(snapshot());lastPt=now}
+      if(now-lastPt>=ptIv(sog)*1000){cur.points.push(snapshot());lastPt=now}
       if(now-lastSave>30000){db.put('trips',cur);lastSave=now}
       if(sog<cfg.stopKn){idleCnt+=dt;if(idleCnt>=cfg.stopMin*60&&cur.auto)endTrip()}else idleCnt=0;
     }
@@ -7395,6 +7418,79 @@ function hav(a,b){
   const x=Math.sin(dLat/2)**2+Math.cos(a.lat*D2R)*Math.cos(b.lat*D2R)*Math.sin(dLon/2)**2;
   return 2*R*Math.asin(Math.sqrt(x));
 }
+/* ---------- Distance d'un trajet : filtre du bruit GPS à l'arrêt ----------
+   Un récepteur GPS immobile « bouge » de quelques mètres : additionner les segments entre points voisins compte ce bruit
+   (≈ 1,35 NM par heure au mouillage avec 2 m de bruit, mesuré par l'audit des calculs). Le filtre combine :
+   (i)  vitesse fond lissée : sous le seuil (0,3 nd par défaut, réglable), le bateau est à l'arrêt ;
+   (ii) déplacement net par rapport à un point d'ancrage glissant : tant que la position lissée ne s'éloigne pas de plus que
+        l'incertitude du GPS (15 m par défaut, réglable, relevée à 5,5 écarts-types du bruit mesuré si celui-ci est plus grand),
+        rien n'est compté ; on compte alors le déplacement net depuis l'ancrage, puis ∫ vitesse fond · dt tant que le bateau avance ;
+   (iii) rejet des points aberrants : vitesse implicite > 2 × la vitesse plausible (saut de 2 NM, multitrajet) ;
+   (iv) pas de distance pendant la veille au mouillage (points marqués « an ») ni pour un bateau qui tourne autour de son ancre ;
+   (v)  trou de réception (> 2 min) : segment direct, signalé (« gaps »).
+   Distance surface (loch) = ∫ vitesse surface · dt pendant le déplacement. Vitesse moyenne = distance / temps en route. */
+const TRK=(()=>{
+  const NM=1852,vmin=()=>Math.max(0.05,Math.min(2,+cfg.trkVmin||0.3)),unc=()=>Math.max(3,Math.min(100,+cfg.trkUnc||15));
+  const fin=x=>typeof x==='number'&&isFinite(x);
+  function calc(P,o){
+    o=o||{};const vm=o.vmin||vmin(),U=o.unc||unc(),cr=o.cruise||cfg.cruise||6;
+    const R={dist:0,distRaw:0,distSurf:null,tMove:0,tIdle:0,gaps:0,rej:0,jumps:0,swing:0,n:P.length};
+    if(!P||P.length<2)return R;
+    for(let i=1;i<P.length;i++)if(fin(P[i].lat)&&fin(P[i-1].lat))R.distRaw+=hav(P[i-1],P[i]);
+    /* 1. rejet des points aberrants */
+    const A=[];let last=null,bad=0;
+    for(const q0 of P){if(!fin(q0.lat)||!fin(q0.lon))continue;let q=q0;
+      if(!last){A.push(q);last=q;continue}
+      const dt=(q.t-last.t)/1000;if(dt<=0)continue;
+      const d=hav(last,q)*NM,V=d/NM/(dt/3600),pl=Math.max(last.sog||0,q.sog||0,cr,5);
+      if(V>2*pl&&d>Math.max(5*U,50)){if(bad<5){R.rej++;bad++;continue}q=Object.assign({},q,{jump:1});R.jumps++}
+      bad=0;A.push(q);last=q}
+    if(A.length<2)return R;
+    /* 2. parcours : ancrage glissant en mètres locaux autour du premier point */
+    const lat0=A[0].lat,lon0=A[0].lon,kx=Math.cos(lat0*D2R),X=q=>dLon(q.lon-lon0)*60*NM*kx,Y=q=>(q.lat-lat0)*60*NM;
+    let st='I',Cm={x:X(A[0]),y:Y(A[0]),n:1,sxx:0,tl:A[0].t,rs:0},win=[A[0]],low=0,mk=null,stwOn=false,dS=0,lastM=null;
+    const wm=()=>{let x=0,y=0;win.forEach(w=>{x+=X(w);y+=Y(w)});return{x:x/win.length,y:y/win.length}};
+    const sbarOf=()=>{ // vitesse fond lissée sur la fenêtre (pondérée par le temps) ; à défaut, vitesse déduite des positions
+      let sw=0,sv=0,n=0;for(let i=0;i+1<win.length;i++){const w=Math.min((win[i+1].t-win[i].t)/1000,60);if(fin(win[i].sog)){sw+=w;sv+=w*(win[i].sog+(fin(win[i+1].sog)?win[i+1].sog:win[i].sog))/2;n++}}
+      if(n)return sv/sw;const a=win[0],b=win[win.length-1],dt=(b.t-a.t)/3600000;return dt>0?hav(a,b)/dt:0};
+    const sigma=()=>{ // bruit de position (m, par axe) : écart autour de la fenêtre, ou de l'ancrage s'il a assez de points
+      const m=wm();let s=0;win.forEach(w=>{s+=(X(w)-m.x)**2+(Y(w)-m.y)**2});const sw=win.length>2?Math.sqrt(s/(2*(win.length-1))):0,sc=Cm.n>=8?Math.sqrt(Cm.sxx/(2*(Cm.n-1))):0;return Math.max(sw,sc,U/3)};
+    const TH=()=>Math.max(U,5.5*sigma()*Math.sqrt(1/win.length+1/Cm.n),1.3*Cm.rs);
+    const reanchor=(m,q,rs)=>{Cm={x:m.x,y:m.y,n:1,sxx:0,tl:q.t,rs:rs||0};lastM=null};
+    const newMk=(q,m,d,tm,ds)=>({t0:q.t,x0:m.x,y0:m.y,d:d||0,tm:tm||0,ds:ds||0,x1:m.x,x2:m.x,y1:m.y,y2:m.y});
+    /* bateau qui tourne autour de son ancre : beaucoup de chemin, étendue faible (< 150 m et < 60 % du chemin) à vitesse < 1,5 nd ; la fenêtre est alors comptée à l'arrêt */
+    const swingCheck=(q,m,sb,final)=>{if(!mk)return false;const ext=Math.hypot(mk.x2-mk.x1,mk.y2-mk.y1);
+      if(sb<1.5&&ext<150&&ext<0.6*mk.d*NM){R.dist-=mk.d;R.tMove-=mk.tm;R.tIdle+=mk.tm;dS-=mk.ds;R.swing++;st='I';reanchor(m,q,Math.max(U,ext/2));mk=null;low=0;return true}return false};
+    for(let i=1;i<A.length;i++){const p=A[i-1],q=A[i],dt=(q.t-p.t)/1000;
+      win.push(q);while(win.length>2&&q.t-win[0].t>60000)win.shift();
+      if(q.an||p.an||q.jump){R.tIdle+=dt;st='I';win=[q];reanchor({x:X(q),y:Y(q)},q);mk=null;low=0;continue}
+      if(dt>120){ // trou de réception : segment direct s'il est significatif
+        const d=hav(p,q)*NM,V=d/NM/(dt/3600);win=[q];
+        if(d>Math.max(2*U,25)){R.dist+=d/NM;R.gaps++;if(V>=vm){R.tMove+=dt;st='M'}else{R.tIdle+=dt;st='I'}reanchor({x:X(q),y:Y(q)},q);mk=st==='M'?newMk(q,{x:X(q),y:Y(q)},0,0,0):null;low=0}
+        else{R.tIdle+=dt;st='I';reanchor({x:X(q),y:Y(q)},q);mk=null;low=0}
+        continue}
+      const sb=sbarOf(),m=wm();
+      if(st==='I'){
+        const th=TH(),dx=m.x-Cm.x,dy=m.y-Cm.y;
+        if(Math.hypot(dx,dy)>th&&sb>=vm){ // sortie de l'ancrage : on compte le déplacement net depuis l'ancrage
+          const d=Math.hypot(X(q)-Cm.x,Y(q)-Cm.y),tm=Math.min((q.t-Cm.tl)/1000,sb>0?d/NM/sb*3600:dt);R.dist+=d/NM;R.tMove+=tm;R.tIdle+=Math.max(0,dt-tm);
+          let ds=0;const sw=win.filter(w=>fin(w.stw));if(sw.length){ds=sw.reduce((a,w)=>a+w.stw,0)/sw.length*tm/3600;dS+=ds;stwOn=true}
+          st='M';low=0;lastM=m;mk=newMk(q,m,d/NM,tm,ds)}
+        else{R.tIdle+=dt;if(sb<vm&&Math.hypot(X(q)-Cm.x,Y(q)-Cm.y)<th){Cm.n++;const nx=Cm.x+(X(q)-Cm.x)/Cm.n,ny=Cm.y+(Y(q)-Cm.y)/Cm.n;Cm.sxx+=(X(q)-Cm.x)*(X(q)-nx)+(Y(q)-Cm.y)*(Y(q)-ny);Cm.x=nx;Cm.y=ny;Cm.tl=q.t}}
+      }else{ // en route : ∫ vitesse fond · dt (Doppler) ; sans vitesse fond, déplacement de la position lissée
+        const sg=fin(p.sog)&&fin(q.sog)?(p.sog+q.sog)/2:null,seg=sg!=null?sg*dt/3600:(lastM?Math.hypot(m.x-lastM.x,m.y-lastM.y)/NM:hav(p,q));lastM=m;
+        let ds=0;if(fin(p.stw)&&fin(q.stw)){ds=(p.stw+q.stw)/2*dt/3600;stwOn=true}
+        R.dist+=seg;R.tMove+=dt;dS+=ds;
+        if(mk){mk.d+=seg;mk.tm+=dt;mk.ds+=ds;mk.x1=Math.min(mk.x1,m.x);mk.x2=Math.max(mk.x2,m.x);mk.y1=Math.min(mk.y1,m.y);mk.y2=Math.max(mk.y2,m.y)}
+        if(sb<0.8*vm)low+=dt;else low=0;
+        if(low>=60){st='I';reanchor(m,q);mk=null;low=0}
+        else if(mk&&q.t-mk.t0>=900000){if(!swingCheck(q,m,sb))mk=newMk(q,m)}}
+    }
+    if(st==='M'&&mk&&A[A.length-1].t-mk.t0>=180000){const q=A[A.length-1];swingCheck(q,wm(),sbarOf(),true)}
+    R.dist=Math.max(0,R.dist);R.distSurf=stwOn?dS:null;R.tMove=Math.max(0,R.tMove);return R}
+  const cache=new WeakMap();
+  const of=t=>{const p=t.points,n=p.length,k=n+'|'+(n?p[n-1].t:0)+'|'+vmin()+'|'+unc()+'|'+(cfg.cruise||6),c=cache.get(t);if(c&&c.k===k)return c.r;const r=calc(p);cache.set(t,{k,r});return r};
+  return{calc,of,vmin,unc}})();
 function tripStats(t){
   const p=t.points;let dist=0,eng=0,maxS=0,maxW=0,sumS=0;
   for(let i=0;i<p.length;i++){
@@ -7406,8 +7502,9 @@ function tripStats(t){
     sumS+=p[i].sog||0;
   }
   const end=t.end||(p.length?p[p.length-1].t:t.start);
-  const dur=(end-t.start)/1000;
-  return{dist,eng,maxS,maxW,dur,avg:p.length?sumS/p.length:0,n:p.length};
+  const dur=(end-t.start)/1000,res={dist,distRaw:dist,eng,maxS,maxW,dur,avg:p.length?sumS/p.length:0,n:p.length,tMove:null};
+  if(t.flt&&p.length>1){const f=TRK.of(t);Object.assign(res,{dist:f.dist,distSurf:f.distSurf,tMove:f.tMove,tIdle:Math.max(0,dur-f.tMove),gaps:f.gaps,rej:f.rej,swing:f.swing,flt:true,avg:f.tMove>60?f.dist/(f.tMove/3600):0})}
+  return res;
 }
 const fmtDur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+' h '+String(m).padStart(2,'0')};
 const fmtDT=t=>new Date(t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -8626,6 +8723,16 @@ async function renderTrips(){
     <div class="mut"><b style="color:var(--tx)">${num(s.dist)} NM</b> · moy ${num(s.avg)} nds · max ${num(s.maxS)} nds</div></div></div>`}).join('');
   $$('.trip').forEach(e=>e.onclick=()=>showTrip(e.dataset.id));
 }
+function tripDistInfo(t,s){
+  let h='';
+  if(s.flt){
+    h+=`<div class="mut" id="tDistInfo">${esc(tr('Distance sur le fond'))} ${num(s.dist)} NM${s.distSurf!=null?' · '+esc(tr('distance surface (loch)'))+' '+num(s.distSurf)+' NM':''}</div>
+     <div class="mut">${esc(tr('En route'))} ${fmtDur(s.tMove)} · ${esc(tr('À l’arrêt'))} ${fmtDur(s.tIdle)} · ${esc(tr('vitesse moyenne en route'))} ${num(s.avg)} ${esc(tr('nds'))}</div>`;
+    if(s.gaps||s.rej||s.swing)h+=`<div class="mut">${[s.gaps?s.gaps+' '+tr('trou(s) de réception : segment direct'):'',s.rej?s.rej+' '+tr('point(s) aberrant(s) écarté(s)'):'',s.swing?s.swing+' '+tr('évitage(s) autour de l’ancre non compté(s)'):''].filter(Boolean).map(esc).join(' · ')}</div>`;
+    if(t.dist0!=null)h+=`<div class="mut" id="tDist0">${esc(tr('Ancienne valeur (bruit du GPS compté)'))} : ${num(t.dist0)} NM</div><div class="row noprint"><button class="b sec" id="tRevert" type="button">${esc(tr('Rétablir l’ancienne valeur'))}</button></div>`;
+  }else if(t.points&&t.points.length>1){
+    h+=`<div class="mut" id="tDistOld">${esc(tr('Cette distance additionne tous les points, y compris le bruit du GPS à l’arrêt.'))}</div><div class="row noprint"><button class="b sec" id="tRecalc" type="button">${esc(tr('Recalculer la distance (filtre du bruit)'))}</button></div>`}
+  return h}
 async function showTrip(id){
   const trips=await db.all('trips');const t=(cur&&cur.id===id)?cur:trips.find(x=>x.id===id);if(!t)return;
   openTrip=id;const s=tripStats(t),S=logSec(),F=logFields();
@@ -8646,6 +8753,7 @@ async function showTrip(id){
   ${depBlock(t)}
   <div class="card"><input id="tName" value="${esc(t.name)}" title="${esc(t.name)}" aria-label="Nom du trajet" maxlength="80" style="font:600 19px var(--num);text-overflow:ellipsis">
    <div class="lb-h"><div><span class="big">${num(s.dist)}</span><small>NM</small></div><div><span class="big">${fmtDur(s.dur)}</span></div></div>
+   ${tripDistInfo(t,s)}
    <div class="mut">Départ ${fmtDT(t.start)}${t.end?' · Arrivée '+fmtDT(t.end):' · en cours'}</div>
    <label>Équipage / remarques</label><textarea id="tCrew" rows="2" placeholder="Skipper, équipiers…" style="resize:vertical;min-height:64px">${esc(t.crew)}</textarea>
    ${S.stats?`<div class="rings"><div class="rg"><div class="r" style="--p:${pct(s.avg,Math.max(1,s.maxS))}"><b>${num(s.avg)}</b></div><small>vitesse moy. (max ${num(s.maxS)} nds)</small></div>
@@ -8664,6 +8772,9 @@ async function showTrip(id){
   ${(()=>{const rows=[];let next=t.start;t.points.forEach(p=>{if(p.t>=next){rows.push(p);next=p.t+3600000}});return rows.map(p=>`<tr><td>${fmtT(p.t)}</td><td>${fmtPos(p.lat,p.lon)}</td><td>${aT(p.cog)}</td><td>${num(p.sog)}</td><td>${p.tws!=null?num(p.tws,0)+' nds':'--'}</td><td>${p.depth!=null?num(p.depth):'--'}</td></tr>`).join('')})()}</table></div></details>
   </div></div>
   <div class="row noprint tdBot"><button class="b sec" id="tGpx">GPX</button><button class="b sec" id="tCsv">CSV trace</button><button class="b sec" id="tLog">CSV journal</button><button class="b sec" id="tXlsx">Excel</button><button class="b sec" id="tPdf">PDF</button><button class="b sec" id="tPrint">Imprimer</button><button class="b red" id="tDel">Supprimer</button></div>`;
+  {const rc=$('#tRecalc'),rv=$('#tRevert');
+   if(rc)rc.onclick=async()=>{t.dist0=s.dist;t.flt=1;await db.put('trips',t);showTrip(id)};
+   if(rv)rv.onclick=async()=>{delete t.flt;delete t.dist0;await db.put('trips',t);showTrip(id)}}
   $('#tBack').onclick=()=>{openTrip=null;$('#tripDetail').classList.add('hide');$('#tripList').classList.remove('hide');renderTrips()};
   $('#tName').onchange=async e=>{const o=t.name;t.name=e.target.value;await db.put('trips',t);if(o!==t.name)audit('trip_edit',t,null,[{label:'Nom du trajet',from:o,to:t.name,text:true}])};
   $('#tCrew').onchange=async e=>{const o=t.crew||'';t.crew=e.target.value;await db.put('trips',t);if(o!==t.crew)audit('trip_edit',t,null,[{label:'Équipage / remarques',from:o||null,to:t.crew||null,text:true}])};
@@ -11489,7 +11600,7 @@ function loadSettings(){
   $('#sBoat').value=cfg.boat;$('#sSrc').value=cfg.src;$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
   $('#sDemoSpd').value=String(cfg.demoSpeed||1);buildLogCfg();updDemoBar();
   $('#sNoGo').value=cfg.noGo;$('#sYdHost').value=cfg.ydHost;$('#sYdPort').value=cfg.ydPort;$('#sAwake').checked=!!cfg.awake;$('#sCerbo').value=cfg.cerbo||'';$('#alOn').checked=cfg.alOn!==false;$('#seaD1').value=cfg.seaD1||1;$('#enAh').value=cfg.batAh||'';$('#enRes').value=cfg.reserve!=null?cfg.reserve:'';$('#enWc').value=cfg.solWc||'';$('#seaM1').value=cfg.seaM1||4;$('#seaD2').value=cfg.seaD2||31;$('#seaM2').value=cfg.seaM2||10;$('#seaAuto').checked=cfg.seasonAuto!==false;$('#alSoc').value=cfg.alSoc!=null?cfg.alSoc:'';$('#alFuel').value=cfg.alFuel!=null?cfg.alFuel:'';$('#alWater').value=cfg.alWater!=null?cfg.alWater:'';$('#alTemp').value=cfg.alTemp!=null?cfg.alTemp:'';$('#b3Sail').checked=cfg.b3sail!==false;$('#b3Wake').checked=cfg.b3wake!==false;['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).checked=cfg[k]!==false);$('#lnMin').value=cfg.lnMin||30;$('#map3dCb').checked=M3D;$('#sAvoid').checked=cfg.avoidLand!==false;$('#sMinDepth').value=cfg.minDepth??3;$('#sHapLvl').value=String(cfg.hapLvl!=null?cfg.hapLvl:(cfg.haptic===false?0:2));$('#sCruise').value=cfg.cruise;$('#sHeel').value=cfg.heelAlert||25;$('#sKPoint').value=cfg.kPoint;$('#sKMap').value=cfg.kMap;
-  $('#sStartKn').value=cfg.startKn;$('#sStartSec').value=cfg.startSec;$('#sStopKn').value=cfg.stopKn;$('#sStopMin').value=cfg.stopMin;$('#sInt').value=cfg.interval;
+  $('#sStartKn').value=cfg.startKn;$('#sStartSec').value=cfg.startSec;$('#sStopKn').value=cfg.stopKn;$('#sStopMin').value=cfg.stopMin;$('#sInt').value=cfg.interval;$('#sTrkV').value=cfg.trkVmin||0.3;$('#sTrkU').value=cfg.trkUnc||15;
 }
 ['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).onchange=e=>{cfg[k]=e.target.checked;saveCfg();scheduleDraw()});$('#sNoGo').onchange=e=>{cfg.noGo=Math.max(0,Math.min(80,+e.target.value||0));e.target.value=cfg.noGo;saveCfg();try{updDials()}catch(_){}};
 $('#lnMin').onchange=e=>{cfg.lnMin=Math.max(5,+e.target.value||30);saveCfg();scheduleDraw()};
@@ -11509,7 +11620,7 @@ $('#sSave').onclick=()=>{
    ydHost:$('#sYdHost').value.trim()||DEF.ydHost,ydPort:+$('#sYdPort').value||DEF.ydPort,awake:$('#sAwake').checked,cerbo:$('#sCerbo').value.trim(),alOn:$('#alOn').checked,seaD1:Math.min(31,Math.max(1,+$('#seaD1').value||1)),batAh:+$('#enAh').value||null,reserve:$('#enRes').value===''?null:+$('#enRes').value,solWc:+$('#enWc').value||null,seaM1:+$('#seaM1').value||4,seaD2:Math.min(31,Math.max(1,+$('#seaD2').value||31)),seaM2:+$('#seaM2').value||10,seasonAuto:$('#seaAuto').checked,alSoc:$('#alSoc').value===''?null:+$('#alSoc').value,alFuel:$('#alFuel').value===''?null:+$('#alFuel').value,alWater:$('#alWater').value===''?null:+$('#alWater').value,alTemp:$('#alTemp').value===''?null:+$('#alTemp').value,b3sail:$('#b3Sail').checked,b3wake:$('#b3Wake').checked,avoidLand:$('#sAvoid').checked,minDepth:Math.max(0,+$('#sMinDepth').value||0),
    cruise:+$('#sCruise').value||DEF.cruise,heelAlert:Math.max(10,Math.min(45,+$('#sHeel').value||25)),kPoint:$('#sKPoint').value.trim(),kMap:$('#sKMap').value.trim(),
    startKn:+$('#sStartKn').value||DEF.startKn,startSec:+$('#sStartSec').value||DEF.startSec,
-   stopKn:+$('#sStopKn').value||DEF.stopKn,stopMin:+$('#sStopMin').value||DEF.stopMin,interval:Math.max(1,+$('#sInt').value||DEF.interval)};
+   stopKn:+$('#sStopKn').value||DEF.stopKn,stopMin:+$('#sStopMin').value||DEF.stopMin,interval:Math.max(1,+$('#sInt').value||DEF.interval),trkVmin:Math.max(0.05,Math.min(2,+$('#sTrkV').value||0.3)),trkUnc:Math.max(3,Math.min(100,Math.round(+$('#sTrkU').value||15)))};
   localStorage.setItem('cfg',JSON.stringify(cfg));loadSettings();startSource();go('live');
 };
 $('#bExport').onclick=async()=>{
@@ -14500,7 +14611,7 @@ M('polarPct','perf','Rendement polaire','pct',0,0,120,()=>{const p=POLAR_LEARN&&
 M('polarTgt','perf','Vitesse cible (polaire)','speed',1,0,15,()=>{const p=POLAR_LEARN&&POLAR_LEARN.target();return fin(p)?p:null});
 M('sogAvg','perf','Vitesse fond moyenne (10 min)','speed',1,0,15,()=>{const a=H.agg('sog',600000);return a&&a.n>=3?a.avg:null});
 M('sogMax','perf','Vitesse fond maximale (session)','speed',1,0,20,()=>SESS.maxSog>0?SESS.maxSog:null);
-M('tripAvg','perf','Vitesse moyenne du trajet','speed',1,0,15,()=>{if(!cur||!cur.points||cur.points.length<2)return null;const s=tripStats(cur);return s.dur>60&&s.dist>0?s.dist/(s.dur/3600):null});
+M('tripAvg','perf','Vitesse moyenne du trajet','speed',1,0,15,()=>{if(!cur||!cur.points||cur.points.length<2)return null;const s=tripStats(cur),d=s.tMove!=null?s.tMove:s.dur;return d>60&&s.dist>0?s.dist/(d/3600):null});
 M('curAxis','perf','Courant dans l’axe (fond − surface)','speed',1,-4,4,()=>fr('sog')&&fr('stw')?D.sog-D.stw:null,{def:'bar'});
 /* — Cap et navigation — */
 M('hdg','nav','Cap compas','ang',0,0,360,()=>val('hdg'),{circ:'n',def:'rose'});
@@ -15819,6 +15930,12 @@ HELP.push([["VMG au vent : vitesse surface ou vitesse fond ?","VMG naar de wind:
  ["Le VMG au vent est la part de ta vitesse qui te rapproche (au près) ou t’éloigne (au portant) de la direction du vent : vitesse × cosinus de l’angle du vent vrai. L’appli le calcule sur la vitesse surface (celle du speedo), car la polaire du bateau, elle aussi, se lit en vitesse surface : VMG et polaire parlent alors de la même vitesse. Sur la vitesse fond, un courant porteur ferait croire à un bon VMG que le bateau ne fait pas dans l’eau, et un courant contraire l’inverse. Le glossaire B&G décrit de la même façon le VMG au vent (exemple : 45° du vent à 10 nœuds donne environ 7 nœuds) avec la vitesse du bateau dans l’eau (bandg.com/glossary).","De VMG naar de wind is het deel van je snelheid dat je naar de wind toe brengt (aan de wind) of ervan weg (voor de wind): snelheid × cosinus van de ware windhoek. De app rekent met de snelheid door het water (die van de log), omdat ook de poolcurve van de boot in snelheid door het water wordt gelezen: VMG en polair gaan dan over dezelfde snelheid. Met de snelheid over de grond zou een gunstige stroom een goede VMG suggereren die de boot in het water niet haalt, en een tegenstroom het omgekeerde. De B&G-woordenlijst beschrijft de VMG naar de wind op dezelfde manier (voorbeeld: 45° van de wind bij 10 knopen geeft ongeveer 7 knopen) met de snelheid van de boot door het water (bandg.com/glossary).","Upwind/downwind VMG is the part of your speed that takes you towards (upwind) or away from (downwind) the wind: speed × cosine of the true wind angle. The app computes it on speed through water (the log), because the boat’s polar is also read in speed through water: VMG and polar then talk about the same speed. On speed over ground, a favourable current would suggest a good VMG the boat is not making through the water, and a foul current the opposite. The B&G glossary describes wind VMG the same way (example: 45° off the wind at 10 knots gives about 7 knots) using the boat speed through the water (bandg.com/glossary).","Das VMG am Wind ist der Teil deiner Fahrt, der dich dem Wind entgegen (am Wind) oder davon weg (vor dem Wind) bringt: Fahrt × Kosinus des wahren Windwinkels. Die App rechnet mit der Fahrt durchs Wasser (der Logge), weil auch die Polare des Boots in Fahrt durchs Wasser gelesen wird: VMG und Polare meinen dann dieselbe Fahrt. Mit der Fahrt über Grund würde ein mitlaufender Strom ein gutes VMG vortäuschen, das das Boot im Wasser nicht macht, ein Gegenstrom das Gegenteil. Das B&G-Glossar beschreibt das VMG am Wind ebenso (Beispiel: 45° zum Wind bei 10 Knoten ergibt rund 7 Knoten) mit der Bootsgeschwindigkeit durchs Wasser (bandg.com/glossary).","El VMG al viento es la parte de tu velocidad que te acerca (ceñida) o te aleja (empopada) de la dirección del viento: velocidad × coseno del ángulo del viento verdadero. La app lo calcula con la velocidad por el agua (la de la corredera), porque la polar del barco también se lee en velocidad por el agua: VMG y polar hablan entonces de la misma velocidad. Con la velocidad fondo, una corriente a favor haría creer en un buen VMG que el barco no hace en el agua, y una corriente en contra lo contrario. El glosario de B&G describe el VMG al viento igual (ejemplo: 45° del viento a 10 nudos da unos 7 nudos) con la velocidad del barco por el agua (bandg.com/glossary)."],
  ["Si la vitesse surface manque ou est périmée, l’appli ne reste pas silencieuse : le VMG est calculé sur la vitesse fond, écrit « VMG (fond) » avec la raison (« pas de vitesse surface »), et l’unité porte « (fond) ». Si le speedo semble bloqué (vitesse surface presque nulle alors que tu avances à 1,5 nœud ou plus, avec au moins 6 nœuds de vent ou le moteur en marche, pendant plus d’une minute), l’appli affiche « speedo à vérifier » et bascule de la même façon ; le rendement polaire suit la même règle (« rendement sur vitesse fond »). Cette vérification ne détecte pas un speedo qui lit faux sans être à zéro. Le VMG vers la marque (ou VMC) reste, lui, calculé sur la vitesse fond, car il mesure ton rapprochement du point sur le fond : ne confonds pas les deux affichages.","Ontbreekt de snelheid door het water of is ze verouderd, dan zwijgt de app niet: de VMG wordt over de grond berekend, staat als « VMG (over de grond) » met de reden (« geen snelheid door het water »), en de eenheid draagt « (grond) ». Lijkt de log vast te zitten (snelheid door het water bijna nul terwijl je 1,5 knoop of meer vaart, met minstens 6 knopen wind of draaiende motor, langer dan een minuut), dan toont de app « speedo controleren » en schakelt op dezelfde manier over; het poolrendement volgt dezelfde regel (« rendement op snelheid over de grond »). Deze controle ziet geen log die verkeerd maar niet nul meet. De VMG naar de boei (of VMC) blijft over de grond berekend, omdat ze meet hoe je het punt op de grond nadert: verwar beide weergaven niet.","If speed through water is missing or stale, the app does not stay silent: the VMG is computed on speed over ground, written “VMG (over ground)” with the reason (“no speed through water”), and the unit carries “(ground)”. If the log seems stuck (speed through water close to zero while you are making 1.5 knots or more over the ground, with at least 6 knots of wind or the engine running, for over a minute), the app shows “check the speed log” and falls back in the same way; polar performance follows the same rule (“performance on speed over ground”). This check cannot detect a log that reads wrong without being zero. VMG to the mark (or VMC) remains computed on speed over ground, since it measures how fast you close on the point over the ground: do not mix up the two displays.","Fehlt die Fahrt durchs Wasser oder ist sie veraltet, bleibt die App nicht stumm: Das VMG wird über Grund gerechnet, als „VMG (über Grund)“ mit dem Grund („keine Fahrt durchs Wasser“) angezeigt, und die Einheit trägt „(Grund)“. Scheint die Logge festzuhängen (Fahrt durchs Wasser fast null, während du über Grund 1,5 Knoten oder mehr machst, bei mindestens 6 Knoten Wind oder laufendem Motor, länger als eine Minute), zeigt die App „Logge prüfen“ und weicht ebenso aus; die Polarleistung folgt derselben Regel („Leistung auf Basis der Fahrt über Grund“). Die Prüfung erkennt keine Logge, die falsch, aber nicht null anzeigt. Das VMG zur Marke (oder VMC) bleibt über Grund gerechnet, weil es misst, wie schnell du dich dem Punkt über Grund näherst: Verwechsle die beiden Anzeigen nicht.","Si falta la velocidad por el agua o está caducada, la app no calla: el VMG se calcula con la velocidad fondo, se escribe «VMG (sobre el fondo)» con el motivo («sin velocidad por el agua») y la unidad lleva «(fondo)». Si la corredera parece atascada (velocidad por el agua casi nula mientras avanzas 1,5 nudos o más sobre el fondo, con al menos 6 nudos de viento o el motor en marcha, durante más de un minuto), la app muestra «revisar la corredera» y cambia igual; el rendimiento polar sigue la misma regla («rendimiento sobre velocidad fondo»). Esta comprobación no detecta una corredera que mide mal sin estar a cero. El VMG a la baliza (o VMC) sigue calculándose con la velocidad fondo, porque mide cuánto te acercas al punto sobre el fondo: no confundas las dos pantallas."]
 ]]);
+/* aide : distance du trajet filtrée */
+HELP.push([["Distance du trajet et bruit du GPS à l’arrêt","Afstand van de tocht en GPS-ruis bij stilstand","Trip distance and GPS noise when stopped","Fahrtstrecke und GPS-Rauschen im Stillstand","Distancia del viaje y ruido del GPS parado"],[
+ ["Un GPS immobile n’est jamais parfaitement immobile : sa position « tremble » de quelques mètres. Additionner tous les petits segments comptait ce tremblement comme du chemin parcouru : environ 1,35 NM par heure au mouillage avec seulement 2 m de bruit, bien plus avec un GPS moins bon. Ce n’est plus le cas pour les nouveaux trajets.","Een stilliggende GPS ligt nooit helemaal stil: de positie « trilt » enkele meters. Alle kleine stukjes optellen telde die trilling als afgelegde weg: ongeveer 1,35 NM per uur voor anker met slechts 2 m ruis, veel meer met een slechtere GPS. Voor nieuwe tochten is dat niet meer zo.","A stationary GPS is never perfectly still: its position “wanders” by a few metres. Adding up every small segment counted that wandering as distance sailed: about 1.35 NM per hour at anchor with only 2 m of noise, far more with a poorer GPS. This is no longer the case for new trips.","Ein ruhendes GPS steht nie ganz still: Seine Position „wackelt“ um einige Meter. Das Aufaddieren aller kleinen Stücke zählte dieses Wackeln als zurückgelegte Strecke: rund 1,35 NM pro Stunde vor Anker mit nur 2 m Rauschen, bei schlechterem GPS weit mehr. Für neue Fahrten ist das nicht mehr so.","Un GPS parado nunca está del todo quieto: su posición «tiembla» unos metros. Sumar todos los tramos pequeños contaba ese temblor como distancia navegada: unas 1,35 NM por hora fondeado con solo 2 m de ruido, mucho más con un GPS peor. Con los viajes nuevos ya no ocurre."],
+ ["Le filtre combine quatre garde-fous. (1) Vitesse fond lissée : sous le seuil (0,3 nœud par défaut, réglable dans « Enregistrement automatique »), le bateau est à l’arrêt. (2) Déplacement net : tant que la position lissée ne s’éloigne pas de plus que l’incertitude du GPS (15 m par défaut, réglable, relevée si le bruit mesuré est plus grand) du point où le bateau s’est arrêté, rien n’est compté ; ensuite on compte le déplacement depuis ce point, puis la vitesse fond multipliée par le temps. (3) Points aberrants : un saut dont la vitesse implicite dépasse deux fois la vitesse plausible (par exemple 2 NM en quelques secondes) est écarté. (4) Au mouillage : un bateau qui tourne autour de son ancre ne compte aucune distance, et pendant la veille au mouillage aucune distance n’est ajoutée. Si le GPS ne reçoit plus pendant plus de 2 minutes (tunnel, câble débranché), le segment est tracé en ligne droite et signalé. À l’arrêt, l’appli n’enregistre plus qu’un point par minute (au lieu d’un toutes les 10 s) : plus de nuage de points autour de l’ancre. L’alarme de mouillage n’est pas modifiée.","Het filter combineert vier vangnetten. (1) Gladgestreken snelheid over de grond: onder de drempel (standaard 0,3 knoop, instelbaar bij « Automatisch opnemen ») ligt de boot stil. (2) Netto verplaatsing: zolang de gladgestreken positie zich niet verder dan de GPS-onzekerheid (standaard 15 m, instelbaar, verhoogd als de gemeten ruis groter is) verwijdert van het punt waar de boot stopte, wordt niets geteld; daarna telt de verplaatsing vanaf dat punt, dan de snelheid over de grond maal de tijd. (3) Uitschieters: een sprong waarvan de impliciete snelheid meer dan tweemaal de aannemelijke snelheid bedraagt (bijv. 2 NM in enkele seconden) wordt weggelaten. (4) Voor anker: een boot die om zijn anker zwaait telt geen afstand, en tijdens de ankerwacht wordt geen afstand opgeteld. Ontvangt de GPS meer dan 2 minuten niets (tunnel, losgetrokken kabel), dan wordt het stuk als rechte lijn getrokken en gemeld. Bij stilstand registreert de app nog maar één punt per minuut (in plaats van elke 10 s). Het ankeralarm is niet gewijzigd.","The filter combines four safeguards. (1) Smoothed speed over ground: below the threshold (0.3 knot by default, adjustable under “Automatic recording”) the boat is stopped. (2) Net displacement: as long as the smoothed position does not move further than the GPS uncertainty (15 m by default, adjustable, raised if the measured noise is larger) from where the boat stopped, nothing is counted; after that the displacement from that point is counted, then speed over ground times time. (3) Outliers: a jump whose implied speed exceeds twice the plausible speed (for example 2 NM in a few seconds) is discarded. (4) At anchor: a boat swinging round its anchor adds no distance, and during anchor watch no distance is added. If the GPS receives nothing for over 2 minutes (tunnel, unplugged cable), the segment is drawn as a straight line and flagged. When stopped, the app records only one point per minute (instead of one every 10 s). The anchor alarm is unchanged.","Der Filter kombiniert vier Sicherungen. (1) Geglättete Fahrt über Grund: Unter der Schwelle (standardmäßig 0,3 Knoten, einstellbar unter „Automatische Aufzeichnung“) liegt das Boot still. (2) Nettoverschiebung: Solange sich die geglättete Position nicht weiter als die GPS-Unsicherheit (standardmäßig 15 m, einstellbar, erhöht bei größerem gemessenem Rauschen) von dem Punkt entfernt, an dem das Boot stehen blieb, wird nichts gezählt; danach zählt die Verschiebung von diesem Punkt, dann Fahrt über Grund mal Zeit. (3) Ausreißer: Ein Sprung, dessen implizite Geschwindigkeit mehr als das Doppelte der plausiblen beträgt (z. B. 2 NM in wenigen Sekunden), wird verworfen. (4) Vor Anker: Ein Boot, das um seinen Anker schwojt, zählt keine Strecke, und während der Ankerwache wird keine Strecke addiert. Empfängt das GPS über 2 Minuten nichts (Tunnel, gezogenes Kabel), wird die Strecke als Gerade gezogen und gekennzeichnet. Im Stillstand speichert die App nur noch einen Punkt pro Minute (statt alle 10 s). Der Ankeralarm ist unverändert.","El filtro combina cuatro salvaguardas. (1) Velocidad fondo suavizada: por debajo del umbral (0,3 nudos por defecto, ajustable en «Grabación automática») el barco está parado. (2) Desplazamiento neto: mientras la posición suavizada no se aleje más que la incertidumbre del GPS (15 m por defecto, ajustable, aumentada si el ruido medido es mayor) del punto donde el barco se detuvo, no se cuenta nada; después se cuenta el desplazamiento desde ese punto y luego la velocidad fondo por el tiempo. (3) Puntos anómalos: se descarta un salto cuya velocidad implícita supere el doble de la plausible (por ejemplo 2 NM en pocos segundos). (4) Fondeado: un barco que bordea alrededor de su ancla no suma distancia, y durante la guardia de fondeo no se suma ninguna. Si el GPS no recibe nada durante más de 2 minutos (túnel, cable desconectado), el tramo se traza en línea recta y se señala. Parado, la app graba solo un punto por minuto (en vez de uno cada 10 s). La alarma de fondeo no cambia."],
+ ["Le détail d’un trajet affiche la distance sur le fond, la distance surface (loch) quand la vitesse surface est enregistrée, le temps en route et le temps à l’arrêt. La vitesse moyenne est la distance divisée par le temps en route (et non par la durée totale, qui comprenait les nuits au mouillage). Les anciens trajets ne sont pas modifiés d’office : leur détail propose « Recalculer la distance (filtre du bruit) ». L’ancienne valeur reste affichée et « Rétablir l’ancienne valeur » ramène à l’état d’origine ; les points enregistrés ne sont jamais changés. Limites : une dérive plus lente que le seuil de vitesse (0,3 nœud par défaut) est comptée comme un arrêt ; le filtre ne détecte pas une vitesse fond fausse mais plausible. Ce sont des estimations d’aide à la décision.","De details van een tocht tonen de afstand over de grond, de afstand door het water (log) als de snelheid door het water is opgenomen, de tijd onderweg en de tijd stilstaand. De gemiddelde snelheid is de afstand gedeeld door de tijd onderweg (niet door de totale duur, waarin ook de nachten voor anker zaten). Oude tochten worden niet vanzelf aangepast: hun details bieden « Afstand herberekenen (ruisfilter) ». De oude waarde blijft zichtbaar en « Oude waarde herstellen » brengt alles terug; de opgenomen punten worden nooit gewijzigd. Beperkingen: een drift langzamer dan de snelheidsdrempel (standaard 0,3 knoop) telt als stilstand; het filter ziet geen foute maar aannemelijke snelheid over de grond. Dit zijn schattingen als beslissingshulp.","A trip’s detail shows distance over ground, distance through water (log) when speed through water was recorded, time underway and time stopped. Average speed is the distance divided by the time underway (not the total duration, which used to include nights at anchor). Old trips are not changed automatically: their detail offers “Recalculate the distance (noise filter)”. The old value stays visible and “Restore the old value” goes back to the original state; recorded points are never changed. Limits: a drift slower than the speed threshold (0.3 knot by default) counts as stopped; the filter cannot detect a wrong but plausible speed over ground. These are estimates, a decision aid.","Die Details einer Fahrt zeigen die Strecke über Grund, die Strecke durchs Wasser (Logge), wenn die Fahrt durchs Wasser aufgezeichnet wurde, die Zeit unterwegs und die Zeit im Stillstand. Die Durchschnittsfahrt ist die Strecke geteilt durch die Zeit unterwegs (nicht durch die Gesamtdauer, die auch Nächte vor Anker enthielt). Alte Fahrten werden nicht von selbst geändert: Ihre Details bieten „Strecke neu berechnen (Rauschfilter)“. Der alte Wert bleibt sichtbar, und „Alten Wert wiederherstellen“ bringt den ursprünglichen Zustand zurück; die aufgezeichneten Punkte werden nie verändert. Grenzen: Eine Drift langsamer als die Geschwindigkeitsschwelle (standardmäßig 0,3 Knoten) zählt als Stillstand; der Filter erkennt keine falsche, aber plausible Fahrt über Grund. Das sind Schätzungen als Entscheidungshilfe.","El detalle de un viaje muestra la distancia sobre el fondo, la distancia por el agua (corredera) si se grabó la velocidad por el agua, el tiempo en marcha y el tiempo parado. La velocidad media es la distancia dividida por el tiempo en marcha (no por la duración total, que incluía las noches fondeado). Los viajes antiguos no se modifican solos: su detalle ofrece «Recalcular la distancia (filtro de ruido)». El valor anterior sigue visible y «Restablecer el valor anterior» devuelve al estado original; los puntos grabados nunca se cambian. Límites: una deriva más lenta que el umbral de velocidad (0,3 nudos por defecto) cuenta como parada; el filtro no detecta una velocidad fondo errónea pero plausible. Son estimaciones, una ayuda a la decisión."]
+]]);
 
 /* ====== Aide visuelle : schémas annotés (numéros = légende) ====== */
 const nb=(x,y,n)=>`<g><circle cx="${x}" cy="${y}" r="8" fill="var(--acc)"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n}</text></g>`;
@@ -16619,7 +16736,7 @@ function xSheet(rows,widths,freeze){   // cellule : nombre | texte | {d:date ms}
 function buildXlsx(t){
   const enc=new TextEncoder(),s=tripStats(t),log=(t.log||[]).slice().sort((a,b)=>a.t-b.t);
   const kn=k=>tr(String(KIND[k]||k).replace(/^[^\wÀ-ÿ]+/u,'').trim());
-  const sum=[[{b:tr('Trajet')},t.name],[{b:tr('Départ')},{d:t.start}],[{b:tr('Arrivée')},t.end?{d:t.end}:tr('en cours')],[{b:tr('Distance (NM)')},+s.dist.toFixed(2)],
+  const sum=[[{b:tr('Trajet')},t.name],[{b:tr('Départ')},{d:t.start}],[{b:tr('Arrivée')},t.end?{d:t.end}:tr('en cours')],[{b:tr('Distance (NM)')},+s.dist.toFixed(2)],...(s.flt?[[{b:tr('Distance surface (loch)')},s.distSurf==null?'':+s.distSurf.toFixed(2)],[{b:tr('Temps en route')},fmtDur(s.tMove)],[{b:tr('Temps à l’arrêt')},fmtDur(s.tIdle)]]:[]),
     [{b:tr('Durée')},fmtDur(s.dur)],[{b:tr('Vitesse moyenne (nds)')},+s.avg.toFixed(2)],[{b:tr('Vitesse max (nds)')},+s.maxS.toFixed(2)],[{b:tr('Vent max (nds)')},+s.maxW.toFixed(1)],
     [{b:tr('Au moteur')},fmtDur(s.eng)],...fuXRows(t),[{b:tr('Équipage / remarques')},t.crew||''],[{b:tr('Entrées du journal')},log.length],[{b:tr('Points de trace')},t.points.length]];
   const jh=[tr('Date et heure'),tr('Type'),tr('Remarque'),...EDITF.map(f=>tr(f[1])+(f[2]?' ('+lgU(f)+')':'')),tr('Voilure'),tr('Moteur'),tr('Événement'),tr('Référence du cap'),tr('Déclinaison')+' (°, E+)'];
