@@ -9405,7 +9405,7 @@ let NSEL=0,NPEND=[],NCO,NNEW=null,NFO=false;
 const nDayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 function nDayLabel(t){
   const now=NOW(),k=nDayKey(t);
-  if(k===nDayKey(now))return'Aujourd’hui';if(k===nDayKey(now-864e5))return'Hier';
+  if(k===nDayKey(now))return'Aujourd’hui';if(k===nDayKey(dayAdd(now,-1)))return'Hier';
   const o={weekday:'long',day:'numeric',month:'long'};if(new Date(t).getFullYear()!==new Date(now).getFullYear())o.year='numeric';
   return new Date(t).toLocaleDateString(LOC(),o);
 }
@@ -9610,6 +9610,7 @@ function seasonLabel(y){const r=seasonRange(y);return new Date(r.b).getFullYear(
 function seasonYearOf(ts){for(const y of[new Date(ts).getFullYear()-1,new Date(ts).getFullYear(),new Date(ts).getFullYear()+1]){const r=seasonRange(y);if(ts>=r.a&&ts<=r.b)return y}return null}
 function seasonCurrent(){const now=NOW(),y=seasonYearOf(now);if(y!=null)return y;let k=new Date(now).getFullYear()+1;while(seasonRange(k).b>now&&k>2000)k--;return k}   // hors saison : la dernière saison terminée, jusqu'à ce que la suivante commence
 function seasonEff(st){st=st||STAT;return st.sy!=null?st.sy:(cfg.seasonAuto!==false?seasonCurrent():(cfg.seasonPin!=null?cfg.seasonPin:seasonCurrent()))}
+const dayAdd=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return+d};   // n jours CALENDAIRES (jamais n×24 h : les jours de changement d'heure font 23 h ou 25 h)
 const wkStart=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return+d};
 function isoWeek(ts){const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w)/864e5-3+((w.getDay()+6)%7))/7)}
 function statPeriod(mode,off,st){   // off = décalage de période (0 = courante, -1 = précédente)
@@ -9618,7 +9619,7 @@ function statPeriod(mode,off,st){   // off = décalage de période (0 = courante
   if(mode==='season'){const y=seasonEff(st)+(off||0),r=seasonRange(y),f=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
     return{a:r.a,b:r.b,label:seasonLabel(y),sub:f(r.a)+' → '+f(r.b),y}}
   if(mode==='month'){const a=new Date(A.getFullYear(),A.getMonth()+(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+1,1);return{a:+a,b:+b-1,label:MONTHS_FR[a.getMonth()]+' '+a.getFullYear(),sub:''}}
-  if(mode==='week'){const a=wkStart(A)+(off||0)*7*864e5,b=new Date(a);b.setDate(b.getDate()+7);const f=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'});return{a,b:+b-1,label:'Semaine '+isoWeek(a),sub:f(a)+' → '+f(+b-1)}}
+  if(mode==='week'){const a=dayAdd(wkStart(A),7*(off||0)),b=new Date(a);b.setDate(b.getDate()+7);const f=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'});return{a,b:+b-1,label:'Semaine '+isoWeek(a),sub:f(a)+' → '+f(+b-1)}}
   if(mode==='quarter'){const a=new Date(A.getFullYear(),Math.floor(A.getMonth()/3)*3+3*(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+3,1);return{a:+a,b:+b-1,label:'T'+(Math.floor(a.getMonth()/3)+1)+' '+a.getFullYear(),sub:MONTHS_FR[a.getMonth()]+' → '+MONTHS_FR[(a.getMonth()+2)%12]}}
   if(mode==='year'){const y=A.getFullYear()+(off||0);return{a:+new Date(y,0,1),b:+new Date(y+1,0,1)-1,label:String(y),sub:''}}
   const a=new Date(A.getFullYear(),A.getMonth(),A.getDate()+(off||0)),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);
@@ -9655,7 +9656,7 @@ async function renderStats(){
   else if(mode==='season'){const r=seasonRange(p.y);let d=new Date(r.a);d=new Date(d.getFullYear(),d.getMonth(),1);const m={};L.forEach(t=>{const k=new Date(t.start).getFullYear()*12+new Date(t.start).getMonth();m[k]=(m[k]||0)+tripStats(t).dist});
     for(;+d<=r.b;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=d.getFullYear()*12+d.getMonth();bars.push([MONTHS_FR[d.getMonth()].slice(0,3),m[k]||0])}}
   else if(mode==='month'||mode==='week'){const m={};L.forEach(t=>{const k=new Date(t.start).getDate()+'/'+new Date(t.start).getMonth();m[k]=(m[k]||0)+tripStats(t).dist});
-    for(let t=p.a;t<=p.b;t+=864e5){const d=new Date(t);bars.push([mode==='week'?d.toLocaleDateString(LOC(),{weekday:'short'}).slice(0,2):String(d.getDate()),m[d.getDate()+'/'+d.getMonth()]||0])}}
+    for(let t=p.a;t<=p.b;t=dayAdd(t,1)){const d=new Date(t);bars.push([mode==='week'?d.toLocaleDateString(LOC(),{weekday:'short'}).slice(0,2):String(d.getDate()),m[d.getDate()+'/'+d.getMonth()]||0])}}
   else bars=L.map(t=>[fmtT(t.start),tripStats(t).dist]);
   const mx=Math.max(1e-9,...bars.map(b=>b[1])),step=Math.ceil(bars.length/12);
   const chart=bars.length?`<div class="stch" style="display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px">${bars.map(([l,v],i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0"><span class="mut" style="font-size:10px;height:14px">${v>0&&bars.length<=14?num(v,0):''}</span><div class="bar" style="width:100%;height:${v>0?'max(3px,'+(v/mx*72).toFixed(1)+'%)':'1px'};border-radius:3px 3px 0 0;opacity:${v>0?1:.25}"></div><span class="mut" style="font-size:10px;margin-top:3px;white-space:nowrap">${i%step===0?esc(l):'&nbsp;'}</span></div>`).join('')}</div>`:'';
@@ -9747,8 +9748,8 @@ function enSeries(recs,p,mode){
   recs.forEach(r=>r.h.forEach((k,hh)=>{if(!k)return;const kk=key(r.day,hh);(m.get(kk)||m.set(kk,[]).get(kk)).push(k)}));
   const out=[];
   if(u==='hour')for(let i=0;i<24;i++)out.push({l:String(i),t:i,s:enSum(m.get(i)||[])});
-  else if(u==='day')for(let t=p.a;t<=p.b;t+=864e5){const d=new Date(t);out.push({l:mode==='week'?d.toLocaleDateString(LOC(),{weekday:'short'}).slice(0,2):String(d.getDate()),t,s:enSum(m.get(enDay(t))||[])})}
-  else if(u==='week'){for(let t=wkStart(Math.max(p.a,recs[0]?recs[0].day:p.a));t<=p.b&&t<=NOW();t+=7*864e5)out.push({l:'S'+isoWeek(t),t,s:enSum(m.get(t)||[])})}
+  else if(u==='day')for(let t=p.a;t<=p.b;t=dayAdd(t,1)){const d=new Date(t);out.push({l:mode==='week'?d.toLocaleDateString(LOC(),{weekday:'short'}).slice(0,2):String(d.getDate()),t,s:enSum(m.get(enDay(t))||[])})}
+  else if(u==='week'){for(let t=wkStart(Math.max(p.a,recs[0]?recs[0].day:p.a));t<=p.b&&t<=NOW();t=dayAdd(t,7))out.push({l:'S'+isoWeek(t),t,s:enSum(m.get(t)||[])})}
   else{[...m.keys()].sort((a,b)=>a-b).forEach(kk=>out.push({l:MONTHS_FR[kk%12].slice(0,3),t:kk,s:enSum(m.get(kk))}))}
   return out;
 }
@@ -11129,10 +11130,10 @@ function initHist(){
     $('#histSt').textContent=!r.enabled?tr('InfluxDB non configuré dans le plugin Signal K'):r.ok?tr('InfluxDB connecté')+' · '+r.measurements+' '+tr('mesures'):tr('InfluxDB injoignable')+' : '+(r.error||'');
     $('#histGo').disabled=!(r.enabled&&r.ok);
   }).catch(()=>{$('#histSt').textContent=tr('InfluxDB injoignable')});
-  const d=new Date(),f=new Date(Date.now()-7*864e5),iso=x=>x.toISOString().slice(0,10);
+  const d=new Date(),f=new Date(dayAdd(Date.now(),-7)),iso=x=>enDay(+x);
   if(!$('#histTo').value){$('#histTo').value=iso(d);$('#histFrom').value=iso(f)}
   $('#histGo').onclick=()=>{
-    const a=Date.parse($('#histFrom').value+'T00:00:00'),b=Date.parse($('#histTo').value+'T00:00:00')+864e5;
+    const a=Date.parse($('#histFrom').value+'T00:00:00'),b=dayAdd(Date.parse($('#histTo').value+'T00:00:00'),1);
     $('#histRes').textContent='…';
     PIBOX.influx.import(a,b).then(r=>{
       $('#histRes').textContent=r.ok?(r.created.length+' '+tr('trajet(s) créé(s)')+(r.skipped.length?' · '+r.skipped.length+' '+tr('déjà présent(s)'):'')+(r.note?' · '+r.note:'')):r.error;
@@ -19356,8 +19357,8 @@ function chartMaybe(v){const c=q('#clCh');if(!c)return;const w=c.clientWidth,h=c
 const PAL=['#6CC4F5','#3DDC97','#F2B134','#FF6B5D','#B58CFF','#E6E36A','#5FD0C0','#FF9AD0','#9AA8B5','#E8742A'],PALR=['#FF9A85','#FFC2B0','#D8493B','#FFD7C9','#B02A1E','#FF7A5C','#E8806C','#C2574A','#FFB199','#9A3C30'];
 function xLabels(rng,t0,n){const out=[];
   if(rng==='24h'){const st=4*3600000;for(let t=Math.ceil(t0/st)*st;t<=n;t+=st)out.push([t,new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})])}
-  else if(rng==='7d'){const d=new Date(t0);d.setHours(0,0,0,0);for(let t=d.getTime()+864e5;t<=n;t+=864e5)out.push([t,new Date(t).toLocaleDateString(loc(),{weekday:'short'})])}
-  else{const d=new Date(t0);d.setHours(0,0,0,0);for(let t=d.getTime()+864e5;t<=n;t+=7*864e5)out.push([t,new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})])}
+  else if(rng==='7d'){const d=new Date(t0);d.setHours(0,0,0,0);for(let t=dayAdd(d.getTime(),1);t<=n;t=dayAdd(t,1))out.push([t,new Date(t).toLocaleDateString(loc(),{weekday:'short'})])}
+  else{const d=new Date(t0);d.setHours(0,0,0,0);for(let t=dayAdd(d.getTime(),1);t<=n;t=dayAdd(t,7))out.push([t,new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})])}
   return out}
 function chartSvg(W,H,v,anim){
   const rng=UI.rng,span=RNG[rng][0],n=Date.now(),t0=n-span,red=theme()==='red',cmp=UI.cmp;
@@ -22359,7 +22360,7 @@ const FORMAL=(()=>{
   const TABS=[['chk','Check-list'],['crew','Liste d’équipage'],['info','Informations pour les formulaires'],['log','Journal']];
   const key=P=>P.from+'>'+P.to;
   function paint(){build();
-    if(!ST.date)ST.date=new Date(NOW()+7*864e5).toISOString().slice(0,10);
+    if(!ST.date)ST.date=enDay(dayAdd(NOW(),7));
     $('#fmFrom').innerHTML=root._opt('f',ST.from);$('#fmTo').innerHTML=root._opt('t',ST.to);$('#fmXX').innerHTML=(ST.to==='XX'||ST.from==='XX')?`<label for="fmName">${tr('Nom du pays (non répertorié)')}</label><input id="fmName" style="min-height:44px;box-sizing:border-box" value="${esc(ST.toName||'')}">`:'';const nm=$('#fmName');if(nm)nm.onchange=e=>{ST.toName=e.target.value;save();paint()};$('#fmDate').value=ST.date;
     const P=plan(ST.from,ST.to,ST.date);
     $('#fmVer').textContent=tr('Informations vérifiées le {1}').replace('{1}',mbDate(VER));
