@@ -13836,7 +13836,7 @@ const wxSave=()=>localStorage.setItem('wxv',JSON.stringify({mode:WXV.mode,place:
 const BFT=[1,4,7,11,17,22,28,34,41,48,56,64];
 const bft=k=>{let n=0;while(n<BFT.length&&k>=BFT[n])n++;return n};
 const DGL=['calme (glassy)','calme','ridée','belle','peu agitée','agitée','forte','très forte','grosse','très grosse','énorme'];
-const dgl=h=>h==null?'':DGL[h<0.1?0:h<0.5?2:h<1.25?3:h<2.5?4:h<4?5:h<6?6:h<9?7:h<14?8:9];
+const dgl=h=>h==null?'':DGL[h<=0?0:h<0.1?2:h<0.5?3:h<1.25?4:h<2.5?5:h<4?6:h<6?7:h<9?8:h<14?9:10];   // codes Douglas OMM 0-9 (DGL[1] « calme » = doublon de « ridée », non utilisé)
 const wxCol=k=>k<7?'#3b9bd6':k<11?'#2fb6a0':k<17?'#8fc43a':k<22?'#e8c534':k<28?'#f08a2c':k<34?'#e0452b':'#a31f7a';
 const wxHCol=h=>h<0.5?'#2fb6a0':h<1.25?'#8fc43a':h<2.5?'#e8c534':h<4?'#f08a2c':'#e0452b';
 function wxPlace(){
