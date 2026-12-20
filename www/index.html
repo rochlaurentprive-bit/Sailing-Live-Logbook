@@ -228,6 +228,8 @@ nav{bottom:calc(16px + env(safe-area-inset-bottom))!important}
 .fab{position:fixed;right:max(env(safe-area-inset-right),18px);bottom:calc(96px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);font-size:28px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .kbt,#plcDlg{align-items:flex-start!important;padding-top:max(env(safe-area-inset-top),16px)!important}
 .kbt>*,#plcDlg>*{max-height:55vh!important;overflow:auto!important;border-radius:20px!important}
+.hwr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.hwr b{text-align:right}
+#hdgBox select,#hdgBox input,#hdgBox button,#hdgWizM select,#hdgWizM input,#hdgWizM button{min-height:44px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .modal>div{background:var(--card);border-radius:20px 20px 0 0;border:1px solid var(--line);width:min(560px,100%);max-height:90vh;overflow:auto;padding:16px max(env(safe-area-inset-right),20px) calc(18px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),20px)}
 .ed2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -2333,6 +2335,19 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
       <label for="sWind">Référence du vent vrai</label>
       <select id="sWind"><option value="auto">Automatique (surface, sinon fond)</option><option value="water">Surface (vitesse surface)</option><option value="ground">Fond (vitesse fond)</option></select>
     </div>
+    <div class="fs" id="hdgBox"><b class="fst">Cap et déclinaison</b>
+      <div class="mut">Le compas du bateau envoie un cap vrai ou magnétique. L'appli calcule tout en vrai (vent, courant, laylines, relèvements) et affiche dans la référence de ton choix, avec °V (vrai) ou °M (magnétique) à côté de chaque cap.</div>
+      <label for="sHdgType">Type de cap reçu du bateau</label>
+      <select id="sHdgType"><option value="auto">Automatique (selon l'étiquette du message)</option><option value="M">Magnétique</option><option value="T">Vrai</option></select>
+      <div class="mut" id="hdgTypeNow"></div>
+      <button class="b sec" id="hdgWiz" type="button">Vérifier avec mon traceur…</button>
+      <label for="sDispRef">Afficher les caps et relèvements en</label>
+      <select id="sDispRef"><option value="V">Vrai (°V)</option><option value="M">Magnétique (°M)</option></select>
+      <label for="sDecSrc">Source de la déclinaison</label>
+      <select id="sDecSrc"><option value="auto">Automatique (réseau, puis modèle, puis saisie)</option><option value="net">Réseau du bateau</option><option value="model">Modèle WMM2025 (hors ligne)</option><option value="man">Saisie manuelle</option></select>
+      <div class="r2"><div><label for="sDecMan">Déclinaison saisie (°)</label><input id="sDecMan" type="number" step="0.1" min="0" max="60" inputmode="decimal" class="num"></div><div><label for="sDecEW">Côté</label><select id="sDecEW"><option value="E">Est</option><option value="W">Ouest</option></select></div></div>
+      <div class="mut" id="decNow" style="margin-top:6px"></div>
+    </div>
     <div class="fs"><b class="fst">YDWG-02 (Yacht Devices)</b>
       <div class="r2 p"><div><label for="sYdHost">Adresse (Wi-Fi du boîtier)</label><input id="sYdHost" placeholder="192.168.4.1" autocapitalize="off" autocorrect="off"></div><div><label for="sYdPort">Port TCP</label><input id="sYdPort" type="number" placeholder="1456" class="num"></div></div>
       <div class="btns"><button class="b" id="tYd" type="button">Tester le YDWG</button><button class="b" id="tYdWeb" type="button">Page du boîtier</button></div>
@@ -2942,7 +2957,7 @@ Mouillage : profondeur {1} m (seuil {2} m)|Ankerwacht: diepte {1} m (drempel {2}
 Mouillage : position GPS perdue depuis {1} s|Ankerwacht: GPS-positie verloren sinds {1} s|Anchor: GPS position lost for {1} s|Ankerwache: GPS-Position seit {1} s verloren|Fondeo: posición GPS perdida desde hace {1} s
 Distance à l’ancre {1} / {2} m|Afstand tot anker {1} / {2} m|Distance to anchor {1} / {2} m|Abstand zum Anker {1} / {2} m|Distancia al ancla {1} / {2} m
 Position GPS absente|GPS-positie ontbreekt|No GPS position|Keine GPS-Position|Sin posición GPS
-Cap vers l’ancre {1}°|Koers naar anker {1}°|Bearing to anchor {1}°|Kurs zum Anker {1}°|Rumbo al ancla {1}°
+Cap vers l’ancre {1}|Koers naar anker {1}|Bearing to anchor {1}|Kurs zum Anker {1}|Rumbo al ancla {1}
 Cap vers l’ancre --|Koers naar anker --|Bearing to anchor --|Kurs zum Anker --|Rumbo al ancla --
 Vent {1}° à {2} nds (écart {3}°)|Wind {1}° met {2} kn (afwijking {3}°)|Wind {1}° at {2} kn (shift {3}°)|Wind {1}° mit {2} kn (Abweichung {3}°)|Viento {1}° a {2} nd (desvío {3}°)
 Vent {1}° (écart {2}°)|Wind {1}° (afwijking {2}°)|Wind {1}° (shift {2}°)|Wind {1}° (Abweichung {2}°)|Viento {1}° (desvío {2}°)
@@ -3005,7 +3020,7 @@ limite|limiet|limit|Grenze|límite
 Dérapage|Krabben|Dragging|Slippen|Garreo
 Enregistré dans le journal de bord et dans la liste des mouillages.|Opgeslagen in het scheepsjournaal en in de lijst met ankerplaatsen.|Saved in the logbook and in the list of anchorages.|Im Logbuch und in der Liste der Ankerplätze gespeichert.|Guardado en el diario de a bordo y en la lista de fondeos.
 Confirmer : ancre relevée|Bevestigen: anker gelicht|Confirm: anchor raised|Bestätigen: Anker gehievt|Confirmar: ancla levada
-Cap {1}° : l’ancre sera marquée {2} m devant l’antenne GPS, dans l’axe du cap.|Koers {1}°: het anker wordt {2} m vóór de GPS-antenne gemarkeerd, in de koerslijn.|Heading {1}°: the anchor will be marked {2} m ahead of the GPS antenna, along the heading.|Kurs {1}°: Der Anker wird {2} m vor der GPS-Antenne markiert, in Kursrichtung.|Rumbo {1}°: el ancla se marcará {2} m por delante de la antena GPS, en el eje del rumbo.
+Cap {1} : l’ancre sera marquée {2} m devant l’antenne GPS, dans l’axe du cap.|Koers {1}: het anker wordt {2} m vóór de GPS-antenne gemarkeerd, in de koerslijn.|Heading {1}: the anchor will be marked {2} m ahead of the GPS antenna, along the heading.|Kurs {1}: Der Anker wird {2} m vor der GPS-Antenne markiert, in Kursrichtung.|Rumbo {1}: el ancla se marcará {2} m por delante de la antena GPS, en el eje del rumbo.
 Cap indisponible : l’ancre sera marquée à la position du GPS.|Koers niet beschikbaar: het anker wordt op de GPS-positie gemarkeerd.|Heading unavailable: the anchor will be marked at the GPS position.|Kurs nicht verfügbar: Der Anker wird an der GPS-Position markiert.|Rumbo no disponible: el ancla se marcará en la posición GPS.
 Sondeur : {1} m|Dieptemeter: {1} m|Depth sounder: {1} m|Echolot: {1} m|Sonda: {1} m
 Pas de profondeur du sondeur : saisis-la ci-dessous.|Geen diepte van de dieptemeter: voer ze hieronder in.|No depth from the sounder: enter it below.|Keine Tiefe vom Echolot: gib sie unten ein.|Sin profundidad de la sonda: introdúcela abajo.
@@ -3038,7 +3053,7 @@ rafale max {1} nds|max. vlaag {1} kn|max gust {1} kn|max. Böe {1} kn|racha máx
 depuis {1}|sinds {1}|since {1}|seit {1}|desde las {1}
 Ratio|Verhouding|Ratio|Verhältnis|Relación
 évitage|zwaaien|swing|Schwojen|borneo
-Centre de l’arc estimé à {1} m de l’ancre actuelle, vers {2}° (ajustement sur {3} points, arc de {4}°). Estimation : vérifie avant d’appliquer.|Middelpunt van de boog geschat op {1} m van het huidige anker, richting {2}° (fit op {3} punten, boog van {4}°). Schatting: controleer vóór toepassen.|Arc centre estimated {1} m from the current anchor, towards {2}° (fit on {3} points, {4}° arc). Estimate: check before applying.|Bogenmitte geschätzt {1} m vom aktuellen Anker entfernt, Richtung {2}° (Anpassung an {3} Punkten, Bogen {4}°). Schätzung: vor dem Anwenden prüfen.|Centro del arco estimado a {1} m del ancla actual, hacia {2}° (ajuste sobre {3} puntos, arco de {4}°). Estimación: comprueba antes de aplicar.
+Centre de l’arc estimé à {1} m de l’ancre actuelle, vers {2} (ajustement sur {3} points, arc de {4}°). Estimation : vérifie avant d’appliquer.|Middelpunt van de boog geschat op {1} m van het huidige anker, richting {2} (fit op {3} punten, boog van {4}°). Schatting: controleer vóór toepassen.|Arc centre estimated {1} m from the current anchor, towards {2} (fit on {3} points, {4}° arc). Estimate: check before applying.|Bogenmitte geschätzt {1} m vom aktuellen Anker entfernt, Richtung {2} (Anpassung an {3} Punkten, Bogen {4}°). Schätzung: vor dem Anwenden prüfen.|Centro del arco estimado a {1} m del ancla actual, hacia {2} (ajuste sobre {3} puntos, arco de {4}°). Estimación: comprueba antes de aplicar.
 Recentrer sur l’arc observé|Centreren op de waargenomen boog|Recentre on the observed arc|Auf den beobachteten Bogen zentrieren|Recentrar en el arco observado
 Recentrage proposé quand l’arc observé couvre au moins 90° (actuellement {1}°).|Centreren wordt voorgesteld als de waargenomen boog minstens 90° beslaat (nu {1}°).|Recentring is offered once the observed arc covers at least 90° (currently {1}°).|Zentrierung wird angeboten, sobald der beobachtete Bogen mindestens 90° umfasst (aktuell {1}°).|El recentrado se propone cuando el arco observado cubre al menos 90° (ahora {1}°).
 Recentrage proposé quand il y a assez de positions (40 au moins, {1} pour l’instant) et un arc assez large.|Centreren wordt voorgesteld bij genoeg posities (minstens 40, nu {1}) en een brede genoeg boog.|Recentring is offered with enough positions (at least 40, {1} so far) and a wide enough arc.|Zentrierung wird bei genügend Positionen (mindestens 40, bisher {1}) und ausreichend breitem Bogen angeboten.|El recentrado se propone con suficientes posiciones (al menos 40, {1} por ahora) y un arco suficientemente amplio.
@@ -3048,7 +3063,7 @@ poupe|achtersteven|stern|Heck|popa
 Glisse l’ancre à sa vraie position|Sleep het anker naar de echte positie|Drag the anchor to its true position|Ziehe den Anker an seine wahre Position|Arrastra el ancla a su posición real
 Replier ou déplier le panneau|Paneel in- of uitklappen|Collapse or expand the panel|Bedienfeld ein- oder ausklappen|Plegar o desplegar el panel
 Recentrer sur le mouillage|Terug naar het ankerplaats|Recentre on the anchorage|Auf den Ankerplatz zentrieren|Recentrar en el fondeo
-Déplacer l’ancre de {1} m vers {2}° ?|Anker {1} m verplaatsen richting {2}°?|Move the anchor {1} m towards {2}°?|Anker um {1} m in Richtung {2}° verschieben?|¿Mover el ancla {1} m hacia {2}°?
+Déplacer l’ancre de {1} m vers {2} ?|Anker {1} m verplaatsen richting {2}?|Move the anchor {1} m towards {2}?|Anker um {1} m in Richtung {2} verschieben?|¿Mover el ancla {1} m hacia {2}?
 Valider|Bevestigen|Confirm|Bestätigen|Confirmar
 Réglé : limite de dérapage {1} m.|Ingesteld: krablimiet {1} m.|Set: drag limit {1} m.|Eingestellt: Slip-Grenze {1} m.|Ajustado: límite de garreo {1} m.
 Poignée ◉ sur le cercle rouge : glisse-la pour régler la chaîne. Glisse aussi l’ancre pour corriger sa position.|Greep ◉ op de rode cirkel: sleep om de ketting in te stellen. Sleep ook het anker om de positie te corrigeren.|Handle ◉ on the red circle: drag it to set the chain. Also drag the anchor to correct its position.|Griff ◉ am roten Kreis: ziehen, um die Kette einzustellen. Auch den Anker ziehen, um seine Position zu korrigieren.|Tirador ◉ en el círculo rojo: arrástralo para ajustar la cadena. Arrastra también el ancla para corregir su posición.
@@ -5172,7 +5187,7 @@ Route recalculée depuis ta position.|Route herberekend vanaf je positie.|Route 
 Nouvelle arrivée estimée|Nieuwe geschatte aankomst|New estimated arrival|Neue geschätzte Ankunft|Nueva llegada estimada
 avant|voorheen|before|vorher|antes
 Tu es à {1} NM de la route prévue.|Je bent {1} NM van de geplande route.|You are {1} NM from the planned route.|Du bist {1} NM von der geplanten Route entfernt.|Estás a {1} NM de la ruta prevista.
-Depuis 20 min, le vent réel ({1} nds, {2}°) s'écarte de la prévision ({3} nds, {4}°).|Al 20 min wijkt de werkelijke wind ({1} kn, {2}°) af van de voorspelling ({3} kn, {4}°).|For 20 min the real wind ({1} kn, {2}°) has differed from the forecast ({3} kn, {4}°).|Seit 20 Min. weicht der reale Wind ({1} kn, {2}°) von der Vorhersage ({3} kn, {4}°) ab.|Desde hace 20 min el viento real ({1} nudos, {2}°) se aparta de la previsión ({3} nudos, {4}°).
+Depuis 20 min, le vent réel ({1} nds, {2}) s'écarte de la prévision ({3} nds, {4}).|Al 20 min wijkt de werkelijke wind ({1} kn, {2}) af van de voorspelling ({3} kn, {4}).|For 20 min the real wind ({1} kn, {2}) has differed from the forecast ({3} kn, {4}).|Seit 20 Min. weicht der reale Wind ({1} kn, {2}) von der Vorhersage ({3} kn, {4}) ab.|Desde hace 20 min el viento real ({1} nudos, {2}) se aparta de la previsión ({3} nudos, {4}).
 Recalculer depuis ma position|Herberekenen vanaf mijn positie|Recalculate from my position|Ab meiner Position neu berechnen|Recalcular desde mi posición
 Bouée cardinale|Kardinale ton|Cardinal buoy|Kardinaltonne|Boya cardinal
 Bouée de danger isolé|Ton voor alleenliggend gevaar|Isolated danger buoy|Einzelgefahrentonne|Boya de peligro aislado
@@ -6308,6 +6323,77 @@ Tps marque|Tijd merk|To mark|Zur Marke|A baliza
 Bascule ligne|Draai lijn|Line shift|Linien-Drehung|Rolada línea
 Ligne|Lijn|Line|Linie|Línea
 Polaire|Polair|Polar|Polare|Polar
+°V|°W|°T|°rw|°V
+°M|°M|°M|°mw|°M
+Cap et déclinaison|Koers en misweging|Heading and magnetic variation|Kurs und Missweisung|Rumbo y declinación
+Le compas du bateau envoie un cap vrai ou magnétique. L'appli calcule tout en vrai (vent, courant, laylines, relèvements) et affiche dans la référence de ton choix, avec °V (vrai) ou °M (magnétique) à côté de chaque cap.|Het kompas van de boot stuurt een ware of magnetische koers. De app rekent alles in waar (wind, stroom, laylines, peilingen) en toont in de gekozen referentie, met °W (waar) of °M (magnetisch) naast elke koers.|The boat's compass sends a true or magnetic heading. The app computes everything in true (wind, current, laylines, bearings) and displays in the reference you choose, with °T (true) or °M (magnetic) next to each heading.|Der Bootskompass sendet einen rechtweisenden oder missweisenden Kurs. Die App rechnet alles rechtweisend (Wind, Strom, Laylines, Peilungen) und zeigt in der gewählten Referenz an, mit °rw (rechtweisend) oder °mw (missweisend) neben jedem Kurs.|El compás del barco envía un rumbo verdadero o magnético. La app calcula todo en verdadero (viento, corriente, laylines, demoras) y muestra en la referencia elegida, con °V (verdadero) o °M (magnético) junto a cada rumbo.
+Type de cap reçu du bateau|Type koers ontvangen van de boot|Heading type received from the boat|Vom Boot empfangener Kurstyp|Tipo de rumbo recibido del barco
+Automatique (selon l'étiquette du message)|Automatisch (volgens het label van het bericht)|Automatic (from the message label)|Automatisch (nach Kennung der Nachricht)|Automático (según la etiqueta del mensaje)
+Magnétique|Magnetisch|Magnetic|Missweisend|Magnético
+Vrai|Waar|True|Rechtweisend|Verdadero
+Vérifier avec mon traceur…|Controleren met mijn plotter…|Check with my chartplotter…|Mit meinem Plotter prüfen…|Comprobar con mi plotter…
+Afficher les caps et relèvements en|Koersen en peilingen tonen in|Show headings and bearings in|Kurse und Peilungen anzeigen in|Mostrar rumbos y demoras en
+Vrai (°V)|Waar (°W)|True (°T)|Rechtweisend (°rw)|Verdadero (°V)
+Magnétique (°M)|Magnetisch (°M)|Magnetic (°M)|Missweisend (°mw)|Magnético (°M)
+Source de la déclinaison|Bron van de misweging|Variation source|Quelle der Missweisung|Fuente de la declinación
+Automatique (réseau, puis modèle, puis saisie)|Automatisch (netwerk, dan model, dan invoer)|Automatic (network, then model, then manual)|Automatisch (Netzwerk, dann Modell, dann Eingabe)|Automático (red, luego modelo, luego manual)
+Réseau du bateau|Netwerk van de boot|Boat network|Bordnetzwerk|Red del barco
+Modèle WMM2025 (hors ligne)|Model WMM2025 (offline)|WMM2025 model (offline)|Modell WMM2025 (offline)|Modelo WMM2025 (sin conexión)
+Saisie manuelle|Handmatige invoer|Manual entry|Manuelle Eingabe|Entrada manual
+Déclinaison saisie (°)|Ingevoerde misweging (°)|Entered variation (°)|Eingegebene Missweisung (°)|Declinación introducida (°)
+Côté|Zijde|Side|Seite|Lado
+déclinaison inconnue|misweging onbekend|variation unknown|Missweisung unbekannt|declinación desconocida
+réseau du bateau|netwerk van de boot|boat network|Bordnetzwerk|red del barco
+extrapolé, hors validité|geëxtrapoleerd, buiten geldigheid|extrapolated, outside validity|extrapoliert, außerhalb der Gültigkeit|extrapolado, fuera de validez
+saisie manuelle|handmatige invoer|manual entry|manuelle Eingabe|entrada manual
+Référence magnétique, non corrigée : aucune déclinaison connue|Magnetische referentie, niet gecorrigeerd: geen misweging bekend|Magnetic reference, uncorrected: no variation known|Missweisende Referenz, nicht korrigiert: keine Missweisung bekannt|Referencia magnética, sin corregir: declinación desconocida
+Déclinaison|Misweging|Variation|Missweisung|Declinación
+fond|grond|ground|Grund|fondo
+dérive|drift|leeway|Abdrift|deriva
+Relèvement|Peiling|Bearing|Peilung|Demora
+référence inconnue|referentie onbekend|reference unknown|Referenz unbekannt|referencia desconocida
+Référence du cap|Referentie van de koers|Heading reference|Kursreferenz|Referencia del rumbo
+magnétique|magnetisch|magnetic|missweisend|magnético
+magnétique, non corrigé|magnetisch, niet gecorrigeerd|magnetic, uncorrected|missweisend, nicht korrigiert|magnético, sin corregir
+Déclinaison utilisée|Gebruikte misweging|Variation used|Verwendete Missweisung|Declinación utilizada
+Attention : date hors de la validité du modèle (2025.0 – 2030.0) : valeur extrapolée, de moins en moins fiable. Mets l’appli à jour.|Let op: datum buiten de geldigheid van het model (2025.0 – 2030.0): geëxtrapoleerde waarde, steeds minder betrouwbaar. Werk de app bij.|Warning: date outside the model's validity (2025.0 – 2030.0): extrapolated value, less and less reliable. Update the app.|Achtung: Datum außerhalb der Gültigkeit des Modells (2025.0 – 2030.0): extrapolierter Wert, zunehmend unzuverlässig. Aktualisiere die App.|Atención: fecha fuera de la validez del modelo (2025.0 – 2030.0): valor extrapolado, cada vez menos fiable. Actualiza la app.
+Position : dernière position connue (pas de GPS frais).|Positie: laatst bekende positie (geen verse GPS).|Position: last known position (no fresh GPS).|Position: letzte bekannte Position (kein aktuelles GPS).|Posición: última posición conocida (sin GPS reciente).
+Aucune déclinaison connue : un cap magnétique est alors affiché « °M * » (référence magnétique, non corrigée), jamais comme vrai.|Geen misweging bekend: een magnetische koers wordt dan getoond als « °M * » (magnetische referentie, niet gecorrigeerd), nooit als waar.|No variation known: a magnetic heading is then shown as “°M *” (magnetic reference, uncorrected), never as true.|Keine Missweisung bekannt: ein missweisender Kurs wird dann als „°mw *“ angezeigt (missweisende Referenz, nicht korrigiert), nie als rechtweisend.|Sin declinación conocida: un rumbo magnético se muestra como «°M *» (referencia magnética, sin corregir), nunca como verdadero.
+aucune déclinaison reçue du réseau|geen misweging van het netwerk ontvangen|no variation received from the network|keine Missweisung vom Netzwerk empfangen|ninguna declinación recibida de la red
+position inconnue : modèle inutilisable|positie onbekend: model onbruikbaar|position unknown: model unusable|Position unbekannt: Modell nicht nutzbar|posición desconocida: modelo inutilizable
+aucune valeur saisie|geen waarde ingevoerd|no value entered|kein Wert eingegeben|ningún valor introducido
+aucune source disponible|geen bron beschikbaar|no source available|keine Quelle verfügbar|ninguna fuente disponible
+Réseau|Netwerk|Network|Netzwerk|Red
+rejetée|afgewezen|rejected|abgelehnt|rechazada
+reçue il y a|ontvangen|received|empfangen vor|recibida hace
+extrapolé|geëxtrapoleerd|extrapolated|extrapoliert|extrapolado
+Saisie|Invoer|Entry|Eingabe|Entrada
+Aucun cap reçu pour le moment.|Nog geen koers ontvangen.|No heading received yet.|Noch kein Kurs empfangen.|Aún no se ha recibido rumbo.
+Cap reçu|Ontvangen koers|Heading received|Empfangener Kurs|Rumbo recibido
+traité comme|behandeld als|treated as|behandelt als|tratado como
+étiquette du message (vrai)|label van het bericht (waar)|message label (true)|Kennung der Nachricht (rechtweisend)|etiqueta del mensaje (verdadero)
+étiquette du message (magnétique)|label van het bericht (magnetisch)|message label (magnetic)|Kennung der Nachricht (missweisend)|etiqueta del mensaje (magnético)
+message sans référence : magnétique par défaut (un compas mesure le nord magnétique)|bericht zonder referentie: standaard magnetisch (een kompas meet het magnetische noorden)|message without reference: magnetic by default (a compass measures magnetic north)|Nachricht ohne Referenz: standardmäßig missweisend (ein Kompass misst den magnetischen Norden)|mensaje sin referencia: magnético por defecto (un compás mide el norte magnético)
+Vérifier le type de cap|Type koers controleren|Check the heading type|Kurstyp prüfen|Comprobar el tipo de rumbo
+Vérifier le type de cap reçu|Ontvangen type koers controleren|Check the heading type received|Empfangenen Kurstyp prüfen|Comprobar el tipo de rumbo recibido
+Le traceur Raymarine propose « Mode de relèvement : vrai ou magnétique » (Réglages › Unités). Compare avec la valeur affichée ici.|De Raymarine-plotter biedt « Peilingmodus: waar of magnetisch » (Instellingen › Eenheden). Vergelijk met de hier getoonde waarde.|The Raymarine chartplotter offers “Bearing mode: True or Magnetic” (Settings › Units). Compare with the value shown here.|Der Raymarine-Plotter bietet „Peilmodus: rechtweisend oder missweisend“ (Einstellungen › Einheiten). Vergleiche mit dem hier angezeigten Wert.|El plotter Raymarine ofrece «Modo de demora: verdadero o magnético» (Ajustes › Unidades). Compara con el valor mostrado aquí.
+Cap brut reçu|Ontvangen ruwe koers|Raw heading received|Empfangener Rohkurs|Rumbo bruto recibido
+reçu comme vrai|ontvangen als waar|received as true|als rechtweisend empfangen|recibido como verdadero
+traité comme magnétique|behandeld als magnetisch|treated as magnetic|als missweisend behandelt|tratado como magnético
+Cap vrai (déduit)|Ware koers (afgeleid)|True heading (derived)|Rechtweisender Kurs (abgeleitet)|Rumbo verdadero (deducido)
+Cap magnétique (déduit)|Magnetische koers (afgeleid)|Magnetic heading (derived)|Missweisender Kurs (abgeleitet)|Rumbo magnético (deducido)
+Route fond (COG, vrai)|Grondkoers (COG, waar)|Course over ground (COG, true)|Kurs über Grund (COG, rechtweisend)|Rumbo fondo (COG, verdadero)
+--  (au moteur, par mer plate, sans courant : cap vrai ≈ COG)|--  (onder motor, vlak water, zonder stroom: ware koers ≈ COG)|--  (under engine, flat sea, no current: true heading ≈ COG)|--  (unter Motor, glatte See, ohne Strom: rechtweisender Kurs ≈ COG)|--  (a motor, mar llana, sin corriente: rumbo verdadero ≈ COG)
+Écart cap vrai − COG|Verschil ware koers − COG|True heading − COG difference|Differenz rechtweisender Kurs − COG|Diferencia rumbo verdadero − COG
+Cap affiché sur ton traceur (°)|Op je plotter getoonde koers (°)|Heading shown on your chartplotter (°)|Auf deinem Plotter angezeigter Kurs (°)|Rumbo mostrado en tu plotter (°)
+Entre le cap affiché par ton traceur et choisis °V ou °M : l’appli en déduit le type de cap envoyé par ton compas.|Voer de koers van je plotter in en kies °W of °M: de app leidt het type koers af dat je kompas stuurt.|Enter the heading shown by your chartplotter and choose °T or °M: the app infers the heading type sent by your compass.|Gib den Kurs deines Plotters ein und wähle °rw oder °mw: Die App leitet den von deinem Kompass gesendeten Kurstyp ab.|Introduce el rumbo de tu plotter y elige °V o °M: la app deduce el tipo de rumbo que envía tu compás.
+Déclinaison inconnue : impossible de comparer. Renseigne-la (Source de la déclinaison).|Misweging onbekend: vergelijken onmogelijk. Vul ze in (Bron van de misweging).|Variation unknown: cannot compare. Enter it (Variation source).|Missweisung unbekannt: Vergleich nicht möglich. Gib sie ein (Quelle der Missweisung).|Declinación desconocida: no se puede comparar. Introdúcela (Fuente de la declinación).
+Déclinaison trop faible (moins de 2,5°) pour trancher avec ce test. Fais le test du COG : au moteur, par mer plate et sans courant, le cap vrai est égal au COG.|Misweging te klein (minder dan 2,5°) om te beslissen. Doe de COG-test: onder motor, vlak water en zonder stroom is de ware koers gelijk aan de COG.|Variation too small (under 2.5°) to decide with this test. Do the COG test: under engine, flat sea and no current, the true heading equals the COG.|Missweisung zu klein (unter 2,5°) für diesen Test. Mache den COG-Test: unter Motor, bei glatter See und ohne Strom ist der rechtweisende Kurs gleich dem COG.|Declinación demasiado pequeña (menos de 2,5°) para decidir con esta prueba. Haz la prueba del COG: a motor, con mar llana y sin corriente, el rumbo verdadero es igual al COG.
+Le cap envoyé par ton compas est VRAI.|De koers die je kompas stuurt is WAAR.|The heading sent by your compass is TRUE.|Der von deinem Kompass gesendete Kurs ist RECHTWEISEND.|El rumbo enviado por tu compás es VERDADERO.
+Le cap envoyé par ton compas est MAGNÉTIQUE.|De koers die je kompas stuurt is MAGNETISCH.|The heading sent by your compass is MAGNETIC.|Der von deinem Kompass gesendete Kurs ist MISSWEISEND.|El rumbo enviado por tu compás es MAGNÉTICO.
+Aucune des deux hypothèses ne correspond à moins de 1,6° : vérifie la valeur lue, le mode de relèvement du traceur et la déclinaison.|Geen van beide hypotheses komt binnen 1,6° overeen: controleer de afgelezen waarde, de peilingmodus van de plotter en de misweging.|Neither hypothesis matches within 1.6°: check the value read, the chartplotter's bearing mode and the variation.|Keine der beiden Annahmen passt auf 1,6°: prüfe den abgelesenen Wert, den Peilmodus des Plotters und die Missweisung.|Ninguna de las dos hipótesis coincide a menos de 1,6°: comprueba el valor leído, el modo de demora del plotter y la declinación.
+Régler « Type de cap reçu » sur|« Type ontvangen koers » instellen op|Set “Heading type received” to|„Empfangener Kurstyp“ einstellen auf|Ajustar «Tipo de rumbo recibido» a
+Sur ton traceur, le cap est-il affiché en °V ou °M ? Compare avec la valeur|Wordt de koers op je plotter getoond in °W of °M? Vergelijk met de waarde|On your chartplotter, is the heading shown in °T or °M? Compare with the value|Wird der Kurs auf deinem Plotter in °rw oder °mw angezeigt? Vergleiche mit dem Wert|En tu plotter, ¿el rumbo se muestra en °V o °M? Compara con el valor
 // @@/BOARDS-RAW
 `;
   const EX=new Map(),PAT=[];
@@ -6449,7 +6535,7 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const MAC=!!window.carnetMac;                 // appli Mac (Electron) : liaison TCP directe avec le YDWG-02, comme sur Android
 const BOATLINK=NATIVE||MAC;
 const cfgHaptic=()=>{try{return JSON.parse(localStorage.getItem('cfg')||'{}').haptic!==false}catch(e){return true}};
-const DEF={look:'relief',noGo:40,boat:'Mon voilier',src:BOATLINK?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:60,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:''};
+const DEF={look:'relief',noGo:40,boat:'Mon voilier',src:BOATLINK?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:60,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:'',hdgType:'auto',decSrc:'auto',decMan:'',dispRef:'V'};
 let cfg={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')};
 if(cfg.src==='sim')cfg.src='demo';
 if(NATIVE)document.body.classList.add('native');
@@ -6483,6 +6569,193 @@ function set(k,v){if(v==null||isNaN(v)&&typeof v==='number')return;
     if(k==='hdg')v=dampHdg(v);
     else if(k==='cog'){D.cogRaw=v;if(atRest()){if(DMP.cog==null)DMP.cog=fresh('hdg')?D.hdg:v;v=DMP.cog}else DMP.cog=v}}
   D[k]=v;T[k]=NOW();SRC[k]=PSRC;if(PSRC==='boat'||PSRC==='sk')LASTBOAT=NOW()}
+/* ---------- Modèle magnétique WMM2025 (World Magnetic Model, NOAA / BGS), calculé dans l'appli, hors ligne ----------
+   Coefficients : fichier officiel WMM2025 (WMM.COF, époque 2025.0, 90 lignes, degré 12), copie fidèle du paquet pygeomag 1.1.0 (PyPI), recoupée avec le fichier du NOAA NCEI
+   (https://www.ncei.noaa.gov/products/world-magnetic-model). Valable du 1er janvier 2025 au 1er janvier 2030 ; au-delà : extrapolé et signalé.
+   Algorithme : harmoniques sphériques de degré 12, fonctions de Legendre semi-normalisées de Schmidt, conversion géodésique WGS84 → géocentrique, variation séculaire. */
+const WMM=(function(){
+  const COF='1 0 -29351.8 0.0 12.0 0.0;1 1 -1410.8 4545.4 9.7 -21.5;2 0 -2556.6 0.0 -11.6 0.0;2 1 2951.1 -3133.6 -5.2 -27.7;2 2 1649.3 -815.1 -8.0 -12.1;3 0 1361.0 0.0 -1.3 0.0;3 1 -2404.1 -56.6 -4.2 4.0;3 2 1243.8 237.5 0.4 -0.3;3 3 453.6 -549.5 -15.6 -4.1;4 0 895.0 0.0 -1.6 0.0;4 1 799.5 278.6 -2.4 -1.1;4 2 55.7 -133.9 -6.0 4.1;4 3 -281.1 212.0 5.6 1.6;4 4 12.1 -375.6 -7.0 -4.4;5 0 -233.2 0.0 0.6 0.0;5 1 368.9 45.4 1.4 -0.5;5 2 187.2 220.2 0.0 2.2;5 3 -138.7 -122.9 0.6 0.4;5 4 -142.0 43.0 2.2 1.7;5 5 20.9 106.1 0.9 1.9;6 0 64.4 0.0 -0.2 0.0;6 1 63.8 -18.4 -0.4 0.3;6 2 76.9 16.8 0.9 -1.6;6 3 -115.7 48.8 1.2 -0.4;6 4 -40.9 -59.8 -0.9 0.9;6 5 14.9 10.9 0.3 0.7;6 6 -60.7 72.7 0.9 0.9;7 0 79.5 0.0 -0.0 0.0;7 1 -77.0 -48.9 -0.1 0.6;7 2 -8.8 -14.4 -0.1 0.5;7 3 59.3 -1.0 0.5 -0.8;7 4 15.8 23.4 -0.1 0.0;7 5 2.5 -7.4 -0.8 -1.0;7 6 -11.1 -25.1 -0.8 0.6;7 7 14.2 -2.3 0.8 -0.2;8 0 23.2 0.0 -0.1 0.0;8 1 10.8 7.1 0.2 -0.2;8 2 -17.5 -12.6 0.0 0.5;8 3 2.0 11.4 0.5 -0.4;8 4 -21.7 -9.7 -0.1 0.4;8 5 16.9 12.7 0.3 -0.5;8 6 15.0 0.7 0.2 -0.6;8 7 -16.8 -5.2 -0.0 0.3;8 8 0.9 3.9 0.2 0.2;9 0 4.6 0.0 -0.0 0.0;9 1 7.8 -24.8 -0.1 -0.3;9 2 3.0 12.2 0.1 0.3;9 3 -0.2 8.3 0.3 -0.3;9 4 -2.5 -3.3 -0.3 0.3;9 5 -13.1 -5.2 0.0 0.2;9 6 2.4 7.2 0.3 -0.1;9 7 8.6 -0.6 -0.1 -0.2;9 8 -8.7 0.8 0.1 0.4;9 9 -12.9 10.0 -0.1 0.1;10 0 -1.3 0.0 0.1 0.0;10 1 -6.4 3.3 0.0 0.0;10 2 0.2 0.0 0.1 -0.0;10 3 2.0 2.4 0.1 -0.2;10 4 -1.0 5.3 -0.0 0.1;10 5 -0.6 -9.1 -0.3 -0.1;10 6 -0.9 0.4 0.0 0.1;10 7 1.5 -4.2 -0.1 0.0;10 8 0.9 -3.8 -0.1 -0.1;10 9 -2.7 0.9 -0.0 0.2;10 10 -3.9 -9.1 -0.0 -0.0;11 0 2.9 0.0 0.0 0.0;11 1 -1.5 0.0 -0.0 -0.0;11 2 -2.5 2.9 0.0 0.1;11 3 2.4 -0.6 0.0 -0.0;11 4 -0.6 0.2 0.0 0.1;11 5 -0.1 0.5 -0.1 -0.0;11 6 -0.6 -0.3 0.0 -0.0;11 7 -0.1 -1.2 -0.0 0.1;11 8 1.1 -1.7 -0.1 -0.0;11 9 -1.0 -2.9 -0.1 0.0;11 10 -0.2 -1.8 -0.1 0.0;11 11 2.6 -2.3 -0.1 0.0;12 0 -2.0 0.0 0.0 0.0;12 1 -0.2 -1.3 0.0 -0.0;12 2 0.3 0.7 -0.0 0.0;12 3 1.2 1.0 -0.0 -0.1;12 4 -1.3 -1.4 -0.0 0.1;12 5 0.6 -0.0 -0.0 -0.0;12 6 0.6 0.6 0.1 -0.0;12 7 0.5 -0.1 -0.0 -0.0;12 8 -0.1 0.8 0.0 0.0;12 9 -0.4 0.1 0.0 -0.0;12 10 -0.2 -1.0 -0.1 -0.0;12 11 -1.3 0.1 -0.0 0.0;12 12 -0.7 0.2 -0.1 -0.1';
+  const EPOCH=2025.0,VALID_TO=2030.0,NAME='WMM2025',NMAX=12,A=6378.137,F=1/298.257223563,RE=6371.2;
+  const g=[],h=[],gd=[],hd=[];for(let n=0;n<=NMAX;n++){g[n]=new Float64Array(NMAX+1);h[n]=new Float64Array(NMAX+1);gd[n]=new Float64Array(NMAX+1);hd[n]=new Float64Array(NMAX+1)}
+  COF.split(';').forEach(r=>{const p=r.split(' ').map(Number);g[p[0]][p[1]]=p[2];h[p[0]][p[1]]=p[3];gd[p[0]][p[1]]=p[4];hd[p[0]][p[1]]=p[5]});
+  const decYear=t=>{const d=new Date(t),y=d.getUTCFullYear(),a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1);return y+(d.getTime()-a)/(b-a)};
+  /* champ en un point : latitude / longitude géodésiques (°), altitude (km), année décimale → X, Y, Z, H, F (nT), inclinaison I et déclinaison D (°, + = Est) */
+  function field(lat,lon,hKm,yr){
+    const D2R=Math.PI/180,phi=Math.max(-89.9999,Math.min(89.9999,lat))*D2R,lam=lon*D2R,dt=yr-EPOCH;
+    const e2=F*(2-F),s=Math.sin(phi),c=Math.cos(phi),rc=A/Math.sqrt(1-e2*s*s),p=(rc+hKm)*c,z=(rc*(1-e2)+hKm)*s,r=Math.hypot(p,z),phg=Math.asin(z/r);
+    const x=Math.sin(phg),zc=Math.cos(phg),P=[],dP=[];
+    for(let n=0;n<=NMAX;n++){P[n]=new Float64Array(NMAX+1);dP[n]=new Float64Array(NMAX+1)}
+    P[0][0]=1;P[1][0]=x;dP[1][0]=zc;P[1][1]=zc;dP[1][1]=-x;
+    for(let n=2;n<=NMAX;n++){
+      const k=Math.sqrt((2*n-1)/(2*n));P[n][n]=k*zc*P[n-1][n-1];dP[n][n]=k*(zc*dP[n-1][n-1]-x*P[n-1][n-1]);
+      for(let m=0;m<n;m++){const d=Math.sqrt(n*n-m*m),ok=n-2>=m,q=ok?Math.sqrt((n-1)*(n-1)-m*m):0,p2=ok?P[n-2][m]:0,dp2=ok?dP[n-2][m]:0;
+        P[n][m]=((2*n-1)*x*P[n-1][m]-q*p2)/d;dP[n][m]=((2*n-1)*(zc*P[n-1][m]+x*dP[n-1][m])-q*dp2)/d}}
+    let X=0,Y=0,Z=0;const ar=RE/r;let pw=ar*ar;
+    for(let n=1;n<=NMAX;n++){pw*=ar;
+      for(let m=0;m<=n;m++){const gg=g[n][m]+dt*gd[n][m],hh=h[n][m]+dt*hd[n][m],cm=Math.cos(m*lam),sm=Math.sin(m*lam),t=gg*cm+hh*sm;
+        X-=pw*t*dP[n][m];Z-=(n+1)*pw*t*P[n][m];Y+=pw*m*(gg*sm-hh*cm)*P[n][m]/zc}}
+    const dd=phg-phi,Xg=X*Math.cos(dd)-Z*Math.sin(dd),Zg=X*Math.sin(dd)+Z*Math.cos(dd),H=Math.hypot(Xg,Y);
+    return{X:Xg,Y,Z:Zg,H,F:Math.hypot(H,Zg),I:Math.atan2(Zg,H)/D2R,D:Math.atan2(Y,Xg)/D2R}}
+  /* déclinaison (° ; + = Est) à l'instant t (ms) ; hors validité (avant 2025.0 ou après 2030.0) : valeur extrapolée, `extrap` vrai */
+  function decl(lat,lon,t,hKm){const yr=decYear(t==null?Date.now():t),f=field(lat,lon,hKm||0,yr),ok=yr>=EPOCH&&yr<VALID_TO;return{d:f.D,I:f.I,F:f.F,model:NAME,year:yr,valid:ok,extrap:!ok}}
+  return{field,decl,decYear,NAME,EPOCH,VALID_TO}})();
+
+/* ---------- Référence du cap : vrai (°V) ou magnétique (°M) ----------
+   En interne TOUT se calcule en VRAI. D.hdg = cap VRAI : reçu vrai, ou reçu magnétique + déclinaison (déclinaison Est positive : vrai = magnétique + déclinaison).
+   Si le cap reçu est magnétique et qu'aucune déclinaison n'est connue (ni réseau, ni modèle, ni saisie), D.hdg garde la valeur magnétique et D.hdgUnc = true :
+   toute valeur qui en dépend est alors affichée « °M » (référence magnétique, non corrigée), jamais comme vraie.
+   Chaque source (n2k = NMEA 2000 par le YDWG-02, sk = Signal K, demo) garde son cap magnétique reçu (M), son cap vrai reçu (T), un cap sans étiquette (U),
+   la déclinaison reçue (V) et la déviation reçue (DV), chacun avec son horodatage. */
+const HR={rx:{},lbl:'sk',act:null,raw:null,type:null,why:'',unc:false,dk:null,cogMag:null};
+const hrN=a=>((a%360)+360)%360,hrD=(a,b)=>((a-b+540)%360)-180;
+const hrSrc=()=>cfg.src==='demo'?'demo':HR.lbl;
+const hrRec=s=>HR.rx[s||hrSrc()]||(HR.rx[s||hrSrc()]={});
+const HR_FRESH=15000,HR_VFRESH=600000;
+const VAR_SRC=['Manual','Automatic Chart','Automatic Table','Automatic Calculation','WMM 2000','WMM 2005','WMM 2010','WMM 2015','WMM 2020','WMM 2025'];
+function hrIn(kind,v,x){if(v==null||!isFinite(v))return;const s=hrSrc(),r=hrRec(s);r[kind]=Object.assign({v,t:NOW()},x||{});
+  if(kind==='M'||kind==='T'||kind==='U'){HR.act=s;hrApply(kind)}}
+function hrPos(){if(typeof D!=='undefined'&&fresh('lat')&&fresh('lon'))return{lat:D.lat,lon:D.lon};
+  try{const p=JSON.parse(localStorage.getItem('lastPos')||'null');if(p&&isFinite(p.lat)&&isFinite(p.lon))return{lat:p.lat,lon:p.lon,old:true}}catch(e){}return null}
+let WMC={k:'',r:null};
+function decModel(){const p=hrPos();if(!p)return null;const t=NOW(),k=p.lat.toFixed(1)+','+p.lon.toFixed(1)+','+Math.floor(t/3600000);
+  if(WMC.k!==k)WMC={k,r:WMM.decl(p.lat,p.lon,t)};return Object.assign({old:!!p.old},WMC.r)}
+function decNet(){let b=null;for(const s in HR.rx){const x=HR.rx[s].V;if(x&&NOW()-x.t<HR_VFRESH&&(!b||x.t>b.t))b=Object.assign({from:s},x)}
+  if(!b)return null;
+  if(!(Math.abs(b.v)<=60)){b.bad='valeur hors plage';return b}
+  const m=decModel();if(m&&Math.abs(hrD(b.v,m.d))>15){b.bad='écart de plus de 15° avec le modèle ('+m.d.toFixed(1)+'°)'}
+  return b}
+/* déclinaison retenue : { v (° Est+ ou null), src: 'net' | 'model' | 'man' | null, why, extrap } — ordre en mode Automatique : réseau, modèle, saisie manuelle */
+function decl(){
+  const m=cfg.decSrc||'auto',net=decNet(),mod=decModel(),mv=cfg.decMan!=null&&cfg.decMan!==''&&isFinite(+cfg.decMan)?+cfg.decMan:null;
+  const N=()=>net&&!net.bad?{v:net.v,src:'net',t:net.t,from:net.from,ms:net.ms,why:''}:null;
+  const M=()=>mod?{v:mod.d,src:'model',model:mod.model,year:mod.year,extrap:mod.extrap,old:mod.old,why:''}:null;
+  const U=()=>mv!=null?{v:mv,src:'man',why:''}:null;
+  const none=w=>({v:null,src:null,why:w});
+  if(m==='net')return N()||none(net&&net.bad?'réseau implausible : '+net.bad:'aucune déclinaison reçue du réseau');
+  if(m==='model')return M()||none('position inconnue : modèle inutilisable');
+  if(m==='man')return U()||none('aucune valeur saisie');
+  return N()||M()||U()||none('aucune source disponible');
+}
+const hrFmtD=v=>{if(v==null)return '--';const L=I18N.lang;return Math.abs(v).toFixed(1).replace('.',L==='en'?'.':',')+'° '+(v>=0?(L==='nl'||L==='de'?'O':'E'):(L==='fr'||L==='es'?'O':'W'))};
+/* cap reçu → { tru (cap vrai ou magnétique non corrigé), unc, mag } */
+function hrConv(raw,type){const d=decl();
+  if(type==='T')return{tru:hrN(raw),unc:false,mag:d.v!=null?hrN(raw-d.v):null};
+  if(d.v!=null)return{tru:hrN(raw+d.v),unc:false,mag:hrN(raw)};
+  return{tru:hrN(raw),unc:true,mag:hrN(raw)}}
+function hrApply(kind){
+  const R=HR.rx[HR.act];if(!R)return;const now=NOW(),fr=x=>x&&now-x.t<HR_FRESH,mode=cfg.hdgType||'auto';
+  let raw=null,type=null,why='',ck=null;
+  if(mode==='auto'){
+    if(fr(R.T)){raw=R.T.v;type='T';why='étiquette du message (vrai)';ck='T'}
+    else if(fr(R.M)){raw=R.M.v;type='M';why='étiquette du message (magnétique)';ck='M'}
+    else if(fr(R.U)){raw=R.U.v;type='M';why='message sans référence : magnétique par défaut (un compas mesure le nord magnétique)';ck='U'}
+    if(kind&&ck&&kind!==ck)return}                       // un cap vrai fraîchement reçu prime : le cap magnétique reçu en parallèle ne le réécrit pas
+  else{const c=['T','M','U'].map(k=>R[k]).filter(fr).sort((a,b)=>b.t-a.t)[0];if(c){raw=c.v;type=mode;why='réglage « type de cap reçu » : '+(mode==='T'?'vrai':'magnétique')}}
+  if(raw==null)return;
+  const c=hrConv(raw,type);HR.raw=raw;HR.rawT=NOW();HR.type=type;HR.why=why;HR.unc=c.unc;D.hdgUnc=c.unc;D.hdgMag=c.mag;D.hdgRx=raw;D.hdgRxRef=type;
+  set('hdg',c.tru)}
+function hrRefresh(){if(HR.raw==null||NOW()-HR.rawT>HR_FRESH)return;const c=hrConv(HR.raw,HR.type);HR.unc=c.unc;D.hdgUnc=c.unc;D.hdgMag=c.mag;D.hdg=c.tru;DMP.h=c.tru}
+const hdgTrue=()=>fresh('hdg')?D.hdg:null;                       // cap vrai (ou magnétique non corrigé si D.hdgUnc)
+const hdgMag=()=>{if(!fresh('hdg'))return null;if(D.hdgMag!=null)return D.hdgMag;const d=decl();return d.v==null?null:hrN(D.hdg-d.v)};   // cap magnétique : ce dont le pilote Raymarine a besoin
+const toMag=t=>{const d=decl();return t==null||d.v==null?null:hrN(t-d.v)},toTrue=m=>{const d=decl();return m==null||d.v==null?null:hrN(m+d.v)};
+/* affichage : { n (valeur dans la référence choisie), s ('V' | 'M'), unc, nd } — jamais d'étiquette fausse : sans déclinaison, la valeur reste en vrai (°V) ; un angle dérivé d'un cap magnétique non corrigé est étiqueté °M */
+function aRef(deg,o){if(deg==null||!isFinite(deg))return null;o=o||{};
+  if(o.hdg&&D.hdgUnc)return{n:hrN(deg),s:'M',unc:true};
+  if(cfg.dispRef==='M'){const dv=o.dec!=null?o.dec:decl().v;if(dv!=null)return{n:hrN(deg-dv),s:'M'};return{n:hrN(deg),s:'V',nd:true}}   // o.dec : déclinaison enregistrée avec la mesure (journal)
+  return{n:hrN(deg),s:'V'}}
+const aSfx=r=>tr('°'+r.s)+(r.unc?'*':'');
+function aT(deg,o){const r=aRef(deg,o);if(!r)return '--';o=o||{};const d=o.d||0,n=d?r.n.toFixed(d):String(Math.round(r.n)%360);return(o.pad===false||d?n:n.padStart(3,'0'))+aSfx(r)}
+function aN(deg,o){const r=aRef(deg,o);if(!r)return '--';o=o||{};return o.d?r.n.toFixed(o.d):String(Math.round(r.n)%360).padStart(o.pad===false?1:3,'0')}
+const aS=(deg,o)=>{const r=aRef(deg,o);return r?aSfx(r):tr('°'+(cfg.dispRef==='M'?'M':'V'))};
+/* libellé complet de l'infobulle (cap) : « 123° vrai · déclinaison 1,8° E (modèle WMM2025) » */
+function decLabel(d){d=d||decl();if(d.v==null)return tr('déclinaison inconnue');
+  const w=d.src==='net'?tr('réseau du bateau'):d.src==='model'?(WMM.NAME+(d.extrap?' · '+tr('extrapolé, hors validité'):'')):tr('saisie manuelle');return hrFmtD(d.v)+' · '+w}
+/* valeur saisie dans la référence d'affichage → angle vrai (sans déclinaison : valeur telle quelle) */
+const fromDisp=a=>{if(a==null||!isFinite(a))return a;if(cfg.dispRef==='M'){const t=toTrue(a);if(t!=null)return t}return hrN(a)};
+const cardR=d=>card(aRef(d).n);   // lettre cardinale dans la référence affichée (directions météo : vraies par nature)
+const aTip=()=>{const d=decl();return(D.hdgUnc?tr('Référence magnétique, non corrigée : aucune déclinaison connue')+' · ':'')+tr('Déclinaison')+' '+decLabel(d)};
+setInterval(()=>{try{const d=decl(),k=(d.v==null?'n':d.v.toFixed(2))+'|'+d.src+'|'+(cfg.hdgType||'auto');if(k!==HR.dk){HR.dk=k;hrRefresh();window.dispatchEvent(new Event('decchange'))}
+  if(fresh('lat')&&fresh('lon')&&NOW()-(HR.lp||0)>60000){HR.lp=NOW();localStorage.setItem('lastPos',JSON.stringify({lat:D.lat,lon:D.lon,t:Date.now()}))}}catch(e){}},1000);
+/* ---------- Réglages du cap : type de cap reçu, référence d'affichage, déclinaison, assistant de vérification ---------- */
+(function(){
+  const sel=(id,k,def)=>{const e=$(id);if(!e)return;e.value=cfg[k]!=null&&cfg[k]!==''?String(cfg[k]):def;e.onchange=()=>{cfg[k]=e.value;saveCfg();hrRefresh();upd();window.dispatchEvent(new Event('decchange'));try{renderLive()}catch(x){}}};
+  const f1=v=>v==null?'--':(Math.round(v*10)/10).toFixed(1).replace('.',I18N.lang==='en'?'.':',');
+  const srcTxt=r=>r==='T'?tr('vrai'):r==='M'?tr('magnétique'):'--';
+  function upd(){
+    const d=decl(),e=$('#decNow');if(!e)return;
+    const lines=[];
+    lines.push('<b>'+esc(tr('Déclinaison utilisée'))+' : '+esc(decLabel(d))+'</b>');
+    if(d.src==='model'&&d.extrap)lines.push('<span style="color:var(--warn)">'+esc(tr('Attention : date hors de la validité du modèle (2025.0 – 2030.0) : valeur extrapolée, de moins en moins fiable. Mets l\u2019appli à jour.'))+'</span>');
+    if(d.src==='model'&&d.old)lines.push(esc(tr('Position : dernière position connue (pas de GPS frais).')));
+    if(d.v==null)lines.push('<span style="color:var(--warn)">'+esc(tr('Aucune déclinaison connue : un cap magnétique est alors affiché « °M * » (référence magnétique, non corrigée), jamais comme vrai.'))+' ('+esc(tr(d.why))+')</span>');
+    const n=decNet();if(n)lines.push(esc(tr('Réseau'))+' : '+esc(hrFmtD(n.v))+(n.ms?' ('+esc(n.ms)+')':'')+(n.bad?' · <span style="color:var(--bad)">'+esc(tr('rejetée'))+' : '+esc(n.bad)+'</span>':' · '+esc(tr('reçue il y a'))+' '+Math.round((NOW()-n.t)/1000)+' s'));
+    const m=decModel();if(m)lines.push(esc(WMM.NAME)+' : '+esc(hrFmtD(m.d))+(m.extrap?' ('+esc(tr('extrapolé'))+')':''));
+    if(cfg.decMan!==''&&cfg.decMan!=null&&isFinite(+cfg.decMan))lines.push(esc(tr('Saisie'))+' : '+esc(hrFmtD(+cfg.decMan)));
+    e.innerHTML=lines.join('<br>');
+    const t=$('#hdgTypeNow');if(t)t.textContent=HR.raw==null?tr('Aucun cap reçu pour le moment.'):tr('Cap reçu')+' '+f1(HR.raw)+'° · '+tr('traité comme')+' '+srcTxt(HR.type)+' ('+tr(HR.why)+')';
+    const man=$('#sDecMan'),ew=$('#sDecEW');
+    if(man&&document.activeElement!==man&&document.activeElement!==ew){const v=cfg.decMan;man.value=v===''||v==null?'':String(Math.abs(+v));ew.value=+v<0?'W':'E'}
+  }
+  function bind(){
+    sel('#sHdgType','hdgType','auto');sel('#sDispRef','dispRef','V');sel('#sDecSrc','decSrc','auto');
+    const man=$('#sDecMan'),ew=$('#sDecEW');if(!man)return;
+    const w=()=>{const a=man.value.trim().replace(',','.');if(a===''||isNaN(+a))cfg.decMan='';else cfg.decMan=(ew.value==='W'?-1:1)*Math.abs(+a);saveCfg();hrRefresh();upd();window.dispatchEvent(new Event('decchange'))};
+    man.onchange=w;ew.onchange=w;
+    const wz=$('#hdgWiz');if(wz)wz.onclick=wizard;
+    upd();
+  }
+  setInterval(()=>{const d=document.querySelector('details[data-g="boat"]');if(d&&d.open)upd()},1000);
+  window.addEventListener('decchange',()=>{try{upd()}catch(e){}});
+  /* assistant : cap brut reçu, cap vrai et magnétique déduits, COG, déclinaison ; compare avec ce qu'affiche le traceur */
+  function wizard(){
+    const m=document.createElement('div');m.className='modal';m.id='hdgWizM';
+    m.innerHTML=`<div role="dialog" aria-label="${esc(tr('Vérifier le type de cap'))}"><h3 style="margin:0 0 6px">${esc(tr('Vérifier le type de cap reçu'))}</h3>
+      <div class="mut" style="margin-bottom:8px">${esc(tr('Le traceur Raymarine propose « Mode de relèvement : vrai ou magnétique » (Réglages › Unités). Compare avec la valeur affichée ici.'))}</div>
+      <div id="hwTab" class="hwtab"></div>
+      <div id="hwMsg" class="mut" style="margin:10px 0"></div>
+      <label for="hwVal">${esc(tr('Cap affiché sur ton traceur (°)'))}</label>
+      <div class="r2"><div><input id="hwVal" type="number" inputmode="decimal" min="0" max="360" step="1" class="num"></div><div><select id="hwRef"><option value="V">${esc(tr('°V'))}</option><option value="M">${esc(tr('°M'))}</option></select></div></div>
+      <div id="hwRes" style="margin:10px 0;font-weight:600"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="b" id="hwApply" style="display:none"></button><button class="b sec" id="hwClose">${esc(tr('Fermer'))}</button></div></div>`;
+    document.body.appendChild(m);
+    const R=m.querySelector.bind(m),close=()=>{clearInterval(iv);m.remove()};
+    m.addEventListener('click',e=>{if(e.target===m)close()});R('#hwClose').onclick=close;R('#hwRef').value=cfg.dispRef==='M'?'M':'V';
+    let res=null;
+    function draw(){
+      const d=decl(),raw=HR.raw,tp=HR.type,fresh_=fresh('hdg'),cg=fresh('cog')&&fresh('sog')&&D.sog>=1.5?D.cog:null;
+      const row=(a,b)=>`<div class="hwr"><span>${esc(a)}</span><b>${b}</b></div>`;
+      const tru=fresh_&&!D.hdgUnc?D.hdg:null,mag=fresh_?(D.hdgMag!=null?D.hdgMag:hdgMag()):null;
+      R('#hwTab').innerHTML=
+        row(tr('Cap brut reçu'),raw==null||!fresh_?'--':esc(f1(raw)+'° · '+(tp==='T'?tr('reçu comme vrai'):tr('traité comme magnétique'))))+
+        row(tr('Cap vrai (déduit)'),tru==null?'--':esc(f1(tru)+tr('°V')))+
+        row(tr('Cap magnétique (déduit)'),mag==null?'--':esc(f1(mag)+tr('°M')))+
+        row(tr('Route fond (COG, vrai)'),cg==null?esc(tr('--  (au moteur, par mer plate, sans courant : cap vrai ≈ COG)')):esc(f1(cg)+tr('°V')))+
+        row(tr('Déclinaison'),esc(decLabel(d)))+
+        row(tr('Écart cap vrai − COG'),tru!=null&&cg!=null?esc((hrD(tru,cg)>=0?'+':'')+f1(hrD(tru,cg))+'°'):'--');
+      const v=parseFloat(R('#hwVal').value),ref=R('#hwRef').value;
+      res=null;let out='';
+      if(raw==null||!fresh_||isNaN(v))out=tr('Entre le cap affiché par ton traceur et choisis °V ou °M : l’appli en déduit le type de cap envoyé par ton compas.');
+      else if(d.v==null)out=tr('Déclinaison inconnue : impossible de comparer. Renseigne-la (Source de la déclinaison).');
+      else{
+        // le traceur affiche v dans la référence ref ; si le cap reçu est vrai : vrai = raw, magnétique = raw − déclinaison ; s'il est magnétique : magnétique = raw, vrai = raw + déclinaison
+        const asT=ref==='V'?raw:hrN(raw-d.v),asM=ref==='V'?hrN(raw+d.v):raw,eT=Math.abs(hrD(v,asT)),eM=Math.abs(hrD(v,asM));
+        if(Math.abs(d.v)<2.5)out=tr('Déclinaison trop faible (moins de 2,5°) pour trancher avec ce test. Fais le test du COG : au moteur, par mer plate et sans courant, le cap vrai est égal au COG.');
+        else if(eT<1.6&&eM>=1.6){res='T';out=tr('Le cap envoyé par ton compas est VRAI.')}
+        else if(eM<1.6&&eT>=1.6){res='M';out=tr('Le cap envoyé par ton compas est MAGNÉTIQUE.')}
+        else out=tr('Aucune des deux hypothèses ne correspond à moins de 1,6° : vérifie la valeur lue, le mode de relèvement du traceur et la déclinaison.')+' ('+f1(eT)+'° / '+f1(eM)+'°)';
+      }
+      R('#hwRes').textContent=out;
+      const ap=R('#hwApply');ap.style.display=res?'':'none';if(res)ap.textContent=tr('Régler « Type de cap reçu » sur')+' '+(res==='T'?tr('Vrai'):tr('Magnétique'));
+      const exp=tru!=null&&mag!=null?(f1(mag)+tr('°M')+' / '+f1(tru)+tr('°V')):'X';
+      R('#hwMsg').textContent=tr('Sur ton traceur, le cap est-il affiché en °V ou °M ? Compare avec la valeur')+' '+exp+'.';
+    }
+    R('#hwVal').oninput=draw;R('#hwRef').onchange=draw;
+    R('#hwApply').onclick=()=>{cfg.hdgType=res;saveCfg();$('#sHdgType').value=res;hrRefresh();upd();close()};
+    const iv=setInterval(draw,1000);draw();
+  }
+  bind();
+  window.HDGUI={upd,wizard};
+})();
 /* ---------- Source du GPS : réseau NMEA 2000 du bateau et / ou téléphone ---------- */
 const GPS={diag:'',nmeaT:0,phone:null,watch:null,err:'',asked:false};
 let GEO=null;
@@ -6584,7 +6857,7 @@ function skValue(path,v){
   if(path.startsWith('steering.autopilot.')){if(typeof PILOT!=='undefined')PILOT.rxSk(path,v);return}   // pilote automatique (lecture)
   if(cfg.src!=='demo'){
     if(path==='navigation.position')GPS.nmeaT=NOW();
-    if(cfg.gpsSrc==='phone'&&(path==='navigation.position'||path==='navigation.speedOverGround'||path==='navigation.courseOverGroundTrue'))return;
+    if(cfg.gpsSrc==='phone'&&(path==='navigation.position'||path==='navigation.speedOverGround'||path==='navigation.courseOverGroundTrue'||path==='navigation.courseOverGroundMagnetic'))return;
   }
   const deg=x=>{let d=x*R2D;return d};
   const sdeg=x=>{let d=x*R2D;if(d>180)d-=360;return d};
@@ -6594,7 +6867,13 @@ function skValue(path,v){
     case'navigation.speedOverGround':set('sog',v*MS2KN);return;
     case'navigation.speedThroughWater':set('stw',v*MS2KN);return;
     case'navigation.courseOverGroundTrue':set('cog',cdeg(v));return;
-    case'navigation.headingTrue':case'navigation.headingMagnetic':set('hdg',cdeg(v));return;
+    case'navigation.courseOverGroundMagnetic':{const dc=decl();if(dc.v!=null)set('cog',hrN(cdeg(v)+dc.v));return}   // route fond reçue en magnétique : convertie en vrai (sans déclinaison, ignorée plutôt que fausse)
+    case'navigation.headingTrue':hrIn('T',cdeg(v));return;
+    case'navigation.headingMagnetic':hrIn('M',cdeg(v));return;   // déjà corrigé de la déviation (spéc. Signal K : headingMagnetic = headingCompass + magneticDeviation)
+    case'navigation.magneticVariation':hrIn('V',sdeg(v));return;   // Est positif : vrai = magnétique + variation
+    case'navigation.magneticDeviation':hrIn('DV',sdeg(v));return;
+    case'environment.wind.directionTrue':set('twd',cdeg(v));return;
+    case'environment.wind.directionMagnetic':{const dc=decl();if(dc.v!=null)set('twd',hrN(cdeg(v)+dc.v));return}
     case'environment.wind.speedApparent':set('aws',v*MS2KN);return;
     case'environment.wind.angleApparent':set('awa',sdeg(v));return;
     case'environment.wind.speedTrue':set('tws',v*MS2KN);return;
@@ -6697,19 +6976,27 @@ const nS16=(b,o)=>{if(o+2>b.length)return null;const v=b[o]|(b[o+1]<<8);return v
 const nS32=(b,o)=>{if(o+4>b.length)return null;const v=b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24);return v===0x7FFFFFFF?null:v};
 const nU32=(b,o)=>{if(o+4>b.length)return null;const v=b[o]+(b[o+1]<<8)+(b[o+2]<<16)+b[o+3]*16777216;return v===0xFFFFFFFF?null:v};
 const sc=(v,k)=>v==null?null:v*k;
-function n2kPgn(pgn,b){
+function n2kPgn(pgn,b){HR.lbl='n2k';try{n2kPgn0(pgn,b)}finally{HR.lbl='sk'}}
+function n2kPgn0(pgn,b){
   if(AISP[pgn]){if(aisOn())AISP[pgn](b);return}
   const sk=(p,v)=>{if(v!=null&&!(typeof v==='number'&&isNaN(v)))skValue(p,v)};   // réutilise le même traitement que Signal K (unités SI)
   switch(pgn){
     case 129025:{const la=sc(nS32(b,0),1e-7),lo=sc(nS32(b,4),1e-7);if(la!=null&&lo!=null)sk('navigation.position',{latitude:la,longitude:lo});break}
-    case 129026:sk('navigation.courseOverGroundTrue',sc(nU16(b,2),1e-4));sk('navigation.speedOverGround',sc(nU16(b,4),0.01));break;
+    case 129026:{const rf=b[1]&3;   // octet 1, bits 0-1 : référence du COG (canboat : 0 vrai, 1 magnétique, 2 erreur ; 3 = non disponible, traité comme vrai : convention du GPS)
+      if(rf!==2)sk(rf===1?'navigation.courseOverGroundMagnetic':'navigation.courseOverGroundTrue',sc(nU16(b,2),1e-4));sk('navigation.speedOverGround',sc(nU16(b,4),0.01));break}
     case 130306:{const ws=sc(nU16(b,1),0.01),wa=sc(nU16(b,3),1e-4),ref=b[5]&7;YDX.wind={b:b.slice(0,8),t:Date.now(),n:((YDX.wind&&YDX.wind.n)||0)+1};
       if(ref===2){sk('environment.wind.speedApparent',ws);sk('environment.wind.angleApparent',wa)}
       else if(ref===3||ref===4){sk('environment.wind.speedTrue',ws);sk('environment.wind.angleTrueWater',wa)}
-      else sk('environment.wind.speedTrue',ws);break}                        // référence « nord » : vitesse seule, l'angle serait une direction
+      else{sk('environment.wind.speedTrue',ws);sk(ref===1?'environment.wind.directionMagnetic':'environment.wind.directionTrue',wa)}break}   // référence « nord » (0 vrai, 1 magnétique) : l'angle est une direction (d'où vient le vent), pas un angle relatif
     case 128259:sk('navigation.speedThroughWater',sc(nU16(b,1),0.01));break;
     case 128267:sk('environment.depth.belowTransducer',sc(nU32(b,1),0.01));break;
-    case 127250:sk((b[7]&3)===0?'navigation.headingTrue':'navigation.headingMagnetic',sc(nU16(b,1),1e-4));break;
+    case 127250:{   // Vessel Heading : octet 0 SID ; 1-2 cap (u16, 1e-4 rad) ; 3-4 déviation (s16) ; 5-6 variation (s16) ; octet 7 bits 0-1 : référence (0 vrai, 1 magnétique, 2 erreur, 3 n/d)
+      const hd=sc(nU16(b,1),1e-4),dv=sc(nS16(b,3),1e-4),va=sc(nS16(b,5),1e-4),rf=b[7]&3;
+      if(va!=null)hrIn('V',va*R2D,{ms:'127250'});
+      if(dv!=null)hrIn('DV',dv*R2D);
+      if(hd!=null){if(rf===0)sk('navigation.headingTrue',hd);else if(rf===1)sk('navigation.headingMagnetic',hd);else if(rf!==2)hrIn('U',hd*R2D)}break}
+    case 127258:{   // Magnetic Variation : octet 0 SID ; octet 1 bits 0-3 source ; 2-3 âge (jours depuis le 1/1/1970) ; 4-5 variation (s16, 1e-4 rad, Est positif)
+      const va=sc(nS16(b,4),1e-4),so=b[1]&15,ag=nU16(b,2);if(va!=null)hrIn('V',va*R2D,{ms:VAR_SRC[so]||('source '+so),age:ag!=null?ag*86400000:null});break}
     case 127488:{const r=sc(nU16(b,1),0.25);if(r!=null)sk(`propulsion.${b[0]}.revolutions`,r/60);break}
     case 127489:{sk(`propulsion.${b[0]}.oilPressure`,sc(nU16(b,1),100));sk(`propulsion.${b[0]}.temperature`,sc(nU16(b,5),0.01));
       const fr=sc(nS16(b,9),0.1),hs=nU32(b,11);if(fr!=null)sk(`propulsion.${b[0]}.fuel.rate`,fr/3.6e6);if(hs!=null)sk(`propulsion.${b[0]}.runTime`,hs);break}
@@ -7278,7 +7565,7 @@ function mkWind(root){
       const a=((ang%360)+540)%360-180;ev.textContent=Math.round(Math.abs(a))+'°';es.textContent=tr(a>=0?'tribord':'bâbord');const c=a>=0?'var(--stbd)':'var(--port)';ev.style.fill=c;es.style.fill=c};
     {const st=fresh('stw')?D.stw:null;q('.dStwV').textContent=st!=null?num(st):'--';
       let ok=false;if(st!=null&&fresh('sog')&&fresh('cog')&&fresh('hdg')){const vx=D.sog*Math.sin(D.cog*D2R)-st*Math.sin(D.hdg*D2R),vy=D.sog*Math.cos(D.cog*D2R)-st*Math.cos(D.hdg*D2R),c=Math.hypot(vx,vy),dr=((Math.atan2(vx,vy)/D2R)+360)%360;
-        ok=true;q('.dCur').textContent=num(c)+' nds';q('.dCurD').textContent=c>=0.2?String(Math.round(dr)%360).padStart(3,'0')+'°':'';
+        ok=true;q('.dCur').textContent=num(c)+' nds';q('.dCurD').textContent=c>=0.2?aT(dr,{hdg:true}):'';
         const A=q('.dCurA');A.setAttribute('transform','rotate('+(c>=0.2?((dr-D.hdg+360)%360):0).toFixed(0)+')');A.setAttribute('opacity',c>=0.2?1:.3)}
       if(!ok){q('.dCur').textContent='--';q('.dCurD').textContent='';q('.dCurA').setAttribute('opacity',.25)}}
     wv('.dAsv',fresh('aws')?num(D.aws):'--');wv('.dTsv',fresh('tws')?num(D.tws):'--');
@@ -7330,15 +7617,16 @@ function mkCompass(root){
     <g class="cpG" opacity="0"><path transform="translate(111 193) scale(.4)" d="M0 -12 l8 14 l-8 14 l-8 -14z" fill="url(#gAw)" stroke="var(--tx)" stroke-opacity=".6" stroke-width="1.4"/><text class="cpR rl" x="118" y="197" text-anchor="start">route fond</text><text class="cpR cd" x="168" y="197" text-anchor="start"></text></g>`);
   const q=s=>root.querySelector(s);let dh=0;
   return()=>{
-    const useH=fresh('hdg'),h=useH?D.hdg:(fresh('cog')?D.cog:null);
+    const useH=fresh('hdg'),h=useH?D.hdg:(fresh('cog')?D.cog:null),rh=h!=null?aRef(h,{hdg:useH}):null;   // la rose tourne dans la référence affichée (°V ou °M)
     q('svg').classList.toggle('stale',h==null);
-    q('.hd').textContent=h!=null?String(Math.round(h)%360).padStart(3,'0')+'°':'---';
+    q('.hd').textContent=h!=null?aT(h,{hdg:useH}):'---';
     q('.hl').textContent=useH?'cap compas':'route fond';
-    if(h!=null){dh=unwrap(dh,-h);q('.dRing').style.transform=`rotate(${dh}deg)`}
-    const g=q('.cg'),show=useH&&fresh('cog');g.setAttribute('opacity',show?1:0);if(show)g.style.transform=`rotate(${D.cog}deg)`;
-    q('.cpG').setAttribute('opacity',show?1:0);q('.cd').textContent=show?String(Math.round(D.cog)%360).padStart(3,'0')+'°':'';
+    if(h!=null){dh=unwrap(dh,-rh.n);q('.dRing').style.transform=`rotate(${dh}deg)`}
+    const g=q('.cg'),show=useH&&fresh('cog');g.setAttribute('opacity',show?1:0);if(show)g.style.transform=`rotate(${aRef(D.cog).n}deg)`;
+    q('.cpG').setAttribute('opacity',show?1:0);q('.cd').textContent=show?aT(D.cog):'';
+    {const tp=aTip();if(root.__tp!==tp){root.__tp=tp;root.setAttribute('title',tp)}}
     /* libellés traduits plus longs : on réduit la police pour qu'ils tiennent dans leur zone (jamais de chevauchement) */
-    [['.cpR.rl',46],['.hl',86]].forEach(([k,mx])=>{const t=q(k);if(!t)return;const key=t.textContent+'|'+mx;if(t.__k===key)return;t.__k=key;t.style.fontSize='';try{const w=t.getComputedTextLength();if(w>mx){const fs=parseFloat(getComputedStyle(t).fontSize)||9;t.style.fontSize=Math.max(5,fs*mx/w*.97)+'px'}}catch(e){}});
+    [['.cpR.rl',46],['.hl',86],['.hd',92],['.cd',29]].forEach(([k,mx])=>{const t=q(k);if(!t)return;const key=t.textContent+'|'+mx;if(t.__k===key)return;t.__k=key;t.style.fontSize='';try{const w=t.getComputedTextLength();if(w>mx){const fs=parseFloat(getComputedStyle(t).fontSize)||9;t.style.fontSize=Math.max(5,fs*mx/w*.97)+'px'}}catch(e){}});
   };
 }
 
@@ -7680,7 +7968,7 @@ function mkAtt3D(root,opts){
         const b1=P3(R+.1,0),b2=P3(R-.9,0),bl=P3(R+.1,-4),br=P3(R+.1,4);
         g.fillStyle=`rgb(${acc[0]},${acc[1]},${acc[2]})`;g.beginPath();g.moveTo(b2[0],b2[1]);g.lineTo(bl[0],bl[1]);g.lineTo(br[0],br[1]);g.closePath();g.fill();
         const hv=fresh('hdg')?D.hdg:hdg0,hq=P3(R+2.1,0);
-        txt(String(Math.round(((hv%360)+360)%360)).padStart(3,'0')+'°',hq,1.25,`rgb(${acc[0]},${acc[1]},${acc[2]})`,true);
+        txt(aT(hv,{hdg:true}),hq,1.25,`rgb(${acc[0]},${acc[1]},${acc[2]})`,true);
       }
       if(aOn){
         const useT=fresh('twa'),a=useT?D.twa:fresh('awa')?D.awa:null;
@@ -7727,11 +8015,11 @@ function mkAtt3D(root,opts){
     g.fillText(S.ok?(pit>0.5?'tangage étrave haute':pit<-0.5?'tangage étrave basse':'tangage'):'',W*0.75,W*0.955);
     g.font=`${Math.round(W*0.032)}px system-ui`;g.textAlign='left';g.fillStyle=mut;g.fillText(S.vn,W*0.03,CL?W*0.05:W*0.06);
     g.textAlign='right';let yy=CL?W*0.05:W*0.06;
-    if(SEA.trains.length){for(const w of SEA.trains){g.fillText(`${w.n} ${w.h.toFixed(1)} m · ${w.T.toFixed(0)} s · ${card(w.dir)}`,W*0.97,yy);yy+=W*0.045}if(SEA.lbl)g.fillText(SEA.lbl+(SEA.src==='windy'?' · Windy':''),W*0.97,yy)}
+    if(SEA.trains.length){for(const w of SEA.trains){g.fillText(`${w.n} ${w.h.toFixed(1)} m · ${w.T.toFixed(0)} s · ${cardR(w.dir)}`,W*0.97,yy);yy+=W*0.045}if(SEA.lbl)g.fillText(SEA.lbl+(SEA.src==='windy'?' · Windy':''),W*0.97,yy)}
     else g.fillText(SEA.err||(SEA.busy?'état de mer…':'mer calme'),W*0.97,yy);
     yy+=W*0.045;
     if(wxOn){g.fillText(`${WX.sunEl>-4?'soleil '+Math.max(0,Math.round(WX.sunEl))+'°':'nuit'} · nuages ${Math.round(WX.cloud*100)} %${WX.rain>0.05?' · pluie '+WX.rain.toFixed(1)+' mm':''}`,W*0.97,yy);yy+=W*0.045}
-    if(wnOn&&WX.tws!=null)g.fillText(`Vent ${WX.src} ${WX.tws.toFixed(0)} nds · ${card(WX.twd)}`,W*0.97,yy);
+    if(wnOn&&WX.tws!=null)g.fillText(`Vent ${WX.src} ${WX.tws.toFixed(0)} nds · ${cardR(WX.twd)}`,W*0.97,yy);
   }
   requestAnimationFrame(frame);
   return()=>{const ok=fresh('roll')||fresh('pitch');S.ok=!!ok;S.tr=fresh('roll')?D.roll:0;S.tp=fresh('pitch')?D.pitch:0};
@@ -7986,7 +8274,7 @@ const MAPX=[],GOX=[];   // MAPX : dessins ajoutés sur la carte (g,P,W,H) ; GOX 
 const DASH=(()=>{
   const fr=a=>fresh(a);
   const hd=()=>fr('hdg')?D.hdg:(fr('cog')?D.cog:null);
-  const deg=v=>v==null?null:[String(Math.round(((v%360)+360)%360)).padStart(3,'0'),'°'];
+  const deg=(v,o)=>v==null?null:[aN(v,o),aS(v,o)];   // valeur + suffixe °V / °M selon le réglage d'affichage
   const n1=(k,u,d=1)=>()=>fr(k)?[num(D[k],d),u]:null;
   const bankOf=()=>{const e=eqBats().filter(([,b])=>NOW()-b.t<15000&&(b.soc!=null||b.v!=null));
     const nm=([id])=>String(eqName('b',id,id));
@@ -7995,7 +8283,7 @@ const DASH=(()=>{
   const KEYS={
     sog:{n:'Vitesse fond',f:n1('sog','nds')},
     stw:{n:'Vitesse surface',f:n1('stw','nds')},
-    hdg:{n:'Cap',f:()=>{const v=hd();return v==null?null:deg(v)}},
+    hdg:{n:'Cap',f:()=>{const v=hd();return v==null?null:deg(v,{hdg:fr('hdg')})}},
     cog:{n:'Route fond',f:()=>fr('cog')?deg(D.cog):null},
     depth:{n:'Profondeur',f:n1('depth','m')},
     aws:{n:'Vent apparent',f:n1('aws','nds')},
@@ -8199,7 +8487,8 @@ function fullData(){   // tout ce que le réseau NMEA 2000 a donné récemment
   return{lat:f('lat'),lon:f('lon'),cog:f('cog'),hdg:f('hdg'),sog:f('sog'),stw:f('stw'),tws:f('tws'),twa:f('twa'),aws:f('aws'),awa:f('awa'),depth:f('depth'),
     wTemp:f('wTemp'),airT:f('airT'),baro:f('baro'),roll:f('roll'),pitch:f('pitch'),rpm:f('rpm'),engT:f('engT'),oilP:f('oilP'),fuelRate:f('fuelRate'),engHours:f('engHours'),rudder:f('rudder'),
     bats:Object.entries(D.bats).filter(([,b])=>now-b.t<15000).map(([n,b])=>({n,v:b.v??null,soc:b.soc??null})),
-    tanks:Object.values(D.tanks).filter(k=>now-k.t<60000).map(k=>({type:k.type,lvl:k.lvl}))};
+    tanks:Object.values(D.tanks).filter(k=>now-k.t<60000).map(k=>({type:k.type,lvl:k.lvl})),
+    hr:fresh('hdg')?(D.hdgUnc?'Mu':'T'):null,dec:(()=>{const d=decl();return d.v!=null?+d.v.toFixed(2):null})(),decS:decl().src};   // référence des caps enregistrés : 'T' = vrai, 'Mu' = magnétique non corrigé ; absent = ancien trajet (référence inconnue). dec = déclinaison utilisée (° Est+)
 }
 function addLog(kind,note){
   if(!cur)return null;
@@ -8220,7 +8509,7 @@ function logViz(id,d,x){
   const has=v=>v!=null;
   switch(id){
     case'pos':return has(d.lat)&&has(d.lon)?`<div class="lv w2"><small>Position</small><div class="pos">${dm(d.lat,'N','S',2)}<br>${dm(d.lon,'E','O',3)}</div></div>`:'';
-    case'cog':return has(d.cog)?`<div class="lv">${cogSvg(d.cog)}<small>Cap fond</small><b>${String(Math.round(d.cog)%360).padStart(3,'0')}<i>°</i></b></div>`:'';
+    case'cog':return has(d.cog)?`<div class="lv" title="${esc(tr('Déclinaison')+' '+(d.dec!=null?hrFmtD(d.dec):'--'))}">${cogSvg(aRef(d.cog,{dec:d.dec}).n)}<small>Cap fond</small><b>${aN(d.cog,{dec:d.dec})}<i>${aS(d.cog,{dec:d.dec})}</i></b>${has(d.hdg)?`<small>${esc(tr('Cap'))} ${d.hr?aT(d.hdg,{dec:d.dec,hdg:d.hr==='Mu'}):esc(Math.round(d.hdg)+'° ('+tr('référence inconnue')+')')}</small>`:''}</div>`:'';
     case'sog':return has(d.sog)?vz('Vitesse fond',num(d.sog),'nds',d.sog/x.sog*100):'';
     case'stw':return has(d.stw)?vz('Vitesse surface',num(d.stw),'nds',d.stw/x.sog*100,'var(--wind)'):'';
     case'wind':return has(d.tws)?`<div class="lv">${windSvg(d.twa)}<small>Vent vrai</small><b>${num(d.tws,0)}<i>nds</i></b>${has(d.twa)?`<small>${Math.abs(Math.round(d.twa))}° ${d.twa>0?'tribord':'bâbord'}</small>`:''}</div>`:'';
@@ -8321,7 +8610,7 @@ async function showTrip(id){
   <div class="tl">${tl||'<div class="card mut">Pas encore d\'entrée. Une entrée est ajoutée automatiquement toutes les '+cfg.logMin+' minutes pendant un trajet.</div>'}</div>
   ${notes.length?`<div class="card"><b>Notes</b>${notes.map(n=>`<div style="margin-top:6px"><span class="mut">${fmtT(n.t)} · ${esc(n.type)}</span><br>${esc(n.text)}</div>`).join('')}</div>`:''}
   <details class="card"><summary>Relevé horaire détaillé (tableau)</summary><div class="scroll"><table><tr><th>Heure</th><th>Position</th><th>Cap</th><th>SOG</th><th>Vent</th><th>Prof.</th></tr>
-  ${(()=>{const rows=[];let next=t.start;t.points.forEach(p=>{if(p.t>=next){rows.push(p);next=p.t+3600000}});return rows.map(p=>`<tr><td>${fmtT(p.t)}</td><td>${fmtPos(p.lat,p.lon)}</td><td>${num(p.cog,0)}°</td><td>${num(p.sog)}</td><td>${p.tws!=null?num(p.tws,0)+' nds':'--'}</td><td>${p.depth!=null?num(p.depth):'--'}</td></tr>`).join('')})()}</table></div></details>
+  ${(()=>{const rows=[];let next=t.start;t.points.forEach(p=>{if(p.t>=next){rows.push(p);next=p.t+3600000}});return rows.map(p=>`<tr><td>${fmtT(p.t)}</td><td>${fmtPos(p.lat,p.lon)}</td><td>${aT(p.cog)}</td><td>${num(p.sog)}</td><td>${p.tws!=null?num(p.tws,0)+' nds':'--'}</td><td>${p.depth!=null?num(p.depth):'--'}</td></tr>`).join('')})()}</table></div></details>
   </div></div>
   <div class="row noprint tdBot"><button class="b sec" id="tGpx">GPX</button><button class="b sec" id="tCsv">CSV trace</button><button class="b sec" id="tLog">CSV journal</button><button class="b sec" id="tXlsx">Excel</button><button class="b sec" id="tPdf">PDF</button><button class="b sec" id="tPrint">Imprimer</button><button class="b red" id="tDel">Supprimer</button></div>`;
   $('#tBack').onclick=()=>{openTrip=null;$('#tripDetail').classList.add('hide');$('#tripList').classList.remove('hide');renderTrips()};
@@ -8342,10 +8631,13 @@ async function showTrip(id){
   $$('[data-goto]').forEach(c=>c.onclick=()=>{const el=$(`.le[data-e="${c.dataset.goto}"]`);if(!el)return;$$('.le.hl').forEach(h=>h.classList.remove('hl'));el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'})});
   $('#tDel').onclick=async()=>{if(!confirm('Supprimer ce trajet, ses entrées et ses photos ?'))return;if(cur&&cur.id===id)cur=null,updateRecUI();await deleteTrip(t);$('#tBack').click()};
 }
-const EDITF=[['lat','Latitude','°'],['lon','Longitude','°'],['cog','Cap fond','°'],['hdg','Cap compas','°'],['sog','Vitesse fond','nds'],['stw','Vitesse surface','nds'],['tws','Vent vrai','nds'],['twa','Angle vent vrai','°'],['aws','Vent apparent','nds'],['awa','Angle vent app.','°'],['depth','Profondeur','m'],['wTemp','Eau','°C'],['airT','Air','°C'],['baro','Pression','hPa'],['roll','Roulis','°'],['pitch','Tangage','°'],['rpm','Régime','tr/min'],['engT','Temp. moteur','°C'],['oilP','Huile','bar'],['fuelRate','Conso','L/h'],['engHours','Heures moteur','h'],['rudder','Barre','°'],['twd','Direction vent vrai','°'],['trip','Loch du trajet','NM']];
+const EDITF=[['lat','Latitude','°'],['lon','Longitude','°'],['cog','Cap fond','°V'],['hdg','Cap compas','°V'],['sog','Vitesse fond','nds'],['stw','Vitesse surface','nds'],['tws','Vent vrai','nds'],['twa','Angle vent vrai','°'],['aws','Vent apparent','nds'],['awa','Angle vent app.','°'],['depth','Profondeur','m'],['wTemp','Eau','°C'],['airT','Air','°C'],['baro','Pression','hPa'],['roll','Roulis','°'],['pitch','Tangage','°'],['rpm','Régime','tr/min'],['engT','Temp. moteur','°C'],['oilP','Huile','bar'],['fuelRate','Conso','L/h'],['engHours','Heures moteur','h'],['rudder','Barre','°'],['twd','Direction vent vrai','°V'],['trip','Loch du trajet','NM']];
+const LGA={cog:1,hdg:1,twd:1};   // grandeurs angulaires du journal exprimées dans la référence d'affichage (°V / °M)
+function lgV(e,k){const v=e.d?.[k];if(v==null||!LGA[k])return v;if(k==='hdg'&&e.d.hr!=='T')return v;const r=aRef(v,{dec:e.d.dec});return r?r.n:v}
+const lgU=f=>LGA[f[0]]?aS(0):f[2],lgRef=e=>e.d?.hr==='T'?'vrai':e.d?.hr==='Mu'?'magnetique_non_corrige':'inconnue';
 function toLogCSV(t){
-  const h=['heure_iso','type','remarque',...EDITF.map(f=>f[0]),'voilure','moteur','evenement'].join(';');
-  return h+'\n'+(t.log||[]).slice().sort((a,b)=>a.t-b.t).map(e=>[new Date(e.t).toISOString(),e.kind,'"'+String(depNote(e)).replace(/"/g,'""')+'"',...EDITF.map(f=>e.d?.[f[0]]==null?'':+(+e.d[f[0]]).toFixed(5)),'"'+String(e.sail||'').replace(/"/g,'""')+'"',e.eng==null?'':e.eng?1:0,e.ev||''].join(';')).join('\n')+depCsv(t);
+  const h=['heure_iso','type','remarque',...EDITF.map(f=>f[0]+(LGA[f[0]]?(cfg.dispRef==='M'?'_mag':'_vrai'):'')),'voilure','moteur','evenement','ref_cap','declinaison'].join(';');
+  return h+'\n'+(t.log||[]).slice().sort((a,b)=>a.t-b.t).map(e=>[new Date(e.t).toISOString(),e.kind,'"'+String(depNote(e)).replace(/"/g,'""')+'"',...EDITF.map(f=>lgV(e,f[0])==null?'':+(+lgV(e,f[0])).toFixed(5)),'"'+String(e.sail||'').replace(/"/g,'""')+'"',e.eng==null?'':e.eng?1:0,e.ev||'',lgRef(e),e.d?.dec==null?'':e.d.dec].join(';')).join('\n')+depCsv(t);
 }
 async function addManualEntry(t){
   const isCur=cur&&cur.id===t.id;t.log=t.log||[];
@@ -8365,7 +8657,7 @@ function openLogEdit(t,eid){
    <div class="row"><label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;display:inline-block;width:auto">📷 Prendre une photo<input type="file" id="lePhCam" accept="image/*" capture="environment" class="hide"></label>
      <label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;display:inline-block;width:auto">🖼 Galerie<input type="file" id="lePhGal" accept="image/*" multiple class="hide"></label></div>
    <div class="mut" style="margin-top:14px">Valeurs relevées (laisser vide = pas de donnée). Chaque modification est enregistrée dans le journal d'audit.</div>
-   <div class="ed2">${EDITF.map(f=>`<div><label>${f[1]} (${f[2]})</label><input data-k="${f[0]}" data-o="${ini(f[0])}" inputmode="decimal" value="${ini(f[0])}"></div>`).join('')}</div>
+   <div class="ed2">${EDITF.map(f=>`<div><label>${esc(tr(f[1]))} (${esc(tr(f[2]))})</label><input data-k="${f[0]}" data-o="${ini(f[0])}" inputmode="decimal" value="${ini(f[0])}"></div>`).join('')}</div>
    <div class="row" style="margin-top:16px"><button class="b" id="leS" style="flex:1">Enregistrer</button><button class="b red" id="leD">Supprimer l'entrée</button></div></div>`;
   document.body.appendChild(m);
   const close=()=>m.remove(),refresh=()=>{if(openTrip===t.id)showTrip(t.id)};
@@ -8532,8 +8824,8 @@ function mapNav(g,P,W,H){
   if(on('lnCog')&&cg!=null&&sog>0.3){
     const e=go(pos,cg,L);seg(pos,e,'#ff9d2e',3.2,null,.95);
     for(let m=10;m<=mins;m+=10){const q=go(pos,cg,sog*m/60),[x,y]=P(q);g.save();g.fillStyle='#ff9d2e';g.beginPath();g.arc(x,y,2.8,0,6.3);g.fill();g.restore()}
-    if(hd!=null&&Math.abs(angD(cg,hd))>=1){const dr=angD(cg,hd);txt(e,`fond ${String(Math.round(cg)).padStart(3,'0')}° · dérive ${Math.abs(dr).toFixed(0)}° ${dr>0?'tribord':'bâbord'}`,'#ffb868')}
-    else txt(e,`fond ${String(Math.round(cg)).padStart(3,'0')}° · ${mins} min`,'#ffb868');
+    if(hd!=null&&Math.abs(angD(cg,hd))>=1){const dr=angD(cg,hd);txt(e,`${tr('fond')} ${aT(cg)} · ${tr('dérive')} ${Math.abs(dr).toFixed(0)}° ${dr>0?'tribord':'bâbord'}`,'#ffb868')}
+    else txt(e,`${tr('fond')} ${aT(cg)} · ${mins} min`,'#ffb868');
   }
   // ligne de cap : là où pointe le bateau
   if(on('lnHdg')&&(hd!=null||cg!=null)){const h=hd!=null?hd:cg;seg(pos,go(pos,h,L),'rgba(255,255,255,.95)',2,[9,6],.95)}
@@ -8986,11 +9278,11 @@ function rwRead(){
   const S=RW.samples,rd=$('#rwRead'),sm=$('#rwSum');
   if(!S||!S.length){rd.innerHTML='';sm.innerHTML='';return}
   const s=S[RW.cur],L=RW.layer;
-  const dir=(v,d)=>v==null?'':' '+card(d);
+  const dir=(v,d)=>v==null?'':' '+cardR(d);
   let h=`<b>${esc(rwHM(s.t))}</b> · ${esc(fmtPos(s.lat,s.lon))}<br>`;
-  if(s.tws!=null)h+=`🌬 <b>${num(s.tws,0)}</b> ${tr('nds')}${s.wdir!=null?' '+card(s.wdir):''}${s.twa!=null?' · '+tr('angle')+' '+Math.round(s.twa)+'°':''}`;
-  if(s.hs!=null)h+=` · 🌊 <b>${num(s.hs)}</b> m${s.hd!=null?' '+card(s.hd):''}`;
-  if(s.sh!=null)h+=` · 〰 <b>${num(s.sh)}</b> m${s.sd!=null?' '+card(s.sd):''}`;
+  if(s.tws!=null)h+=`🌬 <b>${num(s.tws,0)}</b> ${tr('nds')}${s.wdir!=null?' '+cardR(s.wdir):''}${s.twa!=null?' · '+tr('angle')+' '+Math.round(s.twa)+'°':''}`;
+  if(s.hs!=null)h+=` · 🌊 <b>${num(s.hs)}</b> m${s.hd!=null?' '+cardR(s.hd):''}`;
+  if(s.sh!=null)h+=` · 〰 <b>${num(s.sh)}</b> m${s.sd!=null?' '+cardR(s.sd):''}`;
   if(s.cm>0.2)h+=` · ↗ ${num(s.cm)} ${tr('nds')}`;
   if(s.m)h+=` · ⚙ ${tr('moteur')}`;
   if(s.night)h+=' · 🌙';
@@ -9231,10 +9523,10 @@ function html(){
   // courant
   if(d){const n=NOW(),h0=Math.floor(n/HR)*HR,cells=[];
     for(let i=0;i<24;i++){const t=h0+i*HR,k=d.ts.findIndex(x=>x===t);if(k<0||d.kn[k]==null||d.dir[k]==null)continue;
-      cells.push(`<div style="min-width:46px;text-align:center;padding:4px 0;border-radius:10px;${i===0?'background:var(--line)':''}"><div class="mut" style="font-size:11px">${new Date(t).getHours()}h</div>${arrow(d.dir[k],d.kn[k])}<div style="font-size:12px;font-weight:700">${d.kn[k].toFixed(1)}</div><div class="mut" style="font-size:10px">${Math.round(d.dir[k])}°</div></div>`)}
+      cells.push(`<div style="min-width:46px;text-align:center;padding:4px 0;border-radius:10px;${i===0?'background:var(--line)':''}"><div class="mut" style="font-size:11px">${new Date(t).getHours()}h</div>${arrow(d.dir[k],d.kn[k])}<div style="font-size:12px;font-weight:700">${d.kn[k].toFixed(1)}</div><div class="mut" style="font-size:10px">${aT(d.dir[k])}</div></div>`)}
     const c0=at(n);
     h+=`<div class="card"><div class="row" style="align-items:center"><b style="flex:1">🧭 ${esc(tr('Courant'))}</b>${d.demo?`<span style="color:var(--warn);font-weight:700;font-size:12px">${esc(tr('DÉMO : données fictives'))}</span>`:''}</div>`+
-      (c0&&c0.cur?`<div class="row" style="align-items:baseline;gap:8px;margin:4px 0"><span style="font-size:22px;font-weight:700">${c0.cur.kn.toFixed(1)} ${esc(tr('nd'))}</span><span class="mut">${esc(tr('vers'))} ${Math.round(c0.cur.dir)}° (${card(c0.cur.dir)})</span></div>`:'')+
+      (c0&&c0.cur?`<div class="row" style="align-items:baseline;gap:8px;margin:4px 0"><span style="font-size:22px;font-weight:700">${c0.cur.kn.toFixed(1)} ${esc(tr('nd'))}</span><span class="mut">${esc(tr('vers'))} ${aT(c0.cur.dir)} (${cardR(c0.cur.dir)})</span></div>`:'')+
       (cells.length?`<div style="overflow-x:auto;display:flex;gap:2px;padding-bottom:4px">${cells.join('')}</div><div class="mut" style="font-size:12px">${esc(tr('Heure par heure sur 24 h : la flèche indique la direction vers laquelle porte le courant (nœuds, heure locale). Courant de surface du modèle, indicatif ; les courants locaux (passes, caps, estuaires) ne sont pas résolus.'))}</div>`:`<div class="mut">${esc(tr('Pas de données de courant pour ce lieu.'))}</div>`)+`</div>`;
   }
   return h;
@@ -9374,15 +9666,16 @@ const notePhotos=async id=>(await db.all('photos')).filter(p=>p.entry===id).sort
 function noteCtx(){
   const c={},g=(k,d)=>{if(fresh(k)&&D[k]!=null&&isFinite(D[k]))c[k]=+(+D[k]).toFixed(d)};
   g('hdg',0);g('cog',0);g('sog',1);g('tws',1);g('twd',0);g('aws',1);g('awa',0);g('depth',1);g('baro',0);
+  if(c.hdg!=null||c.twd!=null){c.hr=D.hdgUnc?'Mu':'T';const d=decl();if(d.v!=null)c.dec=+d.v.toFixed(2)}   // référence des caps : T vrai, Mu magnétique non corrigé ; absent = ancienne note (référence inconnue)
   return c;
 }
 const nChip=(ic,k,v,tt)=>`<span class="nchip" title="${esc(tt||k)}">${ico(ic)}<span class="nck">${k}</span><b>${v}</b></span>`;
 function noteChips(c){
   c=c||{};const a=[];
-  if(c.hdg!=null)a.push(nChip('compass','Cap',Math.round(c.hdg)+'°','Cap compas'));
-  else if(c.cog!=null)a.push(nChip('compass','Route fond',Math.round(c.cog)+'°','Cap fond'));
+  if(c.hdg!=null)a.push(nChip('compass','Cap',c.hr?aT(c.hdg,{dec:c.dec,hdg:c.hr==='Mu'}):Math.round(c.hdg)+'°','Cap compas'+(c.hr?'':' · '+tr('référence inconnue'))));
+  else if(c.cog!=null)a.push(nChip('compass','Route fond',aT(c.cog,{dec:c.dec}),'Cap fond'));
   if(c.sog!=null)a.push(nChip('speed','Vitesse',c.sog.toFixed(1)+' nds','Vitesse fond'));
-  if(c.tws!=null)a.push(nChip('wind','Vent',Math.round(c.tws)+' nds'+(c.twd!=null?' · '+String(Math.round(c.twd)).padStart(3,'0')+'°':''),'Vent vrai'));
+  if(c.tws!=null)a.push(nChip('wind','Vent',Math.round(c.tws)+' nds'+(c.twd!=null?' · '+(c.hr?aT(c.twd,{dec:c.dec,hdg:c.hr==='Mu'}):String(Math.round(c.twd)).padStart(3,'0')+'°'):''),'Vent vrai'));
   else if(c.aws!=null)a.push(nChip('wind','Vent app.',Math.round(c.aws)+' nds'+(c.awa!=null?' · '+Math.round(c.awa)+'°':''),'Vent apparent'));
   if(c.depth!=null)a.push(nChip('depth','Prof.',c.depth.toFixed(1)+' m','Profondeur'));
   if(c.baro!=null)a.push(nChip('baro','Baro',Math.round(c.baro)+' hPa','Baromètre'));
@@ -11895,7 +12188,7 @@ function renderPlan(){
   if(!cr.route){$('#rRes').innerHTML=`<div class="card"><b>Routages</b>${cmp}<div class="mut">${errs.join('<br>')}</div></div>`;return}
   const rt=cr.route;
   const row=n=>{const cs=Math.hypot(n.cu,n.cv),cd=(Math.atan2(n.cu,n.cv)*R2D+360)%360;
-    return`<tr><td>${new Date(n.t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${n.la.toFixed(2)}, ${n.lo.toFixed(2)}</td><td>${n.h}°</td><td>${num(n.g)}${n.m?' ⚙':''}</td><td>${num(n.ws,0)}/${num(n.wa,0)}°</td><td>${num(n.hs)}</td><td>${num(n.sh)}</td><td>${cs>0.05?num(cs)+'/'+num(cd,0)+'°':'-'}</td></tr>`};
+    return`<tr><td>${new Date(n.t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${n.la.toFixed(2)}, ${n.lo.toFixed(2)}</td><td>${aT(n.h)}</td><td>${num(n.g)}${n.m?' ⚙':''}</td><td>${num(n.ws,0)}/${num(n.wa,0)}°</td><td>${num(n.hs)}</td><td>${num(n.sh)}</td><td>${cs>0.05?num(cs)+'/'+num(cd,0)+'°':'-'}</td></tr>`};
   const warns=[...(plan.warns||[]),...(cr.warns||[]),...errs];
   $('#rRes').innerHTML=`
   <div class="card"><b>Routages prévus</b> <span class="mut">· calculés à ${fmtT(plan.at)} · ${esc(plan.form.wx)}${plan.form.wave!=='none'?' + '+esc(plan.form.wave):''}</span>
@@ -12102,7 +12395,7 @@ function rtWatch(){
     }else RTW.cnt=0;
   }
   if(!reason&&RTW.cnt>=3&&RTW.wind){const w=RTW.wind;
-    reason=tr('Depuis 20 min, le vent réel ({1} nds, {2}°) s\'écarte de la prévision ({3} nds, {4}°).').replace('{1}',w.tws.toFixed(0)).replace('{2}',w.twd!=null?Math.round(w.twd):'?').replace('{3}',w.fws.toFixed(0)).replace('{4}',w.fwd!=null?Math.round(w.fwd):'?')}
+    reason=tr('Depuis 20 min, le vent réel ({1} nds, {2}) s\'écarte de la prévision ({3} nds, {4}).').replace('{1}',w.tws.toFixed(0)).replace('{2}',w.twd!=null?aN(w.twd,{pad:false})+aS(w.twd):'?').replace('{3}',w.fws.toFixed(0)).replace('{4}',w.fwd!=null?aN(w.fwd,{pad:false})+aS(w.fwd):'?')}
   if(reason&&!RTW.shown)rtBan('⚠️ '+esc(reason),'<button class="b" data-rtb="go" style="min-height:44px">'+esc(tr('Recalculer depuis ma position'))+'</button><button class="b sec" data-rtb="later" style="min-height:44px">'+esc(tr('Plus tard'))+'</button>');
 }
 setInterval(()=>{try{rtWatch()}catch(e){}},10000);
@@ -12286,7 +12579,7 @@ function demoStep(dt){
   const S=skValue,a=D2R;
   S('navigation.position',{latitude:s.lat,longitude:s.lon});
   S('navigation.speedOverGround',sog/MS2KN);S('navigation.speedThroughWater',s.stw/MS2KN);
-  S('navigation.courseOverGroundTrue',cog*a);S('navigation.headingMagnetic',((s.hdg+1.5)%360)*a);
+  S('navigation.courseOverGroundTrue',cog*a);S('navigation.headingMagnetic',((s.hdg+1.5)%360)*a);S('navigation.magneticVariation',-1.5*a);   // démo : variation 1,5° Ouest, comme la diffuserait le réseau
   S('environment.wind.speedApparent',aws/MS2KN);S('environment.wind.angleApparent',awa*a);
   S('environment.depth.belowTransducer',Math.max(1.5,depth));
   S('environment.water.temperature',14.8+0.2*Math.sin(s.t/3000)+273.15);S('environment.outside.temperature',17.5+1.5*Math.sin(s.t/5000)+273.15);
@@ -12927,7 +13220,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
       const phi=(twd+180+.55*yaw+360)%360;p=dest(DMO.a.lat,DMO.a.lon,phi,DMO.rho);cog=(phi+90)%360}
     else{DMO.a=null}
     const nz=dest(p.lat,p.lon,Math.random()*360,Math.random()*1.2),h=tideH(now);
-    set('lat',nz.lat);set('lon',nz.lon);set('hdg',hdg);set('cog',cog);set('sog',DMO.a?.2+Math.random()*.2:.1);set('tws',tws);set('twd',twd);set('aws',tws);
+    set('lat',nz.lat);set('lon',nz.lon);hrIn('T',hdg);set('cog',cog);set('sog',DMO.a?.2+Math.random()*.2:.1);set('tws',tws);set('twd',twd);set('aws',tws);
     set('twa',angD(twd,hdg));set('depth',Math.max(1,6+(h!=null&&DMO.h0!=null?h-DMO.h0:0)+(Math.random()-.5)*.1));
   }
   function demoStart(){
@@ -12950,7 +13243,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     const sp=(t,col)=>'<span'+(col?' style="color:'+col+'"':'')+'>'+esc(tr(t))+'</span>';
     const sh=wShift(),w=S.wdS,out=S.out;
     const l1=S.dist!=null?sp('Distance à l’ancre {1} / {2} m'.replace('{1}',Math.round(S.dist)).replace('{2}',Math.round(S.r)),out?'var(--bad)':'var(--ok)'):sp('Position GPS absente','var(--warn)');
-    const cap=S.brg!=null?sp('Cap vers l’ancre {1}°'.replace('{1}',Math.round(S.brg))):sp('Cap vers l’ancre --');
+    const cap=S.brg!=null?sp('Cap vers l’ancre {1}'.replace('{1}',aT(S.brg))):sp('Cap vers l’ancre --');
     const v=w!=null?(fresh('tws')&&D.tws!=null?sp('Vent {1}° à {2} nds (écart {3}°)'.replace('{1}',Math.round(w)).replace('{2}',Math.round(D.tws)).replace('{3}',Math.round(sh||0))):sp('Vent {1}° (écart {2}°)'.replace('{1}',Math.round(w)).replace('{2}',Math.round(sh||0)))):sp('Vent --');
     const pr=fresh('depth')&&D.depth!=null?sp('Prof. {1} m'.replace('{1}',D.depth.toFixed(1))):sp('Prof. --');
     const t=sp('Au mouillage depuis {1}'.replace('{1}',dur(NOW()-S.t0)));
@@ -13383,7 +13676,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     const e=root&&root.querySelector('#asCfm');if(!e)return;
     if(!U.cfm){e.hidden=true;e.innerHTML='';return}
     const sc=scene(),a=sc?sc.a:{lat:S.lat,lon:S.lon},d=A.mDist(a,U.cfm),br=(bearing(a,U.cfm)+360)%360;
-    e.hidden=false;e.innerHTML=`<span>${esc(rep(t('Déplacer l’ancre de {1} m vers {2}° ?'),f0(d),String(R(br)%360)))}</span><button type="button" class="b" id="asCfmOk">${t('Valider')}</button><button type="button" class="b sec" id="asCfmNo">${t('Annuler')}</button>`;
+    e.hidden=false;e.innerHTML=`<span>${esc(rep(t('Déplacer l’ancre de {1} m vers {2} ?'),f0(d),aT(br)))}</span><button type="button" class="b" id="asCfmOk">${t('Valider')}</button><button type="button" class="b sec" id="asCfmNo">${t('Annuler')}</button>`;
     e.querySelector('#asCfmOk').onclick=()=>{const p=U.cfm;U.cfm=null;if(U.view==='watch'||(S.on&&S.m==='a'&&!W))A.adjust({lat:p.lat,lon:p.lon});else if(W){setW({lat:p.lat,lon:p.lon})}U.prop=null;cfmShow();upd()};
     e.querySelector('#asCfmNo').onclick=()=>{U.cfm=null;cfmShow();scheduleDraw()}}
   function mapPointer(){
@@ -13603,7 +13896,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
   function gpsLines(){
     const b=bp(),h=A.headA(),L=[];
     L.push(A.pos()?`<span style="color:var(--ok)">✓ ${t('Position GPS')}${A.gpsAcc()?' ±'+f0(A.gpsAcc())+' m':''}</span>`:`<span style="color:var(--bad)">✗ ${t('Position GPS absente')}</span>`);
-    L.push(h!=null&&b.bow>0?`<span style="color:var(--ok)">✓ ${rep(t('Cap {1}° : l’ancre sera marquée {2} m devant l’antenne GPS, dans l’axe du cap.'),f0(h),f1(b.bow))}</span>`:`<span style="color:var(--warn)">! ${t('Cap indisponible : l’ancre sera marquée à la position du GPS.')}</span>`);
+    L.push(h!=null&&b.bow>0?`<span style="color:var(--ok)">✓ ${rep(t('Cap {1} : l’ancre sera marquée {2} m devant l’antenne GPS, dans l’axe du cap.'),aT(h,{hdg:true}),f1(b.bow))}</span>`:`<span style="color:var(--warn)">! ${t('Cap indisponible : l’ancre sera marquée à la position du GPS.')}</span>`);
     return L}
   function updS1(){
     const dn=A.depNow(),dv=q('#asDepV'),nd=q('#asNoDep').checked;
@@ -13656,11 +13949,11 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     root.classList.toggle('as-bad',!!S.out);
     {const v3=cfg.ancView3d===true;[['#asV2',!v3],['#asV3',v3]].forEach(([i,on])=>{const e=q(i);if(e){e.classList.toggle('on',on);e.setAttribute('aria-pressed',on?'true':'false')}});const h=q('#asVh');if(h)h.classList.toggle('hide',!v3)}
     set('asNd',d!=null?f0(d)+'\u2009/\u2009'+f0(lim)+' m':'--\u2009/\u2009'+f0(lim)+' m',rep(t('max {1} m'),f0(S.maxD)));q('#asNd').style.color=S.out?'var(--bad)':'';
-    set('asNb',S.brg!=null?f0(S.brg)+'°':'--',t('du bateau vers l’ancre'));
+    set('asNb',S.brg!=null?aT(S.brg):'--',t('du bateau vers l’ancre'));
     const dn=A.depNow(),dr=parseFloat(cfg.draft)>=0&&cfg.draft!==''&&cfg.draft!=null?parseFloat(cfg.draft):1.8;
     set('asNp',dn!=null?f1(dn)+' m':'--',dn!=null?rep(t('sous la quille {1} m'),f1(dn-dr)):'');
     const ri=ratioInfo(prmS());set('asNc',f0(S.chain)+' m',S.noDepth?t('sans profondeur'):'ratio '+ri.txt);
-    const ws=S.tws!=null?f0(S.tws)+' '+t('nds'):'--';set('asNw',ws,rep(t('rafale max {1} nds'),f0(S.twsMax))+(S.wdS!=null?' · '+f0(S.wdS)+'°':''));
+    const ws=S.tws!=null?f0(S.tws)+' '+t('nds'):'--';set('asNw',ws,rep(t('rafale max {1} nds'),f0(S.twsMax))+(S.wdS!=null?' · '+aT(S.wdS):''));
     set('asNt',durF(NOW()-S.t0),rep(t('depuis {1}'),hhmm(S.t0)));
     const sl=q('#asSlip');if(sl)sl.textContent=t(A.demo.slipping?'Arrêter le dérapage simulé':'Simuler un dérapage');
     const gr=q('#asGr');if(gr)gr.innerHTML=graph();
@@ -13672,7 +13965,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     o('#aDep').textContent=f1(S.depth);o('#aCh').textContent=f0(S.chain);o('#aMg').textContent=f0(S.margin);
     o('#aRat').innerHTML=[`${t('Ratio')} <b style="color:${ri.col}">${ri.txt}</b> · ${t('limite')} <b>${f1(sw.limit)} m</b> · ${t('évitage')} ${f1(sw.rGps)} m`,ri.note,...(sw.short?[`<b style="color:var(--bad)">${rep(t('Chaîne trop courte : elle ne descend même pas à {1} m (profondeur + davier). Il faut filer plus de chaîne.'),f1(sw.need))}</b>`]:[]),...tideLines({depth:S.depth,davit:S.davit,bow:S.bow,loa:S.loa,margin:S.margin,noDepth:S.noDepth,h0:S.h0},S.chain)].filter(Boolean).join('<br>');
     const f=A.fitAnchor(),fe=o('#aFit');let h='';
-    if(f.ok){U.prop=f;h=`<span>${rep(t('Centre de l’arc estimé à {1} m de l’ancre actuelle, vers {2}° (ajustement sur {3} points, arc de {4}°). Estimation : vérifie avant d’appliquer.'),`<b>${f1(f.shift)}</b>`,f0(f.brg),f0(f.n),f0(f.arc))}</span><div class="asRow"><button type="button" class="b asB2" id="aFitOk">${t('Recentrer sur l’arc observé')}</button></div>`}
+    if(f.ok){U.prop=f;h=`<span>${rep(t('Centre de l’arc estimé à {1} m de l’ancre actuelle, vers {2} (ajustement sur {3} points, arc de {4}°). Estimation : vérifie avant d’appliquer.'),`<b>${f1(f.shift)}</b>`,aT(f.brg),f0(f.n),f0(f.arc))}</span><div class="asRow"><button type="button" class="b asB2" id="aFitOk">${t('Recentrer sur l’arc observé')}</button></div>`}
     else{U.prop=null;h=`<span class="mut">${f.why==='arc'?rep(t('Recentrage proposé quand l’arc observé couvre au moins 90° (actuellement {1}°).'),f0(f.arc)):rep(t('Recentrage proposé quand il y a assez de positions (40 au moins, {1} pour l’instant) et un arc assez large.'),f0(f.n))}</span>`}
     if(fe.innerHTML!==h){fe.innerHTML=h;const b=fe.querySelector('#aFitOk');if(b)b.onclick=()=>{if(U.prop){A.adjust({lat:U.prop.lat,lon:U.prop.lon});U.prop=null;upd()}}}
   }
@@ -13805,7 +14098,7 @@ function plcDlg(o){
     $$('#plcR [data-r]').forEach(b=>b.onclick=()=>{rad=+b.dataset.r;$$('#plcR [data-r]').forEach(x=>x.classList.toggle('on',x===b))});
     $('#plcAg').onclick=async()=>{const res=$('#plcRes');if(!cen){res.textContent='Choisis d’abord un lieu (« changer »).';return}if(!kinds.length){res.textContent='Coche au moins un type.';return}res.textContent='Recherche…';const gb=$('#plcAg');gb.disabled=true;
       try{const l=await anchSearch(cen,rad,kinds,t=>{res.textContent=t});if(!l.length){res.textContent='Le serveur a répondu mais rien n’est enregistré dans OpenStreetMap dans ce rayon pour '+kinds.map(k=>ANCH_KINDS[k].lbl.toLowerCase()).join(', ')+'. Élargis le rayon, coche aussi les ports ou les bouées, ou consulte un guide de croisière.';return}
-        l.forEach(p=>{p.ico=ANCH_KINDS[p.kind].ico;p.sub=`${p.d.toFixed(1)} NM · cap ${Math.round(p.brg)}° (${card(p.brg)})${p.info?' · '+p.info:''}`;if(!p.name)p.name=ANCH_KINDS[p.kind].lbl+' (sans nom)'});
+        l.forEach(p=>{p.ico=ANCH_KINDS[p.kind].ico;p.sub=`${p.d.toFixed(1)} NM · cap ${aT(p.brg)} (${card(aRef(p.brg).n)})${p.info?' · '+p.info:''}`;if(!p.name)p.name=ANCH_KINDS[p.kind].lbl+' (sans nom)'});
         res.innerHTML=`<div style="margin-bottom:4px">${l.length} résultat(s), du plus proche au plus loin</div>`+l.map(rowHtml).join('');wire(l)}
       catch(e){res.textContent='⚠️ '+e.message}
       finally{gb.disabled=false}};
@@ -13968,8 +14261,8 @@ function renderWx(){
     const k=wxIdx(d),S=d.S,t=d.ts[k],g=a=>S[a][k];const w=g('wind'),gu=g('gust'),dr=g('dir'),wh=g('wh'),sun=sunPos(d.place.lat,d.place.lon,t);
     const dial=(dr==null)?'':`<svg viewBox="0 0 100 100" style="width:104px;height:104px"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="50" cy="50" r="44" fill="none" stroke="${wxCol(w||0)}" stroke-width="5" stroke-dasharray="${Math.min(1,(w||0)/40)*276} 276" transform="rotate(-90 50 50)" stroke-linecap="round"/><g transform="rotate(${Math.round(dr+180)} 50 50)"><path d="M50 14 L60 40 L50 34 L40 40Z" fill="${wxCol(w||0)}"/></g><text x="50" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${w==null?'--':Math.round(w)}</text><text x="50" y="66" text-anchor="middle" font-size="9" fill="var(--mut)">nœuds</text></svg>`;
     h+=`<div class="card"><div class="mut" style="margin-bottom:6px">${WXV.when==='now'?'Prévision pour maintenant':'Prévision pour le '+fm(t)}${sun.el>0?' · ☀️ jour':' · 🌙 nuit'}</div>
-    <div class="row" style="align-items:center;gap:12px">${dial}<div style="flex:1"><div style="font-size:20px;font-weight:700">Force ${w==null?'--':bft(w)} <span style="font-size:14px;font-weight:500;color:var(--mut)">${dr==null?'':'de '+card(dr)+' ('+Math.round(dr)+'°)'}</span></div><div>Rafales <b>${gu==null?'--':Math.round(gu)} nd</b></div>
-    <div class="mut" style="margin-top:2px">${d.wave&&wh!=null?'Vagues <b style="color:var(--tx)">'+wh.toFixed(1)+' m</b> / '+(g('wp')==null?'--':Math.round(g('wp')))+' s '+(g('wd')==null?'':'de '+card(g('wd')))+' — mer '+dgl(wh):'Vagues : pas de donnée ici'}</div></div></div>
+    <div class="row" style="align-items:center;gap:12px">${dial}<div style="flex:1"><div style="font-size:20px;font-weight:700">Force ${w==null?'--':bft(w)} <span style="font-size:14px;font-weight:500;color:var(--mut)">${dr==null?'':'de '+cardR(dr)+' ('+aT(dr)+')'}</span></div><div>Rafales <b>${gu==null?'--':Math.round(gu)} nd</b></div>
+    <div class="mut" style="margin-top:2px">${d.wave&&wh!=null?'Vagues <b style="color:var(--tx)">'+wh.toFixed(1)+' m</b> / '+(g('wp')==null?'--':Math.round(g('wp')))+' s '+(g('wd')==null?'':'de '+cardR(g('wd')))+' — mer '+dgl(wh):'Vagues : pas de donnée ici'}</div></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center">${[
       ['🌡️','Température',g('temp')==null?'--':g('temp').toFixed(0)+' °C'],['🧭','Pression',g('pres')==null?'--':Math.round(g('pres'))+' hPa'],['🌧','Pluie (3 h)',g('rain')==null?'--':g('rain').toFixed(1)+' mm'],
       ['☁️','Nuages',g('cloud')==null?'--':Math.round(g('cloud'))+' %'],['💧','Humidité',g('rh')==null?'--':Math.round(g('rh'))+' %'],['🌊','Houle',d.wave&&g('sh')!=null?g('sh').toFixed(1)+' m / '+(g('sp')==null?'--':Math.round(g('sp')))+' s':'--']
@@ -13984,7 +14277,7 @@ function renderWx(){
       +cr('Pression (hPa)',wxChart(d,[{v:S.pres,c:'#5b7384'}],{dec:0}))
       +cr('Température (°C) et pluie',wxChart(d,[{v:S.rain.map(x=>x==null?null:x*2),c:'#3b9bd6',bar:1},{v:S.temp,c:'#e0702b'}],{dec:0}))
       +cr('Nuages (%)',wxChart(d,[{v:S.cloud,c:'#8a98a6',area:1}],{min:0,max:100}))+`</div>`;
-    h+=`<div class="card"><b>Tableau (toutes les 3 h)</b><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%Math.max(1,Math.round(3/wxStep(d)))?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':card(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).slice(0,60).join('')}</table></div></div>`;
+    h+=`<div class="card"><b>Tableau (toutes les 3 h)</b><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%Math.max(1,Math.round(3/wxStep(d)))?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':cardR(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).slice(0,60).join('')}</table></div></div>`;
     h+=`<div class="mut" style="font-size:12px;margin:0 4px 6px">Source : ${esc(d.src)}${d.model==='démo'?' (données fictives)':''} · mis à jour ${new Date(d.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}. ${esc(d.warn||'')}</div><div class="card"><div class="row"><button class="b sec" id="wxMap" style="flex:1">🗺 Carte météo Windy</button><button class="b sec" id="wxRoute" style="flex:1">⛵ Router vers ce lieu</button></div><div class="mut" style="margin-top:6px;font-size:12px">Prévisions : aide à la décision, pas une garantie. Compare plusieurs modèles avant un passage.</div><div class="mut" style="margin-top:4px;font-size:12px">Vent prévu à 10 m au-dessus de la mer (un peu plus fort à la hauteur du mât) ; vagues = hauteur significative Hs : des vagues isolées peuvent atteindre près de 2 × Hs.</div></div>`;
   }
   B.innerHTML=h;wxWire();try{tideWx(B)}catch(e){}
@@ -14323,14 +14616,15 @@ function fmtV(m,v,o){if(!fin(v))return'--';if(m.kind==='time')return fmtT(v);if(
   const dim=m.dim,u=(o&&o.unit)||m.u,x=cv(v,dim,u),d=o&&o.dec!=null&&o.dec!==''?+o.dec:(m.dec+(u!==m.u&&['ft','fm','mm','km'].includes(u)&&m.dec===0?1:0));
   if(m.dim==='ang'&&m.circ==='n')return String(Math.round(nrm(x))).padStart(3,'0');
   return(Math.abs(x)<5e-9?0:x).toFixed(Math.max(0,d))}
-const unitLbl=(m,o)=>m.kind==='time'?'':m.kind==='dur'?'':tr((o&&o.unit)||m.u);
+const isDir=m=>!!m&&m.dim==='ang'&&m.circ==='n';   // direction (cap, route, vent…) : suit la référence d'affichage °V / °M
+const unitLbl=(m,o)=>m.kind==='time'?'':m.kind==='dur'?'':isDir(m)?aS(0,{hdg:m.id!=='cog'&&m.id!=='btw'}):tr((o&&o.unit)||m.u);
 const zoneCol=c=>c===bdC?'var(--bad)':c===wnC?'var(--warn)':c===okC?'var(--ok)':'var(--tx)';
 function zonesOf(m,o){return o&&Array.isArray(o.zones)&&o.zones.length?o.zones:m.zones||[]}
 function colorOf(m,o,v){if(!fin(v))return'';const z=zonesOf(m,o).find(z=>v>=z[0]&&v<z[1]);return z?zoneCol(z[2]):''}
 /* lecture avec lissage, bornes et unité d'un cadran */
 function Src(W){const o=W.opt||(W.opt={}),m=MEAS[W.data]||null;let sm=null,tt=0;
   const s={m,o,W,
-    raw(){return m?m.get(W.sub||null):null},
+    raw(){let v=m?m.get(W.sub||null):null;if(isDir(m)&&fin(v)){const r=aRef(v,{hdg:m.id!=='cog'&&m.id!=='btw'});if(r)v=r.n}return v},   // directions vraies converties dans la référence affichée
     read(){let v=null;try{v=this.raw()}catch(e){}if(!fin(v)){sm=null;return null}const tau=+o.smooth||0;if(tau>0&&m.kind==='num'){const n=performance.now(),dt=(n-tt)/1000;tt=n;if(sm==null||dt>tau*6)sm=v;else{const a=1-Math.exp(-dt/tau);sm=m.circ?sm+a*dA(v,sm):sm+a*(v-sm)}v=sm}return v},
     lo(){return fin(o.min)?+o.min:m?m.min:0},hi(){return fin(o.max)&&o.max!==''?+o.max:m?m.max:100},
     txt(v){return fmtV(m,v,o)},unit(){return unitLbl(m,o)},col(v){return colorOf(m,o,v)},
@@ -14585,7 +14879,7 @@ function mkTrend(host,W){const o=W.opt;let SR=sersOf(W),lt=0;
     const small=h<130||w<200,leg=!small&&SR.length>0,pl=small?36:48,pr=axR?(small?36:48):10,pt=leg?26:8,pb=small?6:22,pw=w-pl-pr,ph=h-pt-pb;
     if(pw<20||ph<20)return;
     const data=SR.map(s=>{const d=H.series(s.key,span,Math.max(30,Math.min(700,Math.round(pw/1.5))),now);if(!d||!d.n)return{s,d:null};
-      const cvf=x=>cv(x,s.m.dim,s.unit),V=d.v.map(cvf),A=d.mn.map(cvf),B=d.mx.map(cvf);return{s,d,V,A,B}});
+      const cvf=x=>isDir(s.m)?(aRef(x,{hdg:s.m.id!=='cog'})||{n:x}).n:cv(x,s.m.dim,s.unit),V=d.v.map(cvf),A=d.mn.map(cvf),B=d.mx.map(cvf);return{s,d,V,A,B}});
     const any=data.some(x=>x.d);bw.classList.toggle('stale',!any);
     const rng=[null,null];
     [0,1].forEach(ax=>{let lo=Infinity,hi=-Infinity,m0=null;data.forEach(x=>{if(!x.d||x.s.ax!==ax)return;m0=m0||x.s.m;const useB=o.band!==false;for(let i=0;i<x.d.n;i++){const a=useB?x.A[i]:x.V[i],b=useB?x.B[i]:x.V[i];if(a<lo)lo=a;if(b>hi)hi=b}});
@@ -14630,9 +14924,9 @@ F('windplot','time','Graphique du vent (direction + force)',[4,3],[8,3],'twd',{m
 F('histo','time','Histogramme',[3,2],[5,3],'sog',{mk(host,W){const S=Src(W),o=W.opt;host.innerHTML='<div class="bwf"></div>';const f=host.firstChild,C=Cv(f),bw=host.closest('.bw');let lt=0;const btn=bindSpan(host,W,()=>{lt=0;draw()}),hv=hoverBind(f);
   function draw(){const g=C.begin(),w=C.w,h=C.h,P=PAL(),now=NOW(),span=+o.span||3600000,m=S.m,small=h<130,pl=small?34:44,pr=8,pt=24,pb=small?6:20,pw=w-pl-pr,ph=h-pt-pb;if(pw<20||ph<20)return;
     const nb=clamp(Math.floor(pw/12),8,60),d=m.hist===false?null:H.series(S.key(),span,nb,now);bw.classList.toggle('stale',!d||!d.n);
-    g.font=FONT(11,700);g.textBaseline='middle';g.textAlign='left';g.fillStyle=P.tx;g.fillText(S.name()+' ('+tr(S.o.unit||m.u)+')',8,11);
+    g.font=FONT(11,700);g.textBaseline='middle';g.textAlign='left';g.fillStyle=P.tx;g.fillText(S.name()+' ('+(isDir(m)?S.unit():tr(S.o.unit||m.u))+')',8,11);
     if(!d||!d.n){g.fillStyle=P.mut;g.textAlign='center';g.fillText(tr('En attente de données…'),pl+pw/2,pt+ph/2);return}
-    const cvf=x=>cv(x,m.dim,S.o.unit||m.u),V=d.v.map(cvf),A=d.mn.map(cvf),B=d.mx.map(cvf);let lo=Math.min(0,...A),hi=Math.max(...B);if(m.min<0||m.circ)lo=Math.min(...A);if(hi-lo<1e-6)hi=lo+1;const pd=(hi-lo)*.08;hi+=pd;if(lo<0)lo-=pd;
+    const cvf=x=>isDir(m)?(aRef(x,{hdg:m.id!=='cog'})||{n:x}).n:cv(x,m.dim,S.o.unit||m.u),V=d.v.map(cvf),A=d.mn.map(cvf),B=d.mx.map(cvf);let lo=Math.min(0,...A),hi=Math.max(...B);if(m.min<0||m.circ)lo=Math.min(...A);if(hi-lo<1e-6)hi=lo+1;const pd=(hi-lo)*.08;hi+=pd;if(lo<0)lo-=pd;
     const tk=niceTicks(lo,hi,Math.max(2,Math.floor(ph/40)));g.textAlign='right';g.strokeStyle=P.line;g.globalAlpha=.55;g.beginPath();tk.ticks.forEach(v=>{const y=Math.round(pt+ph*(1-(v-lo)/(hi-lo)))+.5;g.moveTo(pl,y);g.lineTo(pl+pw,y)});g.stroke();g.globalAlpha=1;g.fillStyle=P.mut;
     tk.ticks.forEach(v=>g.fillText(String(Math.round(v*10)/10),pl-5,pt+ph*(1-(v-lo)/(hi-lo))));
     const bwid=pw/nb,Y=v=>pt+ph*(1-(v-lo)/(hi-lo)),y0=Y(Math.max(lo,Math.min(0,hi)));const hh=hv();let hb=-1;
@@ -14682,7 +14976,7 @@ F('rose','nav','Rose de compas',[3,3],[3,3],'hdg',{accepts:m=>m.circ==='n',mk(ho
   const L=[['N',0],['E',90],['S',180],['O',270]].map(([t,a])=>{const p=PT(26,a);return`<text x="${p[0].toFixed(1)}" y="${(p[1]+3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${t==='N'?'var(--bad)':'var(--dl-num,var(--tx))'}" transform="rotate(${a} ${p[0].toFixed(1)} ${p[1].toFixed(1)})">${t}</text>`}).join('');
   host.innerHTML=head(S,subName(S))+`<div class="bwg ft"><svg viewBox="0 0 100 100" aria-hidden="true">${gaugeDefs(id)}${gfxDialFace(id,50,50,47)}<g class="card" style="transform-origin:50px 50px;transition:transform .5s cubic-bezier(.3,1.2,.5,1)">${tk}${L}</g><path d="M50 8.6 L46.4 15.6 L53.6 15.6 Z" fill="var(--acc)" stroke="rgba(0,0,0,.4)" stroke-width=".4"/>${gfxDisc(50,50,15.5)}<g class="rl-only"><text class="gvt" x="50" y="54.2" text-anchor="middle"><tspan class="gv">--</tspan></text></g></svg></div><div class="bwgv mid cl-only"><div class="bwv"><b>--</b><i>°</i></div></div><span class="bwa ft">${esc(tr(staleTxt))}</span>`;
   const c=host.querySelector('.card'),b=host.querySelector('.bwv b'),gv=host.querySelector('.gv'),bw=host.closest('.bw');
-  return{upd(){const v=S.read();bw.classList.toggle('stale',v==null);const t=v==null?'--':String(Math.round(nrm(v))).padStart(3,'0');setTxt(b,t);b.style.setProperty('--vc','');setTxt(gv,t+(v==null?'':'°'));gv.style.fontSize=(v==null?12:10.6)+'px';if(v!=null){ang=ang==null?-v:ang+dA(-v,ang);c.style.transform=`rotate(${ang.toFixed(1)}deg)`}}}}});
+  return{upd(){const v=S.read();bw.classList.toggle('stale',v==null);const t=v==null?'--':String(Math.round(nrm(v))).padStart(3,'0');setTxt(b,t);b.style.setProperty('--vc','');setTxt(gv,t+(v==null?'':S.unit()));gv.style.fontSize=(v==null?12:10.6)+'px';if(v!=null){ang=ang==null?-v:ang+dA(-v,ang);c.style.transform=`rotate(${ang.toFixed(1)}deg)`}}}}});
 F('tape','nav','Ruban de cap',[4,1],[6,1],'hdg',{accepts:m=>m.circ==='n',mk(host,W){const S=Src(W);host.innerHTML=head(S,subName(S))+'<div class="bwf" style="top:20px"></div>';const f=host.querySelector('.bwf'),C=Cv(f),bw=host.closest('.bw');let cur=null;
   const CARD={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SO',270:'O',315:'NO'};
   return{anim:true,upd(){const v=S.read();bw.classList.toggle('stale',v==null);const g=C.begin(),w=C.w,h=C.h,P=PAL();if(v==null){g.fillStyle=P.mut;g.font=FONT(13,600);g.textAlign='center';g.fillText(tr(staleTxt),w/2,h/2);return}
@@ -14691,7 +14985,7 @@ F('tape','nav','Ruban de cap',[4,1],[6,1],'hdg',{accepts:m=>m.circ==='n',mk(host
     for(let a=Math.ceil((cur-half)/5)*5;a<=cur+half;a+=5){const x=w/2+(a-cur)*ppd,n=nrm(a),M=n%10===0;g.strokeStyle=P.mut;g.lineWidth=M?2:1;g.beginPath();g.moveTo(x,yb);g.lineTo(x,yb-(M?tk:tk*.62));g.stroke();
       if(M){const t=CARD[n]||String(n/10|0).padStart(2,'0');g.fillStyle=CARD[n]?(n===0?P.bad:P.acc):P.tx;g.fillText(t,x,yb-tk-7)}}
     g.fillStyle=P.acc;g.beginPath();g.moveTo(w/2,yb+1);g.lineTo(w/2-6,h-1);g.lineTo(w/2+6,h-1);g.closePath();g.fill();
-    g.fillStyle=P.tx;g.font=FONT(Math.min(22,band*.8),700);g.fillText(String(Math.round(nrm(v))).padStart(3,'0')+'°',w/2,band/2+4)},destroy(){C.destroy()}}}});
+    g.fillStyle=P.tx;g.font=FONT(Math.min(22,band*.8),700);g.fillText(String(Math.round(nrm(v))).padStart(3,'0')+S.unit(),w/2,band/2+4)},destroy(){C.destroy()}}}});
 /* rose des vents : répartition direction / force de la sortie */
 F('windrose','nav','Rose des vents (répartition)',[3,3],[4,4],'twd',{any:false,accepts:m=>m.id==='twd',mk(host,W){const o=W.opt;host.innerHTML='<div class="bwf"></div>';const f=host.firstChild,C=Cv(f),bw=host.closest('.bw');let lt=0;const kd=trackKey('twd'),ks=trackKey('tws');const btn=bindSpan(host,W,()=>{lt=0;draw()});
   const CL=[[0,6],[6,12],[12,20],[20,99]];
@@ -14705,7 +14999,7 @@ F('windrose','nav','Rose des vents (répartition)',[3,3],[4,4],'twd',{any:false,
     bins.forEach((b,k)=>{let r0=0;b.forEach((c,ci)=>{if(!c)return;const r1=r0+c/mx*R,a0=(k*22.5-9.5-90)*D2R,a1=(k*22.5+9.5-90)*D2R;g.fillStyle=cols[ci];g.globalAlpha=.9;g.beginPath();g.moveTo(cx+r0*Math.cos(a0),cy+r0*Math.sin(a0));g.arc(cx,cy,r1,a0,a1);g.arc(cx,cy,r0,a1,a0,true);g.closePath();g.fill();g.globalAlpha=1;r0=r1})});
     if(sm)return;g.fillStyle=P.tx;g.font=FONT(12,700);[['N',0],['E',90],['S',180],['O',270]].forEach(([t,a])=>g.fillText(tr(t),cx+(R+11)*Math.sin(a*D2R),cy-(R+11)*Math.cos(a*D2R)));
     g.textAlign='left';g.font=FONT(11,700);let x=8;[['<6',0],['6–12',1],['12–20',2],['>20',3]].forEach(([t,i])=>{g.fillStyle=cols[i];g.fillRect(x,8,10,10);g.fillStyle=P.tx;g.fillText(t,x+14,13);x+=g.measureText(t).width+30});
-    if(tot){const dm=nrm(Math.atan2(sx,sy)*R2D);g.textAlign='center';g.fillStyle=P.mut;g.fillText(tr('dominant')+' '+Math.round(dm)+'°',cx,h-7)}}
+    if(tot){const dm=nrm(Math.atan2(sx,sy)*R2D);g.textAlign='center';g.fillStyle=P.mut;g.fillText(tr('dominant')+' '+Math.round(dm)+tr('°V'),cx,h-7)}}
   return{anim:true,upd(){const n=performance.now();if(n-lt<(reduced()?4000:2000))return;lt=n;btn.textContent=spanLbl(+o.span||3600000);draw()},destroy(){C.destroy()}}}});
 /* radar AIS */
 F('radar','sea','Radar AIS',[3,3],[4,4],null,{any:false,mk(host,W){const o=W.opt;host.innerHTML=`${ttl(o,'Radar AIS')}<div class="bwf" style="top:20px"></div>`;const f=host.querySelector('.bwf'),C=Cv(f),bw=host.closest('.bw'),RG=[.5,1,2,3,6,12];
@@ -14784,7 +15078,7 @@ F('startline','sea','Ligne de départ',[4,3],[5,4],'lineDist',{any:false,mk(host
     const T=a=>[50+(a[0]-mx)*k,38-(a[1]-my)*k],p=T(P),c=T(C),b=T(B),dng=L.dist<0;
     const fav=L.fav==='com'?c:L.fav==='pin'?p:null;
     svg.innerHTML=`<defs><marker id="al" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="var(--wind)"/></marker></defs>
-     <line x1="${(50)}" y1="2" x2="50" y2="12" stroke="var(--wind)" stroke-width="1.6" marker-end="url(#al)"/><text x="54" y="9" font-size="4.6" fill="var(--wind)" font-weight="700">${esc(tw==null?'':Math.round(tw)+'°')}</text>
+     <line x1="${(50)}" y1="2" x2="50" y2="12" stroke="var(--wind)" stroke-width="1.6" marker-end="url(#al)"/><text x="54" y="9" font-size="4.6" fill="var(--wind)" font-weight="700">${esc(tw==null?'':aT(tw))}</text>
      <line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${c[0].toFixed(1)}" y2="${c[1].toFixed(1)}" stroke="${dng?'var(--bad)':'var(--tx)'}" stroke-width="1.4" stroke-dasharray="3 1.5"/>
      <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--bad)"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.6" fill="var(--ok)"/>
      <text x="${p[0].toFixed(1)}" y="${(p[1]-4).toFixed(1)}" text-anchor="middle" font-size="4.6" fill="var(--tx)" font-weight="700">${esc(tr('Viseur'))}${L.fav==='pin'?' ★':''}</text><text x="${c[0].toFixed(1)}" y="${(c[1]-4).toFixed(1)}" text-anchor="middle" font-size="4.6" fill="var(--tx)" font-weight="700">${esc(tr('Comité'))}${L.fav==='com'?' ★':''}</text>
@@ -15385,6 +15679,14 @@ const HELP=[
   [["Cette application est une aide à la décision : elle ne garantit ni la sécurité du bateau, ni celle de l'équipage. Elle ne remplace ni les cartes marines officielles à jour, ni la veille permanente, ni le respect du RIPAM / COLREG. Le skipper reste seul responsable.","Deze app is een beslissingshulp: ze garandeert noch de veiligheid van de boot, noch die van de bemanning. Ze vervangt noch actuele officiële zeekaarten, noch voortdurende uitkijk, noch de naleving van het ARPA/COLREG-reglement. De schipper blijft als enige verantwoordelijk.","This app is a decision aid: it guarantees neither the safety of the boat nor that of the crew. It replaces neither up-to-date official charts, nor a permanent look-out, nor compliance with the COLREGs. The skipper remains solely responsible.","Diese App ist eine Entscheidungshilfe: Sie garantiert weder die Sicherheit des Bootes noch die der Crew. Sie ersetzt weder aktuelle amtliche Seekarten noch ständigen Ausguck noch die Einhaltung der KVR/COLREG. Der Skipper bleibt allein verantwortlich.","Esta aplicación es una ayuda a la decisión: no garantiza ni la seguridad del barco ni la de la tripulación. No sustituye ni las cartas náuticas oficiales actualizadas, ni la vigilancia permanente, ni el cumplimiento del RIPA / COLREG. El patrón sigue siendo el único responsable."],
    ["Garde toujours une navigation de secours (carte papier, compas, VHF) et vérifie la météo officielle avant de partir.","Houd altijd een reservenavigatie aan boord (papieren kaart, kompas, VHF) en controleer vóór vertrek het officiële weerbericht.","Always keep a backup means of navigation (paper chart, compass, VHF) and check the official forecast before leaving.","Halte immer eine Ersatznavigation bereit (Papierkarte, Kompass, UKW-Funk) und prüfe vor dem Auslaufen den amtlichen Wetterbericht.","Mantén siempre una navegación de respaldo (carta de papel, compás, VHF) y comprueba la meteo oficial antes de salir."]]]
 ];
+/* aide : cap vrai / magnétique et déclinaison */
+HELP.push([["Cap vrai, cap magnétique et déclinaison","Ware koers, magnetische koers en misweging","True heading, magnetic heading and variation","Rechtweisender und missweisender Kurs, Missweisung","Rumbo verdadero, rumbo magnético y declinación"],[
+ ["Un compas mesure le nord magnétique ; une carte, un GPS (route fond) et le vent calculé raisonnent par rapport au nord vrai. L'écart entre les deux est la déclinaison (ou variation) : positive à l'Est, négative à l'Ouest. Cap vrai = cap magnétique + déclinaison.","Een kompas meet het magnetische noorden; een kaart, een GPS (grondkoers) en de berekende wind gebruiken het ware noorden. Het verschil is de misweging (variatie): positief naar het oosten, negatief naar het westen. Ware koers = magnetische koers + misweging.","A compass measures magnetic north; a chart, a GPS (course over ground) and the computed wind use true north. The difference is the variation (declination): positive to the east, negative to the west. True heading = magnetic heading + variation.","Ein Kompass misst den magnetischen Norden; Karte, GPS (Kurs über Grund) und berechneter Wind beziehen sich auf den geografischen Norden. Der Unterschied ist die Missweisung: positiv nach Osten, negativ nach Westen. Rechtweisender Kurs = missweisender Kurs + Missweisung.","Un compás mide el norte magnético; una carta, un GPS (rumbo fondo) y el viento calculado usan el norte verdadero. La diferencia es la declinación: positiva al este, negativa al oeste. Rumbo verdadero = rumbo magnético + declinación."],
+ ["Dans « Réglages › Bateau et connexion › Cap et déclinaison », « Type de cap reçu du bateau » dit ce que ton compas envoie : « Automatique » suit l'étiquette du message NMEA 2000 / Signal K (et, sans étiquette, suppose un cap magnétique) ; « Magnétique » ou « Vrai » l'impose. Le bouton « Vérifier avec mon traceur… » compare le cap affiché sur ton traceur avec celui que l'appli déduit et règle l'option pour toi.","In « Instellingen › Boot en verbinding › Koers en misweging » zegt « Type koers ontvangen van de boot » wat je kompas stuurt: « Automatisch » volgt het label van het NMEA 2000- / Signal K-bericht (zonder label wordt magnetisch aangenomen); « Magnetisch » of « Waar » dwingt het af. De knop « Controleren met mijn plotter… » vergelijkt de koers van je plotter met wat de app afleidt en stelt de optie voor je in.","In “Settings › Boat and connection › Heading and variation”, “Heading type received from the boat” tells the app what your compass sends: “Automatic” follows the NMEA 2000 / Signal K message label (with no label, magnetic is assumed); “Magnetic” or “True” forces it. The “Check with my chartplotter…” button compares the heading shown on your chartplotter with what the app derives and sets the option for you.","Unter „Einstellungen › Boot und Verbindung › Kurs und Missweisung“ legt „Vom Boot empfangener Kurstyp“ fest, was dein Kompass sendet: „Automatisch“ folgt der Kennung der NMEA-2000-/Signal-K-Nachricht (ohne Kennung wird missweisend angenommen); „Missweisend“ oder „Rechtweisend“ erzwingt es. Die Schaltfläche „Mit meinem Plotter prüfen…“ vergleicht den Kurs deines Plotters mit dem der App und stellt die Option für dich ein.","En «Ajustes › Barco y conexión › Rumbo y declinación», «Tipo de rumbo recibido del barco» indica lo que envía tu compás: «Automático» sigue la etiqueta del mensaje NMEA 2000 / Signal K (sin etiqueta se supone magnético); «Magnético» o «Verdadero» lo impone. El botón «Comprobar con mi plotter…» compara el rumbo de tu plotter con el que deduce la app y ajusta la opción por ti."],
+ ["« Afficher les caps et relèvements en » choisit ce que tu lis : °V (vrai) ou °M (magnétique), pour t'aligner avec ton traceur. Chaque cap, route fond, relèvement, direction du vent ou de la mer porte son suffixe. Les angles relatifs au bateau (angle de vent, gîte, barre) n'en ont pas. En interne, tout est calculé en vrai (vent, courant, laylines, MOB, mouillage, routage) : changer l'affichage ne change aucun calcul.","« Koersen en peilingen tonen in » kiest wat je leest: °W (waar) of °M (magnetisch), om gelijk te lopen met je plotter. Elke koers, grondkoers, peiling, wind- of zeerichting draagt zijn achtervoegsel. Hoeken ten opzichte van de boot (windhoek, helling, roer) hebben er geen. Intern wordt alles in waar gerekend (wind, stroom, laylines, MOB, anker, routering): de weergave wijzigen verandert geen enkele berekening.","“Show headings and bearings in” chooses what you read: °T (true) or °M (magnetic), to match your chartplotter. Every heading, course over ground, bearing, wind or sea direction carries its suffix. Angles relative to the boat (wind angle, heel, rudder) have none. Internally everything is computed in true (wind, current, laylines, MOB, anchor, routing): changing the display changes no calculation.","„Kurse und Peilungen anzeigen in“ wählt, was du liest: °rw (rechtweisend) oder °mw (missweisend), passend zu deinem Plotter. Jeder Kurs, Kurs über Grund, jede Peilung, Wind- oder Seerichtung trägt sein Kürzel. Winkel relativ zum Boot (Windwinkel, Krängung, Ruder) haben keins. Intern wird alles rechtweisend gerechnet (Wind, Strom, Laylines, MOB, Anker, Routing): Die Anzeige zu ändern ändert keine Berechnung.","«Mostrar rumbos y demoras en» elige lo que lees: °V (verdadero) o °M (magnético), para alinearte con tu plotter. Cada rumbo, rumbo fondo, demora y dirección de viento o mar lleva su sufijo. Los ángulos relativos al barco (ángulo de viento, escora, timón) no lo llevan. Internamente todo se calcula en verdadero (viento, corriente, laylines, MOB, fondeo, rutas): cambiar la visualización no cambia ningún cálculo."],
+ ["La déclinaison vient, dans l'ordre : (1) du réseau du bateau s'il la diffuse (PGN 127258 ou 127250), si elle est récente (moins de 10 min) et plausible (moins de 15° d'écart avec le modèle) ; (2) du modèle magnétique WMM2025 intégré (hors ligne, valable de 2025.0 à 2030.0, à partir de la dernière position connue) ; (3) de la valeur que tu saisis. Le réglage « Source de la déclinaison » peut aussi forcer l'une d'elles. Sans aucune déclinaison, un cap magnétique est affiché « °M * » (référence magnétique, non corrigée) et les valeurs qui en dépendent portent la même marque : l'appli ne les présente jamais comme vraies.","De misweging komt, in volgorde: (1) van het netwerk van de boot als het die uitzendt (PGN 127258 of 127250), als ze recent (minder dan 10 min) en aannemelijk is (minder dan 15° verschil met het model); (2) van het ingebouwde magnetische model WMM2025 (offline, geldig van 2025.0 tot 2030.0, vanaf de laatst bekende positie); (3) van de waarde die je invoert. De instelling « Bron van de misweging » kan er ook één afdwingen. Zonder misweging wordt een magnetische koers getoond als « °M * » (magnetische referentie, niet gecorrigeerd) en afgeleide waarden dragen hetzelfde merkteken: de app toont ze nooit als waar.","The variation comes, in order, from: (1) the boat's network if it broadcasts it (PGN 127258 or 127250), when recent (under 10 min) and plausible (within 15° of the model); (2) the built-in WMM2025 magnetic model (offline, valid 2025.0 to 2030.0, from the last known position); (3) the value you enter. The “Variation source” setting can also force one of them. With no variation at all, a magnetic heading is shown as “°M *” (magnetic reference, uncorrected) and the values that depend on it carry the same mark: the app never presents them as true.","Die Missweisung stammt der Reihe nach: (1) aus dem Bordnetz, wenn es sie sendet (PGN 127258 oder 127250), aktuell (unter 10 min) und plausibel (höchstens 15° Abweichung vom Modell); (2) aus dem eingebauten Magnetmodell WMM2025 (offline, gültig von 2025.0 bis 2030.0, ab der letzten bekannten Position); (3) aus dem Wert, den du eingibst. Die Einstellung „Quelle der Missweisung“ kann auch eine davon erzwingen. Ohne jede Missweisung wird ein missweisender Kurs als „°mw *“ angezeigt (missweisende Referenz, nicht korrigiert), abhängige Werte tragen dieselbe Markierung: Die App zeigt sie nie als rechtweisend.","La declinación procede, por orden: (1) de la red del barco si la emite (PGN 127258 o 127250), reciente (menos de 10 min) y plausible (menos de 15° de diferencia con el modelo); (2) del modelo magnético WMM2025 integrado (sin conexión, válido de 2025.0 a 2030.0, desde la última posición conocida); (3) del valor que introduces. El ajuste «Fuente de la declinación» también puede imponer una. Sin ninguna declinación, un rumbo magnético se muestra «°M *» (referencia magnética, sin corregir) y los valores que dependen de él llevan la misma marca: la app nunca los presenta como verdaderos."],
+ ["Hors de la validité du modèle (avant 2025.0 ou après 2030.0), la valeur est extrapolée et signalée : mets l'appli à jour. Le journal enregistre le cap vrai et la déclinaison utilisée avec chaque entrée ; les anciens trajets, sans cette information, sont marqués « référence inconnue ». C'est une aide à la décision : en cas de doute, vérifie sur la carte papier et le compas de route.","Buiten de geldigheid van het model (vóór 2025.0 of na 2030.0) wordt de waarde geëxtrapoleerd en gemeld: werk de app bij. Het logboek bewaart bij elke invoer de ware koers en de gebruikte misweging; oude tochten zonder die informatie krijgen « referentie onbekend ». Dit is een beslissingshulp: controleer bij twijfel op de papieren kaart en het stuurkompas.","Outside the model's validity (before 2025.0 or after 2030.0) the value is extrapolated and flagged: update the app. The logbook records the true heading and the variation used with each entry; older trips, which lack this information, are marked “reference unknown”. This is a decision aid: when in doubt, check on the paper chart and the steering compass.","Außerhalb der Gültigkeit des Modells (vor 2025.0 oder nach 2030.0) wird der Wert extrapoliert und gekennzeichnet: aktualisiere die App. Das Logbuch speichert bei jedem Eintrag den rechtweisenden Kurs und die verwendete Missweisung; ältere Fahrten ohne diese Angabe sind mit „Referenz unbekannt“ markiert. Das ist eine Entscheidungshilfe: im Zweifel auf Papierkarte und Steuerkompass prüfen.","Fuera de la validez del modelo (antes de 2025.0 o después de 2030.0) el valor se extrapola y se señala: actualiza la app. El diario guarda con cada entrada el rumbo verdadero y la declinación usada; los viajes antiguos, sin esa información, se marcan «referencia desconocida». Es una ayuda a la decisión: ante la duda, comprueba en la carta de papel y con el compás de rumbo."]
+]]);
 
 /* ====== Aide visuelle : schémas annotés (numéros = légende) ====== */
 const nb=(x,y,n)=>`<g><circle cx="${x}" cy="${y}" r="8" fill="var(--acc)"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n}</text></g>`;
@@ -15851,7 +16153,7 @@ recUI();
     const on=DS&&DS.ids&&DS.ids[DS.idx]==='wind'&&$('#v-live').classList.contains('on');
     top.style.display=on?'':'none';if(!on)return;
     if(now-last<30)return;const dt=Math.min(.1,(now-last)/1000);last=now;
-    const h=fresh('hdg')?D.hdg:hdgNow();tgt=h;
+    const h0=fresh('hdg')?D.hdg:hdgNow(),h=h0==null?null:aRef(h0,{hdg:true}).n;tgt=h;   // ruban gradué dans la référence affichée (°V ou °M)
     if(h!=null){cur=cur==null?h:cur+sh(h,cur)*(1-Math.exp(-dt*6))}
     if(!cs||now-csT>1000){csT=now;const c=getComputedStyle(document.documentElement);cs={tx:c.getPropertyValue('--tx').trim()||'#111',mut:c.getPropertyValue('--mut').trim()||'#888',card:c.getPropertyValue('--card').trim()||'#fff',line:c.getPropertyValue('--line').trim()||'#ccc',acc:c.getPropertyValue('--acc').trim()||'#c60',wind:c.getPropertyValue('--wind').trim()||'#2a8',bad:c.getPropertyValue('--bad').trim()||'#d33'}}
     const dpr=Math.min(2,devicePixelRatio||1),W=Math.max(100,cv.clientWidth),H=50;
@@ -15871,14 +16173,14 @@ recUI();
         else if(ang%30===0){g.font='600 11px system-ui';g.fillStyle=cs.tx;g.fillText(String(ang/10).padStart(2,'0'),x,17)}}
     }
     // vent vrai (direction d'où il vient) et cap fond
-    const mark=(ang,col,sym)=>{if(ang==null)return;const d=sh(ang,cur);let x=W/2+d*ppd;const out=Math.abs(d)>span/2-4;if(out)x=d>0?W-10:10;
+    const mark=(ang,col,sym)=>{if(ang==null)return;ang=aRef(ang,{hdg:sym==='V'}).n;const d=sh(ang,cur);let x=W/2+d*ppd;const out=Math.abs(d)>span/2-4;if(out)x=d>0?W-10:10;
       g.fillStyle=col;g.beginPath();g.moveTo(x,H-3);g.lineTo(x-6,H-12);g.lineTo(x+6,H-12);g.closePath();g.fill();
       g.font='700 9px system-ui';g.fillStyle=col;g.textBaseline='alphabetic';g.fillText(sym,x,H-14)};
     if(fresh('twd'))mark(D.twd,cs.wind,'V');
     if(fresh('cog')&&fresh('sog')&&D.sog>=0.8&&Math.abs(sh(D.cog,cur))>1.5)mark(D.cog,cs.acc,'F');   // à l'arrêt la route fond du GPS est du bruit : on la masque
     g.restore();
     // pastille du cap au centre
-    const t=String(Math.round(((cur%360)+360)%360)).padStart(3,'0')+'°';
+    const t=String(Math.round(((cur%360)+360)%360)).padStart(3,'0')+aS(0,{hdg:true});
     g.font='700 20px system-ui';const tw=g.measureText(t).width+20;
     g.fillStyle=cs.acc;g.beginPath();g.roundRect?g.roundRect(W/2-tw/2,5,tw,26,13):g.rect(W/2-tw/2,5,tw,26);g.fill();
     g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,19);
@@ -15937,7 +16239,7 @@ function mobUpd(){
   let dist='--',brg='--',eta='',rel=null;
   if(has&&fresh('lat')&&fresh('lon')){
     const a={lat:D.lat,lon:D.lon},b={lat:MOB.lat,lon:MOB.lon},d=hav(a,b),br=bearing(a,b);
-    dist=d<0.27?Math.round(d*1852)+' m':d.toFixed(2)+' NM';brg=String(Math.round(br)).padStart(3,'0')+'°';
+    dist=d<0.27?Math.round(d*1852)+' m':d.toFixed(2)+' NM';brg=aT(br);
     const hd=fresh('hdg')?D.hdg:fresh('cog')?D.cog:null;if(hd!=null)rel=br-hd;
     if(fresh('sog')&&D.sog>0.5){eta=tr('dans')+' '+mmss(d/D.sog*3600)}
   }
@@ -16188,9 +16490,9 @@ function buildXlsx(t){
   const sum=[[{b:tr('Trajet')},t.name],[{b:tr('Départ')},{d:t.start}],[{b:tr('Arrivée')},t.end?{d:t.end}:tr('en cours')],[{b:tr('Distance (NM)')},+s.dist.toFixed(2)],
     [{b:tr('Durée')},fmtDur(s.dur)],[{b:tr('Vitesse moyenne (nds)')},+s.avg.toFixed(2)],[{b:tr('Vitesse max (nds)')},+s.maxS.toFixed(2)],[{b:tr('Vent max (nds)')},+s.maxW.toFixed(1)],
     [{b:tr('Au moteur')},fmtDur(s.eng)],...fuXRows(t),[{b:tr('Équipage / remarques')},t.crew||''],[{b:tr('Entrées du journal')},log.length],[{b:tr('Points de trace')},t.points.length]];
-  const jh=[tr('Date et heure'),tr('Type'),tr('Remarque'),...EDITF.map(f=>tr(f[1])+(f[2]?' ('+f[2]+')':'')),tr('Voilure'),tr('Moteur'),tr('Événement')];
-  const jr=[jh,...log.map(e=>[{d:e.t},kn(e.kind),depNote(e),...EDITF.map(f=>{const v=e.d?.[f[0]];return v==null?null:+(+v).toFixed(5)}),e.sail||'',e.eng==null?'':e.eng?tr('marche'):tr('arrêt'),e.ev||''])];
-  const th=[tr('Date et heure'),'Lat','Lon','SOG (nds)','COG (°)','TWS (nds)','TWA (°)','AWS (nds)','AWA (°)',tr('Profondeur')+' (m)',tr('Régime')+' (tr/min)'];
+  const jh=[tr('Date et heure'),tr('Type'),tr('Remarque'),...EDITF.map(f=>tr(f[1])+(f[2]?' ('+lgU(f)+')':'')),tr('Voilure'),tr('Moteur'),tr('Événement'),tr('Référence du cap'),tr('Déclinaison')+' (°, E+)'];
+  const jr=[jh,...log.map(e=>[{d:e.t},kn(e.kind),depNote(e),...EDITF.map(f=>{const v=lgV(e,f[0]);return v==null?null:+(+v).toFixed(5)}),e.sail||'',e.eng==null?'':e.eng?tr('marche'):tr('arrêt'),e.ev||'',tr(e.d?.hr==='T'?'vrai':e.d?.hr==='Mu'?'magnétique, non corrigé':'référence inconnue'),e.d?.dec==null?'':e.d.dec])];
+  const th=[tr('Date et heure'),'Lat','Lon','SOG (nds)','COG ('+tr('°V')+')','TWS (nds)','TWA (°)','AWS (nds)','AWA (°)',tr('Profondeur')+' (m)',tr('Régime')+' (tr/min)'];
   const tk=['lat','lon','sog','cog','tws','twa','aws','awa','depth','rpm'];
   const trr=[th,...t.points.map(p=>[{d:p.t},...tk.map(k=>p[k]==null?null:+(+p[k]).toFixed(5))])];
   const dr=depRows(t.dep),sheets=[[tr('Résumé'),xSheet(sum,[26,36],false)],...(dr.length?[[tr('Fiche de départ'),xSheet([[tr('Champ'),tr('Valeur'),tr('Fondement')],...dr.map(r=>[r.l,r.v,r.b])],[34,60,44],true)]]:[]),[tr('Journal'),xSheet(jr,[17,22,40,...EDITF.map(()=>14),22,10,12],true)],[tr('Trace'),xSheet(trr,[17,12,12,10,10,10,10,10,10,12,14],true)]];
@@ -16232,7 +16534,7 @@ function buildPdf(t){
   const f1=(v,d=1)=>v==null?'':(+v).toFixed(d),f0=v=>v==null?'':Math.round(v)+'';
   const cols=[
    {h:tr('Date et heure'),w:78,f:e=>fmtDT(e.t)},{h:tr('Type'),w:60,f:e=>kn(e.kind)},{h:tr('Position'),w:100,f:e=>e.d?.lat!=null?dm2(e.d.lat,'N','S')+' '+dm2(e.d.lon,'E','W'):''},
-   {h:tr('Cap fond')+' °',w:42,f:e=>f0(e.d?.cog)},{h:'SOG',w:32,f:e=>f1(e.d?.sog)},{h:tr('Vent vrai'),w:50,f:e=>e.d?.tws!=null?f0(e.d.tws)+' / '+f0(e.d.twa)+'°':''},
+   {h:tr('Cap fond')+' '+aS(0),w:42,f:e=>e.d?.cog==null?'':aN(e.d.cog,{dec:e.d.dec,pad:false})},{h:'SOG',w:32,f:e=>f1(e.d?.sog)},{h:tr('Vent vrai'),w:50,f:e=>e.d?.tws!=null?f0(e.d.tws)+' / '+f0(e.d.twa)+'°':''},
    {h:tr('Vent apparent'),w:50,f:e=>e.d?.aws!=null?f0(e.d.aws)+' / '+f0(e.d.awa)+'°':''},{h:tr('Prof.')+' m',w:38,f:e=>f1(e.d?.depth)},{h:tr('Eau')+' °C',w:26,f:e=>f1(e.d?.wTemp)},
    {h:tr('Air')+' °C',w:26,f:e=>f1(e.d?.airT)},{h:'hPa',w:28,f:e=>f0(e.d?.baro)},{h:tr('Régime'),w:30,f:e=>f0(e.d?.rpm)},{h:tr('Loch')+' NM',w:30,f:e=>f1(e.d?.trip)},{h:tr('Voilure'),w:58,f:e=>e.sail||''},{h:tr('Mot.'),w:26,f:e=>e.eng==null?'':e.eng?tr('marche'):tr('arrêt')}
   ].filter(c=>log.some(e=>c.f(e)!==''));
@@ -16430,7 +16732,7 @@ function depWxFromMap(){
 }
 function depWxText(c){
   const f0=v=>Math.round(v),P=[];
-  if(c.w)P.push(tr('Vent')+' '+f0(c.w[0])+(f0(c.w[1])!==f0(c.w[0])?'–'+f0(c.w[1]):'')+' '+tr('nds')+(c.dir!=null?' '+tr('de')+' '+card(c.dir):''));
+  if(c.w)P.push(tr('Vent')+' '+f0(c.w[0])+(f0(c.w[1])!==f0(c.w[0])?'–'+f0(c.w[1]):'')+' '+tr('nds')+(c.dir!=null?' '+tr('de')+' '+cardR(c.dir):''));
   if(c.g!=null)P.push(tr('rafales')+' '+f0(c.g)+' '+tr('nds'));if(c.h!=null)P.push(tr('vagues')+' '+c.h.toFixed(1)+' m');
   if(c.r!=null)P.push(tr('pluie')+' '+c.r.toFixed(1)+' mm');if(c.p)P.push(tr('pression')+' '+f0(c.p[0])+(f0(c.p[1])!==f0(c.p[0])?'–'+f0(c.p[1]):'')+' hPa');
   return[c.src,c.place&&c.place.n?(c.place.n==='Zone affichée (centre)'?tr(c.place.n):c.place.n):'',fmtT(c.at),P.join(', ')+' '+tr('jusqu’à')+' '+fmtT(c.t1)].filter(Boolean).join(' · ');
@@ -16625,12 +16927,12 @@ function aisLabel(g,L,W,H){
     ln.push({t:'MMSI '+a.mmsi+' · '+tr('classe')+' '+a.cls,c:mut});
     const ty=aisType(a.type);if(ty||a.len)ln.push({t:[ty,a.len?Math.round(a.len)+' m':''].filter(Boolean).join(' · '),c:mut});
     if(a.nav!=null&&AISNAV()[a.nav])ln.push({t:AISNAV()[a.nav],c:mut});
-    ln.push({t:num(a.sog)+' '+tr('nds')+(a.cog!=null?' · '+tr('cap')+' '+num(a.cog,0)+'°':'')});
-    if(c){ln.push({t:c.dist.toFixed(2)+' NM · '+tr('relèvement')+' '+num(c.brg,0)+'°'});
+    ln.push({t:num(a.sog)+' '+tr('nds')+(a.cog!=null?' · '+tr('cap')+' '+aT(a.cog):'')});
+    if(c){ln.push({t:c.dist.toFixed(2)+' NM · '+tr('relèvement')+' '+aT(c.brg)});
       ln.push(c.tcpa!=null?{t:'CPA '+c.cpa.toFixed(2)+' NM '+tr('dans')+' '+Math.round(c.tcpa)+' min',c:dg?'#ff8a80':'#fff',b:dg}:{t:tr('Pas de rapprochement'),c:mut})}
   }else if(fv){
     ln.push({t:(a.name||a.mmsi)+(old?' ⌛':''),b:1,c:'#ffd23f'});
-    ln.push({t:num(a.sog)+' '+tr('nds')+(a.cog!=null?' · '+num(a.cog,0)+'°':'')});
+    ln.push({t:num(a.sog)+' '+tr('nds')+(a.cog!=null?' · '+aT(a.cog):'')});
     if(c)ln.push({t:c.dist.toFixed(1)+' NM'});
     if(dg)ln.push({t:'CPA '+c.cpa.toFixed(2)+' NM / '+Math.round(c.tcpa)+' min',c:'#ff8a80',b:1});
   }else if(dg){ln.push({t:'CPA '+c.cpa.toFixed(2)+' NM / '+Math.round(c.tcpa)+' min',c:'#ff8a80',b:1})}
@@ -16712,8 +17014,8 @@ function aisLines(a){
   p.push((a.name||tr('Sans nom'))+' · MMSI '+a.mmsi+' · '+tr('classe')+' '+a.cls);
   const ty=aisType(a.type);if(ty||a.len)p.push([ty,a.len?Math.round(a.len)+' m':''].filter(Boolean).join(' · '));
   if(a.nav!=null&&AISNAV()[a.nav])p.push(AISNAV()[a.nav]);
-  p.push(num(a.sog)+' '+tr('nds')+(a.cog!=null?' · '+tr('cap')+' '+num(a.cog,0)+'°':''));
-  if(c){p.push(c.dist.toFixed(2)+' NM · '+tr('relèvement')+' '+num(c.brg,0)+'°');
+  p.push(num(a.sog)+' '+tr('nds')+(a.cog!=null?' · '+tr('cap')+' '+aT(a.cog):''));
+  if(c){p.push(c.dist.toFixed(2)+' NM · '+tr('relèvement')+' '+aT(c.brg));
     p.push(c.tcpa!=null?'CPA '+c.cpa.toFixed(2)+' NM '+tr('dans')+' '+Math.round(c.tcpa)+' min':tr('Pas de rapprochement'))}
   p.push(tr('reçu il y a')+' '+fmtDur2(NOW()-a.seen));
   return{p,c};
@@ -16828,7 +17130,7 @@ AL.extra.push((chk,now)=>{
   const on=wlOn();
   chk('wwatch',tr('Tour d’horizon non acquitté'),on&&WL.ring&&now-WL.ringAt>=120e3,!on||!WL.ring);
   const hd=wlMean(WL.dv,60e3),tol=wlTol();
-  chk('whdg',tr('Écart de cap moyen')+' '+Math.round(hd||0)+'° ('+tr('consigne')+' '+cfg.wHdg+'° ±'+tol+'°)',on&&wlHas(cfg.wHdg)&&hd!=null&&hd>tol,!on||!wlHas(cfg.wHdg)||hd==null||hd<tol*0.8);
+  chk('whdg',tr('Écart de cap moyen')+' '+Math.round(hd||0)+'° ('+tr('consigne')+' '+aT(cfg.wHdg)+' ±'+tol+'°)',on&&wlHas(cfg.wHdg)&&hd!=null&&hd>tol,!on||!wlHas(cfg.wHdg)||hd==null||hd<tol*0.8);
   chk('wdepth',tr('Profondeur')+' '+num(D.depth)+' m ('+tr('minimum')+' '+cfg.wDepth+' m)',on&&wlHas(cfg.wDepth)&&fresh('depth')&&D.depth<+cfg.wDepth,!on||!wlHas(cfg.wDepth)||!fresh('depth')||D.depth>+cfg.wDepth+0.3);
   const wm=wlMean(WL.ws,60e3);
   chk('wwind',tr('Vent moyen')+' '+num(wm,0)+' '+tr('nds')+' ('+tr('maximum')+' '+cfg.wWind+' '+tr('nds')+')',on&&wlHas(cfg.wWind)&&wm!=null&&wm>+cfg.wWind,!on||!wlHas(cfg.wWind)||wm==null||wm<+cfg.wWind-1);
@@ -16895,7 +17197,7 @@ function wlRender(){
   $('#wlSum').textContent=!on?tr('inactif'):iv>0?(WL.ring?'🔭 ':'')+mm((left||0)/1000):tr('actif');
   if(card.open){
     const L=[],hd=wlMean(WL.dv,60e3),wm=wlMean(WL.ws,60e3),bd=wlBaroDelta(now);
-    if(wlHas(cfg.wHdg))L.push([tr('Cap à tenir'),cfg.wHdg+'° ±'+wlTol()+'°  ('+tr('écart moy.')+' '+(hd==null?'--':Math.round(hd)+'°')+')']);
+    if(wlHas(cfg.wHdg))L.push([tr('Cap à tenir'),aT(cfg.wHdg)+' ±'+wlTol()+'°  ('+tr('écart moy.')+' '+(hd==null?'--':Math.round(hd)+'°')+')']);
     if(wlHas(cfg.wDepth))L.push([tr('Profondeur min.'),cfg.wDepth+' m  ('+(fresh('depth')?num(D.depth)+' m':'--')+')']);
     if(wlHas(cfg.wWind))L.push([tr('Vent max (moy. 2 min)'),cfg.wWind+' '+tr('nds')+'  ('+(wm==null?'--':num(wm,0))+')']);
     if(!(+cfg.wBaro===0))L.push([tr('Baromètre sur 3 h'),bd==null?'--':(bd>0?'+':'')+num(bd,1)+' hPa']);
@@ -16949,12 +17251,12 @@ function wlEdit(t,eid){
 /* Tableau « Journal de bord » du détail d'un trajet : une ligne repliable par entrée */
 function wlLine(e){
   const d=e.d||{},f0=v=>v==null?'--':Math.round(v),k=KIND[e.kind]||e.kind;
-  const sum=[d.cog!=null?tr('Cap fond')+' '+String(f0(d.cog)%360).padStart(3,'0')+'°':'',d.sog!=null?num(d.sog)+' '+tr('nds'):'',d.tws!=null?tr('Vent')+' '+f0(d.tws)+' '+tr('nds'):'',e.sail?tr('Voilure')+' '+e.sail.split(' + ').map(tr).join(' + '):''].filter(Boolean).join(' · ');
+  const sum=[d.cog!=null?tr('Cap fond')+' '+aT(d.cog,{dec:d.dec}):'',d.sog!=null?num(d.sog)+' '+tr('nds'):'',d.tws!=null?tr('Vent')+' '+f0(d.tws)+' '+tr('nds'):'',e.sail?tr('Voilure')+' '+e.sail.split(' + ').map(tr).join(' + '):''].filter(Boolean).join(' · ');
   const hd=(e.kind==='event'&&e.note?e.note:tr(String(k).replace(/^[^\wÀ-ÿ]+/u,'').trim())+(e.kind!=='event'&&e.note?' · '+e.note:''))+(e.kind==='start'&&e.depS?' · '+depSumTxt(e.depS):'');
   const c=(l,v,w)=>`<div${w?' class="w2"':''}><small>${esc(tr(l))}</small>${v}</div>`;
-  const wind=d.tws!=null?`F${wlBft(d.tws)} · ${f0(d.tws)} ${esc(tr('nds'))}${d.twd!=null?' · '+String(f0(d.twd)%360).padStart(3,'0')+'°':''}`:'--';
+  const wind=d.tws!=null?`F${wlBft(d.tws)} · ${f0(d.tws)} ${esc(tr('nds'))}${d.twd!=null?' · '+aT(d.twd,{dec:d.dec,hdg:d.hr==='Mu'}):''}`:'--';
   return`<details class="wlr k-${e.kind}" data-we="${e.id}"><summary><span class="tm">${fmtT(e.t)}</span><span class="hd">${esc(hd)}</span><span class="sm">${esc(sum)}</span></summary><div class="wlg">
-   ${c('Position',d.lat!=null?esc(fmtPos(d.lat,d.lon)):'--',1)}${c('Cap compas',d.hdg!=null?f0(d.hdg)+'°':'--')}${c('Route fond',d.cog!=null?f0(d.cog)+'°':'--')}
+   ${c('Position',d.lat!=null?esc(fmtPos(d.lat,d.lon)):'--',1)}${c('Cap compas',d.hdg!=null?(d.hr?aT(d.hdg,{dec:d.dec,hdg:d.hr==='Mu'}):f0(d.hdg)+'° ('+esc(tr('référence inconnue'))+')'):'--')}${c('Route fond',d.cog!=null?aT(d.cog,{dec:d.dec}):'--')}
    ${c('Vitesse fond',d.sog!=null?num(d.sog)+' '+esc(tr('nds')):'--')}${c('Vitesse surface',d.stw!=null?num(d.stw)+' '+esc(tr('nds')):'--')}
    ${c('Loch du trajet',d.trip!=null?num(d.trip)+' NM':'--')}${c('Vent vrai',wind)}${c('Baromètre',d.baro!=null?num(d.baro,0)+' hPa':'--')}
    ${c('Profondeur',d.depth!=null?num(d.depth)+' m':'--')}${c('Moteur',e.eng==null?'--':e.eng?esc(tr('marche'))+(d.rpm!=null?' '+f0(d.rpm)+' tr/min':''):esc(tr('arrêt')))}
@@ -16971,13 +17273,13 @@ function wlSyncSet(){
   const sel=$('#sWlMin');if(!sel)return;
   if(![...sel.options].some(o=>+o.value===+cfg.logMin)){const o=document.createElement('option');o.value=cfg.logMin;o.textContent=cfg.logMin+' min';sel.appendChild(o)}
   sel.value=String(cfg.logMin);$('#sWOn').checked=wlOn();$('#sWTimer').value=String(wlIv());
-  $('#sWHdg').value=wlHas(cfg.wHdg)?cfg.wHdg:'';$('#sWTol').value=wlTol();$('#sWDepth').value=wlHas(cfg.wDepth)?cfg.wDepth:'';
+  $('#sWHdg').value=wlHas(cfg.wHdg)?aN(cfg.wHdg,{pad:false}):'';$('#sWHdg').placeholder=aS(0);$('#sWTol').value=wlTol();$('#sWDepth').value=wlHas(cfg.wDepth)?cfg.wDepth:'';
   $('#sWWind').value=wlHas(cfg.wWind)?cfg.wWind:'';$('#sWBaro').value=cfg.wBaro==null||cfg.wBaro===''?3:cfg.wBaro;$('#sWChief').value=cfg.wChief||'';
   const o=$('#sLogMin');if(o)o.value=cfg.logMin;
 }
 (function(){
   const num_=(id,k,nullable)=>$(id).onchange=e=>{const v=e.target.value.trim().replace(',','.');
-    if(nullable&&(v===''||isNaN(+v)))delete cfg[k];else if(!isNaN(+v)&&v!=='')cfg[k]=+v;
+    if(nullable&&(v===''||isNaN(+v)))delete cfg[k];else if(!isNaN(+v)&&v!=='')cfg[k]=k==='wHdg'?Math.round(fromDisp(+v))%360:+v;
     if(k==='wHdg')WL.dv=[];saveCfg();wlSyncSet();wlRender()};
   $('#sWlMin').onchange=e=>{const v=+e.target.value;if(v>0){cfg.logMin=v;saveCfg()}};
   $('#sLogMin').addEventListener('change',()=>setTimeout(wlSyncSet,0));
@@ -17479,7 +17781,7 @@ const RP=(()=>{
   function ui(force){
     const now=performance.now();if(!force&&now-st.uiT<120)return;st.uiT=now;
     const o=st.pos,n=(v,d)=>v==null?'--':num(v,d),bat=o.soc!=null?n(o.soc,0)+' %':o.bat!=null?n(o.bat,1)+' V':'--';
-    const hd=o.dir!=null?n(o.dir,0)+'°':'--';
+    const hd=o.dir!=null?aT(o.dir):'--';
     const v=[['Vitesse fond',n(o.sog)+' nds'],['Vitesse surface',n(o.stw)+' nds'],['Cap',hd],['Vent vrai',o.tws!=null?n(o.tws,0)+' nds'+(o.twa!=null?' · '+n(Math.abs(o.twa),0)+'°':''):'--'],['Profondeur',n(o.depth)+' m'],['Batterie',bat]];
     $('#rpVals').innerHTML=v.map(([a,b])=>`<span><small>${esc(tr(a))}</small><b>${esc(b)}</b></span>`).join('');
     const e=nearestLog(o.t);
@@ -22777,7 +23079,7 @@ function drawOv(now){
 function measAt(x,y){if(!R.rangeM)return;const W=V.W,cx=W/2,Rd=W*0.435,dx=x-cx,dy=cx-y,r=Math.hypot(dx,dy);if(r>Rd*1.04){return}
   const ang=mod(Math.atan2(dx,dy)/rad+rotNow(),360);V.meas={b:ang,d:r/Rd*R.rangeM};measText()}
 function measText(){const e=$r('rdMeas');if(!e)return;const m=V.meas;if(!m){e.textContent=tr('Touche l’image pour mesurer (relèvement et distance).');return}
-  let rel=mod(m.b-hdgOwn()+180,360)-180;e.textContent=tr('Relèvement vrai')+' '+String(Math.round(m.b)%360).padStart(3,'0')+'° · '+tr('relatif')+' '+(rel>=0?'+':'−')+Math.abs(Math.round(rel))+'° · '+tr('Distance')+' '+fmtNM(m.d)}
+  let rel=mod(m.b-hdgOwn()+180,360)-180;e.textContent=tr('Relèvement')+' '+aT(m.b,{hdg:true})+' · '+tr('relatif')+' '+(rel>=0?'+':'−')+Math.abs(Math.round(rel))+'° · '+tr('Distance')+' '+fmtNM(m.d)}
 
 /* ================= Client réel : découverte, flux de rayons (Worker), contrôles ================= */
 const NET={base:'',radar:null,list:[],worker:null,ws:null,wsOpen:false,run:false,poll:0,retry:0,ctlOk:0,wsRetry:0,fails:0};

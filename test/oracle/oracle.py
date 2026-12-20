@@ -440,3 +440,7 @@ for (lat, lon, y, mo, d, h, mi) in [(48.4, -4.5, 2026, 6, 21, 12, 0), (48.4, -4.
     sun.append({'lat': lat, 'lon': lon, 'ms': ms, 'el': sun_noaa(lat, lon, ms)})
 OUT['sun'] = sun
 json.dump(OUT, open(os.path.join(HERE, 'expected.json'), 'w'), indent=1)
+
+# ---------------------------------------------------------------- lots Cap / Heure d'arrivée / VMG / Trajet (fichiers séparés)
+for _f in ('oracle_cap.py', 'oracle_eta.py', 'oracle_vmg.py', 'oracle_dist.py'):
+    if os.path.exists(os.path.join(HERE, _f)): exec(open(os.path.join(HERE, _f)).read())
