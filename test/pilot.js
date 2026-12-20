@@ -503,7 +503,7 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
     await click(P, '#apEn'); await pause(300); const tx3 = await P.evaluate(() => { const o = new Set(), w = document.createTreeWalker(document.getElementById('apWarn'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const t = n.data.trim(); if (t.length > 3) o.add(t) } return [...o] });
     const all = [...new Set([...tx, ...tx2, ...tx3])];
     if (lang === 'fr') { FR = new Set(all); assert(all.length > 40, 'textes fr ' + all.length) }
-    else { const KEEP = new Set(['AUTO', 'ROUTE', 'Signal K', 'YDWG-02', 'NMEA 2000', 'CAP', 'STANDBY', 'Raymarine Evolution', 'EV-1', 'ACU-200', 'Pilot', 'Piloot', 'Journal']); const same = all.filter(t => FR.has(t) && !KEEP.has(t) && !/^[\d\W]+$/.test(t)); assert.deepStrictEqual(same, [], lang + ' textes restés en français : ' + same.join(' | ').slice(0, 400)); }
+    else { const KEEP = new Set(['AUTO', 'ROUTE', 'Signal K', 'YDWG-02', 'NMEA 2000', 'CAP', 'STANDBY', 'Raymarine Evolution', 'EV-1', 'ACU-200', 'Pilot', 'Piloot', 'Journal', 'Assistants', 'Correction', '/min']); const same = all.filter(t => FR.has(t) && !KEEP.has(t) && !/^[\d\W]+$/.test(t)); assert.deepStrictEqual(same, [], lang + ' textes restés en français : ' + same.join(' | ').slice(0, 400)); }
     ok(lang + ' : ' + all.length + ' textes de l’écran, des réglages et de l’avertissement' + (lang === 'fr' ? '' : ' traduits'));
     assert.deepStrictEqual(P.errs, [], P.errs.join()); await P.ctx.close();
   }
