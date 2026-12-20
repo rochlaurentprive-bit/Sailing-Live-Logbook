@@ -134,12 +134,13 @@ function fakeServer() {
     T('portée − : ' + r0 + ' → ' + r1 + ' m, affichage « ' + t1 + ' »', r1 < r0 && /NM/.test(t1) && await p.evaluate(r => RDR.R.caps.ranges.includes(r), r1), [r0, r1, t1]);
     // interface dynamique : contrôles annoncés
     const ctl = await p.evaluate(() => [...document.querySelectorAll('#rdCtl [data-k],#rdCtl [data-a]')].map(e => e.dataset.k || 'auto:' + e.dataset.a));
-    T('réglages construits depuis les capacités annoncées : ' + ctl.join(','), ['gain', 'sea', 'rain', 'dopplerMode', 'interferenceRejection'].every(k => ctl.includes(k)) && ctl.includes('auto:gain'), ctl);
+    T('réglages construits depuis les capacités annoncées : ' + ctl.join(','), ['gain', 'sea', 'rain', 'interferenceRejection'].every(k => ctl.includes(k)) && ctl.includes('auto:gain') && !ctl.includes('dopplerMode'), ctl);   // adapté : le Doppler n'est plus dans la liste (il est sur le bouton « Doppler » toujours visible, testé juste après)
     await p.evaluate(() => { const el = document.getElementById('rdc_gain'); el.value = 20; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')) }); await pause(500);
     T('gain réglé à 20 : relu sur le radar (auto coupé)', await p.evaluate(() => { const g = RDR.R.ctl.gain; return g.value === 20 && g.auto === false }));
     await p.click('#rdDop'); await pause(400); T('Doppler coupé par le bouton : relu = 0', await p.evaluate(() => +RDR.R.ctl.dopplerMode.value === 0));
     await p.click('#rdDop'); await pause(400);
     // perte de liaison simulée : bandeau + image grisée + âge
+    await p.evaluate(() => { document.getElementById('rdDisp').open = true });   // adapté : le bouton de simulation est rangé dans la section repliable « Affichage et outils »
     await p.click('#rdDemoBtn'); await pause(2200);
     const lost = await p.evaluate(() => ({ ban: document.getElementById('rdBan').textContent, cls: document.getElementById('rdBan').className, grey: document.getElementById('rdBox').classList.contains('rdLost'), st: document.getElementById('rdSt').textContent, filt: getComputedStyle(document.getElementById('rdImg')).filter }));
     T('perte de liaison : bandeau rouge « image figée » avec âge, image grisée', /figée/.test(lost.ban) && /âge \d/.test(lost.ban) && /bad/.test(lost.cls) && lost.grey && /grayscale/.test(lost.filt), lost);
@@ -216,7 +217,7 @@ function fakeServer() {
     T('bouton « Radar » ajouté aux boutons de carte (bandeau « ⋯ » sur smartphone)', await p.evaluate(() => { document.getElementById('mMore').click(); const r = !!document.querySelector('#mapMore #mRadar'); document.getElementById('mMore').click(); return r }));
     await p.evaluate(o => { RDR.setMapLayer(true); MV.lat = o.lat; MV.lon = o.lon; MV.z = 12; MV.auto = false; RDR.SIM.revs(1); scheduleDraw() }, own); await pause(900);
     const r = await p.evaluate(o => { const c = document.getElementById('map'), dpr = c.width / c.clientWidth, z = MV.z; RDR.SIM.revs(1); renderMap();
-      const px = (la, lo) => [(wx(lo, z) - VT.ox) * dpr, (wy(la, z) - VT.oy) * dpr], g = c.getContext('2d'), find = (la, lo) => { const [x, y] = px(la, lo), R = 16 * dpr, d = g.getImageData(Math.max(0, x - R), Math.max(0, y - R), 2 * R, 2 * R).data; let n = 0, sx = 0, sy = 0; for (let j = 0; j < 2 * R; j++) for (let i = 0; i < 2 * R; i++) { const k = (j * 2 * R + i) * 4; if (d[k + 1] > d[k] + 40 && d[k + 1] > d[k + 2] + 25 && d[k + 1] > 120) { n++; sx += i - R; sy += j - R } } return { n, dx: n ? sx / n / dpr : 99, dy: n ? sy / n / dpr : 99 } };
+      const px = (la, lo) => [(wx(lo, z) - VT.ox) * dpr, (wy(la, z) - VT.oy) * dpr], g = c.getContext('2d'), find = (la, lo) => { const [x, y] = px(la, lo), R = 16 * dpr, d = g.getImageData(Math.max(0, x - R), Math.max(0, y - R), 2 * R, 2 * R).data; let n = 0, sx = 0, sy = 0; /* adapté : sur fond de carte clair la couche est maintenant dessinée en vert FONCÉ ; l'écho est donc détecté par son écart au fond (coin de la fenêtre) et non plus par un vert vif */ for (let j = 0; j < 2 * R; j++) for (let i = 0; i < 2 * R; i++) { const k = (j * 2 * R + i) * 4; if (Math.abs(d[k] - d[0]) + Math.abs(d[k + 1] - d[1]) + Math.abs(d[k + 2] - d[2]) > 90 && d[k + 1] > d[k] + 8 && d[k + 1] > d[k + 2]) { n++; sx += i - R; sy += j - R } } return { n, dx: n ? sx / n / dpr : 99, dy: n ? sy / n / dpr : 99 } };
       return { north: find(o.lat + 1 / 60, o.lon), south: find(o.lat - 1 / 60, o.lon), east: find(o.lat, o.lon + 1 / 60 / Math.cos(o.lat * Math.PI / 180)), on: rc => 1, pxN: px(o.lat + 1 / 60, o.lon), pxO: px(o.lat, o.lon), W: c.clientWidth } }, own);
     T('une cible à 1 mille au nord tombe à la bonne position géographique de la carte (écart ' + r.north.dx.toFixed(1) + ', ' + r.north.dy.toFixed(1) + ' px, ' + r.north.n + ' px)', r.north.n > 20 && Math.abs(r.north.dx) < 4 && Math.abs(r.north.dy) < 4, r);
     T('rien au même endroit côté sud ni côté est (orientation nord, pas cap)', r.south.n === 0 && r.east.n === 0, r);
@@ -273,6 +274,104 @@ function fakeServer() {
     const en = await p.evaluate(() => ({ t: document.getElementById('rdPwrTx').textContent, n: document.getElementById('rdNone').textContent.slice(0, 20), leg: document.getElementById('rdLeg').textContent, note: document.querySelector('.rdNote').textContent.slice(0, 30) }));
     T('traduction : l’écran radar passe en anglais (' + en.t + ' / ' + en.note + ')', /switch to standby|hold to transmit/i.test(en.t) && /chartplotter/i.test(en.note) && /Approaching/.test(en.leg), en);
     T('aucune erreur JS', errs.length === 0, errs); await p.close() }
+
+  /* ===== 9. Finition : côte (frange forte, intérieur faible, ombre), libellés traduits, panneau sans défilement ===== */
+  console.log('Finition du radar');
+  { const [p, errs] = await mk(390, 844, { radarPers: 12 }); await open(p);
+    const geo = await p.evaluate(() => {
+      const S = RDR.SIM, R = RDR.R, own = { lat: 47.53, lon: -3.22, hdg: 0, tws: 12 };
+      Object.assign(S.sc, { own, land: true, buoys: false, rain: false, noise: false, sea: false, ais: false, fish: false, extra: [] }); S.build();
+      S.st.range = Math.round(3 * 1852); R.rangeM = S.st.range; S.st.gain.auto = true; R.buf.fill(0); S.reset(); S.revs(2);
+      const [ox, oy] = S.toXY(own.lat, own.lon), step = S.st.range / 512, rows = [];
+      const segs = (b, max) => { const o = []; let ins = false, st = 0; for (let r = 5; r < max; r += 20) { const a = b * Math.PI / 180, l = S.sdAt(ox + Math.sin(a) * r, oy + Math.cos(a) * r) < 0; if (l && !ins) { ins = true; st = r } if (!l && ins) { ins = false; o.push([st, r]) } } if (ins) o.push([st, max]); return o };
+      const cell = (b, r) => R.buf[Math.round(b / 360 * 1024) % 1024 * 512 + Math.min(511, Math.floor(r / step))];
+      const win = (b, r0, r1) => { let m = 0, n = 0, mx = 0; for (let r = r0; r <= r1; r += step) { const v = cell(b, r); m += v; n++; mx = Math.max(mx, v) } return { mean: m / n, max: mx } };
+      for (let b = 0; b < 360; b += 0.7) { const sg = segs(b, S.st.range - 800); if (sg.length && sg[0][0] > 700 && sg[0][1] - sg[0][0] > 900) rows.push({ b, e: sg[0][0], f: win(b, sg[0][0] - 10, sg[0][0] + 120), i: win(b, sg[0][0] + 480, sg[0][0] + 540) }) }
+      return rows.map(r => ({ b: r.b, fm: r.f.mean, fx: r.f.max, im: r.i.mean })) });
+    const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    T('côte : des rayons touchent le trait de côte (' + geo.length + ' rayons mesurés)', geo.length >= 20, geo.length);
+    T('côte : la frange côtière (premiers 120 m) renvoie un écho fort (médiane ' + med(geo.map(g => g.fx)).toFixed(0) + '/15, max atteint partout ≥ 10)', med(geo.map(g => g.fx)) >= 13 && geo.filter(g => g.fx >= 10).length >= 0.8 * geo.length, geo.slice(0, 6));
+    T('côte : 500 m à l’intérieur des terres le retour moyen est beaucoup plus faible (' + med(geo.map(g => g.im)).toFixed(1) + ' contre ' + med(geo.map(g => g.fm)).toFixed(1) + ' sur la frange)', med(geo.map(g => g.im)) < 0.3 * med(geo.map(g => g.fm)) && med(geo.map(g => g.im)) < 4, geo.slice(0, 6));
+    const sh = await p.evaluate(() => {
+      const S = RDR.SIM, R = RDR.R, own = { lat: 47.20, lon: -3.21, hdg: 0, tws: 12 };
+      Object.assign(S.sc, { own, land: true, buoys: false, rain: false, noise: false, sea: false, ais: false, fish: false, extra: [] }); S.build();
+      S.st.range = Math.round(24 * 1852); R.rangeM = S.st.range; S.st.gain.auto = true; R.buf.fill(0); S.reset(); S.revs(2);
+      const [ox, oy] = S.toXY(own.lat, own.lon), step = S.st.range / 512;
+      const segs = (b, max) => { const o = []; let ins = false, st = 0; for (let r = 20; r < max; r += 40) { const a = b * Math.PI / 180, l = S.sdAt(ox + Math.sin(a) * r, oy + Math.cos(a) * r) < 0; if (l && !ins) { ins = true; st = r } if (!l && ins) { ins = false; o.push([st, r]) } } if (ins) o.push([st, max]); return o };
+      const mx = (b, r0, r1) => { let m = 0; const row = Math.round(b / 360 * 1024) % 1024; for (let r = r0; r <= r1; r += step) m = Math.max(m, R.buf[row * 512 + Math.min(511, Math.floor(r / step))]); return m };
+      const out = { shadow: null, control: null };
+      for (let b = -90; b <= 90 && !(out.shadow && out.control); b += 0.5) { const bb = (b + 360) % 360, sg = segs(bb, S.st.range - 1500);
+        if (!out.shadow && sg.length >= 2 && sg[0][1] - sg[0][0] > 3000 && sg[1][0] - sg[0][1] > 2500) out.shadow = { b: bb, segs: sg, island: mx(bb, sg[0][0] - 30, sg[0][0] + 300), behind: mx(bb, sg[1][0] - 150, sg[1][0] + 600), after: mx(bb, sg[1][0], sg[1][0] + 2500) };
+        if (!out.control && sg.length >= 1 && sg[0][0] > 15000 && sg[0][0] < 40000 && sg[0][1] - sg[0][0] > 1500) out.control = { b: bb, segs: sg, coast: mx(bb, sg[0][0] - 30, sg[0][0] + 300) } }
+      return out });
+    T('ombre : la face de l’île tournée vers l’antenne renvoie un écho fort (' + (sh.shadow && sh.shadow.island) + '/15)', !!sh.shadow && sh.shadow.island >= 11, sh);
+    T('ombre : la côte située DERRIÈRE l’île (' + (sh.shadow && Math.round(sh.shadow.segs[1][0] / 1852)) + ' NM) ne renvoie aucun écho (' + (sh.shadow && sh.shadow.behind) + ')', !!sh.shadow && sh.shadow.behind === 0 && sh.shadow.after === 0, sh);
+    T('ombre : la même côte, vue sans île devant, renvoie bien un écho fort (rayon témoin ' + (sh.control && sh.control.coast) + '/15)', !!sh.control && sh.control.coast >= 11, sh);
+    T('simulateur de côte : aucune erreur JS', errs.length === 0, errs); await p.close() }
+
+  /* libellés des réglages : traduits par l'appli d'après l'identifiant, dans les 5 langues ; réglage inconnu = nom du serveur */
+  { const [p, errs] = await mk(390, 844); await open(p);
+    const EXP = { fr: ['Gain', 'Mer', 'Pluie'], nl: ['Versterking', 'Zee', 'Regen'], en: ['Gain', 'Sea', 'Rain'], de: ['Verstärkung', 'Seegang', 'Regen'], es: ['Ganancia', 'Mar', 'Lluvia'] };
+    const IR = { fr: ['Désactivé', 'Niveau faible', 'Niveau élevé'], nl: ['Uitgeschakeld', 'Laag niveau', 'Hoog niveau'], en: ['Off', 'Low', 'High'], de: ['Aus', 'Niedrig', 'Hoch'], es: ['Desactivado', 'Nivel bajo', 'Nivel alto'] };
+    for (const l of ['fr', 'nl', 'en', 'de', 'es']) {
+      await p.evaluate(l => { I18N.setLang(l); document.querySelector('#rdCtl details').open = true; RDR.ui(true) }, l); await pause(700);
+      const r = await p.evaluate(() => ({ ess: [...document.querySelectorAll('#rdCtl .rdEss > label:first-child')].map(e => e.textContent.trim()), adv: [...document.querySelectorAll('#rdCtl details .rrl > :first-child')].map(e => e.textContent.trim()), ir: [...document.querySelectorAll('#rdc_interferenceRejection option')].map(o => o.textContent) }));
+      const bad = r.ess.concat(r.adv).filter(t => (/clutter|interference rejection|target expansion|serial number/i.test(t) && l !== 'en') || /clutter/i.test(t));
+      T('libellés en ' + l + ' : ' + r.ess.join(' / ') + ' | avancés : ' + r.adv.join(' / '), r.ess.join() === EXP[l].join() && bad.length === 0 && r.adv.length >= 3 && r.adv.every(t => t.length > 2), r);
+      T('valeurs en ' + l + ' : ' + r.ir.join(' / '), r.ir.join() === IR[l].join(), r.ir) }
+    await p.evaluate(() => I18N.setLang('fr'));
+    const all = await p.evaluate(() => { const L = RDR.RDA.LAB, V = RDR.RDA.VAL, set = [...new Set(Object.values(L).concat(Object.values(V)))], res = {};
+      for (const l of ['nl', 'en', 'de', 'es']) { I18N.setLang(l); res[l] = set.filter(k => I18N.tr(k) === k) } I18N.setLang('fr'); return { n: set.length, same: res } });
+    const okSame = (l, k) => ['Doppler', 'Auto', 'Normal'].includes(k) || (l === 'en' && ['Gain', 'Offshore', 'Port'].includes(k)) || (l === 'es' && ['Normal', 'Manual'].includes(k));
+    const miss = Object.entries(all.same).flatMap(([l, a]) => a.filter(k => !okSame(l, k)).map(k => l + ':' + k));
+    T('tous les ' + all.n + ' noms et valeurs de réglages connus ont une traduction dans les 4 autres langues', miss.length === 0, miss);
+    const unk = await p.evaluate(() => { const c = RDR.RDA.parseCaps({ controls: [{ id: 'sea', name: 'Sea clutter', dataType: 'number' }, { id: 'rainClutter', name: 'Rain clutter', dataType: 'number' }, { id: 'zigZag', name: 'Zig zag speed', dataType: 'number' }, { id: 7, name: 'Mystery', dataType: 'enum', descriptions: { 0: 'Alpha', 1: 'Beta' }, validValues: [0, 1] }] }).controls; return c.map(x => x.label + (x.known ? '*' : '') + ':' + x.opts.map(o => o.t).join('/')) });
+    T('réglage connu traduit (Sea clutter → Mer), réglage inconnu = nom du serveur (' + unk.join(' ; ') + ')', unk[0].startsWith('Mer*') && unk[1].startsWith('Pluie*') && unk[2] === 'Zig zag speed:' && unk[3] === 'Mystery:Alpha/Beta', unk);
+    T('aucune erreur JS', errs.length === 0, errs); await p.close() }
+
+  /* panneau des réglages : tout tient sans défilement à 1440 × 900 et 1180 × 820 ; smartphone sans débordement */
+  for (const [w, h] of [[1440, 900], [1180, 820]]) {
+    const [p, errs] = await mk(w, h); await open(p); await pause(800);
+    const m = await p.evaluate(() => { const vis = id => { const e = document.getElementById(id); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 };
+      const sd = document.querySelector('#v-radar .rdSide'), ov = [...sd.querySelectorAll('*')].filter(e => e.offsetParent && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1).map(e => e.id || e.className);
+      return { docH: document.documentElement.scrollHeight, ih: innerHeight, sideBottom: sd.getBoundingClientRect().bottom, sideSc: sd.scrollHeight - sd.clientHeight, ov, scrollY: scrollY,
+        keys: Object.fromEntries(['rdPwr', 'rdPwrSt', 'rdRngM', 'rdRngP', 'rdRng', 'rdc_gain', 'rdc_sea', 'rdc_rain', 'rdDop', 'rdHead', 'rdAisB'].map(k => [k, vis(k)])), note: vis('rdPwr') && (() => { const n = document.querySelector('#v-radar .rdNote').getBoundingClientRect(); return n.bottom <= innerHeight + 1 && n.height > 0 })() } });
+    T(w + ' × ' + h + ' : le panneau n’a aucun défilement interne et la page non plus (page ' + m.docH + '/' + m.ih + ', bas du panneau ' + Math.round(m.sideBottom) + ')', m.docH <= m.ih + 1 && m.sideSc <= 1 && m.ov.length === 0 && m.sideBottom <= m.ih, m);
+    T(w + ' × ' + h + ' : émission/veille, portée, gain, mer, pluie, Doppler et rappel « le traceur reste la référence » tous visibles sans défiler', Object.values(m.keys).every(Boolean) && m.note, m);
+    const sec = await p.evaluate(() => [...document.querySelectorAll('#v-radar details')].map(d => d.id + ':' + d.open));
+    T(w + ' × ' + h + ' : palette, rémanence, zone de garde, options d’affichage et réglages avancés sont dans des sections repliées (' + sec.join(' ') + ')', sec.length >= 2 && sec.every(x => /:false$/.test(x)) && await p.evaluate(() => !!document.querySelector('#rdDisp #rdPal') && !!document.querySelector('#rdDisp #rdGzB') && !!document.querySelector('#rdCtl details #rdc_interferenceRejection')), sec);
+    await p.evaluate(() => { document.getElementById('rdDisp').open = true }); await pause(200);
+    T(w + ' × ' + h + ' : section « Affichage et outils » dépliée = tout reste atteignable (défilement de la page seulement)', await p.evaluate(() => { const e = document.getElementById('rdPal'); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= innerHeight + 1 }));
+    await p.evaluate(() => { document.getElementById('rdDisp').open = false; window.scrollTo(0, 0); cfg.radarPal = 'color'; saveCfg() }); await pause(1500);
+    await p.screenshot({ path: SHOT + `/finition_${w}x${h}.png` });
+    T(w + ' × ' + h + ' : aucune erreur JS', errs.length === 0, errs); await p.close() }
+  { const [p, errs] = await mk(390, 844); await open(p); await pause(600);
+    await p.evaluate(() => { document.getElementById('rdDisp').open = true; document.querySelector('#rdCtl details').open = true }); await pause(300);
+    const o = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, over: [...document.querySelectorAll('#v-radar *')].filter(e => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.id || e.tagName).slice(0, 6),
+      small: [...document.querySelectorAll('#v-radar button, #v-radar summary')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43).map(e => e.id || e.textContent.slice(0, 12)) }));
+    T('390 × 844 sections dépliées : pas de débordement horizontal (' + o.sw + '/' + o.iw + ') et cibles tactiles ≥ 44 px', o.sw <= o.iw && o.over.length === 0 && o.small.length === 0, o);
+    await p.screenshot({ path: SHOT + '/finition_390_sections.png', fullPage: true });
+    T('aucune erreur JS', errs.length === 0, errs); await p.close() }
+
+  /* thème rouge : aucun blanc franc dans la surimpression ; marques AIS / zone de garde / EBL dans les tons rouges */
+  { const [p, errs] = await mk(390, 844, { radarPers: 12, radarGz: true, radarNorth: true }); await open(p);
+    await p.evaluate(() => { setTheme('red'); RDR.sim; const S = RDR.SIM; S.sc.own = { lat: 47.2, lon: -3.5, hdg: 0, tws: 12 }; S.sc.land = false; S.reset(); S.revs(2); RDR.V.meas = { b: 60, d: 3000 }; RDR.paintNow() }); await pause(500);
+    const col = await p.evaluate(() => { const c = document.getElementById('rdOv'), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data; let n = 0, bad = 0, worst = null; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 100) continue; n++; const r = d[i], gg = d[i + 1], b = d[i + 2]; if (gg > 150 && b > 150 || (gg > r * 0.9 && gg > 120)) { bad++; worst = worst || [r, gg, b, d[i + 3]] } } return { n, bad, worst } });
+    T('thème rouge : surimpression (cercles, cap, bateau, AIS, zone de garde, EBL) sans blanc ni vert (' + col.n + ' pixels opaques, ' + col.bad + ' hors tons rouges)', col.n > 500 && col.bad === 0, col);
+    const pp = await p.evaluate(() => { const t = RDR.tabs(), lg = RDR.R.caps.leg; const z = v => { const x = t.ppi[(15 << 8) | v]; return [x & 255, (x >> 8) & 255, (x >> 16) & 255] }; return { approach: z(lg.da), border: z(lg.bd), strong: z(15) } });
+    T('thème rouge : palette de l’image (approche, bord de cible, fort) sans blanc ni vert', Object.values(pp).every(c => c[0] > c[1] * 1.3 && c[0] > c[2] * 1.3), pp);
+    await p.screenshot({ path: SHOT + '/finition_rouge_390.png' }); T('aucune erreur JS', errs.length === 0, errs); await p.close() }
+
+  /* couche carte : lissage polaire à fort zoom, encre foncée sur fond clair */
+  { const [p, errs] = await mk(390, 844, { radarPers: 12, radarMapA: 1 }); await open(p);
+    const own = { lat: 47.50, lon: -3.22, hdg: 0, tws: 12 };
+    await p.evaluate(o => { setTheme('day'); const S = RDR.SIM; Object.assign(S.sc, { own: o, land: true, buoys: false, rain: false, ais: false, fish: false, extra: [] }); S.st.range = 3 * 1852; RDR.R.rangeM = S.st.range; RDR.R.buf.fill(0); S.reset(); S.revs(2); go('map') }, own); await pause(800);
+    const r = await p.evaluate(o => { RDR.setMapLayer(true); MV.lat = o.lat; MV.lon = o.lon; MV.z = 14; MV.auto = false; RDR.SIM.revs(1); renderMap(); const t = RDR.tabs(); const dark = t.mapL[(15 << 8) | 15], lite = t.map[(15 << 8) | 15], lum = x => (x & 255) * .3 + ((x >> 8) & 255) * .59 + ((x >> 16) & 255) * .11;
+      const c = document.getElementById('map'), g = c.getContext('2d'), W = c.width, H = c.height, d = g.getImageData(0, 0, W, H).data; let blocky = 0, soft = 0; for (let y = 2; y < H - 2; y += 3) for (let x = 2; x < W - 2; x += 3) { const i = (y * W + x) * 4, j = i + 4; if (Math.abs(d[i + 1] - d[j + 1]) > 60) blocky++; else if (Math.abs(d[i + 1] - d[j + 1]) > 6) soft++ }
+      return { sm: RDR.rc && true, lumDark: lum(dark), lumLite: lum(lite), blocky, soft } }, own);
+    T('couche carte : variante « fond clair » plus foncée que la variante normale (' + r.lumDark.toFixed(0) + ' contre ' + r.lumLite.toFixed(0) + ')', r.lumDark < 0.5 * r.lumLite, r);
+    T('couche carte à fort zoom : transitions adoucies (interpolation polaire), pas de marches brutales (' + r.blocky + ' marches, ' + r.soft + ' transitions douces)', r.soft > 5 * Math.max(1, r.blocky), r);
+    await p.screenshot({ path: SHOT + '/finition_carte_clair.png' }); T('aucune erreur JS', errs.length === 0, errs); await p.close() }
 
   await b.close(); console.log(ko ? `ÉCHEC ${ko} (réussies ${ok})` : `${ok} vérifications réussies`); process.exit(ko ? 1 : 0);
 })();
