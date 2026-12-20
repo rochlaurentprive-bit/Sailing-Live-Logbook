@@ -13931,21 +13931,23 @@ function wxChart(d,series,o){
   const k=wxIdx(d);s+=`<line class="cur" x1="${x(k)}" x2="${x(k)}" y1="${T}" y2="${H-B}" stroke="var(--acc)" stroke-width="1.5"/></svg>`;
   return s;
 }
+function wxStep(d){const a=[];for(let i=1;i<d.ts.length;i++)a.push(d.ts[i]-d.ts[i-1]);a.sort((x,y)=>x-y);return a.length?Math.max(1,a[a.length>>1]/3600e3):1}   // pas de temps du modèle (h)
 function wxSummary(d){
-  const S=d.S,n=Math.min(d.ts.length,49),k0=wxIdx(d);let mx=-1,mi=0,gx=-1,gi=0,hx=-1,hi=0,rain=0;
-  for(let i=k0;i<Math.min(d.ts.length,k0+48);i++){if(S.wind[i]!=null&&S.wind[i]>mx){mx=S.wind[i];mi=i}if(S.gust[i]!=null&&S.gust[i]>gx){gx=S.gust[i];gi=i}if(S.wh[i]!=null&&S.wh[i]>hx){hx=S.wh[i];hi=i}rain+=S.rain[i]!=null?S.rain[i]/3:0}
+  const S=d.S,k0=wxIdx(d),st=wxStep(d),tEnd=d.ts[k0]+48*3600e3;let mx=-1,mi=0,gx=-1,gi=0,hx=-1,hi=0,rain=0;
+  for(let i=k0;i<d.ts.length&&d.ts[i]<tEnd;i++){if(S.wind[i]!=null&&S.wind[i]>mx){mx=S.wind[i];mi=i}if(S.gust[i]!=null&&S.gust[i]>gx){gx=S.gust[i];gi=i}if(S.wh[i]!=null&&S.wh[i]>hx){hx=S.wh[i];hi=i}rain+=S.rain[i]!=null?S.rain[i]/3*st:0}   // pluie du pas = cumul sur 3 h glissantes : mm/h = valeur ÷ 3, × durée du pas
   const fm=t=>new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit',minute:'2-digit'});
   const L=[];if(mx>=0)L.push(`Vent max <b>${Math.round(mx)} nd</b> (force ${bft(mx)}) ${fm(d.ts[mi])}`+(gx>=0?`, rafales jusqu’à <b>${Math.round(gx)} nd</b> ${fm(d.ts[gi])}`:''));
   if(hx>=0)L.push(`Vagues max <b>${hx.toFixed(1)} m</b> ${fm(d.ts[hi])} (mer ${dgl(hx)})`);
   if(S.rain.some(v=>v!=null))L.push(rain>0.3?`Pluie cumulée 48 h : <b>${rain.toFixed(1)} mm</b>`:'Pas de pluie notable dans les 48 h');
-  const p0=S.pres[k0],p3=S.pres[Math.min(d.ts.length-1,k0+3)];if(p0!=null&&p3!=null){const dp=p3-p0;L.push(`Pression ${Math.round(p0)} hPa, ${Math.abs(dp)<0.6?'stable':dp>0?'en hausse':'en baisse'} (${dp>0?'+':''}${dp.toFixed(1)} hPa/3 h)${dp<-3?' ⚠️ baisse rapide':''}`)}
+  const k3=d.ts.findIndex((t,i)=>i>=k0&&t>=d.ts[k0]+3*3600e3-60e3),p0=S.pres[k0],p3=k3<0?null:S.pres[k3];if(p0!=null&&p3!=null){const dp=p3-p0;L.push(`Pression ${Math.round(p0)} hPa, ${Math.abs(dp)<0.6?'stable':dp>0?'en hausse':'en baisse'} (${dp>0?'+':''}${dp.toFixed(1)} hPa/3 h)${dp<-3?' ⚠️ baisse rapide':''}`)}
   return L;
 }
 function wxWindows(d){
   const S=d.S,out=[];let a=-1;const ok=i=>S.wind[i]!=null&&Math.max(S.wind[i],0)<=WXV.limW&&(S.gust[i]==null||S.gust[i]<=WXV.limW*1.4)&&(S.wh[i]==null||S.wh[i]<=WXV.limH);
-  const end=Math.min(d.ts.length,k0e(d)+120);function k0e(x){return wxIdx(x)}
-  for(let i=wxIdx(d);i<end;i++){if(ok(i)){if(a<0)a=i}else if(a>=0){if(i-a>=3)out.push([a,i-1]);a=-1}}
-  if(a>=0&&end-a>=3)out.push([a,end-1]);return out;
+  const st=wxStep(d),i0=wxIdx(d);let end=i0;while(end<d.ts.length&&d.ts[end]<d.ts[i0]+120*3600e3)end++;
+  const dur=(x,y)=>(d.ts[y]-d.ts[x])/3600e3+st;   // durée en heures de la fenêtre [x, y]
+  for(let i=i0;i<end;i++){if(ok(i)){if(a<0)a=i}else if(a>=0){if(dur(a,i-1)>=3)out.push([a,i-1]);a=-1}}
+  if(a>=0&&dur(a,end-1)>=3)out.push([a,end-1]);return out;
 }
 function renderWx(){
   const B=$('#wxBox');if(!B)return;const d=WXV.data,p=wxPlace();
@@ -13973,14 +13975,14 @@ function renderWx(){
     h+=`<div class="card"><b>Résumé des 48 h à venir</b><ul style="margin:6px 0 0;padding-left:18px">${wxSummary(d).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
     const win=wxWindows(d);
     h+=`<div class="card"><b>Fenêtres favorables</b><div class="row" style="margin:6px 0;align-items:center;gap:8px"><label style="margin:0">Vent ≤</label><input id="wxLW" type="number" min="5" max="60" value="${WXV.limW}" style="width:64px"><label style="margin:0">nd · vagues ≤</label><input id="wxLH" type="number" min="0.2" max="8" step="0.1" value="${WXV.limH}" style="width:64px"><label style="margin:0">m</label></div>
-    ${win.length?win.slice(0,6).map(([a,b])=>`<div style="padding:4px 0;border-top:1px solid var(--line)">✅ <b>${fm(d.ts[a])}</b> → <b>${fm(d.ts[b])}</b> <span class="mut">(${b-a+1} h)</span></div>`).join(''):'<div class="mut">Aucune fenêtre de 3 h ou plus avec ces limites dans les prévisions.</div>'}</div>`;
+    ${win.length?win.slice(0,6).map(([a,b])=>`<div style="padding:4px 0;border-top:1px solid var(--line)">✅ <b>${fm(d.ts[a])}</b> → <b>${fm(d.ts[b])}</b> <span class="mut">(${Math.round((d.ts[b]-d.ts[a])/3600e3+wxStep(d))} h)</span></div>`).join(''):'<div class="mut">Aucune fenêtre de 3 h ou plus avec ces limites dans les prévisions.</div>'}</div>`;
     const cr=(title,body)=>body?`<div class="card" style="padding:10px 10px 6px"><b style="font-size:14px">${title}</b>${body}</div>`:'';
     h+=`<div id="wxCharts">`+cr('Vent et rafales (nœuds)',wxChart(d,[{v:S.gust,c:'#f08a2c',w:1.2,dash:1},{v:S.wind,c:'#2f7fe0',area:1}],{min:0,lim:WXV.limW}))
       +(d.wave?cr('Vagues et houle (m)',wxChart(d,[{v:S.sh,c:'#8e6bd6',w:1.2,dash:1},{v:S.wh,c:'#1f9bb5',area:1}],{min:0,dec:1,lim:WXV.limH})):'')
       +cr('Pression (hPa)',wxChart(d,[{v:S.pres,c:'#5b7384'}],{dec:0}))
       +cr('Température (°C) et pluie',wxChart(d,[{v:S.rain.map(x=>x==null?null:x*2),c:'#3b9bd6',bar:1},{v:S.temp,c:'#e0702b'}],{dec:0}))
       +cr('Nuages (%)',wxChart(d,[{v:S.cloud,c:'#8a98a6',area:1}],{min:0,max:100}))+`</div>`;
-    h+=`<div class="card"><b>Tableau (toutes les 3 h)</b><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%3?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':card(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).slice(0,60).join('')}</table></div></div>`;
+    h+=`<div class="card"><b>Tableau (toutes les 3 h)</b><div class="scroll"><table style="width:100%;font-size:12px;white-space:nowrap"><tr><th>Heure</th><th>Vent</th><th>Raf.</th><th>Dir.</th><th>Vagues</th><th>hPa</th><th>°C</th><th>mm</th></tr>${d.ts.map((t,i)=>i%Math.max(1,Math.round(3/wxStep(d)))?'':`<tr style="${i===k?'background:var(--line)':''}"><td>${new Date(t).toLocaleString(LOC(),{weekday:'short',hour:'2-digit'})}</td><td style="color:${wxCol(S.wind[i]||0)};font-weight:700">${S.wind[i]==null?'':Math.round(S.wind[i])}</td><td>${S.gust[i]==null?'':Math.round(S.gust[i])}</td><td>${S.dir[i]==null?'':card(S.dir[i])}</td><td style="color:${wxHCol(S.wh[i]||0)}">${S.wh[i]==null?'':S.wh[i].toFixed(1)}</td><td>${S.pres[i]==null?'':Math.round(S.pres[i])}</td><td>${S.temp[i]==null?'':Math.round(S.temp[i])}</td><td>${S.rain[i]==null?'':S.rain[i].toFixed(1)}</td></tr>`).slice(0,60).join('')}</table></div></div>`;
     h+=`<div class="mut" style="font-size:12px;margin:0 4px 6px">Source : ${esc(d.src)}${d.model==='démo'?' (données fictives)':''} · mis à jour ${new Date(d.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}. ${esc(d.warn||'')}</div><div class="card"><div class="row"><button class="b sec" id="wxMap" style="flex:1">🗺 Carte météo Windy</button><button class="b sec" id="wxRoute" style="flex:1">⛵ Router vers ce lieu</button></div><div class="mut" style="margin-top:6px;font-size:12px">Prévisions : aide à la décision, pas une garantie. Compare plusieurs modèles avant un passage.</div></div>`;
   }
   B.innerHTML=h;wxWire();try{tideWx(B)}catch(e){}
