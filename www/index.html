@@ -11501,6 +11501,7 @@ const GRIBS=(()=>{
     }
     for(const k in BY)BY[k].sort((a,b)=>a.t-b.t);
   }
+  const DIRK=new Set(['hsDir','wwDir','swDir']);
   function spatial(f,lat,lon){
     const g=f.g;let fj=g.dla?(lat-g.la1)/g.dla:0,x=lon;
     if(!g.dlo)return null;
@@ -11516,6 +11517,7 @@ const GRIBS=(()=>{
     const v00=f.v[j0*g.ni+i0],v10=f.v[j0*g.ni+i1],v01=f.v[j1*g.ni+i0],v11=f.v[j1*g.ni+i1];
     const w=[[v00,(1-ax)*(1-ay)],[v10,ax*(1-ay)],[v01,(1-ax)*ay],[v11,ax*ay]].filter(a=>!isNaN(a[0]));
     if(!w.length)return NaN;const sw=w.reduce((s,a)=>s+a[1],0);if(sw<=0)return w[0][0];
+    if(DIRK.has(f.k)){let sx=0,sy=0;w.forEach(a=>{sx+=a[1]*Math.sin(a[0]*D2R);sy+=a[1]*Math.cos(a[0]*D2R)});return(Math.atan2(sx,sy)*R2D+360)%360}   // direction : moyenne circulaire pondérée
     return w.reduce((s,a)=>s+a[0]*a[1],0)/sw;
   }
   function series(key,lat,lon,ts){
@@ -11526,7 +11528,7 @@ const GRIBS=(()=>{
       let i=L.findIndex(f=>f.t>=t);if(i<0)return Math.abs(t-L[L.length-1].t)<3600e3&&!isNaN(v[L.length-1])?v[L.length-1]:null;
       if(i===0)return L[0].t-t<3600e3&&v[0]!=null&&!isNaN(v[0])?v[0]:null;
       const a=v[i-1],bb=v[i];if(a==null||bb==null||isNaN(a)||isNaN(bb))return null;
-      const k=(t-L[i-1].t)/(L[i].t-L[i-1].t);return a+(bb-a)*k;
+      const k=(t-L[i-1].t)/(L[i].t-L[i-1].t);return DIRK.has(key)?(a+(((bb-a+540)%360)-180)*k+360)%360:a+(bb-a)*k;
     });
   }
   function angSeries(key,lat,lon,ts){ // direction : interpolation par composantes
