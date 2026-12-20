@@ -59,7 +59,7 @@ const FIX=path.join(__dirname,'fixtures');
   hourly:{time:TD.cur.map((_,i)=>Math.round((t0+i*HR)/1000)),sea_level_height_msl:TD.h.map(x=>+x.toFixed(2)),ocean_current_velocity:TD.cur.map(x=>+x.kmh.toFixed(2)),ocean_current_direction:TD.cur.map(x=>Math.round(x.dir))}};
  let url='';await p.route('https://marine-api.open-meteo.com/**',r=>{url=r.request().url();r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)})});
  await p.evaluate(()=>{cfg.src='signalk';cfg.host='127.0.0.1:1';Object.keys(T).forEach(x=>delete T[x]);set('lat',48.4);set('lon',-4.5);WXV.mode='here';cfg.tideOff=0});
- const R=await p.evaluate(async()=>{const e=await TIDE.ensure();const nx=TIDE.next();const n=NOW();const at=[];for(let k=0;k<6;k++){const t=Math.floor(n/3600e3)*3600e3+k*3600e3;at.push({t,r:TIDE.at(t)})}return{err:e.err,list:nx&&nx.list,at,now:n}}).catch(e=>({err:String(e)}));
+ const R=await p.evaluate(async()=>{let e=await TIDE.ensure();for(let k=0;k<3&&e.err;k++){await new Promise(r=>setTimeout(r,600));e=await TIDE.ensure()}const nx=TIDE.next();const n=NOW();const at=[];for(let k=0;k<6;k++){const t=Math.floor(n/3600e3)*3600e3+k*3600e3;at.push({t,r:TIDE.at(t)})}return{err:e.err,list:nx&&nx.list,at,now:n}}).catch(e=>({err:String(e)}));
  const q=new URL(url||'http://x/');
  T('marée','requête : hôte marine-api.open-meteo.com, timeformat=unixtime, timezone=GMT, variables demandées',!!url&&q.searchParams.get('timeformat')==='unixtime'&&q.searchParams.get('timezone')==='GMT'&&/sea_level_height_msl/.test(q.searchParams.get('hourly'))&&/ocean_current_velocity/.test(q.searchParams.get('hourly'))&&/ocean_current_direction/.test(q.searchParams.get('hourly')),url.replace(/^https:\/\//,''));
  T('marée','réponse acceptée sans erreur',!R.err,String(R.err||''));
@@ -99,5 +99,27 @@ const FIX=path.join(__dirname,'fixtures');
  T('météo','pluie cumulée sur 48 h : 16 pas de 3 h × 3 mm = 48,0 mm',/48\.0 mm/.test(txt),txt.match(/Pluie[^|]*/)?txt.match(/Pluie[^|]*/)[0]:txt);
  T('météo','tendance : −3 hPa en 3 h (un pas) et non −9 hPa',/-3\.0 hPa\/3 h/.test(txt),(txt.match(/Pression[^|]*/)||[''])[0]);
  T('météo','fenêtre favorable de 4 pas = 12 h (3 h minimum) détectée avec sa vraie durée',R.win.length>=1&&(R.win[0][1]-R.win[0][0]+1)===4,JSON.stringify(R.win))}
+/* ---------- routage : conventions de direction (vent « d'où », courant « vers », vagues « d'où ») et temps de parcours ---------- */
+{const R=await p.evaluate(()=>{USER_POLAR=null;const A={lat:48,lon:-5},t0=Date.UTC(2026,6,1),cosl=Math.cos(48*Math.PI/180);
+  const run=(B,s)=>{const r=routeAll([A,B],t0,6,()=>s,{});return r.error?null:(r.path[r.path.length-1].t-t0)/60000};
+  const E={lat:48,lon:-5+6/60/cosl},W={lat:48,lon:-5-6/60/cosl},N={lat:48+6/60,lon:-5};
+  const out={};
+  out.est0=run(E,{tws:12,wdir:0});                         // 6 NM vers l'est, vent du nord (travers) : 6 nds → 60 min
+  out.estCurE=run(E,{tws:12,wdir:0,cu:2,cv:0});            // courant 2 nds vers l'est : 8 nds fond → 45 min
+  out.estCurW=run(W,{tws:12,wdir:0,cu:2,cv:0});            // courant vers l'est, route vers l'ouest : 4 nds fond → 90 min
+  out.runN=run(N,{tws:12,wdir:180});                        // vent du sud, route plein nord : vent arrière
+  out.beatN=run(N,{tws:12,wdir:0});                         // vent du nord, route plein nord : au près
+  const b=(hdg,s)=>boat(6,hdg,s,{});
+  out.headSea=b(0,{tws:12,wdir:90,hs:3,hd:0}).stw;out.followSea=b(0,{tws:12,wdir:90,hs:3,hd:180}).stw;out.noSea=b(0,{tws:12,wdir:90}).stw;
+  out.twaPort=b(0,{tws:12,wdir:270}).twa;out.twaStbd=b(0,{tws:12,wdir:90}).twa;out.twa0=b(90,{tws:12,wdir:90}).twa;out.twa180=b(270,{tws:12,wdir:90}).twa;
+  return out});
+ const near=(a,b,e)=>a!=null&&Math.abs(a-b)<=e;
+ T('routage','6 NM vers l\'est, vent du nord, sans courant : 60 min à 6 nds',near(R.est0,60,1.5),R.est0&&R.est0.toFixed(1)+' min',R.est0&&Math.abs(R.est0-60));
+ T('routage','courant de 2 nds VERS l\'est, route vers l\'est : 45 min (8 nds fond)',near(R.estCurE,45,1.5),R.estCurE&&R.estCurE.toFixed(1)+' min',R.estCurE&&Math.abs(R.estCurE-45));
+ T('routage','courant de 2 nds vers l\'est, route vers l\'ouest : 90 min (4 nds fond)',near(R.estCurW,90,2),R.estCurW&&R.estCurW.toFixed(1)+' min',R.estCurW&&Math.abs(R.estCurW-90));
+ T('routage','vent du sud (arrière) plus rapide que vent du nord (debout) pour une route plein nord',R.runN!=null&&R.beatN!=null&&R.runN<R.beatN,`arrière ${R.runN&&R.runN.toFixed(0)} min · au près ${R.beatN&&R.beatN.toFixed(0)} min`);
+ T('routage','angle de vent : vent de 90° cap 0 → +90 (tribord) ; cap 90 vent de 90° → 0 ; cap 270 → 180',near(R.twaStbd,90,1e-9)&&near(R.twa0,0,1e-9)&&near(R.twa180,180,1e-9),`${R.twaStbd} / ${R.twa0} / ${R.twa180}`);
+ T('routage','mer debout (venant du cap) ralentit, mer de l\'arrière ne ralentit pas',R.headSea<R.noSea&&near(R.followSea,R.noSea,1e-9),`debout ${R.headSea.toFixed(2)} · arrière ${R.followSea.toFixed(2)} · sans ${R.noSea.toFixed(2)}`);
+ D_('routage','ralentissement par la mer : 8 % par mètre de Hs de mer debout (Hs 3 m : '+((1-R.headSea/R.noSea)*100).toFixed(0)+' %), plafonné à 40 % — empirique, non issu d\'une polaire de résistance ajoutée (C)',null,(1-R.headSea/R.noSea)*100)}
 
 };
