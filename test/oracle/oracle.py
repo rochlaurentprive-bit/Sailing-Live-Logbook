@@ -247,13 +247,22 @@ def dirfield(lat, lon, h):
     # champ de direction : 350° sur les colonnes -6 et -5, 10° sur les colonnes -4... (franchit le nord entre -5 et -4)
     return 350.0 if lon <= -5 else 10.0
 
+def scan_flat(V, ni, nj, scan):
+    """V[j][i] canonique -> ordre du fichier selon l'octet de balayage (0x20 : j consécutifs ; 0x10 : lignes en sens alterné)"""
+    jc = bool(scan & 0x20); bo = bool(scan & 0x10)
+    L = nj if jc else ni; N = ni if jc else nj
+    out = []
+    for s_ in range(N):
+        line = [(V[k][s_] if jc else V[s_][k]) for k in range(L)]
+        if bo and (s_ & 1): line = line[::-1]
+        out += line
+    return out
+
 def g2_msg(key, disc, cat, num, fh, packing='simple', scan=0x00, lon360=True, nbits=16, dec=2):
     nj, ni = len(LATS), len(LONS)
     lats = LATS if not (scan & 0x40) else LATS[::-1]
-    vals = []
-    for la in lats:
-        for lo in LONS:
-            vals.append(dirfield(la, lo, fh) if key in ('hsDir', 'swDir') else field(key, la, lo, fh))
+    V = [[dirfield(la, lo, fh) if key in ('hsDir', 'swDir') else field(key, la, lo, fh) for lo in LONS] for la in lats]
+    vals = scan_flat(V, ni, nj, scan)
     sec1 = struct.pack('>IBHHBBBHBBBBBBB', 21, 1, 85, 0, 28, 0, 1, REF.year, REF.month, REF.day, REF.hour, REF.minute, REF.second, 0, 1)
     lo1 = LONS[0] % 360 if lon360 else LONS[0]; lo2 = LONS[-1] % 360 if lon360 else LONS[-1]
     la1, la2 = lats[0], lats[-1]
@@ -312,7 +321,8 @@ def g2_msg(key, disc, cat, num, fh, packing='simple', scan=0x00, lon360=True, nb
 def g1_msg(key, par, fh, scan=0x00):
     nj, ni = len(LATS), len(LONS)
     lats = LATS if not (scan & 0x40) else LATS[::-1]
-    vals = [dirfield(la, lo, fh) if key in ('hsDir', 'swDir') else field(key, la, lo, fh) for la in lats for lo in LONS]
+    V = [[dirfield(la, lo, fh) if key in ('hsDir', 'swDir') else field(key, la, lo, fh) for lo in LONS] for la in lats]
+    vals = scan_flat(V, ni, nj, scan)
     D = 2; q = 10 ** D; sc = [round(v * q) for v in vals]; mn = min(sc); nb = 16
     # PDS 28 octets
     cen, yoc = REF.year // 100 + 1, REF.year % 100
@@ -360,6 +370,10 @@ write_file('synth-g2-simple-ns.grib', lambda k, d, c, n, p, fh: g2_msg(k, d, c, 
 write_file('synth-g2-simple-sn.grib', lambda k, d, c, n, p, fh: g2_msg(k, d, c, n, fh, 'simple', 0x40, False))
 write_file('synth-g2-complex3.grib', lambda k, d, c, n, p, fh: g2_msg(k, d, c, n, fh, 'complex', 0x00, True, dec=2))
 write_file('synth-g1.grib', lambda k, d, c, n, p, fh: g1_msg(k, p, fh, 0x00))
+write_file('synth-g2-simple-jcons.grib', lambda k, d, c, n, p, fh: g2_msg(k, d, c, n, fh, 'simple', 0x20, True))
+write_file('synth-g2-simple-boustro.grib', lambda k, d, c, n, p, fh: g2_msg(k, d, c, n, fh, 'simple', 0x10, True))
+write_file('synth-g2-complex3-boustro-jcons-sn.grib', lambda k, d, c, n, p, fh: g2_msg(k, d, c, n, fh, 'complex', 0x70, False, dec=2))
+write_file('synth-g1-jcons.grib', lambda k, d, c, n, p, fh: g1_msg(k, p, fh, 0x20))
 # valeurs attendues (grille des 10 paramètres, 2 échéances) et points de test
 def exp_at(key, lat, lon, h, circ=False):
     def f(la, lo, hh): return dirfield(la, lo, hh) if key in ('hsDir', 'swDir') else field(key, la, lo, hh)
@@ -373,7 +387,7 @@ def exp_at(key, lat, lon, h, circ=False):
         return (math.atan2(sx, cy) * R2D + 360) % 360
     return sum(wi * v for wi, v in zip(w, vv))
 PTS = [(49.5, -4.5), (48.2, -2.7), (50.9, -5.9), (47.1, -1.2), (49.0, -4.5), (48.5, -5.4)]
-GR = {'ref_ms': REF_MS, 'fhs': FHS, 'pts': [], 'files': ['synth-g2-simple-ns.grib', 'synth-g2-simple-sn.grib', 'synth-g2-complex3.grib', 'synth-g1.grib']}
+GR = {'ref_ms': REF_MS, 'fhs': FHS, 'pts': [], 'files': ['synth-g2-simple-ns.grib', 'synth-g2-simple-sn.grib', 'synth-g2-complex3.grib', 'synth-g1.grib', 'synth-g2-simple-jcons.grib', 'synth-g2-simple-boustro.grib', 'synth-g2-complex3-boustro-jcons-sn.grib', 'synth-g1-jcons.grib']}
 for la, lo in PTS:
     e = {'lat': la, 'lon': lo}
     for key, *_ in PARAMS:

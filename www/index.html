@@ -11418,10 +11418,18 @@ const GRIBS=(()=>{
     return({100:'hs',107:'hsDir',108:'hsPer',102:'ww',101:'wwDir',103:'wwPer',105:'sw',104:'swDir',106:'swPer',49:'cu',50:'cv'})[par]||null;
   }
   function gridOf(ni,nj,la1,lo1,la2,lo2,scan){
-    if(scan&0x20)return null;
     const iNeg=!!(scan&0x80);let l2=lo2;
     if(iNeg){while(l2>lo1)l2-=360}else{while(l2<lo1)l2+=360}
-    return{ni,nj,la1,lo1,dla:nj>1?(la2-la1)/(nj-1):0,dlo:ni>1?(l2-lo1)/(ni-1):0,global:Math.abs(ni*(ni>1?(l2-lo1)/(ni-1):0))>=359.5};
+    return{ni,nj,la1,lo1,dla:nj>1?(la2-la1)/(nj-1):0,dlo:ni>1?(l2-lo1)/(ni-1):0,global:Math.abs(ni*(ni>1?(l2-lo1)/(ni-1):0))>=359.5,scan:scan|0};
+  }
+  /* ordre des valeurs dans le fichier → ordre canonique (ligne j de la latitude la1 vers la2, colonne i de la longitude lo1 vers lo2).
+     Octet de balayage (table 3.4 de la GRIB2, mêmes bits 0x20 en GRIB1) : 0x20 = points consécutifs dans la direction j (colonnes d'abord) ;
+     0x10 = lignes de balayage successives parcourues en sens inverse (boustrophédon). Les sens i / j (0x80 / 0x40) sont portés par lo1→lo2 et la1→la2. */
+  function ordered(v,g){
+    const sc=g.scan||0;if(!(sc&0x30))return v;
+    const ni=g.ni,nj=g.nj,jc=!!(sc&0x20),bo=!!(sc&0x10),L=jc?nj:ni,N=jc?ni:nj,out=new Float32Array(ni*nj);
+    for(let s=0;s<N;s++)for(let k=0;k<L;k++){const kk=(bo&&(s&1))?L-1-k:k,i=jc?s:kk,j=jc?kk:s;out[j*ni+i]=v[s*L+k]}
+    return out;
   }
   function parse(buf,name){
     const b=new Uint8Array(buf),F=[],warn=new Set();let o=0,nMsg=0;
@@ -11456,7 +11464,7 @@ const GRIBS=(()=>{
               if(vals){
                 let full=vals;
                 if(bm){full=new Float32Array(npts);let k=0;for(let i=0;i<npts;i++)full[i]=(bm[i>>3]&(128>>(i&7)))?vals[k++]:NaN}
-                F.push({k:key,t:pd.t,g:grid,v:full,lt:pd.lt+':'+pd.lv});
+                F.push({k:key,t:pd.t,g:grid,v:ordered(full,grid),lt:pd.lt+':'+pd.lv});
               }
             }
           }
@@ -11485,7 +11493,7 @@ const GRIBS=(()=>{
             const npts=grid.ni*grid.nj;let nv=npts;if(bm){nv=0;for(let i=0;i<npts;i++)if(bm[i>>3]&(128>>(i&7)))nv++}
             const vals=unpackSimple(b,pos+11,nv,R,E,dsc,nb);let full=vals;
             if(bm){full=new Float32Array(npts);let k=0;for(let i=0;i<npts;i++)full[i]=(bm[i>>3]&(128>>(i&7)))?vals[k++]:NaN}
-            F.push({k:key,t,g:grid,v:full,lt:lt+':'+lv});
+            F.push({k:key,t,g:grid,v:ordered(full,grid),lt:lt+':'+lv});
           }
         }
       }else{o+=4;continue}
