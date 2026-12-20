@@ -909,11 +909,6 @@ label.tg{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .lk-relief #v-notes button.b{min-width:44px}
 .lk-relief #v-wx select{font-size:14px}
 /* ---- Notes ---- */
-.lk-relief #v-notes label.b{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0!important;padding:10px 14px!important;border-radius:14px!important;background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in);border-color:var(--rl-bd)!important;font-size:15px;font-weight:600;color:var(--tx)!important}
-.lk-relief #v-notes #nTabNotes>.card label{margin-top:12px}
-.lk-relief #v-notes #nTabNotes>.card label.b{margin-top:0!important}
-.lk-relief #v-notes #nSubs{padding:0 0 10px}
-.lk-relief #v-notes #nSubs .hc{min-height:44px}
 /* ---- Météo : champs ---- */
 .lk-relief #v-wx .seg button{min-height:44px}
 .lk-relief #v-wx .row:has(#wxMod){flex-wrap:wrap;gap:8px}
@@ -1077,12 +1072,6 @@ label.tg{display:flex;align-items:center;justify-content:space-between;gap:14px}
  .lk-relief #v-wx .card>.row:has(#wxPick)>div{flex:1 1 130px!important}
  .lk-relief #v-wx #tideBox{display:flex;flex-direction:column;gap:12px}
  /* Notes, Stats, Aide : colonnes avec listes dans des cadres */
- .lk-relief #v-notes.on{grid-template-rows:auto minmax(0,1fr);align-content:start}
- .lk-relief #v-notes #nSubs{grid-row:1}
- .lk-relief #v-notes #nTabNotes{grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.4fr);gap:14px;align-items:start}
- .lk-relief #v-notes #nTabNotes>.card{align-self:start}
- .lk-relief #v-notes #noteList{min-height:0;max-height:100%;overflow:auto;padding:2px 4px 14px 2px;scrollbar-width:thin}
- .lk-relief #v-notes #nTabChk:not(.hide),.lk-relief #v-notes #nTabMnt:not(.hide){grid-row:2;min-height:0;overflow:auto;padding:2px 4px 14px 2px}
  /* Stats : trois colonnes */
  .lk-relief #v-stats.on{grid-template-rows:minmax(0,1fr)}
  .lk-relief #v-stats #statsBox{min-height:0;display:grid;gap:12px;align-content:start;overflow:auto}
@@ -1108,6 +1097,314 @@ label.tg{display:flex;align-items:center;justify-content:space-between;gap:14px}
  .lk-relief #v-route #rRes:empty::before{content:attr(data-ph)}
  .lk-relief #v-help #helpBody{min-height:0;overflow:auto;padding:2px 6px 14px 2px;scrollbar-width:thin}
 }
+/* @@NOTES : journal illustré, check-lists et entretien (onglet Notes uniquement) */
+svg.ni{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+svg.ni.big{width:44px;height:44px;stroke-width:1.4;color:var(--mut)}
+:is(#v-notes,#nEditM) i[data-ico],:is(#v-notes,#nEditM) .nct{font-style:normal}
+:is(#v-notes,#nEditM) i[data-ico]{display:inline-flex}
+:is(#v-notes,#nEditM) :is(.nty0,.nty1,.nty2,.nty3,.nty4,.nty5){--tc:#7A8CA0}
+:is(#v-notes,#nEditM) .nty0{--tc:#E8742A}:is(#v-notes,#nEditM) .nty1{--tc:#2F9BDC}:is(#v-notes,#nEditM) .nty2{--tc:#8B6CF0}:is(#v-notes,#nEditM) .nty3{--tc:#C98A0B}:is(#v-notes,#nEditM) .nty4{--tc:#1FAF7E}:is(#v-notes,#nEditM) .nty5{--tc:#7A8CA0}
+[data-theme=red] :is(#v-notes,#nEditM) .nty0{--tc:#FF6B5B}[data-theme=red] :is(#v-notes,#nEditM) .nty1{--tc:#FF9A85}[data-theme=red] :is(#v-notes,#nEditM) .nty2{--tc:#D9604E}[data-theme=red] :is(#v-notes,#nEditM) .nty3{--tc:#FF8C75}[data-theme=red] :is(#v-notes,#nEditM) .nty4{--tc:#C24A3B}[data-theme=red] :is(#v-notes,#nEditM) .nty5{--tc:#B0554A}
+/* contrôle segmenté */
+:is(#v-notes,#nEditM) .nseg{display:flex;gap:6px;padding:5px;margin:4px 0 16px;border:1px solid var(--line);border-radius:18px;background:var(--surf2)}
+:is(#v-notes,#nEditM) .nseg .hc{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 4px;border:0;border-radius:14px;background:transparent;color:var(--mut);font-size:13.5px;font-weight:700;white-space:nowrap}
+:is(#v-notes,#nEditM) .nseg .hc.on{background:var(--acc);color:var(--on-acc)}
+:is(#v-notes,#nEditM) .nct{position:absolute;top:-9px;right:4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font:700 11.5px/1 var(--num);background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+:is(#v-notes,#nEditM) .nct:empty{display:none}
+:is(#v-notes,#nEditM) .nct.bad{background:var(--bad);color:#fff;border-color:transparent}
+/* mise en page : une colonne (téléphone, classique) */
+:is(#v-notes,#nEditM) .nj{display:block}
+:is(#v-notes,#nEditM) .njL{display:flex;flex-direction:column;gap:14px}
+:is(#v-notes,#nEditM) .njR{margin-top:14px}
+:is(#v-notes,#nEditM) .nlab{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
+:is(#v-notes,#nEditM) label.nlab{margin-top:14px}
+/* saisie */
+:is(#v-notes,#nEditM) .ncomp{padding:6px 16px 16px}
+:is(#v-notes,#nEditM) .nch0{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0;margin:0;border:0;background:none;color:var(--tx);font:700 17px var(--num);text-align:left;cursor:pointer}
+:is(#v-notes,#nEditM) .nch0 .nchev{margin-left:auto;transition:transform .2s}
+:is(#v-notes,#nEditM) .ncomp.shut .nchev{transform:rotate(-90deg)}
+:is(#v-notes,#nEditM) .ncomp.shut{padding-bottom:6px}
+:is(#v-notes,#nEditM) .ncomp.shut .ncb{display:none}
+:is(#v-notes,#nEditM) .ncb .nlab:first-child{margin-top:4px}
+:is(#v-notes,#nEditM) .ntys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+:is(#v-notes,#nEditM) .ntp{position:relative;display:grid;place-items:center;min-height:50px;padding:0;margin:0;border-radius:15px;border:1.5px solid color-mix(in srgb,var(--tc) 45%,var(--line));background:color-mix(in srgb,var(--tc) 12%,var(--card));color:var(--tc);cursor:pointer;transition:transform .12s,box-shadow .2s,background .2s}
+:is(#v-notes,#nEditM) .ntp .ntpi{display:grid;place-items:center}
+:is(#v-notes,#nEditM) .ntp .ntpi svg.ni{width:24px;height:24px}
+:is(#v-notes,#nEditM) .ntp[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 72%,#fff),var(--tc));border-color:var(--tc);color:#fff;box-shadow:0 6px 14px color-mix(in srgb,var(--tc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.45);transform:translateY(-1px)}
+:is(#v-notes,#nEditM) .ntp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:is(#v-notes,#nEditM) .ntp .ntc{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--card);color:var(--tx);border:1px solid var(--line);font:700 11px/1 var(--num);font-style:normal}
+:is(#v-notes,#nEditM) .ntp .ntc:empty{display:none}
+:is(#v-notes,#nEditM) .ntyl{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;color:var(--tc);font-weight:700;font-size:14px}
+:is(#v-notes,#nEditM) #nFTyL{color:var(--mut);font-weight:600}
+:is(#v-notes,#nEditM) textarea#nText{width:100%;min-height:96px;resize:vertical;line-height:1.45;font-size:16px}
+:is(#v-notes,#nEditM) .nerr{min-height:0;color:var(--bad);font-size:13px;font-weight:600}
+:is(#v-notes,#nEditM) .nerr:not(:empty){margin-top:6px}
+:is(#v-notes,#nEditM) textarea.shake{animation:nshake .35s}
+@keyframes nshake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+:is(#v-notes,#nEditM) .nbtns{display:flex;gap:10px;margin-top:10px}
+:is(#v-notes,#nEditM) .nbtns>label{flex:1 1 0;min-width:0}
+:is(#v-notes,#nEditM) label.nlb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0;padding:8px 8px;white-space:nowrap;border:1px solid var(--line);border-radius:14px;color:var(--tx);cursor:pointer;font-size:14.5px;font-weight:600;background:var(--surf2)}
+:is(#v-notes,#nEditM) .phs{margin:10px 0 0}
+:is(#v-notes,#nEditM) .npv{margin:0 10px 6px 0}
+:is(#v-notes,#nEditM) .npv .ph{width:68px;height:68px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+:is(#v-notes,#nEditM) .npv button{top:-12px;right:-12px;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+:is(#v-notes,#nEditM) .npv button i{width:24px;height:24px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;border:2px solid var(--card)}
+:is(#v-notes,#nEditM) .npv button svg.ni{width:12px;height:12px;stroke-width:3}
+:is(#v-notes,#nEditM) .nctxp{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px}
+:is(#v-notes,#nEditM) .nctl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+:is(#v-notes,#nEditM) .nhint{font-size:12.5px;margin-top:6px}
+:is(#v-notes,#nEditM) #nAdd{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+/* pastilles de contexte */
+:is(#v-notes,#nEditM) .nchips{display:flex;flex-wrap:wrap;gap:6px}
+:is(#v-notes,#nEditM) .nchip{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 10px 2px 8px;border-radius:99px;font-size:12.5px;white-space:nowrap;background:color-mix(in srgb,var(--tx) 8%,transparent);border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);color:var(--tx)}
+:is(#v-notes,#nEditM) .nchip svg.ni{width:14px;height:14px;color:var(--tc,var(--acc))}
+:is(#v-notes,#nEditM) .nchip .nck{color:var(--mut);font-weight:600}
+:is(#v-notes,#nEditM) .nchip b{font-weight:700;font-variant-numeric:tabular-nums}
+:is(#v-notes,#nEditM) .nbad{padding:1px 8px;border-radius:99px;font:700 11px/18px var(--num);letter-spacing:.06em;color:var(--warn);border:1px solid var(--warn)}
+/* recherche et filtres */
+:is(#v-notes,#nEditM) .nfil{padding:14px 16px}
+:is(#v-notes,#nEditM) .nfr{display:flex;gap:10px;align-items:center}
+:is(#v-notes,#nEditM) .nsrch{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+:is(#v-notes,#nEditM) .nsrch>i{position:absolute;left:12px;color:var(--mut);pointer-events:none}
+:is(#v-notes,#nEditM) .nsrch input{width:100%;padding-left:42px;padding-right:44px;margin:0}
+:is(#v-notes,#nEditM) .nsrch .nib{position:absolute;right:0}
+:is(#v-notes,#nEditM) .nfbt{flex:none;display:inline-flex;align-items:center;gap:6px;position:relative;width:auto;margin:0}
+:is(#v-notes,#nEditM) .nfbt em{font-style:normal;font-weight:700;min-width:20px;height:20px;border-radius:10px;padding:0 5px;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font-size:11px}
+:is(#v-notes,#nEditM) .nfbt em:empty{display:none}
+:is(#v-notes,#nEditM) .nfp{display:none;margin-top:4px}
+:is(#v-notes,#nEditM) .nfil.fo .nfp{display:block}
+:is(#v-notes,#nEditM) .nsel2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:is(#v-notes,#nEditM) .nsel2>div{min-width:0}
+:is(#v-notes,#nEditM) .nsel2 select{width:100%}
+:is(#v-notes,#nEditM) .nfs{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:var(--mut);font-size:13px;font-weight:600}
+:is(#v-notes,#nEditM) .nfs .b{width:auto;margin:0}
+/* fil chronologique */
+:is(#v-notes,#nEditM) .ndh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 2px 10px}
+:is(#v-notes,#nEditM) .ndh b{font:700 18px var(--num);text-transform:capitalize}
+:is(#v-notes,#nEditM) .ndh>span{color:var(--mut);font-size:13px;font-weight:600}
+:is(#v-notes,#nEditM) .ndh>svg.ni{color:var(--acc)}
+:is(#v-notes,#nEditM) .ntl{position:relative;padding-left:52px}
+:is(#v-notes,#nEditM) .ntl::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:3px;border-radius:2px;background:linear-gradient(180deg,var(--line),color-mix(in srgb,var(--line) 35%,transparent))}
+:is(#v-notes,#nEditM) .nc{position:relative;margin:0 0 16px}
+:is(#v-notes,#nEditM) .ndot{position:absolute;left:-52px;top:2px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 70%,#fff),var(--tc));box-shadow:0 0 0 4px var(--bg),0 7px 14px color-mix(in srgb,var(--tc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+:is(#v-notes,#nEditM) .ndot svg.ni{width:22px;height:22px}
+:is(#v-notes,#nEditM) .ncard{position:relative;border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:18px;background:var(--card);padding:12px 14px 4px;cursor:pointer;min-width:0}
+:is(#v-notes,#nEditM) .nc.pinned .ncard{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));border-left-color:var(--tc)}
+:is(#v-notes,#nEditM) .nc.nnew .ncard{animation:nnew 1.6s ease-out}
+@keyframes nnew{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tc) 80%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+:is(#v-notes,#nEditM) .nchd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:is(#v-notes,#nEditM) .nlbl{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:color-mix(in srgb,var(--tc) 72%,var(--tx))}
+:is(#v-notes,#nEditM) .nmod{font-size:12px;color:var(--mut);font-style:italic}
+:is(#v-notes,#nEditM) .npn{color:var(--acc);display:inline-flex}
+:is(#v-notes,#nEditM) .ntime{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:700 13px var(--num);padding:3px 10px 3px 8px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);font-variant-numeric:tabular-nums}
+:is(#v-notes,#nEditM) .ntime svg.ni{width:14px;height:14px;color:var(--tc)}
+:is(#v-notes,#nEditM) .ntx{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5}
+:is(#v-notes,#nEditM) .nph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+:is(#v-notes,#nEditM) .nphb{position:relative;width:84px;height:84px;padding:0;margin:0;border:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--surf2);box-shadow:0 5px 12px rgba(0,0,0,.35)}
+:is(#v-notes,#nEditM) .nphb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+:is(#v-notes,#nEditM) .nphb:hover img{transform:scale(1.06)}
+:is(#v-notes,#nEditM) .nphb .nmore{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font:700 20px var(--num)}
+:is(#v-notes,#nEditM) .nc .nchips{margin-top:12px}
+:is(#v-notes,#nEditM) .nctxp:empty{display:none}
+:is(#v-notes,#nEditM) .nloc{flex-wrap:wrap;display:flex;gap:12px;align-items:center;margin-top:12px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--tx) 5%,transparent)}
+:is(#v-notes,#nEditM) .nlt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:150px;flex:1 1 150px}
+:is(#v-notes,#nEditM) .nlt .nck{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-size:12.5px;font-weight:600}
+:is(#v-notes,#nEditM) .nlt .nck svg.ni{width:14px;height:14px;color:var(--tc)}
+:is(#v-notes,#nEditM) .nlt>b{font-size:13.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:is(#v-notes,#nEditM) .nmap{width:auto;margin:4px 0 0;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;font-size:14px;white-space:nowrap}
+:is(#v-notes,#nEditM) .nmini{flex:none;width:124px;height:88px;border-radius:12px}
+:is(#v-notes,#nEditM) .nmini .nmb{fill:color-mix(in srgb,var(--wind) 14%,var(--surf2));stroke:var(--line)}
+:is(#v-notes,#nEditM) .nmini .nmg{stroke:color-mix(in srgb,var(--wind) 30%,transparent);stroke-width:1;fill:none}
+:is(#v-notes,#nEditM) .nmini .nmt{fill:none;stroke:var(--wind);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+:is(#v-notes,#nEditM) .nmini .nm0{fill:var(--mut)}
+:is(#v-notes,#nEditM) .nmini .nmr{opacity:.28}
+:is(#v-notes,#nEditM) .nmini .nmp{stroke:#fff;stroke-width:1.5}
+:is(#v-notes,#nEditM) .nmini .nmn{stroke:var(--mut);stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+:is(#v-notes,#nEditM) .nact{display:flex;justify-content:flex-end;gap:2px;margin:6px -8px 0}
+:is(#v-notes,#nEditM) .nib{display:grid;place-items:center;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:12px;background:none;color:var(--mut);cursor:pointer}
+:is(#v-notes,#nEditM) .nib:hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 8%,transparent)}
+:is(#v-notes,#nEditM) .nib.on{color:var(--acc)}
+:is(#v-notes,#nEditM) .nib.del:hover{color:var(--bad)}
+:is(#v-notes,#nEditM) .ntr{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:5px 12px 5px 9px;border-radius:99px;font-size:13px;font-weight:700;color:var(--wind);background:color-mix(in srgb,var(--wind) 14%,transparent);border:1px solid color-mix(in srgb,var(--wind) 35%,transparent)}
+:is(#v-notes,#nEditM) .ntr svg.ni{width:16px;height:16px}
+/* état vide */
+:is(#v-notes,#nEditM) .nempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px 8px 10px}
+:is(#v-notes,#nEditM) .nempty h3{margin:4px 0 0;font:700 21px var(--num)}
+:is(#v-notes,#nEditM) .nempty p{margin:0;max-width:440px;font-size:14px;line-height:1.5}
+:is(#v-notes,#nEditM) .nempty.small{padding:30px 8px}
+:is(#v-notes,#nEditM) .nill{width:min(300px,86%);height:auto}
+:is(#v-notes,#nEditM) .nill .s1{fill:var(--acc);opacity:.16}:is(#v-notes,#nEditM) .nill .s2{fill:var(--acc);opacity:.5}
+:is(#v-notes,#nEditM) .nill .hz{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+:is(#v-notes,#nEditM) .nill .w1,:is(#v-notes,#nEditM) .nill .w2{fill:none;stroke:var(--wind);stroke-width:3;stroke-linecap:round}:is(#v-notes,#nEditM) .nill .w2{opacity:.4}:is(#v-notes,#nEditM) .nill .w1{opacity:.75}
+:is(#v-notes,#nEditM) .nill .hu{fill:var(--acc)}
+:is(#v-notes,#nEditM) .nill .ms{stroke:var(--tx);stroke-width:2.5;stroke-linecap:round}
+:is(#v-notes,#nEditM) .nill .sa{fill:color-mix(in srgb,var(--tx) 88%,transparent)}:is(#v-notes,#nEditM) .nill .sb{fill:color-mix(in srgb,var(--tx) 60%,transparent)}
+:is(#v-notes,#nEditM) .nill .fl{fill:var(--bad)}
+:is(#v-notes,#nEditM) .nill .rt{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}:is(#v-notes,#nEditM) .nill .rd{fill:var(--mut)}
+:is(#v-notes,#nEditM) .nexs{display:flex;flex-direction:column;gap:8px;width:min(440px,100%);margin-top:6px}
+:is(#v-notes,#nEditM) .nex{display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:8px 14px;text-align:left;border:1px dashed var(--line);border-radius:16px;background:var(--surf2);color:var(--tx);font-size:14.5px;cursor:pointer}
+:is(#v-notes,#nEditM) .nex svg.ni{color:var(--acc)}
+:is(#v-notes,#nEditM) .nex:hover{border-style:solid;border-color:var(--acc)}
+/* modification d'une note */
+.modal .nedm .ntys{margin-top:6px}
+.modal .nedm label{display:block;margin-top:12px}
+.modal .nedm label.nlb{display:inline-flex}
+/* check-lists */
+:is(#v-notes,#nEditM) .cknotif{padding:6px 16px;margin-bottom:14px}
+:is(#v-notes,#nEditM) .cknotif .ckrow{align-items:center;min-height:52px}
+:is(#v-notes,#nEditM) .cknotif .ckrow>i{color:var(--acc)}
+:is(#v-notes,#nEditM) .cknotif .ckrow>span{flex:1}
+:is(#v-notes,#nEditM) .ckgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+:is(#v-notes,#nEditM) .ckcard{padding:14px 16px 12px;position:relative;overflow:hidden}
+:is(#v-notes,#nEditM) .ckcard.fin{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+:is(#v-notes,#nEditM) .ckhd{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+:is(#v-notes,#nEditM) .ckhm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:is(#v-notes,#nEditM) .ckhm b{font:700 19px var(--num);overflow-wrap:anywhere}
+:is(#v-notes,#nEditM) .ckfin{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:4px;padding:2px 10px 2px 7px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+:is(#v-notes,#nEditM) .ckfin svg.ni{width:14px;height:14px;stroke-width:3}
+:is(#v-notes,#nEditM) .ckring{flex:none;width:60px;height:60px}
+:is(#v-notes,#nEditM) .ckring .rt{fill:none;stroke:var(--line);stroke-width:6}
+:is(#v-notes,#nEditM) .ckring .rp{fill:none;stroke-width:6;stroke-linecap:round;animation:ckr .8s ease-out}
+@keyframes ckr{from{stroke-dasharray:0 200}}
+:is(#v-notes,#nEditM) .ckring text{fill:var(--tx);font:700 13px var(--num)}
+:is(#v-notes,#nEditM) .ckit{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line);min-height:54px}
+:is(#v-notes,#nEditM) .ckit.per{align-items:flex-start;padding:6px 0}
+:is(#v-notes,#nEditM) .ckcb{position:relative;flex:none;width:46px;height:46px;display:grid;place-items:center}
+:is(#v-notes,#nEditM) .ckcb input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+:is(#v-notes,#nEditM) .ckcb .bx{width:30px;height:30px;border-radius:10px;border:2px solid color-mix(in srgb,var(--mut) 70%,var(--line));background:var(--surf2);display:grid;place-items:center;color:transparent;transition:background .25s,border-color .25s,transform .15s,box-shadow .25s}
+:is(#v-notes,#nEditM) .ckcb .bx svg.ni{width:20px;height:20px;stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .05s}
+:is(#v-notes,#nEditM) .ckcb input:checked+.bx{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 70%,#fff),var(--ok));border-color:var(--ok);color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--ok) 45%,transparent)}
+:is(#v-notes,#nEditM) .ckcb input:checked+.bx svg.ni{stroke-dashoffset:0}
+:is(#v-notes,#nEditM) .ckcb input:active+.bx{transform:scale(.9)}
+:is(#v-notes,#nEditM) .ckcb input:focus-visible+.bx{outline:2px solid var(--acc);outline-offset:2px}
+:is(#v-notes,#nEditM) .ckdn{flex:none;width:44px;height:44px;margin:1px 1px 0 1px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--surf2);color:var(--mut);display:grid;place-items:center;cursor:pointer}
+:is(#v-notes,#nEditM) .ckdn:hover{border-color:var(--ok);color:var(--ok)}
+:is(#v-notes,#nEditM) .ckt{flex:1;min-width:0;font-size:15px;line-height:1.4;cursor:pointer;padding:8px 0}
+:is(#v-notes,#nEditM) .ckx{text-decoration:line-through;text-decoration-color:transparent;text-decoration-thickness:2px;transition:text-decoration-color .3s,opacity .3s,color .3s}
+:is(#v-notes,#nEditM) .ckit.dn .ckx{text-decoration-color:currentColor;opacity:.5}
+:is(#v-notes,#nEditM) .ckt small{display:block;margin-top:4px;font-size:12.5px;font-weight:600}
+:is(#v-notes,#nEditM) .ckg{height:6px;border-radius:3px;background:color-mix(in srgb,var(--tx) 14%,transparent);overflow:hidden;margin-top:6px}
+:is(#v-notes,#nEditM) .ckg u{display:block;height:100%;border-radius:3px;transition:width .5s}
+:is(#v-notes,#nEditM) .ckft{margin-top:8px;gap:8px}
+:is(#v-notes,#nEditM) .ckft .b,:is(#v-notes,#nEditM) .ckbot .b{width:auto;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+:is(#v-notes,#nEditM) .ckbot{margin-top:14px;gap:8px}
+:is(#v-notes,#nEditM) .ckempty{padding:10px 2px}
+/* entretien */
+:is(#v-notes,#nEditM) .mnsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px;margin-bottom:14px}
+:is(#v-notes,#nEditM) .mst{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);border-top:3px solid var(--mut)}
+:is(#v-notes,#nEditM) .mst b{font:700 28px/1.1 var(--num);font-variant-numeric:tabular-nums}
+:is(#v-notes,#nEditM) .mst b i{font-size:15px;font-style:normal;color:var(--mut)}
+:is(#v-notes,#nEditM) .mst span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--mut)}
+:is(#v-notes,#nEditM) .mst.late{border-top-color:var(--bad)}:is(#v-notes,#nEditM) .mst.soon{border-top-color:var(--warn)}:is(#v-notes,#nEditM) .mst.ok{border-top-color:var(--ok)}:is(#v-notes,#nEditM) .mst.eng{border-top-color:var(--wind)}
+:is(#v-notes,#nEditM) .mst.late b{color:var(--bad)}:is(#v-notes,#nEditM) .mst.soon b{color:var(--warn)}:is(#v-notes,#nEditM) .mst.ok b{color:var(--ok)}
+:is(#v-notes,#nEditM) .mnbar{margin-bottom:6px;gap:8px}
+:is(#v-notes,#nEditM) .mnbar .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto}
+:is(#v-notes,#nEditM) .mnh{margin-top:18px}
+:is(#v-notes,#nEditM) .mnops{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+:is(#v-notes,#nEditM) .mnop{padding:14px 16px}
+:is(#v-notes,#nEditM) .mnop.late{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+:is(#v-notes,#nEditM) .mnoh{display:flex;align-items:center;gap:12px}
+:is(#v-notes,#nEditM) .mnic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+:is(#v-notes,#nEditM) .mnom{flex:1;min-width:0;display:flex;flex-direction:column}
+:is(#v-notes,#nEditM) .mnom b{font-size:16.5px;cursor:pointer;overflow-wrap:anywhere}
+:is(#v-notes,#nEditM) .mnstate{font:700 15px var(--num);text-align:right;max-width:46%}
+:is(#v-notes,#nEditM) .mnop .ckg{height:10px;border-radius:5px;margin:12px 0 8px}
+:is(#v-notes,#nEditM) .mnop .ckg u{border-radius:5px}
+:is(#v-notes,#nEditM) .mnlast{font-size:13px}
+:is(#v-notes,#nEditM) .mnbt{margin-top:12px;gap:8px}
+:is(#v-notes,#nEditM) .mnbt .b{width:auto;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+:is(#v-notes,#nEditM) .mnempty{display:flex;align-items:center;gap:14px;padding:16px}
+:is(#v-notes,#nEditM) .mnf{display:flex;flex-wrap:wrap;gap:8px}
+:is(#v-notes,#nEditM) .mnf .hc{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;padding:0 14px;border-radius:14px}
+:is(#v-notes,#nEditM) .mnj{padding:6px 16px}
+:is(#v-notes,#nEditM) .mnrow{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;min-height:56px}
+:is(#v-notes,#nEditM) .mnrow:first-child{border-top:0}
+:is(#v-notes,#nEditM) .mnrm{flex:1;min-width:0}
+:is(#v-notes,#nEditM) .mnrt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+:is(#v-notes,#nEditM) .mnrn{margin:4px 0 6px;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}
+:is(#v-notes,#nEditM) .mnrm .nchips{margin-top:6px}
+:is(#v-notes,#nEditM) .mnt{padding:12px 0 8px;text-align:right;border-top:1px solid var(--line)}
+.mnhr{padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;min-height:48px}
+.mnhr b{margin-right:10px}
+/* relief : reliefs, ombres, dégradés */
+.lk-relief :is(#v-notes,#nEditM) .nseg{background:var(--rl-hole);box-shadow:var(--rl-hole-sh);border-color:var(--rl-bd)}
+.lk-relief :is(#v-notes,#nEditM) .nseg .hc{background:transparent;border:0;box-shadow:none;color:var(--mut);text-shadow:none}
+.lk-relief :is(#v-notes,#nEditM) .nseg .hc.on{background:linear-gradient(180deg,var(--rl-b1),var(--rl-b2));color:var(--rl-bt);box-shadow:0 7px 16px var(--rl-bg-glow),var(--rl-bsh);text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.lk-relief :is(#v-notes,#nEditM) .nct{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));border-color:var(--rl-bd);box-shadow:0 3px 7px rgba(0,0,0,.35),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .nct.bad{background:linear-gradient(180deg,var(--rl-a1),var(--rl-a2));color:var(--rl-at);border-color:transparent}
+.lk-relief :is(#v-notes,#nEditM) :is(textarea#nText,#nQ){background:var(--rl-hole);box-shadow:var(--rl-hole-sh);border-color:transparent}
+.lk-relief :is(#v-notes,#nEditM) .ntp{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 22%,var(--rl-hi)),color-mix(in srgb,var(--tc) 8%,var(--rl-lo)));box-shadow:0 5px 11px rgba(0,0,0,.28),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .ntp[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 62%,#fff),var(--tc) 60%,color-mix(in srgb,var(--tc) 70%,#000));box-shadow:0 8px 18px color-mix(in srgb,var(--tc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25)}
+.lk-relief :is(#v-notes,#nEditM) label.nlb{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in);border-color:var(--rl-bd)}
+.lk-relief :is(#v-notes,#nEditM) .nctxp{background:var(--rl-hole);box-shadow:var(--rl-hole-sh);border:0}
+.lk-relief :is(#v-notes,#nEditM) .nchip{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));border-color:var(--rl-bd);box-shadow:0 2px 6px rgba(0,0,0,.25),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .nctxp .nchip{background:var(--rl-mid)}
+.lk-relief :is(#v-notes,#nEditM) .ncard{background:linear-gradient(160deg,var(--rl-hi) 0%,var(--rl-mid) 55%,var(--rl-lo) 100%);border-color:var(--rl-bd);border-left-color:var(--tc);box-shadow:0 12px 24px rgba(0,0,0,.32),var(--rl-in);transition:transform .15s,box-shadow .2s}
+.lk-relief :is(#v-notes,#nEditM) .ncard:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,0,0,.38),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .nc.pinned .ncard{border-color:color-mix(in srgb,var(--acc) 60%,var(--rl-bd))}
+.lk-relief :is(#v-notes,#nEditM) .nloc{background:var(--rl-hole);box-shadow:var(--rl-hole-sh)}
+.lk-relief :is(#v-notes,#nEditM) .nmini .nmb{fill:var(--rl-mid);stroke:var(--rl-bd)}
+.lk-relief :is(#v-notes,#nEditM) .ntime{background:var(--rl-hole);box-shadow:var(--rl-hole-sh)}
+.lk-relief :is(#v-notes,#nEditM) .nex{background:var(--rl-hole);box-shadow:var(--rl-hole-sh);border:1px dashed var(--rl-bd)}
+.lk-relief :is(#v-notes,#nEditM) .ntr{box-shadow:0 3px 8px rgba(0,0,0,.25),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .ntl::before{background:linear-gradient(180deg,var(--rl-bd),transparent);box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.lk-relief :is(#v-notes,#nEditM) .ckcard,.lk-relief :is(#v-notes,#nEditM) .mnop,.lk-relief :is(#v-notes,#nEditM) .mnj{box-shadow:0 12px 24px rgba(0,0,0,.3),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .ckcard.fin{box-shadow:0 12px 26px rgba(0,0,0,.3),0 0 0 1px color-mix(in srgb,var(--ok) 50%,transparent),0 0 24px color-mix(in srgb,var(--ok) 28%,transparent),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .ckring{filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.lk-relief :is(#v-notes,#nEditM) .ckring .rt{stroke:var(--rl-hole)}
+.lk-relief :is(#v-notes,#nEditM) .ckcb .bx{background:var(--rl-hole);box-shadow:var(--rl-hole-sh);border-color:var(--rl-bd)}
+.lk-relief :is(#v-notes,#nEditM) .ckcb input:checked+.bx{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 60%,#fff),var(--ok));border-color:transparent;box-shadow:0 5px 12px color-mix(in srgb,var(--ok) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.lk-relief :is(#v-notes,#nEditM) .ckdn{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:0 4px 9px rgba(0,0,0,.3),var(--rl-in);border-color:var(--rl-bd)}
+.lk-relief :is(#v-notes,#nEditM) .ckg{background:var(--rl-hole);box-shadow:var(--rl-hole-sh)}
+.lk-relief :is(#v-notes,#nEditM) .mst{background:linear-gradient(160deg,var(--rl-hi),var(--rl-lo));border-color:var(--rl-bd);box-shadow:0 8px 16px rgba(0,0,0,.28),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .mnic{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,var(--rl-hi)),color-mix(in srgb,var(--c) 10%,var(--rl-lo)));box-shadow:0 4px 9px rgba(0,0,0,.3),var(--rl-in)}
+.lk-relief :is(#v-notes,#nEditM) .mnf .hc:not(.on){background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo))}
+/* les boutons des cartes : mêmes dimensions, icône + texte */
+:is(#v-notes,#nEditM) .b.sec,:is(#v-notes,#nEditM) .b{min-height:46px}
+:is(#v-notes,#nEditM) .nbtns .nlb{min-height:48px}
+/* téléphone : saisie et filtres repliables */
+@media(max-width:999px){:is(#v-notes,#nEditM) .nfbt{display:inline-flex}}
+@media(min-width:1000px){
+ :is(#v-notes,#nEditM) .nfbt,:is(#v-notes,#nEditM) .nch0 .nchev{display:none}
+ :is(#v-notes,#nEditM) .nfp{display:block}
+ :is(#v-notes,#nEditM) .ncomp.shut .ncb{display:block}
+ :is(#v-notes,#nEditM) .nch0{cursor:default;pointer-events:none;min-height:44px}
+ :is(#v-notes,#nEditM) .ncomp,:is(#v-notes,#nEditM) .ncomp.shut{padding-bottom:16px}
+}
+/* grand écran : deux colonnes, chacune défile dans son cadre, la page ne défile jamais */
+@media(min-width:1000px){
+ .lk-relief #v-notes.on{max-width:none;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:0;padding-top:4px}
+ .lk-relief :is(#v-notes,#nEditM) #nSubs{grid-row:1;width:100%;margin:8px 0 16px}
+ .lk-relief :is(#v-notes,#nEditM) #nTabNotes{grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);gap:20px;align-items:stretch}
+ .lk-relief :is(#v-notes,#nEditM) .njL{min-height:0;overflow:auto;padding:4px 8px 16px 4px;scrollbar-width:thin;gap:14px}
+ .lk-relief :is(#v-notes,#nEditM) .njL>.card{flex:none}
+ .lk-relief :is(#v-notes,#nEditM) .njR{min-height:0;margin:0;display:flex;flex-direction:column;gap:14px;padding:4px 0 0 0}
+ .lk-relief :is(#v-notes,#nEditM) #noteList{flex:1 1 auto;min-height:0;overflow:auto;padding:0 10px 16px 4px;scrollbar-width:thin}
+ .lk-relief :is(#v-notes,#nEditM) .nfil{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nfr{flex:1 1 220px;min-width:200px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nfp{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin:0}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nfp>.nlab,.lk-relief :is(#v-notes,#nEditM) .nfil #nFTyL{display:none}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .ntys{grid-template-columns:repeat(6,44px);gap:6px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .ntp{min-height:44px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nsel2{display:flex;gap:10px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nsel2>div{flex:1 1 150px;min-width:140px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nsel2 label.nlab{margin:0 0 4px}
+ .lk-relief :is(#v-notes,#nEditM) .nfil .nfs{margin:0;flex:none}
+ .lk-relief :is(#v-notes,#nEditM) .nctxp:empty{display:none}
+ .lk-relief :is(#v-notes,#nEditM) .njL{display:flex}
+ .lk-relief :is(#v-notes,#nEditM) .njL>.ncomp{flex:1 1 auto;display:flex;flex-direction:column}
+ .lk-relief :is(#v-notes,#nEditM) .ncomp .ncb{flex:1;display:flex;flex-direction:column}
+ .lk-relief :is(#v-notes,#nEditM) .ncomp .ncb textarea#nText{flex:1 1 96px;min-height:96px}
+ .lk-relief :is(#v-notes,#nEditM) .nseg .nct{position:static;margin-left:2px}
+ .lk-relief :is(#v-notes,#nEditM) .nday:not(.npin) .ndh,.lk-relief :is(#v-notes,#nEditM) .npin .ndh{position:sticky;top:0;z-index:3;margin:0 -6px;padding:12px 8px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ .lk-relief :is(#v-notes,#nEditM) #nTabChk:not(.hide),.lk-relief :is(#v-notes,#nEditM) #nTabMnt:not(.hide){grid-row:2;min-height:0;overflow:auto;padding:4px 10px 20px 4px;scrollbar-width:thin}
+ .lk-relief :is(#v-notes,#nEditM) .ckgrid{display:block;column-width:340px;column-gap:16px}
+ .lk-relief :is(#v-notes,#nEditM) .ckgrid>.ckcard{break-inside:avoid;margin-bottom:16px;display:block}
+ .lk-relief :is(#v-notes,#nEditM) .mnops{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+ .lk-relief :is(#v-notes,#nEditM) .mnsum{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:380px){:is(#v-notes,#nEditM) .ncomp,:is(#v-notes,#nEditM) .nfil{padding-left:12px;padding-right:12px}:is(#v-notes,#nEditM) .nseg .hc{font-size:12.5px}:is(#v-notes,#nEditM) .nmini{width:104px}}
+@media(prefers-reduced-motion:reduce){:is(#v-notes,#nEditM) *{animation:none!important;transition:none!important}}
 @media(min-width:1360px){
  .lk-relief #eqCfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
  .lk-relief #eqCfg>*{grid-column:1/-1}
@@ -1668,18 +1965,37 @@ html.as-open,html.as-open body{overflow:hidden}
 </section>
 
 <section id="v-notes">
-  <div id="nSubs" style="display:flex;flex-wrap:wrap;gap:8px;padding:0 0 8px"><button class="hc on" data-nt="notes">📝 <span>Notes</span></button><button class="hc" data-nt="chk">✅ <span>Check-lists</span></button><button class="hc" data-nt="mnt">🔧 <span>Entretien</span></button></div>
-  <div id="nTabNotes"><div class="card">
-    <label>Type</label>
-    <select id="nType"><option>Événement</option><option>Météo</option><option>Équipage</option><option>Moteur / entretien</option><option>Mouillage / port</option><option>Autre</option></select>
-    <label>Note</label>
-    <textarea id="nText" rows="3" placeholder="Ex : Ris pris à 14h, vent 22 nœuds…"></textarea>
-    <div class="phs" id="nPend"></div>
-    <div class="row" style="margin-top:8px"><label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;display:inline-block;width:auto;border:1px solid var(--line);border-radius:12px;padding:10px 14px">📷 Prendre une photo<input type="file" id="nCam" accept="image/*" capture="environment" class="hide"></label>
-      <label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;display:inline-block;width:auto;border:1px solid var(--line);border-radius:12px;padding:10px 14px">🖼 Galerie<input type="file" id="nGal" accept="image/*" multiple class="hide"></label></div>
-    <div class="row" style="margin-top:8px"><button class="b" id="nAdd">Ajouter (position + heure auto)</button></div>
+  <div id="nSubs" class="nseg" role="tablist" aria-label="Notes, check-lists, entretien"><button class="hc on" data-nt="notes" role="tab"><i data-ico="book"></i><span>Notes</span><em class="nct" id="nCtN"></em></button><button class="hc" data-nt="chk" role="tab"><i data-ico="list"></i><span>Check-lists</span><em class="nct" id="nCtC"></em></button><button class="hc" data-nt="mnt" role="tab"><i data-ico="wrench"></i><span>Entretien</span><em class="nct" id="nCtM"></em></button></div>
+  <div id="nTabNotes" class="nj">
+    <div class="njL">
+      <div class="card ncomp" id="nComp">
+        <button type="button" class="nch0" id="nCompT" aria-expanded="true"><i data-ico="plus"></i><b>Nouvelle note</b><i data-ico="chev" class="nchev"></i></button>
+        <div class="ncb" id="nCompB">
+          <div class="nlab">Type</div>
+          <div class="ntys" id="nTypes" role="radiogroup" aria-label="Type"></div>
+          <div class="ntyl" id="nTyL"></div>
+          <label class="nlab" for="nText">Note</label>
+          <textarea id="nText" rows="3" placeholder="Ex : Ris pris à 14h, vent 22 nœuds…"></textarea>
+          <div class="nerr" id="nErr" role="alert"></div>
+          <div class="phs" id="nPend"></div>
+          <div class="nbtns"><label class="b sec nlb"><i data-ico="cam"></i><span>Prendre une photo</span><input type="file" id="nCam" accept="image/*" capture="environment" class="hide"></label><label class="b sec nlb"><i data-ico="gal"></i><span>Galerie</span><input type="file" id="nGal" accept="image/*" multiple class="hide"></label></div>
+          <div class="nctxp" id="nCtxP"></div>
+          <button type="button" class="b" id="nAdd"><i data-ico="plus"></i><span>Ajouter au journal</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="njR">
+      <div class="card nfil" id="nFil">
+        <div class="nfr"><div class="nsrch"><i data-ico="search"></i><input id="nQ" type="search" placeholder="Rechercher…" aria-label="Rechercher dans les notes" autocomplete="off"><button type="button" class="nib hide" id="nQx" aria-label="Effacer la recherche"><i data-ico="x"></i></button></div>
+          <button type="button" class="b sec nfbt" id="nFbt" aria-expanded="false"><i data-ico="filter"></i><span>Filtres</span><em id="nFcnt"></em></button></div>
+        <div class="nfp" id="nFp">
+          <div class="nlab">Types</div><div class="ntys" id="nFTypes"></div><div class="ntyl" id="nFTyL"></div>
+          <div class="nsel2"><div><label class="nlab" for="nFTrip">Trajet</label><select id="nFTrip"></select></div><div><label class="nlab" for="nFPer">Période</label><select id="nFPer"><option value="all">Toute la période</option><option value="d1">24 dernières heures</option><option value="d7">7 derniers jours</option><option value="d30">30 derniers jours</option></select></div></div>
+        </div>
+        <div class="nfs"><span id="nCnt"></span><button type="button" class="b sec hide" id="nFRst">Réinitialiser</button></div>
+      </div>
+      <div id="noteList"></div></div>
   </div>
-  <div id="noteList"></div></div>
   <div id="nTabChk" class="hide"></div><div id="nTabMnt" class="hide"></div>
 </section>
 
@@ -3158,6 +3474,63 @@ Supprimer cette photo ?|Deze foto verwijderen?|Delete this photo?|Dieses Foto l�
 📷 Prendre une photo|📷 Foto nemen|📷 Take a photo|📷 Foto aufnehmen|📷 Hacer una foto
 🖼 Galerie|🖼 Galerij|🖼 Gallery|🖼 Galerie|🖼 Galería
 Aucune photo.|Geen foto's.|No photos.|Keine Fotos.|Sin fotos.
+Notes, check-lists, entretien|Notities, checklists, onderhoud|Notes, checklists, maintenance|Notizen, Checklisten, Wartung|Notas, listas de control, mantenimiento
+Nouvelle note|Nieuwe notitie|New note|Neue Notiz|Nueva nota
+Prendre une photo|Foto nemen|Take a photo|Foto aufnehmen|Hacer una foto
+Galerie|Galerij|Gallery|Galerie|Galería
+Ajouter au journal|Toevoegen aan logboek|Add to journal|Zum Journal hinzufügen|Añadir al diario
+Rechercher dans les notes|Zoeken in notities|Search notes|In Notizen suchen|Buscar en las notas
+Rechercher…|Zoeken…|Search…|Suchen…|Buscar…
+Effacer la recherche|Zoekopdracht wissen|Clear search|Suche löschen|Borrar la búsqueda
+Types|Soorten|Types|Typen|Tipos
+Toute la période|Hele periode|All time|Gesamter Zeitraum|Todo el periodo
+24 dernières heures|Laatste 24 uur|Last 24 hours|Letzte 24 Stunden|Últimas 24 horas
+7 derniers jours|Laatste 7 dagen|Last 7 days|Letzte 7 Tage|Últimos 7 días
+30 derniers jours|Laatste 30 dagen|Last 30 days|Letzte 30 Tage|Últimos 30 días
+Tous les types|Alle soorten|All types|Alle Typen|Todos los tipos
+Tous les trajets|Alle trajecten|All trips|Alle Törns|Todas las travesías
+Hors trajet|Buiten traject|Outside a trip|Außerhalb eines Törns|Fuera de travesía
+Hier|Gisteren|Yesterday|Gestern|Ayer
+Épinglées|Vastgepind|Pinned|Angeheftet|Fijadas
+Épingler en tête|Bovenaan vastpinnen|Pin to top|Oben anheften|Fijar arriba
+Retirer l’épingle|Speld verwijderen|Unpin|Anheften aufheben|Quitar la chincheta
+Épinglée|Vastgepind|Pinned|Angeheftet|Fijada
+Plan de situation|Situatieplan|Location plan|Lageplan|Plano de situación
+Photo|Foto|Photo|Foto|Foto
+Photos|Foto's|Photos|Fotos|Fotos
+Photo {1} / {2}|Foto {1} / {2}|Photo {1} / {2}|Foto {1} / {2}|Foto {1} / {2}
+Voilier sur la mer|Zeilboot op zee|Sailing boat at sea|Segelboot auf dem Meer|Velero en el mar
+Ton journal de bord est vide|Je logboek is leeg|Your logbook is empty|Dein Logbuch ist leer|Tu diario de a bordo está vacío
+Note ce qui compte pendant la navigation : l’heure et la position sont ajoutées toutes seules, avec le cap, la vitesse, le vent, la profondeur et le baromètre quand ils sont disponibles.|Noteer wat telt tijdens het zeilen: tijd en positie worden vanzelf toegevoegd, samen met koers, snelheid, wind, diepte en barometer als die beschikbaar zijn.|Note what matters while sailing: time and position are added automatically, with heading, speed, wind, depth and barometer when available.|Notiere, was beim Segeln wichtig ist: Uhrzeit und Position werden automatisch ergänzt, dazu Kurs, Fahrt, Wind, Tiefe und Barometer, wenn verfügbar.|Anota lo importante durante la navegación: la hora y la posición se añaden solas, con rumbo, velocidad, viento, profundidad y barómetro cuando están disponibles.
+Ris pris à 14 h, vent 22 nœuds|Rif om 14 u, wind 22 knopen|Reefed at 14:00, wind 22 knots|Reff um 14 Uhr, Wind 22 Knoten|Rizo a las 14 h, viento 22 nudos
+Mouillé dans la baie, 5 m d’eau, fond de sable|Voor anker in de baai, 5 m water, zandbodem|Anchored in the bay, 5 m of water, sandy bottom|In der Bucht geankert, 5 m Wasser, Sandgrund|Fondeado en la bahía, 5 m de agua, fondo de arena
+Niveau d’huile contrôlé avant le départ|Oliepeil gecontroleerd voor vertrek|Oil level checked before departure|Ölstand vor dem Auslaufen geprüft|Nivel de aceite comprobado antes de salir
+Aucune note ne correspond|Geen enkele notitie komt overeen|No note matches|Keine Notiz passt|Ninguna nota coincide
+Essaie d’autres mots ou retire un filtre.|Probeer andere woorden of verwijder een filter.|Try other words or remove a filter.|Versuche andere Wörter oder entferne einen Filter.|Prueba otras palabras o quita un filtro.
+Réinitialiser les filtres|Filters wissen|Reset filters|Filter zurücksetzen|Restablecer los filtros
+Noté avec ta note|Genoteerd bij je notitie|Recorded with your note|Mit deiner Notiz erfasst|Anotado con tu nota
+Aucune donnée de position ou d’instruments à jour : seule l’heure sera notée.|Geen actuele positie- of instrumentgegevens: alleen de tijd wordt genoteerd.|No up-to-date position or instrument data: only the time will be recorded.|Keine aktuellen Positions- oder Instrumentendaten: nur die Uhrzeit wird erfasst.|Sin datos actuales de posición ni de instrumentos: solo se anotará la hora.
+{1} notes|{1} notities|{1} notes|{1} Notizen|{1} notas
+{1} note|{1} notitie|{1} note|{1} Notiz|{1} nota
+{1} / {2} notes|{1} / {2} notities|{1} / {2} notes|{1} / {2} Notizen|{1} / {2} notas
+{1} / {2} note|{1} / {2} notitie|{1} / {2} note|{1} / {2} Notiz|{1} / {2} nota
+Vent app.|Schijnb. wind|App. wind|Scheinb. Wind|Viento ap.
+Position actuelle|Huidige positie|Current position|Aktuelle Position|Posición actual
+Sur la carte|Op de kaart|On the map|Auf der Karte|En el mapa
+Aucune position|Geen positie|No position|Keine Position|Sin posición
+Contexte noté à l’ajout|Bij toevoegen genoteerde context|Context recorded when added|Beim Hinzufügen erfasster Kontext|Contexto anotado al añadir
+Renommer la liste|Lijst hernoemen|Rename the list|Liste umbenennen|Renombrar la lista
+Terminée|Voltooid|Complete|Abgeschlossen|Completada
+bientôt|binnenkort|soon|bald|pronto
+à jour|actueel|up to date|aktuell|al día
+Liste vide|Lege lijst|Empty list|Leere Liste|Lista vacía
+Aucun point : ajoute le premier.|Geen punten: voeg het eerste toe.|No items: add the first one.|Keine Punkte: füge den ersten hinzu.|Sin puntos: añade el primero.
+En retard|Te laat|Overdue|Überfällig|Atrasado
+Bientôt|Binnenkort|Soon|Bald|Pronto
+À jour|Actueel|Up to date|Aktuell|Al día
+Dernière fois|Laatste keer|Last done|Zuletzt|Última vez
+Interventions|Werkzaamheden|Jobs|Arbeiten|Intervenciones
+Fait aujourd’hui|Vandaag gedaan|Done today|Heute erledigt|Hecho hoy
 modifiée|gewijzigd|edited|bearbeitet|editada
 Modifier|Wijzigen|Edit|Bearbeiten|Editar
 Bateau 3D et météo|3D-boot en weer|3D boat and weather|3D-Boot und Wetter|Barco 3D y meteo
@@ -7755,8 +8128,57 @@ async function fillMapSel(){
   else if(!cur&&trips.length)$('#mapSel').value=trips[0].id;
 }
 
-/* ---------- Notes ---------- */
+/* ---------- Notes : journal illustré ---------- */
+/* Stockage (inchangé, champs facultatifs ajoutés) : notes = {id,t,type,text,trip,lat,lon, ctx?:{hdg,cog,sog,tws,twd,aws,awa,depth,baro}, pin?:true, demo?:true, edited?:true}
+   photos = {id,entry:<id note>,note:true,t,name,w,h,blob,thumb}. Une donnée absente (ou plus fraîche que 15 s) n'est jamais stockée ni affichée. */
 const NOTE_TYPES=['Événement','Météo','Équipage','Moteur / entretien','Mouillage / port','Autre'];
+const NT_SHORT=['Événement','Météo','Équipage','Moteur','Mouillage','Autre'];
+const NT_ICO=['flag','cloud','crew','wrench','anchor','mark'];
+const NI={
+ flag:'<path d="M6 21V4"/><path d="M6 5h11l-2.5 4 2.5 4H6"/>',
+ cloud:'<path d="M7 18h10a4 4 0 000-8 5.5 5.5 0 00-10.6-1A4.5 4.5 0 007 18z"/>',
+ crew:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
+ wrench:'<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.8-3.8a6 6 0 01-7.9 7.9l-6.9 6.9a2.1 2.1 0 01-3-3l6.9-6.9a6 6 0 017.9-7.9z"/>',
+ anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M8 11h8"/><path d="M4 13a8 8 0 008 8 8 8 0 008-8"/>',
+ mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ book:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/><path d="M9 8h6"/>',
+ list:'<path d="M4 6l2 2 3-3"/><path d="M4 14l2 2 3-3"/><path d="M12 7h8"/><path d="M12 15h8"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ gal:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
+ pin:'<path d="M9 3h6l-1 6 3 4H7l3-4z"/><path d="M12 13v8"/>',
+ loc:'<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0113 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ speed:'<path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/>',
+ wind:'<path d="M3 9h10a3 3 0 10-3-3"/><path d="M3 14h14a3 3 0 11-3 3"/><path d="M3 19h6"/>',
+ depth:'<path d="M12 3v13"/><path d="M8 12l4 4 4-4"/><path d="M3 20c3-2 6 2 9 0s6 2 9 0"/>',
+ baro:'<circle cx="12" cy="12" r="9"/><path d="M7.5 14.5a5 5 0 019 0"/><path d="M12 14l2.5-3.5"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/>',
+ edit:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+ trash:'<path d="M5 7h14"/><path d="M9 7V4h6v3"/><path d="M7 7l1 13h8l1-13"/><path d="M10 11v6M14 11v6"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',
+ map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+ route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 000-6h-4a3 3 0 010-6h6"/>',
+ bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 8h-3"/>',
+ hist:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7L4 9"/><path d="M4 4v5h5"/><path d="M12 8v4l3 2"/>',
+ gear:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+ rig:'<path d="M12 2v20M7 7h10M8 12h8M9 17h6"/>',
+ sail:'<path d="M7 20h10M12 3v17M12 4c4 3 6 8 6 13h-6"/>',
+ hull:'<path d="M2 15h20l-3 5H5z"/><path d="M7 15v-5h8l3 5"/>',
+ bolt:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+ buoy:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',
+ dinghy:'<path d="M3 14h18l-3 5H6z"/><path d="M7 14l2-4M17 14l-2-4M9 10h6"/>',
+ sheet:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>'
+};
+const ico=k=>`<svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NI[k]||''}</svg>`;
+$$('#v-notes i[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico)});
+const ntIdx=t=>{const i=NOTE_TYPES.indexOf(t);return i<0?5:i};
 const noteTrip=n=>({id:null,name:'Note',_note:true,_n:n});
 async function addNotePhotos(n,files){
   const done=[];
@@ -7767,55 +8189,186 @@ async function addNotePhotos(n,files){
   return done;
 }
 const notePhotos=async id=>(await db.all('photos')).filter(p=>p.entry===id).sort((a,b)=>a.t-b.t);
+/* contexte capturé à l'ajout : uniquement les mesures fraîches (jamais de valeur inventée) */
+function noteCtx(){
+  const c={},g=(k,d)=>{if(fresh(k)&&D[k]!=null&&isFinite(D[k]))c[k]=+(+D[k]).toFixed(d)};
+  g('hdg',0);g('cog',0);g('sog',1);g('tws',1);g('twd',0);g('aws',1);g('awa',0);g('depth',1);g('baro',0);
+  return c;
+}
+const nChip=(ic,k,v,tt)=>`<span class="nchip" title="${esc(tt||k)}">${ico(ic)}<span class="nck">${k}</span><b>${v}</b></span>`;
+function noteChips(c){
+  c=c||{};const a=[];
+  if(c.hdg!=null)a.push(nChip('compass','Cap',Math.round(c.hdg)+'°','Cap compas'));
+  else if(c.cog!=null)a.push(nChip('compass','Route fond',Math.round(c.cog)+'°','Cap fond'));
+  if(c.sog!=null)a.push(nChip('speed','Vitesse',c.sog.toFixed(1)+' nds','Vitesse fond'));
+  if(c.tws!=null)a.push(nChip('wind','Vent',Math.round(c.tws)+' nds'+(c.twd!=null?' · '+String(Math.round(c.twd)).padStart(3,'0')+'°':''),'Vent vrai'));
+  else if(c.aws!=null)a.push(nChip('wind','Vent app.',Math.round(c.aws)+' nds'+(c.awa!=null?' · '+Math.round(c.awa)+'°':''),'Vent apparent'));
+  if(c.depth!=null)a.push(nChip('depth','Prof.',c.depth.toFixed(1)+' m','Profondeur'));
+  if(c.baro!=null)a.push(nChip('baro','Baro',Math.round(c.baro)+' hPa','Baromètre'));
+  return a.join('');
+}
+/* mini-plan hors ligne : trace du trajet (points enregistrés) et position de la note ; rien si le trajet n'a pas de trace */
+function noteMini(n,pts,tc){
+  const P=(pts||[]).filter(p=>p&&p.lat!=null&&p.lon!=null);if(P.length<2||n.lat==null)return '';
+  const step=Math.max(1,Math.ceil(P.length/50)),S=P.filter((_,i)=>i%step===0);S.push(P[P.length-1]);
+  const all=S.concat([{lat:n.lat,lon:n.lon}]),W=124,H=88,M=12;
+  const la=all.map(p=>p.lat),lo=all.map(p=>p.lon),la0=Math.min(...la),la1=Math.max(...la),lo0=Math.min(...lo),lo1=Math.max(...lo);
+  const k=Math.cos((la0+la1)/2*D2R),dx=Math.max((lo1-lo0)*k,1e-4),dy=Math.max(la1-la0,1e-4),sc=Math.min((W-2*M)/dx,(H-2*M)/dy);
+  const X=v=>(W/2+(v-(lo0+lo1)/2)*k*sc).toFixed(1),Y=v=>(H/2-(v-(la0+la1)/2)*sc).toFixed(1);
+  const d='M'+S.map(p=>X(p.lon)+' '+Y(p.lat)).join('L'),px=X(n.lon),py=Y(n.lat);
+  return`<svg class="nmini" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan de situation"><rect width="${W}" height="${H}" rx="12" class="nmb"/><path class="nmg" d="M${W/3} 0V${H}M${2*W/3} 0V${H}M0 ${H/3}H${W}M0 ${2*H/3}H${W}"/><path d="${d}" class="nmt"/><circle cx="${X(S[0].lon)}" cy="${Y(S[0].lat)}" r="2.6" class="nm0"/><circle cx="${px}" cy="${py}" r="9" class="nmr" style="fill:${tc}"/><circle cx="${px}" cy="${py}" r="4.5" class="nmp" style="fill:${tc}"/><path d="M${W-14} 18V8M${W-14} 8l-3 5M${W-14} 8l3 5" class="nmn"/></svg>`;
+}
+const nNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const NF={q:'',types:[],trip:'all',per:'all'};
+let NSEL=0,NPEND=[],NCO,NNEW=null,NFO=false;
+const nDayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+function nDayLabel(t){
+  const now=NOW(),k=nDayKey(t);
+  if(k===nDayKey(now))return'Aujourd’hui';if(k===nDayKey(now-864e5))return'Hier';
+  const o={weekday:'long',day:'numeric',month:'long'};if(new Date(t).getFullYear()!==new Date(now).getFullYear())o.year='numeric';
+  return new Date(t).toLocaleDateString(LOC(),o);
+}
 async function renderNotes(){
-  const notes=(await db.all('notes')).sort((a,b)=>b.t-a.t),phs=await db.all('photos');
-  $('#noteList').innerHTML=notes.length?notes.map(n=>{
-    const ph=phs.filter(p=>p.entry===n.id).sort((a,b)=>a.t-b.t);
-    return`<div class="card" data-note="${n.id}" style="cursor:pointer"><div class="mut">${fmtDT(n.t)} · ${esc(n.type)}${n.edited?' · modifiée':''}${n.lat!=null?' · '+fmtPos(n.lat,n.lon):''}</div><div style="margin-top:4px;white-space:pre-wrap">${esc(n.text)}</div>
-   ${ph.length?`<div class="phs">${ph.slice(0,4).map(p=>`<img class="ph" src="${p.thumb}" alt="Photo">`).join('')}${ph.length>4?`<span class="mut" style="align-self:center">+${ph.length-4}</span>`:''}</div>`:''}
-   <div class="row" style="margin-top:8px"><button class="b sec" data-nedit="${n.id}" style="padding:6px 14px">Modifier</button><button class="b red" data-del="${n.id}" style="padding:6px 14px">Supprimer</button></div></div>`}).join(''):'<div class="mut">Aucune note.</div>';
-  $$('[data-note]').forEach(c=>c.onclick=ev=>{if(ev.target.closest('button'))return;openNoteEdit(c.dataset.note)});
-  $$('[data-nedit]').forEach(b=>b.onclick=()=>openNoteEdit(b.dataset.nedit));
-  $$('[data-del]').forEach(b=>b.onclick=()=>deleteNote(b.dataset.del));
+  const all=(await db.all('notes')).sort((a,b)=>b.t-a.t),phs=await db.all('photos');
+  let trips=[];try{trips=await db.all('trips')}catch(e){}
+  if(cur&&!trips.some(t=>t.id===cur.id))trips.push(cur);
+  const TR=new Map(trips.map(t=>[t.id,cur&&t.id===cur.id?cur:t]));
+  const tname=t=>(t&&(t.name||(tr('Trajet')+' '+fmtD(t.start||NOW()))))||'';
+  const PH=new Map();phs.forEach(p=>{if(p.entry&&p.note!==false){(PH.get(p.entry)||PH.set(p.entry,[]).get(p.entry)).push(p)}});PH.forEach(a=>a.sort((x,y)=>x.t-y.t));
+  /* compteurs, trajets, filtres */
+  const cN=$('#nCtN');if(cN)cN.textContent=all.length||'';
+  const cnt=NOTE_TYPES.map((_,i)=>all.filter(n=>ntIdx(n.type)===i).length);
+  $$('#nFTypes .ntp').forEach((b,i)=>{const c=b.querySelector('.ntc');if(c)c.textContent=cnt[i]||''});
+  const tsel=$('#nFTrip'),tids=[...new Set(all.map(n=>n.trip).filter(Boolean))];
+  if(NF.trip!=='all'&&NF.trip!=='none'&&!tids.includes(NF.trip))NF.trip='all';
+  tsel.innerHTML=`<option value="all">${tr('Tous les trajets')}</option>`+tids.map(id=>`<option value="${esc(id)}">${esc(tname(TR.get(id))||tr('Trajet'))}</option>`).join('')+(all.some(n=>!n.trip)&&tids.length?`<option value="none">${tr('Hors trajet')}</option>`:'');
+  tsel.value=NF.trip;tsel.closest('div').classList.toggle('hide',!tids.length);
+  const now=NOW(),lim={d1:864e5,d7:7*864e5,d30:30*864e5}[NF.per];
+  const q=nNorm(NF.q).trim().split(/\s+/).filter(Boolean);
+  const flt=all.filter(n=>{
+    if(NF.types.length&&!NF.types.includes(ntIdx(n.type)))return false;
+    if(NF.trip==='none'?!!n.trip:NF.trip!=='all'&&n.trip!==NF.trip)return false;
+    if(lim&&now-n.t>lim)return false;
+    if(q.length){const hay=nNorm([n.text,n.type,tr(n.type),nDayLabel(n.t),fmtDT(n.t),tname(TR.get(n.trip))].join(' '));if(!q.every(w=>hay.includes(w)))return false}
+    return true;
+  });
+  const active=!!(NF.q||NF.types.length||NF.trip!=='all'||NF.per!=='all');
+  $('#nCnt').textContent=active?flt.length+' / '+all.length+' '+(all.length>1?'notes':'note'):all.length+' '+(all.length>1?'notes':'note');
+  $('#nCnt').dataset.k=all.length;
+  $('#nFRst').classList.toggle('hide',!active);
+  const na=(NF.types.length?1:0)+(NF.trip!=='all'?1:0)+(NF.per!=='all'?1:0);
+  const fc=$('#nFcnt');fc.textContent=na||'';
+  $('#nFTyL').textContent=NF.types.length?NF.types.map(i=>tr(NOTE_TYPES[i])).join(' · '):tr('Tous les types');
+  /* état de la saisie : repliée sur téléphone quand le journal existe déjà */
+  try{nCtxPrev()}catch(e){}
+  const comp=$('#nComp'),open=NCO===undefined?!all.length:NCO;comp.classList.toggle('shut',!open);$('#nCompT').setAttribute('aria-expanded',open);
+  /* fil chronologique */
+  const L=$('#noteList');
+  if(!all.length){
+    L.innerHTML=`<div class="nempty"><svg viewBox="0 0 280 150" role="img" aria-label="Voilier sur la mer" class="nill"><circle cx="212" cy="46" r="30" class="s1"/><circle cx="212" cy="46" r="19" class="s2"/><path d="M20 100h240" class="hz"/><path d="M40 112c14-6 28-6 42 0s28 6 42 0 28-6 42 0 28 6 42 0 28-6 42 0" class="w1"/><path d="M20 126c14-6 28-6 42 0s28 6 42 0 28-6 42 0 28 6 42 0 28-6 42 0 28 6 42 0" class="w2"/><path d="M108 94h74l-11 15h-52z" class="hu"/><path d="M142 90V24" class="ms"/><path d="M146 28v58h32c-2-26-14-46-32-58z" class="sa"/><path d="M138 38v48h-28c2-22 12-38 28-48z" class="sb"/><path d="M142 24l11 4-11 4z" class="fl"/><path d="M30 138q60-26 118-12" class="rt"/><circle cx="30" cy="138" r="3.5" class="rd"/></svg>
+      <h3>Ton journal de bord est vide</h3><p class="mut">Note ce qui compte pendant la navigation : l’heure et la position sont ajoutées toutes seules, avec le cap, la vitesse, le vent, la profondeur et le baromètre quand ils sont disponibles.</p>
+      <div class="nexs"><button type="button" class="nex" data-ex="1">${ico('cloud')}<span>Ris pris à 14 h, vent 22 nœuds</span></button><button type="button" class="nex" data-ex="4">${ico('anchor')}<span>Mouillé dans la baie, 5 m d’eau, fond de sable</span></button><button type="button" class="nex" data-ex="3">${ico('wrench')}<span>Niveau d’huile contrôlé avant le départ</span></button></div></div>`;
+    L.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{nSelType(+b.dataset.ex);const t=$('#nText');t.value=tr(b.querySelector('span').textContent);nComp(true);t.focus()});
+    return;
+  }
+  if(!flt.length){L.innerHTML=`<div class="nempty small"><svg viewBox="0 0 24 24" class="ni big" aria-hidden="true">${NI.search}</svg><h3>Aucune note ne correspond</h3><p class="mut">Essaie d’autres mots ou retire un filtre.</p><button type="button" class="b sec" data-rst>Réinitialiser les filtres</button></div>`;L.querySelector('[data-rst]').onclick=nReset;return}
+  const card=n=>{
+    const ty=ntIdx(n.type),ph=PH.get(n.id)||[],t=TR.get(n.trip),tc=`var(--tc)`;
+    const pts=t&&t.points&&t.points.length>1?t.points:null,mini=n.lat!=null?noteMini(n,pts,tc):'';
+    const chips=noteChips(n.ctx);
+    return`<article class="nc nty${ty}${n.pin?' pinned':''}${NNEW===n.id?' nnew':''}" data-note="${esc(n.id)}"><span class="ndot">${ico(NT_ICO[ty])}</span><div class="ncard">
+     <div class="nchd"><span class="nlbl">${esc(NOTE_TYPES.includes(n.type)?n.type:n.type||'Autre')}</span>${n.demo?'<span class="nbad">DÉMO</span>':''}${n.edited?'<span class="nmod">modifiée</span>':''}${n.pin?`<span class="npn" title="Épinglée">${ico('pin')}</span>`:''}<time class="ntime">${ico('clock')}${fmtT(n.t)}</time></div>
+     <p class="ntx" data-notr>${esc(n.text)}</p>
+     ${ph.length?`<div class="nph">${ph.slice(0,4).map((p,i)=>`<button type="button" class="nphb" data-ph="${esc(n.id)}" data-i="${i}" aria-label="Photo ${i+1} / ${ph.length}"><img src="${p.thumb}" alt="Photo">${i===3&&ph.length>4?`<span class="nmore">+${ph.length-3}</span>`:''}</button>`).join('')}</div>`:''}
+     ${chips?`<div class="nchips">${chips}</div>`:''}
+     ${n.lat!=null?`<div class="nloc">${mini}<div class="nlt"><span class="nck">${ico('loc')}Position</span><b>${esc(fmtPos(n.lat,n.lon))}</b><button type="button" class="b sec nmap" data-map="${esc(n.id)}">${ico('map')}<span>Voir sur la carte</span></button></div></div>`:''}
+     <div class="nact"><button type="button" class="nib${n.pin?' on':''}" data-pin="${esc(n.id)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Retirer l’épingle':'Épingler en tête'}">${ico('pin')}</button><button type="button" class="nib" data-nedit="${esc(n.id)}" aria-label="Modifier">${ico('edit')}</button><button type="button" class="nib del" data-del="${esc(n.id)}" aria-label="Supprimer">${ico('trash')}</button></div>
+    </div></article>`;
+  };
+  let h='';
+  const pins=flt.filter(n=>n.pin);
+  if(pins.length)h+=`<div class="nday npin"><div class="ndh">${ico('pin')}<b>Épinglées</b><span>${pins.length}</span></div><div class="ntl">${pins.map(card).join('')}</div></div>`;
+  const days=[],byDay=new Map();
+  flt.filter(n=>!n.pin).forEach(n=>{const k=nDayKey(n.t);if(!byDay.has(k)){const g={k,t:n.t,a:[]};byDay.set(k,g);days.push(g)}byDay.get(k).a.push(n)});
+  days.forEach(g=>{
+    const hasTrip=g.a.some(n=>n.trip&&TR.get(n.trip));let body='',prev;
+    g.a.forEach(n=>{const tk=n.trip&&TR.get(n.trip)?n.trip:'';
+      if(hasTrip&&tk!==prev){body+=`<div class="ntr">${ico(tk?'route':'anchor')}<span>${tk?esc(tname(TR.get(tk))):'Hors trajet'}</span></div>`;prev=tk}
+      body+=card(n)});
+    h+=`<div class="nday"><div class="ndh"><b>${esc(nDayLabel(g.t))}</b><span>${g.a.length} ${g.a.length>1?'notes':'note'}</span></div><div class="ntl">${body}</div></div>`;
+  });
+  L.innerHTML=h;nCtxPrev();
+  const byId=id=>all.find(n=>n.id===id);
+  L.querySelectorAll('[data-note]').forEach(c=>c.onclick=ev=>{if(ev.target.closest('button'))return;openNoteEdit(c.dataset.note)});
+  L.querySelectorAll('[data-nedit]').forEach(b=>b.onclick=()=>openNoteEdit(b.dataset.nedit));
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteNote(b.dataset.del));
+  L.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{const n=byId(b.dataset.pin);if(!n)return;if(n.pin)delete n.pin;else n.pin=true;await db.put('notes',n);hap('light');renderNotes()});
+  L.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const n=byId(b.dataset.map);if(n)noteOnMap(n)});
+  L.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const n=byId(b.dataset.ph),ph=PH.get(n.id)||[],ids=ph.map(p=>p.id);viewPhotos(ids,+b.dataset.i,noteTrip(n),n,()=>renderNotes())});
+  if(NNEW){const e=L.querySelector('.nnew');if(e){const sc=$('#v-notes .njR');if(sc&&sc.scrollHeight>sc.clientHeight)sc.scrollTop=0}NNEW=null}
+}
+function noteOnMap(n){
+  if(n.lat==null)return;
+  go('map');
+  if(typeof MV!=='undefined'){MV.auto=false;MV.lat=n.lat;MV.lon=n.lon;if(MV.z<13)MV.z=13;try{scheduleDraw()}catch(e){}}
 }
 async function deleteNote(id,after){
   if(!confirm('Supprimer cette note et ses photos ?'))return false;
   for(const p of await notePhotos(id))await db.del('photos',p.id);
   await db.del('notes',id);renderNotes();if(openTrip)try{showTrip(openTrip)}catch(_){}after&&after();return true;
 }
+/* pastilles de type (saisie, filtre, modification) */
+function ntPills(host,cur,onPick,o){
+  o=o||{};host.innerHTML=NOTE_TYPES.map((t,i)=>{const on=o.multi?cur.includes(i):cur===i;
+    return`<button type="button" class="ntp nty${i}" role="${o.multi?'checkbox':'radio'}" aria-checked="${on}" data-ty="${i}" aria-label="${esc(t)}" title="${esc(t)}"><span class="ntpi">${ico(NT_ICO[i])}</span>${o.count?'<em class="ntc"></em>':''}</button>`}).join('');
+  host.querySelectorAll('.ntp').forEach(b=>b.onclick=()=>onPick(+b.dataset.ty));
+}
+function nSelType(i){NSEL=i;ntPills($('#nTypes'),NSEL,nSelType);$('#nTyL').className='ntyl nty'+i;$('#nTyL').innerHTML=`${ico(NT_ICO[i])}<span>${esc(NOTE_TYPES[i])}</span>`}
+function nFiltTypes(i){const k=NF.types.indexOf(i);if(k<0)NF.types.push(i);else NF.types.splice(k,1);ntPills($('#nFTypes'),NF.types,nFiltTypes,{multi:1,count:1});renderNotes()}
+function nReset(){NF.q='';NF.types=[];NF.trip='all';NF.per='all';$('#nQ').value='';$('#nQx').classList.add('hide');$('#nFPer').value='all';ntPills($('#nFTypes'),NF.types,nFiltTypes,{multi:1,count:1});renderNotes()}
+function nComp(open){NCO=open;$('#nComp').classList.toggle('shut',!open);$('#nCompT').setAttribute('aria-expanded',open)}
+function nCtxPrev(){   // aperçu de ce qui sera noté
+  const el=$('#nCtxP');if(!el||!$('#v-notes').classList.contains('on'))return;
+  const c=noteCtx(),pos=fresh('lat')&&fresh('lon'),ch=noteChips(c);
+  const h=`<div class="nctl"><span>Noté avec ta note</span>${cfg.src==='demo'?'<span class="nbad">DÉMO</span>':''}</div><div class="nchips"><span class="nchip">${ico('clock')}<b>${fmtT(NOW())}</b></span>${pos?`<span class="nchip">${ico('loc')}<b>${esc(fmtPos(D.lat,D.lon))}</b></span>`:''}${ch}</div>${pos||ch?'':'<div class="mut nhint">Aucune donnée de position ou d’instruments à jour : seule l’heure sera notée.</div>'}`;
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
+}
+setInterval(()=>{try{nCtxPrev()}catch(e){}},1500);
 async function openNoteEdit(id){
   const n=(await db.all('notes')).find(q=>q.id===id);if(!n)return;
-  const m=document.createElement('div');m.className='modal';
-  const types=NOTE_TYPES.includes(n.type)?NOTE_TYPES:[n.type,...NOTE_TYPES];
-  m.innerHTML=`<div role="dialog" aria-label="Modifier la note"><div class="row" style="justify-content:space-between"><b style="font:600 20px var(--num)">Modifier la note</b><button class="b sec" id="nnX">Fermer</button></div>
+  const m=document.createElement('div');m.className='modal';m.id='nEditM';
+  m.innerHTML=`<div role="dialog" aria-label="Modifier la note" class="nedm"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 20px var(--num)">Modifier la note</b><button class="b sec" id="nnX">Fermer</button></div>
    <label>Date et heure</label><input type="datetime-local" id="nnT" value="${toLocalInput(n.t)}">
-   <label>Type</label><select id="nnY">${types.map(x=>`<option${x===n.type?' selected':''}>${esc(x)}</option>`).join('')}</select>
+   <label>Type</label><div class="ntys" id="nnTy"></div><input type="hidden" id="nnY"><div class="ntyl" id="nnTyL"></div>
    <label>Note</label><textarea id="nnN" rows="5">${esc(n.text)}</textarea>
    <label>Position (latitude, longitude en degrés décimaux)</label><input id="nnP" inputmode="text" autocomplete="off" placeholder="47.5200, -3.0500" value="${n.lat!=null?n.lat.toFixed(5)+', '+n.lon.toFixed(5):''}">
    <div class="mut" id="nnPf" style="margin-top:4px">${n.lat!=null?fmtPos(n.lat,n.lon):'Aucune position'}</div>
-   <div class="row" style="margin-top:6px"><button class="b sec" id="nnPc" type="button">📍 Position actuelle</button><button class="b sec" id="nnPm" type="button">🗺 Sur la carte</button><button class="b sec" id="nnPx" type="button">Effacer</button></div>
+   <div class="row" style="margin-top:6px"><button class="b sec" id="nnPc" type="button">Position actuelle</button><button class="b sec" id="nnPm" type="button">Sur la carte</button><button class="b sec" id="nnPx" type="button">Effacer</button></div>
+   ${noteChips(n.ctx)?`<label>Contexte noté à l’ajout</label><div class="nchips">${noteChips(n.ctx)}</div>`:''}
    <label>Photos</label><div class="phs" id="nnPh"></div>
-   <div class="row"><label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;display:inline-block;width:auto;border:1px solid var(--line);border-radius:12px;padding:10px 14px">📷 Prendre une photo<input type="file" id="nnCam" accept="image/*" capture="environment" class="hide"></label>
-     <label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;display:inline-block;width:auto;border:1px solid var(--line);border-radius:12px;padding:10px 14px">🖼 Galerie<input type="file" id="nnGal" accept="image/*" multiple class="hide"></label></div>
+   <div class="row"><label class="b sec nlb">${ico('cam')}<span>Prendre une photo</span><input type="file" id="nnCam" accept="image/*" capture="environment" class="hide"></label>
+     <label class="b sec nlb">${ico('gal')}<span>Galerie</span><input type="file" id="nnGal" accept="image/*" multiple class="hide"></label></div>
    <div class="row" style="margin-top:16px"><button class="b" id="nnS" style="flex:1">Enregistrer</button><button class="b red" id="nnD">Supprimer la note</button></div></div>`;
   document.body.appendChild(m);
   const close=()=>m.remove(),T=noteTrip(n);
+  let ety=ntIdx(n.type);const hid=m.querySelector('#nnY');hid.value=NOTE_TYPES.includes(n.type)?n.type:n.type||NOTE_TYPES[5];
+  const drawTy=()=>{ntPills(m.querySelector('#nnTy'),ety,i=>{ety=i;hid.value=NOTE_TYPES[i];drawTy()});const l=m.querySelector('#nnTyL');l.className='ntyl nty'+ety;l.innerHTML=`${ico(NT_ICO[ety])}<span>${esc(NOTE_TYPES[ety])}</span>`};drawTy();
   const draw=async()=>{
     const ph=await notePhotos(id);
-    $('#nnPh').innerHTML=ph.length?ph.map(p=>`<div class="phw"><img class="ph" data-v="${p.id}" src="${p.thumb}" alt="Photo"><button data-x="${p.id}" aria-label="Supprimer la photo">✕</button></div>`).join(''):'<span class="mut">Aucune photo.</span>';
+    m.querySelector('#nnPh').innerHTML=ph.length?ph.map(p=>`<div class="phw npv"><img class="ph" data-v="${p.id}" src="${p.thumb}" alt="Photo"><button type="button" data-x="${p.id}" aria-label="Supprimer la photo"><i>${ico('x')}</i></button></div>`).join(''):'<span class="mut">Aucune photo.</span>';
     m.querySelectorAll('[data-v]').forEach(im=>im.onclick=()=>{const ids=ph.map(p=>p.id);viewPhotos(ids,ids.indexOf(im.dataset.v),T,n,()=>{draw();renderNotes()})});
     m.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer cette photo ?'))return;await db.del('photos',b.dataset.x);draw();renderNotes()});
   };
   draw();
   const onF=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;await addNotePhotos(n,fs);draw();renderNotes()};
-  $('#nnCam').onchange=onF;$('#nnGal').onchange=onF;
-  m.onclick=ev=>{if(ev.target===m)close()};$('#nnX').onclick=close;
-  const pI=$('#nnP'),pF=$('#nnPf');
-  const pShow=()=>{const v=pI.value.trim();if(!v){pF.textContent='Aucune position';pF.style.color='';return}const q=parseLL(v);pF.textContent=q?fmtPos(q.lat,q.lon):'Format invalide (ex. 47.52, -3.05)';pF.style.color=q?'':'var(--red,#c0392b)'};
+  m.querySelector('#nnCam').onchange=onF;m.querySelector('#nnGal').onchange=onF;
+  m.onclick=ev=>{if(ev.target===m)close()};m.querySelector('#nnX').onclick=close;
+  const pI=m.querySelector('#nnP'),pF=m.querySelector('#nnPf');
+  const pShow=()=>{const v=pI.value.trim();if(!v){pF.textContent=tr('Aucune position');pF.style.color='';return}const q=parseLL(v);pF.textContent=q?fmtPos(q.lat,q.lon):tr('Format invalide (ex. 47.52, -3.05)');pF.style.color=q?'':'var(--bad)'};
   pI.oninput=pShow;
-  $('#nnPc').onclick=()=>{if(fresh('lat')&&fresh('lon')){pI.value=D.lat.toFixed(5)+', '+D.lon.toFixed(5)}else if(navigator.geolocation){navigator.geolocation.getCurrentPosition(g=>{pI.value=g.coords.latitude.toFixed(5)+', '+g.coords.longitude.toFixed(5);pShow()},()=>alert('Position indisponible.'),{timeout:8000})}else alert('Position indisponible.');pShow()};
-  $('#nnPx').onclick=()=>{pI.value='';pShow()};
-  $('#nnPm').onclick=()=>{
+  m.querySelector('#nnPc').onclick=()=>{if(fresh('lat')&&fresh('lon')){pI.value=D.lat.toFixed(5)+', '+D.lon.toFixed(5)}else if(navigator.geolocation){navigator.geolocation.getCurrentPosition(g=>{pI.value=g.coords.latitude.toFixed(5)+', '+g.coords.longitude.toFixed(5);pShow()},()=>alert('Position indisponible.'),{timeout:8000})}else alert('Position indisponible.');pShow()};
+  m.querySelector('#nnPx').onclick=()=>{pI.value='';pShow()};
+  m.querySelector('#nnPm').onclick=()=>{
     const q=parseLL(pI.value),prev=$$('section.on')[0]?.id.replace('v-','')||'notes';
     m.style.display='none';go('map');
     if(q&&typeof MV!=='undefined'){MV.auto=false;MV.lat=q.lat;MV.lon=q.lon;if(MV.z<11)MV.z=11;scheduleDraw()}
@@ -7826,29 +8379,45 @@ async function openNoteEdit(id){
     PICK=g=>{pI.value=g.lat.toFixed(5)+', '+g.lon.toFixed(5);pShow();back()};
     bar.querySelector('button').onclick=()=>{PICK=null;back()};
   };
-  $('#nnS').onclick=async()=>{
-    const text=$('#nnN').value.trim();if(!text){alert('La note est vide.');return}
+  m.querySelector('#nnS').onclick=async()=>{
+    const text=m.querySelector('#nnN').value.trim();if(!text){alert('La note est vide.');return}
     const pv=pI.value.trim();if(pv){const q=parseLL(pv);if(!q){alert('Position invalide. Format : 47.52, -3.05');return}n.lat=q.lat;n.lon=q.lon}else{n.lat=null;n.lon=null}
-    const tm=new Date($('#nnT').value).getTime();if(!isNaN(tm))n.t=tm;n.type=$('#nnY').value;n.text=text;n.edited=true;
+    const tm=new Date(m.querySelector('#nnT').value).getTime();if(!isNaN(tm))n.t=tm;n.type=hid.value;n.text=text;n.edited=true;
     await db.put('notes',n);close();renderNotes();if(openTrip)try{showTrip(openTrip)}catch(_){}
   };
-  $('#nnD').onclick=()=>deleteNote(id,close);
+  m.querySelector('#nnD').onclick=()=>deleteNote(id,close);
 }
-let NPEND=[];
+/* saisie */
 function drawNPend(){
-  const el=$('#nPend');el.innerHTML=NPEND.map((f,i)=>`<div class="phw"><img class="ph" src="${f.u}" alt="Photo"><button data-px="${i}" aria-label="Retirer la photo">✕</button></div>`).join('');
+  const el=$('#nPend');el.innerHTML=NPEND.map((f,i)=>`<div class="phw npv"><img class="ph" src="${f.u}" alt="Photo"><button type="button" data-px="${i}" aria-label="Retirer la photo"><i>${ico('x')}</i></button></div>`).join('');
   el.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(NPEND[+b.dataset.px].u);NPEND.splice(+b.dataset.px,1);drawNPend()});
 }
 const nPick=ev=>{[...ev.target.files].forEach(f=>NPEND.push({f,u:URL.createObjectURL(f)}));ev.target.value='';drawNPend()};
 $('#nCam').onchange=nPick;$('#nGal').onchange=nPick;
 $('#nAdd').onclick=async()=>{
-  const text=$('#nText').value.trim();if(!text){alert('Écris d’abord ta note.');return}
-  const n={id:uid(),t:NOW(),type:$('#nType').value,text,trip:cur?.id||null,lat:fresh('lat')?D.lat:null,lon:fresh('lon')?D.lon:null};
+  const ta=$('#nText'),text=ta.value.trim(),er=$('#nErr');
+  if(!text){er.textContent=tr('Écris d’abord ta note.');ta.classList.remove('shake');void ta.offsetWidth;ta.classList.add('shake');ta.focus();return}
+  er.textContent='';
+  const n={id:uid(),t:NOW(),type:NOTE_TYPES[NSEL],text,trip:cur?.id||null,lat:fresh('lat')?D.lat:null,lon:fresh('lon')?D.lon:null},c=noteCtx();
+  if(Object.keys(c).length)n.ctx=c;
+  if(cfg.src==='demo')n.demo=true;
   await db.put('notes',n);
   if(NPEND.length){await addNotePhotos(n,NPEND.map(x=>x.f));NPEND.forEach(x=>URL.revokeObjectURL(x.u));NPEND=[];drawNPend()}
-  $('#nText').value='';renderNotes();
+  ta.value='';NNEW=n.id;NCO=false;hap('light');renderNotes();
 };
-
+$('#nText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#nAdd').click()}});
+$('#nText').addEventListener('input',()=>{$('#nErr').textContent=''});
+$('#nCompT').onclick=()=>nComp($('#nComp').classList.contains('shut'));
+{const q=$('#nQ'),x=$('#nQx');
+ q.oninput=()=>{NF.q=q.value;x.classList.toggle('hide',!q.value);renderNotes()};
+ x.onclick=()=>{q.value='';NF.q='';x.classList.add('hide');renderNotes();q.focus()};
+ $('#nFTrip').onchange=e=>{NF.trip=e.target.value;renderNotes()};
+ $('#nFPer').onchange=e=>{NF.per=e.target.value;renderNotes()};
+ $('#nFRst').onclick=nReset;
+ $('#nFbt').onclick=()=>{NFO=!NFO;$('#nFil').classList.toggle('fo',NFO);$('#nFbt').setAttribute('aria-expanded',NFO)};
+ nSelType(0);ntPills($('#nFTypes'),NF.types,nFiltTypes,{multi:1,count:1});}
+const nPh=()=>{$('#nText').placeholder=tr('Ex : Ris pris à 14h, vent 22 nœuds…')};nPh();
+window.addEventListener('langchange',()=>{nPh();if($('#v-notes').classList.contains('on')){try{nSelType(NSEL);renderNotes();noteTab(NT)}catch(e){}}});
 /* ---------- Statistiques ---------- */
 /* ---------- Statistiques : total, saison, mois, semaine, jour ---------- */
 const STAT={mode:null,anchor:null,sy:null,f:{type:'all',crew:'',demo:false}};
@@ -12580,7 +13149,7 @@ const HELP=[
    ["La polaire apprise garde, pour chaque case vent × angle, le 90ᵉ centile des vitesses mesurées sous voiles (30 échantillons par case par défaut). « Utiliser la polaire apprise » la mélange avec l'ancienne, que « Revenir à la polaire précédente » restaure ; « Analyser mes trajets enregistrés » apprend des trajets déjà faits.","De geleerde polaire bewaart per vak wind × hoek het 90e percentiel van de onder zeil gemeten snelheden (standaard 30 monsters per vak). “De geleerde polaire gebruiken” mengt haar met de oude, die “Terug naar de vorige polaire” herstelt; “Mijn opgeslagen reizen analyseren” leert van reeds gevaren trajecten.","The learned polar keeps, for each wind × angle cell, the 90th percentile of speeds measured under sail (30 samples per cell by default). “Use the learned polar” blends it with the old one, which “Back to the previous polar” restores; “Analyse my recorded trips” learns from trips already made.","Die gelernte Polare behält je Feld Wind × Winkel das 90. Perzentil der unter Segeln gemessenen Geschwindigkeiten (standardmäßig 30 Messwerte je Feld). „Gelernte Polare verwenden“ mischt sie mit der alten, die „Zur vorherigen Polare zurück“ wiederherstellt; „Meine gespeicherten Fahrten analysieren“ lernt aus bereits gefahrenen Fahrten.","La polar aprendida guarda, para cada casilla viento × ángulo, el percentil 90 de las velocidades medidas a vela (30 muestras por casilla por defecto). «Usar la polar aprendida» la mezcla con la anterior, que «Volver a la polar anterior» restaura; «Analizar mis viajes guardados» aprende de los trayectos ya hechos."],
    ["Rien n'est appris en démo ni au moteur. Un speedomètre mal étalonné donnera une polaire fausse : c'est une aide à la décision.","In de demo en onder motor wordt niets geleerd. Een slecht gekalibreerd log geeft een foute polaire: het is een beslissingshulp.","Nothing is learned in demo mode or under engine. A badly calibrated speed log will give a wrong polar: it is a decision aid.","In der Demo und unter Motor wird nichts gelernt. Ein schlecht kalibriertes Log liefert eine falsche Polare: sie ist eine Entscheidungshilfe.","No se aprende nada en la demo ni a motor. Una corredera mal calibrada dará una polar falsa: es una ayuda a la decisión."]]],
  [["Notes, Stats, check-lists et entretien","Notities, statistieken, checklists en onderhoud","Notes, Stats, checklists and maintenance","Notizen, Statistik, Checklisten und Wartung","Notas, estadísticas, listas de comprobación y mantenimiento"],
-  [["« Notes » : bloc-notes avec un type, une photo et la position et l'heure ajoutées automatiquement. Check-lists prêtes à l'emploi (avant le départ, à l'arrivée, contrôles réguliers). Entretien : chaque intervention avec sa prochaine échéance en mois, jours ou heures moteur ; l'interrupteur 🔔 active les rappels.","“Notities”: notitieblok met een type, een foto en automatisch toegevoegde positie en tijd. Kant-en-klare checklists (voor vertrek, bij aankomst, regelmatige controles). Onderhoud: elke ingreep met de volgende termijn in maanden, dagen of motoruren; met de schakelaar 🔔 zet je herinneringen aan.","“Notes”: a notepad with a type, a photo and the position and time added automatically. Ready-made checklists (before departure, on arrival, regular checks). Maintenance: each job with its next due date in months, days or engine hours; the 🔔 switch turns reminders on.","„Notizen“: Notizblock mit Typ, Foto und automatisch ergänzter Position und Uhrzeit. Fertige Checklisten (vor dem Auslaufen, bei der Ankunft, regelmäßige Kontrollen). Wartung: jede Arbeit mit ihrem nächsten Termin in Monaten, Tagen oder Motorstunden; der Schalter 🔔 aktiviert Erinnerungen.","«Notas»: bloc de notas con un tipo, una foto y la posición y la hora añadidas automáticamente. Listas de comprobación listas para usar (antes de salir, al llegar, controles regulares). Mantenimiento: cada intervención con su próximo vencimiento en meses, días u horas de motor; el interruptor 🔔 activa los recordatorios."],
+  [["« Notes » : journal illustré. Choisis un type (pastilles colorées), écris, ajoute des photos : l’heure et la position sont notées toutes seules, avec le cap, la vitesse, le vent, la profondeur et le baromètre quand ces mesures sont à jour (sinon rien n’est affiché ni inventé). Le fil est classé par jour et par trajet ; recherche, filtres par type, trajet et période, épingle pour garder une note en tête. Check-lists prêtes à l’emploi avec anneau de progression (avant le départ, à l’arrivée, contrôles réguliers). Entretien : une carte par opération avec jauge d’échéance (vert, orange, rouge) en mois, jours ou heures moteur, « Fait aujourd’hui » et historique ; l’interrupteur 🔔 active les rappels.","“Notities”: geïllustreerd logboek. Kies een type (gekleurde knoppen), schrijf, voeg foto’s toe: tijd en positie worden vanzelf genoteerd, samen met koers, snelheid, wind, diepte en barometer als die metingen actueel zijn (anders wordt niets getoond of verzonnen). De tijdlijn is per dag en per traject gegroepeerd; zoeken, filters op type, traject en periode, vastpinnen om een notitie bovenaan te houden. Kant-en-klare checklists met voortgangsring (voor vertrek, bij aankomst, regelmatige controles). Onderhoud: een kaart per werkzaamheid met termijnmeter (groen, oranje, rood) in maanden, dagen of motoruren, “Vandaag gedaan” en historie; met de schakelaar 🔔 zet je herinneringen aan.","“Notes”: an illustrated journal. Pick a type (coloured buttons), write, add photos: the time and position are recorded automatically, with heading, speed, wind, depth and barometer when those readings are current (otherwise nothing is shown or invented). The timeline is grouped by day and by trip; search, filters by type, trip and period, and a pin to keep a note at the top. Ready-made checklists with a progress ring (before departure, on arrival, regular checks). Maintenance: one card per job with a due gauge (green, orange, red) in months, days or engine hours, “Done today” and history; the 🔔 switch turns reminders on.","„Notizen“: illustriertes Journal. Wähle einen Typ (farbige Schaltflächen), schreibe, füge Fotos hinzu: Uhrzeit und Position werden automatisch erfasst, dazu Kurs, Fahrt, Wind, Tiefe und Barometer, wenn diese Messwerte aktuell sind (sonst wird nichts angezeigt oder erfunden). Die Zeitleiste ist nach Tag und Törn gegliedert; Suche, Filter nach Typ, Törn und Zeitraum, Anheften hält eine Notiz oben. Fertige Checklisten mit Fortschrittsring (vor dem Auslaufen, bei der Ankunft, regelmäßige Kontrollen). Wartung: eine Karte je Arbeit mit Fälligkeitsanzeige (grün, orange, rot) in Monaten, Tagen oder Motorstunden, „Heute erledigt“ und Verlauf; der Schalter 🔔 aktiviert Erinnerungen.","«Notas»: diario ilustrado. Elige un tipo (botones de colores), escribe, añade fotos: la hora y la posición se anotan solas, con rumbo, velocidad, viento, profundidad y barómetro cuando esas medidas están al día (si no, no se muestra ni se inventa nada). La cronología se agrupa por día y por travesía; búsqueda, filtros por tipo, travesía y periodo, y una chincheta para dejar una nota arriba. Listas de control listas para usar con anillo de progreso (antes de salir, al llegar, controles regulares). Mantenimiento: una tarjeta por operación con indicador de vencimiento (verde, naranja, rojo) en meses, días u horas de motor, «Hecho hoy» e historial; el interruptor 🔔 activa los recordatorios."],
    ["« Stats » : choisis Total, Saison, Mois, Semaine ou Jour (‹ › pour naviguer), filtre par type de navigation (voile, mixte, moteur) ou par équipage. La saison va du 1er avril au 31 octobre par défaut. Les trajets de démonstration sont exclus.","“Statistieken”: kies Totaal, Seizoen, Maand, Week of Dag (‹ › om te bladeren), filter op soort vaart (zeil, gemengd, motor) of op bemanning. Het seizoen loopt standaard van 1 april tot 31 oktober. Demotrajecten worden uitgesloten.","“Stats”: pick Total, Season, Month, Week or Day (‹ › to browse), filter by sailing type (sail, mixed, engine) or by crew. The season runs from 1 April to 31 October by default. Demo trips are excluded.","„Statistik“: wähle Gesamt, Saison, Monat, Woche oder Tag (‹ › zum Blättern), filtere nach Fahrtart (Segel, gemischt, Motor) oder nach Crew. Die Saison läuft standardmäßig vom 1. April bis 31. Oktober. Demo-Fahrten sind ausgeschlossen.","«Estadísticas»: elige Total, Temporada, Mes, Semana o Día (‹ › para navegar), filtra por tipo de navegación (vela, mixta, motor) o por tripulación. La temporada va por defecto del 1 de abril al 31 de octubre. Los trayectos de demostración se excluyen."]]],
  [["Réglages et connexion au bateau","Instellingen en verbinding met de boot","Settings and boat connection","Einstellungen und Verbindung zum Boot","Ajustes y conexión con el barco"],
   [["Dans « Réglages › Bateau et connexion », choisis la « Source de données » : YDWG-02 direct (Wi-Fi du boîtier Yacht Devices, adresse 192.168.4.1, port 1456) dans l'appli Android et l'appli Mac, Signal K, ou démo pour essayer sans bateau. Rejoins d'abord le Wi-Fi du boîtier ; les pastilles en haut passent au vert quand des trames arrivent.","Kies in “Instellingen › Boot en verbinding” de “Gegevensbron”: YDWG-02 direct (wifi van de Yacht Devices-gateway, adres 192.168.4.1, poort 1456) in de Android- en de Mac-app, Signal K, of demo om zonder boot te proberen. Maak eerst verbinding met het wifi van de gateway; de bolletjes bovenaan worden groen zodra er gegevens binnenkomen.","In “Settings › Boat and connection”, choose the “Data source”: YDWG-02 direct (Yacht Devices gateway Wi-Fi, address 192.168.4.1, port 1456) in the Android and Mac apps, Signal K, or demo to try without a boat. Join the gateway's Wi-Fi first; the dots at the top turn green when frames arrive.","Wähle unter „Einstellungen › Boot und Verbindung“ die „Datenquelle“: YDWG-02 direkt (WLAN des Yacht-Devices-Gateways, Adresse 192.168.4.1, Port 1456) in der Android- und der Mac-App, Signal K oder Demo zum Ausprobieren ohne Boot. Tritt zuerst dem WLAN des Gateways bei; die Punkte oben werden grün, sobald Daten ankommen.","En «Ajustes › Barco y conexión», elige la «Fuente de datos»: YDWG-02 directo (Wi-Fi de la pasarela Yacht Devices, dirección 192.168.4.1, puerto 1456) en la aplicación Android y en la de Mac, Signal K, o demo para probar sin barco. Conéctate primero al Wi-Fi de la pasarela; los indicadores de arriba pasan a verde cuando llegan tramas."],
@@ -14273,35 +14842,55 @@ function dueState(every,last,now){   // -> {st:'ok'|'soon'|'late'|'never', txt, 
   const at=every.u==='m'?addMonths(last.t,every.n):last.t+every.n*DAY,d=(at-now)/DAY;
   return{st:d<=0?'late':d<=Math.max(2,every.n*0.1)?'soon':'ok',txt:d<=0?tr('En retard de')+' '+Math.ceil(-d)+' '+tr('j'):tr('Dans')+' '+Math.ceil(d)+' '+tr('j'),at}
 }
-const ckCol={ok:'#34d27b',soon:'#ffb224',late:'#ff5a4d',never:'#8a9aa0'};
+const ckCol={ok:'var(--ok)',soon:'var(--warn)',late:'var(--bad)',never:'var(--mut)'};
 const ckModal=(html,setup)=>{const m=document.createElement('div');m.className='modal';m.innerHTML='<div role="dialog">'+html+'</div>';document.body.appendChild(m);let dn=false;m.addEventListener('pointerdown',e=>{dn=e.target===m});m.onclick=e=>{if(e.target===m&&dn)m.remove();dn=false};setup(m,()=>m.remove());return m};
 let NT='notes';
+function nUpdCnt(){   // compteurs des onglets internes (Notes : mis à jour par renderNotes)
+  const c=$('#nCtC'),m=$('#nCtM');if(!c||!m)return;
+  c.textContent=CHKS.lists.length||'';
+  const late=mnLatest().map(mnDue).filter(d=>d&&d.st==='late').length;
+  m.textContent=late||MNT.length||'';m.classList.toggle('bad',late>0);m.title=late?tr('En retard')+' : '+late:'';
+}
 function noteTab(v){NT=v;$('#nTabNotes').classList.toggle('hide',v!=='notes');$('#nTabChk').classList.toggle('hide',v!=='chk');$('#nTabMnt').classList.toggle('hide',v!=='mnt');
-  $$('#nSubs [data-nt]').forEach(b=>b.classList.toggle('on',b.dataset.nt===v));if(v==='chk')ckRender();if(v==='mnt')mnRender()}
+  $$('#nSubs [data-nt]').forEach(b=>{const on=b.dataset.nt===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(v==='chk')ckRender();if(v==='mnt')mnRender();nUpdCnt()}
 $$('#nSubs [data-nt]').forEach(b=>b.onclick=()=>noteTab(b.dataset.nt));
+const dueFrac=(every,last,now)=>{   // part du délai écoulée (0 = juste fait, 1 = échéance), null si inconnue
+  if(!every||!last)return null;
+  if(every.u==='h'){const cur=engLast();return last.h==null||cur==null?null:(cur-last.h)/every.n}
+  const at=every.u==='m'?addMonths(last.t,every.n):last.t+every.n*DAY;return(now-last.t)/(at-last.t)};
+const dueGauge=(st,f)=>f==null||st==='never'?'':`<div class="ckg" aria-hidden="true"><u style="width:${Math.max(4,Math.min(100,Math.round(f*100)))}%;background:${ckCol[st]}"></u></div>`;
+function ckRing(frac,txt,col,lab){
+  const r=23,C=2*Math.PI*r,f=Math.max(0,Math.min(1,frac||0));
+  return`<svg class="ckring" viewBox="0 0 60 60" role="img" aria-label="${esc(lab||txt)}"><circle cx="30" cy="30" r="${r}" class="rt"/><circle cx="30" cy="30" r="${r}" class="rp" transform="rotate(-90 30 30)" style="stroke:${col};stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}"/><text x="30" y="35" text-anchor="middle">${esc(txt)}</text></svg>`;
+}
 /* -- Check-lists -- */
 function ckRender(){
   const now=NOW(),el=$('#nTabChk');
-  let h=`<div class="card"><label class="ckrow"><input type="checkbox" id="ckNotif" ${CHKS.notif?'checked':''} style="width:auto"> <span>🔔 ${tr('Me rappeler les échéances et les check-lists (notifications)')}</span></label><div class="mut" id="ckNotifMsg" style="margin-top:4px"></div></div>`;
+  let h=`<div class="card cknotif"><label class="ckrow"><i data-ico="bell"></i><span>${tr('Me rappeler les échéances et les check-lists (notifications)')}</span><input type="checkbox" id="ckNotif" ${CHKS.notif?'checked':''} style="width:auto"></label><div class="mut" id="ckNotifMsg" style="margin-top:4px"></div></div><div class="ckgrid">`;
   CHKS.lists.forEach(l=>{
-    const per=l.items.some(i=>i.every),tot=l.items.length,dn=l.items.filter(i=>!i.every&&i.done).length,nOne=l.items.filter(i=>!i.every).length;
-    h+=`<div class="card ckl" data-l="${l.id}"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 18px var(--num)">${esc(ckListName(l))}</b><span class="mut">${nOne?dn+' / '+nOne:''}</span></div>`;
-    if(nOne){h+=`<div class="wbar" style="height:6px;margin:6px 0"><u style="width:${nOne?Math.round(dn/nOne*100):0}%;background:var(--acc)"></u></div>`}
+    const tot=l.items.length,one=l.items.filter(i=>!i.every),nOne=one.length,dn=one.filter(i=>i.done).length,per=l.items.filter(i=>i.every);
+    const ds=per.map(i=>dueState(i.every,i.last,now)),okN=ds.filter(d=>d&&d.st==='ok').length,lateN=ds.filter(d=>d&&d.st==='late').length,soonN=ds.filter(d=>d&&d.st==='soon').length;
+    const fin=nOne>0&&dn===nOne,perOnly=!nOne&&per.length>0;
+    const frac=nOne?dn/nOne:per.length?okN/per.length:0;
+    const col=nOne?(fin?'var(--ok)':'var(--acc)'):(lateN?ckCol.late:soonN?ckCol.soon:ckCol.ok);
+    const sub=nOne?`${dn} / ${nOne} ${tr('points')}`:per.length?(lateN?lateN+' '+tr('en retard'):soonN?soonN+' '+tr('bientôt'):okN+' / '+per.length+' '+tr('à jour')):tr('Liste vide');
+    h+=`<div class="card ckl ckcard${fin?' fin':''}" data-l="${l.id}"><div class="ckhd">${ckRing(frac,nOne?Math.round(frac*100)+'%':per.length?okN+'/'+per.length:'0',col,sub)}<div class="ckhm"><b data-notr>${esc(ckListName(l))}</b><span class="mut">${esc(sub)}</span>${fin?`<span class="ckfin">${ico('check')}${tr('Terminée')}</span>`:''}</div><button type="button" class="nib" data-ren="${l.id}" aria-label="${tr('Renommer la liste')}">${ico('edit')}</button></div>`;
+    if(!tot)h+=`<div class="mut ckempty">${tr('Aucun point : ajoute le premier.')}</div>`;
     l.items.forEach(i=>{
-      const ds=dueState(i.every,i.last,now);
-      h+=`<div class="ckit" data-i="${i.id}">`+(i.every
-        ?`<button class="b sec ckdone" data-done="${i.id}" aria-label="${tr('Fait')}">✓</button>`
-        :`<input type="checkbox" data-chk="${i.id}" ${i.done?'checked':''} aria-label="${tr('Fait')}">`)
-        +`<div class="ckt" data-edit="${i.id}"><span${i.done&&!i.every?' style="text-decoration:line-through;opacity:.6"':''}>${esc(ckText(i))}</span>`
-        +(ds?`<small style="color:${ckCol[ds.st]}">● ${ds.txt}${i.last?' · '+tr('fait le')+' '+fmtD(i.last.t)+(i.last.h!=null?' ('+Math.round(i.last.h)+' h)':''):''}</small>`:'')+`</div></div>`});
-    h+=`<div class="row" style="margin-top:8px"><button class="b sec" data-add="${l.id}">＋ ${tr('Ajouter un point')}</button>${nOne?`<button class="b sec" data-reset="${l.id}">${tr('Tout décocher')}</button>`:''}<button class="b sec" data-ren="${l.id}">✎</button></div></div>`;
+      const d=dueState(i.every,i.last,now),f=d?dueFrac(i.every,i.last,now):null,dn1=i.done&&!i.every;
+      h+=`<div class="ckit${dn1?' dn':''}${d?' per':''}" data-i="${i.id}">`+(i.every
+        ?`<button type="button" class="ckdn" data-done="${i.id}" aria-label="${tr('Fait')}">${ico('check')}</button>`
+        :`<div class="ckcb"><input type="checkbox" data-chk="${i.id}" ${i.done?'checked':''} aria-label="${tr('Fait')}"><span class="bx">${ico('check')}</span></div>`)
+        +`<div class="ckt" data-edit="${i.id}"><span class="ckx" data-notr>${esc(ckText(i))}</span>`
+        +(d?dueGauge(d.st,f)+`<small style="color:${ckCol[d.st]}">${d.txt}${i.last?' · '+tr('fait le')+' '+fmtD(i.last.t)+(i.last.h!=null?' ('+Math.round(i.last.h)+' h)':''):''}</small>`:'')+`</div></div>`});
+    h+=`<div class="row ckft"><button type="button" class="b sec" data-add="${l.id}">${ico('plus')}<span>${tr('Ajouter un point')}</span></button>${nOne?`<button type="button" class="b${fin?'':' sec'}" data-reset="${l.id}">${ico('undo')}<span>${tr('Tout décocher')}</span></button>`:''}</div></div>`;
   });
-  h+=`<div class="row"><button class="b sec" id="ckNewList">＋ ${tr('Nouvelle liste')}</button><button class="b sec" id="ckRestore">${tr('Remettre les listes par défaut')}</button></div>`;
-  el.innerHTML=h;
+  h+=`</div><div class="row ckbot"><button type="button" class="b sec" id="ckNewList">${ico('plus')}<span>${tr('Nouvelle liste')}</span></button><button type="button" class="b sec" id="ckRestore">${tr('Remettre les listes par défaut')}</button></div>`;
+  el.innerHTML=h;$$('#nTabChk i[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico)});
   $('#ckNotif').onchange=async e=>{const on=e.target.checked;if(on){const ok=await ckPerm();if(!ok){e.target.checked=false;$('#ckNotifMsg').textContent=tr('Notifications refusées : autorise-les dans les réglages du téléphone.');return}}CHKS.notif=on;ckSave();ckRender()};
   $('#ckNotifMsg').textContent=CHKS.notif?tr('Actif : rappels des échéances, et invite à la check-list au départ et à l\'arrivée.'):'';
   const find=id=>{for(const l of CHKS.lists){const i=l.items.find(x=>x.id===id);if(i)return[l,i]}return[]};
-  el.querySelectorAll('[data-chk]').forEach(c=>c.onchange=()=>{const[,i]=find(c.dataset.chk);i.done=c.checked;ckSave();ckRender()});
+  el.querySelectorAll('[data-chk]').forEach(c=>c.onchange=()=>{const[,i]=find(c.dataset.chk);i.done=c.checked;ckSave();const row=c.closest('.ckit');if(row)row.classList.toggle('dn',c.checked);hap('light');setTimeout(ckRender,260)});
   el.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{const[,i]=find(b.dataset.done);i.last={t:NOW(),h:engNow()};ckSave();ckRender();hap('light')});
   el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>ckEditItem(b.dataset.edit));
   el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>ckEditItem(null,b.dataset.add));
@@ -14337,25 +14926,49 @@ function ckEditList(id){
   });
 }
 /* -- Carnet d'entretien -- */
-const MN_CAT=[['engine','⚙️','Moteur'],['rig','⛓','Gréement'],['sail','⛵','Voiles'],['hull','🛥','Coque'],['elec','🔋','Électricité'],['safety','🛟','Sécurité'],['plumb','🚰','Eau / plomberie'],['tender','🚣','Annexe'],['other','📝','Autre']];
+const MN_CAT=[['engine','gear','Moteur'],['rig','rig','Gréement'],['sail','sail','Voiles'],['hull','hull','Coque'],['elec','bolt','Électricité'],['safety','buoy','Sécurité'],['plumb','drop','Eau / plomberie'],['tender','dinghy','Annexe'],['other','mark','Autre']];
 const MN_SUG=['Vidange moteur','Filtre à huile','Filtre à gazole','Courroie','Turbine de pompe à eau de mer','Anodes','Hélice','Antifouling','Révision gréement','Révision des voiles','Batteries','Fusées de détresse','Extincteurs','Radeau de survie','Gilets gonflables','Winchs : graissage','Moteur hors-bord'];
 let MNF='all';
 const mnDue=m=>{if(!m.next)return null;const n=m.next;
   if(n.u==='h'){const cur=engLast();if(m.h==null)return{st:'ok',txt:tr('Tous les')+' '+n.n+' h'};if(cur==null)return{st:'ok',txt:tr('À')+' '+Math.round(m.h+n.n)+' h'};const left=m.h+n.n-cur;return{st:left<=0?'late':left<=n.n*0.1?'soon':'ok',txt:left<=0?tr('En retard de')+' '+Math.round(-left)+' h':tr('Dans')+' '+Math.round(left)+' h'}}
   return dueState({n:n.n,u:n.u},{t:m.t},NOW())};
 function mnLatest(){const by={};MNT.slice().sort((a,b)=>a.t-b.t).forEach(m=>{by[(m.title||'').toLowerCase()+'|'+m.cat]=m});return Object.values(by).filter(m=>m.next)}
+const mnFrac=m=>{const n=m.next;if(!n)return null;
+  if(n.u==='h'){const cur=engLast();return m.h==null||cur==null?null:(cur-m.h)/n.n}
+  const at=n.u==='m'?addMonths(m.t,n.n):m.t+n.n*DAY;return(NOW()-m.t)/(at-m.t)};
+const mnCat=k=>MN_CAT.find(c=>c[0]===k)||MN_CAT[8];
+const mnKey=m=>(m.title||'').toLowerCase()+'|'+m.cat;
+function mnHistory(id){
+  const m=MNT.find(x=>x.id===id);if(!m)return;
+  const L=MNT.filter(x=>mnKey(x)===mnKey(m)).sort((a,b)=>b.t-a.t);
+  ckModal(`<div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 20px var(--num)" data-notr>${esc(m.title)}</b><button class="b sec" id="mhX">${tr('Fermer')}</button></div><div class="mut" style="margin:4px 0 8px">${tr('Historique')} · ${L.length}</div>`+
+   L.map(x=>`<div class="mnhr" data-hid="${x.id}" role="button" tabindex="0"><b>${fmtD(x.t)}</b><span class="mut">${[x.h!=null?Math.round(x.h)+' h':'',x.cost?(+x.cost).toFixed(2)+' €':''].filter(Boolean).join(' · ')}</span>${x.note?`<div data-notr style="white-space:pre-line">${esc(x.note)}</div>`:''}</div>`).join(''),(w,close)=>{
+   w.querySelector('#mhX').onclick=close;w.querySelectorAll('[data-hid]').forEach(r=>{const go1=()=>{close();mnEdit(r.dataset.hid)};r.onclick=go1;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go1()}}})});
+}
 function mnRender(){
-  const el=$('#nTabMnt'),up=mnLatest().map(m=>({m,d:mnDue(m)})).filter(x=>x.d).sort((a,b)=>({late:0,soon:1,ok:2,never:3}[a.d.st]-{late:0,soon:1,ok:2,never:3}[b.d.st])||(a.d.at||1e15)-(b.d.at||1e15));
-  const cat=k=>MN_CAT.find(c=>c[0]===k)||MN_CAT[8],eh=engLast();
-  let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 18px var(--num)">${tr('À venir')}</b>${eh!=null?`<span class="mut">⚙️ ${Math.round(eh)} h</span>`:''}</div>`
-   +(up.length?up.map(({m,d})=>`<div class="ckit"><div class="ckt" data-me="${m.id}"><span>${cat(m.cat)[1]} ${esc(m.title)}</span><small style="color:${ckCol[d.st]}">● ${d.txt}</small></div></div>`).join(''):`<div class="mut">${tr('Aucune échéance : indique « prochaine échéance » en enregistrant une intervention.')}</div>`)+`</div>`;
-  h+=`<div class="row"><button class="b" id="mnAdd" style="flex:1">＋ ${tr('Nouvelle intervention')}</button><button class="b sec" id="mnXls">Excel</button></div>`;
-  h+=`<div id="helpSubs" style="padding:8px 0"><button class="hc${MNF==='all'?' on':''}" data-mf="all">${tr('Tout')}</button>${MN_CAT.map(c=>`<button class="hc${MNF===c[0]?' on':''}" data-mf="${c[0]}">${c[1]}</button>`).join('')}</div>`;
+  const el=$('#nTabMnt'),eh=engLast();
+  const ord={late:0,soon:1,ok:2,never:3};
+  const up=mnLatest().map(m=>({m,d:mnDue(m),f:mnFrac(m)})).filter(x=>x.d).sort((a,b)=>(ord[a.d.st]-ord[b.d.st])||(a.d.at||1e15)-(b.d.at||1e15));
+  const cn=s=>up.filter(x=>x.d.st===s).length;
+  let h=`<div class="mnsum"><div class="mst late"><b>${cn('late')}</b><span>${tr('En retard')}</span></div><div class="mst soon"><b>${cn('soon')}</b><span>${tr('Bientôt')}</span></div><div class="mst ok"><b>${cn('ok')}</b><span>${tr('À jour')}</span></div>${eh!=null?`<div class="mst eng"><b>${Math.round(eh)}<i> h</i></b><span>${ico('gear')}${tr('Moteur')}</span></div>`:''}</div>`;
+  h+=`<div class="row mnbar"><button type="button" class="b" id="mnAdd" style="flex:1">${ico('plus')}<span>${tr('Nouvelle intervention')}</span></button><button type="button" class="b sec" id="mnXls">Excel</button></div>`;
+  h+=`<div class="nlab mnh">${tr('À venir')}</div>`;
+  h+=up.length?`<div class="mnops">${up.map(({m,d,f})=>{const c=mnCat(m.cat),col=ckCol[d.st];
+    return`<div class="card mnop ${d.st}" data-opid="${m.id}"><div class="mnoh"><span class="mnic" style="--c:${col}">${ico(c[1])}</span><div class="mnom"><b data-notr data-me="${m.id}">${esc(m.title)}</b><span class="mut">${tr(c[2])}</span></div><span class="mnstate" style="color:${col}">${d.txt}</span></div>
+     ${dueGauge(d.st,f)||`<div class="ckg" aria-hidden="true"></div>`}
+     <div class="mut mnlast">${tr('Dernière fois')} : ${fmtD(m.t)}${m.h!=null?' · '+Math.round(m.h)+' h':''} · ${m.next?(m.next.u==='h'?tr('tous les')+' '+m.next.n+' h':tr('tous les')+' '+m.next.n+' '+({d:tr('j'),m:tr('mois')}[m.next.u])):''}</div>
+     <div class="row mnbt"><button type="button" class="b" data-mdone="${m.id}">${ico('check')}<span>${tr('Fait aujourd’hui')}</span></button><button type="button" class="b sec" data-mhist="${m.id}">${ico('hist')}<span>${tr('Historique')}</span></button></div></div>`}).join('')}</div>`
+   :`<div class="card mnempty"><svg viewBox="0 0 24 24" class="ni big" aria-hidden="true">${NI.wrench}</svg><div class="mut">${tr('Aucune échéance : indique « prochaine échéance » en enregistrant une intervention.')}</div></div>`;
+  h+=`<div class="nlab mnh">${tr('Interventions')}</div><div class="ntys mnf" role="group" aria-label="${tr('Catégorie')}"><button type="button" class="hc${MNF==='all'?' on':''}" data-mf="all">${tr('Tout')}</button>${MN_CAT.map(c=>`<button type="button" class="hc mnfc${MNF===c[0]?' on':''}" data-mf="${c[0]}" aria-label="${tr(c[2])}" title="${tr(c[2])}">${ico(c[1])}</button>`).join('')}</div>`;
   const L=MNT.filter(m=>MNF==='all'||m.cat===MNF).sort((a,b)=>b.t-a.t),tot=L.reduce((s,m)=>s+(+m.cost||0),0);
-  h+=L.length?L.map(m=>`<div class="card ckm" data-me="${m.id}"><div class="row" style="justify-content:space-between"><b>${cat(m.cat)[1]} ${esc(m.title)}</b><span class="mut">${fmtD(m.t)}</span></div>${m.note?`<div style="margin-top:4px;white-space:pre-line">${esc(m.note)}</div>`:''}<div class="mut" style="margin-top:4px">${[m.h!=null?'⚙️ '+Math.round(m.h)+' h':'',m.cost?(+m.cost).toFixed(2)+' €':'',m.next?'⏰ '+tr('tous les')+' '+m.next.n+' '+({d:tr('j'),m:tr('mois'),h:'h'}[m.next.u]):''].filter(Boolean).join(' · ')}</div></div>`).join('')+`<div class="mut" style="margin:6px 4px">${tr('Total')} : ${tot.toFixed(2)} €</div>`:`<div class="card mut">${tr('Aucune intervention enregistrée.')}</div>`;
+  h+=L.length?`<div class="card mnj">${L.map(m=>{const c=mnCat(m.cat);return`<div class="mnrow" data-me="${m.id}" role="button" tabindex="0"><span class="mnic" style="--c:var(--acc)">${ico(c[1])}</span><div class="mnrm"><div class="mnrt"><b data-notr>${esc(m.title)}</b><span class="mut">${fmtD(m.t)}</span></div>${m.note?`<div class="mnrn" data-notr>${esc(m.note)}</div>`:''}<div class="nchips">${[m.h!=null?`<span class="nchip">${ico('gear')}<b>${Math.round(m.h)} h</b></span>`:'',m.cost?`<span class="nchip"><b>${(+m.cost).toFixed(2)} €</b></span>`:'',m.next?`<span class="nchip">${ico('clock')}<span class="nck">${tr('tous les')}</span><b>${m.next.n} ${({d:tr('j'),m:tr('mois'),h:'h'}[m.next.u])}</b></span>`:''].join('')}</div></div></div>`}).join('')}<div class="mnt">${tr('Total')} : <b>${tot.toFixed(2)} €</b></div></div>`
+   :`<div class="card mut">${tr('Aucune intervention enregistrée.')}</div>`;
   el.innerHTML=h;
-  el.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>mnEdit(b.dataset.me));
+  el.querySelectorAll('[data-me]').forEach(b=>{b.onclick=()=>mnEdit(b.dataset.me);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mnEdit(b.dataset.me)}}});
   el.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{MNF=b.dataset.mf;mnRender()});
+  el.querySelectorAll('[data-mhist]').forEach(b=>b.onclick=()=>mnHistory(b.dataset.mhist));
+  el.querySelectorAll('[data-mdone]').forEach(b=>b.onclick=()=>{const m=MNT.find(x=>x.id===b.dataset.mdone);if(!m)return;
+    MNT.push({id:uid(),t:NOW(),cat:m.cat,title:m.title,note:'',h:engNow()!=null?Math.round(engNow()):null,cost:null,next:m.next?{n:m.next.n,u:m.next.u}:null});mnSave();mnRender();nUpdCnt();hap('light')});
   $('#mnAdd').onclick=()=>mnEdit(null);
   $('#mnXls').onclick=()=>downloadBin('entretien.xlsx',buildMntXlsx(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
@@ -14364,7 +14977,7 @@ function mnEdit(id){
   const m=id?MNT.find(x=>x.id===id):null,eh=engLast();
   ckModal(`<div class="row" style="justify-content:space-between"><b style="font:600 20px var(--num)">${tr(m?'Modifier l\'intervention':'Nouvelle intervention')}</b><button class="b sec" id="mnX">${tr('Fermer')}</button></div>
    <label>${tr('Date')}</label><input type="date" id="mnD" value="${toDateInput(m?m.t:NOW())}">
-   <label>${tr('Catégorie')}</label><select id="mnC">${MN_CAT.map(c=>`<option value="${c[0]}">${c[1]} ${tr(c[2])}</option>`).join('')}</select>
+   <label>${tr('Catégorie')}</label><select id="mnC">${MN_CAT.map(c=>`<option value="${c[0]}">${tr(c[2])}</option>`).join('')}</select>
    <label>${tr('Intervention')}</label><input id="mnT" list="mnSug" value="${esc(m?m.title:'')}" placeholder="${tr('Ex : vidange moteur')}"><datalist id="mnSug">${MN_SUG.map(s=>`<option value="${esc(tr(s))}">`).join('')}</datalist>
    <label>${tr('Détails')}</label><textarea id="mnN" rows="3" placeholder="${tr('Pièces, référence, fournisseur, remarques…')}">${esc(m?m.note||'':'')}</textarea>
    <div class="row"><div style="flex:1"><label>${tr('Heures moteur')}</label><input id="mnH" inputmode="decimal" value="${m?(m.h==null?'':m.h):(eh!=null?Math.round(eh):'')}"></div><div style="flex:1"><label>${tr('Coût')} (€)</label><input id="mnK" inputmode="decimal" value="${m&&m.cost?m.cost:''}"></div></div>
