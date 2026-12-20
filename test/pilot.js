@@ -310,11 +310,11 @@ const stubMac = withSend => `(()=>{const L={lines:[],status:[],stats:[]};window.
   await frames(); await pause(300); s = await st(P); assert.strictEqual(s.canTx, true); assert.strictEqual(s.addr, 204);
   await P.evaluate(() => { window.__tx.length = 0 });
   await click(P, '#apStby'); await pause(200);
-  let tx = await P.evaluate(() => window.__tx.join('')); const lines = tx.split('\r\n').filter(Boolean); assert.strictEqual(lines.length, 3);
+  let tx = await P.evaluate(() => window.__tx.join('')); const lines = tx.split('\r\n').filter(Boolean); assert.strictEqual(lines.length, 3); assert(lines.every(l => require('../mac/rawsend').LINE.test(l)), 'format RAW accepté par le filtre natif');
   const strip = l => l.toLowerCase().replace(/^(\S+) (\S\S)/, (m, id, c) => id + ' ' + (parseInt(c, 16) & 0x1f).toString(16).padStart(2, '0'));
   assert.deepStrictEqual(lines.map(strip), ORACLE.mode_standby.raw.map(strip)); assert(lines.every(l => /^0DEDCC00 /.test(l)) && /^0D/.test(lines[0])); ok('VEILLE sur YDWG : 3 lignes RAW « 0DEDCC00 … » identiques à l’oracle canboat (hors compteur de séquence), terminées par CR LF');
   await P.evaluate(() => { window.__tx.length = 0 }); await click(P, '[data-adj="10"]'); await pause(300);
-  tx = await P.evaluate(() => window.__tx.join('')); const kl = tx.split('\r\n').filter(Boolean); assert.strictEqual(kl.length, 4); assert.deepStrictEqual(kl.map(strip), ORACLE['key_+10'].raw.map(strip)); ok('+10 sur YDWG : 4 lignes RAW (touche 126720, fast-packet) identiques à l’oracle');
+  tx = await P.evaluate(() => window.__tx.join('')); const kl = tx.split('\r\n').filter(Boolean); assert.strictEqual(kl.length, 4); assert(kl.every(l => require('../mac/rawsend').LINE.test(l))); assert.deepStrictEqual(kl.map(strip), ORACLE['key_+10'].raw.map(strip)); ok('+10 sur YDWG : 4 lignes RAW (touche 126720, fast-packet) identiques à l’oracle');
   await pause(3200); s = await st(P); assert.strictEqual(s.orders.slice(-1)[0].status, 'ko'); ok('trames écrites mais le pilote ne change pas : « non confirmé » (l’écriture seule ne prouve rien)');
   await P.evaluate(() => { window.__tx.length = 0; __emit('lines', { data: '12:00:05.000 R 1CFF63CC 3B 9F 40 00 00 00 FF FF\n' }) }); await pause(200);
   await click(P, '[data-adj="1"]'); await pause(100); await P.evaluate(() => __emit('lines', { data: '12:00:06.000 R 1CFF50CC 3B 9F 00 FF FF 3F 54 FF\n' })); await pause(300);
