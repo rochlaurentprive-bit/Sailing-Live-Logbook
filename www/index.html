@@ -2464,6 +2464,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
       <div class="f"><label for="layLim">Zone des bascules de vent</label><select id="layLim"><option value="0">Masquée</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
       <div class="f"><label for="layLee">Dérive estimée au près (°)</label><input id="layLee" type="number" inputmode="numeric" min="0" max="20" step="1"></div>
       <label class="layck"><input type="checkbox" id="layCur" style="width:auto"> Corriger du courant mesuré (les laylines deviennent des routes fond)</label>
+      <label class="layck"><input type="checkbox" id="layOwn" style="width:auto"> Bords possibles depuis le bateau (les deux amures, en pointillés)</label>
     </div>
     <label>Longueur des lignes (minutes de navigation)</label><input id="lnMin" type="number" min="5" step="5">
   </div></details>
@@ -4161,8 +4162,15 @@ virer dans|overstag over|tack in|Wende in|virar en
 empanner dans|gijpen over|gybe in|Halse in|trasluchar en
 marque dans|merkteken over|mark in|Marke in|marca en
 marque sur ce bord|merkteken haalbaar op deze boeg|mark on this tack|Marke auf diesem Bug|marca en este bordo
+tribord amures|stuurboordboeg|starboard tack|Steuerbordbug|amura de estribor
+bâbord amures|bakboordboeg|port tack|Backbordbug|amura de babor
+marque visée|beoogde boei|target mark|Zielmarke|marca objetivo
+point|punt|point|Punkt|punto
+Bords possibles depuis le bateau (les deux amures, en pointillés)|Mogelijke slagen vanaf de boot (beide boegen, gestippeld)|Possible tacks from the boat (both tacks, dashed)|Mögliche Schläge vom Boot aus (beide Buge, gestrichelt)|Bordos posibles desde el barco (ambas amuras, a trazos)
 layline atteinte : tu peux virer|layline bereikt: je kunt overstag|layline reached: you can tack|Layline erreicht: du kannst wenden|layline alcanzada: puedes virar
 layline atteinte : tu peux empanner|layline bereikt: je kunt gijpen|layline reached: you can gybe|Layline erreicht: du kannst halsen|layline alcanzada: puedes trasluchar
+layline dépassée : vire, route directe sur la marque|layline voorbij: ga overstag, rechtstreeks naar de boei|layline overstood: tack, lay the mark directly|Layline überfahren: wenden, direkter Kurs zur Marke|layline rebasada: vira, rumbo directo a la marca
+layline dépassée : empanne, route directe sur la marque|layline voorbij: gijp, rechtstreeks naar de boei|layline overstood: gybe, lay the mark directly|Layline überfahren: halsen, direkter Kurs zur Marke|layline rebasada: trasluche, rumbo directo a la marca
 Angle des laylines|Hoek van de laylines|Layline angle|Layline-Winkel|Ángulo de las laylines
 Polaire (meilleur gain au vent)|Polaire (beste VMG)|Polar (best VMG)|Polare (bestes VMG)|Polar (mejor VMG)
 Angle réel du bord en cours|Werkelijke hoek van de huidige boeg|Actual angle of the current tack|Tatsächlicher Winkel des aktuellen Bugs|Ángulo real del bordo actual
@@ -9193,7 +9201,11 @@ function layCalc(w,cur,pos,T,o,dev){
     const S={a,b,onS,d1,d2,t1:d1/g1.sp*60,t2:d2/g2.sp*60};
     if(d1>0.02&&d2>0.02){S.state='tack';S.tack={lat:pos.lat+g1.u.y*d1/60,lon:pos.lon+g1.u.x*d1/60/Math.cos(pos.lat*D2R)};S.total=S.t1+S.t2}
     else if(d1>0.02&&d2<=0.02){S.state='fetch';S.total=dist/g1.sp*60}      // la marque passe sur ce bord
-    else if(d1<=0.02&&d2>0.02){S.state='now';S.total=S.t2}                 // layline atteinte ou dépassée
+    else if(d1<=0.02&&d2>0.02){S.state='now';S.total=S.t2;                 // layline atteinte…
+      if(d1<-0.05){   // …ou DÉPASSÉE : après le virement on ne remonte plus au plus près, on fait route directe sur la marque, plus abattu ; la durée se calcule sur cette route (et non sur d2, faux dans ce cas)
+        const aD=Math.abs(angD(brgT,w.twd));let vD=sailSpeed(cfg.cruise||6,w.tws,aD);if(!(vD>0.3))vD=Math.max(0.5,g2.sp);
+        const cD=C.x*Math.sin(brgT*D2R)+C.y*Math.cos(brgT*D2R);S.over=-d1;S.total=dist/Math.max(0.5,vD+cD)*60;
+        if((angD(w.twd,brgT)>=0)===onS){S.state='fetch';S.direct=1}}}   // la route directe se fait sur l'amure actuelle : pas de virement à faire, il suffit d'abattre vers la marque
     else S.state='none';
     R.sol=S}
   return R;
@@ -9224,7 +9236,7 @@ function layNow(){
   if(R.sol){const S=R.sol;
     if(S.state==='tack'){S.txtTack=tr(R.mkUp?'virer dans':'empanner dans')+' '+layMin(S.t1)+' · '+S.d1.toFixed(1)+' NM';S.txtMark=tr('marque dans')+' '+layMin(S.total)}
     else if(S.state==='fetch')S.txtMark=tr('marque sur ce bord')+' · '+layMin(S.total);
-    else if(S.state==='now')S.txtMark=tr(R.mkUp?'layline atteinte : tu peux virer':'layline atteinte : tu peux empanner')+' · '+layMin(S.total)}
+    else if(S.state==='now')S.txtMark=(S.over?tr(R.mkUp?'layline dépassée : vire, route directe sur la marque':'layline dépassée : empanne, route directe sur la marque'):tr(R.mkUp?'layline atteinte : tu peux virer':'layline atteinte : tu peux empanner'))+' · '+layMin(S.total)}
   return R;
 }
 setInterval(layFeed,1000);
@@ -9242,14 +9254,25 @@ function mapNav(g,P,W,H){
       const col={s:'#3ddc97',p:'#ff6b5d'},Ln=Math.max(2,L*3),nm=(o,v,k)=>({lat:o.lat+v.y*k/60,lon:o.lon+v.x*k/60/Math.cos(o.lat*D2R)});
       const poly=(pts,c)=>{g.save();g.fillStyle=c;g.globalAlpha=.14;g.beginPath();pts.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.restore()};
       // depuis le bateau : les deux bords de l'allure en cours (près ou portant)
-      [['s',col.s],['p',col.p]].forEach(([k,c])=>seg(pos,nm(pos,R.own[k].u,Ln),c,1.6,[10,7],.8));
-      txt(nm(pos,R.own.s.u,Ln),tr(R.ownUp?'près':'portant')+' '+Math.round(R.ownAng)+'°','#3ddc97');
+      /* étiquette toujours lisible : fond sombre, jamais hors de la carte */
+      const tag=(a,t,c,dy)=>{let[x,y]=P(a);y+=dy||0;g.save();g.font='600 11px system-ui';const w=g.measureText(t).width+12;x=Math.max(w/2+6,Math.min(W-w/2-6,x));y=Math.max(18,Math.min(H-28,y));
+        g.fillStyle='rgba(10,29,46,.82)';g.beginPath();if(g.roundRect)g.roundRect(x-w/2,y-10,w,19,9);else g.rect(x-w/2,y-10,w,19);g.fill();g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y);g.restore()};
+      /* point d'étiquette le long d'un segment : le plus loin possible du départ tout en restant dans la carte (sinon pas d'étiquette) */
+      const inV=q=>{const[x,y]=P(q);return x>70&&x<W-70&&y>58&&y<H-46};
+      const along=(o,u,len,sg)=>{for(let f=.62;f>=.08;f-=.06){const q=nm(o,u,sg*len*f);if(inV(q))return q}return null};
+      const tagL=(o,u,len,sg,t,c)=>{const q=along(o,u,len,sg);if(q)tag(q,t,c)};
+      if(cfg.layOwn!==false){   // les deux bords possibles DEPUIS LE BATEAU (routes fond de chaque amure, à l'allure en cours)
+        [['s',col.s],['p',col.p]].forEach(([k,c])=>seg(pos,nm(pos,R.own[k].u,Ln),c,1.6,[10,7],.8));
+        const al=tr(R.ownUp?'près':'portant')+' '+Math.round(R.ownAng)+'°';
+        tagL(pos,R.own.s.u,Ln,1,tr('tribord amures')+' · '+al+' · '+aT(R.own.s.hdg),col.s);tagL(pos,R.own.p.u,Ln,1,tr('bâbord amures')+' · '+al+' · '+aT(R.own.p.hdg),col.p)}
       if(R.T){
         const T=R.T;
         if(R.lim)[['s',col.s],['p',col.p]].forEach(([k,c])=>poly([T,nm(T,R.lim[k][0],-Ln),nm(T,R.lim[k][1],-Ln)],c));
         [['s',col.s],['p',col.p]].forEach(([k,c])=>seg(T,nm(T,R.mk[k].u,-Ln),c,2.2,null,.9));
-        txt(nm(T,R.mk.s.u,-Ln*0.9),tr('layline tribord'),'#3ddc97');txt(nm(T,R.mk.p.u,-Ln*0.9),tr('layline bâbord'),'#ff6b5d');
-        if(R.sol&&R.sol.tack){const q=R.sol.tack,[x,y]=P(q);g.save();g.fillStyle='#fff';g.strokeStyle='#0A1D2E';g.lineWidth=2;g.beginPath();g.arc(x,y,5,0,6.3);g.fill();g.stroke();g.restore();txt(q,R.sol.txtTack,'#fff')}
+        tagL(T,R.mk.s.u,Ln,-1,tr('layline tribord'),col.s);tagL(T,R.mk.p.u,Ln,-1,tr('layline bâbord'),col.p);
+        {const[x,y]=P(T);g.save();g.strokeStyle='#fff';g.lineWidth=2;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=3;g.beginPath();g.arc(x,y,9,0,6.3);g.stroke();g.setLineDash([3,3]);g.beginPath();g.arc(x,y,14,0,6.3);g.stroke();g.restore();   // la marque d'où partent les laylines
+          if(inV(T)||(x>20&&x<W-20&&y>40&&y<H-20))tag(T,tr('marque visée')+(T.i!=null&&T.n?' · '+tr('point')+' '+(T.i+1)+'/'+T.n:''),'#fff',-28)}
+        if(R.sol&&R.sol.tack){const q=R.sol.tack,[x,y]=P(q);g.save();g.fillStyle='#fff';g.strokeStyle='#0A1D2E';g.lineWidth=2;g.beginPath();g.arc(x,y,5,0,6.3);g.fill();g.stroke();g.restore();tag(q,R.sol.txtTack,'#fff',20)}
         if(R.sol&&R.sol.txtMark){const[x,y]=P(T);g.save();g.font='600 12px system-ui';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4;g.textAlign='center';g.fillText(R.sol.txtMark,x,y+18);g.restore()}
       }
     }
@@ -9585,7 +9608,7 @@ $('#fxPlay').onclick=()=>{
 };
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-a';
+const APP_VERSION='4.0',APP_BUILD='40.2-d';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -11877,10 +11900,10 @@ function loadSettings(){
 }
 ['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).onchange=e=>{cfg[k]=e.target.checked;saveCfg();scheduleDraw()});$('#sNoGo').onchange=e=>{cfg.noGo=Math.max(0,Math.min(80,+e.target.value||0));e.target.value=cfg.noGo;saveCfg();try{updDials()}catch(_){}};
 $('#lnMin').onchange=e=>{cfg.lnMin=Math.max(5,+e.target.value||30);saveCfg();scheduleDraw()};
-(()=>{const sync=()=>{const o=layCfg();$('#layMode').value=o.mode;$('#layUp').value=o.up;$('#layDn').value=o.dn;$('#layF').value=o.f;$('#layLim').value=o.lim;$('#layLee').value=o.lee;$('#layCur').checked=o.cur;
+(()=>{const sync=()=>{const o=layCfg();$('#layMode').value=o.mode;$('#layUp').value=o.up;$('#layDn').value=o.dn;$('#layF').value=o.f;$('#layLim').value=o.lim;$('#layLee').value=o.lee;$('#layCur').checked=o.cur;$('#layOwn').checked=cfg.layOwn!==false;
     $$('#layCfg .laym').forEach(e=>e.classList.toggle('hide',o.mode!=='manual'));$('#layCfg').classList.toggle('hide',cfg.lnLay===false)};
   [['layMode','layMode',v=>v],['layUp','layUp',v=>+v],['layDn','layDn',v=>+v],['layF','layF',v=>+v],['layLim','layLim',v=>+v],['layLee','layLee',v=>+v]].forEach(([id,k,f])=>$('#'+id).addEventListener('change',e=>{cfg[k]=f(e.target.value);saveCfg();sync();scheduleDraw()}));
-  $('#layCur').addEventListener('change',e=>{cfg.layCur=e.target.checked;saveCfg();scheduleDraw()});$('#lnLay').addEventListener('change',()=>setTimeout(sync,0));
+  $('#layCur').addEventListener('change',e=>{cfg.layCur=e.target.checked;saveCfg();scheduleDraw()});$('#layOwn').addEventListener('change',e=>{cfg.layOwn=e.target.checked;saveCfg();scheduleDraw()});$('#lnLay').addEventListener('change',()=>setTimeout(sync,0));
   try{GOX.push(v=>{if(v==='set'||v==='map')sync()})}catch(e){}sync()})();
 {let so={};try{so=JSON.parse(localStorage.getItem('setOpen')||'{}')}catch(e){}
   $$('#v-set details.sg').forEach(d=>{if(so[d.dataset.g])d.open=true;d.addEventListener('toggle',()=>{so[d.dataset.g]=d.open;try{localStorage.setItem('setOpen',JSON.stringify(so))}catch(e){}})});
@@ -20169,12 +20192,22 @@ function reveal(){
   const margin=24;
   /* si le clavier ne réduit pas la fenêtre (Android sans resize), on suppose ~42 % de l'écran */
   const visBottom=top+vh-(h>50?0:Math.round(window.innerHeight*.42))-margin;
-  if(r.bottom>visBottom||r.top<top+margin){
-    try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){e.scrollIntoView()}
-    /* dernier recours : décaler le conteneur défilant le plus proche */
-    setTimeout(()=>{const r2=e.getBoundingClientRect();if(r2.bottom>visBottom+margin){let n=e.parentElement;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){n.scrollTop+=r2.bottom-visBottom;break}n=n.parentElement}window.scrollBy(0,Math.max(0,r2.bottom-visBottom))}},350);
-  }
+  /* Un seul déplacement, exactement de ce qu'il faut, et rien si le champ est déjà visible : pas de recentrage à chaque frappe
+     (l'ancien « centrer puis corriger » faisait descendre puis remonter l'écran à chaque caractère quand le champ ne pouvait pas être centré). */
+  const visTop=top+margin;let d=0;
+  if(r.height>visBottom-visTop)d=r.top-visTop;else if(r.bottom>visBottom)d=r.bottom-visBottom;else if(r.top<visTop)d=r.top-visTop;
+  if(Math.abs(d)<2)return;
+  let rem=d,n=e.parentElement;
+  while(n&&n!==document.body&&n!==document.documentElement){
+    if(n.scrollHeight>n.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){const b=n.scrollTop;n.scrollTop=b+rem;rem-=n.scrollTop-b;if(Math.abs(rem)<1)break}
+    n=n.parentElement}
+  if(Math.abs(rem)>=1){const y=window.scrollY;window.scrollBy(0,rem);rem-=window.scrollY-y}
+  /* dernier champ d'une liste : plus rien à faire défiler → on ajoute provisoirement de la place sous le contenu du cadre défilant, le temps de la saisie */
+  if(rem>=1){let m=e.parentElement,sc=null;while(m&&m!==document.body&&m!==document.documentElement){if(/(auto|scroll)/.test(getComputedStyle(m).overflowY)&&m.clientHeight>0){sc=m;break}m=m.parentElement}
+    if(sc&&!sc._kbPad){sc._kbPad=1;sc._kbOld=sc.style.paddingBottom;sc.style.paddingBottom=Math.ceil(rem+margin+(parseFloat(getComputedStyle(sc).paddingBottom)||0))+'px';padded.push(sc);sc.scrollTop+=rem}}
 }
+const padded=[];
+function unpad(){while(padded.length){const sc=padded.pop();sc.style.paddingBottom=sc._kbOld||'';sc._kbPad=0}}
 function later(d){clearTimeout(t);t=setTimeout(reveal,d)}
 function setKb(){kb=kbH();document.documentElement.style.setProperty('--kb',kb+'px');document.body.classList.toggle('kbopen',kb>50)}
 /* Fenêtres plaquées en bas de l'écran (feuilles modales) : on les remonte en haut tant qu'on saisit, pour qu'elles ne passent pas sous le clavier */
@@ -20182,7 +20215,7 @@ function fixedRoot(e){let n=e;while(n&&n!==document.body){const cs=getComputedSt
 function lift(e){const o=fixedRoot(e);if(!o)return;const d=getComputedStyle(o).display;if(d==='flex'||d==='grid')o.classList.add('kbt')}
 function unlift(){}
 document.addEventListener('focusin',e=>{if(isTxt(e.target)){lift(e.target);later(120);later(350);setTimeout(reveal,700)}});
-document.addEventListener('focusout',()=>setTimeout(unlift,250));
+document.addEventListener('focusout',()=>setTimeout(()=>{unlift();if(!isTxt(document.activeElement))unpad()},250));
 document.addEventListener('input',e=>{if(isTxt(e.target))later(60)},true);
 if(vv){vv.addEventListener('resize',()=>{setKb();later(80)});vv.addEventListener('scroll',()=>later(80))}
 window.addEventListener('resize',()=>{setKb();later(120)});
