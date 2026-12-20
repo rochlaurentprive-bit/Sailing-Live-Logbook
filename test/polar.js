@@ -76,7 +76,7 @@ console.log(ok + ' tests unitaires réussis');
   assert(await P.evaluate(() => !!document.querySelector('#plrChart')), 'graphique');
   assert(await P.evaluate(() => document.querySelectorAll('#plrTbl tbody tr').length) === 16, 'tableau');
   assert(/cases remplies/.test(await P.evaluate(() => document.querySelector('#plrn').textContent)), 'couverture');
-  assert(await P.evaluate(() => /DÉMO|démo/i.test(document.querySelector('#plrn').textContent)), 'mention démo');
+  assert(await P.evaluate(() => !/aucun apprentissage|nothing is learned/i.test(document.querySelector('#plrn').textContent)), 'pas de mention « aucun apprentissage » à côté d\'une polaire apprise');
   await P.screenshot({ path: '/tmp/polar-set.png' });
   await P.evaluate(() => document.querySelector('#plrChart').scrollIntoView()); await pause(200); await P.screenshot({ path: '/tmp/polar-chart.png' });
   // changement de vent et de seuil
