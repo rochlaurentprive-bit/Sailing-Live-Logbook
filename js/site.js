@@ -12,7 +12,7 @@
   var TURNSTILE_SITEKEY = '';  // Cloudflare Turnstile site key; empty = no captcha (set TURNSTILE_SECRET on the server too)
 
   var LANGS = ['en', 'fr', 'nl', 'de'];
-  var KEY = 'sail360.lang';
+  var KEY = 'norohe.lang';
   var D = window.I18N || {};
 
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -39,6 +39,8 @@
     if (document.body.getAttribute('data-page') === 'legal' && d['m.title']) document.title = d['m.title'] + ' | NOROHE';
     var cn = document.getElementById('dlcount');
     if (cn && window.__dlN != null) cn.innerHTML = cn.innerHTML.replace('{n}', window.__dlN);
+    var dls = document.querySelectorAll('a[data-doc]'), dl = D[l] ? l : 'en';
+    for (i = 0; i < dls.length; i++) { dls[i].setAttribute('href', 'docs/' + dl + '/' + dls[i].getAttribute('data-doc') + '.pdf'); dls[i].setAttribute('hreflang', dl); }
     var btns = document.querySelectorAll('.lang button');
     for (i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-l') === l ? 'true' : 'false');
   }
