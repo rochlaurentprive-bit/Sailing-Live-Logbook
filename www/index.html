@@ -585,6 +585,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #v-live .live>#tiles .tile i{font-size:12px;margin-left:3px}
  .lk-relief #liveMore{grid-column:2;grid-row:3;align-self:start;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;align-items:start}
  .lk-relief #liveMore>.card{margin:0}.lk-relief .lvup{display:none!important}
+ .lk-relief #liveMore>#wlCard[open]{grid-column:1/-1}.lk-relief #wlCard[open] .wlb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}.lk-relief #wlCard[open] .wlb>#wlSt{grid-column:2;grid-row:1/span 2;margin:0}.lk-relief #wlCard[open] .wlb>.row:last-child{grid-column:1/-1}
+ /* carte « Quart » ouverte : la colonne de droite défile en entier (les tuiles ne passent plus sous la carte), le cadran reste en place */
+ .lk-relief #v-live.on:has(#wlCard[open]){overflow-y:auto;overflow-x:hidden}
+ .lk-relief #v-live .live:has(#wlCard[open]){height:auto;min-height:100%;grid-template-rows:auto auto 1fr}
+ .lk-relief #v-live .live:has(#wlCard[open])>#tiles{overflow:visible}
+ .lk-relief #v-live .live:has(#wlCard[open])>.dialbox{position:sticky;top:0;align-self:start;height:calc(max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px) - 10px)}
 }
 /* --- Carte : la carte occupe toute la hauteur utile ; pastilles, panneaux et boutons rangés sans chevauchement --- */
 .lk-relief #v-map.on{display:flex;flex-direction:column;padding:8px 10px 0!important}
@@ -2803,6 +2809,89 @@ hors ligne|offline|offline|offline|sin conexión
 repos|rust|idle|Ruhe|reposo
 GPS --|GPS --|GPS --|GPS --|GPS --
 GPS : aucun signal|GPS: geen signaal|GPS: no signal|GPS: kein Signal|GPS: sin señal
+GPS simulé (démo)|GPS gesimuleerd (demo)|GPS simulated (demo)|GPS simuliert (Demo)|GPS simulado (demo)
+Moteur en marche|Motor draait|Engine running|Motor läuft|Motor en marcha
+Masquer|Verbergen|Hide|Ausblenden|Ocultar
+Centrer sur le bateau|Op de boot centreren|Centre on the boat|Auf das Boot zentrieren|Centrar en el barco
+Vitesse de lecture ×{1}|Afspeelsnelheid ×{1}|Playback speed ×{1}|Wiedergabegeschwindigkeit ×{1}|Velocidad de reproducción ×{1}
+📡 Voir sur la carte|📡 Op de kaart tonen|📡 Show on map|📡 Auf der Karte zeigen|📡 Ver en el mapa
+🔭 Tour d’horizon|🔭 Rondkijken|🔭 Look around|🔭 Rundumblick|🔭 Mirada alrededor
+Adresse (Wi-Fi du boîtier)|Adres (wifi van de box)|Address (box Wi-Fi)|Adresse (WLAN der Box)|Dirección (Wi-Fi de la caja)
+Cerbo GX Victron (facultatif)|Cerbo GX Victron (optioneel)|Cerbo GX Victron (optional)|Cerbo GX Victron (optional)|Cerbo GX Victron (opcional)
+Batteries, solaire, Ruuvi · adresse IP ou IP:port (9001)|Accu's, zonne-energie, Ruuvi · IP-adres of IP:poort (9001)|Batteries, solar, Ruuvi · IP address or IP:port (9001)|Batterien, Solar, Ruuvi · IP-Adresse oder IP:Port (9001)|Baterías, solar, Ruuvi · dirección IP o IP:puerto (9001)
+= affichée|= weergegeven|= shown|= angezeigt|= mostrada
+Frigo : laisse vide pour ne pas être alarmé.|Koelkast: laat leeg om geen alarm te krijgen.|Fridge: leave empty for no alarm.|Kühlschrank: leer lassen, um keinen Alarm zu bekommen.|Nevera: déjalo vacío para no recibir alarma.
+Raspberry Pi, lecture seule|Raspberry Pi, alleen lezen|Raspberry Pi, read-only|Raspberry Pi, nur Lesen|Raspberry Pi, solo lectura
+Tout ce que le bateau envoie, avec sa valeur en direct. Choisis ce qui s'affiche dans l'appli et donne-lui un nom (cadrans, liste Énergie, alarmes).|Alles wat de boot verstuurt, met de live waarde. Kies wat in de app wordt getoond en geef het een naam (metertjes, Energielijst, alarmen).|Everything the boat sends, with its live value. Choose what is shown in the app and give it a name (dials, Energy list, alarms).|Alles, was das Boot sendet, mit dem Live-Wert. Wähle, was in der App angezeigt wird, und gib es einen Namen (Instrumente, Energieliste, Alarme).|Todo lo que envía el barco, con su valor en directo. Elige qué se muestra en la app y ponle un nombre (esferas, lista de Energía, alarmas).
+Rien de détecté pour l'instant. Connecte une source (YDWG-02, Signal K, Cerbo) ou lance la démo : les batteries et réservoirs apparaîtront ici.|Nog niets gedetecteerd. Verbind een bron (YDWG-02, Signal K, Cerbo) of start de demo: de accu's en tanks verschijnen hier.|Nothing detected yet. Connect a source (YDWG-02, Signal K, Cerbo) or start the demo: batteries and tanks will appear here.|Noch nichts erkannt. Verbinde eine Quelle (YDWG-02, Signal K, Cerbo) oder starte die Demo: Batterien und Tanks erscheinen hier.|Aún no se detecta nada. Conecta una fuente (YDWG-02, Signal K, Cerbo) o inicia la demo: aquí aparecerán las baterías y los depósitos.
+Shunt démarrage|Shunt startaccu|Starter shunt|Shunt Starterbatterie|Shunt de arranque
+Shunt service|Shunt verbruik|House shunt|Shunt Verbraucher|Shunt de servicio
+Alarme collision (bannière + son). Coupée : la cible reste rouge mais sans alarme|Aanvaringsalarm (banner + geluid). Uit: het doel blijft rood maar zonder alarm|Collision alarm (banner + sound). Off: the target stays red but without an alarm|Kollisionsalarm (Banner + Ton). Aus: Das Ziel bleibt rot, aber ohne Alarm|Alarma de colisión (banner + sonido). Desactivada: el blanco sigue en rojo pero sin alarma
+Distance de sécurité (CPA) : alarme si la cible passe plus près que|Veiligheidsafstand (CPA): alarm als het doel dichterbij komt dan|Safety distance (CPA): alarm if the target passes closer than|Sicherheitsabstand (CPA): Alarm, wenn das Ziel näher vorbeizieht als|Distancia de seguridad (CPA): alarma si el blanco pasa más cerca que
+0,5 NM (défaut)|0,5 NM (standaard)|0.5 NM (default)|0,5 NM (Standard)|0,5 NM (por defecto)
+Temps avant ce passage (TCPA) : alarme si moins de|Tijd tot die passage (TCPA): alarm bij minder dan|Time to that closest approach (TCPA): alarm if less than|Zeit bis zu dieser Passage (TCPA): Alarm bei weniger als|Tiempo hasta ese paso (TCPA): alarma si es menos de
+12 min (défaut)|12 min (standaard)|12 min (default)|12 Min. (Standard)|12 min (por defecto)
+Ignorer les cibles plus lentes que (bateaux au port ou au mouillage)|Doelen negeren die langzamer zijn dan (boten in de haven of voor anker)|Ignore targets slower than (boats in port or at anchor)|Ziele ignorieren, die langsamer sind als (Boote im Hafen oder vor Anker)|Ignorar blancos más lentos que (barcos en puerto o fondeados)
+Ne pas ignorer|Niet negeren|Do not ignore|Nicht ignorieren|No ignorar
+0,5 nœud|0,5 knoop|0.5 knot|0,5 Knoten|0,5 nudos
+1 nœud (défaut)|1 knoop (standaard)|1 knot (default)|1 Knoten (Standard)|1 nudo (por defecto)
+2 nœuds|2 knopen|2 knots|2 Knoten|2 nudos
+Ignorer l'alarme quand mon bateau va moins vite que|Alarm negeren als mijn boot langzamer vaart dan|Ignore the alarm when my boat is slower than|Alarm ignorieren, wenn mein Boot langsamer fährt als|Ignorar la alarma cuando mi barco va más lento que
+0,8 nœud (défaut)|0,8 knoop (standaard)|0.8 knot (default)|0,8 Knoten (Standard)|0,8 nudos (por defecto)
+Alarme de proximité (distance simple, sans calcul de trajectoire)|Nabijheidsalarm (eenvoudige afstand, zonder koersberekening)|Proximity alarm (simple distance, no track calculation)|Näherungsalarm (einfache Distanz, ohne Kursberechnung)|Alarma de proximidad (distancia simple, sin cálculo de trayectoria)
+Distance de proximité|Nabijheidsafstand|Proximity distance|Näherungsabstand|Distancia de proximidad
+0,25 NM (défaut)|0,25 NM (standaard)|0.25 NM (default)|0,25 NM (Standard)|0,25 NM (por defecto)
+Alarme cible perdue (une cible proche cesse d’émettre)|Alarm verloren doel (een nabij doel stopt met zenden)|Lost-target alarm (a nearby target stops transmitting)|Alarm Ziel verloren (ein nahes Ziel sendet nicht mehr)|Alarma de blanco perdido (un blanco cercano deja de emitir)
+Cible perdue : portée surveillée|Verloren doel: bewaakt bereik|Lost target: monitored range|Ziel verloren: überwachte Reichweite|Blanco perdido: alcance vigilado
+2 NM (défaut)|2 NM (standaard)|2 NM (default)|2 NM (Standard)|2 NM (por defecto)
+Cible perdue : silence radio au bout de|Verloren doel: radiostilte na|Lost target: radio silence after|Ziel verloren: Funkstille nach|Blanco perdido: silencio de radio tras
+3 min (défaut)|3 min (standaard)|3 min (default)|3 Min. (Standard)|3 min (por defecto)
+Toujours alerter pour une balise de détresse AIS (homme à la mer, EPIRB, SART)|Altijd alarmeren bij een AIS-noodbaken (man overboord, EPIRB, SART)|Always alert for an AIS distress beacon (man overboard, EPIRB, SART)|Immer warnen bei einer AIS-Notfallbake (Mann über Bord, EPIRB, SART)|Avisar siempre ante una baliza de socorro AIS (hombre al agua, EPIRB, SART)
+Son et vibration à chaque alarme AIS|Geluid en trilling bij elk AIS-alarm|Sound and vibration on every AIS alarm|Ton und Vibration bei jedem AIS-Alarm|Sonido y vibración en cada alarma AIS
+Durée du silence après « Silence »|Duur van de stilte na «Stilte»|Silence duration after “Silence”|Dauer der Stummschaltung nach „Stumm“|Duración del silencio tras «Silencio»
+10 min (défaut)|10 min (standaard)|10 min (default)|10 Min. (Standard)|10 min (por defecto)
+Mon MMSI (9 chiffres) : évite une alarme avec moi-même|Mijn MMSI (9 cijfers): voorkomt een alarm met mezelf|My MMSI (9 digits): avoids an alarm with myself|Meine MMSI (9 Ziffern): vermeidet einen Alarm mit mir selbst|Mi MMSI (9 cifras): evita una alarma conmigo mismo
+Longueur du vecteur de route des cibles|Lengte van de koersvector van de doelen|Length of the targets' course vector|Länge des Kursvektors der Ziele|Longitud del vector de rumbo de los blancos
+6 min (défaut)|6 min (standaard)|6 min (default)|6 Min. (Standard)|6 min (por defecto)
+Afficher le cercle de sécurité autour de mon bateau|Veiligheidscirkel rond mijn boot tonen|Show the safety circle around my boat|Sicherheitskreis um mein Boot anzeigen|Mostrar el círculo de seguridad alrededor de mi barco
+Les favoris (☆) sont toujours alertés, même s'ils sont lents. Aide à la veille uniquement : elle ne remplace pas la vigie.|Favorieten (☆) geven altijd alarm, ook als ze langzaam zijn. Alleen een hulpmiddel bij de uitkijk: het vervangt de uitkijk niet.|Favourites (☆) always raise an alert, even when slow. A watch aid only: it does not replace a look-out.|Favoriten (☆) lösen immer Alarm aus, auch wenn sie langsam sind. Nur eine Wachhilfe: Sie ersetzt keinen Ausguck.|Los favoritos (☆) siempre avisan, aunque sean lentos. Solo una ayuda a la guardia: no sustituye a la vigía.
+police.be : contrôle frontalier / ports|police.be: grenscontrole / havens|police.be: border control / ports|police.be: Grenzkontrolle / Häfen|police.be: control fronterizo / puertos
+Infos affichées|Weergegeven info|Information shown|Angezeigte Infos|Información mostrada
+Afficher|Tonen|Show|Anzeigen|Mostrar
+sous|onder|below|unter|por debajo de
+ou tension <|of spanning <|or voltage <|oder Spannung <|o tensión <
+Capacité (L), pour afficher des litres|Capaciteit (L), om liters te tonen|Capacity (L), to show litres|Kapazität (L), um Liter anzuzeigen|Capacidad (L), para mostrar litros
+Réservoirs ({1})|Tanks ({1})|Tanks ({1})|Tanks ({1})|Depósitos ({1})
+indicatif|roepletters|call sign|Rufzeichen|indicativo
+canal|kanaal|channel|Kanal|canal
+description du bateau|beschrijving van de boot|boat description|Bootsbeschreibung|descripción del barco
+heure|tijd|time|Zeit|hora
+votre demande|uw verzoek|your request|Ihre Anfrage|su solicitud
+nombre de personnes|aantal personen|number of people|Anzahl Personen|número de personas
+nom du bateau|naam van de boot|boat name|Bootsname|nombre del barco
+assistance demandée|gevraagde hulp|assistance requested|erbetene Hilfe|asistencia solicitada
+nom du navire en détresse|naam van het schip in nood|name of the vessel in distress|Name des Schiffs in Seenot|nombre del buque en peligro
+nature de la détresse|aard van de nood|nature of the distress|Art der Seenot|naturaleza del peligro
+position reçue|ontvangen positie|position received|empfangene Position|posición recibida
+distance|afstand|distance|Entfernung|distancia
+point connu|bekend punt|known point|bekannter Punkt|punto conocido
+station appelée|opgeroepen station|station called|gerufene Station|estación llamada
+vitesse moy.|gem. snelheid|avg. speed|Ø-Geschw.|vel. media
+Énergie du trajet|Energie van de trip|Trip energy|Energie des Törns|Energía del trayecto
+Consommé|Verbruikt|Used|Verbraucht|Consumido
+rechargé|geladen|recharged|geladen|recargado
+Couleur = vitesse (bleu lent, rouge rapide). Touche un point blanc pour voir l'entrée du log.|Kleur = snelheid (blauw langzaam, rood snel). Tik op een wit punt om de logregel te zien.|Colour = speed (blue slow, red fast). Tap a white dot to see the log entry.|Farbe = Geschwindigkeit (blau langsam, rot schnell). Tippe auf einen weißen Punkt, um den Logeintrag zu sehen.|Color = velocidad (azul lento, rojo rápido). Toca un punto blanco para ver la entrada del diario.
+ton historique en navigation : {1} W|je historiek onderweg: {1} W|your history under way: {1} W|dein Verlauf unterwegs: {1} W|tu historial navegando: {1} W
+de ciel couvert|bewolkt|cloud cover|Bewölkung|de cielo cubierto
+Appli|App|App|App|App
+source|bron|source|Quelle|fuente
+absent|afwezig|absent|nicht vorhanden|ausente
+active|actief|active|aktiv|activa
+Erreurs|Fouten|Errors|Fehler|Errores
+simulation|simulatie|simulation|Simulation|simulación
+pas encore testé|nog niet getest|not tested yet|noch nicht getestet|aún sin probar
+navigateur|browser|browser|Browser|navegador
+vitesse|snelheid|speed|Geschwindigkeit|velocidad
 DÉMO · données fictives|DEMO · fictieve gegevens|DEMO · fictitious data|DEMO · fiktive Daten|DEMO · datos ficticios
 DÉMO ×{1}|DEMO ×{1}|DEMO ×{1}|DEMO ×{1}|DEMO ×{1}
 démo|demo|demo|Demo|demo
@@ -2829,7 +2918,7 @@ Poser l’ancre à X m devant le bateau (selon le cap)|Anker X m vóór de boot 
 Longueur de chaîne mouillée (m)|Uitgebrachte kettinglengte (m)|Chain length paid out (m)|Ausgebrachte Kettenlänge (m)|Longitud de cadena largada (m)
 Poser l’ancre|Anker laten vallen|Drop anchor|Anker setzen|Fondear
 Lever l’ancre|Anker lichten|Raise anchor|Anker lichten|Levar el ancla
-Pilote|Piloot|Pilot|Pilot|Piloto
+Pilote|Stuurautomaat|Autopilot|Autopilot|Piloto automático
 Pilote automatique|Automatische piloot|Autopilot|Autopilot|Piloto automático
 Test à quai|Test aan de kade|Dockside test|Test am Steg|Prueba en el muelle
 Journal|Journaal|Journal|Journal|Diario
@@ -2923,7 +3012,7 @@ Raymarine Evolution (calculateur ACU-200, capteur EV-1). La lecture (mode, cap, 
 Autoriser la commande du pilote depuis l’appli|Bediening van de piloot vanuit de app toestaan|Allow pilot control from the app|Pilotsteuerung aus der App erlauben|Permitir el mando del piloto desde la aplicación
 Émission directe vers la YDWG-02 (expérimental, sans Raspberry Pi)|Rechtstreeks verzenden naar de YDWG-02 (experimenteel, zonder Raspberry Pi)|Direct sending to the YDWG-02 (experimental, without Raspberry Pi)|Direktes Senden an die YDWG-02 (experimentell, ohne Raspberry Pi)|Envío directo a la YDWG-02 (experimental, sin Raspberry Pi)
 Adresse NMEA 2000 du pilote (vide = détection automatique)|NMEA 2000-adres van de piloot (leeg = automatisch)|Pilot NMEA 2000 address (empty = auto-detect)|NMEA-2000-Adresse des Piloten (leer = automatisch)|Dirección NMEA 2000 del piloto (vacío = automática)
-Afficher les alarmes du pilote|Pilootalarmen tonen|Show pilot alarms|Pilotalarme anzeigen|Mostrar las alarmas del piloto
+Afficher les alarmes du pilote|Stuurautomaatalarmen tonen|Show autopilot alarms|Autopilot-Alarme anzeigen|Mostrar las alarmas del piloto
 Ouvrir l’écran Pilote|Pilootscherm openen|Open the Pilot screen|Pilotbildschirm öffnen|Abrir la pantalla Piloto
 Refaire le test à quai|Test aan de kade opnieuw doen|Redo the dockside test|Test am Steg wiederholen|Repetir la prueba en el muelle
 Commande autorisée depuis le|Bediening toegestaan sinds|Control allowed since|Steuerung erlaubt seit|Mando permitido desde el
@@ -2933,37 +3022,37 @@ Test à quai non fait : seule la procédure de test peut commander.|Test aan de 
 Cette plateforme sait écrire sur la passerelle.|Dit platform kan naar de gateway schrijven.|This platform can write to the gateway.|Diese Plattform kann auf das Gateway schreiben.|Esta plataforma sabe escribir en la pasarela.
 Le serveur de la YDWG doit être en protocole RAW, port bidirectionnel.|De server van de YDWG moet in protocol RAW staan, met bidirectionele poort.|The YDWG server must use the RAW protocol with a bidirectional port.|Der YDWG-Server muss im Protokoll RAW mit bidirektionalem Port laufen.|El servidor de la YDWG debe estar en protocolo RAW con puerto bidireccional.
 Cette version de l’appli ne sait pas écrire sur la passerelle YDWG : lecture seule. Avec un Raspberry Pi, utilise Signal K.|Deze versie van de app kan niet naar de YDWG-gateway schrijven: alleen lezen. Gebruik met een Raspberry Pi Signal K.|This version of the app cannot write to the YDWG gateway: read-only. With a Raspberry Pi, use Signal K.|Diese App-Version kann nicht auf das YDWG-Gateway schreiben: nur Lesen. Mit einem Raspberry Pi nutze Signal K.|Esta versión de la aplicación no sabe escribir en la pasarela YDWG: solo lectura. Con una Raspberry Pi, usa Signal K.
-Pilote : alarme|Piloot: alarm|Pilot: alarm|Pilot: Alarm|Piloto: alarma
+Pilote : alarme|Stuurautomaat: alarm|Autopilot: alarm|Autopilot: Alarm|Piloto automático: alarma
 Écart de route|Koersafwijking|Off course|Kursabweichung|Desvío de ruta
-Pilote : veille (quart)|Piloot: wachtfunctie|Pilot: watch|Pilot: Wache|Piloto: guardia
-Pilote : écart de cap|Piloot: koersafwijking|Pilot: off course|Pilot: Kursabweichung|Piloto: desvío de rumbo
-Pilote : changement de vent|Piloot: windverandering|Pilot: wind shift|Pilot: Windwechsel|Piloto: cambio de viento
-Pilote : batterie faible|Piloot: lage accuspanning|Pilot: low battery|Pilot: Batterie schwach|Piloto: batería baja
-Pilote : pas de données NMEA|Piloot: geen NMEA-gegevens|Pilot: no NMEA data|Pilot: keine NMEA-Daten|Piloto: sin datos NMEA
-Pilote : écart de route important|Piloot: grote koersafwijking|Pilot: large cross-track error|Pilot: große Kursabweichung|Piloto: gran desvío de ruta
-Pilote : calculateur déconnecté|Piloot: rekeneenheid losgekoppeld|Pilot: course computer disconnected|Pilot: Kurscomputer getrennt|Piloto: calculador desconectado
-Pilote : retour en veille automatique|Piloot: automatisch terug naar stand-by|Pilot: automatic return to standby|Pilot: automatisch zurück in Standby|Piloto: vuelta automática a espera
-Pilote : changement de point de route|Piloot: routepuntwissel|Pilot: waypoint advance|Pilot: Wegpunktwechsel|Piloto: cambio de punto de ruta
-Pilote : moteur de barre arrêté|Piloot: roeraandrijving gestopt|Pilot: drive stopped|Pilot: Antrieb gestoppt|Piloto: motor de timón parado
-Pilote : calibration requise|Piloot: kalibratie vereist|Pilot: calibration required|Pilot: Kalibrierung erforderlich|Piloto: calibración necesaria
-Pilote : aucun pilote|Piloot: geen piloot|Pilot: no pilot|Pilot: kein Pilot|Piloto: sin piloto
-Pilote : route terminée|Piloot: route voltooid|Pilot: route complete|Pilot: Route beendet|Piloto: ruta terminada
-Pilote : pas de position GPS|Piloot: geen GPS-positie|Pilot: no GPS fix|Pilot: keine GPS-Position|Piloto: sin posición GPS
-Pilote : pas de route fond GPS|Piloot: geen GPS-koers over de grond|Pilot: no GPS COG|Pilot: kein GPS-COG|Piloto: sin rumbo fondo GPS
-Pilote : vitesse trop faible|Piloot: snelheid te laag|Pilot: speed too low|Pilot: Geschwindigkeit zu niedrig|Piloto: velocidad demasiado baja
-Pilote : pas de compas|Piloot: geen kompas|Pilot: no compass|Pilot: kein Kompass|Piloto: sin compás
-Pilote : défaut du gyroscope|Piloot: gyroscoopfout|Pilot: rate gyro fault|Pilot: Kreiselfehler|Piloto: fallo del giroscopio
-Pilote : pas de données de vent|Piloot: geen windgegevens|Pilot: no wind data|Pilot: keine Winddaten|Piloto: sin datos de viento
-Pilote : pas de vitesse|Piloot: geen snelheid|Pilot: no speed data|Pilot: keine Geschwindigkeit|Piloto: sin velocidad
-Pilote : virage trop rapide|Piloot: bocht te snel|Pilot: turn too fast|Pilot: Drehung zu schnell|Piloto: giro demasiado rápido
-Pilote : pas de données de navigation|Piloot: geen navigatiegegevens|Pilot: no navigation data|Pilot: keine Navigationsdaten|Piloto: sin datos de navegación
-Pilote : défaut du capteur de barre|Piloot: fout in roerpositiesensor|Pilot: rudder feedback fault|Pilot: Ruderlagegeber defekt|Piloto: fallo del sensor de timón
-Pilote : court-circuit du moteur de barre|Piloot: kortsluiting roeraandrijving|Pilot: drive short circuit|Pilot: Kurzschluss im Antrieb|Piloto: cortocircuito del motor de timón
-Pilote : court-circuit de l’embrayage|Piloot: kortsluiting koppeling|Pilot: clutch short circuit|Pilot: Kurzschluss in der Kupplung|Piloto: cortocircuito del embrague
-Pilote : court-circuit du solénoïde|Piloot: kortsluiting solenoïde|Pilot: solenoid short circuit|Pilot: Kurzschluss im Magnetventil|Piloto: cortocircuito del solenoide
-Pilote : commande invalide|Piloot: ongeldig commando|Pilot: invalid command|Pilot: ungültiger Befehl|Piloto: mando no válido
-Pilote : redémarrage alors qu’il était engagé|Piloot: herstart terwijl hij ingeschakeld was|Pilot: restart while engaged|Pilot: Neustart im eingeschalteten Zustand|Piloto: reinicio estando engranado
-Pilote : redémarrage inattendu alors qu’il était engagé|Piloot: onverwachte herstart terwijl hij ingeschakeld was|Pilot: unexpected restart while engaged|Pilot: unerwarteter Neustart im eingeschalteten Zustand|Piloto: reinicio inesperado estando engranado
+Pilote : veille (quart)|Stuurautomaat: wachtfunctie|Autopilot: watch|Autopilot: Wache|Piloto automático: guardia
+Pilote : écart de cap|Stuurautomaat: koersafwijking|Autopilot: off course|Autopilot: Kursabweichung|Piloto automático: desvío de rumbo
+Pilote : changement de vent|Stuurautomaat: windverandering|Autopilot: wind shift|Autopilot: Windwechsel|Piloto automático: cambio de viento
+Pilote : batterie faible|Stuurautomaat: lage accuspanning|Autopilot: low battery|Autopilot: Batterie schwach|Piloto automático: batería baja
+Pilote : pas de données NMEA|Stuurautomaat: geen NMEA-gegevens|Autopilot: no NMEA data|Autopilot: keine NMEA-Daten|Piloto automático: sin datos NMEA
+Pilote : écart de route important|Stuurautomaat: grote koersafwijking|Autopilot: large cross-track error|Autopilot: große Kursabweichung|Piloto automático: gran desvío de ruta
+Pilote : calculateur déconnecté|Stuurautomaat: rekeneenheid losgekoppeld|Autopilot: course computer disconnected|Autopilot: Kurscomputer getrennt|Piloto automático: calculador desconectado
+Pilote : retour en veille automatique|Stuurautomaat: automatisch terug naar stand-by|Autopilot: automatic return to standby|Autopilot: automatisch zurück in Standby|Piloto automático: vuelta automática a espera
+Pilote : changement de point de route|Stuurautomaat: routepuntwissel|Autopilot: waypoint advance|Autopilot: Wegpunktwechsel|Piloto automático: cambio de punto de ruta
+Pilote : moteur de barre arrêté|Stuurautomaat: roeraandrijving gestopt|Autopilot: drive stopped|Autopilot: Antrieb gestoppt|Piloto automático: motor de timón parado
+Pilote : calibration requise|Stuurautomaat: kalibratie vereist|Autopilot: calibration required|Autopilot: Kalibrierung erforderlich|Piloto automático: calibración necesaria
+Pilote : aucun pilote|Stuurautomaat: geen piloot|Autopilot: no pilot|Autopilot: kein Pilot|Piloto automático: sin piloto
+Pilote : route terminée|Stuurautomaat: route voltooid|Autopilot: route complete|Autopilot: Route beendet|Piloto automático: ruta terminada
+Pilote : pas de position GPS|Stuurautomaat: geen GPS-positie|Autopilot: no GPS fix|Autopilot: keine GPS-Position|Piloto automático: sin posición GPS
+Pilote : pas de route fond GPS|Stuurautomaat: geen GPS-koers over de grond|Autopilot: no GPS COG|Autopilot: kein GPS-COG|Piloto automático: sin rumbo fondo GPS
+Pilote : vitesse trop faible|Stuurautomaat: snelheid te laag|Autopilot: speed too low|Autopilot: Geschwindigkeit zu niedrig|Piloto automático: velocidad demasiado baja
+Pilote : pas de compas|Stuurautomaat: geen kompas|Autopilot: no compass|Autopilot: kein Kompass|Piloto automático: sin compás
+Pilote : défaut du gyroscope|Stuurautomaat: gyroscoopfout|Autopilot: rate gyro fault|Autopilot: Kreiselfehler|Piloto automático: fallo del giroscopio
+Pilote : pas de données de vent|Stuurautomaat: geen windgegevens|Autopilot: no wind data|Autopilot: keine Winddaten|Piloto automático: sin datos de viento
+Pilote : pas de vitesse|Stuurautomaat: geen snelheid|Autopilot: no speed data|Autopilot: keine Geschwindigkeit|Piloto automático: sin velocidad
+Pilote : virage trop rapide|Stuurautomaat: bocht te snel|Autopilot: turn too fast|Autopilot: Drehung zu schnell|Piloto automático: giro demasiado rápido
+Pilote : pas de données de navigation|Stuurautomaat: geen navigatiegegevens|Autopilot: no navigation data|Autopilot: keine Navigationsdaten|Piloto automático: sin datos de navegación
+Pilote : défaut du capteur de barre|Stuurautomaat: fout in roerpositiesensor|Autopilot: rudder feedback fault|Autopilot: Ruderlagegeber defekt|Piloto automático: fallo del sensor de timón
+Pilote : court-circuit du moteur de barre|Stuurautomaat: kortsluiting roeraandrijving|Autopilot: drive short circuit|Autopilot: Kurzschluss im Antrieb|Piloto automático: cortocircuito del motor de timón
+Pilote : court-circuit de l’embrayage|Stuurautomaat: kortsluiting koppeling|Autopilot: clutch short circuit|Autopilot: Kurzschluss in der Kupplung|Piloto automático: cortocircuito del embrague
+Pilote : court-circuit du solénoïde|Stuurautomaat: kortsluiting solenoïde|Autopilot: solenoid short circuit|Autopilot: Kurzschluss im Magnetventil|Piloto automático: cortocircuito del solenoide
+Pilote : commande invalide|Stuurautomaat: ongeldig commando|Autopilot: invalid command|Autopilot: ungültiger Befehl|Piloto automático: mando no válido
+Pilote : redémarrage alors qu’il était engagé|Stuurautomaat: herstart terwijl hij ingeschakeld was|Autopilot: restart while engaged|Autopilot: Neustart im eingeschalteten Zustand|Piloto automático: reinicio estando engranado
+Pilote : redémarrage inattendu alors qu’il était engagé|Stuurautomaat: onverwachte herstart terwijl hij ingeschakeld was|Autopilot: unexpected restart while engaged|Autopilot: unerwarteter Neustart im eingeschalteten Zustand|Piloto automático: reinicio inesperado estando engranado
 Cadran de cap du pilote|Koerswijzer van de piloot|Pilot heading dial|Kurs-Anzeige des Piloten|Esfera de rumbo del piloto
 Fermer|Sluiten|Close|Schließen|Cerrar
 Avertissement : commande du pilote|Waarschuwing: bediening van de piloot|Warning: pilot control|Warnung: Pilotsteuerung|Advertencia: mando del piloto
@@ -3032,7 +3121,7 @@ Alarme : liaison perdue, pilote engagé|Alarm: verbinding verloren, piloot inges
 Alarme : passage inattendu en veille|Alarm: onverwacht naar stand-by|Alarm: unexpected switch to standby|Alarm: unerwartet in Standby|Alarma: paso inesperado a espera
 Alarme : perte de la donnée de vent en mode Vent|Alarm: windgegevens verloren in WIND-modus|Alarm: wind data lost in WIND mode|Alarm: Winddaten im WIND-Modus verloren|Alarma: pérdida del dato de viento en modo VIENTO
 Alarme : écart de cap trop long|Alarm: te lang afwijkende koers|Alarm: heading error too long|Alarm: Kursabweichung zu lang|Alarma: error de rumbo demasiado largo
-Alarmes du pilote (affichage seulement)|Pilootalarmen (alleen weergave)|Pilot alarms (display only)|Pilotalarme (nur Anzeige)|Alarmas del piloto (solo visualización)
+Alarmes du pilote (affichage seulement)|Stuurautomaatalarmen (alleen weergave)|Autopilot alarms (display only)|Autopilot-Alarme (nur Anzeige)|Alarmas del piloto (solo visualización)
 Alerte quand le vent réel a tourné durablement (refus ou adonnante) en mode Auto, ou quand le cap a dérivé en mode Vent.|Waarschuwt als de ware wind duurzaam is gedraaid (ruimende of krimpende wind) in AUTO-modus, of als de koers is afgedreven in WIND-modus.|Alerts when the true wind has shifted for good (header or lift) in AUTO mode, or when the heading has drifted in WIND mode.|Warnt, wenn der wahre Wind dauerhaft gedreht hat (Abfaller oder Aufheber) im AUTO-Modus, oder wenn der Kurs im WIND-Modus abgedriftet ist.|Avisa cuando el viento real ha rolado de forma duradera (refuso o ala) en modo AUTO, o cuando el rumbo ha derivado en modo VIENTO.
 Angle de vent réel|Ware windhoek|True wind angle|Wahrer Windwinkel|Ángulo de viento real
 Appliquer|Toepassen|Apply|Anwenden|Aplicar
@@ -3083,9 +3172,9 @@ Mesure l’écart de cap, l’activité de la barre et le lacet, et donne un ver
 Mode engagé requis|Ingeschakelde modus vereist|Engaged mode required|Eingeschalteter Modus erforderlich|Se requiere modo activo
 Mouvements de barre par minute jugés nombreux|Roerbewegingen per minuut die als veel gelden|Helm movements per minute considered many|Ruderbewegungen pro Minute, die als viele gelten|Movimientos de timón por minuto considerados muchos
 Nouvelle référence|Nieuwe referentie|New reference|Neue Referenz|Nueva referencia
-Pilote : donnée de vent perdue en mode Vent|Piloot: windgegevens verloren in WIND-modus|Pilot: wind data lost in WIND mode|Pilot: Winddaten im WIND-Modus verloren|Piloto: dato de viento perdido en modo VIENTO
-Pilote : passage inattendu en veille|Piloot: onverwacht naar stand-by|Pilot: unexpected switch to standby|Pilot: unerwartet in Standby|Piloto: paso inesperado a espera
-Pilote : écart de cap trop long|Piloot: te lang afwijkende koers|Pilot: heading error too long|Pilot: Kursabweichung zu lang|Piloto: error de rumbo demasiado largo
+Pilote : donnée de vent perdue en mode Vent|Stuurautomaat: windgegevens verloren in WIND-modus|Autopilot: wind data lost in WIND mode|Autopilot: Winddaten im WIND-Modus verloren|Piloto automático: dato de viento perdido en modo VIENTO
+Pilote : passage inattendu en veille|Stuurautomaat: onverwacht naar stand-by|Autopilot: unexpected switch to standby|Autopilot: unerwartet in Standby|Piloto automático: paso inesperado a espera
+Pilote : écart de cap trop long|Stuurautomaat: te lang afwijkende koers|Autopilot: heading error too long|Autopilot: Kursabweichung zu lang|Piloto automático: error de rumbo demasiado largo
 Polaire|Polaire|Polar|Polare|Polar
 Propose l’angle de vent réel de meilleur VMG (près ou portant) d’après la polaire du bateau, et la correction de cap correspondante.|Stelt de ware windhoek met de beste VMG voor (kruisen of ruim) volgens de polaire van de boot, en de bijbehorende koerscorrectie.|Proposes the true wind angle of best VMG (upwind or downwind) from the boat polar, and the matching heading correction.|Schlägt den wahren Windwinkel mit bester VMG (am Wind oder raum) nach der Polare des Bootes vor, samt passender Kurskorrektur.|Propone el ángulo de viento real de mejor VMG (ceñida o empopada) según la polar del barco y la corrección de rumbo correspondiente.
 Qualité de barre|Stuurkwaliteit|Steering quality|Steuerqualität|Calidad de gobierno
@@ -4411,6 +4500,8 @@ Automatique (bateau, sinon téléphone)|Automatisch (boot, anders telefoon)|Auto
 GPS du bateau uniquement (NMEA 2000)|Alleen GPS van de boot (NMEA 2000)|Boat GPS only (NMEA 2000)|Nur Boots-GPS (NMEA 2000)|Solo GPS del barco (NMEA 2000)
 GPS du téléphone uniquement|Alleen GPS van de telefoon|Phone GPS only|Nur Handy-GPS|Solo GPS del teléfono
 Autoriser / tester le GPS du téléphone|GPS van de telefoon toestaan / testen|Allow / test the phone GPS|Handy-GPS erlauben / testen|Permitir / probar el GPS del teléfono
+Raymarine Quantum 2 Doppler (démo)|Raymarine Quantum 2 Doppler (demo)|Raymarine Quantum 2 Doppler (demo)|Raymarine Quantum 2 Doppler (Demo)|Raymarine Quantum 2 Doppler (demo)
+Position simulée (mode démo)|Gesimuleerde positie (demomodus)|Simulated position (demo mode)|Simulierte Position (Demomodus)|Posición simulada (modo demo)
 Bateau (NMEA 2000) : pas de position reçue|Boot (NMEA 2000): geen positie ontvangen|Boat (NMEA 2000): no position received|Boot (NMEA 2000): keine Position empfangen|Barco (NMEA 2000): sin posición recibida
 Bateau (NMEA 2000) : position reçue ✓|Boot (NMEA 2000): positie ontvangen ✓|Boat (NMEA 2000): position received ✓|Boot (NMEA 2000): Position empfangen ✓|Barco (NMEA 2000): posición recibida ✓
 Téléphone : |Telefoon: |Phone: |Handy: |Teléfono: 
@@ -5219,6 +5310,10 @@ vent arrière|wind achter|downwind|vor dem Wind|viento en popa
 meilleur VMG au près|beste VMG aan de wind|best upwind VMG|bester VMG am Wind|mejor VMG de ceñida
 meilleur VMG portant|beste VMG voor de wind|best downwind VMG|bester VMG raumschots|mejor VMG de empopada
 O|W|W|W|O
+Houle 2|Deining 2|Swell 2|Dünung 2|Mar de fondo 2
+Houle 3|Deining 3|Swell 3|Dünung 3|Mar de fondo 3
+SO|ZW|SW|SW|SO
+NO|NW|NW|NW|NO
 E|O|E|O|E
 S|Z|S|S|S
 Angle mort au près : angle minimal au vent vrai (degrés, 0 = masqué)|Dode hoek aan de wind: minimale hoek met de ware wind (graden, 0 = verborgen)|No-go zone upwind: minimum angle to the true wind (degrees, 0 = hidden)|Toter Winkel am Wind: Mindestwinkel zum wahren Wind (Grad, 0 = ausgeblendet)|Ángulo muerto de ceñida: ángulo mínimo al viento real (grados, 0 = oculto)
@@ -5367,7 +5462,7 @@ Conso|Verbruik|Fuel rate|Verbrauch|Consumo
 Pêche|Visserij|Fishing|Fischerei|Pesca
 Voilier|Zeilboot|Sailing vessel|Segelboot|Velero
 Plaisance|Pleziervaart|Pleasure craft|Sportboot|Recreo
-Pilote|Loods|Pilot|Lotse|Práctico
+Bateau-pilote|Loodsvaartuig|Pilot boat|Lotsenboot|Práctico
 Secours|Reddingsvaartuig|Rescue|Rettung|Salvamento
 Remorqueur|Sleepboot|Tug|Schlepper|Remolcador
 Militaire|Militair|Military|Militär|Militar
@@ -5524,6 +5619,7 @@ Port|Haven|Harbour|Hafen|Puerto
 Écluse / porte|Sluis / poort|Lock / gate|Schleuse / Tor|Esclusa / compuerta
 Amer|Landmerk|Landmark|Landmarke|Marca de tierra
 Panneau|Bord|Sign|Schild|Panel
+Panneau latéral|Zijpaneel|Side panel|Seitenleiste|Panel lateral
 Station de pilotage|Loodsstation|Pilot station|Lotsenstation|Estación de prácticos
 Signal de brume|Mistsignaal|Fog signal|Nebelsignal|Señal de niebla
 Câble sous-marin|Onderzeese kabel|Submarine cable|Seekabel|Cable submarino
@@ -7285,20 +7381,21 @@ async function startPhoneGps(force){
 }
 function gpsState(){
   const nm=NOW()-GPS.nmeaT<6000,ph=GPS.phone&&Date.now()-GPS.phone.t<10000,a=cfg.gpsSrc||'auto';
+  if(cfg.src==='demo'&&a!=='phone')return{t:'GPS simulé (démo)',c:'ok'};
   if(a==='nmea')return nm?{t:'GPS bateau',c:'ok'}:{t:'GPS bateau : aucun signal',c:'bad'};
   if(a==='phone')return ph?{t:`GPS téléphone ±${Math.round(GPS.phone.acc)} m`,c:'ok'}:{t:'GPS téléphone : attente…',c:'bad'};
   return nm?{t:'GPS bateau',c:'ok'}:ph?{t:`GPS téléphone ±${Math.round(GPS.phone.acc)} m`,c:'ok'}:{t:'GPS : aucun signal',c:'bad'};
 }
 function updGpsPill(){
-  const s=gpsState(),e=$('#gpsp');e.textContent=s.t;e.className='pill '+s.c;
+  const s=gpsState(),e=$('#gpsp');e.textContent=tr(s.t);e.className='pill '+s.c;
   const p=GPS.phone,lines=[];
-  lines.push(NOW()-GPS.nmeaT<6000?'Bateau (NMEA 2000) : position reçue ✓':'Bateau (NMEA 2000) : pas de position reçue');
+  lines.push(cfg.src==='demo'?'Position simulée (mode démo)':NOW()-GPS.nmeaT<6000?'Bateau (NMEA 2000) : position reçue ✓':'Bateau (NMEA 2000) : pas de position reçue');
   if(GPS.diag&&NATIVE)lines.push('Diagnostic : '+GPS.diag);
   lines.push(GPS.err?'Téléphone : '+GPS.err:GPS.testing&&!(p&&Date.now()-p.t<10000)?'Téléphone : demande en cours… accepte la fenêtre d\'autorisation, puis patiente quelques secondes':p&&Date.now()-p.t<10000?`Téléphone : ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} · précision ±${Math.round(p.acc)} m ✓`:cfg.gpsSrc==='nmea'?'Téléphone : GPS non utilisé':cfg.src==='demo'?'Téléphone : GPS non utilisé en mode démo':'Téléphone : en attente d\'un point GPS…');
-  $('#gpsTest').innerHTML=lines.map(esc).join('<br>');
+  $('#gpsTest').innerHTML=lines.map(x=>esc(tr(x))).join('<br>');
 }
 $('#gpsAsk').onclick=()=>{if(cfg.gpsSrc==='nmea'){cfg.gpsSrc='auto';$('#sGps').value='auto';saveCfg()}GPS.testing=true;GPS.err='';updGpsPill();startPhoneGps(true)};
-const updDiag=()=>{const e=$('#diag');if(!e)return;e.textContent=`Appli ${APPV} · ${NATIVE?'Android':MAC?'Mac':'navigateur'} · source ${cfg.src} · Capacitor ${window.Capacitor?(typeof window.Capacitor.registerPlugin==='function'?'registerPlugin':'Plugins'):'absent'}\nDonnées reçues : vitesse ${fresh('sog')?'oui':'non'}, vent ${fresh('tws')||fresh('aws')?'oui':'non'}, cap ${fresh('cog')||fresh('hdg')?'oui':'non'} · simulation ${simT?'active':'arrêtée'}\n${(()=>{try{return WXSRC.diag()}catch(e){return''}})()}\nVibration : ${HAP.msg}\nErreurs (${ERRLOG.length}) :\n`+(ERRLOG.length?ERRLOG.slice(-8).join('\n'):'aucune')};
+const updDiag=()=>{const e=$('#diag');if(!e)return;const yn=v=>tr(v?'oui':'non');e.textContent=`${tr('Appli')} ${APPV} · ${NATIVE?'Android':MAC?'Mac':tr('navigateur')} · ${tr('source')} ${cfg.src} · Capacitor ${window.Capacitor?(typeof window.Capacitor.registerPlugin==='function'?'registerPlugin':'Plugins'):tr('absent')}\n${tr('Données reçues')} : ${tr('vitesse')} ${yn(fresh('sog'))}, ${tr('vent')} ${yn(fresh('tws')||fresh('aws'))}, ${tr('cap')} ${yn(fresh('cog')||fresh('hdg'))} · ${tr('simulation')} ${tr(simT?'active':'arrêtée')}\n${(()=>{try{return WXSRC.diag()}catch(e){return''}})()}\n${tr('Vibration')} : ${tr(HAP.msg)}\n${tr('Erreurs')} (${ERRLOG.length}) :\n`+(ERRLOG.length?ERRLOG.slice(-8).join('\n'):tr('aucune'))};
 setInterval(()=>{updGpsPill();updDiag()},2000);updDiag();
 
 
@@ -7661,7 +7758,7 @@ function ydReport(){
 (()=>{
   const box=$('#eqCfg');if(!box)return;
   let sig='';
-  const bVals=b=>[b.v!=null?b.v.toFixed(2)+' V':'',b.i!=null?(b.i>0?'+':'')+b.i.toFixed(1)+' A':'',b.soc!=null?Math.round(b.soc)+' %':'',b.tc!=null?Math.round(b.tc)+' °C':'',b.tr!=null&&b.tr>0?'reste '+(b.tr>=48?Math.round(b.tr/24)+' j':b.tr.toFixed(1)+' h'):''].filter(Boolean).join(' · ');
+  const bVals=b=>[b.v!=null?b.v.toFixed(2)+' V':'',b.i!=null?(b.i>0?'+':'')+b.i.toFixed(1)+' A':'',b.soc!=null?Math.round(b.soc)+' %':'',b.tc!=null?Math.round(b.tc)+' °C':'',b.tr!=null&&b.tr>0?tr('reste')+' '+(b.tr>=48?Math.round(b.tr/24)+' '+tr('jours'):b.tr.toFixed(1)+' h'):''].filter(Boolean).join(' · ');
   const list=()=>{const eq=cfg.eq||{},L=[];
     new Set([...Object.keys(D.bats),...Object.keys(eq.b||{})]).forEach(id=>L.push({k:'b',id,live:D.bats[id],def:id}));
     new Set([...Object.keys(D.tanks),...Object.keys(eq.t||{})]).forEach(id=>{const t=D.tanks[id];L.push({k:'t',id,live:t,def:t?tkDef(id,t):id})});
@@ -8010,7 +8107,7 @@ ${lw>0?`<rect x="8" y="9" width="${lw.toFixed(1)}" height="32" rx="7" fill="url(
 /* cuve cylindrique : liquide en dégradé, ménisque elliptique, couleur selon le type, niveau exact */
 function gfxTank(pct,type,o){o=o||{};const w=o.w||56,h=o.h||Math.round(w*64/56),p=pct==null||isNaN(pct)?0:Math.max(0,Math.min(100,+pct)),yl=52-40*p/100;
   const g=type==='fuel'?'gTkF':type==='freshWater'?'gTkW':type==='wasteWater'?'gTkG':type==='blackWater'?'gTkB':'gTkN',top=type==='fuel'?'var(--gx-fu3)':type==='freshWater'?'var(--gx-wa3)':type==='wasteWater'?'var(--gx-gr3)':type==='blackWater'?'var(--gx-bl3)':'var(--dl-bz4)';
-  return`<svg class="gfx gfxt" viewBox="0 0 56 64" width="${w}" height="${h}"${o.x!=null?` x="${o.x}" y="${o.y}"`:''} role="img" aria-label="${esc(o.label||('Réservoir '+Math.round(p)+' %'))}"><ellipse cx="28" cy="60" rx="25" ry="3.2" fill="#000" opacity=".32"/>
+  return`<svg class="gfx gfxt" viewBox="0 0 56 64" width="${w}" height="${h}"${o.x!=null?` x="${o.x}" y="${o.y}"`:''} role="img" aria-label="${esc(o.label||(tr('Réservoir')+' '+Math.round(p)+' %'))}"><ellipse cx="28" cy="60" rx="25" ry="3.2" fill="#000" opacity=".32"/>
 <path d="M4 12A24 9 0 0 1 52 12V52A24 9 0 0 1 4 52Z" fill="url(#gTkBody)"/><ellipse cx="28" cy="12" rx="24" ry="9" fill="var(--dl-f2)"/><ellipse cx="28" cy="13.5" rx="20" ry="6.4" fill="#000" opacity=".16"/>
 ${p>0?`<path d="M4 ${yl.toFixed(1)}V52A24 9 0 0 0 52 52V${yl.toFixed(1)}Z" fill="url(#${g})"/><ellipse cx="28" cy="${yl.toFixed(1)}" rx="24" ry="9" fill="${top}"/>`:''}
 <rect x="9" y="14" width="4.5" height="38" rx="2.2" fill="#fff" opacity=".2"/><ellipse cx="28" cy="12" rx="24" ry="9" fill="none" stroke="var(--dl-bz0)" stroke-width="2"/></svg>`}
@@ -8574,7 +8671,7 @@ function mkAtt3D(root,opts){
     g.fillText(S.ok?(pit>0.5?'tangage étrave haute':pit<-0.5?'tangage étrave basse':'tangage'):'',W*0.75,W*0.955);
     g.font=`${Math.round(W*0.032)}px system-ui`;g.textAlign='left';g.fillStyle=mut;g.fillText(S.vn,W*0.03,CL?W*0.05:W*0.06);
     g.textAlign='right';let yy=CL?W*0.05:W*0.06;
-    if(SEA.trains.length){for(const w of SEA.trains){g.fillText(`${w.n} ${w.h.toFixed(1)} m · ${w.T.toFixed(0)} s · ${cardR(w.dir)}`,W*0.97,yy);yy+=W*0.045}if(SEA.lbl)g.fillText(SEA.lbl+(SEA.src==='windy'?' · Windy':''),W*0.97,yy)}
+    if(SEA.trains.length){for(const w of SEA.trains){g.fillText(`${tr(w.n)} ${w.h.toFixed(1)} m · ${w.T.toFixed(0)} s · ${tr(cardR(w.dir))}`,W*0.97,yy);yy+=W*0.045}if(SEA.lbl)g.fillText(SEA.lbl+(SEA.src==='windy'?' · Windy':''),W*0.97,yy)}
     else g.fillText(SEA.err||(SEA.busy?'état de mer…':'mer calme'),W*0.97,yy);
     yy+=W*0.045;
     if(wxOn){g.fillText(`${WX.sunEl>-4?'soleil '+Math.max(0,Math.round(WX.sunEl))+'°':'nuit'} · nuages ${Math.round(WX.cloud*100)} %${WX.rain>0.05?' · pluie '+WX.rain.toFixed(1)+' mm':''}`,W*0.97,yy);yy+=W*0.045}
@@ -8678,7 +8775,7 @@ function mkPower(root){
     q('.arc').setAttribute('stroke-dasharray',`${(C2*0.75*Math.max(0,Math.min(100,soc||0))/100).toFixed(1)} ${C2.toFixed(1)}`);
     q('.arc').setAttribute('stroke',soc==null?'var(--mut)':soc<20?'var(--bad)':soc<50?'var(--warn)':'var(--ok)');
     q('.vi').textContent=b?[b.v!=null?b.v.toFixed(2)+' V':'',b.i!=null?(b.i>0?'+':'')+b.i.toFixed(1)+' A':''].filter(Boolean).join('   '):'';
-    q('.tr').textContent=b&&b.i!=null?(b.i>0.5?'en charge':b.tr!=null&&b.tr>0?'reste '+(b.tr>=48?Math.round(b.tr/24)+' j':b.tr.toFixed(1)+' h'):''):'';
+    q('.tr').textContent=b&&b.i!=null?(b.i>0.5?tr('en charge'):b.tr!=null&&b.tr>0?tr('reste')+' '+(b.tr>=48?Math.round(b.tr/24)+' '+tr('jours'):b.tr.toFixed(1)+' h'):''):'';
     const sol=Object.values(D.sol).filter(x=>now-x.t<30000),sw=sol.reduce((a,x)=>a+(x.w||0),0),sy=sol.reduce((a,x)=>a+(x.y||0),0);
     const cons=D.sys.consumption!=null&&now-D.sys.t<30000?D.sys.consumption:null;
     const tm=Object.entries(D.temps).filter(([,x])=>now-x.t<120000&&x.c!=null).slice(0,3);
@@ -9118,7 +9215,7 @@ function chart(t,key,name,unit,col,zero){
   const line=ser.map((s,k)=>(k?'L':'M')+X(s.i).toFixed(1)+' '+Y(s.v).toFixed(1)).join(''),area=line+`L${X(ser[ser.length-1].i).toFixed(1)} ${Y(lo).toFixed(1)}L${X(ser[0].i).toFixed(1)} ${Y(lo).toFixed(1)}Z`;
   const marks=(t.log||[]).map(e=>{const i=(e.t-t0)/span*(N-1);return i<0||i>N-1?'':`<line x1="${X(i).toFixed(1)}" y1="${pt}" x2="${X(i).toFixed(1)}" y2="${H-pb}" stroke="var(--mut)" stroke-dasharray="2 4" opacity=".6"/>`}).join('');
   const gid='g'+(++dialUid);
-  return`<div class="card"><div class="row" style="justify-content:space-between"><b>${name}</b><span class="mut">moy ${num(avg,unit==='tr/min'?0:1)} · max ${num(mx,unit==='tr/min'?0:1)} ${unit}</span></div>
+  return`<div class="card"><div class="row" style="justify-content:space-between"><b>${name}</b><span class="mut">${tr('moy')} ${num(avg,unit==='tr/min'?0:1)} · max ${num(mx,unit==='tr/min'?0:1)} ${unit}</span></div>
    <svg class="chart" viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity=".02"/></linearGradient></defs>
    ${marks}<path d="${area}" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
    <text x="${pl}" y="${H-4}">${fmtT(t0)}</text><text x="${W-pr}" y="${H-4}" text-anchor="end">${fmtT(t1)}</text></svg></div>`;
@@ -9131,7 +9228,7 @@ async function renderTrips(){
   $('#tripList').innerHTML=trips.map(t=>{if(cur&&cur.id===t.id)t=cur;const s=tripStats(t),n=(t.log||[]).length;
     return`<div class="card trip tcard" data-id="${t.id}">${miniMap(t,false)}<div class="in"><h3>${esc(t.name)}${t.demo?' <span class="pill">démo</span>':''}${t.open?' <span class="pill rec">en cours</span>':''}</h3>
     <div class="mut">${fmtDT(t.start)} · ${fmtDur(s.dur)} · ${n} entrée${n>1?'s':''} de log</div>
-    <div class="mut"><b style="color:var(--tx)">${num(s.dist)} NM</b> · moy ${num(s.avg)} nds · max ${num(s.maxS)} nds</div></div></div>`}).join('');
+    <div class="mut"><b style="color:var(--tx)">${num(s.dist)} NM</b> · ${tr('moy')} ${num(s.avg)} nds · max ${num(s.maxS)} nds</div></div></div>`}).join('');
   $$('.trip').forEach(e=>e.onclick=()=>showTrip(e.dataset.id));
 }
 function tripDistInfo(t,s){
@@ -9165,12 +9262,12 @@ async function showTrip(id){
   <div class="card"><input id="tName" value="${esc(t.name)}" title="${esc(t.name)}" aria-label="Nom du trajet" maxlength="80" style="font:600 19px var(--num);text-overflow:ellipsis">
    <div class="lb-h"><div><span class="big">${num(s.dist)}</span><small>NM</small></div><div><span class="big">${fmtDur(s.dur)}</span></div></div>
    ${tripDistInfo(t,s)}
-   <div class="mut">Départ ${fmtDT(t.start)}${t.end?' · Arrivée '+fmtDT(t.end):' · en cours'}</div>
-   <label>Équipage / remarques</label><textarea id="tCrew" rows="2" placeholder="Skipper, équipiers…" style="resize:vertical;min-height:64px">${esc(t.crew)}</textarea>
-   ${S.stats?`<div class="rings"><div class="rg"><div class="r" style="--p:${pct(s.avg,Math.max(1,s.maxS))}"><b>${num(s.avg)}</b></div><small>vitesse moy. (max ${num(s.maxS)} nds)</small></div>
+   <div class="mut">Départ ${fmtDT(t.start)}${t.end?' · '+tr('Arrivée')+' '+fmtDT(t.end):' · '+tr('en cours')}</div>
+   <label>Équipage / remarques</label><textarea id="tCrew" rows="2" placeholder="${esc(tr('Skipper, équipiers…'))}" style="resize:vertical;min-height:64px">${esc(t.crew)}</textarea>
+   ${S.stats?`<div class="rings"><div class="rg"><div class="r" style="--p:${pct(s.avg,Math.max(1,s.maxS))}"><b>${num(s.avg)}</b></div><small>${tr('vitesse moy.')} (max ${num(s.maxS)} nds)</small></div>
     <div class="rg"><div class="r" style="--p:${pct(s.maxW,40)};--c:var(--wind)"><b>${s.maxW?num(s.maxW,0):'--'}</b></div><small>vent max (nds)</small></div>
     <div class="rg"><div class="r" style="--p:${engPct||0};--c:var(--bad)"><b>${engPct!=null?engPct+'%':'--'}</b></div><small>au moteur (${fmtDur(s.eng)})</small></div></div>`:''}</div>
-  ${(()=>{const e=enStats(t);if(!e)return'';const d=(a,b)=>a!=null&&b!=null?(b-a>0?'+':'')+num(b-a,0)+' pts':'';return`<div class="card"><b>Énergie du trajet</b><div class="rings" style="margin-top:8px">${e.a0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.a1)};--c:var(--ok)"><b>${Math.round(e.a1)}%</b></div><small>batterie : ${Math.round(e.a0)} % → ${Math.round(e.a1)} %</small></div>`:''}${e.f0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.f1)};--c:var(--warn)"><b>${Math.round(e.f1)}%</b></div><small>gasoil : ${Math.round(e.f0)} % → ${Math.round(e.f1)} % (${num(e.f0-e.f1,0)} pts)</small></div>`:''}</div><div class="mut" style="margin-top:8px">${e.ahOut||e.ahIn?`Consommé ${num(e.ahOut,1)} Ah · rechargé ${num(e.ahIn,1)} Ah`:''}${e.wh?` · solaire ${num(e.wh/1000,2)} kWh`:''}</div></div>`})()}
+  ${(()=>{const e=enStats(t);if(!e)return'';const d=(a,b)=>a!=null&&b!=null?(b-a>0?'+':'')+num(b-a,0)+' pts':'';return`<div class="card"><b>${tr('Énergie du trajet')}</b><div class="rings" style="margin-top:8px">${e.a0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.a1)};--c:var(--ok)"><b>${Math.round(e.a1)}%</b></div><small>batterie : ${Math.round(e.a0)} % → ${Math.round(e.a1)} %</small></div>`:''}${e.f0!=null?`<div class="rg"><div class="r" style="--p:${Math.round(e.f1)};--c:var(--warn)"><b>${Math.round(e.f1)}%</b></div><small>gasoil : ${Math.round(e.f0)} % → ${Math.round(e.f1)} % (${num(e.f0-e.f1,0)} pts)</small></div>`:''}</div><div class="mut" style="margin-top:8px">${e.ahOut||e.ahIn?`${tr('Consommé')} ${num(e.ahOut,1)} Ah · ${tr('rechargé')} ${num(e.ahIn,1)} Ah`:''}${e.wh?` · ${tr('solaire')} ${num(e.wh/1000,2)} kWh`:''}</div></div>`})()}
   ${fuTripCard(t)}
   ${S.map&&t.points.length>1?`<div class="card"><b>Tracé</b><div class="mut" style="margin-bottom:6px">Couleur = vitesse (bleu lent, rouge rapide). Touche un point blanc pour voir l'entrée du log.</div>${miniMap(t,true)}</div>`:''}
   ${S.charts?CHARTS.filter(c=>F.includes(c[0])).map(c=>chart(t,c[1],c[2],c[3],c[4],c[5])).join(''):''}
@@ -9412,7 +9509,7 @@ function mapNav(g,P,W,H){
   if(on('lnCog')&&cg!=null&&sog>0.3){
     const e=go(pos,cg,L);seg(pos,e,'#ff9d2e',3.2,null,.95);
     for(let m=10;m<=mins;m+=10){const q=go(pos,cg,sog*m/60),[x,y]=P(q);g.save();g.fillStyle='#ff9d2e';g.beginPath();g.arc(x,y,2.8,0,6.3);g.fill();g.restore()}
-    if(hd!=null&&Math.abs(angD(cg,hd))>=1){const dr=angD(cg,hd);txt(e,`${tr('fond')} ${aT(cg)} · ${tr('dérive')} ${Math.abs(dr).toFixed(0)}° ${dr>0?'tribord':'bâbord'}`,'#ffb868')}
+    if(hd!=null&&Math.abs(angD(cg,hd))>=1){const dr=angD(cg,hd);txt(e,`${tr('fond')} ${aT(cg)} · ${tr('dérive')} ${Math.abs(dr).toFixed(0)}° ${tr(dr>0?'tribord':'bâbord')}`,'#ffb868')}
     else txt(e,`${tr('fond')} ${aT(cg)} · ${mins} min`,'#ffb868');
   }
   // ligne de cap : là où pointe le bateau
@@ -9867,7 +9964,7 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-g';
+const APP_VERSION='4.0',APP_BUILD='40.2-h';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='MyBoat360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -10904,7 +11001,7 @@ function enSchemaUpd(e){
 }
 /* ----- cadrans ----- */
 function enGauge(p,color,val,lab,sub,max,vol){   // arc de 270° ; vol = 'b' (pile) ou type de réservoir : volume en relief
-  const f0=Math.max(0,Math.min(1,p)),rl=vol?`<div class="engr"><svg viewBox="0 0 100 92" width="100%" role="img" aria-label="${esc(lab+' '+val)}">${vol==='b'?gfxBat(f0*100,{w:68,h:45,x:16,y:8}):gfxTank(f0*100,vol,{w:46,h:52,x:27,y:2})}<text x="50" y="72" text-anchor="middle" style="font:700 16px var(--num);fill:var(--tx)">${esc(val)}</text><text x="50" y="84" text-anchor="middle" style="font:500 7.5px system-ui;fill:var(--mut)">${esc((sub||'').slice(0,22))}</text></svg><div class="engl">${esc(lab)}</div></div>`:'';
+  const f0=Math.max(0,Math.min(1,p)),rl=vol?`<div class="engr"><svg viewBox="0 0 100 92" width="100%" role="img" aria-label="${esc(tr(lab)+' '+val)}">${vol==='b'?gfxBat(f0*100,{w:68,h:45,x:16,y:8}):gfxTank(f0*100,vol,{w:46,h:52,x:27,y:2})}<text x="50" y="72" text-anchor="middle" style="font:700 16px var(--num);fill:var(--tx)">${esc(val)}</text><text x="50" y="84" text-anchor="middle" style="font:500 7.5px system-ui;fill:var(--mut)">${esc((sub||'').slice(0,22))}</text></svg><div class="engl">${esc(lab)}</div></div>`:'';
   const R=38,C=2*Math.PI*R,f=Math.max(0,Math.min(1,p));
   return `<div class="engg"><div class="${vol?'engc':''}"><svg viewBox="0 0 100 92" width="100%"><g transform="rotate(135 50 50)"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--line)" stroke-width="9" stroke-dasharray="${(C*.75).toFixed(1)} ${C.toFixed(1)}" stroke-linecap="round"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${color}" stroke-width="9" stroke-dasharray="${(C*.75*f).toFixed(1)} ${C.toFixed(1)}" stroke-linecap="round" style="filter:drop-shadow(0 0 3px ${color})"/></g><text x="50" y="52" text-anchor="middle" style="font:700 15px var(--num);fill:var(--tx)">${esc(val)}</text><text x="50" y="66" text-anchor="middle" style="font:500 7px system-ui;fill:var(--mut)">${esc((sub||'').slice(0,22))}</text></svg><div class="engl">${esc(lab)}</div></div>${rl}</div>`;
 }
@@ -11041,7 +11138,7 @@ async function enPassage(){
   const chart=`<svg viewBox="0 0 340 ${H+14}" width="100%"><rect x="20" y="${Y(res)}" width="310" height="${H-8-Y(res)}" fill="var(--bad)" fill-opacity=".08"/><line x1="20" y1="${Y(res)}" x2="330" y2="${Y(res)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="326" y="${Y(res)-4}" text-anchor="end" style="font:9px system-ui;fill:var(--bad)">réserve ${res} %</text><polyline points="${tr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${ok?'#2FB67C':'#E5484D'}" stroke-width="3" stroke-linejoin="round" style="filter:drop-shadow(0 0 3px ${ok?'#2FB67C':'#E5484D'})"/><text x="20" y="${H+8}" style="font:9px system-ui;fill:var(--mut)">départ ${String(P.start).padStart(2,'0')} h</text><text x="330" y="${H+8}" text-anchor="end" style="font:9px system-ui;fill:var(--mut)">+${P.h} h</text><text x="2" y="${Y(100)+3}" style="font:9px system-ui;fill:var(--mut)">100</text><text x="2" y="${Y(0)+3}" style="font:9px system-ui;fill:var(--mut)">0</text></svg>`;
   const inp=(id,l,v,u,step,hint)=>`<div class="enp-f"><label for="pa_${id}" title="${l}">${l}</label><div class="enp-i"><input id="pa_${id}" type="number" inputmode="decimal" value="${v}" step="${step||1}"><span class="enp-u">${u}</span></div>${hint?`<span class="mut enp-h">${hint}</span>`:''}</div>`;
   return `<div class="card enp-in"><b>Mon passage</b><div class="mut" style="font-size:13px;margin:2px 0 8px">Simule la charge de tes batteries pendant une traversée et vérifie que tu arrives avec ta réserve.</div>
-   <div class="enp-g">${inp('h','Durée',P.h,'h')}${inp('start','Heure de départ',P.start,'h','1','0 à 23')}${inp('soc','Charge au départ',soc0,'%')}${inp('cons','Consommation moyenne',cons,'W','1',navW?'ton historique en navigation : '+Math.round(navW)+' W':'')}${inp('cl','Nébulosité prévue',cl,'%','1',cl0!=null?'prévision : '+cl0+' %':'de ciel couvert')}${inp('mot','Moteur prévu',P.mot,'h','1','recharge ≈ '+Math.round(altW)+' W')}</div></div>
+   <div class="enp-g">${inp('h','Durée',P.h,'h')}${inp('start','Heure de départ',P.start,'h','1','0 à 23')}${inp('soc','Charge au départ',soc0,'%')}${inp('cons','Consommation moyenne',cons,'W','1',navW?I18N.tr('ton historique en navigation : {1} W').replace('{1}',Math.round(navW)):'')}${inp('cl','Nébulosité prévue',cl,'%','1',cl0!=null?'prévision : '+cl0+' %':'de ciel couvert')}${inp('mot','Moteur prévu',P.mot,'h','1','recharge ≈ '+Math.round(altW)+' W')}</div></div>
   <div class="card enp-out" style="border-color:${ok?'var(--ok)':'var(--bad)'}"><b style="font-size:18px;color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✔ Passage tenable':'✖ Réserve non tenue'}</b>
    <div style="margin-top:6px;line-height:1.5">Arrivée avec <b>${Math.round(Math.max(0,end))} %</b> · point bas <b>${Math.round(Math.max(0,min))} %</b> (réserve ${res} %).${min<=0?' <b>Batteries vides avant l’arrivée.</b>':''}${ok?'':` Il manque environ <b>${Math.round(miss)} Wh</b> : prévois <b>${extra.toFixed(1)} h de moteur</b> en plus, ou réduis la consommation d'environ <b>${Math.round(miss/Math.max(1,P.h))} W</b>.`}</div>
    ${chart}<div class="mut" style="font-size:12px">Production solaire attendue : ${Math.round(daily)} Wh par jour (${src}).${useFc?` Prévision météo utilisée heure par heure (nébulosité moyenne ${Math.round(fcSum/Math.max(1,P.h))} %).`:''} Batteries : ${cfg.batAh||200} Ah (réglable dans les Réglages).</div>
@@ -13919,7 +14016,7 @@ const POLAR_LEARN=window.POLAR_LEARN=(()=>{
     let rows='';for(let j=0;j<C.TAN;j++){const c=cell(PWS,j),a=C.twaOf(j),r=ref(C.twsOf(PWS),a),q=c?C.quant(c,.9):null,ok=c&&c.n>=T;
       rows+=`<tr style="${ok?'':'color:var(--mut)'}"><td>${a}°</td><td>${c?c.n:0}</td><td>${q==null?'--':q.toFixed(1)}</td><td>${r>0?r.toFixed(1):'--'}</td><td>${q!=null&&r>0.3?Math.round(100*q/r)+' %':'--'}</td></tr>`}
     h.innerHTML=`<div class="mut" style="margin:4px 0 8px;line-height:1.4">${esc(tr('La polaire apprise est construite à partir de tes vraies navigations : pour chaque case (vent vrai × angle), on garde le 90e centile des vitesses, sous voiles uniquement. Aide à la décision : elle dépend de ta façon de naviguer, de la mer et du réglage des voiles.'))}</div>
-    ${demo()?`<div class="mut" style="color:var(--warn);margin-bottom:8px"><b>${esc(tr('Mode démo : aucun apprentissage (les données fictives ne sont jamais mélangées aux vraies).'))}</b></div>`:''}
+    ${demo()&&!st.filled?`<div class="mut" style="color:var(--warn);margin-bottom:8px"><b>${esc(tr('Mode démo : aucun apprentissage (les données fictives ne sont jamais mélangées aux vraies).'))}</b></div>`:''}
     <div class="mut" style="margin-bottom:6px">${esc(tr('Couverture'))} : <b style="color:var(--tx)">${st.filled}/${st.total}</b> ${esc(tr('cases remplies'))}, <b style="color:var(--tx)">${st.ok}</b> ${esc(tr('avec au moins'))} ${T} ${esc(tr('échantillons'))} · ${S.ns} ${esc(tr('échantillons retenus'))}<br>${esc(tr('Premier'))} : ${fd(S.t0)} · ${esc(tr('dernier'))} : ${fd(S.t1)}${srcTxt?'<br>'+esc(tr('Vitesse utilisée')+' : '+srcTxt):''}${rej?'<br>'+esc(tr('Écartés')+' : '+rej):''}</div>
     <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><div style="flex:1;min-width:130px"><label for="plrWs">${esc(tr('Force du vent vrai'))}</label><select id="plrWs" style="width:100%;min-height:44px">${opts}</select></div>
     <div style="flex:1;min-width:130px"><label for="plrThr">${esc(tr('Seuil : échantillons par case'))}</label><input id="plrThr" type="number" min="5" max="1000" step="5" inputmode="numeric" value="${T}" style="width:100%;min-height:44px"></div></div>
@@ -15285,8 +15382,8 @@ function renderWx(){
     const k=wxIdx(d),S=d.S,t=d.ts[k],g=a=>S[a][k];const w=g('wind'),gu=g('gust'),dr=g('dir'),wh=g('wh'),sun=sunPos(d.place.lat,d.place.lon,t);
     const dial=(dr==null)?'':`<svg viewBox="0 0 100 100" style="width:104px;height:104px"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="50" cy="50" r="44" fill="none" stroke="${wxCol(w||0)}" stroke-width="5" stroke-dasharray="${Math.min(1,(w||0)/40)*276} 276" transform="rotate(-90 50 50)" stroke-linecap="round"/><g transform="rotate(${Math.round(dr+180)} 50 50)"><path d="M50 14 L60 40 L50 34 L40 40Z" fill="${wxCol(w||0)}"/></g><text x="50" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${w==null?'--':Math.round(w)}</text><text x="50" y="66" text-anchor="middle" font-size="9" fill="var(--mut)">nœuds</text></svg>`;
     h+=`<div class="card"><div class="mut" style="margin-bottom:6px">${d.meta&&d.meta.stale?'<b style="color:var(--bad)">⚠️ '+esc(tr('Prévisions périmées'))+' · '+esc(tr('téléchargé'))+' '+esc(tr(WXSRC.ago(Date.now()-d.meta.at)))+'</b> · ':''}${WXV.when==='now'?'Prévision pour maintenant':'Prévision pour le '+fm(t)}${sun.el>0?' · ☀️ jour':' · 🌙 nuit'}</div>
-    <div class="row" style="align-items:center;gap:12px">${dial}<div style="flex:1"><div style="font-size:20px;font-weight:700">Force ${w==null?'--':bft(w)} <span style="font-size:14px;font-weight:500;color:var(--mut)">${dr==null?'':'de '+cardR(dr)+' ('+aT(dr)+')'}</span></div><div>Rafales <b>${gu==null?'--':Math.round(gu)} nd</b></div>
-    <div class="mut" style="margin-top:2px">${d.wave&&wh!=null?'Vagues <b style="color:var(--tx)">'+wh.toFixed(1)+' m</b> / '+(g('wp')==null?'--':Math.round(g('wp')))+' s '+(g('wd')==null?'':'de '+cardR(g('wd')))+' — mer '+dgl(wh):'Vagues : pas de donnée ici'}</div></div></div>
+    <div class="row" style="align-items:center;gap:12px">${dial}<div style="flex:1"><div style="font-size:20px;font-weight:700">Force ${w==null?'--':bft(w)} <span style="font-size:14px;font-weight:500;color:var(--mut)">${dr==null?'':tr('de')+' '+tr(cardR(dr))+' ('+aT(dr)+')'}</span></div><div>Rafales <b>${gu==null?'--':Math.round(gu)} nd</b></div>
+    <div class="mut" style="margin-top:2px">${d.wave&&wh!=null?'Vagues <b style="color:var(--tx)">'+wh.toFixed(1)+' m</b> / '+(g('wp')==null?'--':Math.round(g('wp')))+' s '+(g('wd')==null?'':tr('de')+' '+tr(cardR(g('wd'))))+' — '+tr('mer '+dgl(wh)):'Vagues : pas de donnée ici'}</div></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center">${[
       ['🌡️','Température',g('temp')==null?'--':g('temp').toFixed(0)+' °C'],['🧭','Pression',g('pres')==null?'--':Math.round(g('pres'))+' hPa'],['🌧','Pluie (3 h)',g('rain')==null?'--':g('rain').toFixed(1)+' mm'],
       ['☁️','Nuages',g('cloud')==null?'--':Math.round(g('cloud'))+' %'],['💧','Humidité',g('rh')==null?'--':Math.round(g('rh'))+' %'],['🌊','Houle',d.wave&&g('sh')!=null?g('sh').toFixed(1)+' m / '+(g('sp')==null?'--':Math.round(g('sp')))+' s':'--']
@@ -15339,7 +15436,7 @@ let wxLiveT=0;
 function wxLive(){ // met à jour le curseur et le libellé sans tout reconstruire pendant le glissement
   const d=WXV.data;if(!d)return;const k=wxIdx(d),x=30+(360-36)*k/(d.ts.length-1);
   $$('#wxCharts .cur').forEach(l=>{l.setAttribute('x1',x);l.setAttribute('x2',x)});
-  const L=$('#wxSlL');if(L)L.textContent=new Date(d.ts[k]).toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' (dans '+Math.round((d.ts[k]-Date.now())/3600e3)+' h)';
+  const L=$('#wxSlL');if(L)L.textContent=new Date(d.ts[k]).toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' ('+tr('dans')+' '+Math.round((d.ts[k]-Date.now())/3600e3)+' h)';
   const sl=$('#wxSl');if(sl&&+sl.value!==k)sl.value=k;
 }
 function wxPickPlace(){plcDlg({title:'Météo : quel lieu ?',actions:[{k:'W',label:'Choisir'}],onPick:p=>{WXV.mode='else';WXV.place={name:p.name,lat:p.lat,lon:p.lon};wxSave();wxLoad()}})}
@@ -16496,7 +16593,7 @@ const savePnl=()=>{try{localStorage.setItem('bdPanel',JSON.stringify(PNL))}catch
 function applyPnl(){const m=document.getElementById('bdMain');if(m)m.classList.toggle('pl',PNL.s==='l');sideEl.classList.toggle('col',!!PNL.c&&WIDE)}
 function renderSide(){if(!WIDE){sideEl.innerHTML='';sideEl.classList.remove('col');const m=document.getElementById('bdMain');if(m)m.classList.remove('pl');return}libCleanup(sideEl);const T=k=>esc(tr(k));applyPnl();
   if(PNL.c){sideEl.innerHTML=`<button type="button" class="bdpb" data-p="col" aria-label="${T('Déplier le panneau')}" title="${T('Déplier le panneau')}">${PNL.s==='l'?'›':'‹'}</button><div class="bdpv">${T(SIDE_TAB==='lib'?'Bibliothèque':'Réglages')}</div>`;sideEl.querySelector('[data-p=col]').onclick=()=>{PNL.c=0;savePnl();renderSide()};return}
-  sideEl.innerHTML=`<div class="bdsh"><button type="button" class="bdi" data-p="dock" aria-label="${T(PNL.s==='l'?'Ancrer à droite':'Ancrer à gauche')}" title="${T(PNL.s==='l'?'Ancrer à droite':'Ancrer à gauche')}"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="${PNL.s==='l'?'M15 4.5v15':'M9 4.5v15'}"/></svg></button><span class="bdsl">${T('Panneau')}</span><button type="button" class="bdi" data-p="col" aria-label="${T('Replier le panneau')}" title="${T('Replier le panneau')}">${PNL.s==='l'?'‹':'›'}</button></div><div class="bdtabs2"><button type="button" data-t="lib" class="${SIDE_TAB==='lib'?'on':''}">${T('Bibliothèque')}</button><button type="button" data-t="set" class="${SIDE_TAB==='set'?'on':''}">${T('Réglages')}</button></div><div class="libhost" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>`;
+  sideEl.innerHTML=`<div class="bdsh"><button type="button" class="bdi" data-p="dock" aria-label="${T(PNL.s==='l'?'Ancrer à droite':'Ancrer à gauche')}" title="${T(PNL.s==='l'?'Ancrer à droite':'Ancrer à gauche')}"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="${PNL.s==='l'?'M15 4.5v15':'M9 4.5v15'}"/></svg></button><span class="bdsl">${T('Panneau latéral')}</span><button type="button" class="bdi" data-p="col" aria-label="${T('Replier le panneau')}" title="${T('Replier le panneau')}">${PNL.s==='l'?'‹':'›'}</button></div><div class="bdtabs2"><button type="button" data-t="lib" class="${SIDE_TAB==='lib'?'on':''}">${T('Bibliothèque')}</button><button type="button" data-t="set" class="${SIDE_TAB==='set'?'on':''}">${T('Réglages')}</button></div><div class="libhost" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>`;
   sideEl.querySelectorAll('.bdtabs2 button').forEach(b=>b.onclick=()=>{SIDE_TAB=b.dataset.t;renderSide()});
   sideEl.querySelector('[data-p=dock]').onclick=()=>{PNL.s=PNL.s==='l'?'r':'l';savePnl();renderSide()};sideEl.querySelector('[data-p=col]').onclick=()=>{PNL.c=1;savePnl();renderSide()};
   const h=sideEl.querySelector('.libhost');if(!EDIT)return;if(SIDE_TAB==='lib')buildLib(h,spec=>{addWidget(spec);toast(tr('Cadran ajouté'))});else buildSettings(h)}
@@ -18017,7 +18114,7 @@ const AISP={
   129809:b=>{const m=nU32(b,1);aisUpd(m,{name:aisStr(b,5,20)})},
   129810:b=>{const m=nU32(b,1);aisUpd(m,{type:b[5]!==0xFF?b[5]:null,call:aisStr(b,13,7),len:sc(nU16(b,20),0.1),beam:sc(nU16(b,22),0.1)})}
 };
-const aisType=c=>c==null?'':c===30?tr('Pêche'):c===36?tr('Voilier'):c===37?tr('Plaisance'):c===50?tr('Pilote'):c===51?tr('Secours'):c===52||c===31||c===32?tr('Remorqueur'):c===35?tr('Militaire'):c>=60&&c<70?tr('Passagers'):c>=70&&c<80?tr('Cargo'):c>=80&&c<90?tr('Pétrolier'):'';
+const aisType=c=>c==null?'':c===30?tr('Pêche'):c===36?tr('Voilier'):c===37?tr('Plaisance'):c===50?tr('Bateau-pilote'):c===51?tr('Secours'):c===52||c===31||c===32?tr('Remorqueur'):c===35?tr('Militaire'):c>=60&&c<70?tr('Passagers'):c>=70&&c<80?tr('Cargo'):c>=80&&c<90?tr('Pétrolier'):'';
 const AISNAV=()=>[tr('En route au moteur'),tr('Au mouillage'),tr('Non maître de sa manœuvre'),tr('Manœuvre restreinte'),tr('Contraint par son tirant d\'eau'),tr('Amarré'),tr('Échoué'),tr('Pêche'),tr('En route à la voile')];
 const AISC={aisAlarm:true,aisCpa:0.5,aisTcpa:12,aisSlow:1,aisOwn:0.8,aisProx:false,aisProxD:0.25,aisLost:false,aisLostR:2,aisLostMin:3,aisMin:10,aisMe:'',aisSnd:true,aisSnz:10,aisRing:false,aisVec:6,aisSos:true};
 const aisC=k=>cfg[k]??AISC[k];
@@ -20648,10 +20745,11 @@ function openAssist(){
   const d=el(`<div id="apAsD" class="apmodal" role="dialog" aria-modal="true" aria-label="Assistants de barre"><div class="apcard wide asdr">
    <div class="aptt"><b>Assistants de barre</b><button type="button" class="apmini" id="apAsX" aria-label="Fermer">✕</button></div>
    <div class="asnote">${esc(L('Conseil : rien n’est envoyé sans ton appui'))}. ${esc(L('Chaque proposition est une touche ±1 ou ±10 envoyée seulement quand tu appuies sur « Appliquer » ; la liaison a une latence ; le barreur reste responsable ; garde la veille.'))}${ro?`<br><b>${esc(L('Lecture seule : active la commande du pilote pour pouvoir appliquer.'))}</b>`:''}</div>
-   <div class="asbody"><div class="asec auc"><div class="asst"><b>${esc(L('Automatisme (mode avancé, désactivé par défaut)'))}</b></div><div class="asst" id="asau-st"></div>${auFieldsHtml()}
-     <div class="apca"><button type="button" class="apas go auarm" data-auhold="arm"><svg class="rfs" viewBox="0 0 36 36"><circle class="rf" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span>${esc(L('Activer l’automatisme (appui maintenu)'))}</span></button><button type="button" class="apas austop2" data-au="stop">${esc(L('ARRÊTER L’AUTOMATISME'))}</button></div>${auWarnBtns()}</div>${SECS.map(S=>`<div class="asec"><label class="tg"><span><b>${esc(S.t)}</b></span><input type="checkbox" data-cfg="${S.k}"></label><div class="asst" id="asst-${S.k.slice(2).toLowerCase()}"></div>
+   <div class="asbody">${SECS.map(S=>`<div class="asec"><label class="tg"><span><b>${esc(S.t)}</b></span><input type="checkbox" data-cfg="${S.k}"></label><div class="asst" id="asst-${S.k.slice(2).toLowerCase()}"></div>
      ${S.k==='asHold'?`<div class="apca"><button type="button" class="apas go" data-as2="hold">${esc(L('Figer l’angle actuel'))}</button><button type="button" class="apas" data-as2="release">${esc(L('Libérer'))}</button></div>`:''}
      ${S.k==='asQual'?'<div class="asst vd" id="asst-qv"></div>':''}</div>`).join('')}
+   <div class="asec auc"><div class="asst"><b>${esc(L('Automatisme (mode avancé, désactivé par défaut)'))}</b></div><div class="asst" id="asau-st"></div>${auFieldsHtml()}
+     <div class="apca"><button type="button" class="apas go auarm" data-auhold="arm"><svg class="rfs" viewBox="0 0 36 36"><circle class="rf" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span>${esc(L('Activer l’automatisme (appui maintenu)'))}</span></button><button type="button" class="apas austop2" data-au="stop">${esc(L('ARRÊTER L’AUTOMATISME'))}</button></div>${auWarnBtns()}</div>
    ${ST().demo?`<div class="asec"><div class="asst"><b>${esc(L('Démonstration'))}</b></div><div class="apca"><button type="button" class="apas" data-as2="dgust">${esc(L('Simuler une rafale'))}</button><button type="button" class="apas" data-as2="dshift">${esc(L('Décaler le vent de 15°'))}</button></div></div>`:''}</div>
    <div class="apca" style="margin-top:10px"><button type="button" class="apas" id="apAsLog">${esc(L('Journal des assistants'))}</button><button type="button" class="apas" id="apAsSet">${esc(L('Seuils et alarmes…'))}</button></div></div></div>`);
   document.body.appendChild(d);avoidStby(d);asWire(d);asSync(d);
@@ -21045,10 +21143,11 @@ nav [data-v=radar]{display:none}
 #v-climat{--cl-d1:#14324D;--cl-d2:#091A2A;--cl-t1:#173650;--cl-t2:#22486A;--cl-glow:#4FB3E8;--cl-c1:#3F7FB0;--cl-c2:#22507A;--cl-cs:#8FC1E6;--cl-cl:#6FA3C9;--cl-pil:#CFE3F2;--cl-wall:#8FB7D6;--cl-w1:#7A5236;--cl-w2:#C59A72;--cl-lamp:#9CC4E0;--cl-lamps:#DDEAF3;--cl-g1:#1F5C8F;--cl-sk:#EAF6FF;--cl-sks:#1F6FA8;--cl-h:#E6EDF2;--cl-bw:#FFFFFF;--cl-bws:#5B7C93;--cl-hull:#DDEAF3;--cl-heat:#F2B134;--cl-frost:#FFFFFF}
 [data-theme=day] #v-climat{--cl-d1:#EAF3FA;--cl-d2:#CFE0EC;--cl-t1:#D3E1EB;--cl-t2:#BCD0DE;--cl-glow:#4FB3E8;--cl-c1:#79B1D8;--cl-c2:#4F8DBA;--cl-cs:#2E6A99;--cl-cl:#3E78A3;--cl-pil:#FFFFFF;--cl-wall:#4F7FA3;--cl-w1:#B98862;--cl-w2:#7A5236;--cl-lamp:#CFE3F2;--cl-lamps:#2E6A99;--cl-g1:#3C7DB3;--cl-sk:#F4FAFF;--cl-sks:#1F6FA8;--cl-h:#F7FAFC;--cl-bw:#FFFFFF;--cl-bws:#5B7C93;--cl-hull:#1B4D73;--cl-heat:#D9730D;--cl-frost:#2E6A99}
 [data-theme=red] #v-climat{--cl-d1:#2A0A08;--cl-d2:#120303;--cl-t1:#1E0807;--cl-t2:#33100D;--cl-glow:#FF3B2F;--cl-c1:#8A2A20;--cl-c2:#5A1812;--cl-cs:#D9604C;--cl-cl:#A8402F;--cl-pil:#C77A6E;--cl-wall:#B8503F;--cl-w1:#6B2A18;--cl-w2:#B5604A;--cl-lamp:#7A2A20;--cl-lamps:#D9604C;--cl-g1:#7A2A20;--cl-sk:#B5655A;--cl-sks:#E0806C;--cl-h:#9A4A40;--cl-bw:#C98277;--cl-bws:#E0806C;--cl-hull:#FF8C75;--cl-heat:#FF7A5C;--cl-frost:#FF9A85}
-#v-climat h2{margin:0;font:700 20px/1.15 var(--num);letter-spacing:.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-climat h2{margin:0;font:700 20px/1.15 var(--num);letter-spacing:.01em;flex:1 0 auto;white-space:nowrap}
 .lk-relief #clBox{height:100%}
 .cl{display:flex;flex-direction:column;gap:8px;min-height:0;height:100%}
 .cl-top{display:flex;align-items:center;gap:8px;min-height:44px;flex:none}
+@media(max-width:430px){#v-climat h2{font-size:18px}.cl-pill{font-size:10px;padding:3px 7px;gap:4px;max-width:none}.cl-pill::before{width:6px;height:6px}}
 .cl-pill{flex:0 1 auto;min-width:0;max-width:60%;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px}
 .cl-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .cl-pill.ok{color:var(--ok)}

@@ -43,7 +43,7 @@ const ADV = `window.__adv=async s=>{for(let i=0;i<s;i++){window.__skew+=1000;for
     P.ctx = c; await P.goto(U); await pause(o.wait || 1300); return P;
   };
   const click = async (P, sel) => { const b = await P.$(sel); await b.scrollIntoViewIfNeeded(); const r = await b.boundingBox(); await P.mouse.click(r.x + r.width / 2, r.y + r.height / 2) };
-  const hold = async (P, sel, ms = 1300) => { const b = await P.$(sel); const r = await b.boundingBox(); await P.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await P.mouse.down(); await pause(ms); await P.mouse.up() };
+  const hold = async (P, sel, ms = 1300) => { const b = await P.$(sel); await b.scrollIntoViewIfNeeded(); const r = await b.boundingBox(); await P.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await P.mouse.down(); await pause(ms); await P.mouse.up() };
   const au = P => P.evaluate(() => { const a = PILOT.autoState(); return { on: a.on, n: a.n, cause: a.alert && a.alert.cause, who: a.who } });
   const BASE = { src: 'demo', demoSpeed: 1, lang: 'fr', asHold: true, asAuHold: true, asAuN: 10, apAuAck: Date.now() };
   /* page de démonstration prête : pilote en AUTO 250°, vent constant 300°, angle de vent réel figé (50°) */

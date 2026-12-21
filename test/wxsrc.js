@@ -109,10 +109,10 @@ const sigs = p => p.evaluate(() => [...document.querySelectorAll('#wxBox .card, 
   await pw.ctx.close();
 
   /* ---------- 6. modèle choisi, repli annoncé ---------- */
-  await p.evaluate(() => { cfg.wxModel = 'knmi'; saveCfg(); WXSRC.state.MEM.clear() }); M.reset(); M.setCover({ knmi_seamless: 60 });
+  await p.evaluate(() => { cfg.wxModel = 'knmi'; saveCfg(); WXSRC.state.MEM.clear() }); M.reset(); M.setCover({ knmi_seamless: 40 });
   await wxOpen(p, true);
   let F = await p.evaluate(() => ({ line: $('#wxSrc').innerText, m: WXV.data.meta.asked, urls: 0 }));
-  assert(M.calls.urls.some(u => /models=knmi_seamless/.test(u)) && M.calls.urls.some(u => /v1\/forecast\?/.test(u) && !/models=/.test(u))); assert(/repli automatique/.test(F.line) && /ne couvre pas/.test(F.line)); ok('KNMI ne couvre que 60 h : repli sur best_match ANNONCÉ à l\'écran (« ' + F.line.split('\n').pop().slice(0, 110) + '… »)');
+  assert(M.calls.urls.some(u => /models=knmi_seamless/.test(u)) && M.calls.urls.some(u => /v1\/forecast\?/.test(u) && !/models=/.test(u))); assert(/repli automatique/.test(F.line) && /ne couvre pas/.test(F.line)); ok('KNMI ne couvre que 40 h : repli sur best_match ANNONCÉ à l\'écran (« ' + F.line.split('\n').pop().slice(0, 110) + '… »)');
   await p.evaluate(() => { WXSRC.state.MEM.clear() }); M.reset(); M.setCover({}); await wxOpen(p, true);
   F = await p.evaluate(() => ({ line: $('#wxSrc').innerText })); assert(M.calls.urls.filter(u => /v1\/forecast\?/.test(u)).every(u => /models=knmi_seamless/.test(u))); assert(/HARMONIE-AROME \(KNMI\)/.test(F.line) && !/repli/.test(F.line)); ok('KNMI couvre la zone : modèle conservé, pas de repli, nom affiché');
   M.setFail({ status: 400, body: { error: true, reason: 'Cannot initialize MultiDomains from invalid String value knmi_seamless' } }); await p.evaluate(() => { WXSRC.state.MEM.clear() });
