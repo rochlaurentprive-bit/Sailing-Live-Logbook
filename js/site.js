@@ -4,7 +4,7 @@
 
   /* Configuration: put the Ko-fi page address here (https://ko-fi.com/...).
      While it is empty, every donation element stays hidden. */
-  var KOFI_URL = '';
+  var KOFI_URL = 'https://ko-fi.com/roch612753';
 
   /* Optional light server (Cloudflare Pages Functions). Everything below stays hidden and every
      link keeps its direct address unless api/health answers. */
