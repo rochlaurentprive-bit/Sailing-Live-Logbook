@@ -1,13 +1,13 @@
 // GET api/unsubscribe?t=<token> : deletes the subscription and shows a translated confirmation page.
 const T = {
-  en: ['You are unsubscribed', 'Your address has been deleted from the list. You will not be contacted again.', 'This link is not valid, or the address was already removed.', 'Back to the Sail360 site'],
-  fr: ['Vous êtes désinscrit', 'Votre adresse a été supprimée de la liste. Vous ne serez plus contacté.', 'Ce lien n’est pas valide, ou l’adresse a déjà été supprimée.', 'Retour au site Sail360'],
-  nl: ['Je bent uitgeschreven', 'Je adres is van de lijst verwijderd. Je wordt niet meer gecontacteerd.', 'Deze link is ongeldig, of het adres is al verwijderd.', 'Terug naar de Sail360-site'],
-  de: ['Du bist abgemeldet', 'Deine Adresse wurde von der Liste gelöscht. Du wirst nicht mehr kontaktiert.', 'Dieser Link ist ungültig, oder die Adresse wurde schon entfernt.', 'Zurück zur Sail360-Seite']
+  en: ['You are unsubscribed', 'Your address has been deleted from the list. You will not be contacted again.', 'This link is not valid, or the address was already removed.', 'Back to the NOROHE site'],
+  fr: ['Vous êtes désinscrit', 'Votre adresse a été supprimée de la liste. Vous ne serez plus contacté.', 'Ce lien n’est pas valide, ou l’adresse a déjà été supprimée.', 'Retour au site NOROHE'],
+  nl: ['Je bent uitgeschreven', 'Je adres is van de lijst verwijderd. Je wordt niet meer gecontacteerd.', 'Deze link is ongeldig, of het adres is al verwijderd.', 'Terug naar de NOROHE-site'],
+  de: ['Du bist abgemeldet', 'Deine Adresse wurde von der Liste gelöscht. Du wirst nicht mehr kontaktiert.', 'Dieser Link ist ungültig, oder die Adresse wurde schon entfernt.', 'Zurück zur NOROHE-Seite']
 };
 const page = (lang, ok) => {
   const t = T[lang] || T.en;
-  return new Response(`<!DOCTYPE html><html lang="${T[lang] ? lang : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sail360</title><link rel="stylesheet" href="../css/site.css"></head><body><main class="legal"><div class="wrap"><h1>${ok ? t[0] : 'Sail360'}</h1><p>${ok ? t[1] : t[2]}</p><p><a href="../index.html">${t[3]}</a></p></div></main></body></html>`,
+  return new Response(`<!DOCTYPE html><html lang="${T[lang] ? lang : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>NOROHE</title><link rel="stylesheet" href="../css/site.css"></head><body><main class="legal"><div class="wrap"><h1>${ok ? t[0] : 'NOROHE'}</h1><p>${ok ? t[1] : t[2]}</p><p><a href="../index.html">${t[3]}</a></p></div></main></body></html>`,
     { status: ok ? 200 : 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 };
 export async function onRequestGet({ request, env }) {

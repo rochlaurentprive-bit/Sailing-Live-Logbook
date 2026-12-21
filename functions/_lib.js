@@ -1,4 +1,4 @@
-// Shared helpers for the Sail360 Pages Functions. No personal data is logged or kept beyond what each route documents.
+// Shared helpers for the NOROHE Pages Functions. No personal data is logged or kept beyond what each route documents.
 export const RELEASES = 'https://github.com/rochlaurentprive-bit/Sailing-Live-Logbook/releases/latest';
 export const LANGS = ['en', 'fr', 'nl', 'de'];
 

@@ -1,4 +1,4 @@
-/* Sail360 site script: language switch, donation panel, optional film. No external request. */
+/* NOROHE site script: language switch, donation panel, optional film. No external request. */
 (function () {
   'use strict';
 
@@ -36,7 +36,7 @@
       for (var j = 0; j < els.length; j++) { var kk = els[j].getAttribute('data-i18n-' + a); if (d[kk] != null) els[j].setAttribute(a, d[kk]); }
     });
     if (d['meta.title'] && document.body.getAttribute('data-page') !== 'legal') document.title = d['meta.title'];
-    if (document.body.getAttribute('data-page') === 'legal' && d['m.title']) document.title = d['m.title'] + ' | Sail360';
+    if (document.body.getAttribute('data-page') === 'legal' && d['m.title']) document.title = d['m.title'] + ' | NOROHE';
     var cn = document.getElementById('dlcount');
     if (cn && window.__dlN != null) cn.innerHTML = cn.innerHTML.replace('{n}', window.__dlN);
     var btns = document.querySelectorAll('.lang button');
@@ -118,18 +118,18 @@
     for (j = 0; j < lbs.length; j++) lbs[j].addEventListener('click', function () { var k = msg.getAttribute('data-k'); if (k) { var d = D[document.documentElement.lang] || D.en; msg.textContent = d[k] || ''; } });
   });
 
-  /* film: appears only if media/sail360.mp4 exists */
+  /* film: appears only if media/norohe.mp4 exists */
   var film = document.getElementById('film');
   if (film && window.fetch) {
-    fetch('media/sail360.mp4', { method: 'HEAD' }).then(function (r) {
+    fetch('media/norohe.mp4', { method: 'HEAD' }).then(function (r) {
       var t = r.headers.get('content-type') || '';
       if (!r.ok || t.indexOf('video') < 0) return;
       var v = document.createElement('video');
       v.controls = true; v.preload = 'none'; v.playsInline = true;
       v.poster = 'media/poster.webp'; v.setAttribute('width', '1280'); v.setAttribute('height', '720');
-      var s = document.createElement('source'); s.src = 'media/sail360.mp4'; s.type = 'video/mp4'; v.appendChild(s);
+      var s = document.createElement('source'); s.src = 'media/norohe.mp4'; s.type = 'video/mp4'; v.appendChild(s);
       v.setAttribute('data-i18n-aria-label', 'v.label');
-      v.setAttribute('aria-label', (D[document.documentElement.lang] || D.en || {})['v.label'] || 'Sail360 film');
+      v.setAttribute('aria-label', (D[document.documentElement.lang] || D.en || {})['v.label'] || 'NOROHE film');
       film.querySelector('.slot').appendChild(v);
       film.hidden = false;
     }).catch(function () { /* no film: section stays hidden */ });
