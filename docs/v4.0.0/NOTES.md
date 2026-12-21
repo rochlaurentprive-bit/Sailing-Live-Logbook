@@ -9,7 +9,7 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - **Pilote Raymarine** : lecture de l'état, commandes sur geste avec test à quai, virement en mode Vent, assistants de barre en conseil, automatisme facultatif borné à ±1° avec arrêts de sécurité. Commandes vers le réseau désactivées tant qu'on ne les active pas ; test à quai obligatoire ; pas de consigne d'angle de vent.
 - **Radar** (écran, couche de carte, zone de garde) : démonstration aujourd'hui ; la liaison réelle par un Raspberry Pi est **prévue, non livrée**.
 - **Climat à bord** (sondes Ruuvi en Bluetooth, Android), **appareils Victron en Bluetooth**, synoptique des flux d'énergie, consommation de carburant par sortie.
-- **Pression atmosphérique** (capteurs Ruuvi) : sur chaque tuile (grand écran) et dans le détail du capteur avec la tendance sur 3 h, bouton « hPa » qui trace la courbe (échelle à droite), historique et export CSV (3 colonnes hPa). Pression mesurée à l'endroit du capteur, non ramenée au niveau de la mer, non étalonnée ; testée en démo et avec des données simulées, pas avec de vrais capteurs.
+- **Pression atmosphérique** (capteurs Ruuvi) : sur chaque tuile (grand écran) et dans le détail du capteur avec la tendance sur 3 h, bouton « hPa » qui trace la courbe (échelle à droite), historique et export CSV (3 colonnes hPa). Pression mesurée à l'endroit du capteur, non ramenée au niveau de la mer, non étalonnée ; essayée à bord par l’auteur, via le Cerbo GX et en Bluetooth direct.
 - **Journal** : fiche de départ (champs obligatoires, météo et marée consignées), notes en journal illustré, photos géolocalisées.
 - **Documents de bord** numérisés (recadrage, échéances, chiffrement par phrase secrète), identité du bateau et équipage, messages VHF personnalisés, formalités d'arrivée dans plusieurs pays européens (certaines règles « à vérifier »).
 - **Calculs** : heure d'arrivée au choix (VMC ou vitesse fond), VMG calculé sur la vitesse surface, distance d'un trajet sans le bruit du GPS à l'arrêt, extensions des fichiers de polaires.
@@ -30,10 +30,10 @@ La documentation 4.0 est fournie en français, néerlandais, anglais et allemand
 - Les deux packages s'appellent `NOROHE_Android_v4.0.0.zip` et `NOROHE_RaspberryPi_v4.0.0.zip` ; la version Mac 4.0 (`NOROHE.app`) est préparée à part et ne fait pas partie de ces packages.
 
 ## Honnêteté : ce qui a été essayé, ce qui ne l'a pas été
-Essayé à bord par l'auteur et fonctionnel : la lecture des données du bateau par la passerelle Yacht Devices YDWG-02 (Wi-Fi) ; l'AIS (réception et affichage des cibles) ; le matériel Victron de l'auteur, lu via le Cerbo GX ; les capteurs Ruuvi (température et humidité), via le Cerbo GX et en Bluetooth direct.
+Essayé à bord par l'auteur et fonctionnel : la lecture des données du bateau par la passerelle Yacht Devices YDWG-02 (Wi-Fi) ; l'AIS (réception et affichage des cibles) ; le matériel Victron (un Cerbo GX, un régulateur solaire SmartSolar MPPT 75/15 et deux moniteurs de batterie SmartShunt 500A), via le Cerbo GX ; les capteurs Ruuvi (température, humidité et pression), via le Cerbo GX et en Bluetooth direct. De même pour le niveau du réservoir de gasoil, mesuré par un capteur radar Simarine STR2 sur le réseau NMEA 2000 et lu à travers la passerelle YDWG-02.
 
-Pas encore essayé : le radar et le pilote automatique (à tester) ; la pression atmosphérique des Ruuvi (ajoutée dans cette version) ; les appareils Victron en Bluetooth direct (Instant Readout) ; le Raspberry Pi et Signal K ; l'écriture vers le réseau ; et tout le reste. Le radar reste une démonstration tant que le boîtier de liaison n'est pas installé.
+Pas encore essayé : le radar et le pilote automatique (à tester) ; les appareils Victron en Bluetooth direct (Instant Readout) ; le Raspberry Pi et Signal K ; l'écriture vers le réseau ; et tout le reste. Le radar reste une démonstration tant que le boîtier de liaison n'est pas installé.
 
 Une version iOS est prévue à l'avenir, sans date.
 
-NOROHE est une aide à la navigation : elle ne remplace ni les cartes officielles à jour, ni les instruments certifiés, ni la veille, ni le jugement du skipper. Non affiliée aux marques citées (Raymarine, Yacht Devices, Victron, Ruuvi, Open-Meteo, Windy).
+NOROHE est une aide à la navigation : elle ne remplace ni les cartes officielles à jour, ni les instruments certifiés, ni la veille, ni le jugement du skipper. Non affiliée aux marques citées (Raymarine, Yacht Devices, Victron, Ruuvi, Simarine, Open-Meteo, Windy).
