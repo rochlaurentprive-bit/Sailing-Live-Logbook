@@ -7488,7 +7488,7 @@ function skValue(path,v){
   else if((m=path.match(/^electrical\.batteries\.([^.]+)\.capacity\.timeRemaining$/))){(D.bats[m[1]]=D.bats[m[1]]||{}).tr=v/3600;D.bats[m[1]].t=NOW()}
   else if((m=path.match(/^electrical\.solar\.([^.]+)\.(panelPower|yieldToday)$/))){const o=D.sol[m[1]]=D.sol[m[1]]||{};if(m[2]==='panelPower')o.w=v;else o.y=v;o.t=NOW()}
   else if((m=path.match(/^electrical\.system\.(consumption|solar|shore|alternator|acLoad)$/))){D.sys[m[1]]=v;D.sys.t=NOW()}
-  else if((m=path.match(/^environment\.inside\.([^.]+)\.(temperature|relativeHumidity)$/))){const o=D.temps[m[1]]=D.temps[m[1]]||{};if(m[2]==='temperature')o.c=v-273.15;else o.h=v*100;o.t=NOW()}
+  else if((m=path.match(/^environment\.inside\.([^.]+)\.(temperature|relativeHumidity|pressure)$/))){const o=D.temps[m[1]]=D.temps[m[1]]||{};if(m[2]==='temperature')o.c=v-273.15;else if(m[2]==='pressure')o.p=v/100;else o.h=v*100;o.t=NOW()}
   else if((m=path.match(/^electrical\.batteries\.([^.]+)\.capacity\.stateOfCharge$/))){(D.bats[m[1]]=D.bats[m[1]]||{}).soc=v*100;D.bats[m[1]].t=NOW();SRC.bat=PSRC}
 }
 let ws=null, wsTimer=null;
@@ -9972,7 +9972,7 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-j';
+const APP_VERSION='4.0',APP_BUILD='40.2-k';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='Sail360 · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -21176,6 +21176,7 @@ nav [data-v=radar]{display:none}
 .cl-tile .v{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .cl-tile .v b{font:700 24px/1 var(--num);color:var(--tt,var(--tx))}
 .cl-tile .v span{font-size:13px;color:var(--mut)}
+.cl-tile .v .hp{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:0;line-height:1;min-width:0;white-space:nowrap;max-height:24px}.cl-tile .v .hp span{font-size:12px;line-height:12px}.cl-tile .v .hp .pp{font-size:11px}.cl-tile .v .pp:empty{display:none}
 .cl-tile .s{font-size:11px;line-height:1.2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
 .cl-tile .s[data-k=ok]{color:var(--ok)}.cl-tile .s[data-k=warn]{color:var(--warn)}.cl-tile .s[data-k=bad]{color:var(--bad)}
 .cl-tile.off{opacity:.8}.cl-tile.off .v b{color:var(--mut)}
@@ -21196,9 +21197,9 @@ nav [data-v=radar]{display:none}
 .cl-ex i{font-style:normal;color:var(--mut)}
 .cl-ch{height:76px;min-height:60px;position:relative}
 .cl-ch svg{display:block;touch-action:pan-y}
-.cl-tx{font:500 11px system-ui;fill:var(--mut)}.cl-tx.hi{fill:var(--tx)}.cl-tx.h{fill:var(--wind)}.cl-tx.lg{fill:var(--tx);font-size:11px}
+.cl-tx{font:500 11px system-ui;fill:var(--mut)}.cl-tx.hi{fill:var(--tx)}.cl-tx.h{fill:var(--wind)}.cl-tx.p{fill:#B58CFF}.cl-tx.lg{fill:var(--tx);font-size:11px}
 .cl-gr{stroke:var(--line);stroke-width:1;fill:none}.cl-gr.v{stroke-dasharray:2 4;opacity:.7}
-.cl-hl{stroke:var(--wind)}.cl-tl{stroke:var(--mut);stroke-width:1;fill:none}.cl-tt{font:600 11px system-ui;fill:var(--tx)}
+.cl-hl{stroke:var(--wind)}.cl-pl{stroke:#B58CFF}[data-theme=red] .cl-pl{stroke:#FFC2B0}[data-theme=red] .cl-tx.p{fill:#FFC2B0}.cl-tl{stroke:var(--mut);stroke-width:1;fill:none}.cl-tt{font:600 11px system-ui;fill:var(--tx)}
 .cl-ch .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:clDraw 1.1s ease-out forwards}
 .cl-ch .cl-hl.dr{stroke-dasharray:5 4;stroke-dashoffset:0;animation:clFade 1.2s ease-out}
 .cl-det.off .cl-big{color:var(--mut)}
@@ -21271,7 +21272,7 @@ nav .cl-navb{display:none}
 .lk-relief #v-climat.on{height:max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px);margin-bottom:-30px;padding-top:6px!important;padding-bottom:0!important;overflow-x:hidden;overflow-y:auto}
 .lk-relief #v-climat .cl-main{flex:1 1 0;height:auto}
 @media(max-width:999px){.cl-foot{display:none}.cl-place .cl-det{display:none}.cl-how ol{font-size:12px;margin:0}.cl-how li:nth-child(3){display:none}.cl-how{padding:10px 12px}.cl-pbar{font-size:12px;padding:4px 8px}.cl-pill{font-size:11px;padding:3px 8px;max-width:52%}.cl-det{min-height:0;padding:8px 12px 10px;gap:4px}
- .cl-ser [data-ser=t],.cl-ser [data-ser=c]{display:none}.cl-big{font-size:38px}.cl-ex{font-size:11px;gap:0 12px;line-height:1.35}.cl-ch{height:72px}.cl-db{gap:10px}
+ .cl-ser [data-ser=t],.cl-ser [data-ser=c]{display:none}.cl-side [data-f=dp]{display:none}.cl-tile .v .hp .pp{display:none}.cl-side{flex:1 1 84px;font-size:12px}.cl-db{flex-wrap:nowrap}.cl-big{flex:none}.cl-tile .v .hp span{font-size:13px;line-height:1.1}.cl-big{font-size:38px}.cl-ex{font-size:11px;gap:0 12px;line-height:1.35}.cl-ch{height:72px}.cl-db{gap:10px}
  .cl-rg button{min-width:44px}.cl-tile{padding:4px 10px}.cl-tile[aria-pressed=true]{padding:3px 9px}.cl-tiles{padding-left:14px}}
 @media(min-width:1000px){
  .lk-relief nav button.cl-navb{display:flex;order:9}
@@ -21286,7 +21287,7 @@ nav .cl-navb{display:none}
  .cl-tile .v b{font-size:26px}
  .cl-dn b{font-size:22px}.cl-dn small{font-size:14px}
  .cl-big{font-size:72px}
- .cl-side{font-size:16px;gap:4px}
+ .cl-side{font-size:16px;gap:4px}.cl-ex .xp{display:none}
  .cl-ex{font-size:13px;gap:4px 22px}
  .cl-ch{flex:1 1 0;height:auto;min-height:150px}
  .cl-how{justify-content:center}.cl-how b{font-size:20px}.cl-how ol{font-size:15px}
@@ -21306,7 +21307,7 @@ const X5=a=>{try{return X(a)}catch(e){return a[0]}};
 const q=(s,r)=>(r||document).querySelector(s), qa=(s,r)=>[...(r||document).querySelectorAll(s)];
 const E=s=>esc(s);
 const MAXAGE=300000;                                   // au-delà : « pas de mesure depuis… »
-const UI={on:false,dirty:0,place:false,rng:'24h',ser:{t:1,h:innerWidth>=1000?1:0},cmp:false,ckey:'',ct:0,cols:{},vis(){}};
+const UI={on:false,dirty:0,place:false,rng:'24h',ser:{t:1,h:innerWidth>=1000?1:0,p:0},cmp:false,ckey:'',ct:0,cols:{},vis(){}};
 /* ---------- Zones : type → libellé, rayon du halo, seuils proposés par défaut (propositions, réglables par capteur) ---------- */
 const Z={
  cabin:{n:'Cabine',r:70,fr:2,hum:[70,6]},
@@ -21394,11 +21395,12 @@ function dModel(z,t,i){const d=new Date(t),hh=d.getHours()+d.getMinutes()/60,ph=
    case'outside':return 14+4*ph;
    default:return 16.8+1.5*ph+.15*Math.sin(t/1.1e6+i)}}
 function dHum(z,t,i){switch(z){case'fridge':return 70+3*Math.sin(t/9e6);case'engine':return 38+5*Math.sin(t/12e6);case'salon':return 55+4*Math.sin(t/11e6+i);default:return 71+3*Math.sin(t/13.7e6+i)}}
+const dPres=t=>1015+3*Math.sin(t/9e6)+1.2*Math.sin(t/2.3e7);
 function demoRead(s,i){const n=NOW(),z=s.zone;let tc=dModel(z,n,i);
   if(z==='engine'){const dt=DEMO.t?Math.min(600,Math.max(0,(n-DEMO.t)/1000)):0;DEMO.t=n;
     const run=typeof DM!=='undefined'&&DM&&DM.motor,tgt=run?46:dModel('cabin',n,0)+1;
     if(DEMO.te==null)DEMO.te=run?30:tc;DEMO.te+=(tgt-DEMO.te)*(1-Math.exp(-dt/(run?900:2400)));tc=DEMO.te}
-  return{tc,h:dHum(z,n,i),p:1015+3*Math.sin(n/9e6),bv:2.95-0.01*i,rssi:-58-7*i+Math.round(3*Math.sin(n/1e5+i)),tx:4,src:'demo',age:0,fict:true,ts:Date.now()}}
+  return{tc,h:dHum(z,n,i),p:dPres(n),bv:2.95-0.01*i,rssi:-58-7*i+Math.round(3*Math.sin(n/1e5+i)),tx:4,src:'demo',age:0,fict:true,ts:Date.now()}}
 /* ---------- Lecture d'un capteur : source choisie (réglage général « Source des capteurs », forçable par capteur) ----------
    Automatique : Cerbo s'il répond, sinon Bluetooth, puis Signal K. Cerbo uniquement : Cerbo, puis Signal K. Bluetooth uniquement : Bluetooth, puis Signal K.
    (Signal K n'est utilisé que si un nom de capteur Signal K a été saisi pour le capteur.) */
@@ -21409,7 +21411,7 @@ function reading(s){
   const a=[],md=srcMode(s);
   if(md!=='ble'&&s.cerbo&&LIVE['cerbo:'+s.cerbo])a.push(['cerbo',LIVE['cerbo:'+s.cerbo]]);
   if(md!=='cerbo'&&s.ble&&LIVE['ble:'+s.ble.toUpperCase()])a.push(['ble',LIVE['ble:'+s.ble.toUpperCase()]]);
-  if(s.sk){const x=(D.temps||{})[s.sk];if(x&&x.c!=null)a.push(['sk',{tc:x.c,h:x.h,ts:Date.now()-(NOW()-x.t)/(CLK.k||1)}])}
+  if(s.sk){const x=(D.temps||{})[s.sk];if(x&&x.c!=null)a.push(['sk',{tc:x.c,h:x.h,p:x.p,ts:Date.now()-(NOW()-x.t)/(CLK.k||1)}])}
   const n=Date.now();let best=null;
   for(const k of a){if(k[1].tc!=null&&k[1].ts&&n-k[1].ts<MAXAGE){best=k;break}}
   if(best){const k=best[0],o=best[1];return{tc:o.tc,h:o.h!=null?o.h:null,p:o.p!=null?o.p:null,bv:o.bv!=null?o.bv:null,rssi:o.rssi!=null?o.rssi:null,tx:o.tx,src:k,age:n-o.ts,ts:o.ts,forced:md!=='auto'&&(s.src===md)}}
@@ -21461,20 +21463,21 @@ try{AL.extra.push(climAlarms)}catch(e){}
 const HI={d:{},ready:false,dirty:false,q:[],db:null,err:''};
 const STEP5=300000,STEP1=3600000,K5=2016,K1=2160;
 const hget=id=>HI.d[id]||(HI.d[id]={f:[],h:[]});
-function bump(arr,step,keep,ts,tc,h){const t0=Math.floor(ts/step)*step;let r=arr[arr.length-1];
+function bump(arr,step,keep,ts,tc,h,p){const t0=Math.floor(ts/step)*step;let r=arr[arr.length-1];
   if(!r||r[0]!==t0){
     if(r&&r[0]>t0){r=arr.find(x=>x[0]===t0);if(!r)return}
-    else{r=[t0,null,null,null,null,null,null,0,0];arr.push(r);if(arr.length>keep)arr.splice(0,arr.length-keep)}}
+    else{r=[t0,null,null,null,null,null,null,0,0,null,null,null,0];arr.push(r);if(arr.length>keep)arr.splice(0,arr.length-keep)}}
   if(tc!=null&&!isNaN(tc)){r[1]=r[1]==null?tc:Math.min(r[1],tc);r[3]=r[3]==null?tc:Math.max(r[3],tc);r[2]=r[7]?(r[2]*r[7]+tc)/(r[7]+1):tc;r[7]++}
-  if(h!=null&&!isNaN(h)){r[4]=r[4]==null?h:Math.min(r[4],h);r[6]=r[6]==null?h:Math.max(r[6],h);r[5]=r[8]?(r[5]*r[8]+h)/(r[8]+1):h;r[8]++}}
-function addSample(id,ts,tc,h){
-  if(!HI.ready){HI.q.push([id,ts,tc,h]);return}
-  const d=hget(id);bump(d.f,STEP5,K5,ts,tc,h);bump(d.h,STEP1,K1,ts,tc,h);HI.dirty=true}
+  if(h!=null&&!isNaN(h)){r[4]=r[4]==null?h:Math.min(r[4],h);r[6]=r[6]==null?h:Math.max(r[6],h);r[5]=r[8]?(r[5]*r[8]+h)/(r[8]+1):h;r[8]++}
+  if(p!=null&&!isNaN(p)){const k=r[12]||0;r[9]=!k||r[9]==null?p:Math.min(r[9],p);r[11]=!k||r[11]==null?p:Math.max(r[11],p);r[10]=k?(r[10]*k+p)/(k+1):p;r[12]=k+1}}   // pression (hPa) : colonnes 9 à 12, absentes des lignes d'avant le build 40.2-k
+function addSample(id,ts,tc,h,p){
+  if(!HI.ready){HI.q.push([id,ts,tc,h,p]);return}
+  const d=hget(id);bump(d.f,STEP5,K5,ts,tc,h,p);bump(d.h,STEP1,K1,ts,tc,h,p);HI.dirty=true}
 const LASTTS={};
 function sampleAll(){if(isDemo())return;const n=Date.now();
-  sensors().forEach(s=>{const r=reading(s);if(r.tc!=null&&LASTTS[s.id]!==r.ts){LASTTS[s.id]=r.ts;addSample(s.id,n,r.tc,r.h)}})}
+  sensors().forEach(s=>{const r=reading(s);if(r.tc!=null&&LASTTS[s.id]!==r.ts){LASTTS[s.id]=r.ts;addSample(s.id,n,r.tc,r.h,r.p)}})}
 const rnd=v=>v==null?null:Math.round(v*100)/100;
-function packRows(a){return a.map(r=>[r[0],rnd(r[1]),rnd(r[2]),rnd(r[3]),rnd(r[4]),rnd(r[5]),rnd(r[6]),r[7],r[8]])}
+function packRows(a){return a.map(r=>{const o=[r[0],rnd(r[1]),rnd(r[2]),rnd(r[3]),rnd(r[4]),rnd(r[5]),rnd(r[6]),r[7],r[8]];if(r[12])o.push(rnd(r[9]),rnd(r[10]),rnd(r[11]),r[12]);return o})}
 function idbOpen(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('carnet-climat',1);r.onupgradeneeded=()=>{r.result.createObjectStore('h',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})}
 async function hLoad(){
   try{HI.db=await idbOpen();const rows=await new Promise((ok,ko)=>{const rq=HI.db.transaction('h').objectStore('h').getAll();rq.onsuccess=()=>ok(rq.result);rq.onerror=()=>ko(rq.error)});
@@ -21488,19 +21491,25 @@ setInterval(()=>{try{sampleAll()}catch(e){}},5000);
 setInterval(()=>{hSave()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hSave();UI.vis()});
 addEventListener('pagehide',()=>{hSave()});
-function mergeRows(rows){if(!rows.length)return null;let t=0,nt=0,h=0,nh=0,tmin=null,tmax=null,hmin=null,hmax=null;
+function mergeRows(rows){if(!rows.length)return null;let t=0,nt=0,h=0,nh=0,tmin=null,tmax=null,hmin=null,hmax=null,p=0,np=0,pmin=null,pmax=null;
   rows.forEach(r=>{if(r[7]){t+=r[2]*r[7];nt+=r[7];tmin=tmin==null?r[1]:Math.min(tmin,r[1]);tmax=tmax==null?r[3]:Math.max(tmax,r[3])}
-    if(r[8]){h+=r[5]*r[8];nh+=r[8];hmin=hmin==null?r[4]:Math.min(hmin,r[4]);hmax=hmax==null?r[6]:Math.max(hmax,r[6])}});
-  return[rows[0][0],tmin,nt?t/nt:null,tmax,hmin,nh?h/nh:null,hmax,nt,nh]}
+    if(r[8]){h+=r[5]*r[8];nh+=r[8];hmin=hmin==null?r[4]:Math.min(hmin,r[4]);hmax=hmax==null?r[6]:Math.max(hmax,r[6])}
+    if(r[12]){p+=r[10]*r[12];np+=r[12];pmin=pmin==null?r[9]:Math.min(pmin,r[9]);pmax=pmax==null?r[11]:Math.max(pmax,r[11])}});
+  return[rows[0][0],tmin,nt?t/nt:null,tmax,hmin,nh?h/nh:null,hmax,nt,nh,pmin,np?p/np:null,pmax,np]}
 const RNG={'24h':[864e5,'f',1],'7d':[7*864e5,'f',6],'30d':[30*864e5,'h',1]};
 function series(id,rng){const g=RNG[rng]||RNG['24h'],span=g[0],src=g[1],grp=g[2],n=Date.now(),t0=n-span;
   if(isDemo()){const s=byId(id);if(!s)return[];const i=Math.max(0,sensors().indexOf(s)),step=rng==='24h'?STEP5:rng==='7d'?1800000:STEP1,out=[],off=NOW()-n;
-    for(let t=Math.ceil(t0/step)*step;t<=n;t+=step){const tv=t+off,v=dModel(s.zone,tv,i),w=s.zone==='fridge'?.6:s.zone==='engine'?.8:.12,hv=dHum(s.zone,tv,i);out.push([t,v-w,v,v+w,hv-1,hv,hv+1,1,1])}return out}
+    for(let t=Math.ceil(t0/step)*step;t<=n;t+=step){const tv=t+off,v=dModel(s.zone,tv,i),w=s.zone==='fridge'?.6:s.zone==='engine'?.8:.12,hv=dHum(s.zone,tv,i),pv=dPres(tv);out.push([t,v-w,v,v+w,hv-1,hv,hv+1,1,1,pv-.1,pv,pv+.1,1])}return out}
   const d=HI.d[id];if(!d)return[];const rows=d[src].filter(r=>r[0]>=t0);if(grp===1)return rows;
   const out=[];for(let i=0;i<rows.length;i+=grp){const m=mergeRows(rows.slice(i,i+grp));if(m)out.push(m)}return out}
-function csvOf(ids,rng){const out=['date_heure;capteur;zone;temp_min;temp_moy;temp_max;hum_min;hum_moy;hum_max;mesures'];
+function pTrend(id){const rows=series(id,'24h').filter(r=>r[12]&&r[10]!=null);if(rows.length<2)return null;
+  const last=rows[rows.length-1],tg=last[0]-3*3600000;if(Date.now()-last[0]>1800000)return null;
+  let b=null;rows.forEach(r=>{if(b==null||Math.abs(r[0]-tg)<Math.abs(b[0]-tg))b=r});
+  return Math.abs(b[0]-tg)>1200000?null:last[10]-b[10]}
+const fP=p=>p==null?'--':nf(p,0)+' hPa';
+function csvOf(ids,rng){const out=['date_heure;capteur;zone;temp_min;temp_moy;temp_max;hum_min;hum_moy;hum_max;mesures;pres_min_hPa;pres_moy_hPa;pres_max_hPa'];
   (ids||sensors().map(s=>s.id)).forEach(id=>{const s=byId(id);if(!s)return;const d=HI.d[id];if(!d)return;const rows=rng==='30d'||rng==='90d'?d.h:d.f;
-    rows.forEach(r=>out.push([new Date(r[0]).toISOString(),'"'+s.name.replace(/"/g,'""')+'"',s.zone,...r.slice(1,7).map(v=>v==null?'':+(+v).toFixed(2)),r[7]].join(';')))});
+    rows.forEach(r=>out.push([new Date(r[0]).toISOString(),'"'+s.name.replace(/"/g,'""')+'"',s.zone,...r.slice(1,7).map(v=>v==null?'':+(+v).toFixed(2)),r[7],...[9,10,11].map(k=>r[12]&&r[k]!=null?+(+r[k]).toFixed(1):'')].join(';')))});
   return out.join('\n')}
 /* ---------- Plan du bateau (SVG 190 × 480, étrave en haut, bâbord à gauche) ---------- */
 const HULL='M85 3 C 121 60, 160 150, 164 262 C 166 342, 160 420, 148 464 Q 85 480, 22 464 C 10 420, 4 342, 6 262 C 10 150, 49 60, 85 3 Z';
@@ -21583,7 +21592,7 @@ function build(){
    ${UI.place?`<div class="cl-pbar"><span>${T('Fais glisser chaque capteur à sa place sur le plan.')}</span><button type="button" class="b sec" id="clPReset">${T('Remettre par défaut')}</button><button type="button" class="b" id="clPDone">${T('Terminé')}</button></div>`:''}
    <div class="cl-main" id="clMain">
      <div class="cl-plan" id="clPlan">${planSvg(S)}</div>
-     <div class="cl-tiles" id="clTiles">${S.map(v=>`<button type="button" class="cl-tile" data-id="${E(v.s.id)}" aria-pressed="false"><span class="n"><i data-f="nm"></i><em data-f="sb"></em></span><span class="v"><b data-f="t"></b><span data-f="h"></span></span><span class="s" data-f="st"></span></button>`).join('')}</div>
+     <div class="cl-tiles" id="clTiles">${S.map(v=>`<button type="button" class="cl-tile" data-id="${E(v.s.id)}" aria-pressed="false"><span class="n"><i data-f="nm"></i><em data-f="sb"></em></span><span class="v"><b data-f="t"></b><span class="hp"><span data-f="h"></span><span class="pp" data-f="p"></span></span></span><span class="s" data-f="st"></span></button>`).join('')}</div>
      <svg class="cl-lead" id="clLead" aria-hidden="true"></svg>
    </div>
    ${empty?howCard():detCard()}
@@ -21593,8 +21602,8 @@ function detCard(){const dl=l=>X5([l,l.replace('j','d'),l.replace('j','d'),l.rep
   return`<div class="cl-det card" id="clDet">
    <div class="cl-dh"><div class="cl-dn"><b data-f="dn"></b><small data-f="ds"></small></div>
      <div class="cl-rg" role="group" aria-label="${E(T('Période'))}">${[['24h','24 h'],['7d','7 j'],['30d','30 j']].map(([k,l])=>`<button type="button" data-rng="${k}" aria-pressed="${UI.rng===k}">${E(dl(l))}</button>`).join('')}</div></div>
-   <div class="cl-db"><div class="cl-big" data-f="big"></div><div class="cl-side"><span data-f="dh"></span><span data-f="dd"></span></div>
-     <div class="cl-ser" role="group"><button type="button" data-ser="t" aria-pressed="${!!UI.ser.t}" title="${E(T('Température'))}" aria-label="${E(T('Température'))}">T°</button><button type="button" data-ser="h" aria-pressed="${!!UI.ser.h}" title="${E(T('Humidité'))}" aria-label="${E(T('Humidité'))}">%</button><button type="button" data-ser="c" class="cmpb" aria-pressed="${UI.cmp}" title="${E(T('Comparer tous les capteurs'))}" aria-label="${E(T('Comparer tous les capteurs'))}">⇄</button></div></div>
+   <div class="cl-db"><div class="cl-big" data-f="big"></div><div class="cl-side"><span data-f="dh"></span><span data-f="dd"></span><span data-f="dp"></span></div>
+     <div class="cl-ser" role="group"><button type="button" data-ser="t" aria-pressed="${!!UI.ser.t}" title="${E(T('Température'))}" aria-label="${E(T('Température'))}">T°</button><button type="button" data-ser="h" aria-pressed="${!!UI.ser.h}" title="${E(T('Humidité'))}" aria-label="${E(T('Humidité'))}">%</button><button type="button" data-ser="p" aria-pressed="${!!UI.ser.p}" title="${E(T('Pression'))}" aria-label="${E(T('Pression'))}">hPa</button><button type="button" data-ser="c" class="cmpb" aria-pressed="${UI.cmp}" title="${E(T('Comparer tous les capteurs'))}" aria-label="${E(T('Comparer tous les capteurs'))}">⇄</button></div></div>
    <div class="cl-ex" data-f="ex"></div>
    <div class="cl-ch" id="clCh"></div></div>`}
 function howCard(){const det=detected();
@@ -21623,7 +21632,7 @@ function upd(){
     const t=q('.cl-tile[data-id="'+id+'"]');
     if(t){t.setAttribute('aria-pressed',on);t.classList.toggle('off',!has);t.style.setProperty('--tc',has?col:'var(--mut)');t.style.setProperty('--tt',has?tcol(v.r.tc,true):'var(--mut)');
       setF(t,'nm',T(s.name));setF(t,'sb',v.r.fict?SRCB.demo:(v.r.src?SRCB[v.r.src]:''));setF(t,'t',has?fTn(v.r.tc)+(unitF()?'°F':'°C'):'--');
-      setF(t,'h',has&&v.r.h!=null?fH(v.r.h):'');const st=q('[data-f="st"]',t);if(st){st.textContent=v.st.t;st.dataset.k=v.st.k}}
+      setF(t,'h',has&&v.r.h!=null?fH(v.r.h):'');setF(t,'p',has&&v.r.p!=null?fP(v.r.p):'');const st=q('[data-f="st"]',t);if(st){st.textContent=v.st.t;st.dataset.k=v.st.k}}
     const pg=q('.cl-pg[data-id="'+id+'"]'),hg=q('.cl-hg[data-id="'+id+'"]');
     if(pg){pg.classList.toggle('on',on);pg.classList.toggle('off',!has);const pin=q('.pin',pg),pn=q('.ping',pg);pin.style.fill=has?col:'var(--mut)';pn.style.stroke=has?col:'var(--mut)';pin.setAttribute('r',on?8:6)}
     if(hg){hg.style.opacity=has?1:0;const g=q('#clg-'+id);if(g)qa('stop',g).forEach(e=>{e.style.stopColor=has?col:'var(--mut)'});
@@ -21637,13 +21646,14 @@ function detail(v){const d=q('#clDet'),s=v.s,r=v.r,has=r.tc!=null;
   setF(d,'big',has?fT(r.tc):'--',has?tcol(r.tc,true):'var(--mut)');
   const dp=has?dew(r.tc,r.h):null;
   setF(d,'dh',T('Humidité')+' '+(has?fH(r.h):'--'));setF(d,'dd',T('Point de rosée')+' '+(dp!=null?fT(dp):'--'));
+  {const tr3=r.p!=null?pTrend(s.id):null;setF(d,'dp',T('Pression')+' '+(r.p!=null?fP(r.p)+(tr3!=null?' · '+(tr3>0.05?'↗ +':tr3<-0.05?'↘ −':'→ ')+nf(Math.abs(tr3),1)+' hPa / 3 h':''):'--'))}
   const ex=[['Source',r.src?SRCT(r.src)+(r.forced?' ('+T('imposée')+')':''):'—'],[r.src==='ble'?'Dernière annonce':'Dernière mesure',has?(r.fict?T('en direct (fictif)'):fAge(r.age)):(r.age!=null?fAge(r.age):'—')]];
-  if(r.p!=null)ex.push(['Pression',nf(r.p,0)+' hPa']);if(r.bv!=null)ex.push(['Pile du capteur',nf(r.bv,2)+' V']);
+  if(r.p!=null)ex.push(['Pression',fP(r.p),'xp']);if(r.bv!=null)ex.push(['Pile du capteur',nf(r.bv,2)+' V']);
   if(r.rssi!=null)ex.push(['Signal',Math.round(r.rssi)+' dBm']);
-  const e=q('[data-f="ex"]',d),h=ex.map(a=>`<span><i>${E(T(a[0]))}</i> ${E(a[1])}</span>`).join('');if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}
+  const e=q('[data-f="ex"]',d),h=ex.map(a=>`<span${a[2]?' class="'+a[2]+'"':''}><i>${E(T(a[0]))}</i> ${E(a[1])}</span>`).join('');if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}
   d.classList.toggle('off',!has);chartMaybe(v)}
 function chartMaybe(v){const c=q('#clCh');if(!c)return;const w=c.clientWidth,h=c.clientHeight,n=Date.now();
-  const key=[v.s.id,UI.rng,UI.ser.t,UI.ser.h,UI.cmp,w,h,theme(),unitF(),I18N.lang].join('|');
+  const key=[v.s.id,UI.rng,UI.ser.t,UI.ser.h,UI.ser.p,UI.cmp,w,h,theme(),unitF(),I18N.lang].join('|');
   if(key===UI.ckey&&n-UI.ct<30000)return;const anim=key!==UI.ckey;UI.ckey=key;UI.ct=n;
   if(w<60||h<30)return;c.innerHTML=chartSvg(w,h,v,anim);wireChart(c,v)}
 const PAL=['#6CC4F5','#3DDC97','#F2B134','#FF6B5D','#B58CFF','#E6E36A','#5FD0C0','#FF9AD0','#9AA8B5','#E8742A'],PALR=['#FF9A85','#FFC2B0','#D8493B','#FFD7C9','#B02A1E','#FF7A5C','#E8806C','#C2574A','#FFB199','#9A3C30'];
@@ -21655,12 +21665,14 @@ function xLabels(rng,t0,n){const out=[];
 function chartSvg(W,H,v,anim){
   const rng=UI.rng,span=RNG[rng][0],n=Date.now(),t0=n-span,red=theme()==='red',cmp=UI.cmp;
   const ids=cmp?sensors().map(s=>s.id):[v.s.id],data=ids.map(id=>({id,rows:series(id,rng)}));
-  const showH=!cmp&&UI.ser.h,L=cmp?40:36,Rg=showH?36:8,Tp=cmp?8:18,B=20,pw=W-L-Rg,ph=H-Tp-B,X=t=>L+(t-t0)/span*pw;
-  const tv=[],hv=[];data.forEach(d=>d.rows.forEach(r=>{if(r[1]!=null)tv.push(cv(r[1]));if(r[3]!=null)tv.push(cv(r[3]));if(r[4]!=null)hv.push(r[4]);if(r[6]!=null)hv.push(r[6])}));
+  const showH=!cmp&&UI.ser.h,showP=!cmp&&UI.ser.p,L=cmp?40:36,Rg=showP?44:showH?36:8,Tp=cmp?8:18,B=20,pw=W-L-Rg,ph=H-Tp-B,X=t=>L+(t-t0)/span*pw;
+  const tv=[],hv=[],pv=[];data.forEach(d=>d.rows.forEach(r=>{if(r[12]){if(r[9]!=null)pv.push(r[9]);if(r[11]!=null)pv.push(r[11])}if(r[1]!=null)tv.push(cv(r[1]));if(r[3]!=null)tv.push(cv(r[3]));if(r[4]!=null)hv.push(r[4]);if(r[6]!=null)hv.push(r[6])}));
   if(!tv.length)return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" class="cl-tx">${E(T('Pas encore d\'historique pour ce capteur.'))}</text></svg>`;
   let a=Math.min(...tv),b=Math.max(...tv);const mn=unitF()?7:4;if(b-a<mn){const m=(a+b)/2;a=m-mn/2;b=m+mn/2}const pad=(b-a)*.12;a-=pad;b+=pad;
   const Y=x=>Tp+ph-(cv(x)-a)/(b-a)*ph;
   let ha=0,hb=100;if(hv.length){ha=Math.min(...hv);hb=Math.max(...hv);if(hb-ha<10){const m=(ha+hb)/2;ha=m-5;hb=m+5}const hp=(hb-ha)*.12;ha=Math.max(0,ha-hp);hb=Math.min(100,hb+hp)}
+  let pa=1000,pb=1030;if(pv.length){pa=Math.min(...pv);pb=Math.max(...pv);if(pb-pa<4){const m=(pa+pb)/2;pa=m-2;pb=m+2}const pp=(pb-pa)*.12;pa-=pp;pb+=pp}
+  const YP=x=>Tp+ph-(x-pa)/(pb-pa)*ph;
   const YH=x=>Tp+ph-(x-ha)/(hb-ha)*ph,stepOf=rng==='24h'?STEP5:rng==='7d'?STEP5*6:STEP1,gap=stepOf*3.5;
   const line=(rows,f,k)=>{let d='',prev=null;rows.forEach(r=>{if(r[k]==null)return;d+=(prev==null||r[0]-prev>gap?'M':'L')+X(r[0]+stepOf/2).toFixed(1)+' '+f(r[k]).toFixed(1)+' ';prev=r[0]});return d.trim()};
   const area=rows=>{let seg=[],out='',prev=null;const px=r=>X(r[0]+stepOf/2).toFixed(1);
@@ -21668,7 +21680,8 @@ function chartSvg(W,H,v,anim){
     rows.forEach(r=>{if(r[1]==null)return;if(prev!=null&&r[0]-prev>gap)flush();seg.push(r);prev=r[0]});flush();return out};
   let g='';const grid=H<120?2:4;
   for(let i=0;i<=grid;i++){const y=Tp+ph*i/grid,val=b-(b-a)*i/grid;g+=`<path class="cl-gr" d="M${L} ${y.toFixed(1)} H${W-Rg}"/><text class="cl-tx" x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${nf(val,b-a<8?1:0)}</text>`;
-    if(showH&&hv.length)g+=`<text class="cl-tx h" x="${W-Rg+6}" y="${(y+4).toFixed(1)}">${nf(hb-(hb-ha)*i/grid,0)}%</text>`}
+    if(showP&&pv.length)g+=`<text class="cl-tx p" x="${W-Rg+6}" y="${(y+4).toFixed(1)}">${nf(pb-(pb-pa)*i/grid,pb-pa<8?1:0)}</text>`;
+    else if(showH&&hv.length)g+=`<text class="cl-tx h" x="${W-Rg+6}" y="${(y+4).toFixed(1)}">${nf(hb-(hb-ha)*i/grid,0)}%</text>`}
   xLabels(rng,t0,n).forEach(([t,l])=>{if(X(t)<L+14||X(t)>W-Rg-72)return;g+=`<path class="cl-gr v" d="M${X(t).toFixed(1)} ${Tp} V${Tp+ph}"/><text class="cl-tx" x="${X(t).toFixed(1)}" y="${H-5}" text-anchor="middle">${E(l)}</text>`});
   g+=`<text class="cl-tx" x="${W-Rg}" y="${H-5}" text-anchor="end">${E(T('maintenant'))}</text>`;
   let body='',lab='';
@@ -21676,6 +21689,7 @@ function chartSvg(W,H,v,anim){
  if(UI.ser.t&&d.length<4)d.forEach(r=>{if(r[2]!=null)body+=`<circle cx="${X(r[0]+stepOf/2).toFixed(1)}" cy="${Y(r[2]).toFixed(1)}" r="3.5" fill="${col}"/>`});
     if(UI.ser.t)body+=`<path d="${area(d)}" fill="${col}" opacity=".18"/><path class="${anim?'dr':''}" pathLength="1" d="${line(d,Y,2)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
     if(showH&&hv.length)body+=`<path class="${anim?'dr ':''}cl-hl" pathLength="1" d="${line(d,YH,5)}" fill="none" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+    if(showP&&pv.length)body+=`<path class="${anim?'dr ':''}cl-pl" pathLength="1" d="${line(d,YP,10)}" fill="none" stroke-width="1.8" stroke-linejoin="round"/>`;
     const lo=d.filter(r=>r[1]!=null).map(r=>r[1]),hi=d.filter(r=>r[3]!=null).map(r=>r[3]);
     if(lo.length)lab=`<text class="cl-tx hi" x="${W-Rg}" y="11" text-anchor="end">${E(T('min')+' '+fT(Math.min(...lo))+' · '+T('max')+' '+fT(Math.max(...hi)))}</text>`}
   else data.forEach((dd,i)=>{const s=byId(dd.id),col=(red?PALR:PAL)[i%10];
@@ -21686,8 +21700,8 @@ function wireChart(c,v){const sv=q('svg',c);if(!sv||!sv.dataset.l)return;const L
   const rows=series(v.s.id,UI.rng);
   const mv=e=>{const r=sv.getBoundingClientRect(),x=e.clientX-r.left,t=t0+(x-L)/pw*sp;if(x<L||x>L+pw||!rows.length){tip.style.display='none';return}
     let best=rows[0];rows.forEach(w=>{if(Math.abs(w[0]-t)<Math.abs(best[0]-t))best=w});
-    const px=L+(best[0]-t0)/sp*pw,txt=new Date(best[0]).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+(best[2]!=null?fT(best[2]):'--')+(best[5]!=null?' · '+fH(best[5]):'');
-    tip.style.display='';q('.cl-tl',tip).setAttribute('d',`M${px} 14 V${H-20}`);const tt=q('.cl-tt',tip);tt.textContent=txt;tt.setAttribute('x',Math.max(L,Math.min(px-70,L+pw-200)))};
+    const px=L+(best[0]-t0)/sp*pw,txt=new Date(best[0]).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+(best[2]!=null?fT(best[2]):'--')+(best[5]!=null?' · '+fH(best[5]):'')+(best[12]&&best[10]!=null?' · '+fP(best[10]):'');
+    tip.style.display='';q('.cl-tl',tip).setAttribute('d',`M${px} 14 V${H-20}`);const tt=q('.cl-tt',tip);tt.textContent=txt;tt.setAttribute('x',Math.max(L,Math.min(px-70,L+pw-260)))};
   sv.addEventListener('pointermove',mv);sv.addEventListener('pointerleave',()=>{tip.style.display='none'});sv.addEventListener('pointerdown',mv)}
 /* ---------- Plan : sélection et déplacement des capteurs ---------- */
 function wirePlan(){
@@ -21710,7 +21724,7 @@ function wirePlan(){
   const det=q('#clDet');
   if(det)det.addEventListener('click',e=>{const r=e.target.closest('[data-rng]'),s=e.target.closest('[data-ser]');
     if(r){UI.rng=r.dataset.rng;qa('[data-rng]',det).forEach(x=>x.setAttribute('aria-pressed',x===r));upd()}
-    if(s){const k=s.dataset.ser;if(k==='c')UI.cmp=!UI.cmp;else{UI.ser[k]=UI.ser[k]?0:1;if(!UI.ser.t&&!UI.ser.h)UI.ser[k]=1}
+    if(s){const k=s.dataset.ser;if(k==='c')UI.cmp=!UI.cmp;else{UI.ser[k]=UI.ser[k]?0:1;if(!UI.ser.t&&!UI.ser.h&&!UI.ser.p)UI.ser[k]=1}
       qa('[data-ser]',det).forEach(x=>x.setAttribute('aria-pressed',x.dataset.ser==='c'?UI.cmp:!!UI.ser[x.dataset.ser]));upd()}})}
 function placeAt(id){const s=byId(id);qa('[data-id="'+id+'"]',q('#clPlan')).forEach(g=>{if(g.classList.contains('cl-pg')||g.classList.contains('cl-hg'))g.setAttribute('transform',`translate(${s.x} ${s.y})`)})}
 function pick(id){const c=C();if(c.sel!==id){c.sel=id;save()}upd()}
@@ -21933,6 +21947,7 @@ const HELP_CL=[["Climat à bord (capteurs Ruuvi)","Klimaat aan boord (Ruuvi-sens
  ["Bluetooth sur Android : « Écouter les Ruuvi » demande l'autorisation « Appareils à proximité » (Android 12 et plus ; sur Android 11 et moins, Android exige la localisation pour tout balayage Bluetooth). L'appli écoute passivement les annonces, sans jamais se connecter au capteur, en mode basse consommation. Elle se met en pause quand l'appli passe en arrière-plan, sauf si la liaison avec la passerelle YDWG-02 est active (service de premier plan). Si tu refuses la permission, un message l'indique ; tu peux l'accorder plus tard dans les réglages Android de l'appli. Sur Mac et dans un navigateur sans Web Bluetooth, le choix Bluetooth est grisé.","Bluetooth op Android: “Ruuvi's beluisteren” vraagt de toestemming “Apparaten in de buurt” (Android 12 en hoger; op Android 11 en lager eist Android locatie voor elke Bluetooth-scan). De app luistert passief naar advertenties, verbindt nooit met de sensor en gebruikt de energiezuinige modus. Ze pauzeert als de app naar de achtergrond gaat, behalve als de verbinding met de YDWG-02-gateway actief is (voorgrondservice). Weiger je de toestemming, dan verschijnt een melding; je kunt ze later in de Android-instellingen van de app geven. Op Mac en in een browser zonder Web Bluetooth is de Bluetooth-keuze grijs.","Bluetooth on Android: “Listen for Ruuvi” asks for the “Nearby devices” permission (Android 12 and later; on Android 11 and earlier, Android requires location for any Bluetooth scan). The app listens passively to advertisements, never connects to the sensor, in low-power mode. It pauses when the app goes to the background, unless the YDWG-02 gateway link is active (foreground service). If you refuse the permission, a message says so; you can grant it later in the app's Android settings. On Mac and in a browser without Web Bluetooth, the Bluetooth choice is greyed out.","Bluetooth unter Android: „Ruuvi abhören“ fragt die Berechtigung „Geräte in der Nähe“ an (Android 12 und neuer; unter Android 11 und älter verlangt Android für jede Bluetooth-Suche den Standort). Die App hört passiv die Anzeigen mit, verbindet sich nie mit dem Sensor und arbeitet im Energiesparmodus. Sie pausiert, wenn die App in den Hintergrund geht, außer die Verbindung zum YDWG-02-Gateway ist aktiv (Vordergrunddienst). Verweigerst du die Berechtigung, erscheint eine Meldung; du kannst sie später in den Android-Einstellungen der App erteilen. Auf dem Mac und in einem Browser ohne Web Bluetooth ist die Bluetooth-Auswahl ausgegraut.","Bluetooth en Android: «Escuchar los Ruuvi» pide el permiso «Dispositivos cercanos» (Android 12 y posteriores; en Android 11 y anteriores, Android exige la ubicación para cualquier búsqueda Bluetooth). La app escucha pasivamente los anuncios, nunca se conecta al sensor y trabaja en modo de bajo consumo. Se pone en pausa cuando la app pasa a segundo plano, salvo si el enlace con la pasarela YDWG-02 está activo (servicio en primer plano). Si rechazas el permiso, aparece un mensaje; puedes concederlo más tarde en los ajustes de Android de la app. En Mac y en un navegador sin Web Bluetooth, la opción Bluetooth aparece atenuada."],
  ["Association Bluetooth : « Rechercher les capteurs » liste les Ruuvi entendus (adresse, température, signal, âge de la dernière annonce). Pour reconnaître un capteur, regarde sa température : celui qui est dans le frigo est le plus froid ; approche aussi le téléphone d'un capteur pour voir son signal monter. Affecte chacun à un capteur existant ou à une nouvelle zone. Seul le format de données 5 (celui des Ruuvi récents) est lu.","Bluetooth-koppeling: “Sensoren zoeken” toont de gehoorde Ruuvi's (adres, temperatuur, signaal, leeftijd van de laatste advertentie). Herken een sensor aan zijn temperatuur: die in de koelkast is de koudste; houd de telefoon ook dicht bij een sensor om zijn signaal te zien stijgen. Wijs elke sensor toe aan een bestaande sensor of een nieuwe zone. Alleen gegevensformaat 5 (dat van recente Ruuvi's) wordt gelezen.","Bluetooth pairing: “Search for sensors” lists the Ruuvi tags heard (address, temperature, signal, age of the last advertisement). To recognise a sensor, look at its temperature: the one in the fridge is the coldest; also bring the phone close to a sensor to see its signal rise. Assign each one to an existing sensor or a new zone. Only data format 5 (that of recent Ruuvi tags) is read.","Bluetooth-Zuordnung: „Sensoren suchen“ listet die gehörten Ruuvi auf (Adresse, Temperatur, Signal, Alter der letzten Anzeige). Erkenne einen Sensor an seiner Temperatur: der im Kühlschrank ist der kälteste; halte das Telefon auch nah an einen Sensor, um sein Signal steigen zu sehen. Weise jeden einem vorhandenen Sensor oder einer neuen Zone zu. Gelesen wird nur das Datenformat 5 (das der neueren Ruuvi).","Asociación Bluetooth: «Buscar los sensores» enumera los Ruuvi oídos (dirección, temperatura, señal, antigüedad del último anuncio). Para reconocer un sensor, mira su temperatura: el del frigorífico es el más frío; acerca también el teléfono a un sensor para ver subir su señal. Asigna cada uno a un sensor existente o a una zona nueva. Solo se lee el formato de datos 5 (el de los Ruuvi recientes)."],
  ["Une mesure de plus de 5 minutes est considérée comme absente : la tuile est grisée avec « Pas de mesure depuis… » et aucune valeur n'est inventée. Un Ruuvi posé dans un frigo métallique (cage de Faraday) émet mal : place-le près de la porte ou du joint, ou dans un compartiment plastique.","Een meting ouder dan 5 minuten geldt als afwezig: de tegel wordt grijs met “Geen meting sinds…” en er wordt nooit een waarde verzonnen. Een Ruuvi in een metalen koelkast (kooi van Faraday) zendt slecht uit: plaats hem bij de deur of de rubber, of in een kunststof vak.","A reading older than 5 minutes counts as missing: the tile turns grey with “No reading for…” and no value is ever invented. A Ruuvi inside a metal fridge (a Faraday cage) transmits poorly: put it near the door or the seal, or in a plastic compartment.","Eine Messung, die älter als 5 Minuten ist, gilt als fehlend: Die Kachel wird grau mit „Keine Messung seit…“, und es wird nie ein Wert erfunden. Ein Ruuvi in einem Metallkühlschrank (Faradayscher Käfig) sendet schlecht: Lege ihn nahe an Tür oder Dichtung oder in ein Kunststofffach.","Una medida de más de 5 minutos se considera ausente: la tarjeta se pone gris con «Sin medida desde…» y nunca se inventa un valor. Un Ruuvi dentro de una nevera metálica (jaula de Faraday) emite mal: colócalo cerca de la puerta o de la junta, o en un compartimento de plástico."],
+ ["Pression atmosphérique : les Ruuvi la mesurent aussi. Elle s'affiche sur chaque tuile et dans le détail du capteur, avec la tendance sur 3 heures dès que l'historique couvre cette durée (différence entre la dernière moyenne de 5 minutes et celle d'il y a 3 heures). Le bouton « hPa » trace sa courbe, avec son échelle à droite. C'est la pression mesurée à l'endroit du capteur, non ramenée au niveau de la mer et non étalonnée : sa valeur peut différer de quelques hPa de celle d'un baromètre ou d'un bulletin, mais sa variation reste exploitable. L'historique de pression commence à cette version.","Luchtdruk: de Ruuvi's meten die ook. Ze staat op elke tegel en in het detail van de sensor, met de tendens over 3 uur zodra de historiek die periode dekt (verschil tussen het laatste gemiddelde van 5 minuten en dat van 3 uur eerder). De knop “hPa” tekent de curve, met de schaal rechts. Het is de druk gemeten op de plaats van de sensor, niet herleid tot zeeniveau en niet gekalibreerd: de waarde kan enkele hPa afwijken van een barometer of een weerbericht, maar de verandering blijft bruikbaar. De drukhistoriek begint met deze versie.","Atmospheric pressure: Ruuvi sensors measure it too. It is shown on each tile and in the sensor detail, with the 3-hour trend as soon as the history covers that period (difference between the latest 5-minute average and the one 3 hours earlier). The “hPa” button draws its curve, with its scale on the right. It is the pressure measured where the sensor sits, not reduced to sea level and not calibrated: the value can differ by a few hPa from a barometer or a forecast, but its change remains usable. Pressure history starts with this version.","Luftdruck: Die Ruuvi messen ihn ebenfalls. Er steht auf jeder Kachel und im Detail des Sensors, mit der 3-Stunden-Tendenz, sobald der Verlauf diesen Zeitraum abdeckt (Differenz zwischen dem letzten 5-Minuten-Mittel und dem von vor 3 Stunden). Die Taste „hPa“ zeichnet die Kurve, mit der Skala rechts. Es ist der am Ort des Sensors gemessene Druck, nicht auf Meereshöhe reduziert und nicht kalibriert: Der Wert kann einige hPa von einem Barometer oder Wetterbericht abweichen, die Änderung bleibt aber verwertbar. Der Druckverlauf beginnt mit dieser Version.","Presión atmosférica: los Ruuvi también la miden. Aparece en cada tarjeta y en el detalle del sensor, con la tendencia en 3 horas en cuanto el historial cubre ese periodo (diferencia entre la última media de 5 minutos y la de 3 horas antes). El botón «hPa» traza su curva, con la escala a la derecha. Es la presión medida en el lugar del sensor, no reducida al nivel del mar ni calibrada: el valor puede diferir unos hPa de un barómetro o de un parte, pero su variación sigue siendo útil. El historial de presión empieza con esta versión."],
  ["Point de rosée (formule de Magnus, constantes b = 17,62 et c = 243,12 °C) : γ = ln(HR/100) + b·T/(c+T), Td = c·γ/(b−γ). Une surface plus froide que le point de rosée se couvre de condensation : c'est l'indicateur utile pour la moisissure en cabine.","Dauwpunt (formule van Magnus, constanten b = 17,62 en c = 243,12 °C): γ = ln(RV/100) + b·T/(c+T), Td = c·γ/(b−γ). Een oppervlak dat kouder is dan het dauwpunt beslaat: dat is de nuttige indicator voor schimmel in de kajuit.","Dew point (Magnus formula, constants b = 17.62 and c = 243.12 °C): γ = ln(RH/100) + b·T/(c+T), Td = c·γ/(b−γ). A surface colder than the dew point gets condensation: it is the useful indicator for mould in the cabin.","Taupunkt (Magnus-Formel, Konstanten b = 17,62 und c = 243,12 °C): γ = ln(rF/100) + b·T/(c+T), Td = c·γ/(b−γ). Eine Fläche, die kälter als der Taupunkt ist, beschlägt: der nützliche Indikator für Schimmel in der Kajüte.","Punto de rocío (fórmula de Magnus, constantes b = 17,62 y c = 243,12 °C): γ = ln(HR/100) + b·T/(c+T), Td = c·γ/(b−γ). Una superficie más fría que el punto de rocío se cubre de condensación: es el indicador útil para el moho en la cabina."],
  ["Alarmes (Réglages › Climat à bord, ou « ⋯ › Modifier ce capteur ») : frigo au-dessus de 8 °C pendant 20 min, cale moteur au-dessus de 70 °C, humidité de cabine au-dessus de 70 % pendant 6 h, gel sous 2 °C, pile sous 2,4 V, capteur muet depuis 30 min. Ce sont des PROPOSITIONS, à adapter à ton bateau ; chaque alarme a un délai et une hystérésis pour éviter les fausses alertes, et peut être désactivée. Les alarmes ne sont pas actives en mode démo. C'est une aide à la décision : elle ne garantit ni la conservation des aliments ni la sécurité du bateau.","Alarmen (Instellingen › Klimaat aan boord, of “⋯ › Deze sensor aanpassen”): koelkast boven 8 °C gedurende 20 min, motorruim boven 70 °C, kajuitvochtigheid boven 70 % gedurende 6 u, vorst onder 2 °C, batterij onder 2,4 V, sensor stil sinds 30 min. Dit zijn VOORSTELLEN, pas ze aan je boot aan; elke alarm heeft een vertraging en hysterese tegen valse meldingen en kan worden uitgezet. Alarmen zijn niet actief in demomodus. Dit is een beslissingshulp: het garandeert noch de houdbaarheid van voedsel noch de veiligheid van de boot.","Alarms (Settings › Onboard climate, or “⋯ › Edit this sensor”): fridge above 8 °C for 20 min, engine bilge above 70 °C, cabin humidity above 70 % for 6 h, frost below 2 °C, battery below 2.4 V, sensor silent for 30 min. These are SUGGESTIONS, adapt them to your boat; each alarm has a delay and hysteresis to avoid false alerts, and can be turned off. Alarms are not active in demo mode. This is a decision aid: it guarantees neither food preservation nor the safety of the boat.","Alarme (Einstellungen › Klima an Bord, oder „⋯ › Diesen Sensor bearbeiten“): Kühlschrank über 8 °C für 20 Min., Motorraum über 70 °C, Kajütenfeuchte über 70 % für 6 Std., Frost unter 2 °C, Batterie unter 2,4 V, Sensor stumm seit 30 Min. Das sind VORSCHLÄGE, passe sie an dein Boot an; jeder Alarm hat Verzögerung und Hysterese gegen Fehlalarme und lässt sich abschalten. Im Demomodus sind die Alarme nicht aktiv. Dies ist eine Entscheidungshilfe: Sie garantiert weder die Haltbarkeit von Lebensmitteln noch die Sicherheit des Bootes.","Alarmas (Ajustes › Clima a bordo, o «⋯ › Modificar este sensor»): nevera por encima de 8 °C durante 20 min, sentina del motor por encima de 70 °C, humedad de cabina por encima del 70 % durante 6 h, helada por debajo de 2 °C, pila por debajo de 2,4 V, sensor mudo desde hace 30 min. Son PROPUESTAS, adáptalas a tu barco; cada alarma tiene un retardo y una histéresis para evitar falsas alertas, y puede desactivarse. Las alarmas no están activas en modo demo. Es una ayuda a la decisión: no garantiza ni la conservación de los alimentos ni la seguridad del barco."],
  ["Historique : un point toutes les 5 minutes pendant 7 jours, puis un point par heure pendant 90 jours (minimum, moyenne, maximum), enregistré sur cet appareil tant que l'appli tourne (rien n'est enregistré quand elle est fermée). Il est inclus dans la sauvegarde JSON ; l'export CSV est dans « ⋯ ». Pas de synchronisation avec le Raspberry Pi pour l'instant.","Geschiedenis: een punt per 5 minuten gedurende 7 dagen, daarna een punt per uur gedurende 90 dagen (minimum, gemiddelde, maximum), op dit toestel opgeslagen zolang de app draait (niets wordt opgeslagen als ze gesloten is). Opgenomen in de JSON-back-up; CSV-export staat onder “⋯”. Voorlopig geen synchronisatie met de Raspberry Pi.","History: one point every 5 minutes for 7 days, then one point per hour for 90 days (minimum, average, maximum), stored on this device while the app is running (nothing is recorded when it is closed). It is included in the JSON backup; CSV export is under “⋯”. No synchronisation with the Raspberry Pi for now.","Verlauf: alle 5 Minuten ein Punkt für 7 Tage, danach ein Punkt pro Stunde für 90 Tage (Minimum, Mittel, Maximum), auf diesem Gerät gespeichert, solange die App läuft (bei geschlossener App wird nichts aufgezeichnet). Er ist in der JSON-Sicherung enthalten; der CSV-Export steht unter „⋯“. Vorerst keine Synchronisierung mit dem Raspberry Pi.","Historial: un punto cada 5 minutos durante 7 días, luego un punto por hora durante 90 días (mínimo, media, máximo), guardado en este dispositivo mientras la app está abierta (no se registra nada cuando está cerrada). Se incluye en la copia JSON; la exportación CSV está en «⋯». Sin sincronización con la Raspberry Pi por ahora."]]];
@@ -21948,7 +21963,7 @@ try{new ResizeObserver(()=>{if(shown()){fit();UI.ckey='';upd()}}).observe(docume
 try{new MutationObserver(()=>{if(shown()){UI.ckey='';upd()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 {const d=q('#v-set details[data-g="climat"]');if(d)d.addEventListener('toggle',()=>{if(d.open)renderSettings()});renderSettings()}
 window.BLEADV=BLEADV;
-window.CLIMAT={decodeRuuvi,dew,feedBle,cerbo:feedCerbo,feedCerbo,addSample,series,csvOf,reading,view,status,alp,sensors,addSensor,delSensor,detected,autoAssoc,guessZone,exportBackup,importBackup,bleStart,bleStop,bleSync,bleWizard,bleCap,bleInfo,bleSt,srcMode,BLEADV,
+window.CLIMAT={pTrend,decodeRuuvi,dew,feedBle,cerbo:feedCerbo,feedCerbo,addSample,series,csvOf,reading,view,status,alp,sensors,addSensor,delSensor,detected,autoAssoc,guessZone,exportBackup,importBackup,bleStart,bleStop,bleSync,bleWizard,bleCap,bleInfo,bleSt,srcMode,BLEADV,
   LIVE,HI,UI,Z,ALS,climAlarms,sampleAll,histLoaded,build,upd,renderSettings,editor,menu,tcol,fAge,flush:hSave,mergeRows,bytesOf,C,BLE};
 })();
 </script>
