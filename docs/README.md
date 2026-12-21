@@ -23,4 +23,4 @@ Facultatif : `docs/v<version>/NOTES.md` = texte de la publication GitHub.
 
 Le workflow compile l'APK, empaquette le plugin Pi, lance les tests (non-régression sans Pi + plugin + InfluxDB) et refuse de publier si l'un échoue ou si la documentation manque.
 
-À chaque version, les documents citent le site **norohe.com** et rappellent ce qui a été essayé ou non (voir `docs/v<version>/NOTES.md`). Noms techniques conservés : plugin Signal K `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier APK `carnet-de-bord-<version>.apk`.
+À chaque version, les documents citent le site **norohe.com** et rappellent ce qui a été essayé ou non (voir `docs/v<version>/NOTES.md`). Noms techniques conservés : plugin Signal K `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, le fichier APK s'appelle `norohe.apk`.
