@@ -1,6 +1,6 @@
-# MyBoat360 4.0
+# Sail360 4.0
 
-L'application « Carnet de bord » s'appelle désormais **MyBoat360** (smartphone, tablette, Mac). Les trajets, notes, photos, check-lists, réglages et sauvegardes de la 3.0 sont conservés : l'APK s'installe par-dessus l'ancienne version.
+L'application « Carnet de bord » s'appelle désormais **Sail360** (smartphone, tablette, Mac). Les trajets, notes, photos, check-lists, réglages et sauvegardes de la 3.0 sont conservés : l'APK s'installe par-dessus l'ancienne version.
 
 ## Nouveautés
 - **Écrans personnalisés** : bibliothèque de 34 formes de cadrans, pages nommées, modèles, panneau d'édition ancré, graphiques dans le temps, outils de régate.
@@ -19,8 +19,8 @@ L'application « Carnet de bord » s'appelle désormais **MyBoat360** (smartphon
 La documentation 4.0 est fournie en français, néerlandais, anglais et allemand : fiche produit recto verso, notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
 
 ## À savoir
-- Le paquet Raspberry Pi garde le numéro 2.6.1 (plugin inchangé, nom affiché MyBoat360) ; les fichiers gardent « carnet-de-bord » dans leur nom (nom technique).
+- Le paquet Raspberry Pi garde le numéro 2.6.1 (plugin inchangé, nom affiché Sail360) ; les fichiers gardent « carnet-de-bord » dans leur nom (nom technique).
 - La version Mac 4.0 est préparée à part : elle ne fait pas partie de ce package.
 
 ## Non vérifié en conditions réelles
-Pilote Raymarine, écriture vers le YDWG-02, radar, capteurs Ruuvi, appareils Victron, mouillage assisté et carburant n'ont été essayés qu'en démonstration et par des tests automatiques, pas sur un bateau. Les services en ligne (prévisions, marées, profondeurs) n'ont pas été appelés pendant les essais. Rien n'a été testé sur iPhone. MyBoat360 est une aide à la décision, pas un système de sécurité.
+Pilote Raymarine, écriture vers le YDWG-02, radar, capteurs Ruuvi, appareils Victron, mouillage assisté et carburant n'ont été essayés qu'en démonstration et par des tests automatiques, pas sur un bateau. Les services en ligne (prévisions, marées, profondeurs) n'ont pas été appelés pendant les essais. Rien n'a été testé sur iPhone. Sail360 est une aide à la décision, pas un système de sécurité.
