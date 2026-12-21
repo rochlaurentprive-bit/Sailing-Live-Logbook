@@ -477,9 +477,8 @@
       [.2, .5, .8].forEach(function (w) { line(curve(1, .5, .64, w), .8, seam); line(curve(0, .02, .2, w * .8), .8, seam); });
       line(curve(.64, 0, .64, 1), .9, seam); line(curve(.21, .02, .22, 1), .9, seam);
       if (main) {
-        /* four battens with their pockets, two reefs */
+        /* four battens with their pockets */
         [.2, .42, .63, .83].forEach(function (u) { var b = curve(u, .05, u + .025, 1); line(b, max(1.6, .07 * K), 'rgba(72,90,120,.62)'); line(b.map(function (p) { return [p[0], p[1] - 1.4]; }), .8, 'rgba(255,255,255,.55)'); });
-        [.1, .25].forEach(function (u) { g.setLineDash([2, 4]); line(curve(u, 0, u - .008, 1), 1.4, 'rgba(70,88,116,.75)'); g.setLineDash([]); [0, 1].forEach(function (w) { var q = at(u, w ? .97 : .03); g.fillStyle = 'rgba(40,58,84,.85)'; g.beginPath(); g.arc(q[0], q[1], max(1.4, .05 * K), 0, TAU); g.fill(); }); });
       }
       line(outline.concat([outline[0]]), 1, 'rgba(255,255,255,' + .5 * lit + ')');
       var leech = s.map(function (r) { return r[SC]; }), foot = s[0];
