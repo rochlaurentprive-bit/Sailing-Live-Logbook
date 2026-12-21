@@ -12,7 +12,7 @@
 
   /* ---------- the model: a generic modern cruiser, in metres (x to the bow, y up, z to starboard) ----------
      Hull 10.2 m, beam 3.5 m, draught 1.95 m; rig I 12.6, J 3.65, P 12.0, E 4.1 (9/10 fractional sloop). */
-  var STERN = -5.1, BOW = 5.1, N = 36;
+  var STERN = -5.1, BOW = 5.1, N = 36, PITCH = .12;          /* the camera looks slightly down */
   var MAST = 1.35, BOOM = 2.9, HEAD = 15.15;               /* mast position, gooseneck height, masthead */
   var TACK = [5.0, 1.52, 0], HOUND = [MAST + .12, 13.75, 0]; /* the forestay: stem fitting to hounds */
   var CLEW = [.72, 2.42, -1.5];                            /* genoa clew: just aft of the mast, sheeted to port */
@@ -92,6 +92,9 @@
 
     back.setAttribute('aria-hidden', 'true'); back.style.pointerEvents = 'none';
     cv.parentNode.insertBefore(back, cv);
+    var water = document.createElement('canvas'); water.className = 'hsea'; water.setAttribute('aria-hidden', 'true');
+    cv.parentNode.insertBefore(water, cv);
+    var SEA = window.NHsea, sea = SEA.make(water), wv = SEA.waves(30);
     /* light sprites */
     var spr = {};
     function sprite(name, col, core) {
@@ -108,7 +111,7 @@
       var b = back.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
       function blob(x, y, rx, ry, col, a) { b.save(); b.translate(x, y); b.scale(1, ry / rx); var r = b.createRadialGradient(0, 0, 0, 0, 0, rx); r.addColorStop(0, 'rgba(' + col + ',' + a + ')'); r.addColorStop(.55, 'rgba(' + col + ',' + a * .4 + ')'); r.addColorStop(1, 'rgba(' + col + ',0)'); b.fillStyle = r; b.fillRect(-rx, -rx, 2 * rx, 2 * rx); b.restore(); }
       var s = b.createLinearGradient(0, 0, 0, HZ);
-      s.addColorStop(0, 'rgba(4,11,24,0)'); s.addColorStop(.3, '#06172e'); s.addColorStop(.66, '#0f3157'); s.addColorStop(.88, '#2a5f88'); s.addColorStop(.965, '#7a7f93'); s.addColorStop(1, '#d99a62');
+      s.addColorStop(0, 'rgba(4,11,24,0)'); s.addColorStop(.3, '#06172e'); s.addColorStop(.66, '#0f3157'); s.addColorStop(.88, '#2a5f88'); s.addColorStop(.965, '#6c7d93'); s.addColorStop(1, '#8d8a8c');
       b.fillStyle = s; b.fillRect(0, 0, W, HZ);
       /* faint milky way and stars */
       for (var i = 0; i < 9; i++) blob(W * (.02 + i * .085), HZ * (.55 - i * .055), W * .13, HZ * .09, '130,170,230', .09);
@@ -133,10 +136,11 @@
         b.lineTo(W, HZ + 1); b.fill();
       });
       for (i = 0; i < 6; i++) { var lx = W * (.02 + .1 * rnd(i + 77)); b.fillStyle = 'rgba(255,205,120,.9)'; b.fillRect(lx, HZ - 3 - rnd(i) * 4, 1.5, 1.5); b.fillStyle = 'rgba(255,190,100,.22)'; b.fillRect(lx, HZ + 2, 1.5, 6 + rnd(i + 3) * 9); }
+      /* under the sea canvas: the same far haze, then nothing (no seam possible) */
       var w = b.createLinearGradient(0, HZ, 0, H);
-      w.addColorStop(0, '#3a7599'); w.addColorStop(.035, '#1e5a84'); w.addColorStop(.3, '#0d3a60'); w.addColorStop(.62, '#072440'); w.addColorStop(.88, '#030f1e'); w.addColorStop(1, 'rgba(3,12,24,0)');
+      w.addColorStop(0, '#56718c'); w.addColorStop(.05, '#1b4668'); w.addColorStop(.4, '#08243f'); w.addColorStop(.86, 'rgba(3,15,30,0)');
       b.fillStyle = w; b.fillRect(0, HZ, W, H - HZ);
-      blob(MX, HZ + 6, W * .12, K * .7, '225,238,255', .5);
+      blob(MX, HZ, W * .4, K * .55, '190,190,200', .35); blob(MX, HZ + 2, W * .12, K * .3, '235,240,250', .5);
     }
 
     function size() {
@@ -147,14 +151,14 @@
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         if (port) { CY = H * .49; K = min((CY - H * .058) / 15.9, W / 12.2); CX = W * .47; }
         else { CY = H * .797; K = min((CY - H * .036) / 15.9, W / 22); CX = W * .385; }
-        HZ = CY - K * 2.7; MX = W * (port ? .84 : .655); MY = H * (port ? .115 : .13); MR = port ? 14 : 25;
+        HZ = CY - 44 * (sp / cp) * K; MX = W * (port ? .84 : .655); MY = H * (port ? .115 : .13); MR = port ? 14 : 25;
         paintBack();
       }
       return true;
     }
 
     /* ----- camera ----- */
-    var cyaw = 1, syaw = 0, cp = cos(.17), sp = sin(.17), roll = 0, trim = 0, heave = 0;
+    var cyaw = 1, syaw = 0, cp = cos(PITCH), sp = sin(PITCH), roll = 0, trim = 0, heave = 0;
     function world(p) {
       var x = p[0], y = p[1], z = p[2], cr = cos(roll), sr = sin(roll), ct = cos(trim), st = sin(trim);
       var y1 = y * cr - z * sr, z1 = y * sr + z * cr;
@@ -235,36 +239,6 @@
       return rw;
     });
 
-    /* ----- sea surface: swell lines in several depths ----- */
-    function swell(t, z0, z1, step, front) {
-      g.lineCap = 'round';
-      for (var z = z0; z < z1; z += step) {
-        var near = clamp((z + 24) / 38), sp2 = .6 + near * 1.1;
-        for (var x = -28; x < 30; x += 2.5) {
-          var xx = x + (((-t * sp2 + z * 1.7) % 2.5) + 2.5) % 2.5, ph = xx * .8 + z * 1.3 + t * 1.6;
-          if (sin(xx * .41 + z * 2.1) < -.05) continue;
-          if (xx > -5.9 && xx < 5.9 && abs(z) < 2.3) continue;
-          var y = .13 * sin(ph), a = S([xx - .8, y - .06, z]), b = S([xx, y + .1, z]), c = S([xx + .8, y - .06, z]);
-          var al = (.05 + near * (front ? .28 : .2)) * (.6 + .4 * sin(ph));
-          g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(b[0], 2 * b[1] - a[1] / 2 - c[1] / 2, c[0], c[1]);
-          g.lineWidth = .8 + near * 2; g.strokeStyle = 'rgba(160,220,255,' + al + ')'; g.stroke();
-          g.beginPath(); g.moveTo(a[0], a[1] + 2 + near * 3); g.quadraticCurveTo(b[0], 2 * b[1] - a[1] / 2 - c[1] / 2 + 2 + near * 3, c[0], c[1] + 2 + near * 3);
-          g.lineWidth = 1 + near * 3.5; g.strokeStyle = 'rgba(1,12,26,' + al * 1.4 + ')'; g.stroke();
-        }
-      }
-    }
-    /* the moon's path on the water */
-    function glitter(t) {
-      g.lineCap = 'round';
-      var n = lite ? 46 : port ? 70 : 120, bottom = CY + K * 1.4;
-      for (var k = 0; k < n; k++) {
-        var f = pow(k / n, 1.5), y = HZ + 2 + f * (bottom - HZ), cx = lerp(MX, CX + 6 * K, f * f);
-        var x = cx + (rnd(k + 500) - .5) * (16 + f * K * 7), tw = sin(t * (1.6 + rnd(k) * 2) + k * 2.3);
-        if (tw < -.35) continue;
-        var hw = (3 + f * K * .55) * (.4 + rnd(k + 9));
-        line([[x - hw, y], [x + hw, y]], .9 + f * 2.2, 'rgba(228,241,255,' + (tw + .35) * (.7 - .35 * f) + ')');
-      }
-    }
     function twinkle(t) {
       for (var i = 0; i < 26; i++) { var x = rnd(i + 2000) * W, y = rnd(i + 2100) * HZ * .7, a = pow(max(0, sin(t * (.9 + rnd(i) * 1.6) + i * 1.7)), 6); if (a > .05) glow('w', x, y, 3 + 5 * rnd(i + 7), a); }
       var c = (t + 7) % 11.5;
@@ -277,29 +251,23 @@
 
     /* ----- below the surface: rays, seabed, sounder, keel, rudder ----- */
     function seabed(t) {
-      var sd = P(SENS.depth), base = CY + 3.05 * K, so = ramp(t, 2.4, 3.2), x0 = CX - (port ? 8 : 12) * K, x1 = CX + (port ? 8 : 12) * K;
+      var sd = P(SENS.depth), base = CY + 3.05 * K, so = ramp(t, 2.4, 3.2), x0 = CX - 6.5 * K, x1 = CX + 6.5 * K;
       function bed(x) { var d = (x - sd[0]) / (2.4 * K); return base - .6 * K * Math.exp(-d * d) + sin(x / K * 2.1) * .08 * K + sin(x / K * 5.3) * .035 * K; }
       var pts = []; for (var x = x0; x <= x1; x += K * .35) pts.push([x, bed(x)]);
-      var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(90,150,170,0)'); gr.addColorStop(.5, 'rgba(120,185,190,' + .5 * so + ')'); gr.addColorStop(1, 'rgba(90,150,170,0)');
-      /* soft band under the bed line: no hard edge on any side (a flat fill read as a dark box in the water) */
-      var f = g.createLinearGradient(0, base - .7 * K, 0, base + 1.5 * K); f.addColorStop(0, 'rgba(22,52,60,0)'); f.addColorStop(.42, 'rgba(22,52,60,.30)'); f.addColorStop(1, 'rgba(22,52,60,0)');
-      path(pts.concat([[x1, base + 1.5 * K], [x0, base + 1.5 * K]]), true); g.fillStyle = f; g.fill();
+      var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(90,150,170,0)'); gr.addColorStop(.5, 'rgba(120,185,190,' + .2 * so + ')'); gr.addColorStop(1, 'rgba(90,150,170,0)');
       line(pts, 1.4, gr);
       var depth = bed(sd[0]) - sd[1];
-      var cone = g.createLinearGradient(0, sd[1], 0, sd[1] + depth); cone.addColorStop(0, 'rgba(120,220,255,' + .22 * so + ')'); cone.addColorStop(1, 'rgba(120,220,255,' + .03 * so + ')');
-      fill([sd, [sd[0] + 1.1 * K, sd[1] + depth], [sd[0] - 1.1 * K, sd[1] + depth]], cone);
+      /* the sounder's beam: several faint fans, so that it has no edge */
+      var cone = g.createLinearGradient(0, sd[1], 0, sd[1] + depth); cone.addColorStop(0, 'rgba(120,220,255,' + .075 * so + ')'); cone.addColorStop(1, 'rgba(120,220,255,0)');
+      for (var q = .45; q <= 1.3; q += .2) fill([sd, [sd[0] + q * K, sd[1] + depth], [sd[0] - q * K, sd[1] + depth]], cone);
       for (var i = 0; i < 3; i++) {
         var w = (t * .6 + i / 3) % 1, rx = (.12 + w * 1.05) * K;
         g.strokeStyle = 'rgba(150,225,255,' + so * (1 - w * .6) * .8 + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(sd[0], sd[1] + w * depth, rx, rx * .26, 0, 0, PI); g.stroke();
         if (w > .8) { var e = []; for (x = sd[0] - 1.4 * K; x <= sd[0] + 1.4 * K; x += K * .2) e.push([x, bed(x) - 1]); line(e, 2.2, 'rgba(160,235,255,' + so * (w - .8) / .2 * .85 + ')'); }
       }
     }
-    function rays(t) {
-      for (var i = 0; i < (lite ? 3 : 6); i++) {
-        var x = CX + (i - 2.6) * 2 * K + sin(t * .5 + i * 2) * .5 * K, top = CY + .1 * K, bot = CY + (2.2 + rnd(i)) * K, w = (.22 + .3 * rnd(i + 3)) * K;
-        var gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, 'rgba(140,215,255,' + (.11 + .05 * sin(t + i)) + ')'); gr.addColorStop(1, 'rgba(140,215,255,0)');
-        fill([[x - w * .5, top], [x + w * .5, top], [x + w * 1.7 - K, bot], [x - w * .6 - K, bot]], gr);
-      }
+    function bubbles(t) {
+      var i;
       for (i = 0; i < (lite ? 10 : 24); i++) {
         var p = (t * (.12 + .12 * rnd(i)) + rnd(i + 40)) % 1, bx = CX + (rnd(i + 60) - .5) * 12 * K + sin(t * 2 + i) * 3, by = CY + 2.6 * K - p * 2.3 * K;
         g.strokeStyle = 'rgba(180,230,255,' + .5 * sin(PI * p) + ')'; g.lineWidth = 1; g.beginPath(); g.arc(bx, by, 1 + 1.6 * rnd(i + 80), 0, TAU); g.stroke();
@@ -565,11 +533,6 @@
       L.forEach(function (l, i) {
         var p = P(l[1]); glow(l[0], p[0], p[1], l[3] * K + 4, on);
         g.fillStyle = 'rgba(255,255,255,' + on + ')'; g.beginPath(); g.arc(p[0], p[1], max(1.4, .06 * K), 0, TAU); g.fill();
-        g.lineCap = 'round';
-        for (var k = 0; k < 9; k++) {
-          var f = k / 9, y = CY + .2 * K + f * 2.5 * K, x = p[0] + sin(k * 2.1 + t * 3 + i) * (2 + f * .35 * K), hw = (.12 + .22 * rnd(k + i * 20)) * K * (1 - f * .4);
-          line([[x - hw, y], [x + hw, y]], 1.4 + f, 'rgba(' + l[2] + ',' + on * .6 * (1 - f) + ')');
-        }
       });
     }
 
@@ -702,41 +665,27 @@
       /* about 30 frames a second are plenty for a swell, and spare the battery */
       if (!REDUCE && t > drawnT && t - drawnT < .031) return;
       drawnT = t;
-      var t0 = window.performance ? performance.now() : 0;
+      var t0 = window.performance ? performance.now() : 0, i;
       var rect = cv.getBoundingClientRect();
       scroll = REDUCE ? 0 : Math.max(-1, Math.min(1, -rect.top / (rect.height || 1)));
       px += ((tx || tilt) - px) * .07;
       var yaw = -.3 + (REDUCE ? 0 : sin(t * .17) * .05 + px * .2 + scroll * .1);       /* seen from the starboard quarter */ cyaw = cos(yaw); syaw = sin(yaw);
-      roll = -.075 + (.018 * sin(t * .83) + .008 * sin(t * 2.07 + 1));        /* heeled to leeward (port), with the swell */
-      trim = .013 * sin(t * 1.21 + 1) + .007 * sin(t * 2.6); heave = .06 * sin(t * 1.12) + .025 * sin(t * 2.33);
+      /* the boat rides the very waves the sea is made of */
+      wv = SEA.waves(t);
+      var hA = SEA.height(wv, -3.4, 0, SEA.LONG), hM = SEA.height(wv, 0, 0, SEA.LONG), hF = SEA.height(wv, 3.4, 0, SEA.LONG);
+      heave = (hA + 2 * hM + hF) / 4; trim = Math.atan((hF - hA) / 6.8) * .9;
+      roll = -.075 - (SEA.height(wv, 0, 1.7, SEA.LONG) - SEA.height(wv, 0, -1.7, SEA.LONG)) / 3.4 * .6;   /* heeled to leeward (port) */
       var lit = .42 + .58 * ramp(t, .3, 2.4);
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-      var sh2 = 'translate3d(' + (-px * 16).toFixed(1) + 'px,' + max(0, -scroll * 14).toFixed(1) + 'px,0) scale(1.03)';
-      if (sh2 !== shift) back.style.transform = shift = sh2;
+      var sh2 = 'translate3d(' + (-px * 16).toFixed(1) + 'px,0,0) scale(1.03)';
+      if (sh2 !== shift) { back.style.transformOrigin = '50% ' + HZ.toFixed(0) + 'px'; back.style.transform = shift = sh2; }
+      sea.draw({ W: W, H: H, CX: CX, CY: CY, K: K, MX: MX, MY: MY, cyaw: cyaw, syaw: syaw, cp: cp, sp: sp, t: t, lit: lit, wide: !port, scale: min(window.devicePixelRatio || 1, port ? 1.3 : 1) * (level ? (level === 1 ? .65 : .45) : 1) }, wv);
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round';
       twinkle(t);
-      glitter(t);
-      swell(t, -26, -2.4, lite ? 4.6 : 2.3, false);
-
-      /* a dark reflection of the hull, broken by the waves */
-      var ref = [];
-      for (var i = 0; i <= N; i += 3) ref.push(P(hullPt(i / N, 0, 1)));
-      for (var k = 0; k < 11; k++) {
-        var f = k / 11, y = 3 + f * 1.9 * K, wob = sin(k * 1.8 + t * 2.4) * (3 + f * 9);
-        line(ref.slice(k > 6 ? 2 : 1, ref.length - 1 - (k > 3 ? 1 : 0) - (k > 7 ? 2 : 0)).map(function (p, j) { return [p[0] + wob + sin(j * 2.1 + k) * 3, p[1] + y]; }), 2.4 - f, k % 3 === 2 ? 'rgba(255,190,120,' + .2 * lit * (1 - f) + ')' : 'rgba(190,225,250,' + .2 * lit * (1 - f) + ')');
-      }
-
-      if (level < 2) rays(t);
+      if (level < 2) bubbles(t);
       seabed(t);
-      underwater(lit);
+      g.globalAlpha = .62; underwater(lit); g.globalAlpha = 1;      /* seen through the water */
       var wr = hullRows[SPLIT].map(P);
-      /* water tint over the submerged parts: a soft-edged ellipse (a hard-edged quad read as a dark box in the sea) */
-      var tcx = (wr[0][0] + wr[N][0]) / 2, tcy = (wr[0][1] + wr[N][1]) / 2 + 1.1 * K, trx = Math.abs(wr[N][0] - wr[0][0]) / 2 + 2.2 * K, tsy = 2.3 * K / trx;
-      g.save(); g.translate(tcx, tcy); g.scale(1, tsy);
-      var tint = g.createRadialGradient(0, 0, 0, 0, 0, trx);
-      tint.addColorStop(0, 'rgba(20,84,132,.30)'); tint.addColorStop(.55, 'rgba(12,56,96,.20)'); tint.addColorStop(1, 'rgba(4,24,46,0)');
-      g.fillStyle = tint; g.beginPath(); g.arc(0, 0, trx, 0, TAU); g.fill(); g.restore();
-
       /* far rail, deck, hull, coachroof, rig */
       rails(-1, lit);
       deck(lit);
@@ -761,20 +710,27 @@
       furler(lit);
       lights(t, lit);
 
-      /* bow wave, foam along the waterline, phosphorescent wake */
-      var foam = wr.map(function (p, j) { return [p[0], p[1] + sin(j * 1.3 + t * 7) * 1.5 + 1]; });
-      g.lineCap = 'round'; line(foam, .2 * K, 'rgba(170,225,255,.2)'); line(foam.slice(2), 1.6, 'rgba(240,252,255,.85)');
-      var bw = [];
-      for (i = 0; i <= 10; i++) { var q = i / 10; bw.push(S([BOW - .5 - q * 2.8, .34 * sin(PI * min(1, q * 1.5)) * (1 + .15 * sin(t * 8 + i)), .5 + q * 1.9])); }
-      line(bw, .16 * K, 'rgba(190,235,255,.3)'); line(bw, 1.8, 'rgba(245,253,255,.8)');
-      var np = lite ? 34 : port ? 54 : 90;
-      for (i = 0; i < np; i++) {
-        var life = (t * (.4 + rnd(i + 900) * .4) + rnd(i + 950)) % 1, bowp = i < np * .4;
-        var p = bowp ? S([BOW - .15 - life * 4.2, .55 * sin(PI * min(1, life * 1.8)) * rnd(i + 3), (i % 2 ? 1 : -1) * (.2 + life * (1.6 + rnd(i + 4)))]) : S([STERN - .2 - life * 8, .03, (rnd(i + 5) - .5) * (1.6 + life * 4.5)]);
-        if (!bowp && i % 5 === 0) glow('b', p[0], p[1], (1 - life) * .38 * K + 2, (1 - life) * .9);
-        g.fillStyle = 'rgba(' + (bowp ? '232,248,255,' : '150,235,255,') + (1 - life) * .8 + ')'; g.beginPath(); g.arc(p[0], p[1], (1 - life) * (.06 * K) + .6, 0, TAU); g.fill();
+      /* broken foam on the waterline and spray at the stem (the wave and the wake are in the sea itself) */
+      for (i = 0; i < (lite ? 60 : 130); i++) {
+        var lf = (rnd(i + 900) + t * (.22 + .1 * rnd(i + 901))) % 1, ux = 1 - lf;                       /* slides from the bow aft */
+        var hp = hullPt(ux, 0, 1), fp = P([hp[0], -.02 + rnd(i + 902) * .07 + (ux > .9 ? (ux - .9) * 1.6 * rnd(i + 903) : 0), hp[2] + .04 + rnd(i + 904) * .16]);
+        var al = (.25 + .6 * rnd(i + 905)) * (.35 + .65 * ux) * sin(PI * clamp(lf * 1.06));
+        if (al <= 0) continue;
+        g.fillStyle = 'rgba(232,247,255,' + al.toFixed(2) + ')'; g.beginPath(); g.ellipse(fp[0], fp[1], (.03 + .11 * rnd(i + 906)) * K, (.012 + .025 * rnd(i + 907)) * K, 0, 0, TAU); g.fill();
       }
-      swell(t, 3.2, 14, lite ? 4 : 2.3, true);
+      /* the bow wave: water heaped against the stem, curling over and falling away aft */
+      for (i = 0; i < (lite ? 70 : 170); i++) {
+        var lw = (rnd(i + 960) + t * (.75 + .3 * rnd(i + 961))) % 1, uw = .99 - .2 * lw * lw - .05 * rnd(i + 962);
+        var hw = hullPt(uw, 0, 1), crest = .36 * sin(PI * clamp(.12 + lw * .8)) * (1 - .45 * lw);
+        var wp = P([hw[0], crest * pow(rnd(i + 963), .6) - .03, hw[2] + .05 + lw * .75 * rnd(i + 964)]);
+        g.fillStyle = 'rgba(226,244,255,' + (sin(PI * clamp(lw * .95 + .03)) * (.3 + .55 * rnd(i + 965))).toFixed(2) + ')';
+        g.beginPath(); g.ellipse(wp[0], wp[1], (.025 + .09 * rnd(i + 966)) * K, (.012 + .035 * rnd(i + 967)) * K, -.15, 0, TAU); g.fill();
+      }
+      for (i = 0; i < (lite ? 14 : 34); i++) {
+        var life = (t * (.9 + rnd(i + 950) * .7) + rnd(i + 951)) % 1;
+        var p = S([BOW - .1 - life * (1 + 1.6 * rnd(i + 952)), hF + .75 * sin(PI * life) * rnd(i + 953), .15 + life * (.5 + 1.3 * rnd(i + 954))]);
+        g.fillStyle = 'rgba(235,248,255,' + ((1 - life) * .8).toFixed(2) + ')'; g.beginPath(); g.arc(p[0], p[1], (1 - life) * .035 * K + .5, 0, TAU); g.fill();
+      }
 
       /* a few wind threads */
       var wa = ramp(t, .8, 2.2);
@@ -798,8 +754,8 @@
       /* a slow machine gets a lighter picture rather than a jerky one */
       if (t0 && !REDUCE) {
         var gap = t0 - prev; prev = t0;
-        if (gap > 0 && gap < 400) { slow = slow ? slow * .92 + gap * .08 : gap; count++; }
-        if (count > 24 && slow > 55 && level < 2) { level++; count = 0; slow = 0; lite = true; el.classList.add('lite'); if (W < 900) { qual = level === 1 ? .8 : .66; drawnT = -9; }   /* a large screen keeps its sharpness */ }
+        if (gap > 0 && gap < 2500) { gap = min(gap, 400); slow = slow ? slow * .92 + gap * .08 : gap; count++; }   /* a longer gap is a pause, not slowness */
+        if ((count > 24 || (count > 6 && slow > 200)) && slow > 55 && level < 2) { level++; count = 0; slow = 0; lite = true; el.classList.add('lite'); if (W < 900) { qual = level === 1 ? .8 : .66; drawnT = -9; }   /* a large screen keeps its sharpness */ }
       }
     }
 
