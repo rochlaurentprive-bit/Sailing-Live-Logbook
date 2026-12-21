@@ -51,3 +51,7 @@ Aucun service d'envoi d'e-mail n'est configuré : le site ne fait que collecter 
 
 ## 8. Données conservées (pour la page « mentions »)
 Compteurs anonymes `dl:android`, `dl:mac`, `dl:<plateforme>:<date>` ; inscrits `sub:<sha256>` (adresse, langue, date, code) et `tok:<code>` ; `rl:<empreinte salée>` (limite de débit, expire en 1 h).
+
+## Variante réellement utilisée : Worker avec fichiers statiques (décembre 2026)
+
+Le projet Cloudflare `sail360` est un Worker relié au dépôt GitHub (branche de production `gh-pages`, commande `npx wrangler deploy`). La configuration est dans `wrangler.jsonc` ; `worker.js` sert les routes `/api/*` avec les mêmes fonctions que `functions/api/`. Les fichiers listés dans `.assetsignore` ne sont jamais servis. Les secrets (`RATE_SALT`, `ADMIN_TOKEN`) se saisissent dans Settings › Variables and Secrets ; l'espace KV se déclare dans `wrangler.jsonc` (`kv_namespaces`, liaison `SAIL360_KV`, avec son identifiant).
