@@ -1,6 +1,6 @@
-# Sail360 4.0
+# NOROHE 4.0
 
-L'application « Carnet de bord » s'appelle désormais **Sail360** (site : **sail360.org**) sur smartphone, tablette et Mac. Les trajets, notes, photos, check-lists, réglages et sauvegardes de la 3.0 sont conservés : l'APK s'installe par-dessus l'ancienne version (le fichier garde le nom technique `carnet-de-bord-4.0.0.apk`).
+L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **norohe.com**) sur smartphone, tablette et Mac. Les trajets, notes, photos, check-lists, réglages et sauvegardes de la 3.0 sont conservés : l'APK s'installe par-dessus l'ancienne version (le fichier garde le nom technique `carnet-de-bord-4.0.0.apk`).
 
 ## Nouveautés
 - **Écrans personnalisés** : bibliothèque de 34 formes de cadrans, pages nommées, modèles, panneau d'édition ancré, graphiques dans le temps, outils de régate.
@@ -22,15 +22,15 @@ L'application « Carnet de bord » s'appelle désormais **Sail360** (site : **sa
 - **Audit des calculs** : 324 cas conformes et 15 écarts documentés sur le banc principal, 44 cas conformes pour le pilote ; erreurs corrigées (vent vrai sans vitesse, antiméridien, cible AIS sans route, échelle de Douglas, formats de position, directions de vagues GRIB, durées météo, profondeur Signal K, statistiques lors d'un changement d'heure, lever et coucher du soleil, horloge qui recule dans le pilote).
 
 ## Documentation
-La documentation 4.0 est fournie en français, néerlandais, anglais et allemand : fiche produit recto verso (avec sail360.org), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
+La documentation 4.0 est fournie en français, néerlandais, anglais et allemand : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
 
 ## À savoir
-- Le paquet Raspberry Pi garde le numéro 2.6.1 (plugin inchangé, nom affiché Sail360). Noms techniques conservés : identifiant du plugin `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier `signalk-carnet-de-bord-2.6.1.tgz`.
-- Les deux packages s'appellent `Sail360_Android_v4.0.0.zip` et `Sail360_RaspberryPi_v4.0.0.zip` ; la version Mac 4.0 (`Sail360.app`) est préparée à part et ne fait pas partie de ces packages.
+- Le paquet Raspberry Pi garde le numéro 2.6.1 (plugin inchangé, nom affiché NOROHE). Noms techniques conservés : identifiant du plugin `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier `signalk-carnet-de-bord-2.6.1.tgz`.
+- Les deux packages s'appellent `NOROHE_Android_v4.0.0.zip` et `NOROHE_RaspberryPi_v4.0.0.zip` ; la version Mac 4.0 (`NOROHE.app`) est préparée à part et ne fait pas partie de ces packages.
 
 ## Honnêteté : ce qui a été essayé, ce qui ne l'a pas été
 La lecture des données du réseau NMEA 2000 par une passerelle Yacht Devices YDWG-02 en Wi-Fi a été essayée à bord par l'auteur et fonctionne.
 
 Le reste n'a pas été essayé en conditions réelles : envoi de commandes vers le réseau (pilote), Bluetooth (capteurs Ruuvi, appareils Victron), veille au mouillage, prévisions Open-Meteo, appareil photo, chiffrement sur Android et Mac, version Mac. Le radar reste une démonstration tant que le boîtier de liaison n'est pas installé.
 
-Sail360 est une aide à la navigation : elle ne remplace ni les cartes officielles à jour, ni les instruments certifiés, ni la veille, ni le jugement du skipper. Non affiliée aux marques citées (Raymarine, Yacht Devices, Victron, Ruuvi, Open-Meteo, Windy).
+NOROHE est une aide à la navigation : elle ne remplace ni les cartes officielles à jour, ni les instruments certifiés, ni la veille, ni le jugement du skipper. Non affiliée aux marques citées (Raymarine, Yacht Devices, Victron, Ruuvi, Open-Meteo, Windy).

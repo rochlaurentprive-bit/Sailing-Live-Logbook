@@ -16,8 +16,8 @@ npx electron-builder --mac dir --arm64 --publish never
 APP="$(ls -d dist/mac-arm64/*.app | head -1)"
 codesign --force --deep --sign - "$APP"
 NAME="$(basename "$APP")"
-# v4.0 : l'appli s'appelle Sail360 ; les anciennes « Carnet de bord » et « MyBoat360 » sont retirées (les données sont conservées).
-rm -rf "/Applications/Carnet de bord.app" "/Applications/MyBoat360.app" "/Applications/$NAME"
+# v4.0 : l'appli s'appelle NOROHE ; les anciennes « Carnet de bord », « MyBoat360 » et « Sail360 » sont retirées (les données sont conservées).
+rm -rf "/Applications/Carnet de bord.app" "/Applications/MyBoat360.app" "/Applications/Sail360.app" "/Applications/$NAME"
 cp -R "$APP" /Applications/
 xattr -cr "/Applications/$NAME"
 echo "Installé : /Applications/$NAME (version $VER)"

@@ -1,4 +1,4 @@
-# Sail360 — appli Android (anciennement « Carnet de bord »)
+# NOROHE — appli Android (anciennement « Carnet de bord »)
 
 Appli Android (lecture directe du YDWG-02, enregistrement des trajets, météo Windy, routage).
 Tu n'as rien à installer sur ton ordinateur : GitHub compile l'APK pour toi.

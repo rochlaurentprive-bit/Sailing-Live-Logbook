@@ -1,7 +1,7 @@
 name: Construire l'appli Mac (Apple Silicon M1/M2/M3)
 
 # Lancement : Actions > « Construire l'appli Mac » > Run workflow, ou pousser un tag vX.Y.
-# Produit : Sail360_Mac_arm64_v<version>.dmg et .zip (signature ad hoc, sans compte Apple Developer).
+# Produit : NOROHE_Mac_arm64_v<version>.dmg et .zip (signature ad hoc, sans compte Apple Developer).
 # Si la version GitHub vX.Y existe déjà (workflow « Publier les 2 packages »), les fichiers Mac y sont ajoutés.
 on:
   workflow_dispatch:
@@ -48,16 +48,16 @@ jobs:
         working-directory: mac
         run: |
           VER="${{ steps.v.outputs.ver }}"
-          ditto -c -k --keepParent "$APP" "../Sail360_Mac_arm64_v$VER.zip"
+          ditto -c -k --keepParent "$APP" "../NOROHE_Mac_arm64_v$VER.zip"
           rm -rf dmgroot && mkdir dmgroot && cp -R "$APP" dmgroot/ && ln -s /Applications dmgroot/Applications
-          hdiutil create -volname "Sail360" -srcfolder dmgroot -ov -format UDZO "../Sail360_Mac_arm64_v$VER.dmg"
+          hdiutil create -volname "NOROHE" -srcfolder dmgroot -ov -format UDZO "../NOROHE_Mac_arm64_v$VER.dmg"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Sail360_Mac_arm64_v${{ steps.v.outputs.ver }}
+          name: NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}
           path: |
-            Sail360_Mac_arm64_v${{ steps.v.outputs.ver }}.dmg
-            Sail360_Mac_arm64_v${{ steps.v.outputs.ver }}.zip
+            NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.dmg
+            NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.zip
 
       - name: Ajouter à la version GitHub (si elle existe)
         env:
@@ -66,7 +66,7 @@ jobs:
           TAG="v${{ steps.v.outputs.ver }}"
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
             if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" Sail360_Mac_arm64_v${{ steps.v.outputs.ver }}.dmg Sail360_Mac_arm64_v${{ steps.v.outputs.ver }}.zip --clobber
+              gh release upload "$TAG" NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.dmg NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.zip --clobber
               echo "Fichiers Mac ajoutés à $TAG"; exit 0
             fi
             echo "Version $TAG pas encore publiée, nouvel essai dans 60 s…"; sleep 60

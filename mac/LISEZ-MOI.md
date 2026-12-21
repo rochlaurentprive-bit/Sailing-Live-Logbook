@@ -1,11 +1,11 @@
-# Sail360 pour Mac (Apple Silicon)
+# NOROHE pour Mac (Apple Silicon)
 
 ## Installer
-1. Télécharger `Sail360_Mac_arm64_vX.Y.dmg` (version GitHub, ou artefact de l'exécution « Construire l'appli Mac »).
-2. Ouvrir le .dmg, glisser « Sail360 » dans Applications.
+1. Télécharger `NOROHE_Mac_arm64_vX.Y.dmg` (version GitHub, ou artefact de l'exécution « Construire l'appli Mac »).
+2. Ouvrir le .dmg, glisser « NOROHE » dans Applications.
 3. Premier lancement : l'appli n'est pas signée par Apple, macOS la bloque. Deux solutions :
    - clic droit sur l'appli > Ouvrir > Ouvrir ;
-   - ou dans le Terminal : `xattr -cr "/Applications/Sail360.app"`.
+   - ou dans le Terminal : `xattr -cr "/Applications/NOROHE.app"`.
 
 ## Utiliser
 - Source « YDWG-02 direct » : le Mac doit être sur le Wi-Fi du boîtier (ou le même réseau). Aucune autre appli ne doit être connectée au port.

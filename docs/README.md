@@ -1,4 +1,4 @@
-# Documentation par version (Sail360 · sail360.org)
+# Documentation par version (NOROHE · norohe.com)
 
 Chaque version a un dossier `docs/v<version>/<langue>/` (fr, nl, en, de ; es si demandé), avec les mêmes noms de fichiers :
 
@@ -19,8 +19,8 @@ Facultatif : `docs/v<version>/NOTES.md` = texte de la publication GitHub.
 2. Générer les documents dans la langue (ou les 5 langues) choisie, les déposer dans `docs/v<version>/<langue>/`.
 3. Pousser, puis lancer **Actions > Publier les 2 packages** (ou pousser le tag `v<version>`).
 4. Récupérer, dans l'onglet **Releases**, les deux fichiers :
-   `Sail360_Android_v<version>.zip` et `Sail360_RaspberryPi_v<version>.zip`.
+   `NOROHE_Android_v<version>.zip` et `NOROHE_RaspberryPi_v<version>.zip`.
 
 Le workflow compile l'APK, empaquette le plugin Pi, lance les tests (non-régression sans Pi + plugin + InfluxDB) et refuse de publier si l'un échoue ou si la documentation manque.
 
-À chaque version, les documents citent le site **sail360.org** et rappellent ce qui a été essayé ou non (voir `docs/v<version>/NOTES.md`). Noms techniques conservés : plugin Signal K `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier APK `carnet-de-bord-<version>.apk`.
+À chaque version, les documents citent le site **norohe.com** et rappellent ce qui a été essayé ou non (voir `docs/v<version>/NOTES.md`). Noms techniques conservés : plugin Signal K `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier APK `carnet-de-bord-<version>.apk`.

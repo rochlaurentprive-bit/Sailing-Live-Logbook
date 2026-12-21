@@ -8,8 +8,8 @@ const http = require('http');
 const { pathToFileURL } = require('url');
 const raw = require('./rawsend');
 
-// Renommage en Sail360 (v4.0, après « MyBoat360 » et « Carnet de bord ») : on garde le dossier de données de l'ancien nom pour ne perdre ni trajets ni réglages.
-try { const fs = require('fs'), ad = app.getPath('appData'); for (const n of ['MyBoat360', 'Carnet de bord', 'carnet-de-bord-mac']) { const p = path.join(ad, n); if (fs.existsSync(p)) { app.setPath('userData', p); break; } } } catch (e) {}
+// Renommage en NOROHE (v4.0, après « Sail360 », « MyBoat360 » et « Carnet de bord ») : on garde le dossier de données de l'ancien nom pour ne perdre ni trajets ni réglages.
+try { const fs = require('fs'), ad = app.getPath('appData'); for (const n of ['Sail360', 'MyBoat360', 'Carnet de bord', 'carnet-de-bord-mac']) { const p = path.join(ad, n); if (fs.existsSync(p)) { app.setPath('userData', p); break; } } } catch (e) {}
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'carnet', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
@@ -76,7 +76,7 @@ ipcMain.handle('boat:http', (e, h) => new Promise(res => {   // page du boîtier
 }));
 
 function createWindow() {
-  win = new BrowserWindow({ width: 1200, height: 860, minWidth: 700, minHeight: 600, backgroundColor: '#0A1D2E', title: 'Sail360',
+  win = new BrowserWindow({ width: 1200, height: 860, minWidth: 700, minHeight: 600, backgroundColor: '#0A1D2E', title: 'NOROHE',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   win.loadURL('carnet://app/index.html');
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
