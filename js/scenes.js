@@ -18,22 +18,39 @@
   function show(e, o) { if (e) e.setAttribute('opacity', o.toFixed(3)); }
   function drawn(e, p) { if (!e) return; e.style.strokeDasharray = '1 1'; e.style.strokeDashoffset = String(1 - p); }
 
-  /* moving dots along every path[data-flow]; data-flow = dots per path */
+  /* data packets along every path[data-flow]; each protocol has its own shape, speed and rhythm */
+  var PROTO = {
+    n2k: { d: 'M-6 -3.5h12v7h-12z', speed: 1, burst: 9 },
+    wifi: { c: 4.5, speed: 1.45 },
+    bt: { d: 'M0 -6L6 0L0 6L-6 0z', speed: .65, burst: 14 },
+    mqtt: { d: 'M-4.5 -4.5h9v9h-9z', speed: .9 },
+    sk: { d: 'M-8 -2.5h16v5h-16z', speed: .8 }
+  };
+  function make(tag, a, parent) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; }
   function flows(el) {
     return $$(el, 'path[data-flow]').map(function (p) {
-      var n = +p.getAttribute('data-flow') || 3, g = document.createElementNS(NS, 'g'), dots = [];
+      var n = +p.getAttribute('data-flow') || 3, r = +(p.getAttribute('data-r') || 4), pr = PROTO[p.getAttribute('data-proto')] || { c: r, speed: 1 };
+      var g = document.createElementNS(NS, 'g'), dots = [];
       g.setAttribute('class', 'dots ' + (p.getAttribute('data-kind') || ''));
-      for (var i = 0; i < n; i++) { var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', p.getAttribute('data-r') || '4'); g.appendChild(c); dots.push(c); }
+      for (var i = 0; i < n; i++) {
+        var d = make('g', {}, g);
+        make('circle', { 'class': 'ph', r: r * 1.9 }, d);
+        if (pr.d) make('path', { 'class': 'pk', d: pr.d }, d); else make('circle', { 'class': 'pk', r: pr.c }, d);
+        dots.push(d);
+      }
       p.parentNode.insertBefore(g, p.nextSibling);
       var L = 0, pos = 0;
       return {
         path: p, group: g, rate: 90,
         step: function (dt, alpha) {
-          if (!L) { try { L = p.getTotalLength(); } catch (e) { return; } }
-          pos += dt * this.rate;
+          if (!L) { try { L = p.getTotalLength(); } catch (e) { return; } if (!L) return; }
+          pos += dt * this.rate * pr.speed;
           for (var i = 0; i < dots.length; i++) {
-            var d = ((pos + i * L / n) % L + L) % L, q = p.getPointAtLength(d);
-            dots[i].setAttribute('cx', q.x.toFixed(1)); dots[i].setAttribute('cy', q.y.toFixed(1));
+            /* bursts: packets travel in pairs */
+            var off = pr.burst ? Math.floor(i / 2) * L / Math.ceil(n / 2) + (i % 2) * pr.burst * 1.8 : i * L / n;
+            var d = ((pos + off) % L + L) % L, q = p.getPointAtLength(d), ang = 0;
+            if (pr.d) { var q2 = p.getPointAtLength(Math.min(L, d + 2)), q1 = p.getPointAtLength(Math.max(0, d - 2)); ang = Math.atan2(q2.y - q1.y, q2.x - q1.x) * 180 / Math.PI; }
+            dots[i].setAttribute('transform', 'translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') rotate(' + ang.toFixed(0) + ')');
           }
           g.setAttribute('opacity', alpha == null ? 1 : alpha);
         }
@@ -43,41 +60,8 @@
 
   var F = {};
 
-  /* ---------- home: the boat wakes up ---------- */
-  F.hero = function (el) {
-    var boat = $(el, '.boat'), draws = $$(el, '.dr'), sensors = $$(el, '.sn'), chips = $$(el, '.chip'), cables = $$(el, '.cable'),
-      fl = flows(el), waves = $$(el, '.wave'), screen = $(el, '.screen'), arcs = $$(el, '.arc'), vane = $(el, '.vane'),
-      streaks = $(el, '.streaks'), sonar = $$(el, '.sonar'), sails = $(el, '.sails');
-    var vals = { wind: $$(el, '[data-v=wind]'), depth: $$(el, '[data-v=depth]'), speed: $$(el, '[data-v=speed]'), batt: $$(el, '[data-v=batt]'), cabin: $$(el, '[data-v=cabin]'), ais: $$(el, '[data-v=ais]') };
-    var cx = +el.getAttribute('data-cx'), cy = +el.getAttribute('data-cy');
-    function put(a, s) { a.forEach(function (e) { txt(e, s); }); }
-    return {
-      still: 30,
-      draw: function (t, dt) {
-        draws.forEach(function (p, i) { drawn(p, ease(ramp(t, 0.1 + i * 0.07, 1.3 + i * 0.07))); });
-        show(sails, ease(ramp(t, 1.0, 1.9)));
-        sensors.forEach(function (s, i) { show(s, ramp(t, 1.5 + i * 0.22, 1.8 + i * 0.22)); });
-        cables.forEach(function (p, i) { drawn(p, ease(ramp(t, 1.8 + i * 0.12, 2.8 + i * 0.12))); });
-        fl.forEach(function (f, i) { f.rate = f.path.classList.contains('air') ? 130 : 110; f.step(dt, ramp(t, 2.6 + i * 0.1, 3.2 + i * 0.1)); });
-        arcs.forEach(function (a, i) { var p = (t * 0.7 - i * 0.22) % 1; if (p < 0) p += 1; show(a, ramp(t, 3.4, 3.8) * (REDUCE ? 0.6 : 1 - p)); });
-        show(screen, ease(ramp(t, 4.0, 5.0)));
-        chips.forEach(function (c, i) { show(c, ease(ramp(t, 2.8 + (i % 6) * 0.25, 3.3 + (i % 6) * 0.25))); });
-        var roll = Math.sin(t * 0.9) * 1.3;
-        set(boat, { transform: 'rotate(' + roll.toFixed(2) + ' ' + cx + ' ' + cy + ')' });
-        set(vane, { transform: 'rotate(' + (Math.sin(t * 1.7) * 14 + Math.sin(t * 0.6) * 9).toFixed(1) + ' 400 58)' });
-        waves.forEach(function (w, i) { set(w, { transform: 'translate(' + (-((t * (14 + i * 11)) % 200)).toFixed(1) + ' 0)' }); });
-        set(streaks, { transform: 'translate(' + ((t * 70) % 240 - 120).toFixed(1) + ' 0)' });
-        show(streaks, ramp(t, 0.8, 2) * 0.8);
-        sonar.forEach(function (s, i) { var p = (t * 0.55 + i / 3) % 1; set(s, { transform: 'translate(450 512) scale(' + (0.3 + p * 1.5).toFixed(2) + ')' }); show(s, ramp(t, 2.4, 3) * (1 - p)); });
-        put(vals.wind, num(14.2 + Math.sin(t * 0.8) * 1.3 + Math.sin(t * 2.3) * 0.4, 1) + ' kn');
-        put(vals.depth, num(8.4 + Math.sin(t * 0.35) * 1.6, 1) + ' m');
-        put(vals.speed, num(5.8 + Math.sin(t * 0.55) * 0.4, 1) + ' kn');
-        put(vals.batt, num(13.1 + Math.sin(t * 0.2) * 0.06, 2) + ' V');
-        put(vals.cabin, num(19.3 + Math.sin(t * 0.12) * 0.2, 1) + ' °C');
-        put(vals.ais, '2');
-      }
-    };
-  };
+  /* the home boat lives in hero.js */
+  if (window.NHhero) F.hero = window.NHhero;
 
   /* ---------- instruments: true and apparent wind ---------- */
   F.wind = function (el) {
@@ -390,7 +374,7 @@
 
   /* ---------- wiring diagram (Raspberry Pi page) ---------- */
   F.wiring = function (el) {
-    var fl = flows(el), dr = $$(el, '.dr'), since = 0, mode = el.getAttribute('data-mode'), user = false;
+    var fl = flows(el), segs = $$(el, '.seg'), boxes = $$(el, '.wb'), since = 0, mode = el.getAttribute('data-mode'), user = false;
     function setMode(m) { mode = m; el.setAttribute('data-mode', m); $$(el, '[data-m]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); }); }
     $$(el, '[data-m]').forEach(function (b) { b.addEventListener('click', function () { user = true; setMode(b.getAttribute('data-m')); since = api.t || 0; if (REDUCE || frozen) api.draw(since + 20, 0.3); }); });
     var api = {
@@ -399,8 +383,9 @@
         this.t = t;
         if (!user && !REDUCE) { var m = (t % 18) < 9 ? 'direct' : 'pi'; if (m !== mode) { setMode(m); since = t; } }
         var u = t - since;
-        dr.forEach(function (p) { var o = +p.getAttribute('data-o') || 0; drawn(p, ease(ramp(u, o, o + 0.8))); });
-        fl.forEach(function (f) { var o = +f.path.getAttribute('data-o') || 0; f.rate = 80; f.step(dt, ramp(u, o + 0.6, o + 1.1)); });
+        segs.forEach(function (g) { var o = +g.getAttribute('data-o') || 0; show(g, ease(ramp(u, o, o + 0.6))); });
+        boxes.forEach(function (b, i) { var p = ease(ramp(u, i % 6 * 0.14, 0.7 + i % 6 * 0.14)); b.setAttribute('transform', 'translate(0 ' + ((1 - p) * 26).toFixed(1) + ')'); show(b, p); });
+        fl.forEach(function (f) { var o = +f.path.getAttribute('data-o') || 0; f.rate = f.path.classList.contains('no') ? 34 : 80; f.step(dt, ramp(u, o + 0.6, o + 1.1)); });
       }
     };
     return api;
@@ -417,13 +402,49 @@
 
   /* ---------- integration diagram ---------- */
   F.integ = function (el) {
-    var fl = flows(el), links = $$(el, '.lk'), nodes = $$(el, '.nd');
+    var fl = flows(el), lns = $$(el, '.ln'), nodes = $$(el, '.nd'), tip = el.parentNode.querySelector('.itip'), open = null, clock = 0;
+    function close() {
+      open = null; if (tip) tip.hidden = true;
+      lns.forEach(function (l) { l.classList.remove('hl', 'faded'); });
+      nodes.forEach(function (n) { n.classList.remove('on', 'faded'); });
+    }
+    function select(n) {
+      close(); open = n;
+      var id = n.getAttribute('data-n'), near = {}; near[id] = 1;
+      lns.forEach(function (l) {
+        var ends = (l.getAttribute('data-ends') || '').split(' '), mine = ends.indexOf(id) >= 0 && !l.classList.contains('bus');
+        var busLink = l.classList.contains('bus') && ends.indexOf(id) >= 0;
+        l.classList.add(mine || busLink ? 'hl' : 'faded');
+        if (mine) ends.forEach(function (e) { near[e] = 1; });
+      });
+      nodes.forEach(function (m) { if (m === n) m.classList.add('on'); else if (!near[m.getAttribute('data-n')]) m.classList.add('faded'); });
+      if (!tip) return;
+      tip.textContent = n.getAttribute('aria-label'); tip.hidden = false;
+      var host = tip.parentNode.getBoundingClientRect(), r = n.getBoundingClientRect();
+      var x = r.left + r.width / 2 - host.left - tip.offsetWidth / 2, y = r.bottom - host.top + 8;
+      if (y + tip.offsetHeight > el.getBoundingClientRect().bottom - host.top) y = r.top - host.top - tip.offsetHeight - 16;
+      tip.style.left = Math.max(0, Math.min(x, host.width - tip.offsetWidth)).toFixed(0) + 'px'; tip.style.top = y.toFixed(0) + 'px';
+    }
+    nodes.forEach(function (n) {
+      n.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') select(n); });
+      n.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') close(); });
+      n.addEventListener('click', function (e) { e.stopPropagation(); if (open === n && e.pointerType && e.pointerType !== 'mouse') close(); else select(n); });
+      n.addEventListener('focus', function () { select(n); });
+      n.addEventListener('blur', close);
+      n.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n); } });
+    });
+    el.addEventListener('click', close);
+    $$(el.closest('.diagram') || document, '[data-f]').forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('norohe:lang', close);
     return {
       still: 20,
       draw: function (t, dt) {
-        nodes.forEach(function (n, i) { show(n, ease(ramp(t, i * 0.09, 0.5 + i * 0.09))); });
-        links.forEach(function (l, i) { if (l.classList.contains('tried')) drawn(l, ease(ramp(t, 0.8 + i * 0.07, 1.6 + i * 0.07))); else show(l, ramp(t, 1 + i * 0.07, 1.6 + i * 0.07)); });
-        fl.forEach(function (f) { var k = f.path.classList; f.rate = k.contains('tried') ? 85 : 35; f.step(dt, ramp(t, 2.2, 3) * (k.contains('tried') ? 1 : 0.55)); });
+        clock = t;
+        nodes.forEach(function (n, i) { var p = ease(ramp(t, 0.1 + i * 0.11, 0.8 + i * 0.11)); show(n, p); n.setAttribute('transform', 'translate(0 ' + ((1 - p) * 34).toFixed(1) + ')'); if (p >= 1) n.removeAttribute('opacity'); });
+        lns.forEach(function (l, i) { var p = ease(ramp(t, 0.9 + i * 0.08, 1.7 + i * 0.08)); if (p >= 1) l.removeAttribute('opacity'); else show(l, p); });
+        fl.forEach(function (f) { var k = f.path.classList; f.rate = k.contains('tried') ? 85 : k.contains('totest') ? 45 : 26; f.step(dt, ramp(t, 2.1, 2.9)); });
+        var v = { wind: num(12.4 + Math.sin(t * 0.8) * 1.4, 1) + ' kn', fuel: Math.round(74 + Math.sin(t * 0.15) * 1.4) + ' %', temp: num(19.3 + Math.sin(t * 0.3) * 0.4, 1) + ' °C', volt: num(13.2 + Math.sin(t * 0.6) * 0.09, 2) + ' V' };
+        $$(el, '[data-live]').forEach(function (e) { txt(e, v[e.getAttribute('data-live')]); });
       }
     };
   };
