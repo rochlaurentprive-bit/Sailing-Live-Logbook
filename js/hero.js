@@ -281,8 +281,9 @@
       function bed(x) { var d = (x - sd[0]) / (2.4 * K); return base - .6 * K * Math.exp(-d * d) + sin(x / K * 2.1) * .08 * K + sin(x / K * 5.3) * .035 * K; }
       var pts = []; for (var x = x0; x <= x1; x += K * .35) pts.push([x, bed(x)]);
       var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(90,150,170,0)'); gr.addColorStop(.5, 'rgba(120,185,190,' + .5 * so + ')'); gr.addColorStop(1, 'rgba(90,150,170,0)');
-      var f = g.createLinearGradient(x0, 0, x1, 0); f.addColorStop(0, 'rgba(20,50,60,0)'); f.addColorStop(.3, 'rgba(22,52,60,.6)'); f.addColorStop(.7, 'rgba(22,52,60,.6)'); f.addColorStop(1, 'rgba(20,50,60,0)');
-      path(pts.concat([[x1, base + .7 * K], [x0, base + .7 * K]]), true); g.fillStyle = f; g.fill();
+      /* soft band under the bed line: no hard edge on any side (a flat fill read as a dark box in the water) */
+      var f = g.createLinearGradient(0, base - .7 * K, 0, base + 1.5 * K); f.addColorStop(0, 'rgba(22,52,60,0)'); f.addColorStop(.42, 'rgba(22,52,60,.30)'); f.addColorStop(1, 'rgba(22,52,60,0)');
+      path(pts.concat([[x1, base + 1.5 * K], [x0, base + 1.5 * K]]), true); g.fillStyle = f; g.fill();
       line(pts, 1.4, gr);
       var depth = bed(sd[0]) - sd[1];
       var cone = g.createLinearGradient(0, sd[1], 0, sd[1] + depth); cone.addColorStop(0, 'rgba(120,220,255,' + .22 * so + ')'); cone.addColorStop(1, 'rgba(120,220,255,' + .03 * so + ')');
@@ -729,9 +730,12 @@
       seabed(t);
       underwater(lit);
       var wr = hullRows[SPLIT].map(P);
-      var tint = g.createLinearGradient(0, CY, 0, CY + 3 * K);
-      tint.addColorStop(0, 'rgba(36,130,190,.3)'); tint.addColorStop(1, 'rgba(4,24,46,.3)');
-      fill(wr.concat([[wr[N][0] + 3 * K, wr[N][1] + 3.4 * K], [wr[0][0] - 3 * K, wr[0][1] + 3.4 * K]]), tint);
+      /* water tint over the submerged parts: a soft-edged ellipse (a hard-edged quad read as a dark box in the sea) */
+      var tcx = (wr[0][0] + wr[N][0]) / 2, tcy = (wr[0][1] + wr[N][1]) / 2 + 1.1 * K, trx = Math.abs(wr[N][0] - wr[0][0]) / 2 + 2.2 * K, tsy = 2.3 * K / trx;
+      g.save(); g.translate(tcx, tcy); g.scale(1, tsy);
+      var tint = g.createRadialGradient(0, 0, 0, 0, 0, trx);
+      tint.addColorStop(0, 'rgba(20,84,132,.30)'); tint.addColorStop(.55, 'rgba(12,56,96,.20)'); tint.addColorStop(1, 'rgba(4,24,46,0)');
+      g.fillStyle = tint; g.beginPath(); g.arc(0, 0, trx, 0, TAU); g.fill(); g.restore();
 
       /* far rail, deck, hull, coachroof, rig */
       rails(-1, lit);
