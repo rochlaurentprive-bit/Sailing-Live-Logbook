@@ -211,13 +211,15 @@
     el.addEventListener('click', close);
     $$(el.closest('.diagram') || document, '[data-f]').forEach(function (b) { b.addEventListener('click', close); });
     document.addEventListener('norohe:lang', close);
+    var held = 0;
     return {
       still: 20,
       draw: function (t, dt) {
         clock = t;
         nodes.forEach(function (n, i) { var p = ease(ramp(t, 0.1 + i * 0.11, 0.8 + i * 0.11)); show(n, p); n.setAttribute('transform', 'translate(0 ' + ((1 - p) * 34).toFixed(1) + ')'); if (p >= 1) n.removeAttribute('opacity'); });
         lns.forEach(function (l, i) { var p = ease(ramp(t, 0.9 + i * 0.08, 1.7 + i * 0.08)); if (p >= 1) l.removeAttribute('opacity'); else show(l, p); });
-        fl.forEach(function (f) { var k = f.path.classList; f.rate = k.contains('tried') ? 85 : k.contains('totest') ? 45 : 26; f.step(dt, ramp(t, 2.1, 2.9)); });
+        /* the packets repaint the whole large drawing: moved twenty times a second, not sixty */
+        held += dt; if (held >= 0.048 || REDUCE || frozen) { fl.forEach(function (f) { var k = f.path.classList; f.rate = k.contains('tried') ? 85 : k.contains('totest') ? 45 : 26; f.step(held, ramp(t, 2.1, 2.9)); }); held = 0; }
         var v = { wind: num(12.4 + Math.sin(t * 0.8) * 1.4, 1) + ' kn', fuel: Math.round(74 + Math.sin(t * 0.15) * 1.4) + ' %', temp: num(19.3 + Math.sin(t * 0.3) * 0.4, 1) + ' °C', volt: num(13.2 + Math.sin(t * 0.6) * 0.09, 2) + ' V' };
         $$(el, '[data-live]').forEach(function (e) { txt(e, v[e.getAttribute('data-live')]); });
       }
