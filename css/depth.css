@@ -233,3 +233,12 @@
 @media (min-width:861px){.sc-wiring[data-tilt]>svg{width:100%;max-width:min(640px,calc((100vh - 10rem) * .667));justify-self:center}.scene.sc-wiring[data-tilt]{max-width:min(1180px,100%)}}
 .sc-levels[data-tilt]>svg{display:block;width:100%;max-width:min(500px,calc((100vh - 15rem) * .875));margin-inline:auto}
 .lite .sc-wiring[data-tilt]>svg,.lite .sc-levels[data-tilt]>svg{transform:none}
+
+/* home, the six ways: each card leans a little towards the pointer and with the scroll, its phone on a nearer plane */
+.tile[data-tilt]{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:border-color .25s,translate .25s}
+.tile[data-tilt]:hover{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));translate:0 -6px}
+.tile[data-tilt] .tt{translate:calc(var(--px,0px) * .5) calc(var(--py,0px) * .5)}
+.tile[data-tilt] .peek{translate:calc(var(--px,0px) * 2) calc(var(--py,0px) * 2)}
+.tile[data-tilt]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 45% at calc(30% + var(--px,0px) * 7) calc(12% + var(--py,0px) * 7),rgba(150,210,255,.14),transparent 70%)}
+.lite .tile[data-tilt]{transform:none}
+@media (prefers-reduced-motion:reduce){.tile[data-tilt]{transform:none}.tile[data-tilt]:hover{translate:none;transform:none}}
