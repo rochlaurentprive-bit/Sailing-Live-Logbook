@@ -148,7 +148,7 @@
       c.fillStyle = 'rgba(6,26,44,.92)'; c.fillRect(lx, ly, w, 22); c.strokeStyle = '#f2b134'; c.lineWidth = 1; c.strokeRect(lx + .5, ly + .5, w, 22);
       c.fillStyle = '#ffd98a'; c.textBaseline = 'middle'; c.fillText(label, lx + 7, ly + 11.5);
 
-      tag(tags.me, P(o), 46, 12); tag(tags.cargo, P(m, .2), 0, -12); tags.sail.style.visibility = narrow ? 'hidden' : '';
+      tag(tags.me, P(o), 46, 12); tag(tags.cargo, P(m, .2), 0, -12); tags.sail.style.visibility = W < 620 ? 'hidden' : '';
       tag(tags.sail, P(s, .24), 0, -8);
       stage.classList.toggle('danger', danger);
       var sc = 'CPA ' + num(cp.cpa, 2) + ' NM', st = 'TCPA ' + Math.max(0, Math.round(cp.tcpa)) + ' min';

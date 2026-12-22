@@ -41,7 +41,7 @@
         sun.style.left = (8 + 84 * Math.max(0, Math.min(1, u))).toFixed(1) + '%'; sun.style.top = (62 - 58 * Math.sin(Math.max(0, Math.min(1, u)) * Math.PI)).toFixed(1) + 'px';
         sun.style.opacity = day.toFixed(2); moon.style.opacity = (1 - day).toFixed(2);
         mark.setAttribute('transform', 'translate(' + (+hourI.value * 24).toFixed(1) + ' 0)');
-        dot.setAttribute('cy', (90 - SOC[Math.round(h * 4)] * 0.8).toFixed(1));
+        dot.setAttribute('d', 'M0 ' + (90 - SOC[Math.round(h * 4)] * 0.8).toFixed(1) + 'h0');
         var hh = Math.floor(h), mm = Math.round((h - hh) * 60), s = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
         if (out.textContent !== s) out.textContent = s;
         /* built on first sight, so that the app's own entrance plays */
