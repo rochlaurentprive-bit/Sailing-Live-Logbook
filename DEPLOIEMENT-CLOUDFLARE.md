@@ -50,7 +50,7 @@ Sans cette étape, tout fonctionne sans captcha (champ leurre + limite de débit
 Aucun service d'envoi d'e-mail n'est configuré : le site ne fait que collecter les adresses (consentement explicite). Pour annoncer une version, exportez le CSV (étape 5) et écrivez vous-même, ou branchez plus tard un service d'envoi. Chaque inscrit a un code de désinscription (`api/unsubscribe?t=…`) mais aucun e-mail ne le contient tant qu'aucun envoi n'existe : en cas de demande de retrait, supprimez l'entrée dans le KV (clé `sub:…` et `tok:…`).
 
 ## 8. Données conservées (pour la page « mentions »)
-Compteurs anonymes `dl:android`, `dl:mac`, `dl:<plateforme>:<date>` ; inscrits `sub:<sha256>` (adresse, langue, date, code) et `tok:<code>` ; `rl:<empreinte salée>` (limite de débit, expire en 1 h).
+Compteurs anonymes `dl:android`, `dl:mac`, `dl:day:<date>` (plafond quotidien) ; `dls:<empreinte salée>` (un comptage par visiteur et par jour, expire en 25 h) ; inscrits `sub:<sha256>` (adresse, langue, date, code) et `tok:<code>` ; `rl:<empreinte salée>` (limite de débit, expire en 1 h).
 
 ## Variante réellement utilisée : Worker avec fichiers statiques (décembre 2026)
 

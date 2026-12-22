@@ -9,7 +9,7 @@
   /* Optional light server (Cloudflare Pages Functions). Everything below stays hidden and every
      link keeps its direct address unless api/health answers. */
   var STATS_MIN = 50;          // the download count is shown only above this total
-  var TURNSTILE_SITEKEY = '';  // Cloudflare Turnstile site key; empty = no captcha (set TURNSTILE_SECRET on the server too)
+  var TURNSTILE_SITEKEY = '0x4AAAAAAG75aPWIEVAt4YSY';  // Cloudflare Turnstile site key; empty = no captcha (set TURNSTILE_SECRET on the server too)
 
   var LANGS = ['en', 'fr', 'nl', 'de'];
   var KEY = 'norohe.lang';
@@ -99,18 +99,24 @@
       }).catch(function () {});
     }
     var f = document.getElementById('nform'); if (!f) return;
-    var msg = document.getElementById('nmsg'), tsTok = '';
+    var msg = document.getElementById('nmsg'), tsTok = '', tsId = null;
     function say(k, ok) { var d = D[document.documentElement.lang] || D.en; msg.textContent = d[k] || ''; msg.className = 'msg ' + (ok ? 'good' : 'bad'); msg.setAttribute('data-k', k); }
-    if (TURNSTILE_SITEKEY) {
+    /* The anti-robot check comes from Cloudflare: it is loaded only when the visitor starts using the form, not on every page view. */
+    var tsAsked = false;
+    function tsLoad() {
+      if (!TURNSTILE_SITEKEY || tsAsked) return; tsAsked = true;
       var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
-      sc.onload = function () { if (window.turnstile) window.turnstile.render('#nts', { sitekey: TURNSTILE_SITEKEY, callback: function (t) { tsTok = t; } }); };
+      sc.onload = function () { if (window.turnstile) tsId = window.turnstile.render('#nts', { sitekey: TURNSTILE_SITEKEY, language: document.documentElement.lang || 'auto', callback: function (t) { tsTok = t; }, 'expired-callback': function () { tsTok = ''; }, 'error-callback': function () { tsTok = ''; } }); };
       document.head.appendChild(sc);
     }
+    f.addEventListener('focusin', tsLoad); f.addEventListener('pointerdown', tsLoad);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var email = f.elements.email.value.trim();
       if (!f.elements.consent.checked) { say('n.noconsent', false); return; }
       if (!email || !f.elements.email.checkValidity()) { say('n.bad', false); return; }
+      tsLoad();
+      if (TURNSTILE_SITEKEY && !tsTok) { say('n.wait', false); return; }   /* the anti-robot check has not answered yet */
       var btn = f.querySelector('button'); btn.disabled = true;
       var body = { email: email, lang: document.documentElement.lang, consent: true, website: f.elements.website.value, turnstile: tsTok };
       fetch('api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
@@ -121,7 +127,7 @@
           else if (x.d && x.d.error === 'email') say('n.bad', false);
           else if (x.d && x.d.error === 'consent') say('n.noconsent', false);
           else say('n.err', false);
-        }).catch(function () { say('n.err', false); }).then(function () { btn.disabled = false; });
+        }).catch(function () { say('n.err', false); }).then(function () { btn.disabled = false; tsTok = ''; try { if (window.turnstile && tsId !== null) window.turnstile.reset(tsId); } catch (e) {} });
     });
     var lbs = document.querySelectorAll('.lang button');   // keep the status line in the chosen language
     for (j = 0; j < lbs.length; j++) lbs[j].addEventListener('click', function () { var k = msg.getAttribute('data-k'); if (k) { var d = D[document.documentElement.lang] || D.en; msg.textContent = d[k] || ''; } });

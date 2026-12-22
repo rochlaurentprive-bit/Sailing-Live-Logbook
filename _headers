@@ -1,7 +1,6 @@
-# Security headers. The policy allows nothing from other origins.
-# If Cloudflare Turnstile is enabled, see DEPLOIEMENT-CLOUDFLARE.md for the exact CSP change.
+# Security headers. The only other origin allowed is challenges.cloudflare.com (Turnstile, the anti-robot check of the sign-up form).
 /*
-  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://challenges.cloudflare.com; connect-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
