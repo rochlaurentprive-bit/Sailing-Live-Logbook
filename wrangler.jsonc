@@ -5,8 +5,8 @@
   // Garde aussi l'adresse provisoire en workers.dev (utile pour vérifier un déploiement).
   "workers_dev": true,
   "compatibility_date": "2025-09-01",
-  // run_worker_first : worker.js voit toutes les requêtes et choisit selon le nom d'hôte (démo séparée sur demo.norohe.com).
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true },
+  // run_worker_first : worker.js voit les pages, /app/ et /api/ et choisit selon le nom d'hôte (démo séparée sur demo.norohe.com) ; images, styles, scripts, médias, documents et téléchargements sont servis directement, sans consommer le quota du Worker.
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/*", "!/img/*", "!/css/*", "!/js/*", "!/media/*", "!/docs/*", "!/download/*"] },
   // Espace de stockage du compteur de téléchargements et des inscriptions.
   "kv_namespaces": [{ "binding": "SAIL360_KV", "id": "dcfaaf6f2cea4e16b11c904722c7e223" }],
   // Adresses publiques du site (le domaine est géré par Cloudflare).
