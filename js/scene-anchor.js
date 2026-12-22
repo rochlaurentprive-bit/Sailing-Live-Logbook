@@ -4,7 +4,7 @@
    30 m are lifted and, in this illustration, the anchor starts to drag). */
 (function () {
   'use strict';
-  var D = window.NHdepth; if (!D) return;
+  var D = window.NHdepth, Y = window.NHboat; if (!D || !Y) return;
   var L = 30, DEPTH = 5, BOW = 1.2, H = DEPTH + BOW, FULL = (L * L - H * H) / (2 * H), LIMIT = 40, GPS = 8, V = 2.6;   /* V: heights drawn taller */
   function chain(wind) {
     var a = Math.max(0.5, FULL * Math.pow(Math.min(wind, 33) / 33, 2)), s = Math.min(L, Math.sqrt(H * H + 2 * a * H)), x = a * Math.acosh(1 + H / a);
@@ -25,14 +25,75 @@
     function num(v, d) { var s = v.toFixed(d || 0); return lang() === 'en' ? s : s.replace('.', ','); }
     function txt(e, s) { if (e.textContent !== s) e.textContent = s; }
 
+    /* the cut through the water: the same chain and the same boat seen from the side, true to the metre */
+    function cut(g, t, W, Hh, top, c, narrow) {
+      var y0 = top + 2, hh = Hh - y0 - 8, i;
+      var m = Math.min((W - 30) / (L + 15), (hh - 34) / (DEPTH + Y.HEAD + 0.6));
+      var x0 = drag * 0.2, sx = function (v) { return (narrow ? 38 : 56) + v * m; }, sy = function (v) { return y0 + hh - 30 - v * m; };
+      var sea = sy(DEPTH), bed = sy(0), swell = function (x) { return sea + Math.sin(x * 0.045 + t * 1.8) * 1.6 + Math.sin(x * 0.11 - t * 2.4) * 0.8; };
+      g.save(); g.beginPath(); g.rect(8, y0, W - 16, hh); g.clip();
+      var sky = g.createLinearGradient(0, y0, 0, sea); sky.addColorStop(0, '#08213a'); sky.addColorStop(1, '#1d4a6e'); g.fillStyle = sky; g.fillRect(8, y0, W - 16, sea - y0);
+      var wg = g.createLinearGradient(0, sea, 0, bed); wg.addColorStop(0, '#1b6d94'); wg.addColorStop(1, '#0a2f4c'); g.fillStyle = wg; g.fillRect(8, sea, W - 16, bed - sea);
+      /* light shafts */
+      for (i = 0; i < 5; i++) { var lx = W * (0.08 + i * 0.21) + Math.sin(t * 0.4 + i * 2) * 14; g.fillStyle = 'rgba(170,230,255,.05)'; g.beginPath(); g.moveTo(lx, sea); g.lineTo(lx + 16, sea); g.lineTo(lx + 60, bed); g.lineTo(lx + 24, bed); g.fill(); }
+      /* the bottom: sand with ripples, stones and weed */
+      var ground = function (x) { return bed + Math.sin(x * 0.021 + 1) * 2.5 + Math.sin(x * 0.09) * 1.2; };
+      var sg = g.createLinearGradient(0, bed - 3, 0, y0 + hh); sg.addColorStop(0, '#8a8260'); sg.addColorStop(0.25, '#5d5a45'); sg.addColorStop(1, '#2b3130');
+      g.fillStyle = sg; g.beginPath(); g.moveTo(8, y0 + hh); for (i = 8; i <= W - 8; i += 6) g.lineTo(i, ground(i)); g.lineTo(W - 8, ground(W - 8)); g.lineTo(W - 8, y0 + hh); g.fill();
+      for (i = 0; i < 70; i++) { var px = 8 + ((i * 0.618034) % 1) * (W - 16), py = ground(px) + 3 + ((i * 0.2717) % 1) * 20; g.fillStyle = i % 3 ? 'rgba(20,24,22,.35)' : 'rgba(230,220,180,.3)'; g.beginPath(); g.ellipse(px, py, 1 + i % 4, 0.8 + i % 2, 0, 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(70,130,96,.75)'; g.lineWidth = 1.6;
+      [0.1, 0.13, 0.62, 0.9, 0.93].forEach(function (u, n) { var wx = W * u; for (var k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(wx, ground(wx) + 2); g.quadraticCurveTo(wx + k * 5, ground(wx) - 7, wx + k * 7 + Math.sin(t * 1.2 + n + k) * 4, ground(wx) - 13 - (n % 3) * 3); g.stroke(); } });
+      /* the boat, sails stowed; what is under water is veiled */
+      var fx = sx(x0 + c.reach), origin = fx + Y.BOW[0] * m, lift = Math.sin(t * 1.3) * 1.2;
+      var side = function (x, y, z) { return [origin + x * m, sea - y * m + lift, m, z]; };
+      Y.draw(g, { cam: side, hdg: -Math.PI / 2, sails: 'down', keel: true, lod: D.lite ? 1 : 2, pitch: Math.sin(t * 0.9) * 0.008 });
+      g.fillStyle = 'rgba(28,110,150,.26)'; g.beginPath(); for (i = 8; i <= W - 8; i += 6) g.lineTo(i, swell(i)); g.lineTo(W - 8, bed - 6); g.lineTo(8, bed - 6); g.fill();
+      g.strokeStyle = 'rgba(190,235,255,.9)'; g.lineWidth = 1.6; g.beginPath(); for (i = 8; i <= W - 8; i += 6) g.lineTo(i, swell(i)); g.stroke();
+      /* the chain, link by link: from the bow roller down to the bottom, then lying on it to the anchor */
+      var ax0 = sx(x0), pts = [], roller = [fx, sea - Y.BOW[1] * m + lift];
+      for (i = 0; i <= 90; i++) { var d = c.reach * i / 90, h = rise(c, d), x = sx(x0 + d); pts.push([x, h <= 0 ? ground(x) - 1.5 : Math.min(ground(x) - 1.5, sy(h) + (roller[1] - sy(H)) * (h / H))]); }
+      pts[pts.length - 1] = roller;
+      var carry = 0, link = 0, step = Math.max(4.2, m * 0.34);
+      for (i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        for (var at = step - carry; at <= len; at += step, link++) {
+          var cx = a[0] + (b[0] - a[0]) * at / len, cy = a[1] + (b[1] - a[1]) * at / len;
+          g.save(); g.translate(cx, cy); g.rotate(ang); g.strokeStyle = link % 2 ? '#9fb6c4' : '#eef5f9'; g.lineWidth = 1.5;
+          g.beginPath(); g.ellipse(0, 0, step * 0.68, link % 2 ? 0.7 : step * 0.36, 0, 0, 7); g.stroke(); g.restore();
+        }
+        carry = (carry + len) % step;
+      }
+      /* the anchor: shank up to the chain, roll bar, plough dug into the sand */
+      var k = Math.max(narrow ? 1.2 : 1.8, m / 8), ay = ground(ax0);
+      g.save(); g.translate(ax0, ay - 2); g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
+      var steel = g.createLinearGradient(0, -10, 0, 8); steel.addColorStop(0, '#f4f7f9'); steel.addColorStop(1, '#7d94a3');
+      g.strokeStyle = '#d7e3ea'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-9, 1); g.bezierCurveTo(-9, -12, -19, -11, -17, 3); g.stroke();   /* roll bar */
+      g.fillStyle = steel; g.strokeStyle = '#2f4555'; g.lineWidth = 0.7;
+      g.beginPath(); g.moveTo(1, -1.6); g.lineTo(-4, -3); g.lineTo(-13, 0); g.lineTo(-13, 2.6); g.lineTo(-4, 0); g.lineTo(1, 1); g.closePath(); g.fill(); g.stroke();   /* shank */
+      g.beginPath(); g.moveTo(-8, 0.5); g.lineTo(-20, 3); g.lineTo(-13, 9); g.lineTo(-11, 3.5); g.closePath(); g.fill(); g.stroke();                               /* fluke */
+      g.beginPath(); g.arc(0.5, -0.3, 1.5, 0, 7); g.stroke(); g.restore();
+      g.fillStyle = 'rgba(132,124,92,.92)'; g.beginPath(); g.ellipse(ax0 - 13 * k, ay + 6 * k, 9 * k, 2.6 * k, 0.1, 0, 7); g.fill();   /* sand over the point */
+      /* dimensions */
+      var tick = function (x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+      g.strokeStyle = '#ffd98a'; g.fillStyle = '#ffe3a6'; g.lineWidth = 1.2; g.font = '700 ' + (narrow ? 10.5 : 13) + 'px system-ui,sans-serif'; g.textBaseline = 'middle';
+      var vx = W - (narrow ? 34 : 52); tick(vx, sea + 2, vx, bed - 2); tick(vx - 5, sea + 2, vx + 5, sea + 2); tick(vx - 5, bed - 2, vx + 5, bed - 2);
+      g.textAlign = 'right'; g.fillText(DEPTH + ' m', vx - 8, (sea + bed) / 2);
+      var by = y0 + hh - 12; tick(ax0, by, fx, by); tick(ax0, by - 5, ax0, by + 5); tick(fx, by - 5, fx, by + 5);
+      var label = L + ' m  \u00b7  ' + num(L / H, 1) + ' : 1  \u00b7  \u2194 ' + num(c.reach, 1) + ' m', lw = g.measureText(label).width + 16, mid = Math.max(lw / 2 + 12, (ax0 + fx) / 2);
+      g.textAlign = 'center'; g.fillStyle = 'rgba(8,24,36,.92)'; g.fillRect(mid - lw / 2, by - 10, lw, 20); g.fillStyle = '#ffe3a6'; g.fillText(label, mid, by + 1);
+      g.textAlign = 'left';
+      g.restore();
+      g.strokeStyle = 'rgba(120,190,235,.3)'; g.lineWidth = 1; g.strokeRect(8.5, y0 + 0.5, W - 17, hh - 1);
+    }
+
     function paint(t, wind, bearing) {
       if (t > drawn && t - drawn < 0.03) return;                         /* thirty pictures a second */
       if (!cv.fit()) return;
       drawn = t;
-      var g = cv.ctx, W = cv.w, Hh = cv.h, narrow = W < 440, top = Hh * 0.7;
+      var g = cv.ctx, W = cv.w, Hh = cv.h, narrow = W < 440, top = Hh * 0.56;
       var c = chain(wind), away = drag + c.reach + GPS, alarm = away > LIMIT, i;
       var dx = Math.sin(bearing), dz = Math.cos(bearing), ax = dx * drag, az = dz * drag;
-      var cam = D.camera({ tx: 0, tz: -2, el: 0.62, az: -0.25, dist: 230, f: 230 * W / (narrow ? 94 : 100), cx: W / 2, cy: top * 0.45 });
+      var cam = D.camera({ tx: 0, tz: -2, el: 0.62, az: -0.25, dist: 230, f: 230 * Math.min(W / 100, top / 52), cx: W / 2, cy: top * 0.43 });
       var P = function (x, y, z) { return cam(x, y * V, z); };
       function circle(r, y, x0, z0) { var pts = []; for (var j = 0; j < 72; j++) pts.push(P(x0 + Math.cos(j / 72 * 6.2832) * r, y, z0 + Math.sin(j / 72 * 6.2832) * r)); return pts; }
       function paintGround(g) {
@@ -85,18 +146,13 @@
       /* where the boat has been */
       if (trail.length > 1) { g.strokeStyle = 'rgba(242,177,52,.8)'; g.lineWidth = 2; D.path(g, trail.map(function (p) { return P(p[0], 0, p[1]); })); g.stroke(); }
 
-      /* the boat: bow on the chain, head to wind */
-      var bow = [ax + dx * bx, az + dz * bx];
-      var at2 = function (side, aft) { return [bow[0] + dx * aft + dz * side, bow[1] + dz * aft - dx * side]; };
-      var hull = [at2(0, 0), at2(-1.4, 2.6), at2(-1.8, 6), at2(-1.45, 10), at2(1.45, 10), at2(1.8, 6), at2(1.4, 2.6)];
-      var cross = 0; for (i = 0; i < hull.length; i++) { var h1 = hull[i], h2 = hull[(i + 1) % hull.length]; cross += h1[0] * h2[1] - h2[0] * h1[1]; }
-      if (cross > 0) hull.reverse();                                          /* clockwise seen from above */
-      D.path(g, hull.map(function (p) { return P(p[0] + 1.6, 0, p[1] - 1); }), true); g.fillStyle = 'rgba(0,10,20,.4)'; g.fill();
-      D.prism(g, cam, hull, 0, BOW * V, [214, 228, 236], [244, 249, 252]);
-      var mast = at2(0, 4.2), foot = P(mast[0], BOW, mast[1]), head = P(mast[0], 7.5, mast[1]), end = at2(0, 8.6), boom = P(end[0], BOW + 0.9, end[1]);
-      g.strokeStyle = '#f2f7fa'; g.lineWidth = 2; D.path(g, [foot, head]); g.stroke(); D.path(g, [P(mast[0], BOW + 0.9, mast[1]), boom]); g.lineWidth = 3.5; g.strokeStyle = '#f2b134'; g.stroke();
-      g.strokeStyle = 'rgba(240,248,252,.5)'; g.lineWidth = 1; D.path(g, [P(bow[0], BOW, bow[1]), head, P(hull[3][0], BOW, hull[3][1])]); g.stroke();
-      var gps = at2(0, GPS), Gp = P(gps[0], BOW + 0.2, gps[1]); g.fillStyle = '#e8742a'; g.beginPath(); g.arc(Gp[0], Gp[1], 3.5, 0, 7); g.fill();
+      /* the boat: bow on the chain, head to wind, sails stowed (drawn larger than the ground, to be seen) */
+      var bow = [ax + dx * bx, az + dz * bx], size = narrow ? 2.6 : 2.2, head = bearing + Math.PI, off = Y.BOW[0] * size;
+      var boat = { cam: cam, pos: [bow[0] + dx * off, 0, bow[1] + dz * off], hdg: head, scale: size, sails: 'down', lod: D.lite ? 1 : 2,
+        heel: Math.sin(t * 1.1) * 0.02, pitch: Math.sin(t * 0.9) * 0.012 };
+      D.path(g, Y.outline(boat).map(function (p) { return P(p[0] + 1.6, 0, p[1] - 1); }), true); g.fillStyle = 'rgba(0,10,20,.42)'; g.fill();
+      Y.draw(g, boat);
+      var gps = [bow[0] + dx * GPS, bow[1] + dz * GPS], Gp = cam(gps[0], 4, gps[1]); g.fillStyle = '#e8742a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(Gp[0], Gp[1], 4, 0, 7); g.fill(); g.stroke();
       /* wind: streaks over the water, towards the boat's stern, faster when it blows harder */
       g.lineWidth = 1.4;
       for (i = 0; i < 14; i++) {
@@ -105,26 +161,7 @@
         g.strokeStyle = 'rgba(220,240,255,' + (Math.sin(u * Math.PI) * Math.min(0.6, wind / 55)).toFixed(3) + ')'; D.path(g, [q0, q1]); g.stroke();
       }
 
-      /* ---- the cut through the water: the same chain, seen from the side, true to the metre ---- */
-      var y0 = top + 4, hh = Hh - y0 - 10;
-      g.fillStyle = 'rgba(4,19,33,.92)'; g.fillRect(10, y0, W - 20, hh);
-      g.strokeStyle = 'rgba(120,190,235,.28)'; g.lineWidth = 1; g.strokeRect(10.5, y0 + .5, W - 21, hh - 1);
-      var m = Math.min((W - 70) / 46, (hh - 30) / (DEPTH + BOW + 1.5)), sx = function (v) { return 34 + v * m; }, sy = function (v) { return y0 + hh - 16 - v * m; };
-      var ex = drag / (drag + 30);                                            /* the dragged anchor slides to the right */
-      var x0 = ex * 12;
-      var wg = g.createLinearGradient(0, sy(DEPTH), 0, sy(0)); wg.addColorStop(0, 'rgba(79,179,232,.3)'); wg.addColorStop(1, 'rgba(79,179,232,.08)');
-      g.fillStyle = wg; g.fillRect(12, sy(DEPTH), W - 24, DEPTH * m);
-      g.strokeStyle = '#8fd8ff'; g.lineWidth = 1.5; g.beginPath(); for (i = 12; i <= W - 12; i += 8) g.lineTo(i, sy(DEPTH) + Math.sin(i * 0.08 + t * 2) * 1.2); g.stroke();
-      g.fillStyle = '#35514f'; g.fillRect(12, sy(0), W - 24, y0 + hh - 2 - sy(0));
-      g.beginPath(); for (i = 0; i <= 50; i++) { var dd = c.reach * i / 50; g.lineTo(sx(x0 + dd), sy(rise(c, dd))); }
-      g.strokeStyle = '#eef6fa'; g.lineWidth = 2.5; g.stroke();
-      g.fillStyle = '#f2b134'; g.beginPath(); g.arc(sx(x0), sy(0), 4, 0, 7); g.fill();
-      var ex2 = sx(x0 + c.reach), ey = sy(H);
-      g.fillStyle = '#f4f9fc'; g.beginPath(); g.moveTo(ex2 - 3, ey - 2); g.lineTo(ex2 + 10 * m, ey - 2); g.lineTo(ex2 + 9.4 * m, ey + BOW * m); g.lineTo(ex2 + 1.6 * m, ey + BOW * m + 2); g.closePath(); g.fill();
-      g.strokeStyle = '#f4f9fc'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ex2 + 4.2 * m, ey - 2); g.lineTo(ex2 + 4.2 * m, Math.max(y0 + 6, ey - 6 * m)); g.stroke();
-      g.font = '600 ' + (narrow ? 10 : 12) + 'px system-ui,sans-serif'; g.fillStyle = '#cfe6f5'; g.textBaseline = 'alphabetic';
-      g.fillText(DEPTH + ' m', 16, (sy(0) + sy(DEPTH)) / 2 + 4);
-      g.fillText(L + ' m ⟶ ' + num(c.reach, 1) + ' m', sx(x0) + 8, y0 + hh - 4);
+      cut(g, t, W, Hh, top, c, narrow);
 
       var lp = P(LIMIT * 0.62, 0, LIMIT * 0.78);
       tag.style.transform = 'translate(' + lp[0].toFixed(0) + 'px,' + (lp[1] - 4).toFixed(0) + 'px) translate(-50%,-100%)';

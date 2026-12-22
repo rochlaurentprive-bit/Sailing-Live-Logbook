@@ -4,7 +4,7 @@
    encounter (img/s/<lang>/ais_<tcpa>.webp, made by sitetools/v2/ais-shots.js). */
 (function () {
   'use strict';
-  var D = window.NHdepth; if (!D) return;
+  var D = window.NHdepth, Y = window.NHboat; if (!D || !Y) return;
   var OWN = { v: [0, 6], at: [0, 0] }, CARGO = { v: [-12, 0], at: [2.69, 1.618] }, SAIL = { v: [-3.464, 2], at: [0.7, 2.25] };
   var T0 = 14;                                             /* the positions above are those at TCPA 14 min */
   var SAFE = 0.5, ALARM_MIN = 12;                          /* the app's default alarm settings */
@@ -22,7 +22,6 @@
     var s = Math.sin(hdg), c = Math.cos(hdg);
     return shape.map(function (p) { var x = p[0] * len, z = p[1] * len; return [at[0] + x * c + z * s, at[1] - x * s + z * c]; });
   }
-  function local(at, hdg, x, z) { var s = Math.sin(hdg), c = Math.cos(hdg); return [at[0] + x * c + z * s, at[1] - x * s + z * c]; }
 
   (window.NH3d = window.NH3d || {}).ais = function (el) {
     var cv = D.canvas(el.querySelector('canvas')), stage = el.querySelector('.stage3d');
@@ -50,7 +49,7 @@
     function paint(t, tau) {
       if (!cv.fit()) return;
       var c = cv.ctx, W = cv.w, H = cv.h, narrow = W < 440;
-      var cam = D.camera({ tx: narrow ? 1.0 : 1.12, tz: 0.95, el: 0.78, az: -0.12 + Math.sin(t * 0.16) * 0.025, dist: 7, f: 7 * W / (narrow ? 3.5 : 3.35), cx: W / 2, cy: H * (narrow ? 0.46 : 0.6) });
+      var cam = D.camera({ tx: narrow ? 1.0 : 1.16, tz: 0.95, el: 0.78, az: -0.12 + Math.sin(t * 0.16) * 0.025, dist: 7, f: 7 * W / (narrow ? 3.5 : 3.5), cx: W / 2, cy: H * (narrow ? 0.46 : 0.555) });
       var P = function (p, y) { return cam(p[0], y || 0, p[1]); };
       var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#062037'); g.addColorStop(0.45, '#0c3454'); g.addColorStop(1, '#0a2a45');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -112,29 +111,18 @@
       wake(o, OWN.v, .55, .1); wake(m, CARGO.v, 1.0, .17); wake(s, SAIL.v, .3, .07);
 
       function shadow(outline) { D.path(c, outline.map(function (p) { return P([p[0] + .05, p[1] - .035]); }), true); c.fillStyle = 'rgba(0,8,18,.45)'; c.fill(); }
-      /* a box standing on a ship, in the ship's own frame */
-      function block(at, hdg, x0, x1, z0, z1, y0, y1, side, top) { D.prism(c, cam, [local(at, hdg, x0, z1), local(at, hdg, x1, z1), local(at, hdg, x1, z0), local(at, hdg, x0, z0)], y0, y1, side, top); }
       function cargo() {
-        var h = -Math.PI / 2, hull = place(SHIP, m, h, .56); shadow(hull);
-        D.prism(c, cam, hull, 0, .05, danger ? [196, 52, 40] : [170, 66, 44], [88, 108, 124]);
-        var boxes = [[[206, 92, 46], [226, 120, 70]], [[44, 126, 160], [74, 156, 190]], [[196, 160, 56], [222, 188, 86]]];
-        /* farthest stack first: the ship heads west, towards screen left */
-        [.13, .045, -.04].sort(function (a, b) { return P(local(m, h, 0, b))[3] - P(local(m, h, 0, a))[3]; }).forEach(function (z0, j) { var col = boxes[j]; block(m, h, -.045, .045, z0 - .036, z0 + .036, .05, .085 + (j % 2) * .018, col[0], col[1]); });
-        block(m, h, -.05, .05, -.22, -.13, .05, .15, [205, 216, 224], [232, 240, 246]);
-        block(m, h, -.016, .016, -.2, -.17, .15, .19, [40, 48, 60], [70, 80, 94]);
+        shadow(place(SHIP, m, -Math.PI / 2, .56));
+        Y.ship(c, { cam: cam, pos: [m[0], 0, m[1]], hdg: -Math.PI / 2, scale: .06, danger: danger });
       }
-      function yacht(at, v, len, mine) {
-        var h = Math.atan2(v[0], v[1]), hull = place(YACHT, at, h, len); shadow(hull);
-        D.prism(c, cam, hull, 0, len * .1, mine ? [226, 236, 242] : [120, 196, 206], mine ? [246, 250, 252] : [170, 232, 238]);
-        block(at, h, -.05 * len, .05 * len, -.2 * len, .1 * len, len * .1, len * .15, [150, 170, 186], [200, 214, 224]);
-        var H3 = function (x, y, z) { var p = local(at, h, x * len, z * len); return cam(p[0], y * len, p[1]); };
-        var tack = P(local(at, h, 0, len * .47), len * .12), head = H3(0, 1.0, .06), boomEnd = H3(.17, .2, -.36), mast = H3(0, .1, .06), top = H3(0, 1.08, .06), clew = H3(.14, .17, -.08);
-        var sail = function (a, b, d, col1, col2) { var gr = c.createLinearGradient(a[0], a[1], d[0], d[1]); gr.addColorStop(0, col1); gr.addColorStop(1, col2); c.fillStyle = gr; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.quadraticCurveTo((b[0] + d[0]) / 2 + 5, (b[1] + d[1]) / 2, d[0], d[1]); c.closePath(); c.fill(); };
-        sail(H3(0, .17, .06), head, boomEnd, '#ffffff', '#a9c3d6');
-        sail(tack, H3(0, .9, .09), clew, mine ? '#ffd27a' : '#d8f6fa', mine ? '#d9871f' : '#7fc4cf');
-        c.strokeStyle = '#eef6fa'; c.lineWidth = 1.6; D.path(c, [mast, top]); c.stroke();
+      /* the yacht of the home scene, drawn larger than the chart's scale so that it can be seen */
+      function yacht(at, v, mine, sc) {
+        var h = Math.atan2(v[0], v[1]), o2 = { cam: cam, pos: [at[0], 0, at[1]], hdg: h, scale: sc * (narrow ? 1.15 : 1), lod: D.lite || !mine ? 1 : 2, sails: 'up', tack: -1, ease: mine ? .3 : .5,
+          heel: -(mine ? .12 : .08) + Math.sin(t * 1.2 + sc * 40) * .02, tint: mine ? null : [.72, .95, 1], genCol: mine ? [255, 196, 96] : null };
+        D.path(c, Y.outline(o2).map(function (p) { return P([p[0] + .025, p[1] - .02]); }), true); c.fillStyle = 'rgba(0,8,18,.42)'; c.fill();
+        Y.draw(c, o2);
       }
-      var ships = [{ d: P(o)[3], f: function () { yacht(o, OWN.v, .3, true); } }, { d: P(m)[3], f: cargo }, { d: P(s)[3], f: function () { yacht(s, SAIL.v, .2, false); } }];
+      var ships = [{ d: P(o)[3], f: function () { yacht(o, OWN.v, true, .036); } }, { d: P(m)[3], f: cargo }, { d: P(s)[3], f: function () { yacht(s, SAIL.v, false, .025); } }];
       ships.sort(function (a, b) { return b.d - a.d; }).forEach(function (b) { b.f(); });
 
       /* the closest approach: the two points and the distance between them, lifted above the water */

@@ -15,7 +15,7 @@
 .ais3d .hud .lb-alarm{display:none;color:#fff}.ais3d .hud .lb-watch{color:#46dd9a}
 .ais3d.danger .hud{background:linear-gradient(160deg,#c93426,#6f130c);border-color:#ff8a7c}
 .ais3d.danger .hud .lb-alarm{display:block}.ais3d.danger .hud .lb-watch{display:none}
-.ais3d .mini{position:absolute;right:0;bottom:2%;width:26%;aspect-ratio:420/909;border-radius:11% / 5.1%;background:#04101a;border:1px solid #3d5c74;padding:4px;box-shadow:-18px 26px 40px -12px rgba(0,0,0,.85),inset 1px 1px 0 rgba(255,255,255,.2);transform:rotateY(calc(-17deg + var(--ry,0deg))) rotateX(calc(4deg + var(--rx,0deg))) translateZ(46px)}
+.ais3d .mini{position:absolute;right:0;bottom:1.5%;width:21%;aspect-ratio:420/909;border-radius:11% / 5.1%;background:#04101a;border:1px solid #3d5c74;padding:4px;box-shadow:-18px 26px 40px -12px rgba(0,0,0,.85),inset 1px 1px 0 rgba(255,255,255,.2);transform:rotateY(calc(-17deg + var(--ry,0deg))) rotateX(calc(4deg + var(--rx,0deg))) translateZ(46px)}
 .ais3d .mini img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:9% / 4.2%;opacity:0;transition:opacity .5s}
 .ais3d .mini img.on{opacity:1}
 .ais3d.wait .mini{opacity:0;translate:40px 30px}
@@ -81,18 +81,31 @@
 .anchor3d.alarm .hud{background:linear-gradient(160deg,#c93426,#6f130c);border-color:#ff8a7c}
 .anchor3d.alarm .hud b.ok{display:none}.anchor3d.alarm .hud b.al{display:block}
 .sc-anchor .controls{margin-top:1rem}
-@media (max-width:600px){.anchor3d .plate{aspect-ratio:4/5}.anchor3d .hud{padding:.35rem .55rem}.anchor3d .hud b{font-size:.85rem}.anchor3d .hud small{font-size:.66rem}}
+@media (max-width:600px){.anchor3d .plate{aspect-ratio:3/4}.anchor3d .hud{padding:.35rem .55rem}.anchor3d .hud b{font-size:.85rem}.anchor3d .hud small{font-size:.66rem}}
 .anchor3d .plate{transform:none}
 
-/* every scene fits whole in the window under the top bar: its width follows the height available */
-.scene.sc-ais{width:min(100%,max(280px,calc((100vh - 11rem) * 1.08)));margin-inline:auto}
-.scene.sc-radar{width:min(100%,560px,max(280px,calc(100vh - 14rem)))}
-.scene.sc-climate{width:min(100%,600px,max(300px,calc((100vh - 6rem - 245px) * 1.1)));margin-inline:auto}
-.scene.sc-anchor{width:min(100%,max(300px,calc((100vh - 17rem) * 1.1)));margin-inline:auto}
-@media (min-width:601px){.anchor3d .plate{aspect-ratio:11/10}}
-.stacked .scene.sc-energy{width:min(100%,560px);margin-inline:auto}
+/* every scene fits whole in the window under the top bar: its width follows the height available (--sw) */
+.sc-ais{--sw:clamp(280px,calc((100vh - 11rem) * 1.08),800px)}
+.sc-radar{--sw:clamp(280px,calc(100vh - 14rem),740px)}
+.sc-climate{--sw:clamp(300px,calc((100vh - 6rem - 245px) * 1.1),780px)}
+.sc-anchor{--sw:clamp(300px,calc(100vh - 17rem),800px)}
+.scene.sc-ais,.scene.sc-radar,.scene.sc-climate,.scene.sc-anchor{width:min(100%,var(--sw));margin-inline:auto}
+.radar3d,.climate3d{max-width:none}
+@media (min-width:601px){.anchor3d .plate{aspect-ratio:1}}
+
+/* a text and its scene: one block, centred on the column of the menu */
+.moment .wrap{width:min(100% - 1.6rem,1320px);display:flex;flex-direction:row;justify-content:center;align-items:center;gap:clamp(1.5rem,4vw,4rem)}
+.moment .wrap>.mtxt{flex:1 1 20rem;max-width:34rem;min-width:0}
+.moment .wrap>figure{flex:0 1 var(--sw,700px);width:auto;max-width:var(--sw,700px);min-width:0;margin:0}
+.moment.stacked .wrap{flex-direction:column;gap:1rem}
+.moment.stacked .wrap>.mtxt{flex:none;max-width:52rem;text-align:center}
+.moment.stacked .wrap>.mtxt p{margin-inline:auto;max-width:44rem}
+.moment.stacked .wrap>figure{flex:none;width:min(100%,var(--sw,1000px));max-width:100%}
+@media (min-width:1600px) and (min-height:760px){.moment .mtxt h2{font-size:3.3rem}.moment .mtxt p{font-size:1.25rem;max-width:34rem}}
+@media (max-width:860px){.moment .wrap{flex-direction:column;align-items:stretch}.moment .wrap>.mtxt{flex:none;max-width:none;order:0}.moment .wrap>figure{flex:none;width:min(100%,var(--sw,700px));max-width:100%;margin-inline:auto}}
+.sc-energy{--sw:560px}
 @media (min-width:900px){
-.stacked .scene.sc-energy{width:min(100%,1000px,max(640px,calc((100vh - 6rem - 320px) * 2.2)))}
+.sc-energy{--sw:clamp(640px,calc((100vh - 6rem - 320px) * 2.2),1320px)}
 .energy3d{padding-top:56px}
 .energy3d .sky,.energy3d .night{height:150px}
 .energy3d .appflow{max-width:none;min-height:0}
