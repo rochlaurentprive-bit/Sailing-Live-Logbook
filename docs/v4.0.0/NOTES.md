@@ -30,6 +30,10 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - **Traductions** : bandeau d'alarme (AIS, batteries, réservoirs, températures), « décharge » de la batterie, ligne « Prévisions » du diagnostic, libellé « Renommer la page ».
 - **Nom du bateau** : sur smartphone, il passe sur deux lignes au lieu d'être coupé dans l'en-tête.
 - **Identification auprès d'OpenStreetMap** : l'appli se présente désormais sous le nom NOROHE.
+- Interfaces néerlandaise, anglaise, allemande et espagnole : textes restés en français désormais traduits (résultat du routage et planificateur de départ, avertissements, pastille « Routages prévus » sur la carte, statistiques, console de diagnostic YDWG, messages d'erreur météo, mot « navigateur » de l'écran Suggestions). Le rapport YDWG copié ou exporté reste en partie en français : il est destiné au développeur.
+- Statistiques : la phrase de comparaison ne dit plus « par rapport à au mois précédent ».
+- Nom de bateau proposé par défaut (« Mon voilier ») affiché dans la langue choisie ; un nom saisi n'est jamais modifié.
+- Téléphone, veille au mouillage : la carte de veille et la question « Tu as levé l'ancre ? » ne sont plus écrasées ni superposées sur l'écran Direct.
 
 ## Documentation
 La documentation 4.0 est fournie en français, néerlandais, anglais, allemand et espagnol : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
