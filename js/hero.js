@@ -339,7 +339,7 @@
       var well = [[-4.9, 1.14, 1.3], [-1.75, 1.14, 1.18], [-1.75, 1.14, -1.18], [-4.9, 1.14, -1.3]].map(P);
       fill(well, rgba([116 * lit, 86 * lit, 62 * lit])); line(well.concat([well[0]]), .12 * K, rgba([220 * lit, 232 * lit, 242 * lit]));
       for (var z = -.9; z <= .91; z += .3) line([P([-4.8, 1.15, z]), P([-1.85, 1.15, z * .92])], .7, 'rgba(40,24,12,.6)');
-      [1, -1].forEach(function (s) { line([P([-3.3, 1.42, s * 1.34]), P([-1.8, 1.42, s * 1.22])], .16 * K, rgba([230 * lit, 240 * lit, 248 * lit])); });
+      [1, -1].forEach(function (s) { line([P([-4.25, 1.42, s * 1.36]), P([-1.8, 1.42, s * 1.22])], .2 * K, rgba([230 * lit, 240 * lit, 248 * lit])); });
     }
     function coachroof(lit, t) {
       surface(roofRows, function () { return ROOF; }, lit * 1.04, { face: 1, gloss: .55, sort: true, every: 2 });
@@ -367,6 +367,19 @@
       fill(w, 'rgba(170,214,240,.45)');
       line(arcs[1].map(P), 1.4, 'rgba(230,242,255,' + .75 * lit + ')');
     }
+    /* a winch: a base flange, a slightly waisted drum and a bright top, standing on the coaming */
+    function winch(c, lit) {
+      var b = P(c), t = P([c[0], c[1] + .19, c[2]]), r = .095 * K, e = .42, dx = t[0] - b[0], dy = t[1] - b[1];
+      g.fillStyle = rgba([58 * lit, 70 * lit, 88 * lit]); g.beginPath(); g.ellipse(b[0], b[1], r * 1.22, r * 1.22 * e, 0, 0, TAU); g.fill();
+      var gr = g.createLinearGradient(b[0] - r, 0, b[0] + r, 0);
+      gr.addColorStop(0, rgba([96 * lit, 112 * lit, 132 * lit])); gr.addColorStop(.45, rgba([232 * lit, 240 * lit, 248 * lit])); gr.addColorStop(1, rgba([120 * lit, 136 * lit, 156 * lit]));
+      g.fillStyle = gr; g.beginPath();
+      g.moveTo(b[0] - r, b[1]); g.quadraticCurveTo(b[0] - r * .78 + dx * .5, b[1] + dy * .5, t[0] - r * .92, t[1]);
+      g.lineTo(t[0] + r * .92, t[1]); g.quadraticCurveTo(b[0] + r * .78 + dx * .5, b[1] + dy * .5, b[0] + r, b[1]);
+      g.ellipse(b[0], b[1], r, r * e, 0, 0, PI); g.closePath(); g.fill();
+      g.fillStyle = rgba([244 * lit, 250 * lit, 255 * lit]); g.beginPath(); g.ellipse(t[0], t[1], r * .92, r * .92 * e, 0, 0, TAU); g.fill();
+      g.fillStyle = rgba([44 * lit, 56 * lit, 74 * lit]); g.beginPath(); g.ellipse(t[0], t[1], r * .3, r * .3 * e, 0, 0, TAU); g.fill();
+    }
     /* twin wheels on their pedestals, cockpit table, winches */
     function cockpit(lit) {
       [-1, 1].forEach(function (s) {
@@ -380,7 +393,8 @@
       var tb = [[-3.3, 1.72, .2], [-2.35, 1.72, .2], [-2.35, 1.72, -.2], [-3.3, 1.72, -.2]].map(P);
       line([P([-2.8, 1.15, 0]), P([-2.8, 1.72, 0])], .1 * K, rgba([180 * lit, 196 * lit, 212 * lit]));
       fill(tb, rgba([164 * lit, 122 * lit, 84 * lit])); line(tb.concat([tb[0]]), 1.2, rgba([232 * lit, 240 * lit, 250 * lit]));
-      [[-3.1, 1.52, 1.46], [-2.3, 1.52, 1.36], [-3.1, 1.52, -1.46]].forEach(function (p) { var q = P(p); g.fillStyle = rgba([118 * lit, 138 * lit, 160 * lit]); g.beginPath(); g.ellipse(q[0], q[1], .12 * K, .11 * K, 0, 0, TAU); g.fill(); g.fillStyle = rgba([236 * lit, 246 * lit, 255 * lit]); g.beginPath(); g.ellipse(q[0], q[1] - .08 * K, .09 * K, .05 * K, 0, 0, TAU); g.fill(); });
+      /* sheet winches: two on each coaming, by the helm, inside the lifelines (as on a modern cruiser led aft to the wheels) */
+      [-1, 1].forEach(function (s) { [-3.5, -2.8].forEach(function (x) { winch([x, 1.44, s * (1.3 - (x + 3.5) * .05)], lit); }); });
     }
     /* stanchions and two lifelines, pulpit, pushpit */
     function rails(side, lit) {
@@ -471,13 +485,21 @@
       });
       return at;
     }
-    /* furler drum at the stem, drawn over the pulpit */
+    /* headsail furler at the stem, at its real size on a ten-metre boat: a small drum (about 16 cm across, 12 cm tall)
+       a hand's breadth above the stem fitting, two thin flanges, the furling line leading aft, and the slim foil up the forestay */
     function furler(lit) {
-      var d0 = P([TACK[0] + .02, TACK[1] - .3, 0]), d1 = P([TACK[0] - .07, TACK[1] + .1, 0]), w = .34 * K;
+      var x = TACK[0] + .02, y0 = sheer(1), dir = [HOUND[0] - TACK[0], HOUND[1] - TACK[1]], n = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
+      function on(d) { return P([x + dir[0] / n * d, y0 + .02 + dir[1] / n * d, 0]); }   /* a point up the stay, d metres above the stem fitting */
+      var lo = on(.14), hi = on(.27), r = .08 * K, e = .4;
       g.lineCap = 'butt';
-      line([P([TACK[0] + .02, sheer(1), 0]), d0], .1 * K, rgba([220 * lit, 232 * lit, 246 * lit]));
-      line([d0, d1], w, rgba([60 * lit, 76 * lit, 98 * lit]));
-      [d0, d1].forEach(function (d) { line([[d[0] - w * .65, d[1]], [d[0] + w * .65, d[1]]], max(1.5, .08 * K), rgba([236 * lit, 244 * lit, 255 * lit])); });
+      line([on(0), lo], max(1.2, .035 * K), rgba([214 * lit, 228 * lit, 242 * lit]));                 /* toggle and link plates */
+      line([lo, hi], r * 2, rgba([34 * lit, 44 * lit, 60 * lit]));                                       /* the drum, dark with its line */
+      [lo, hi].forEach(function (d) {                                                                    /* flanges */
+        g.fillStyle = rgba([232 * lit, 242 * lit, 252 * lit]); g.beginPath(); g.ellipse(d[0], d[1], r * 1.25, r * 1.25 * e, 0, 0, TAU); g.fill();
+      });
+      line([hi, on(.75)], max(1.4, .045 * K), rgba([206 * lit, 220 * lit, 236 * lit]));                  /* foot of the foil */
+      var a = P([x - .9, y0 + .2, .5]);                                                                  /* furling line to the first stanchion */
+      line([[lo[0] - r, (lo[1] + hi[1]) / 2], a], 1, rgba([236 * lit, 140 * lit, 60 * lit], .85));
       g.lineCap = 'round';
     }
     function spar(a, b, w, lit) { var p = P(a), q = P(b), o = w * K; g.lineCap = 'round'; line([p, q], o, rgba([96 * lit, 114 * lit, 134 * lit])); line([[p[0] + o * .1, p[1] - o * .05], [q[0] + o * .1, q[1] - o * .05]], o * .58, rgba([206 * lit, 222 * lit, 236 * lit])); line([[p[0] + o * .22, p[1] - o * .12], [q[0] + o * .22, q[1] - o * .12]], o * .18, rgba([255, 255, 255], lit)); }
@@ -501,7 +523,7 @@
       var fs0 = P([TACK[0] + .02, TACK[1] - .12, 0]), fs1 = P(HOUND);
       line([fs0, P(mix(TACK, HOUND, .5).map(function (c, k) { return k === 2 ? -.12 : c; })), fs1], max(2, .07 * K), 'rgba(196,212,230,' + .95 * lit + ')');
       /* sheet: clew, car on the port track, winch */
-      line([P(CLEW), P([.15, deckY(.15) + .06, -1.36]), P([-3.1, 1.55, -1.46])], 1.5, rgba([236 * lit, 140 * lit, 60 * lit]));
+      line([P(CLEW), P([.15, deckY(.15) + .06, -1.36]), P([-3.5, 1.56, -1.3])], 1.5, rgba([236 * lit, 140 * lit, 60 * lit]));
       /* mainsail abaft the mast, then the spars */
       sail(mainsail(t), lit, t, true);
       var end = [MAST - 4.22, BOOM - .08, -.85], goose = [MAST - .08, BOOM, 0];
