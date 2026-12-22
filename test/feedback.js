@@ -1,5 +1,7 @@
 'use strict';
 /* Écran « Suggestions » : lien vers le formulaire du site, sans aucune donnée personnelle ; et lien « Soutenir le projet ». */
+// nom de la plateforme « navigateur » dans la langue de l'interface
+const PF = { fr: 'navigateur', nl: 'browser', en: 'browser', de: 'Browser', es: 'navegador' };
 const { chromium } = require('playwright'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
 const WWW = path.join(__dirname, '..', 'www'), pause = ms => new Promise(r => setTimeout(r, ms));
 let n = 0; const ok = m => { n++; console.log('  ✓ ' + m); };
@@ -23,11 +25,11 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     const { c, p, asked } = await mk(lang, 412);
     const a = p.locator('#sgSend');
     assert(await a.isVisible()); await p.fill('#sgText', 'Un message de test assez long'); await p.click('#sgText');
-    assert.strictEqual(await a.getAttribute('href'), want(lang, 'navigateur', 412) + '#m=' + encodeURIComponent('Un message de test assez long'));
+    assert.strictEqual(await a.getAttribute('href'), want(lang, PF[lang], 412) + '#m=' + encodeURIComponent('Un message de test assez long'));
     assert(!asked.some(u => u.includes('norohe.com/feedback')), 'rien ne part tant qu’on ne touche pas le lien');
     // la page demandée par le nouvel onglet (le réseau est coupé : on lit la demande, pas la réponse)
     const [req, pop] = await Promise.all([c.waitForEvent('request', r => r.url().startsWith('https://norohe.com/')), c.waitForEvent('page'), a.click()]);
-    assert.strictEqual(req.url(), want(lang, 'navigateur', 412));                 // sans le fragment assert.strictEqual(await pop.evaluate(() => window.opener), null);
+    assert.strictEqual(req.url(), want(lang, PF[lang], 412));                 // sans le fragment assert.strictEqual(await pop.evaluate(() => window.opener), null);
     assert(!/Nom-Secret|192\.168/.test(decodeURIComponent(req.url())));
     const s = p.locator('#supLink');
     assert.strictEqual((await s.textContent()).trim(), SUPPORT[lang]); assert.strictEqual(await s.getAttribute('href'), 'https://norohe.com/support?lang=' + lang);
