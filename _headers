@@ -1,6 +1,6 @@
-# Security headers. The only other origin allowed is challenges.cloudflare.com (Turnstile, the anti-robot check of the sign-up form).
+# Security headers. Other origins allowed on the public pages: challenges.cloudflare.com (Turnstile, the anti-robot check of the forms) and Cloudflare Web Analytics (static.cloudflareinsights.com for its script, cloudflareinsights.com for its reports). The demo app (/app) and the author's page (/admin) allow neither.
 /*
-  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://challenges.cloudflare.com; connect-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
@@ -10,10 +10,34 @@
 # Page de demonstration : seule page du site autorisee a afficher un cadre (l'appli, servie par demo.norohe.com).
 /demo
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 /demo.html
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/fr/demo
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/fr/demo.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/nl/demo
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/nl/demo.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/de/demo
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/de/demo.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/es/demo
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/es/demo.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; media-src 'self'; font-src 'self'; manifest-src 'self'; frame-src https://demo.norohe.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 # Copie de l'appli, servie uniquement par demo.norohe.com (worker.js) : scripts et styles en ligne, fonds de carte et previsions.
 # Seul le site peut l'afficher dans un cadre (X-Frame-Options ne sait pas nommer une autre origine : il est retire). Non indexee.
 /app/*

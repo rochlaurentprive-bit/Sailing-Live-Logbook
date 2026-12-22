@@ -1,4 +1,4 @@
-/* NOROHE site script: language switch, donation panel, optional film. No external request. */
+/* NOROHE site script: language switch, donation panel, optional film. External requests: the visit counter and, on a form, the anti-robot check. */
 (function () {
   'use strict';
 
@@ -9,57 +9,56 @@
   /* Optional light server (Cloudflare Pages Functions). Everything below stays hidden and every
      link keeps its direct address unless api/health answers. */
   var STATS_MIN = 50;          // the download count is shown only above this total
+  /* Visit counting: Cloudflare Web Analytics (no cookie). The token is public by nature. Not loaded on a local copy
+     of the site, nor for a visitor whose browser asks not to be tracked. Empty token = no counting at all. */
+  var CF_BEACON = 'b7dbdb105d554adb99b3e19c40e0980c';
+  (function () {
+    var h = location.hostname, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+    if (!CF_BEACON || dnt || (h !== 'norohe.com' && h !== 'www.norohe.com')) return;
+    var s = document.createElement('script');
+    s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_BEACON }));
+    document.head.appendChild(s);
+  })();
+
   var TURNSTILE_SITEKEY = '0x4AAAAAAG75aPWIEVAt4YSY';  // Cloudflare Turnstile site key; empty = no captcha (set TURNSTILE_SECRET on the server too)
 
-  var LANGS = ['en', 'fr', 'nl', 'de'];
+  /* Each language has its own address (/, /fr/, /nl/, /de/, /es/) and its pages are already written in it: the script only
+     remembers the choice, and offers (never imposes) another language to a visitor who arrives on an English page. */
+  var LANGS = ['en', 'fr', 'nl', 'de', 'es'];
+  var OFFER = { fr: ['Voir cette page en français', 'Fermer'], nl: ['Deze pagina in het Nederlands', 'Sluiten'], de: ['Diese Seite auf Deutsch', 'Schließen'], es: ['Ver esta página en español', 'Cerrar'] };
   var KEY = 'norohe.lang';
   var D = window.I18N || {};
+  var cur = document.documentElement.lang;
 
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function store(l) { try { localStorage.setItem(KEY, l); } catch (e) { /* private mode: ignore */ } }
-  function pick() {
-    var s = stored();
-    if (s && LANGS.indexOf(s) >= 0) return s;
-    var n = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-    n = String(n).slice(0, 2).toLowerCase();
-    return LANGS.indexOf(n) >= 0 ? n : 'en';
+
+  var lb = document.querySelectorAll('.lang a');
+  for (var i = 0; i < lb.length; i++) lb[i].addEventListener('click', function (e) {
+    var a = e.currentTarget; store(a.getAttribute('data-l'));
+    if (location.hash) a.setAttribute('href', a.getAttribute('href').split('#')[0] + location.hash);
+  });
+  if (cur !== 'en') store(cur);                      // a translated address opened directly is a choice
+  else (function () {
+    var want = stored();
+    if (!want && location.pathname === '/') want = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
+    if (!OFFER[want]) return;
+    var here = document.querySelector('.lang a[data-l="' + want + '"]'), main = document.getElementById('main');
+    if (!here || !main) return;
+    var box = document.createElement('div'); box.className = 'langoffer'; box.lang = want;
+    var a = document.createElement('a'); a.href = here.getAttribute('href'); a.textContent = OFFER[want][0];
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', OFFER[want][1]);
+    a.addEventListener('click', function () { store(want); });
+    x.addEventListener('click', function () { store('en'); box.remove(); });
+    box.appendChild(a); box.appendChild(x); document.body.appendChild(box);
+  })();
+
+  /* the download count, once the server gives it */
+  function showCount() {
+    var cn = document.getElementById('dlcount'), d = D[cur] || D.en;
+    if (cn && window.__dlN != null && d) cn.textContent = d['dl.count'].replace('{n}', window.__dlN);
   }
-
-  var ATTRS = ['alt', 'aria-label', 'title', 'content'];
-  function apply(l) {
-    var d = D[l] || D.en; if (!d) return;
-    document.documentElement.lang = l;
-    var nodes = document.querySelectorAll('[data-i18n]'), i, k;
-    for (i = 0; i < nodes.length; i++) { k = nodes[i].getAttribute('data-i18n'); if (d[k] != null) nodes[i].innerHTML = d[k]; }
-    ATTRS.forEach(function (a) {
-      var els = document.querySelectorAll('[data-i18n-' + a + ']');
-      for (var j = 0; j < els.length; j++) { var kk = els[j].getAttribute('data-i18n-' + a); if (d[kk] != null) els[j].setAttribute(a, d[kk]); }
-    });
-    var tk = document.body.getAttribute('data-title');
-    if (tk && d[tk]) document.title = document.body.getAttribute('data-page') === 'legal' ? d[tk] + ' | NOROHE' : d[tk];
-    var shots = document.querySelectorAll('[data-shot]');
-    for (i = 0; i < shots.length; i++) shots[i].setAttribute('src', 'img/s/' + l + '/' + shots[i].getAttribute('data-shot') + '.webp');
-    var ss = document.querySelectorAll('[data-shot-svg]');
-    for (i = 0; i < ss.length; i++) ss[i].setAttribute('href', 'img/s/' + l + '/' + ss[i].getAttribute('data-shot-svg') + '.webp');
-    var cn = document.getElementById('dlcount');
-    if (cn && window.__dlN != null) cn.innerHTML = cn.innerHTML.replace('{n}', window.__dlN);
-    var dls = document.querySelectorAll('a[data-doc]'), dl = D[l] ? l : 'en';
-    for (i = 0; i < dls.length; i++) { dls[i].setAttribute('href', 'docs/' + dl + '/' + dls[i].getAttribute('data-doc') + '.pdf'); dls[i].setAttribute('hreflang', dl); }
-    var btns = document.querySelectorAll('.lang button');
-    for (i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-l') === l ? 'true' : 'false');
-    var st = document.querySelectorAll('[data-count]');
-    for (i = 0; i < st.length; i++) st[i].textContent = l === 'en' ? st[i].getAttribute('data-count') : st[i].getAttribute('data-count').replace('.', ',');
-    document.dispatchEvent(new CustomEvent('norohe:lang'));
-  }
-
-  function setLang(l) { store(l); apply(l); }
-
-  var lb = document.querySelectorAll('.lang button');
-  for (var i = 0; i < lb.length; i++) lb[i].addEventListener('click', function (e) { setLang(e.currentTarget.getAttribute('data-l')); });
-  var cur = pick();
-  /* the pages the app links to can be opened in a given language: shown, not remembered */
-  if (/^(feedback|support)$/.test(document.body.getAttribute('data-page'))) { var q = /[?&]lang=(en|fr|nl|de)(&|$)/.exec(location.search); if (q) cur = q[1]; }
-  if (cur !== 'en') apply(cur); else apply('en');
 
   /* donation: shown only when KOFI_URL is set */
   var kofi = /^https:\/\//.test(KOFI_URL) ? KOFI_URL : '';
@@ -108,7 +107,7 @@
     var h = location.hostname;
     if (location.protocol === 'file:' || /\.github\.io$/.test(h) || !window.fetch || !window.AbortController) return Promise.resolve(false);
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 2500);
-    return fetch('api/health', { cache: 'no-store', signal: c.signal, credentials: 'omit' }).then(function (r) {
+    return fetch('/api/health', { cache: 'no-store', signal: c.signal, credentials: 'omit' }).then(function (r) {
       clearTimeout(t); if (!r.ok) return false;
       var ct = r.headers.get('content-type') || ''; if (ct.indexOf('json') < 0) return false;
       return r.json().then(function (j) { return !!(j && j.ok === true); });
@@ -120,11 +119,11 @@
     var els = document.querySelectorAll('.needs-server'), j;
     for (j = 0; j < els.length; j++) els[j].hidden = false;
     var dls = document.querySelectorAll('a[data-platform]');
-    for (j = 0; j < dls.length; j++) dls[j].setAttribute('href', 'api/dl?p=' + dls[j].getAttribute('data-platform'));
+    for (j = 0; j < dls.length; j++) dls[j].setAttribute('href', '/api/dl?p=' + dls[j].getAttribute('data-platform'));
     var cn = document.getElementById('dlcount');
     if (cn) { cn.hidden = true;
-      fetch('api/stats', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (d && typeof d.total === 'number' && d.total > STATS_MIN) { window.__dlN = d.total; cn.hidden = false; apply(document.documentElement.lang); }
+      fetch('/api/stats', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && typeof d.total === 'number' && d.total > STATS_MIN) { window.__dlN = d.total; cn.hidden = false; showCount(); }
       }).catch(function () {});
     }
     var f = document.getElementById('nform'); if (!f) return;
@@ -139,7 +138,7 @@
       if (robot.missing()) { say('n.wait', false); return; }   /* the anti-robot check has not answered yet */
       var btn = f.querySelector('button'); btn.disabled = true;
       var body = { email: email, lang: document.documentElement.lang, consent: true, website: f.elements.website.value, turnstile: robot.token() };
-      fetch('api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
+      fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
         .then(function (x) {
           if (x.d && x.d.ok) { say('n.ok', true); f.reset(); }
@@ -149,8 +148,6 @@
           else say('n.err', false);
         }).catch(function () { say('n.err', false); }).then(function () { btn.disabled = false; robot.reset(); });
     });
-    var lbs = document.querySelectorAll('.lang button');   // keep the status line in the chosen language
-    for (j = 0; j < lbs.length; j++) lbs[j].addEventListener('click', function () { var k = msg.getAttribute('data-k'); if (k) { var d = D[document.documentElement.lang] || D.en; msg.textContent = d[k] || ''; } });
   });
 
   var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -230,7 +227,7 @@
      Names: <slot>-<lang>.mp4 (preferred) or <slot>.mp4, with an optional poster of the same name in .webp */
   var slots = all('[data-video]');
   if (slots.length && window.fetch) {
-    fetch('media/videos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
+    fetch('/media/videos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
       if (!list || !list.videos || !list.videos.length) return;
       var have = list.videos;
       function place() {
@@ -245,9 +242,9 @@
           var v = document.createElement('video');
           v.controls = true; v.preload = 'none'; v.playsInline = true;
           var poster = file.replace(/mp4$/, 'webp');
-          v.poster = 'media/' + ((list.posters || []).indexOf(poster) >= 0 ? poster : (sec.getAttribute('data-poster') || 'media/poster.webp').replace('media/', ''));
+          v.poster = '/media/' + ((list.posters || []).indexOf(poster) >= 0 ? poster : (sec.getAttribute('data-poster') || 'media/poster.webp').replace('media/', ''));
           v.setAttribute('aria-label', 'NOROHE');
-          var src = document.createElement('source'); src.src = 'media/' + file; src.type = 'video/mp4'; v.appendChild(src);
+          var src = document.createElement('source'); src.src = '/media/' + file; src.type = 'video/mp4'; v.appendChild(src);
           box.appendChild(v); sec.hidden = false;
         });
       }

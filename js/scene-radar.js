@@ -11,8 +11,8 @@
     function redraw() { drawn = -9; if (api.t != null) api.draw(api.t); }
     function load() {
       if (asked) return; asked = true;
-      for (var i = 0; i < N; i++) { var m = new Image(); m.onload = redraw; m.src = 'img/radar/echo' + i + '.webp'; imgs.push(m); }
-      over.onload = redraw; over.src = 'img/radar/over.webp';
+      for (var i = 0; i < N; i++) { var m = new Image(); m.onload = redraw; m.src = '/img/radar/echo' + i + '.webp'; imgs.push(m); }
+      over.onload = redraw; over.src = '/img/radar/over.webp';
     }
     /* the pictures are only fetched when the scope comes near the screen */
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px' }); io.observe(el); } else load();

@@ -11,8 +11,8 @@
   var chips = {}, dots = {}, step = -1, front = 0, timer = 0, held = false, visible = false, started = false, ticket = 0;
   STEPS.forEach(function (k) { chips[k] = stage.querySelector('[data-chip="' + k + '"]'); dots[k] = stage.querySelector('[data-step="' + k + '"]'); });
 
-  function lang() { var l = document.documentElement.lang; return /^(en|fr|nl|de)$/.test(l) ? l : 'en'; }
-  function src(k) { return 'img/s/' + lang() + '/h_' + k + '.webp'; }
+  function lang() { var l = document.documentElement.lang; return /^(en|fr|nl|de|es)$/.test(l) ? l : 'en'; }
+  function src(k) { return '/img/s/' + lang() + '/h_' + k + '.webp'; }
   function dress(slide, k) {
     var z = slide.firstChild, img = z.querySelector('img'), boxes = ((window.NHboxes || {})[lang()] || {})[k] || [];
     img.setAttribute('data-shot', 'h_' + k); img.setAttribute('data-i18n-alt', 'h.s.' + k);

@@ -13,7 +13,7 @@
       buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', k === n ? 'true' : 'false'); });
       var name = 'z_d' + n;
       im.removeAttribute('width'); im.removeAttribute('height');
-      im.setAttribute('data-shot', name); im.setAttribute('src', 'img/s/' + lang() + '/' + name + '.webp');
+      im.setAttribute('data-shot', name); im.setAttribute('src', '/img/s/' + lang() + '/' + name + '.webp');
       var lp = step.querySelector('.loupe'); lp.className = 'loupe seen lp-dial lp-d' + n;
       step.classList.toggle('offwind', n !== 0);
       all('[data-d]', cap).forEach(function (p) { p.hidden = +p.getAttribute('data-d') !== n; });

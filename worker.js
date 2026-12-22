@@ -16,6 +16,8 @@ import * as feedbackAdmin from './functions/api/feedback-admin.js';
 const ROUTES = { '/api/health': health, '/api/dl': dl, '/api/stats': stats, '/api/subscribe': subscribe, '/api/unsubscribe': unsubscribe, '/api/export': exp, '/api/feedback': feedback, '/api/feedback-admin': feedbackAdmin };
 const NOT_FOUND = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
+const TRANSLATED = new Set(['fr', 'nl', 'de', 'es']);
+
 const DEMO_HOST = 'demo.norohe.com';
 const DEMO_FILES = new Set(['/app/', '/app/index.html', '/app/manifest.webmanifest', '/app/icon-512.png']);
 const GO = location => new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } });
@@ -40,6 +42,14 @@ export default {
       // local tests have no subdomain: on localhost the app answers to ?sitedemo=1 (never reachable in production)
       const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
       if (!local || (p === '/app/' && url.searchParams.get('sitedemo') !== '1')) return GO('https://norohe.com/demo');
+    }
+
+    // Links made before each language had its own address (the app's "?lang=fr"): sent to that language's page. The other parameters
+    // are kept; the browser keeps the #fragment across the redirect by itself. /admin has one address for all languages.
+    const lang = url.searchParams.get('lang'), page = /^\/(?:([a-z-]+)(?:\.html)?)?$/.exec(url.pathname);
+    if ((request.method === 'GET' || request.method === 'HEAD') && TRANSLATED.has(lang) && page && !['admin', 'app', 'api', ...TRANSLATED].includes(page[1])) {
+      url.searchParams.delete('lang');
+      return GO('/' + lang + '/' + (page[1] && page[1] !== 'index' ? page[1] : '') + url.search);
     }
 
     const path = url.pathname.replace(/\/+$/, '') || '/';

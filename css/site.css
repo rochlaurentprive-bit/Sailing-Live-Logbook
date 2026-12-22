@@ -63,9 +63,12 @@ section{position:relative}
 .burger{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lang{display:flex;gap:2px;background:var(--deep);border:1px solid var(--line);border-radius:999px;padding:3px}
-.lang button{font:700 .75rem/1 var(--sans);color:var(--mut);background:none;border:0;border-radius:999px;padding:.45rem .45rem;cursor:pointer;min-width:2.15rem;min-height:2.1rem}
-.lang button:hover{color:var(--light)}
-.lang button[aria-pressed=true]{background:var(--amber);color:var(--marine)}
+.lang a{display:grid;place-items:center;font:700 .75rem/1 var(--sans);color:var(--mut);text-decoration:none;border-radius:999px;padding:.45rem .4rem;min-width:2.1rem;min-height:2.1rem}
+.lang a:hover{color:var(--light)}
+.lang a[aria-current=true]{background:var(--amber);color:var(--marine)}
+.langoffer{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;padding:.45rem 1rem;background:var(--deep);border-bottom:1px solid var(--line);font-size:.92rem}
+.langoffer a{color:var(--amber);font-weight:700}
+.langoffer button{background:none;border:1px solid var(--line);border-radius:999px;color:var(--mut);width:2rem;height:2rem;cursor:pointer;font:700 1rem/1 var(--sans)}
 @media (max-width:1180px){
   .burger{display:grid;place-items:center;order:3;width:44px;height:44px;background:none;border:1px solid var(--line);border-radius:12px;cursor:pointer}
   .burger .bars{display:grid;gap:5px}.burger i{display:block;width:20px;height:2px;background:var(--light);border-radius:2px;transition:transform .25s,opacity .25s}
@@ -79,8 +82,11 @@ section{position:relative}
   .subbtn{display:none}
   .sub{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;background:none;border:0;box-shadow:none;padding:0!important;border-bottom:1px solid var(--line);margin-bottom:.4rem!important;border-radius:0}
   .sub a{padding:.7rem 0!important;font-size:1rem!important}
+  /* on a phone the list never changes shape under the finger: a touch sets :hover, which must not switch the grid to a single column */
+  .subbtn[aria-expanded=true]+.sub,.has-sub:hover .sub,.has-sub:focus-within .sub{display:grid}
+  .has-sub:hover .sub::before{content:none}
 }
-@media (max-width:420px){.brand{font-size:1rem;gap:.4rem}.brand img{width:28px;height:28px}.nav .wrap{gap:.4rem;width:calc(100% - 1rem)}.lang button{min-width:1.95rem;padding:.4rem .3rem}}
+@media (max-width:420px){.brand{font-size:1rem;gap:.4rem}.brand img{width:28px;height:28px}.nav .wrap{gap:.4rem;width:calc(100% - 1rem)}.lang a{min-width:1.7rem;padding:.4rem .2rem}}
 
 /* ---------- headings, shared ---------- */
 h1{font-size:clamp(2.3rem,6.2vw,5rem);font-weight:800;letter-spacing:-.035em;line-height:1.04}
@@ -249,10 +255,6 @@ input[type=range]{display:block;width:100%;height:44px;accent-color:var(--orange
 .keys li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.4rem;background:#ff6b5c}.keys .k-rec::before{background:#46dd9a}
 
 
-.sc-mob>svg{background:linear-gradient(#071c30,#0c2f4d);border-radius:22px;border:1px solid var(--line)}
-.sc-mob .sea{fill:#0f4166;fill-opacity:.85}
-.sc-mob .back{stroke:var(--amber);stroke-width:2.5;stroke-dasharray:7 6}
-.sc-mob .ripple{fill:none;stroke:#ff6b5c;stroke-width:3}.sc-mob .head{fill:#f3c9a0}.sc-mob .vest{fill:#e8742a}
 .mobui{display:flex;gap:2rem;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:1.4rem}
 .mobbtn{position:relative;width:150px;height:150px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff6b5c,#a81c10);color:#fff;font:800 1.05rem/1.2 var(--sans);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 18px 40px -12px rgba(255,84,68,.7);padding:1.4rem;transition:transform .2s}
 .mobbtn.holding{transform:scale(.95)}
@@ -644,9 +646,7 @@ footer p{margin:0 0 .7rem;max-width:42rem}
 .sc-layline .mk,.sc-log .pin circle{fill:url(#g-gold)}
 .sc-wind .face{fill:url(#g-water);stroke:url(#g-metal);stroke-width:11;filter:drop-shadow(0 16px 12px rgba(0,0,0,.65))}
 .sc-wind .atrue,.sc-wind .aapp,.sc-wind .ahead{filter:drop-shadow(3px 5px 3px rgba(0,0,0,.6))}
-.sc-mob .sea{fill:url(#g-sea)}
-.sc-mob .person,.sc-mob .sail{filter:drop-shadow(4px 6px 4px rgba(0,0,0,.5))}
-.sc-mob .sail.main,.sc-tide .sail.main{fill:url(#g-sail)}.sc-mob .sail.jib{fill:url(#g-jib)}
+.sc-tide .sail.main{fill:url(#g-sail)}
 .mobbtn{box-shadow:0 9px 0 #6e1108,0 24px 34px -10px rgba(255,84,68,.7),inset 0 3px 3px rgba(255,255,255,.4)}
 .mobbtn.holding{transform:translateY(7px);box-shadow:0 2px 0 #6e1108,0 10px 18px -8px rgba(255,84,68,.7)}
 .sc-tide .water{fill:url(#g-sea)}.sc-tide .seabed{fill:url(#g-sand);filter:drop-shadow(0 -4px 6px rgba(0,0,0,.45))}
@@ -858,3 +858,10 @@ html.demo-full{overflow:hidden}
 @media (max-width:560px){.maccta .btn.sm,.dl .trydemo .btn{width:100%;justify-content:center}.maccta .ml{width:100%;text-align:center}}
 /* one more menu entry: tighter just above the burger breakpoint */
 @media (min-width:1181px) and (max-width:1320px){#menu>ul{gap:.7rem}#menu a,.subbtn{font-size:.87rem}#menu a.navdl{padding:.55rem .7rem}.nav .wrap{gap:.6rem}}
+
+/* very wide, short windows (ultrawide screens): a full-width scene must still fit in the window, so its width follows the height available */
+.stormbox{width:min(100%,calc((100vh - 9rem)*1000/470),1500px);margin-inline:auto}
+@media (max-width:700px){.stormbox{width:min(100%,calc((100vh - 7rem)*4/5))}}
+@media (min-width:701px){.stormbox{border-inline:1px solid var(--line);border-radius:18px}}
+@media (min-width:1000px){.herofig{max-width:min(1320px,calc((100vh - 5.5rem)*1240/905))}.scene.integfig{max-width:min(1180px,calc((100vh - 6.5rem)*1.355));margin-inline:auto}.scene.sc-wiring{max-width:min(1180px,calc((100vh - 6.8rem)*1.23));margin-inline:auto}}
+@media (min-width:1000px) and (max-height:760px){.herofig{max-width:min(1320px,calc((100vh - 7.2rem)*1240/905))}}

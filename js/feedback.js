@@ -40,7 +40,7 @@
     var json = JSON.stringify(body);
     if (new TextEncoder().encode(json).length > 4096) { say('fb.long', false); return; }
     var btn = f.querySelector('button[type=submit]'); btn.disabled = true; say('', true);
-    fetch('api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json, credentials: 'omit' })
+    fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json, credentials: 'omit' })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) {
         if (d.ok) { say('fb.ok', true); f.reset(); if (kind) f.elements.kind.value = kind; counter(); return; }
