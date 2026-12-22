@@ -147,19 +147,6 @@
     return api;
   };
 
-  /* ---------- radar (demonstration) ---------- */
-  F.radar = function (el) {
-    var blips = $$(el, '.blip'), sw = $(el, '.sweep');
-    return {
-      still: 2.4,
-      draw: function (t) {
-        var a = (t * 110) % 360;
-        set(sw, { transform: 'rotate(' + a.toFixed(1) + ' 250 250)' });
-        blips.forEach(function (b) { var age = (a - +b.getAttribute('data-a') + 360) % 360; show(b, REDUCE ? 0.9 : Math.max(0.12, 1 - age / 330)); });
-      }
-    };
-  };
-
   /* ---------- anchor watch ---------- */
   F.anchor = function (el) {
     var A = { x: 300, y: 250 }, R = 130, trail = [];

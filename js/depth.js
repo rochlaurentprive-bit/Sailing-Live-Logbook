@@ -19,10 +19,10 @@
   if (navigator.deviceMemory && navigator.deviceMemory <= 2) { D.lite = true; document.documentElement.classList.add('lite'); }
 
   /* a canvas that follows its box, sharp but never more than twice the CSS size */
-  D.canvas = function (cv) {
+  D.canvas = function (cv, max) {
     var c = { cv: cv, ctx: cv.getContext('2d'), w: 0, h: 0, k: 1 };
     c.fit = function () {
-      var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, D.lite ? 1 : 2);
+      var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, D.lite ? 1 : max || 2);
       if (!w || !h) return false;
       var W = Math.round(w * k), H = Math.round(h * k);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
