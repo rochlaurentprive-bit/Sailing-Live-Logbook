@@ -147,37 +147,6 @@
     return api;
   };
 
-  /* ---------- man overboard: hold the button ---------- */
-  F.mob = function (el) {
-    var btn = $(el, '.mobbtn'), ring = $(el, '.mobfill'), holdAt = 0, mark = null, user = false, now = 0;
-    function x(t) { return 70 + ((t * 38) % 470); }
-    function drop() { mark = { x: x(now), t: now }; el.classList.add('marked'); if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) { } } }
-    var timer = 0, t1 = 0;
-    function down(e) { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; if (e.type === 'keydown') e.preventDefault(); if (timer) return; user = true; mark = null; el.classList.remove('marked'); btn.classList.add('holding'); t1 = Date.now(); timer = setTimeout(function () { drop(); timer = 0; btn.classList.remove('holding'); if (REDUCE || frozen) api.draw(now, 0); }, 1000); }
-    function up() { if (timer) { clearTimeout(timer); timer = 0; } btn.classList.remove('holding'); }
-    btn.addEventListener('pointerdown', down); btn.addEventListener('keydown', down);
-    ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(function (n) { btn.addEventListener(n, up); });
-    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    var api = {
-      still: 8,
-      draw: function (t) {
-        now = t;
-        if (!user) { var T = t % 12.4; if (T < 3) { mark = null; } else if (T > 4 && !mark) { mark = { x: x(t - T + 4), t: t - T + 4 }; } el.classList.toggle('marked', !!mark); ring.style.strokeDashoffset = String(1 - ramp(T, 3, 4)); }
-        else ring.style.strokeDashoffset = timer ? String(1 - clamp((Date.now() - t1) / 1000)) : (mark ? '0' : '1');
-        var bx = x(t), by = 120 + Math.sin(t * 1.6) * 4;
-        set($(el, '.mboat'), { transform: 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ')' });
-        show($(el, '.person'), mark ? 1 : 0); show($(el, '.back'), mark ? 1 : 0);
-        if (mark) {
-          var dist = Math.abs(bx - mark.x);
-          set($(el, '.person'), { transform: 'translate(' + mark.x.toFixed(1) + ' ' + (150 + Math.sin(t * 2.4) * 3).toFixed(1) + ')' });
-          set($(el, '.back'), { x1: bx, y1: by + 14, x2: mark.x, y2: 150 });
-          txt($(el, '.v-d'), Math.round(dist * 0.9) + ' m'); txt($(el, '.v-b'), (bx >= mark.x ? 270 : 90) + '°');
-        } else { txt($(el, '.v-d'), '--'); txt($(el, '.v-b'), '--'); }
-      }
-    };
-    return api;
-  };
-
   /* ---------- low pressure system (northern hemisphere) ---------- */
   F.low = function (el) {
     var cv = $(el, 'canvas'), ctx = cv.getContext('2d'), W = 0, H = 0, s = 1, ox = 0, oy = 0, P = [], C = { x: 440, y: 290 };
