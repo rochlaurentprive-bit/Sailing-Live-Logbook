@@ -1,5 +1,6 @@
 // POST api/feedback {kind:'bug'|'idea'|'question', message, email?, lang, ctx?, consent:true, website:"" (decoy), turnstile?}
 // A private suggestion box: plain text only, read by the author alone (api/feedback-admin). Nothing is ever published.
+// When the EMAIL binding exists, a plain-text copy is mailed to contact@norohe.com (Reply-To = the visitor's address if given).
 // Stores fb:<ISO time>:<random> = {kind, message, email, lang, ctx, at} for one year. The IP address is never stored.
 // Free storage plan (about 1,000 writes a day, shared): one write per message plus the rate-limit counter,
 // nothing is written for a refused anti-robot check, at most 3 messages an hour per visitor and DAY_CAP a day in all.
@@ -60,6 +61,18 @@ export async function onRequestPost({ request, env }) {
 
   await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
   await kv.put('fb:' + at + ':' + randomHex(4), JSON.stringify({ kind: b.kind, message, email, lang, ctx, at }), { expirationTtl: YEAR });
+  // A copy to the author's mailbox (binding EMAIL, one fixed recipient). The stored message stays the reference: a failed mail never fails the request.
+  if (env.EMAIL) {
+    const label = { bug: 'Problem', idea: 'Idea', question: 'Question' }[b.kind];
+    const mail = {
+      from: { email: 'feedback@norohe.com', name: 'NOROHE feedback' },
+      to: 'contact@norohe.com',
+      subject: '[NOROHE] ' + label + ' (' + lang + ') ' + at.slice(0, 16).replace('T', ' '),
+      text: message + '\n\n--\nType: ' + label + '\nLanguage: ' + lang + '\nContext: ' + (ctx || '-') + '\nReply to: ' + (email || '(no address given)') + '\nSent: ' + at + '\nhttps://norohe.com/admin\n'
+    };
+    if (email) mail.replyTo = email;
+    try { await env.EMAIL.send(mail); } catch (e) { console.log('feedback mail failed: ' + ((e && e.code) || 'error')); }
+  }
   return json({ ok: true });
 }
 export async function onRequest() {   // any other method
