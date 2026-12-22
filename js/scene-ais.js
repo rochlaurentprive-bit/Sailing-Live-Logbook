@@ -24,7 +24,7 @@
   }
 
   (window.NH3d = window.NH3d || {}).ais = function (el) {
-    var cv = D.canvas(el.querySelector('canvas')), stage = el.querySelector('.stage3d');
+    var cv = D.canvas(el.querySelector('canvas'), 1.5), sprites = { me: {}, sail: {}, cargo: {} }, stage = el.querySelector('.stage3d');
     var hud = el.querySelector('.hud'), vc = el.querySelector('.v-cpa'), vt = el.querySelector('.v-tcpa');
     var tags = { me: el.querySelector('.t-me'), cargo: el.querySelector('.t-cargo'), sail: el.querySelector('.t-sail') };
     var imgs = Array.prototype.slice.call(el.querySelectorAll('.mini img')), shown = -1, front = 0;
@@ -46,8 +46,11 @@
     }
     function tag(e, q, dx, dy) { if (e) e.style.transform = 'translate(' + (q[0] + dx).toFixed(1) + 'px,' + (q[1] + dy).toFixed(1) + 'px) translate(-50%,-50%)'; }
 
+    var drawn = -9;
     function paint(t, tau) {
+      if (t > drawn && t - drawn < 0.03) return;                        /* thirty pictures a second */
       if (!cv.fit()) return;
+      drawn = t;
       var c = cv.ctx, W = cv.w, H = cv.h, narrow = W < 440;
       var cam = D.camera({ tx: narrow ? 1.0 : 1.16, tz: 0.95, el: 0.78, az: -0.12 + Math.sin(t * 0.16) * 0.025, dist: 7, f: 7 * W / (narrow ? 3.5 : 3.5), cx: W / 2, cy: H * (narrow ? 0.46 : 0.555) });
       var P = function (p, y) { return cam(p[0], y || 0, p[1]); };
@@ -113,14 +116,14 @@
       function shadow(outline) { D.path(c, outline.map(function (p) { return P([p[0] + .05, p[1] - .035]); }), true); c.fillStyle = 'rgba(0,8,18,.45)'; c.fill(); }
       function cargo() {
         shadow(place(SHIP, m, -Math.PI / 2, .56));
-        Y.ship(c, { cam: cam, pos: [m[0], 0, m[1]], hdg: -Math.PI / 2, scale: .06, danger: danger });
+        Y.cached(c, sprites.cargo, { cam: cam, pos: [m[0], 0, m[1]], hdg: -Math.PI / 2, scale: .06, danger: danger }, cv.k, true);
       }
       /* the yacht of the home scene, drawn larger than the chart's scale so that it can be seen */
       function yacht(at, v, mine, sc) {
         var h = Math.atan2(v[0], v[1]), o2 = { cam: cam, pos: [at[0], 0, at[1]], hdg: h, scale: sc * (narrow ? 1.15 : 1), lod: D.lite || !mine ? 1 : 2, sails: 'up', tack: -1, ease: mine ? .3 : .5,
-          heel: -(mine ? .12 : .08) + Math.sin(t * 1.2 + sc * 40) * .02, tint: mine ? null : [.72, .95, 1], genCol: mine ? [255, 196, 96] : null };
+          heel: -(mine ? .12 : .08), tint: mine ? null : [.72, .95, 1], genCol: mine ? [255, 196, 96] : null };
         D.path(c, Y.outline(o2).map(function (p) { return P([p[0] + .025, p[1] - .02]); }), true); c.fillStyle = 'rgba(0,8,18,.42)'; c.fill();
-        Y.draw(c, o2);
+        Y.cached(c, sprites[mine ? 'me' : 'sail'], o2, cv.k);
       }
       var ships = [{ d: P(o)[3], f: function () { yacht(o, OWN.v, true, .036); } }, { d: P(m)[3], f: cargo }, { d: P(s)[3], f: function () { yacht(s, SAIL.v, false, .025); } }];
       ships.sort(function (a, b) { return b.d - a.d; }).forEach(function (b) { b.f(); });
@@ -147,8 +150,8 @@
       still: 2 * (DWELL + GLIDE) + 0.5,
       draw: function (t) { this.t = t; var k = clock(t); frame(k.shot); paint(t, k.tau); }
     };
-    window.addEventListener('resize', function () { if (api.t != null) api.draw(api.t); });
-    document.addEventListener('norohe:lang', function () { shown = -1; if (api.t != null) api.draw(api.t); });
+    window.addEventListener('resize', function () { drawn = -9; if (api.t != null) api.draw(api.t); });
+    document.addEventListener('norohe:lang', function () { shown = -1; drawn = -9; if (api.t != null) api.draw(api.t); });
     return api;
   };
 })();

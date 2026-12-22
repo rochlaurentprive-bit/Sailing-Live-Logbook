@@ -286,5 +286,26 @@
     c.restore();
   }
 
-  window.NHboat = { draw: draw, outline: outline, ship: ship, sheer: sheer, BOW: [BOW + .3, sheer(1) + .02, 0], HEAD: HEAD, MAST: MAST };
+  /* a boat is some hundred faces: paint it once into its own canvas and only move that picture, until its heading,
+     size or place on the screen has really changed. store = {} kept by the caller; k = canvas pixels per CSS pixel */
+  function cached(c, store, o, k, isShip) {
+    var cam = o.cam, pos = o.pos || [0, 0, 0], S = o.scale || 1, a = cam(pos[0], pos[1], pos[2]), h = o.hdg || 0;
+    var key = [Math.round(h * 40), Math.round(a[2] * S * 40), Math.round(a[0] / 40), Math.round(a[1] / 40), o.lod, o.sails, o.ease, o.tack, o.keel, !!o.danger, k, o.key].join(',');
+    if (store.key !== key) {
+      var r = isShip ? 5.6 : 7, top = isShip ? 3.8 : 16.2, low = isShip ? 0 : -2.2, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i;
+      for (i = 0; i < 8; i++) {
+        var q = cam(pos[0] + (i & 1 ? r : -r) * S, pos[1] + (i & 2 ? top : low) * S, pos[2] + (i & 4 ? r : -r) * S);
+        x0 = min(x0, q[0]); x1 = max(x1, q[0]); y0 = min(y0, q[1]); y1 = max(y1, q[1]);
+      }
+      x0 = Math.floor(x0) - 16; y0 = Math.floor(y0) - 16;
+      var w = Math.ceil(x1) + 16 - x0, hh = Math.ceil(y1) + 16 - y0, cv = store.cv || (store.cv = document.createElement('canvas'));
+      cv.width = Math.round(w * k); cv.height = Math.round(hh * k);
+      var g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+      (isShip ? ship : draw)(g, o);
+      store.key = key; store.dx = x0 - a[0]; store.dy = y0 - a[1]; store.w = w; store.h = hh;
+    }
+    c.drawImage(store.cv, a[0] + store.dx, a[1] + store.dy, store.w, store.h);
+  }
+
+  window.NHboat = { cached: cached, draw: draw, outline: outline, ship: ship, sheer: sheer, BOW: [BOW + .3, sheer(1) + .02, 0], HEAD: HEAD, MAST: MAST };
 })();

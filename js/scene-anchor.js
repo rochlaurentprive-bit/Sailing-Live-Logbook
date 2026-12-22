@@ -18,7 +18,7 @@
   (window.NH3d = window.NH3d || {}).anchor = function (el) {
     var cv = D.canvas(el.querySelector('canvas'), 1.5), stage = el.querySelector('.stage3d');
     var slider = el.querySelector('[data-in=wind]'), out = el.querySelector('.o-wind'), dist = el.querySelector('.v-dist'), tag = el.querySelector('.t-circle');
-    var user = false, drag = 0, last = null, drawn = -9, trail = [], api;
+    var sprites = { top: {}, side: {} }, user = false, drag = 0, last = null, drawn = -9, trail = [], api;
     var ground = document.createElement('canvas'), groundKey = '';      /* what never moves is painted once */
     function lang() { return document.documentElement.lang || 'en'; }
     function kn() { return lang() === 'fr' ? ' nds' : ' kn'; }
@@ -46,7 +46,7 @@
       /* the boat, sails stowed; what is under water is veiled */
       var fx = sx(x0 + c.reach), origin = fx + Y.BOW[0] * m, lift = Math.sin(t * 1.3) * 1.2;
       var side = function (x, y, z) { return [origin + x * m, sea - y * m + lift, m, z]; };
-      Y.draw(g, { cam: side, hdg: -Math.PI / 2, sails: 'down', keel: true, lod: D.lite ? 1 : 2, pitch: Math.sin(t * 0.9) * 0.008 });
+      Y.cached(g, sprites.side, { cam: side, pos: [0, 0, 0], hdg: -Math.PI / 2, sails: 'down', keel: true, lod: D.lite ? 1 : 2, key: Math.round(m * 100) }, cv.k);
       g.fillStyle = 'rgba(28,110,150,.26)'; g.beginPath(); for (i = 8; i <= W - 8; i += 6) g.lineTo(i, swell(i)); g.lineTo(W - 8, bed - 6); g.lineTo(8, bed - 6); g.fill();
       g.strokeStyle = 'rgba(190,235,255,.9)'; g.lineWidth = 1.6; g.beginPath(); for (i = 8; i <= W - 8; i += 6) g.lineTo(i, swell(i)); g.stroke();
       /* the chain, link by link: from the bow roller down to the bottom, then lying on it to the anchor */
@@ -149,9 +149,9 @@
       /* the boat: bow on the chain, head to wind, sails stowed (drawn larger than the ground, to be seen) */
       var bow = [ax + dx * bx, az + dz * bx], size = narrow ? 2.6 : 2.2, head = bearing + Math.PI, off = Y.BOW[0] * size;
       var boat = { cam: cam, pos: [bow[0] + dx * off, 0, bow[1] + dz * off], hdg: head, scale: size, sails: 'down', lod: D.lite ? 1 : 2,
-        heel: Math.sin(t * 1.1) * 0.02, pitch: Math.sin(t * 0.9) * 0.012 };
+        key: 'top' };
       D.path(g, Y.outline(boat).map(function (p) { return P(p[0] + 1.6, 0, p[1] - 1); }), true); g.fillStyle = 'rgba(0,10,20,.42)'; g.fill();
-      Y.draw(g, boat);
+      Y.cached(g, sprites.top, boat, cv.k);
       var gps = [bow[0] + dx * GPS, bow[1] + dz * GPS], Gp = cam(gps[0], 4, gps[1]); g.fillStyle = '#e8742a'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(Gp[0], Gp[1], 4, 0, 7); g.fill(); g.stroke();
       /* wind: streaks over the water, towards the boat's stern, faster when it blows harder */
       g.lineWidth = 1.4;
