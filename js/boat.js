@@ -110,7 +110,7 @@
     var trq = tr.map(P).concat(tr.map(port).reverse().map(P));
     if (area(trq) > 0) {
       seal(trq, rgb(WHITE, .78));
-      if (lod > 1) { var sc = [[STERN - .02, 1.08, .95], [STERN - .02, .42, .85], [STERN - .02, .42, -.85], [STERN - .02, 1.08, -.95]].map(P); fill(sc, rgb([52, 68, 92], 1)); line([P([STERN - .02, .66, .86]), P([STERN - .02, .66, -.86])], max(1, .08 * px), rgb([170, 126, 86], 1)); }
+      if (lod > 1 && H.under > 2) { /* bathing platform folded up: a panel lying in the transom, inside its outline */ var pa = tr.slice(1, H.under).map(function (q) { return [q[0], q[1], q[2] * .8]; }), sc = pa.map(P).concat(pa.map(port).reverse().map(P)); fill(sc, rgb([214, 225, 238], 1)); line(sc.concat([sc[0]]), max(.8, .03 * px), 'rgba(70,96,128,.7)'); }
     }
 
     /* details on the side that faces us: portholes, sheer highlight */

@@ -294,16 +294,18 @@
       surface(lowRows, function () { return [128, 40, 46]; }, lit, { face: 1, gloss: .3, alpha: .97, every: 4 });
     }
 
-    /* the wide open stern: two quarters, the scoop down to the platform */
+    /* the wide open stern: two quarters, closed by the folded platform */
     function transom(lit) {
       var lv = levels(0), a = [], b = [], i;
       for (i = 0; i <= SPLIT; i++) { a.push(P(hullPt(0, lv[i], 1))); b.push(P(hullPt(0, lv[i], -1))); }
       var face = a.concat(b.slice().reverse());
       var gr = g.createLinearGradient(b[0][0], 0, a[0][0], 0); gr.addColorStop(0, rgba([120 * lit, 142 * lit, 170 * lit])); gr.addColorStop(1, rgba([196 * lit, 212 * lit, 232 * lit]));
       fill(face, gr); line(face.concat([face[0]]), 1.2, 'rgba(230,242,255,' + .8 * lit + ')');
-      var x = STERN - .02, scoop = [[x, 1.1, .95], [x, .4, .85], [x, .4, -.85], [x, 1.1, -.95]].map(P);
-      fill(scoop, rgba([44 * lit, 56 * lit, 76 * lit])); line(scoop.concat([scoop[0]]), 1.4, 'rgba(220,236,252,' + .7 * lit + ')');
-      for (i = 1; i <= 2; i++) line([P([x, .4 + i * .23, .86]), P([x, .4 + i * .23, -.86])], max(1.4, .07 * K), rgba([150 * lit, 112 * lit, 78 * lit]));
+      /* under way the bathing platform is folded up: a panel lying in the transom itself, inside its outline */
+      var pa = [], pb = [];
+      for (i = 1; i < SPLIT; i++) { pa.push(P(hullPt(0, lv[i], .8))); pb.push(P(hullPt(0, lv[i], -.8))); }
+      var panel = pa.concat(pb.slice().reverse());
+      if (panel.length > 3) { fill(panel, rgba([214 * lit, 225 * lit, 238 * lit])); line(panel.concat([panel[0]]), 1.2, 'rgba(70,96,128,' + .7 * lit + ')'); }
     }
     /* ----- hull details ----- */
     function hullDetails(lit, t) {
@@ -319,9 +321,6 @@
       /* soft chine running forward from the transom */
       var chine = []; for (i = 0; i <= 14; i++) { var u = i / 14 * .62; chine.push(P(hullPt(u, .46 + .12 * u, 1.015))); }
       line(chine, 1.6, 'rgba(255,255,255,' + .55 * lit + ')'); line(chine.map(function (p) { return [p[0], p[1] + 2]; }), 1.4, 'rgba(30,60,96,' + .3 * lit + ')');
-      /* folding bathing platform, lowered */
-      var y = .36, pf = [[STERN + .1, y, 1.36], [STERN - .62, y - .08, 1.22], [STERN - .62, y - .08, -1.22], [STERN + .1, y, -1.36]].map(P);
-      fill(pf, rgba([150 * lit, 116 * lit, 82 * lit])); line([pf[0], pf[1], pf[2]], .08 * K, rgba([226 * lit, 236 * lit, 246 * lit]));
     }
 
     /* ----- deck, coachroof, cockpit ----- */

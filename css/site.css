@@ -865,3 +865,21 @@ html.demo-full{overflow:hidden}
 @media (min-width:701px){.stormbox{border-inline:1px solid var(--line);border-radius:18px}}
 @media (min-width:1000px){.herofig{max-width:min(1320px,calc((100vh - 5.5rem)*1240/905))}.scene.integfig{max-width:min(1180px,calc((100vh - 6.5rem)*1.355));margin-inline:auto}.scene.sc-wiring{max-width:min(1180px,calc((100vh - 6.8rem)*1.23));margin-inline:auto}}
 @media (min-width:1000px) and (max-height:760px){.herofig{max-width:min(1320px,calc((100vh - 7.2rem)*1240/905))}}
+
+/* home hero: text, two buttons, the boat, then the other platforms as one quiet row */
+.hero .hbtn{margin-top:0}
+.hafter{margin-top:1.1rem}
+.hplat{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem}
+.hplat .ml{color:var(--mut);font-size:.9rem;margin-right:.2rem}
+.htxt .hplat .btn.pill{width:auto;font-size:.86rem;padding:.4rem .85rem;min-height:44px;border-radius:999px;gap:.4rem}
+.hplat .btn.pill svg{width:15px;height:15px}
+.hplat .mw{font-size:.86rem;white-space:nowrap;padding:.6rem .3rem}
+.hmore{margin:.8rem 0 0;font-size:.95rem}
+@media (max-width:760px){
+  /* on a phone the boat comes before the buttons */
+  .hero{display:flex;flex-direction:column}
+  .hero>.herofig{order:1;margin-top:.4rem}.hero>.hbtn{order:2;margin-top:1.2rem}.hero>.hafter{order:3}.hero>:not(.htxt):not(.herofig){order:4}
+  .hero .hsub{margin-bottom:.4rem}
+  .hplat .ml{width:100%;text-align:center;margin:0}
+  .hplat{gap:.4rem}.htxt .hplat .btn.pill{font-size:.8rem;padding:.35rem .7rem}.hplat .btn.pill svg{display:none}
+}
