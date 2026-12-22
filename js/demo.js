@@ -36,7 +36,7 @@
     done.hidden = true;
     frame = document.createElement('iframe');
     frame.title = screen.getAttribute('data-frametitle');
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-modals');
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals');
     frame.referrerPolicy = 'origin';
     frame.addEventListener('load', function () { if (frame) screen.classList.add('loaded'); });
     frame.src = APP + '/app/?lang=' + lang() + (LOCAL ? '&sitedemo=1' : '');

@@ -10,8 +10,10 @@ import * as stats from './functions/api/stats.js';
 import * as subscribe from './functions/api/subscribe.js';
 import * as unsubscribe from './functions/api/unsubscribe.js';
 import * as exp from './functions/api/export.js';
+import * as feedback from './functions/api/feedback.js';
+import * as feedbackAdmin from './functions/api/feedback-admin.js';
 
-const ROUTES = { '/api/health': health, '/api/dl': dl, '/api/stats': stats, '/api/subscribe': subscribe, '/api/unsubscribe': unsubscribe, '/api/export': exp };
+const ROUTES = { '/api/health': health, '/api/dl': dl, '/api/stats': stats, '/api/subscribe': subscribe, '/api/unsubscribe': unsubscribe, '/api/export': exp, '/api/feedback': feedback, '/api/feedback-admin': feedbackAdmin };
 const NOT_FOUND = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
 const DEMO_HOST = 'demo.norohe.com';

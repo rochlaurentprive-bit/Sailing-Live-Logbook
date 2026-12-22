@@ -57,6 +57,8 @@
   var lb = document.querySelectorAll('.lang button');
   for (var i = 0; i < lb.length; i++) lb[i].addEventListener('click', function (e) { setLang(e.currentTarget.getAttribute('data-l')); });
   var cur = pick();
+  /* the suggestion box can be opened in a given language (link from the app): shown, not remembered */
+  if (document.body.getAttribute('data-page') === 'feedback') { var q = /[?&]lang=(en|fr|nl|de)(&|$)/.exec(location.search); if (q) cur = q[1]; }
   if (cur !== 'en') apply(cur); else apply('en');
 
   /* donation: shown only when KOFI_URL is set */
@@ -73,6 +75,27 @@
     if (x && toast) x.addEventListener('click', function () { toast.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toast && !toast.hidden) toast.hidden = true; });
   }
+
+  /* The anti-robot check comes from Cloudflare: it is loaded only when the visitor starts using a form, not on every page view.
+     Shared by the sign-up form and the suggestion box (js/feedback.js). */
+  function antiRobot(form, box) {
+    var tok = '', id = null, asked = false;
+    function load() {
+      if (!TURNSTILE_SITEKEY || asked) return; asked = true;
+      var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
+      sc.onload = function () { if (window.turnstile) id = window.turnstile.render(box, { sitekey: TURNSTILE_SITEKEY, theme: 'dark', language: document.documentElement.lang || 'auto', callback: function (t) { tok = t; }, 'expired-callback': function () { tok = ''; }, 'error-callback': function () { tok = ''; } }); };
+      sc.onerror = function () { asked = false; sc.remove(); };
+      document.head.appendChild(sc);
+    }
+    form.addEventListener('focusin', load); form.addEventListener('pointerdown', load);
+    return {
+      load: load,
+      token: function () { return tok; },
+      missing: function () { return !!TURNSTILE_SITEKEY && !tok; },
+      reset: function () { tok = ''; try { if (window.turnstile && id !== null) window.turnstile.reset(id); } catch (e) {} }
+    };
+  }
+  window.NHrobot = antiRobot;
 
   /* light server: only when api/health answers ok; no probe on github.io or file: (no console noise there) */
   function serverUp() {
@@ -99,26 +122,17 @@
       }).catch(function () {});
     }
     var f = document.getElementById('nform'); if (!f) return;
-    var msg = document.getElementById('nmsg'), tsTok = '', tsId = null;
+    var msg = document.getElementById('nmsg'), robot = antiRobot(f, '#nts');
     function say(k, ok) { var d = D[document.documentElement.lang] || D.en; msg.textContent = d[k] || ''; msg.className = 'msg ' + (ok ? 'good' : 'bad'); msg.setAttribute('data-k', k); }
-    /* The anti-robot check comes from Cloudflare: it is loaded only when the visitor starts using the form, not on every page view. */
-    var tsAsked = false;
-    function tsLoad() {
-      if (!TURNSTILE_SITEKEY || tsAsked) return; tsAsked = true;
-      var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
-      sc.onload = function () { if (window.turnstile) tsId = window.turnstile.render('#nts', { sitekey: TURNSTILE_SITEKEY, theme: 'dark', language: document.documentElement.lang || 'auto', callback: function (t) { tsTok = t; }, 'expired-callback': function () { tsTok = ''; }, 'error-callback': function () { tsTok = ''; } }); };
-      document.head.appendChild(sc);
-    }
-    f.addEventListener('focusin', tsLoad); f.addEventListener('pointerdown', tsLoad);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var email = f.elements.email.value.trim();
       if (!f.elements.consent.checked) { say('n.noconsent', false); return; }
       if (!email || !f.elements.email.checkValidity()) { say('n.bad', false); return; }
-      tsLoad();
-      if (TURNSTILE_SITEKEY && !tsTok) { say('n.wait', false); return; }   /* the anti-robot check has not answered yet */
+      robot.load();
+      if (robot.missing()) { say('n.wait', false); return; }   /* the anti-robot check has not answered yet */
       var btn = f.querySelector('button'); btn.disabled = true;
-      var body = { email: email, lang: document.documentElement.lang, consent: true, website: f.elements.website.value, turnstile: tsTok };
+      var body = { email: email, lang: document.documentElement.lang, consent: true, website: f.elements.website.value, turnstile: robot.token() };
       fetch('api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
         .then(function (x) {
@@ -127,7 +141,7 @@
           else if (x.d && x.d.error === 'email') say('n.bad', false);
           else if (x.d && x.d.error === 'consent') say('n.noconsent', false);
           else say('n.err', false);
-        }).catch(function () { say('n.err', false); }).then(function () { btn.disabled = false; tsTok = ''; try { if (window.turnstile && tsId !== null) window.turnstile.reset(tsId); } catch (e) {} });
+        }).catch(function () { say('n.err', false); }).then(function () { btn.disabled = false; robot.reset(); });
     });
     var lbs = document.querySelectorAll('.lang button');   // keep the status line in the chosen language
     for (j = 0; j < lbs.length; j++) lbs[j].addEventListener('click', function () { var k = msg.getAttribute('data-k'); if (k) { var d = D[document.documentElement.lang] || D.en; msg.textContent = d[k] || ''; } });
