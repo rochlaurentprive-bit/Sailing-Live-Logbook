@@ -33,6 +33,7 @@ const SCENES = [
   ['wx', 'Météo', () => { go('wx'); }, 1],
   ['stats', 'Stats', () => { STAT.mode = 'total'; go('stats'); }, 1],
   ['climat', 'Climat', () => { go('climat'); }, 1],
+  ['sugg', 'Suggestions', () => { go('sugg'); }, 0],
   ['anchor', 'Mouillage (mesuré seulement : déplacé sur la Carte par un autre module)', () => { go('live'); ANCHOR.openUI(); }, 0],
   ['set', 'Réglages : Bateau et connexion', () => { localStorage.setItem('l2sel', 'boat'); go('set'); }, 1],
   ['set-map', 'Réglages : Carte', () => { localStorage.setItem('l2sel', 'map'); go('set'); document.querySelector('#setList [data-sg=map]').click(); }, 1],
