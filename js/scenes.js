@@ -147,34 +147,6 @@
     return api;
   };
 
-  /* ---------- routing isochrones ---------- */
-  F.iso = function (el) {
-    var fronts = $$(el, '.front'), route = $(el, '.route'), S = [70, 400], I = { x: 300, y: 240, a: 92, b: 62 };
-    fronts.forEach(function (f, i) {
-      var pts = [], R = (i + 1) * 78;
-      for (var deg = -8; deg <= 98; deg += 3) {
-        var a = deg * Math.PI / 180, sp = 0.86 + 0.14 * Math.sin(a * 3 + 0.6), x = S[0], y = S[1];
-        for (var r = 0; r <= R * sp; r += 4) {
-          var nx = S[0] + Math.cos(a) * r, ny = S[1] - Math.sin(a) * r;
-          if (Math.pow((nx - I.x) / (I.a + 8), 2) + Math.pow((ny - I.y) / (I.b + 8), 2) < 1 || nx > 585 || ny < 20) break;
-          x = nx; y = ny;
-        }
-        pts.push((pts.length ? 'L' : 'M') + x.toFixed(0) + ' ' + y.toFixed(0));
-      }
-      f.setAttribute('d', pts.join(''));
-    });
-    return {
-      still: 20,
-      draw: function (t) {
-        var T = REDUCE ? 8 : t % 10;
-        fronts.forEach(function (f, i) { drawn(f, ease(ramp(T, i * 0.55, i * 0.55 + 0.7))); show(f, T > i * 0.55 ? 1 - i * 0.07 : 0); });
-        var p = ease(ramp(T, 4.6, 7.2));
-        drawn(route, p); show(route, p > 0 ? 1 : 0);
-        if (route.getTotalLength) { var q = route.getPointAtLength(route.getTotalLength() * p); set($(el, '.rboat'), { cx: q.x, cy: q.y }); }
-      }
-    };
-  };
-
   /* ---------- logbook writes itself ---------- */
   F.log = function (el) {
     var track = $(el, '.track'), pins = $$(el, '.pin'), items = $$(el, '.entries li'), boat = $(el, '.lgboat');
