@@ -25,6 +25,24 @@
     function num(v, d) { var s = v.toFixed(d || 0); return lang() === 'en' ? s : s.replace('.', ','); }
     function txt(e, s) { if (e.textContent !== s) e.textContent = s; }
 
+    /* the zoom and the offsets that put everything which can be on show inside the box W x top */
+    var framed = {};
+    function frameFor(W, top, reach, size) {
+      var key = W + ',' + top + ',' + reach; if (framed.key === key) return framed.o;
+      var base = { tx: 0, tz: 0, el: 0.62, az: -0.25, dist: 230, f: 230, cx: 0, cy: 0 }, probe = D.camera(base), pts = [], i;
+      for (i = 0; i < 72; i++) pts.push(probe(Math.cos(i / 72 * 6.2832) * (LIMIT + 1), 0, Math.sin(i / 72 * 6.2832) * (LIMIT + 1)));
+      for (i = 0; i <= 15; i++) {
+        var b = 2.3 + i * 0.11, side = 2.2 * size;
+        [-1, 1].forEach(function (k) { pts.push(probe(Math.sin(b) * reach + Math.cos(b) * side * k, 0, Math.cos(b) * reach - Math.sin(b) * side * k)); });
+        var mast = reach - 6.6 * size; pts.push(probe(Math.sin(b) * mast, Y.HEAD * size, Math.cos(b) * mast));
+      }
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      pts.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+      var z = Math.min((W - 16) / (x1 - x0), (top - 14) / (y1 - y0));
+      base.f = 230 * z; base.cx = W / 2 - (x0 + x1) / 2 * z; base.cy = top / 2 - (y0 + y1) / 2 * z;
+      framed = { key: key, o: base }; return base;
+    }
+
     /* the cut through the water: the same chain and the same boat seen from the side, true to the metre */
     function cut(g, t, W, Hh, top, c, narrow) {
       var y0 = top + 2, hh = Hh - y0 - 8, i;
@@ -93,14 +111,17 @@
       var g = cv.ctx, W = cv.w, Hh = cv.h, narrow = W < 440, top = Hh * 0.56;
       var c = chain(wind), away = drag + c.reach + GPS, alarm = away > LIMIT, i;
       var dx = Math.sin(bearing), dz = Math.cos(bearing), ax = dx * drag, az = dz * drag;
-      var cam = D.camera({ tx: 0, tz: -2, el: 0.62, az: -0.25, dist: 230, f: 230 * Math.min(W / 100, top / 52), cx: W / 2, cy: top * 0.43 });
+      /* the view from above is framed so that the whole boat, mast included, stays above the section: the boat only
+         ever lies on the near side of the anchor (bearings 2.4 to 3.9), and the frame widens when the anchor drags */
+      var size = narrow ? 2 : 1.7, reach = Math.round(Math.max(LIMIT + 1, drag + c.reach + 10.6 * size + 1));
+      var frame = frameFor(W, top, reach, size), cam = D.camera(frame);
       var P = function (x, y, z) { return cam(x, y * V, z); };
       function circle(r, y, x0, z0) { var pts = []; for (var j = 0; j < 72; j++) pts.push(P(x0 + Math.cos(j / 72 * 6.2832) * r, y, z0 + Math.sin(j / 72 * 6.2832) * r)); return pts; }
       function paintGround(g) {
       var gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#0a3050'); gr.addColorStop(0.7, '#082a45'); gr.addColorStop(1, '#061c30');
       g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
       /* the sea bed: a disc of sand with its relief lines */
-      D.path(g, circle(45, -DEPTH, 0, 0), true);
+      D.path(g, circle(reach + 3, -DEPTH, 0, 0), true);
       var p0 = P(-30, -DEPTH, 25), sand = g.createRadialGradient(p0[0], p0[1], 0, p0[0], p0[1], W * 0.8); sand.addColorStop(0, '#3d5a58'); sand.addColorStop(1, '#152f3a');
       g.fillStyle = sand; g.fill();
       g.lineWidth = 1; g.strokeStyle = 'rgba(200,225,200,.13)';
@@ -108,11 +129,11 @@
       for (i = 0; i < 90; i++) { var an = i * 2.39996, rr = 43 * Math.sqrt((i + .5) / 90), q = P(Math.cos(an) * rr, -DEPTH, Math.sin(an) * rr); g.fillStyle = 'rgba(210,225,190,' + (0.10 + 0.1 * ((i * 7) % 3)) + ')'; g.beginPath(); g.ellipse(q[0], q[1], q[2] * (0.25 + (i % 4) * 0.12), q[2] * 0.14, 0, 0, 7); g.fill(); }
 
       /* the water: a clear disc over the bottom, with moving swell */
-      D.path(g, circle(45, 0, 0, 0), true);
+      D.path(g, circle(reach + 3, 0, 0, 0), true);
       var w0 = P(-30, 0, 30), sea = g.createRadialGradient(w0[0], w0[1], 0, w0[0], w0[1], W * 0.9); sea.addColorStop(0, 'rgba(96,180,225,.24)'); sea.addColorStop(1, 'rgba(20,90,140,.16)');
       g.fillStyle = sea; g.fill(); g.strokeStyle = 'rgba(150,215,245,.35)'; g.lineWidth = 1; g.stroke();
       }
-      var gk = cv.cv.width + 'x' + cv.cv.height;
+      var gk = cv.cv.width + 'x' + cv.cv.height + ':' + reach;
       if (gk !== groundKey) { groundKey = gk; ground.width = cv.cv.width; ground.height = cv.cv.height; var bg = ground.getContext('2d'); bg.setTransform(cv.k, 0, 0, cv.k, 0, 0); paintGround(bg); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ground, 0, 0); g.setTransform(cv.k, 0, 0, cv.k, 0, 0);
       var at = function (d, y) { return P(ax + dx * d, -DEPTH + (y || 0), az + dz * d); };
@@ -147,7 +168,7 @@
       if (trail.length > 1) { g.strokeStyle = 'rgba(242,177,52,.8)'; g.lineWidth = 2; D.path(g, trail.map(function (p) { return P(p[0], 0, p[1]); })); g.stroke(); }
 
       /* the boat: bow on the chain, head to wind, sails stowed (drawn larger than the ground, to be seen) */
-      var bow = [ax + dx * bx, az + dz * bx], size = narrow ? 2.6 : 2.2, head = bearing + Math.PI, off = Y.BOW[0] * size;
+      var bow = [ax + dx * bx, az + dz * bx], head = bearing + Math.PI, off = Y.BOW[0] * size;
       var boat = { cam: cam, pos: [bow[0] + dx * off, 0, bow[1] + dz * off], hdg: head, scale: size, sails: 'down', lod: D.lite ? 1 : 2,
         key: 'top' };
       D.path(g, Y.outline(boat).map(function (p) { return P(p[0] + 1.6, 0, p[1] - 1); }), true); g.fillStyle = 'rgba(0,10,20,.42)'; g.fill();
