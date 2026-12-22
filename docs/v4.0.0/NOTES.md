@@ -23,6 +23,14 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - **Réglages** regroupés en six familles ; occupation de l'écran revue sur Mac et tablette.
 - **Audit des calculs** : 324 cas conformes et 15 écarts documentés sur le banc principal, 44 cas conformes pour le pilote ; erreurs corrigées (vent vrai sans vitesse, antiméridien, cible AIS sans route, échelle de Douglas, formats de position, directions de vagues GRIB, durées météo, profondeur Signal K, statistiques lors d'un changement d'heure, lever et coucher du soleil, horloge qui recule dans le pilote).
 
+## Corrections du build 40.2-q
+- **Météo sur la carte, smartphone** : panneau compact en bas de carte (grandeur, lecture, curseur de temps) ; les autres réglages sont derrière « ⋯ » ; légende réduite en haut à gauche, avec l'attribution Open-Meteo. Tablette et ordinateur inchangés.
+- **Date de la météo animée** : « départ +N h » est traduit dans les cinq langues.
+- **Cadran du vent, néerlandais** : l'aiguille du vent apparent affiche « S » (schijnbaar) et non plus « Z ».
+- **Traductions** : bandeau d'alarme (AIS, batteries, réservoirs, températures), « décharge » de la batterie, ligne « Prévisions » du diagnostic, libellé « Renommer la page ».
+- **Nom du bateau** : sur smartphone, il passe sur deux lignes au lieu d'être coupé dans l'en-tête.
+- **Identification auprès d'OpenStreetMap** : l'appli se présente désormais sous le nom NOROHE.
+
 ## Documentation
 La documentation 4.0 est fournie en français, néerlandais, anglais, allemand et espagnol : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
 

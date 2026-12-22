@@ -870,6 +870,34 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #mapStage.mpo #mapOv>.card{max-height:100%}
 }
 @media(min-width:1000px){.lk-relief #mapOv>.card{max-width:440px}}
+/* téléphone : le nom du bateau passe sur deux lignes plutôt que d'être coupé (« Mein Segelboot ») */
+@media (max-width:599px){header h1 #boat{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}}
+/* (portrait : panneau en bas de carte ; paysage : il reste en haut, le bas de page passant sous la barre) */
+@media (max-width:599px){.lk-relief #mapOv>#fxCard{order:6}}
+@media (max-height:499px) and (min-width:600px){.lk-relief #mapOv>#fxCard{align-self:flex-start;width:340px;max-width:100%}}
+/* météo sur la carte : sur téléphone (portrait ou paysage), panneau compact en bas ; le reste derrière « ⋯ » */
+#fxMore{display:none!important}
+@media (max-width:599px),(max-height:499px){
+ #fxCard:not(.hide){display:flex;flex-direction:column;gap:4px;padding:8px!important}
+ #fxCard>*{margin:0!important;flex:none}
+ #fxCard>.row:not(.depWxR){order:1;gap:6px;flex-wrap:nowrap}
+ #fxLayer{min-width:0;padding-left:8px!important}
+ #fxPlay{width:44px!important}
+ #fxMore{display:block!important;width:44px!important;flex:none;font-size:20px;line-height:1}
+ #fxMore[aria-expanded=true]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+ #fxCard:has(#fxReload:not(.sec)) #fxMore{border-color:var(--acc)!important}
+ #fxT{order:2}
+ #fxLbl{order:3;font-size:12px;line-height:1.3}
+ #fxCard>label,#fxCard>#fxZoneRow,#fxCard>#fxMode,#fxCard>#fxSrc,#fxCard>.depWxR{order:4;display:none!important}
+ #fxCard.more>label{display:flex!important;margin-top:4px!important}
+ #fxCard.more>#fxZoneRow:not(.hide){display:block!important}
+ #fxCard.more>#fxMode,#fxCard.more>#fxSrc{display:block!important}
+ #fxCard.more>.depWxR:not(.hide){display:flex!important}
+ #fxCard.need>label{display:flex!important}
+ #fxCard.need>#fxZoneRow:not(.hide),#fxCard.err>#fxZoneRow:not(.hide){display:block!important}
+ .lk-relief #mapOv>#fxCard.more{flex:0 1 auto;max-height:66%;min-height:0;overflow:auto}
+ #mapStage.fxon #mapOv>#mapInfo{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .lk-relief nav button:focus-visible{outline-offset:-3px}
 @media(min-width:1000px){.lk-relief nav button:not(.on):hover{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:var(--rl-in)}}
 /* @@L2 : mise en page Routage, Météo, Notes, Stats, Aide, Réglages (bloc L2 sous cette ligne) */
@@ -2120,7 +2148,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fxZone" style="width:auto"> Météo de la zone affichée (sans routage)</label>
     <div id="fxZoneRow" class="hide" style="margin-bottom:10px"><div class="row"><button class="b sec" id="fxReload">Charger cette zone</button></div><div class="mut" id="fxZst" style="margin-top:4px">Utilise les modèles choisis dans l'onglet Routage.</div></div>
     <div class="row"><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="gust">Rafales (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option><option value="pres">Pression (isobares)</option></select>
-    <button class="b sec" id="fxPlay" style="width:52px">▶︎</button></div>
+    <button class="b sec" id="fxPlay" style="width:52px">▶︎</button><button type="button" class="b sec" id="fxMore" aria-expanded="false" aria-label="Plus d'options" title="Plus d'options">⋯</button></div>
     <select id="fxMode" style="margin-top:8px" aria-label="Affichage de la couche"><option value="auto">Affichage : automatique</option><option value="particles">Particules animées</option><option value="arrows">Flèches fixes</option></select>
     <input type="range" id="fxT" min="0" max="48" value="0" style="margin-top:8px;padding:0">
     <div class="mut" id="fxLbl" style="margin-top:4px"></div>
@@ -3588,6 +3616,19 @@ Aucune note.|Geen notities.|No notes.|Keine Notizen.|Sin notas.
 {1} points|{1} punten|{1} points|{1} Punkte|{1} puntos
 vert = départ, rouge = arrivée|groen = vertrek, rood = aankomst|green = start, red = arrival|grün = Start, rot = Ankunft|verde = salida, rojo = llegada
 Affiner la zone (tu as beaucoup zoomé)|Zone verfijnen (je hebt ver ingezoomd)|Refine the zone (you zoomed in a lot)|Zone verfeinern (du hast stark gezoomt)|Afinar la zona (has ampliado mucho)
+départ +{1} h|vertrek +{1} u|departure +{1} h|Start +{1} h|salida +{1} h
+Plus d'options|Meer opties|More options|Weitere Optionen|Más opciones
+AIS {1} : passage à {2} NM dans {3} min|AIS {1}: passage op {2} NM over {3} min|AIS {1}: passes at {2} NM in {3} min|AIS {1}: Passage in {2} NM in {3} Min.|AIS {1}: paso a {2} NM en {3} min
+AIS {1} à {2} NM|AIS {1} op {2} NM|AIS {1} at {2} NM|AIS {1} in {2} NM|AIS {1} a {2} NM
+AIS {1} : plus de signal depuis {2} min|AIS {1}: al {2} min geen signaal|AIS {1}: no signal for {2} min|AIS {1}: seit {2} Min. kein Signal|AIS {1}: sin señal desde hace {2} min
+DÉTRESSE AIS : {1} ({2})|AIS-NOODSIGNAAL: {1} ({2})|AIS DISTRESS: {1} ({2})|AIS-NOTRUF: {1} ({2})|SOCORRO AIS: {1} ({2})
+Batterie {1} : {2} % (seuil {3} %)|Accu {1}: {2} % (drempel {3} %)|Battery {1}: {2} % (threshold {3} %)|Batterie {1}: {2} % (Schwelle {3} %)|Batería {1}: {2} % (umbral {3} %)
+Batterie {1} : {2} V (seuil {3} V)|Accu {1}: {2} V (drempel {3} V)|Battery {1}: {2} V (threshold {3} V)|Batterie {1}: {2} V (Schwelle {3} V)|Batería {1}: {2} V (umbral {3} V)
+{1} presque plein : {2} % (seuil {3} %)|{1} bijna vol: {2} % (drempel {3} %)|{1} almost full: {2} % (threshold {3} %)|{1} fast voll: {2} % (Schwelle {3} %)|{1} casi lleno: {2} % (umbral {3} %)
+{1} bas : {2} % (seuil {3} %)|{1} laag: {2} % (drempel {3} %)|{1} low: {2} % (threshold {3} %)|{1} niedrig: {2} % (Schwelle {3} %)|{1} bajo: {2} % (umbral {3} %)
+Passage : à ce rythme la charge tombera à {1} % avant l'arrivée (réserve {2} %). Réduis la conso ou prévois le moteur.|Passage: in dit tempo zakt de lading tot {1} % vóór aankomst (reserve {2} %). Verbruik minder of plan de motor in.|Passage: at this rate the charge will drop to {1} % before arrival (reserve {2} %). Cut consumption or plan on the engine.|Überfahrt: Bei diesem Verbrauch sinkt die Ladung vor der Ankunft auf {1} % (Reserve {2} %). Verbrauch senken oder Motor einplanen.|Travesía: a este ritmo la carga bajará al {1} % antes de llegar (reserva {2} %). Reduce el consumo o prevé usar el motor.
+{1} : {2} °C (max {3} °C)|{1}: {2} °C (max. {3} °C)|{1}: {2} °C (max {3} °C)|{1}: {2} °C (max. {3} °C)|{1}: {2} °C (máx. {3} °C)
+décharge|ontladen|discharging|Entladen|descarga
 pointillés bleus = routage prévu|blauwe stippellijn = geplande route|blue dashes = planned routing|blau gestrichelt = geplantes Routing|trazos azules = ruta prevista
 Glisser pour déplacer, +/− ou pincer pour zoomer.|Slepen om te verschuiven, +/− of knijpen om te zoomen.|Drag to move, +/− or pinch to zoom.|Ziehen zum Verschieben, +/− oder Pinch zum Zoomen.|Arrastra para mover, +/− o pellizca para ampliar.
 Pas de trace à afficher|Geen track om te tonen|No track to display|Keine Spur anzuzeigen|Sin traza que mostrar
@@ -8246,8 +8287,8 @@ function mkWind(root){
    <g class="dNoGo"></g>${BOATW}${WINW(80)}${WINW(172)}<g class="dRing cl-only">${staticFace()}</g><g class="rl-only">${rlWindFace()}</g><path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>
    <defs><linearGradient id="gAwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".35" stop-color="var(--wind)"/><stop offset="1" stop-color="#14527f"/></linearGradient>
      <linearGradient id="gTwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe6ea"/><stop offset="1" stop-color="#8d9aa3"/></linearGradient></defs>
-   <g class="dAw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 64 Q150 66 148.4 64 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 62" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px" data-cy="48">A</text></g>${rlBlade(14,13,'--dl-a1','--dl-a2',34,'--dl-ab','--dl-at',38,66)}</g>
-   <g class="dTw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 66 Q150 68 148.6 66 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 62" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(36,9,'--dl-t1','--dl-t2',56,'--dl-tb','--dl-tt',52,66)}</g>
+   <g class="dAw needle" data-notr opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 64 Q150 66 148.4 64 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 62" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px" data-cy="48">A</text></g>${rlBlade(14,13,'--dl-a1','--dl-a2',34,'--dl-ab','--dl-at',38,66)}</g>
+   <g class="dTw needle" data-notr opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 66 Q150 68 148.6 66 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 62" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(36,9,'--dl-t1','--dl-t2',56,'--dl-tb','--dl-tt',52,66)}</g>
    <text x="104" y="139" text-anchor="middle" class="wLab hlA">apparent</text><text class="wVal dAsv" x="104" y="163" text-anchor="middle">--</text><text x="104" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
    <text x="196" y="139" text-anchor="middle" class="wLab hlV">vrai</text><text class="wVal dTsv" x="196" y="163" text-anchor="middle">--</text><text x="196" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
    <g class="dSideA"><text class="dlab" x="338" y="8" text-anchor="end" style="font-size:12px">apparent</text><text class="dAv" x="338" y="31" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dAs" x="338" y="44" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
@@ -9164,7 +9205,7 @@ function alCheck(){
   vis.forEach(c=>{if(!AL.shown[c.id]){AL.shown[c.id]=1;if(!aisId(c.id)||aisC('aisSnd')||c.id[0]==='s'){hap('strong',[200,100,200,100,400]);alBeep()}}});
   Object.keys(AL.shown).forEach(id=>{if(!AL.act[id])delete AL.shown[id]});
   bar.classList.toggle('hide',!vis.length);
-  bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(c.msg)}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence ${aisId(c.id)?aisC('aisSnz'):30} min</button></div>`).join('');
+  bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(tr(c.msg))}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence ${aisId(c.id)?aisC('aisSnz'):30} min</button></div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-al]');if(b){AL.snz[b.dataset.al]=Date.now()+(aisId(b.dataset.al)?aisC('aisSnz'):30)*60e3;delete AL.shown[b.dataset.al];alCheck()}});
 /* Fluidité : rythme des cadrans, de la carte en suivi et des alarmes (Réglages › Langue et apparence) */
@@ -9788,6 +9829,7 @@ const FXVEC={wind:1,gust:1,waves:1,swell:1,cur:1};   // couches qui ont une dire
 const FXSPEED={wind:m=>1+0.16*m,gust:m=>1+0.14*m,waves:m=>1+1*m,swell:m=>1+1*m,cur:m=>1+1.8*m};   // pixels par image à 30 images/s
 const FXB=[[142,162,176],[111,179,214],[58,154,217],[47,177,196],[47,191,143],[127,200,62],[195,207,42],[240,196,49],[242,155,44],[238,106,42],[224,57,43],[194,31,90],[141,31,156]];   // échelle Beaufort 0 à 12
 const fxTheme=()=>document.documentElement.dataset.theme||'night';
+const fxNarrow=()=>{try{return matchMedia('(max-width:599px), (max-height:499px)').matches}catch(e){return false}};
 const fxReduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function fxModeEff(){
   if(fxReduced())return'arrows';
@@ -9911,6 +9953,7 @@ function fxBase(g,W,H,ox,oy,z){   // aplat, flèches ou valeurs, isobares, lége
   }
   g.textAlign='left';
   /* légende : échelle, source, âge (placée au-dessus de la ligne d'état de la carte) */
+  if(fxNarrow()){fxLegendSmall(g,L,P);fxBoat(g,ox,oy,z);return}
   const bw=236,bh=82,lx=W-bw-8,ly=H-bh-(W<600?64:52),bf=L==='wind'||L==='gust';
   g.fillStyle=P.bg;g.fillRect(lx,ly,bw,bh);g.font='bold 11px system-ui';g.fillStyle=P.tx;
   g.fillText(tr(FXNAME[L])+' ('+tr(FXUNIT[L])+')'+(bf?' · Beaufort':''),lx+8,ly+14);
@@ -9925,6 +9968,27 @@ function fxBase(g,W,H,ox,oy,z){   // aplat, flèches ou valeurs, isobares, lége
   g.fillStyle=old||LAST.offline?(fxTheme()==='red'?P.tx:'#ff8a7a'):P.tx;
   g.fillText((m&&m.lbl?String(m.lbl).replace(/ \(.*$/,'')+' · ':'')+(age?tr(age):'')+(LAST.offline?' · '+tr('HORS LIGNE'):old?' · '+tr('PÉRIMÉ'):''),lx+8,ly+76);
   fxBoat(g,ox,oy,z);
+}
+/* téléphone : légende réduite en haut à gauche, sous les pastilles, pour laisser le bas au panneau ; l'attribution Open-Meteo y reste */
+function fxLegendSmall(g,L,P){
+  const tl=$('#mapTL'),ov=$('#mapOv'),cd=$('#fxCard'),bf=L==='wind'||L==='gust',w=188,sw=(w-12)/13;
+  let x=8,y=8;   // apparence classique : #mapOv suit la carte, la légende reste donc dans le coin
+  if(ov&&getComputedStyle(ov).position==='absolute'){
+    if(tl&&tl.offsetHeight)y=ov.offsetTop+tl.offsetTop+tl.offsetHeight+6;
+    if(cd.offsetHeight&&ov.offsetTop+cd.offsetTop<y+50)x=ov.offsetLeft+cd.offsetLeft+cd.offsetWidth+6;   // panneau en haut (paysage) : à côté de lui
+  }
+  g.fillStyle=P.bg;g.fillRect(x,y,w,50);g.textAlign='left';
+  const m=LAST.meta,age=fxAge(),old=LAST.at&&Date.now()-LAST.at>WXSRC.STALE_H*3600e3,st=(age?tr(age):'')+(LAST.offline?' · '+tr('HORS LIGNE'):old?' · '+tr('PÉRIMÉ'):'');
+  g.font='9px system-ui';const sm=g.measureText(st).width;g.font='bold 10px system-ui';
+  let t=tr(FXNAME[L])+' ('+tr(FXUNIT[L])+')';if(bf&&g.measureText(t+' · Beaufort').width+sm+18<w)t+=' · Beaufort';
+  g.fillStyle=P.tx;g.fillText(t,x+6,y+12);
+  g.font='9px system-ui';g.textAlign='right';g.fillStyle=old||LAST.offline?(fxTheme()==='red'?P.tx:fxTheme()==='day'?'#b3261e':'#ff8a7a'):P.tx;g.fillText(st,x+w-6,y+12);
+  g.textAlign='left';
+  if(bf){for(let n=0;n<13;n++){g.fillStyle=fxColor('wind',n===0?0:BFT[n-1],1);g.fillRect(x+6+n*sw,y+17,sw-1,7)}
+    g.fillStyle=P.tx;g.textAlign='center';for(let n=1;n<=11;n+=2)g.fillText(BFT[n-1],x+6+n*sw+sw/2,y+34)}
+  else{const[lo,hi]=FXRANGE[L];if(L!=='pres'){const gr=g.createLinearGradient(x+6,0,x+w-6,0);for(let k=0;k<=4;k++)gr.addColorStop(k/4,fxColor(L,lo+(hi-lo)*k/4,1));g.fillStyle=gr;g.fillRect(x+6,y+17,w-12,7)}
+    g.fillStyle=P.tx;g.fillText(L==='pres'?tr('isobares tous les')+' '+(fxIso.st||2)+' hPa':lo,x+6,y+34);if(L!=='pres'){g.textAlign='right';g.fillText(hi+'+',x+w-6,y+34)}}
+  g.textAlign='left';g.fillStyle=P.tx;g.fillText(m&&m.prov==='openmeteo'?'© Open-Meteo.com · CC BY 4.0':m?wxsrcName(m):'',x+6,y+45);
 }
 function fxPauseWhy(){
   if(FX.layer==='none')return'none';
@@ -9965,10 +10029,11 @@ function fxLoop(ts){
 function fxStart(){if(!FX.raf)FX.raf=requestAnimationFrame(fxLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fxStart()});
 setInterval(()=>{if(FX.layer!=='none'&&!FX.raf&&!fxPauseWhy())fxStart()},3000);   // reprise après la veille au mouillage ou un changement d'onglet
-function fxMiniUp(){const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
+function fxMiniUp(){$('#mapStage').classList.toggle('fxon',FX.layer!=='none'&&!!LAST);const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
   if(on)m.textContent=({wind:'🌬',gust:'💨',waves:'🌊',swell:'🌊',cur:'↗',pres:'🧭'}[FX.layer]||'')+' '+fmtDT(LAST.t0+FX.t*3600000).slice(0,16)+' (+'+FX.t+' h)';
   const b=$('#mWx');b.style.outline=FX.layer!=='none'?'2px solid var(--acc)':'';b.setAttribute('aria-pressed',!$('#fxCard').classList.contains('hide'))}
-$('#mWx').onclick=()=>{rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.toggle('hide');fxMiniUp();mapNameUp()};
+$('#mWx').onclick=()=>{rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.toggle('hide');fxMiniUp();mapNameUp();scheduleDraw()};
+$('#fxMore').onclick=()=>{$('#fxMore').setAttribute('aria-expanded',$('#fxCard').classList.toggle('more'))};
 /* temps commun avec l'onglet Météo (zone affichée seulement) */
 function fxSyncFromWx(){
   if(!LAST||!LAST.zone)return;const mx=fxMax();
@@ -9981,12 +10046,13 @@ function updFxLbl(){
   try{depWxMapUI()}catch(e){}
   const mx=fxMax();$('#fxT').max=mx;if(FX.t>mx){FX.t=mx;$('#fxT').value=mx}
   const e=$('#fxLbl'),sr=$('#fxSrc');
+  $('#fxCard').classList.toggle('need',!LAST&&!FX.zone);
   if(!LAST){e.textContent=FX.zone?'Chargement de la météo de la zone…':"Calcule d'abord un routage (onglet Routage), ou active « Météo de la zone affichée ».";if(sr)sr.textContent='';return}
   let m='';
   if((FX.layer==='waves'||FX.layer==='swell')&&!LAST.wave)m=' · pas de données de vagues/houle : choisis un modèle de vagues dans Routage';
   if(FX.layer==='cur'&&!LAST.cur)m=' · pas de données de courant : coche « Courants » dans Routage';
   if(FX.layer==='pres'&&!(LAST.meta&&LAST.meta.prov==='openmeteo'))m=' · pression disponible seulement avec la source Open-Meteo';
-  e.textContent=(FX.layer==='none'?'Choisis une couche. ':'')+fmtDT(LAST.t0+FX.t*3600000)+' (départ +'+FX.t+' h)'+m;
+  e.textContent=(FX.layer==='none'?'Choisis une couche. ':'')+fmtDT(LAST.t0+FX.t*3600000)+' ('+tr('départ +'+FX.t+' h')+')'+m;
   if(sr){const mt=LAST.meta,ag=fxAge();sr.innerHTML=mt&&mt.prov==='openmeteo'?esc(tr('Source : Open-Meteo'))+' · '+esc(tr('modèle'))+' '+esc(tr(mt.lbl))+' · '+esc(tr('données'))+' '+esc(tr(ag))+(LAST.offline?' · <b>'+esc(tr('hors ligne'))+'</b>':'')+' · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)':mt?esc(tr('Source'))+' : '+esc(wxsrcName(mt)):''}
   fxMiniUp();
 }
@@ -10022,7 +10088,7 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-p';
+const APP_VERSION='4.0',APP_BUILD='40.2-q';
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
    Contexte limité à la version, la plateforme et la largeur d'écran : aucune position, aucun nom de bateau, aucune donnée de bord. */
 const isWindowsApp=()=>MAC&&/Windows/.test(navigator.userAgent);
@@ -10451,7 +10517,8 @@ function viewBBox(){
 }
 async function loadZone(){
   const st=$('#fxZst'),v=viewBBox(),span=Math.max(v.n-v.s,v.e-v.w);
-  if(span>40){st.textContent='Zone trop grande : zoome davantage.';return}
+  $('#fxCard').classList.remove('err');
+  if(span>40){st.textContent='Zone trop grande : zoome davantage.';$('#fxCard').classList.add('err');return}
   const omZ=WXSRC.useOM()&&!GRIBS.on()&&$('#rWx').value!=='demo',wxM=$('#rWx').value,wave=omZ?'om':$('#rWave').value,cur2=omZ?true:$('#rCur').checked,t0=Math.floor(NOW()/3600000)*3600000,pad=span*0.35;   // marge large : on reste couvert plus longtemps en se déplaçant
   const bb={s:Math.max(-85,v.s-pad),n:Math.min(85,v.n+pad),w:Math.max(-180,v.w-pad),e:Math.min(180,v.e+pad)};
   $('#fxReload').disabled=true;
@@ -10466,7 +10533,7 @@ async function loadZone(){
       st.textContent=tr('Zone chargée à ')+fmtT(NOW())+' · '+((L.meta&&L.meta.lbl)||wxM)+' · '+tr('rechargement auto si tu sors de la zone ou après 3 h')+(L.warns.length?' · '+L.warns[0]:'');
     }
     if(FX.zone){LAST=LAST_ZONE;FX.key='';FX.parts=[];FX.t=0;$('#fxT').value=0;updFxLbl();scheduleDraw()}
-  }catch(e){st.textContent='Erreur : '+e.message}
+  }catch(e){st.textContent='Erreur : '+e.message;$('#fxCard').classList.add('err')}
   finally{$('#fxReload').disabled=false}
 }
 function fxZoneUI(){
@@ -13001,7 +13068,7 @@ function zoneLoad(bb){try{
   const cx=(bb.s+bb.n)/2,cy=(bb.w+bb.e)/2;if(!(cx>=z.bb.s&&cx<=z.bb.n&&cy>=z.bb.w&&cy<=z.bb.e))return null;
   return Object.assign({},z,{warns:(z.warns||[]).concat(['Hors ligne : dernier champ téléchargé '+ago(Date.now()-z.at)+'.']),offline:true})}catch(e){return null}}
 function diag(){
-  const o=qGet();return 'Prévisions : '+(useOM()?'Open-Meteo ('+model().om+')':'Windy')+' · appels Open-Meteo aujourd’hui : '+o.n+' points en '+o.req+' requêtes (quota gratuit 10 000 par jour)'+(LASTERR?' · dernière erreur : '+LASTERR:'');
+  const o=qGet();return tr('Prévisions : '+(useOM()?'Open-Meteo ('+model().om+')':'Windy')+' · appels Open-Meteo aujourd’hui : '+o.n+' points en '+o.req+' requêtes (quota gratuit 10 000 par jour)'+(LASTERR?' · dernière erreur : '+LASTERR:''));
 }
 /* ---- interface des réglages ---- */
 function ui(){
@@ -16568,7 +16635,7 @@ function tabsFit(on){const f=()=>{const t=tabsEl;if(!t)return;const ov=t.scrollW
 function renderTabs(){const T=k=>esc(tr(k));
   tabsEl.innerHTML=ST.list.map(b=>`<div class="bdt${b.id===ST.cur?' on':''}" role="tab" tabindex="0" aria-selected="${b.id===ST.cur}" data-id="${b.id}" title="${esc(dispName(b))}"><span class="bdtn">${esc(dispName(b))}</span></div>`).join('');
   const on=tabsEl.querySelector('.on'),cb=getB(),i=ST.list.findIndex(x=>x.id===ST.cur);tabsFit(on)
-  const tt=document.getElementById('bdTitle');if(tt){tt.textContent=dispName(cb);tt.dataset.notr='1'}
+  const tt=document.getElementById('bdTitle');if(tt){tt.textContent=dispName(cb);tt.dataset.notr='1';tt.setAttribute('aria-label',tr('Renommer la page'))}
   const cn=document.getElementById('bdCnt');if(cn)cn.textContent=ST.list.length>1?(i+1)+' / '+ST.list.length:'';
   const dt=document.getElementById('bdDots');if(dt)dt.innerHTML=ST.list.length>1?ST.list.map(x=>`<i${x.id===ST.cur?' class="on"':''}></i>`).join(''):''}
 document.getElementById('bdNew').addEventListener('click',()=>toggleMenu('new'));
@@ -18892,7 +18959,7 @@ function seaDescribe(el){
   const la=el.lat!=null?el.lat:el.center&&el.center.lat,lo=el.lon!=null?el.lon:el.center&&el.center.lon;
   return{lines:L,lat:la,lon:lo};
 }
-const OSM_UA='CarnetDeBord/'+APP_VERSION+' (journal de bord voilier; https://github.com/rochlaurentprive-bit/Sailing-Live-Logbook)';
+const OSM_UA='NOROHE/'+APP_VERSION+' (journal de bord voilier; https://github.com/rochlaurentprive-bit/Sailing-Live-Logbook)';
 const SEAQ={};
 async function seaQuery(g,x,y){
   const mpp=156543.03*Math.cos(g.lat*D2R)/2**MV.z,R=Math.round(Math.min(3000,Math.max(15,30*mpp)));
