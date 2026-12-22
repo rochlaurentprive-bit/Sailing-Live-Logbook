@@ -79,6 +79,9 @@ section{position:relative}
   .subbtn{display:none}
   .sub{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;background:none;border:0;box-shadow:none;padding:0!important;border-bottom:1px solid var(--line);margin-bottom:.4rem!important;border-radius:0}
   .sub a{padding:.7rem 0!important;font-size:1rem!important}
+  /* on a phone the list never changes shape under the finger: a touch sets :hover, which must not switch the grid to a single column */
+  .subbtn[aria-expanded=true]+.sub,.has-sub:hover .sub,.has-sub:focus-within .sub{display:grid}
+  .has-sub:hover .sub::before{content:none}
 }
 @media (max-width:420px){.brand{font-size:1rem;gap:.4rem}.brand img{width:28px;height:28px}.nav .wrap{gap:.4rem;width:calc(100% - 1rem)}.lang button{min-width:1.95rem;padding:.4rem .3rem}}
 
