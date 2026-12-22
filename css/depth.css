@@ -104,3 +104,10 @@
 }
 .energy3d .day-soc,.energy3d .day-sun,.energy3d .day-mark line,.energy3d .day-dot{vector-effect:non-scaling-stroke}
 .energy3d .day-dot{fill:none;stroke:#46dd9a;stroke-width:11;stroke-linecap:round}
+
+/* integrations: three planes (floor, cables, devices) that shift against each other */
+.integfig[data-tilt]{isolation:isolate}
+.integfig[data-tilt]::before{content:"";position:absolute;left:-2%;right:-2%;top:30%;bottom:6%;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(120,190,235,.16) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(120,190,235,.16) 0 1px,transparent 1px 46px);-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent);transform:perspective(900px) rotateX(58deg) translate(calc(var(--px,0px) * -2),calc(var(--py,0px) * -2))}
+.integfig[data-tilt] .isvg .ln{translate:calc(var(--px,0px) * .35) calc(var(--py,0px) * .35)}
+.integfig[data-tilt] .isvg .nd{translate:var(--px,0px) var(--py,0px)}
+@media (min-width:1000px){.scene.integfig[data-tilt]{max-width:min(1180px,calc((100vh - 7rem) * 1.355))}}

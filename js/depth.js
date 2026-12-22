@@ -75,7 +75,7 @@
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
   };
 
-  /* ---------- tilt and entrance: [data-tilt="maximum angle"] gets --rx / --ry, and the class "in" once ---------- */
+  /* ---------- tilt and entrance: [data-tilt="maximum angle"] gets --rx / --ry (angles) and --px / --py (parallax), and the class "in" once ---------- */
   var tilts = [], raf = 0, pointer = null;
   function target(t) {
     var r = t.el.getBoundingClientRect(), vh = window.innerHeight || 1;
@@ -95,6 +95,7 @@
       t.x += (t.tx - t.x) * 0.09; t.y += (t.ty - t.y) * 0.09;
       if (Math.abs(t.tx - t.x) + Math.abs(t.ty - t.y) > 0.03) moving = true;
       t.el.style.setProperty('--rx', t.x.toFixed(2) + 'deg'); t.el.style.setProperty('--ry', t.y.toFixed(2) + 'deg');
+      t.el.style.setProperty('--px', (t.y * 1.5).toFixed(2) + 'px'); t.el.style.setProperty('--py', (-t.x * 1.2).toFixed(2) + 'px');
     });
     if (moving && !document.hidden) raf = requestAnimationFrame(step);
   }
