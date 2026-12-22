@@ -517,8 +517,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #v-live.on{overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;overscroll-behavior:contain}
  .lk-relief #v-live .live{display:block}
  .lk-relief #v-live .dialbox{position:static;height:var(--lvh);scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;grid-template-rows:repeat(11,auto) minmax(0,1fr) auto auto;column-gap:8px;grid-auto-rows:0;overflow:hidden;
-  grid-template-areas:"bar bar bar" "demo demo demo" "al al al" "anc anc anc" "nb nb nb" "top top top" "stage stage stage" "dots dots dots" "name name name" "leg leg leg" "prov prov prov" "keys keys keys" "mob rec more" "info info info"}
- .lk-relief #v-live .dialbox{grid-template-rows:auto auto auto auto auto auto minmax(110px,1fr) auto auto auto auto auto auto auto;overflow-y:auto}
+  grid-template-areas:"bar bar bar" "demo demo demo" "al al al" "ask ask ask" "anc anc anc" "nb nb nb" "top top top" "stage stage stage" "dots dots dots" "name name name" "leg leg leg" "prov prov prov" "keys keys keys" "mob rec more" "info info info"}
+ .lk-relief #v-live .dialbox{grid-template-rows:auto auto auto max-content max-content auto auto minmax(110px,1fr) auto auto auto auto auto auto auto;overflow-y:auto}
+ .lk-relief #v-live .dialbox>#ancAsk{grid-area:ask}
  #dashBar{grid-area:bar}#demoBar{grid-area:demo}#alBar{grid-area:al}#ancStLive{grid-area:anc}#noBoat{grid-area:nb}#dialTop{grid-area:top}#dialStage{grid-area:stage}#dialDots{grid-area:dots}#dialName{grid-area:name}#dialLegend{grid-area:leg}#provBar{grid-area:prov}.dialbox>#dashKeys{grid-area:keys}#mobBtn{grid-area:mob}#btnRec{grid-area:rec}#lvDown{grid-area:more}#recInfo{grid-area:info}
  .lk-relief .dbar{overflow:visible;flex-wrap:nowrap;gap:4px;padding:0 0 6px;margin:0}
  .lk-relief .dbp{flex:1 1 auto;min-width:44px;padding:0 4px;font-size:13px;min-height:44px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -870,6 +871,34 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #mapStage.mpo #mapOv>.card{max-height:100%}
 }
 @media(min-width:1000px){.lk-relief #mapOv>.card{max-width:440px}}
+/* téléphone : le nom du bateau passe sur deux lignes plutôt que d'être coupé (« Mein Segelboot ») */
+@media (max-width:599px){header h1 #boat{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}}
+/* (portrait : panneau en bas de carte ; paysage : il reste en haut, le bas de page passant sous la barre) */
+@media (max-width:599px){.lk-relief #mapOv>#fxCard{order:6}}
+@media (max-height:499px) and (min-width:600px){.lk-relief #mapOv>#fxCard{align-self:flex-start;width:340px;max-width:100%}}
+/* météo sur la carte : sur téléphone (portrait ou paysage), panneau compact en bas ; le reste derrière « ⋯ » */
+#fxMore{display:none!important}
+@media (max-width:599px),(max-height:499px){
+ #fxCard:not(.hide){display:flex;flex-direction:column;gap:4px;padding:8px!important}
+ #fxCard>*{margin:0!important;flex:none}
+ #fxCard>.row:not(.depWxR){order:1;gap:6px;flex-wrap:nowrap}
+ #fxLayer{min-width:0;padding-left:8px!important}
+ #fxPlay{width:44px!important}
+ #fxMore{display:block!important;width:44px!important;flex:none;font-size:20px;line-height:1}
+ #fxMore[aria-expanded=true]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+ #fxCard:has(#fxReload:not(.sec)) #fxMore{border-color:var(--acc)!important}
+ #fxT{order:2}
+ #fxLbl{order:3;font-size:12px;line-height:1.3}
+ #fxCard>label,#fxCard>#fxZoneRow,#fxCard>#fxMode,#fxCard>#fxSrc,#fxCard>.depWxR{order:4;display:none!important}
+ #fxCard.more>label{display:flex!important;margin-top:4px!important}
+ #fxCard.more>#fxZoneRow:not(.hide){display:block!important}
+ #fxCard.more>#fxMode,#fxCard.more>#fxSrc{display:block!important}
+ #fxCard.more>.depWxR:not(.hide){display:flex!important}
+ #fxCard.need>label{display:flex!important}
+ #fxCard.need>#fxZoneRow:not(.hide),#fxCard.err>#fxZoneRow:not(.hide){display:block!important}
+ .lk-relief #mapOv>#fxCard.more{flex:0 1 auto;max-height:66%;min-height:0;overflow:auto}
+ #mapStage.fxon #mapOv>#mapInfo{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .lk-relief nav button:focus-visible{outline-offset:-3px}
 @media(min-width:1000px){.lk-relief nav button:not(.on):hover{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:var(--rl-in)}}
 /* @@L2 : mise en page Routage, Météo, Notes, Stats, Aide, Réglages (bloc L2 sous cette ligne) */
@@ -2060,11 +2089,13 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
  .lk-relief #v-set>details.sg>summary{display:flex;align-items:center}
 }
 /* @@/SETMENU */
+/* 40.2-q : sur téléphone, les cartes de veille au mouillage gardent toute leur hauteur et toute la largeur (la première était écrasée à un trait) ; l'écran défile */
+@media (max-width:599px){.lk-relief #v-live .dialbox>#ancStLive{max-height:none;min-height:max-content;flex-direction:row!important;flex-wrap:wrap;align-content:flex-start;gap:1px 10px!important;font-size:12.5px!important;line-height:1.3}.lk-relief #v-live .dialbox>#ancAsk:not([hidden]){min-height:max-content}}
 </style>
 </head>
 <body>
 <header>
-  <h1><span id="boat">NOROHE</span><small translate="no">NOROHE</small></h1>
+  <h1><span id="boat" data-notr>NOROHE</span><small translate="no">NOROHE</small></h1>
   <button class="icon" id="theme" aria-label="Changer le thème (jour, nuit, veille rouge)" title="Jour / Nuit / Veille rouge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   <button class="icon" id="helpBtn" aria-label="Aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/></svg></button>
   <button class="icon" id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -2120,7 +2151,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fxZone" style="width:auto"> Météo de la zone affichée (sans routage)</label>
     <div id="fxZoneRow" class="hide" style="margin-bottom:10px"><div class="row"><button class="b sec" id="fxReload">Charger cette zone</button></div><div class="mut" id="fxZst" style="margin-top:4px">Utilise les modèles choisis dans l'onglet Routage.</div></div>
     <div class="row"><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="gust">Rafales (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option><option value="pres">Pression (isobares)</option></select>
-    <button class="b sec" id="fxPlay" style="width:52px">▶︎</button></div>
+    <button class="b sec" id="fxPlay" style="width:52px">▶︎</button><button type="button" class="b sec" id="fxMore" aria-expanded="false" aria-label="Plus d'options" title="Plus d'options">⋯</button></div>
     <select id="fxMode" style="margin-top:8px" aria-label="Affichage de la couche"><option value="auto">Affichage : automatique</option><option value="particles">Particules animées</option><option value="arrows">Flèches fixes</option></select>
     <input type="range" id="fxT" min="0" max="48" value="0" style="margin-top:8px;padding:0">
     <div class="mut" id="fxLbl" style="margin-top:4px"></div>
@@ -3588,6 +3619,121 @@ Aucune note.|Geen notities.|No notes.|Keine Notizen.|Sin notas.
 {1} points|{1} punten|{1} points|{1} Punkte|{1} puntos
 vert = départ, rouge = arrivée|groen = vertrek, rood = aankomst|green = start, red = arrival|grün = Start, rot = Ankunft|verde = salida, rojo = llegada
 Affiner la zone (tu as beaucoup zoomé)|Zone verfijnen (je hebt ver ingezoomd)|Refine the zone (you zoomed in a lot)|Zone verfeinern (du hast stark gezoomt)|Afinar la zona (has ampliado mucho)
+départ +{1} h|vertrek +{1} u|departure +{1} h|Start +{1} h|salida +{1} h
+Plus d'options|Meer opties|More options|Weitere Optionen|Más opciones
+AIS {1} : passage à {2} NM dans {3} min|AIS {1}: passage op {2} NM over {3} min|AIS {1}: passes at {2} NM in {3} min|AIS {1}: Passage in {2} NM in {3} Min.|AIS {1}: paso a {2} NM en {3} min
+AIS {1} à {2} NM|AIS {1} op {2} NM|AIS {1} at {2} NM|AIS {1} in {2} NM|AIS {1} a {2} NM
+AIS {1} : plus de signal depuis {2} min|AIS {1}: al {2} min geen signaal|AIS {1}: no signal for {2} min|AIS {1}: seit {2} Min. kein Signal|AIS {1}: sin señal desde hace {2} min
+DÉTRESSE AIS : {1} ({2})|AIS-NOODSIGNAAL: {1} ({2})|AIS DISTRESS: {1} ({2})|AIS-NOTRUF: {1} ({2})|SOCORRO AIS: {1} ({2})
+Batterie {1} : {2} % (seuil {3} %)|Accu {1}: {2} % (drempel {3} %)|Battery {1}: {2} % (threshold {3} %)|Batterie {1}: {2} % (Schwelle {3} %)|Batería {1}: {2} % (umbral {3} %)
+Batterie {1} : {2} V (seuil {3} V)|Accu {1}: {2} V (drempel {3} V)|Battery {1}: {2} V (threshold {3} V)|Batterie {1}: {2} V (Schwelle {3} V)|Batería {1}: {2} V (umbral {3} V)
+{1} presque plein : {2} % (seuil {3} %)|{1} bijna vol: {2} % (drempel {3} %)|{1} almost full: {2} % (threshold {3} %)|{1} fast voll: {2} % (Schwelle {3} %)|{1} casi lleno: {2} % (umbral {3} %)
+{1} bas : {2} % (seuil {3} %)|{1} laag: {2} % (drempel {3} %)|{1} low: {2} % (threshold {3} %)|{1} niedrig: {2} % (Schwelle {3} %)|{1} bajo: {2} % (umbral {3} %)
+Passage : à ce rythme la charge tombera à {1} % avant l'arrivée (réserve {2} %). Réduis la conso ou prévois le moteur.|Passage: in dit tempo zakt de lading tot {1} % vóór aankomst (reserve {2} %). Verbruik minder of plan de motor in.|Passage: at this rate the charge will drop to {1} % before arrival (reserve {2} %). Cut consumption or plan on the engine.|Überfahrt: Bei diesem Verbrauch sinkt die Ladung vor der Ankunft auf {1} % (Reserve {2} %). Verbrauch senken oder Motor einplanen.|Travesía: a este ritmo la carga bajará al {1} % antes de llegar (reserva {2} %). Reduce el consumo o prevé usar el motor.
+{1} : {2} °C (max {3} °C)|{1}: {2} °C (max. {3} °C)|{1}: {2} °C (max {3} °C)|{1}: {2} °C (max. {3} °C)|{1}: {2} °C (máx. {3} °C)
+décharge|ontladen|discharging|Entladen|descarga
+calculés à {1}|berekend om {1}|computed at {1}|berechnet um {1}|calculado a las {1}
+Rapide : le plus court en temps. Confort : évite vent > {1} nds et vagues > {2} m. Voilier : moteur au minimum.|Snel: kortste tijd. Comfort: mijdt wind > {1} kn en golven > {2} m. Zeilen: motor tot een minimum.|Fast: shortest time. Comfort: avoids wind > {1} kn and waves > {2} m. Sailing: engine kept to a minimum.|Schnell: kürzeste Zeit. Komfort: meidet Wind > {1} kn und Wellen > {2} m. Segeln: Motor auf ein Minimum.|Rápido: el menor tiempo. Confort: evita viento > {1} nd y olas > {2} m. Vela: motor al mínimo.
+Routages prévus|Geplande routes|Planned routings|Geplante Routings|Rutas previstas
+détail étape par étape|detail per etappe|step-by-step detail|Detail Schritt für Schritt|detalle paso a paso
+Houle max|Max. deining|Max swell|Max. Dünung|Mar de fondo máx.
+Vagues m|Golven m|Waves m|Wellen m|Olas m
+Houle m|Deining m|Swell m|Dünung m|Mar de fondo m
+Vent nds/angle|Wind kn/hoek|Wind kn/angle|Wind kn/Winkel|Viento nd/ángulo
+Courant nds/vers|Stroom kn/naar|Current kn/to|Strom kn/nach|Corriente nd/hacia
+Profondeurs indisponibles (hors Europe, hors ligne ou service bloqué) : routage sans évitement de la terre ni des hauts-fonds.|Dieptes niet beschikbaar (buiten Europa, offline of dienst geblokkeerd): routering zonder vermijden van land en ondiepten.|Depths unavailable (outside Europe, offline or service blocked): routing does not avoid land or shoals.|Tiefen nicht verfügbar (außerhalb Europas, offline oder Dienst blockiert): Routing ohne Meiden von Land und Untiefen.|Profundidades no disponibles (fuera de Europa, sin conexión o servicio bloqueado): la ruta no evita tierra ni bajos.
+Le routage ignore ici la terre et les hauts-fonds : vérifie le tracé sur la carte officielle.|De routering houdt hier geen rekening met land en ondiepten: controleer de route op de officiële kaart.|Routing ignores land and shoals here: check the route on the official chart.|Das Routing ignoriert hier Land und Untiefen: Route auf der amtlichen Karte prüfen.|Aquí la ruta ignora tierra y bajos: compruébala en la carta oficial.
+Évitement désactivé : le routage ignore la terre et les hauts-fonds, vérifie le tracé sur la carte officielle.|Vermijden uitgeschakeld: de routering negeert land en ondiepten, controleer de route op de officiële kaart.|Avoidance disabled: routing ignores land and shoals, check the route on the official chart.|Meiden deaktiviert: Das Routing ignoriert Land und Untiefen, Route auf der amtlichen Karte prüfen.|Evitación desactivada: la ruta ignora tierra y bajos, compruébala en la carta oficial.
+Terres évitées et fonds < {1} m (tirant d'eau + marge) évités (EMODnet, maille ≈ {2} NM). Maille grossière, marée non prise en compte : ajoute des points « Via » près des côtes.|Land en dieptes < {1} m (diepgang + marge) vermeden (EMODnet, raster ≈ {2} NM). Grof raster, getij niet meegerekend: voeg “Via”-punten toe bij de kust.|Land and depths < {1} m (draught + margin) avoided (EMODnet, grid ≈ {2} NM). Coarse grid, tide not taken into account: add “Via” points near the coast.|Land und Tiefen < {1} m (Tiefgang + Reserve) gemieden (EMODnet, Raster ≈ {2} NM). Grobes Raster, Gezeiten nicht berücksichtigt: „Via“-Punkte in Küstennähe setzen.|Tierra y fondos < {1} m (calado + margen) evitados (EMODnet, malla ≈ {2} NM). Malla gruesa, marea no tenida en cuenta: añade puntos «Vía» cerca de la costa.
+Terres non évitées et fonds < {1} m (tirant d'eau + marge) évités (EMODnet, maille ≈ {2} NM). Maille grossière, marée non prise en compte : ajoute des points « Via » près des côtes.|Land niet vermeden, dieptes < {1} m (diepgang + marge) vermeden (EMODnet, raster ≈ {2} NM). Grof raster, getij niet meegerekend: voeg “Via”-punten toe bij de kust.|Land not avoided; depths < {1} m (draught + margin) avoided (EMODnet, grid ≈ {2} NM). Coarse grid, tide not taken into account: add “Via” points near the coast.|Land nicht gemieden; Tiefen < {1} m (Tiefgang + Reserve) gemieden (EMODnet, Raster ≈ {2} NM). Grobes Raster, Gezeiten nicht berücksichtigt: „Via“-Punkte in Küstennähe setzen.|Tierra no evitada; fondos < {1} m (calado + margen) evitados (EMODnet, malla ≈ {2} NM). Malla gruesa, marea no tenida en cuenta: añade puntos «Vía» cerca de la costa.
+{1}, {2} requêtes manquantes|{1}, {2} ontbrekende aanvragen|{1}, {2} requests missing|{1}, {2} Anfragen fehlen|{1}, faltan {2} consultas
+Vagues indisponibles ({1}) : routage sans vagues.|Golven niet beschikbaar ({1}): routering zonder golven.|Waves unavailable ({1}): routing without waves.|Wellen nicht verfügbar ({1}): Routing ohne Wellen.|Olas no disponibles ({1}): ruta sin olas.
+Courants indisponibles ({1}) : routage sans courant.|Stroming niet beschikbaar ({1}): routering zonder stroom.|Currents unavailable ({1}): routing without current.|Strömung nicht verfügbar ({1}): Routing ohne Strom.|Corrientes no disponibles ({1}): ruta sin corriente.
+Erreur météo : {1}|Weerfout: {1}|Weather error: {1}|Wetterfehler: {1}|Error meteo: {1}
+Erreur : {1}|Fout: {1}|Error: {1}|Fehler: {1}|Error: {1}
+Départ {1}/{2}…|Vertrek {1}/{2}…|Departure {1}/{2}…|Abfahrt {1}/{2}…|Salida {1}/{2}…
+{1} départs comparés.|{1} vertrektijden vergeleken.|{1} departures compared.|{1} Abfahrten verglichen.|{1} salidas comparadas.
+{1} départ comparé.|{1} vertrektijd vergeleken.|{1} departure compared.|{1} Abfahrt verglichen.|{1} salida comparada.
+Aucun départ calculable (hors de l'horizon des prévisions).|Geen vertrek te berekenen (buiten de voorspellingshorizon).|No departure can be computed (beyond the forecast horizon).|Keine Abfahrt berechenbar (außerhalb des Vorhersagehorizonts).|No se puede calcular ninguna salida (fuera del horizonte de previsión).
+Départ conseillé : {1}|Aanbevolen vertrek: {1}|Recommended departure: {1}|Empfohlene Abfahrt: {1}|Salida recomendada: {1}
+vagues max|max. golven|max waves|max. Wellen|olas máx.
+{1} de nuit|{1} 's nachts|{1} at night|{1} bei Nacht|{1} de noche
+Critère|Criterium|Criterion|Kriterium|Criterio
+prévisions majorées de {1} %|voorspellingen met {1} % verhoogd|forecasts increased by {1} %|Vorhersagen um {1} % erhöht|previsiones aumentadas un {1} %
+⭐ conseillé|⭐ aanbevolen|⭐ recommended|⭐ empfohlen|⭐ recomendada
+⚡ le plus rapide|⚡ snelste|⚡ fastest|⚡ schnellste|⚡ la más rápida
+⚠️ dépasse tes limites ({1} nds / {2} m)|⚠️ boven je grenzen ({1} kn / {2} m)|⚠️ exceeds your limits ({1} kn / {2} m)|⚠️ über deinen Grenzen ({1} kn / {2} m)|⚠️ supera tus límites ({1} nd / {2} m)
+… arrive après l'horizon des prévisions. Touche une ligne pour calculer ce départ.|… komt aan na de voorspellingshorizon. Tik op een regel om dit vertrek te berekenen.|… arrives beyond the forecast horizon. Tap a row to compute that departure.|… Ankunft hinter dem Vorhersagehorizont. Zeile antippen, um diese Abfahrt zu berechnen.|… llega después del horizonte de previsión. Toca una fila para calcular esa salida.
+au-delà des prévisions|buiten de voorspellingen|beyond the forecast|jenseits der Vorhersage|fuera de la previsión
+non atteignable|niet haalbaar|not reachable|nicht erreichbar|no alcanzable
+Toutes les navigations|Alle tochten|All trips|Alle Törns|Todas las navegaciones
+Vitesse moyenne|Gemiddelde snelheid|Average speed|Durchschnittsfahrt|Velocidad media
+Plus long trajet|Langste tocht|Longest trip|Längster Törn|Travesía más larga
+Batterie consommée|Accuverbruik|Battery used|Batterieverbrauch|Batería consumida
+Milles par saison|Mijlen per seizoen|Miles per season|Meilen pro Saison|Millas por temporada
+Milles par jour|Mijlen per dag|Miles per day|Meilen pro Tag|Millas por día
+Milles par trajet|Mijlen per tocht|Miles per trip|Meilen pro Törn|Millas por travesía
+Hors saison|Buiten het seizoen|Off season|Außerhalb der Saison|Fuera de temporada
+Trajets de la période|Tochten in deze periode|Trips in the period|Törns im Zeitraum|Travesías del periodo
+à venir|komend|upcoming|bevorstehend|próxima
+{1} NM par rapport à la saison précédente|{1} NM t.o.v. het vorige seizoen|{1} NM compared with the previous season|{1} NM gegenüber der Vorsaison|{1} NM respecto a la temporada anterior
+{1} NM par rapport au mois précédent|{1} NM t.o.v. de vorige maand|{1} NM compared with the previous month|{1} NM gegenüber dem Vormonat|{1} NM respecto al mes anterior
+{1} NM par rapport à la semaine précédente|{1} NM t.o.v. de vorige week|{1} NM compared with the previous week|{1} NM gegenüber der Vorwoche|{1} NM respecto a la semana anterior
+{1} NM par rapport au jour précédent|{1} NM t.o.v. de vorige dag|{1} NM compared with the previous day|{1} NM gegenüber dem Vortag|{1} NM respecto al día anterior
+Console YDWG|YDWG-console|YDWG console|YDWG-Konsole|Consola YDWG
+Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n'existe pas dans le navigateur.|Android- of Mac-app nodig: de directe TCP-verbinding met de gateway bestaat niet in de browser.|Android or Mac app required: the direct TCP link to the gateway does not exist in a browser.|Android- oder Mac-App erforderlich: Die direkte TCP-Verbindung zum Gateway gibt es im Browser nicht.|Se necesita la app Android o Mac: el enlace TCP directo con la pasarela no existe en el navegador.
+La source de données choisie n'est pas « YDWG-02 direct » (actuellement : {1}).|De gekozen gegevensbron is niet “YDWG-02 direct” (nu: {1}).|The selected data source is not “YDWG-02 direct” (currently: {1}).|Die gewählte Datenquelle ist nicht „YDWG-02 direkt“ (derzeit: {1}).|La fuente de datos elegida no es «YDWG-02 directo» (actualmente: {1}).
+Pas de liaison TCP avec {1} (état : {2}).|Geen TCP-verbinding met {1} (status: {2}).|No TCP link with {1} (state: {2}).|Keine TCP-Verbindung mit {1} (Status: {2}).|Sin enlace TCP con {1} (estado: {2}).
+Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.|De gateway antwoordt maar weigert: TCP-server uitgeschakeld in het beheer, of een andere poort.|The gateway answers but refuses: TCP server disabled in its admin page, or another port.|Das Gateway antwortet, lehnt aber ab: TCP-Server in der Verwaltung deaktiviert oder anderer Port.|La pasarela responde pero rechaza: servidor TCP desactivado en su administración, u otro puerto.
+Délai dépassé : le téléphone n'est pas sur le Wi-Fi du boîtier / mauvaise adresse IP.|Time-out: de telefoon zit niet op de wifi van de gateway / verkeerd IP-adres.|Timed out: the phone is not on the gateway's Wi-Fi / wrong IP address.|Zeitüberschreitung: Das Telefon ist nicht im WLAN des Gateways / falsche IP-Adresse.|Tiempo agotado: el teléfono no está en el wifi de la pasarela / dirección IP errónea.
+Réseau inaccessible : rejoins le Wi-Fi du boîtier (désactive les données mobiles) ou vérifie l'IP.|Netwerk onbereikbaar: verbind met de wifi van de gateway (zet mobiele data uit) of controleer het IP-adres.|Network unreachable: join the gateway's Wi-Fi (turn mobile data off) or check the IP address.|Netzwerk nicht erreichbar: mit dem WLAN des Gateways verbinden (mobile Daten aus) oder IP prüfen.|Red inaccesible: conéctate al wifi de la pasarela (desactiva los datos móviles) o comprueba la IP.
+Vérifie le Wi-Fi du boîtier, l'adresse IP, le port, puis « Tester le YDWG ».|Controleer de wifi van de gateway, het IP-adres en de poort, en dan “YDWG testen”.|Check the gateway's Wi-Fi, IP address and port, then “Test the YDWG”.|WLAN des Gateways, IP-Adresse und Port prüfen, dann „YDWG testen“.|Comprueba el wifi de la pasarela, la IP y el puerto, y luego «Probar el YDWG».
+TCP ouvert depuis {1} s mais 0 octet reçu. Le boîtier ne diffuse rien : bus NMEA 2000 muet (réseau non alimenté en 12 V, aucun appareil émetteur, câble/branchement du boîtier), ou serveur du boîtier réglé sur un autre protocole/port, ou une autre appli déjà connectée.|TCP al {1} s open maar 0 bytes ontvangen. De gateway zendt niets: stille NMEA 2000-bus (geen 12 V, geen zendend toestel, kabel/aansluiting), of server op een ander protocol/poort, of al een andere app verbonden.|TCP open for {1} s but 0 bytes received. The gateway sends nothing: silent NMEA 2000 bus (no 12 V power, no transmitting device, cabling), or gateway server set to another protocol/port, or another app already connected.|TCP seit {1} s offen, aber 0 Byte empfangen. Das Gateway sendet nichts: stummer NMEA-2000-Bus (keine 12 V, kein sendendes Gerät, Kabel/Anschluss), Server auf anderem Protokoll/Port oder bereits eine andere App verbunden.|TCP abierto desde hace {1} s pero 0 bytes recibidos. La pasarela no emite nada: bus NMEA 2000 mudo (sin 12 V, ningún equipo emisor, cableado), servidor en otro protocolo/puerto u otra app ya conectada.
+{1} octets reçus mais aucune ligne : flux binaire (protocole Actisense/NMEA2000 binaire ?). Dans l'admin du boîtier, mets le serveur en protocole « RAW ».|{1} bytes ontvangen maar geen enkele regel: binaire stroom (binair Actisense/NMEA2000-protocol?). Zet de server in het beheer van de gateway op “RAW”.|{1} bytes received but no line: binary stream (binary Actisense/NMEA2000 protocol?). In the gateway admin page, set the server to “RAW”.|{1} Byte empfangen, aber keine Zeile: binärer Strom (binäres Actisense/NMEA2000-Protokoll?). In der Gateway-Verwaltung den Server auf „RAW“ stellen.|{1} bytes recibidos pero ninguna línea: flujo binario (¿protocolo binario Actisense/NMEA2000?). En la administración de la pasarela, pon el servidor en «RAW».
+Seulement des trames émises (T), aucune trame reçue (R) : le bus est muet.|Alleen verzonden frames (T), geen ontvangen (R): de bus is stil.|Only transmitted frames (T), no received frame (R): the bus is silent.|Nur gesendete Telegramme (T), kein empfangenes (R): Der Bus ist stumm.|Solo tramas emitidas (T), ninguna recibida (R): el bus está mudo.
+Le boîtier envoie du NMEA 0183 ($…) et non du RAW. Change le protocole du serveur sur « RAW ».|De gateway stuurt NMEA 0183 ($…) en geen RAW. Zet het serverprotocol op “RAW”.|The gateway sends NMEA 0183 ($…), not RAW. Change the server protocol to “RAW”.|Das Gateway sendet NMEA 0183 ($…) statt RAW. Serverprotokoll auf „RAW“ stellen.|La pasarela envía NMEA 0183 ($…) y no RAW. Cambia el protocolo del servidor a «RAW».
+Format Actisense ASCII (A…) reçu : pas encore géré. Mets le serveur en « RAW ».|Actisense ASCII-formaat (A…) ontvangen: nog niet ondersteund. Zet de server op “RAW”.|Actisense ASCII format (A…) received: not supported yet. Set the server to “RAW”.|Actisense-ASCII-Format (A…) empfangen: noch nicht unterstützt. Server auf „RAW“ stellen.|Recibido formato Actisense ASCII (A…): aún no admitido. Pon el servidor en «RAW».
+Octets non texte reçus : mauvais protocole. Mets le serveur en « RAW ».|Niet-tekstbytes ontvangen: verkeerd protocol. Zet de server op “RAW”.|Non-text bytes received: wrong protocol. Set the server to “RAW”.|Nicht-Text-Bytes empfangen: falsches Protokoll. Server auf „RAW“ stellen.|Recibidos bytes que no son texto: protocolo erróneo. Pon el servidor en «RAW».
+{1} lignes reçues mais aucune ne ressemble à du RAW (voir « Flux brut » ci-dessous).|{1} regels ontvangen maar geen enkele lijkt op RAW (zie “Ruwe stroom” hieronder).|{1} lines received but none looks like RAW (see “Raw stream” below).|{1} Zeilen empfangen, aber keine sieht nach RAW aus (siehe „Rohdaten“ unten).|{1} líneas recibidas pero ninguna parece RAW (ver «Flujo bruto» abajo).
+{1} trames RAW reçues, {2} PGN différents.|{1} RAW-frames ontvangen, {2} verschillende PGN's.|{1} RAW frames received, {2} different PGNs.|{1} RAW-Telegramme empfangen, {2} verschiedene PGN.|{1} tramas RAW recibidas, {2} PGN distintos.
+Aucun PGN décodé par l'appli (vitesse, vent, profondeur, cap, position…). Les PGN reçus sont listés ci-dessous : à me communiquer.|De app decodeert geen enkele PGN (snelheid, wind, diepte, koers, positie…). De ontvangen PGN's staan hieronder: stuur ze door.|The app decodes none of these PGNs (speed, wind, depth, heading, position…). The received PGNs are listed below: please report them.|Die App dekodiert keine dieser PGN (Fahrt, Wind, Tiefe, Kurs, Position…). Die empfangenen PGN stehen unten: bitte melden.|La app no decodifica ningún PGN (velocidad, viento, profundidad, rumbo, posición…). Los PGN recibidos figuran abajo: comunícalos.
+PGN décodés : {1}|Gedecodeerde PGN's: {1}|Decoded PGNs: {1}|Dekodierte PGN: {1}|PGN decodificados: {1}
+Dernière donnée il y a {1} s : flux interrompu.|Laatste gegeven {1} s geleden: stroom onderbroken.|Last data {1} s ago: stream interrupted.|Letzte Daten vor {1} s: Datenstrom unterbrochen.|Último dato hace {1} s: flujo interrumpido.
+{1} trame(s) de test injectée(s) : si « 12,3 m » s'affiche en profondeur, le décodage et l'affichage de l'appli fonctionnent, le problème vient donc de la liaison ou du boîtier.|{1} testframe(s) ingevoerd: als bij diepte “12,3 m” verschijnt, werken decodering en weergave van de app; het probleem zit dus in de verbinding of de gateway.|{1} test frame(s) injected: if “12,3 m” shows as depth, the app's decoding and display work, so the problem is in the link or the gateway.|{1} Testtelegramm(e) eingespielt: Erscheint „12,3 m“ als Tiefe, funktionieren Dekodierung und Anzeige; das Problem liegt also an der Verbindung oder am Gateway.|{1} trama(s) de prueba inyectada(s): si aparece «12,3 m» como profundidad, la decodificación y la pantalla funcionan; el problema está en el enlace o en la pasarela.
+trame de test injectée (profondeur 12,3 m)|testframe ingevoerd (diepte 12,3 m)|test frame injected (depth 12.3 m)|Testtelegramm eingespielt (Tiefe 12,3 m)|trama de prueba inyectada (profundidad 12,3 m)
+Vent (PGN 130306) : aucune trame reçue.|Wind (PGN 130306): geen frame ontvangen.|Wind (PGN 130306): no frame received.|Wind (PGN 130306): kein Telegramm empfangen.|Viento (PGN 130306): ninguna trama recibida.
+Vent (PGN 130306, trame n°{1}, il y a {2} s) : octets|Wind (PGN 130306, frame nr. {1}, {2} s geleden): bytes|Wind (PGN 130306, frame no. {1}, {2} s ago): bytes|Wind (PGN 130306, Telegramm Nr. {1}, vor {2} s): Bytes|Viento (PGN 130306, trama n.º {1}, hace {2} s): bytes
+vrai/nord (sol)|waar/noord (grond)|true/north (ground)|wahr/Nord (Grund)|verdadero/norte (fondo)
+vrai (surface)|waar (water)|true (water)|wahr (Wasser)|verdadero (superficie)
+vrai (bateau)|waar (boot)|true (boat)|wahr (Boot)|verdadero (barco)
+erreur|fout|error|Fehler|error
+Valeurs affichées par l'appli|Waarden die de app toont|Values shown by the app|Von der App angezeigte Werte|Valores mostrados por la app
+État|Status|State|Status|Estado
+{1} octets ({2} o/s)|{1} bytes ({2} B/s)|{1} bytes ({2} B/s)|{1} Byte ({2} B/s)|{1} bytes ({2} B/s)
+{1} lignes|{1} regels|{1} lines|{1} Zeilen|{1} líneas
+binaire {1}|binair {1}|binary {1}|binär {1}|binario {1}
+autres {1}|overige {1}|other {1}|sonstige {1}|otros {1}
+dernière donnée|laatste gegeven|last data|letzte Daten|último dato
+jamais|nooit|never|nie|nunca
+Injecter une trame test|Testframe invoeren|Inject a test frame|Testtelegramm einspielen|Inyectar una trama de prueba
+Copier le rapport|Rapport kopiëren|Copy the report|Bericht kopieren|Copiar el informe
+PGN reçus|Ontvangen PGN's|Received PGNs|Empfangene PGN|PGN recibidos
+Aucun PGN reçu.|Geen PGN ontvangen.|No PGN received.|Keine PGN empfangen.|Ningún PGN recibido.
+Historique de connexion|Verbindingsgeschiedenis|Connection history|Verbindungsverlauf|Historial de conexión
+Flux brut (derniers messages)|Ruwe stroom (laatste berichten)|Raw stream (latest messages)|Rohdaten (letzte Meldungen)|Flujo bruto (últimos mensajes)
+(rien reçu)|(niets ontvangen)|(nothing received)|(nichts empfangen)|(nada recibido)
+décodé|gedecodeerd|decoded|dekodiert|decodificado
+non décodé|niet gedecodeerd|not decoded|nicht dekodiert|no decodificado
+Gouvernail|Roer|Rudder|Ruder|Timón
+Assiette|Stand (rol/trim)|Attitude|Lage|Actitud
+Moteur rapide|Motor (snel)|Engine, rapid|Motor (schnell)|Motor (rápido)
+Moteur dyn.|Motor dyn.|Engine, dynamic|Motor dyn.|Motor din.
+Niveau réservoir|Tankniveau|Tank level|Tankfüllstand|Nivel de depósito
+Batterie DC|DC-accu|DC battery|DC-Batterie|Batería CC
+Position rapide|Positie (snel)|Position, rapid|Position (schnell)|Posición (rápida)
+GNSS (position)|GNSS (positie)|GNSS (position)|GNSS (Position)|GNSS (posición)
+Heure/date|Tijd/datum|Time/date|Zeit/Datum|Hora/fecha
+Écart route|Koersafwijking|Cross-track error|Kursabweichung|Error transversal
 pointillés bleus = routage prévu|blauwe stippellijn = geplande route|blue dashes = planned routing|blau gestrichelt = geplantes Routing|trazos azules = ruta prevista
 Glisser pour déplacer, +/− ou pincer pour zoomer.|Slepen om te verschuiven, +/− of knijpen om te zoomen.|Drag to move, +/− or pinch to zoom.|Ziehen zum Verschieben, +/− oder Pinch zum Zoomen.|Arrastra para mover, +/− o pellizca para ampliar.
 Pas de trace à afficher|Geen track om te tonen|No track to display|Keine Spur anzuzeigen|Sin traza que mostrar
@@ -7099,6 +7245,8 @@ Le téléchargement de cartes hors ligne est désactivé dans la démo du site.|
   return{NAMES,get lang(){return lang},setLang,tr,start,LOC:()=>LOCS[lang]};
 })();
 const tr=I18N.tr,LOC=()=>I18N.LOC();
+/* phrase à valeurs : TF('… {1} …',v) ; les libellés français servent de clés du dictionnaire */
+const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(fr));
 
 (()=>{const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return ft.call(this,typeof t==='string'?tr(t):t,...r)}})();
 </script>
@@ -7713,45 +7861,45 @@ function ydIngest(txt){
 }
 function ydInject(){   // trame de test : profondeur 12,3 m (PGN 128267) → vérifie décodage + affichage sans boîtier
   const before=YDS.frames;parseRawLines('00:00:00.000 R 0DF50B23 01 CE 04 00 00 00 00 FF\n');YDS.frames=before;YDX.inj++;onBoatData();
-  ydEv('trame de test injectée (profondeur 12,3 m)');
+  ydEv(tr('trame de test injectée (profondeur 12,3 m)'));
 }
 function ydVerdict(){
   const V=[],now=Date.now(),conn=YDS.st==='connected',last=YDX.ev.length?YDX.ev[YDX.ev.length-1]:'';
   const lastDis=[...YDX.ev].reverse().find(x=>/disconnected/.test(x))||'';
-  if(!BOATLINK)V.push('ℹ️ Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.');
-  if(cfg.src!=='ydwg')V.push('ℹ️ La source de données choisie n\'est pas « YDWG-02 direct » (actuellement : '+(cfg.src||'—')+').');
+  if(!BOATLINK)V.push('ℹ️ '+tr('Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.'));
+  if(cfg.src!=='ydwg')V.push('ℹ️ '+TF('La source de données choisie n\'est pas « YDWG-02 direct » (actuellement : {1}).',cfg.src||'—'));
   if(BOATLINK&&cfg.src==='ydwg'){
     if(!conn){
-      V.push('❌ Pas de liaison TCP avec '+(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456)+' (état : '+(YDS.st||'—')+').');
-      if(/refused|ECONNREFUSED/i.test(lastDis+last))V.push('→ Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.');
-      else if(/timed out|timeout|SocketTimeout/i.test(lastDis+last))V.push('→ Délai dépassé : le téléphone n\'est pas sur le Wi-Fi du boîtier / mauvaise adresse IP.');
-      else if(/unreachable|No route|UnknownHost/i.test(lastDis+last))V.push('→ Réseau inaccessible : rejoins le Wi-Fi du boîtier (désactive les données mobiles) ou vérifie l\'IP.');
-      else V.push('→ Vérifie le Wi-Fi du boîtier, l\'adresse IP, le port, puis « Tester le YDWG ».');
+      V.push('❌ '+TF('Pas de liaison TCP avec {1} (état : {2}).',(cfg.ydHost||'192.168.4.1')+':'+(+cfg.ydPort||1456),YDS.st||'—'));
+      if(/refused|ECONNREFUSED/i.test(lastDis+last))V.push('→ '+tr('Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.'));
+      else if(/timed out|timeout|SocketTimeout/i.test(lastDis+last))V.push('→ '+tr('Délai dépassé : le téléphone n\'est pas sur le Wi-Fi du boîtier / mauvaise adresse IP.'));
+      else if(/unreachable|No route|UnknownHost/i.test(lastDis+last))V.push('→ '+tr('Réseau inaccessible : rejoins le Wi-Fi du boîtier (désactive les données mobiles) ou vérifie l\'IP.'));
+      else V.push('→ '+tr('Vérifie le Wi-Fi du boîtier, l\'adresse IP, le port, puis « Tester le YDWG ».'));
     }else{
       const up=Math.round((now-(YDS.since||now))/1000);
-      if(YDX.nbytes===0&&YDX.lines===0)V.push('⚠️ TCP ouvert depuis '+up+' s mais 0 octet reçu. Le boîtier ne diffuse rien : bus NMEA 2000 muet (réseau non alimenté en 12 V, aucun appareil émetteur, câble/branchement du boîtier), ou serveur du boîtier réglé sur un autre protocole/port, ou une autre appli déjà connectée.');
-      else if(YDX.nbytes>0&&YDX.lines===0)V.push('⚠️ '+YDX.nbytes+' octets reçus mais aucune ligne : flux binaire (protocole Actisense/NMEA2000 binaire ?). Dans l\'admin du boîtier, mets le serveur en protocole « RAW ».');
-      else if(YDX.r===0&&YDX.t>0)V.push('⚠️ Seulement des trames émises (T), aucune trame reçue (R) : le bus est muet.');
-      else if(YDX.r===0&&YDX.n0183>0)V.push('⚠️ Le boîtier envoie du NMEA 0183 ($…) et non du RAW. Change le protocole du serveur sur « RAW ».');
-      else if(YDX.r===0&&YDX.act>0)V.push('⚠️ Format Actisense ASCII (A…) reçu : pas encore géré. Mets le serveur en « RAW ».');
-      else if(YDX.r===0&&YDX.bin>0)V.push('⚠️ Octets non texte reçus : mauvais protocole. Mets le serveur en « RAW ».');
-      else if(YDX.r===0)V.push('⚠️ '+YDX.lines+' lignes reçues mais aucune ne ressemble à du RAW (voir « Flux brut » ci-dessous).');
+      if(YDX.nbytes===0&&YDX.lines===0)V.push('⚠️ '+TF('TCP ouvert depuis {1} s mais 0 octet reçu. Le boîtier ne diffuse rien : bus NMEA 2000 muet (réseau non alimenté en 12 V, aucun appareil émetteur, câble/branchement du boîtier), ou serveur du boîtier réglé sur un autre protocole/port, ou une autre appli déjà connectée.',up));
+      else if(YDX.nbytes>0&&YDX.lines===0)V.push('⚠️ '+TF('{1} octets reçus mais aucune ligne : flux binaire (protocole Actisense/NMEA2000 binaire ?). Dans l\'admin du boîtier, mets le serveur en protocole « RAW ».',YDX.nbytes));
+      else if(YDX.r===0&&YDX.t>0)V.push('⚠️ '+tr('Seulement des trames émises (T), aucune trame reçue (R) : le bus est muet.'));
+      else if(YDX.r===0&&YDX.n0183>0)V.push('⚠️ '+tr('Le boîtier envoie du NMEA 0183 ($…) et non du RAW. Change le protocole du serveur sur « RAW ».'));
+      else if(YDX.r===0&&YDX.act>0)V.push('⚠️ '+tr('Format Actisense ASCII (A…) reçu : pas encore géré. Mets le serveur en « RAW ».'));
+      else if(YDX.r===0&&YDX.bin>0)V.push('⚠️ '+tr('Octets non texte reçus : mauvais protocole. Mets le serveur en « RAW ».'));
+      else if(YDX.r===0)V.push('⚠️ '+TF('{1} lignes reçues mais aucune ne ressemble à du RAW (voir « Flux brut » ci-dessous).',YDX.lines));
       else{
         const ids=Object.keys(YDX.pgn).map(Number),dec=ids.filter(p=>N2K_SINGLE.has(p)||N2K_FAST.has(p));
-        V.push('✅ '+YDX.r+' trames RAW reçues, '+ids.length+' PGN différents.');
-        if(!dec.length)V.push('⚠️ Aucun PGN décodé par l\'appli (vitesse, vent, profondeur, cap, position…). Les PGN reçus sont listés ci-dessous : à me communiquer.');
-        else V.push('✅ PGN décodés : '+dec.map(p=>p+(YD_PGN[p]?' '+YD_PGN[p]:'')).join(', '));
-        const age=Math.round((now-YDS.last)/1000);if(age>10)V.push('⚠️ Dernière donnée il y a '+age+' s : flux interrompu.');
+        V.push('✅ '+TF('{1} trames RAW reçues, {2} PGN différents.',YDX.r,ids.length));
+        if(!dec.length)V.push('⚠️ '+tr('Aucun PGN décodé par l\'appli (vitesse, vent, profondeur, cap, position…). Les PGN reçus sont listés ci-dessous : à me communiquer.'));
+        else V.push('✅ '+TF('PGN décodés : {1}',dec.map(p=>p+(YD_PGN[p]?' '+tr(YD_PGN[p]):'')).join(', ')));
+        const age=Math.round((now-YDS.last)/1000);if(age>10)V.push('⚠️ '+TF('Dernière donnée il y a {1} s : flux interrompu.',age));
       }
     }
   }
-  if(YDX.inj)V.push('ℹ️ '+YDX.inj+' trame(s) de test injectée(s) : si « 12,3 m » s\'affiche en profondeur, le décodage et l\'affichage de l\'appli fonctionnent, le problème vient donc de la liaison ou du boîtier.');
+  if(YDX.inj)V.push('ℹ️ '+TF('{1} trame(s) de test injectée(s) : si « 12,3 m » s\'affiche en profondeur, le décodage et l\'affichage de l\'appli fonctionnent, le problème vient donc de la liaison ou du boîtier.',YDX.inj));
   return V;
 }
 function ydWindTxt(){
-  const w=YDX.wind;if(!w)return 'Vent (PGN 130306) : aucune trame reçue.';
-  const b=w.b,sp=nU16(b,1),an=nU16(b,3),ref=b[5]&7,R=['vrai/nord (sol)','magnétique','apparent','vrai (surface)','vrai (bateau)','erreur','—','—'][ref];
-  return 'Vent (PGN 130306, trame n°'+w.n+', il y a '+Math.round((Date.now()-w.t)/1000)+' s) : octets '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ')+' → vitesse '+(sp==null?'n/d':(sp*0.01).toFixed(2)+' m/s = '+(sp*0.01*MS2KN).toFixed(1)+' nds')+' · angle '+(an==null?'n/d':(an*1e-4*180/Math.PI).toFixed(0)+'°')+' · référence '+ref+' ('+R+')'+'\nValeurs affichées par l\'appli : AWS '+(D.aws==null?'—':D.aws.toFixed(1))+' nds, TWS '+(D.tws==null?'—':D.tws.toFixed(1))+' nds (source TWS : '+(SRC.tws||'—')+')';
+  const w=YDX.wind;if(!w)return tr('Vent (PGN 130306) : aucune trame reçue.');
+  const b=w.b,sp=nU16(b,1),an=nU16(b,3),ref=b[5]&7,R=tr(['vrai/nord (sol)','magnétique','apparent','vrai (surface)','vrai (bateau)','erreur','—','—'][ref]);
+  return TF('Vent (PGN 130306, trame n°{1}, il y a {2} s) : octets',w.n,Math.round((Date.now()-w.t)/1000))+' '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ')+' → '+tr('vitesse')+' '+(sp==null?'n/d':(sp*0.01).toFixed(2)+' m/s = '+(sp*0.01*MS2KN).toFixed(1)+' nds')+' · '+tr('angle')+' '+(an==null?'n/d':(an*1e-4*180/Math.PI).toFixed(0)+'°')+' · '+tr('référence')+' '+ref+' ('+R+')'+'\n'+tr('Valeurs affichées par l\'appli')+' : AWS '+(D.aws==null?'—':D.aws.toFixed(1))+' nds, TWS '+(D.tws==null?'—':D.tws.toFixed(1))+' nds (source TWS : '+(SRC.tws||'—')+')';
 }
 function ydReport(){
   const now=Date.now(),R=[];
@@ -7793,7 +7941,7 @@ function ydReport(){
       if(!document.body.contains(m))return;
       const now=Date.now();if(now-lastT>=900){rate=Math.max(0,(YDX.nbytes-lastB)/((now-lastT)/1000));lastB=YDX.nbytes;lastT=now}
       q('#ydkV').textContent=ydVerdict().join('\n');
-      q('#ydkS').textContent='État '+(YDS.st||'—')+' · '+YDX.nbytes+' octets ('+Math.round(rate)+' o/s) · '+YDX.lines+' lignes · RAW R '+YDX.r+' / T '+YDX.t+' · 0183 '+YDX.n0183+' · Actisense '+YDX.act+' · binaire '+YDX.bin+' · autres '+YDX.other+' · dernière donnée '+(YDS.last?Math.round((now-YDS.last)/1000)+' s':'jamais');
+      q('#ydkS').textContent=tr('État')+' '+(YDS.st||'—')+' · '+TF('{1} octets ({2} o/s)',YDX.nbytes,Math.round(rate))+' · '+TF('{1} lignes',YDX.lines)+' · RAW R '+YDX.r+' / T '+YDX.t+' · 0183 '+YDX.n0183+' · Actisense '+YDX.act+' · '+TF('binaire {1}',YDX.bin)+' · '+TF('autres {1}',YDX.other)+' · '+tr('dernière donnée')+' '+(YDS.last?Math.round((now-YDS.last)/1000)+' s':tr('jamais'));
       const ids=Object.keys(YDX.pgn).map(Number).sort((a,b)=>YDX.pgn[b].n-YDX.pgn[a].n);
       q('#ydkP').innerHTML=ids.length?'<table style="width:100%;border-collapse:collapse">'+ids.slice(0,40).map(p=>{const o=YDX.pgn[p],d=N2K_SINGLE.has(p)||N2K_FAST.has(p);return `<tr><td>${p}</td><td>${YD_PGN[p]||'?'}</td><td style="text-align:right">${o.n}</td><td style="text-align:right">${Math.round((now-o.last)/1000)} s</td><td style="text-align:right;color:var(${d?'--ok,#4caf80':'--warn,#e8742a'})">${d?'décodé':'non décodé'}</td></tr>`}).join('')+'</table>':'<span class="muted">Aucun PGN reçu.</span>';
       q('#ydkW').textContent=ydWindTxt();
@@ -8246,8 +8394,8 @@ function mkWind(root){
    <g class="dNoGo"></g>${BOATW}${WINW(80)}${WINW(172)}<g class="dRing cl-only">${staticFace()}</g><g class="rl-only">${rlWindFace()}</g><path d="M150 14 l-9 -14 h18 z" fill="var(--acc)" style="filter:url(#fDrop)"/>
    <defs><linearGradient id="gAwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".35" stop-color="var(--wind)"/><stop offset="1" stop-color="#14527f"/></linearGradient>
      <linearGradient id="gTwR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe6ea"/><stop offset="1" stop-color="#8d9aa3"/></linearGradient></defs>
-   <g class="dAw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 64 Q150 66 148.4 64 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 62" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px" data-cy="48">A</text></g>${rlBlade(14,13,'--dl-a1','--dl-a2',34,'--dl-ab','--dl-at',38,66)}</g>
-   <g class="dTw needle" opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 66 Q150 68 148.6 66 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 62" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(36,9,'--dl-t1','--dl-t2',56,'--dl-tb','--dl-tt',52,66)}</g>
+   <g class="dAw needle" data-notr opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M139 26 Q150 17 161 26 L151.6 64 Q150 66 148.4 64 Z" fill="url(#gAwR)" stroke="#0e3a5c" stroke-opacity=".75" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M142.5 27 L149 62" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/><text class="dAwL lt" x="150" y="52" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0e3a5c;stroke-width:2px" data-cy="48">A</text></g>${rlBlade(14,13,'--dl-a1','--dl-a2',34,'--dl-ab','--dl-at',38,66)}</g>
+   <g class="dTw needle" data-notr opacity="0"><g class="cl-only"><g style="filter:url(#fDrop)"><path d="M140 27 Q150 19 160 27 L151.4 66 Q150 68 148.6 66 Z" fill="url(#gTwR)" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></g><path d="M143.5 28 L149 62" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/><text class="dTwL lt" x="150" y="50" text-anchor="middle" style="font-family:var(--num);font-size:15px;font-weight:800;fill:var(--tx)" data-cy="46">V</text></g>${rlBlade(36,9,'--dl-t1','--dl-t2',56,'--dl-tb','--dl-tt',52,66)}</g>
    <text x="104" y="139" text-anchor="middle" class="wLab hlA">apparent</text><text class="wVal dAsv" x="104" y="163" text-anchor="middle">--</text><text x="104" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
    <text x="196" y="139" text-anchor="middle" class="wLab hlV">vrai</text><text class="wVal dTsv" x="196" y="163" text-anchor="middle">--</text><text x="196" y="174.5" text-anchor="middle" class="wUn">nœuds</text>
    <g class="dSideA"><text class="dlab" x="338" y="8" text-anchor="end" style="font-size:12px">apparent</text><text class="dAv" x="338" y="31" text-anchor="end" style="font-family:var(--num);font-size:26px;font-weight:600;fill:var(--mut)">--</text><text class="dAs" x="338" y="44" text-anchor="end" style="font-size:11px;font-weight:600">&#8203;</text></g>
@@ -9164,7 +9312,7 @@ function alCheck(){
   vis.forEach(c=>{if(!AL.shown[c.id]){AL.shown[c.id]=1;if(!aisId(c.id)||aisC('aisSnd')||c.id[0]==='s'){hap('strong',[200,100,200,100,400]);alBeep()}}});
   Object.keys(AL.shown).forEach(id=>{if(!AL.act[id])delete AL.shown[id]});
   bar.classList.toggle('hide',!vis.length);
-  bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(c.msg)}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence ${aisId(c.id)?aisC('aisSnz'):30} min</button></div>`).join('');
+  bar.innerHTML=vis.map(c=>`<div class="card" style="padding:10px 12px;border-color:var(--bad);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><b style="color:var(--bad);font-size:14px">⚠ ${esc(tr(c.msg))}</b><button type="button" data-al="${esc(c.id)}" style="flex:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:12px">Silence ${aisId(c.id)?aisC('aisSnz'):30} min</button></div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-al]');if(b){AL.snz[b.dataset.al]=Date.now()+(aisId(b.dataset.al)?aisC('aisSnz'):30)*60e3;delete AL.shown[b.dataset.al];alCheck()}});
 /* Fluidité : rythme des cadrans, de la carte en suivi et des alarmes (Réglages › Langue et apparence) */
@@ -9788,6 +9936,7 @@ const FXVEC={wind:1,gust:1,waves:1,swell:1,cur:1};   // couches qui ont une dire
 const FXSPEED={wind:m=>1+0.16*m,gust:m=>1+0.14*m,waves:m=>1+1*m,swell:m=>1+1*m,cur:m=>1+1.8*m};   // pixels par image à 30 images/s
 const FXB=[[142,162,176],[111,179,214],[58,154,217],[47,177,196],[47,191,143],[127,200,62],[195,207,42],[240,196,49],[242,155,44],[238,106,42],[224,57,43],[194,31,90],[141,31,156]];   // échelle Beaufort 0 à 12
 const fxTheme=()=>document.documentElement.dataset.theme||'night';
+const fxNarrow=()=>{try{return matchMedia('(max-width:599px), (max-height:499px)').matches}catch(e){return false}};
 const fxReduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function fxModeEff(){
   if(fxReduced())return'arrows';
@@ -9911,6 +10060,7 @@ function fxBase(g,W,H,ox,oy,z){   // aplat, flèches ou valeurs, isobares, lége
   }
   g.textAlign='left';
   /* légende : échelle, source, âge (placée au-dessus de la ligne d'état de la carte) */
+  if(fxNarrow()){fxLegendSmall(g,L,P);fxBoat(g,ox,oy,z);return}
   const bw=236,bh=82,lx=W-bw-8,ly=H-bh-(W<600?64:52),bf=L==='wind'||L==='gust';
   g.fillStyle=P.bg;g.fillRect(lx,ly,bw,bh);g.font='bold 11px system-ui';g.fillStyle=P.tx;
   g.fillText(tr(FXNAME[L])+' ('+tr(FXUNIT[L])+')'+(bf?' · Beaufort':''),lx+8,ly+14);
@@ -9925,6 +10075,27 @@ function fxBase(g,W,H,ox,oy,z){   // aplat, flèches ou valeurs, isobares, lége
   g.fillStyle=old||LAST.offline?(fxTheme()==='red'?P.tx:'#ff8a7a'):P.tx;
   g.fillText((m&&m.lbl?String(m.lbl).replace(/ \(.*$/,'')+' · ':'')+(age?tr(age):'')+(LAST.offline?' · '+tr('HORS LIGNE'):old?' · '+tr('PÉRIMÉ'):''),lx+8,ly+76);
   fxBoat(g,ox,oy,z);
+}
+/* téléphone : légende réduite en haut à gauche, sous les pastilles, pour laisser le bas au panneau ; l'attribution Open-Meteo y reste */
+function fxLegendSmall(g,L,P){
+  const tl=$('#mapTL'),ov=$('#mapOv'),cd=$('#fxCard'),bf=L==='wind'||L==='gust',w=188,sw=(w-12)/13;
+  let x=8,y=8;   // apparence classique : #mapOv suit la carte, la légende reste donc dans le coin
+  if(ov&&getComputedStyle(ov).position==='absolute'){
+    if(tl&&tl.offsetHeight)y=ov.offsetTop+tl.offsetTop+tl.offsetHeight+6;
+    if(cd.offsetHeight&&ov.offsetTop+cd.offsetTop<y+50)x=ov.offsetLeft+cd.offsetLeft+cd.offsetWidth+6;   // panneau en haut (paysage) : à côté de lui
+  }
+  g.fillStyle=P.bg;g.fillRect(x,y,w,50);g.textAlign='left';
+  const m=LAST.meta,age=fxAge(),old=LAST.at&&Date.now()-LAST.at>WXSRC.STALE_H*3600e3,st=(age?tr(age):'')+(LAST.offline?' · '+tr('HORS LIGNE'):old?' · '+tr('PÉRIMÉ'):'');
+  g.font='9px system-ui';const sm=g.measureText(st).width;g.font='bold 10px system-ui';
+  let t=tr(FXNAME[L])+' ('+tr(FXUNIT[L])+')';if(bf&&g.measureText(t+' · Beaufort').width+sm+18<w)t+=' · Beaufort';
+  g.fillStyle=P.tx;g.fillText(t,x+6,y+12);
+  g.font='9px system-ui';g.textAlign='right';g.fillStyle=old||LAST.offline?(fxTheme()==='red'?P.tx:fxTheme()==='day'?'#b3261e':'#ff8a7a'):P.tx;g.fillText(st,x+w-6,y+12);
+  g.textAlign='left';
+  if(bf){for(let n=0;n<13;n++){g.fillStyle=fxColor('wind',n===0?0:BFT[n-1],1);g.fillRect(x+6+n*sw,y+17,sw-1,7)}
+    g.fillStyle=P.tx;g.textAlign='center';for(let n=1;n<=11;n+=2)g.fillText(BFT[n-1],x+6+n*sw+sw/2,y+34)}
+  else{const[lo,hi]=FXRANGE[L];if(L!=='pres'){const gr=g.createLinearGradient(x+6,0,x+w-6,0);for(let k=0;k<=4;k++)gr.addColorStop(k/4,fxColor(L,lo+(hi-lo)*k/4,1));g.fillStyle=gr;g.fillRect(x+6,y+17,w-12,7)}
+    g.fillStyle=P.tx;g.fillText(L==='pres'?tr('isobares tous les')+' '+(fxIso.st||2)+' hPa':lo,x+6,y+34);if(L!=='pres'){g.textAlign='right';g.fillText(hi+'+',x+w-6,y+34)}}
+  g.textAlign='left';g.fillStyle=P.tx;g.fillText(m&&m.prov==='openmeteo'?'© Open-Meteo.com · CC BY 4.0':m?wxsrcName(m):'',x+6,y+45);
 }
 function fxPauseWhy(){
   if(FX.layer==='none')return'none';
@@ -9965,10 +10136,11 @@ function fxLoop(ts){
 function fxStart(){if(!FX.raf)FX.raf=requestAnimationFrame(fxLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fxStart()});
 setInterval(()=>{if(FX.layer!=='none'&&!FX.raf&&!fxPauseWhy())fxStart()},3000);   // reprise après la veille au mouillage ou un changement d'onglet
-function fxMiniUp(){const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
+function fxMiniUp(){$('#mapStage').classList.toggle('fxon',FX.layer!=='none'&&!!LAST);const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
   if(on)m.textContent=({wind:'🌬',gust:'💨',waves:'🌊',swell:'🌊',cur:'↗',pres:'🧭'}[FX.layer]||'')+' '+fmtDT(LAST.t0+FX.t*3600000).slice(0,16)+' (+'+FX.t+' h)';
   const b=$('#mWx');b.style.outline=FX.layer!=='none'?'2px solid var(--acc)':'';b.setAttribute('aria-pressed',!$('#fxCard').classList.contains('hide'))}
-$('#mWx').onclick=()=>{rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.toggle('hide');fxMiniUp();mapNameUp()};
+$('#mWx').onclick=()=>{rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.toggle('hide');fxMiniUp();mapNameUp();scheduleDraw()};
+$('#fxMore').onclick=()=>{$('#fxMore').setAttribute('aria-expanded',$('#fxCard').classList.toggle('more'))};
 /* temps commun avec l'onglet Météo (zone affichée seulement) */
 function fxSyncFromWx(){
   if(!LAST||!LAST.zone)return;const mx=fxMax();
@@ -9981,12 +10153,13 @@ function updFxLbl(){
   try{depWxMapUI()}catch(e){}
   const mx=fxMax();$('#fxT').max=mx;if(FX.t>mx){FX.t=mx;$('#fxT').value=mx}
   const e=$('#fxLbl'),sr=$('#fxSrc');
+  $('#fxCard').classList.toggle('need',!LAST&&!FX.zone);
   if(!LAST){e.textContent=FX.zone?'Chargement de la météo de la zone…':"Calcule d'abord un routage (onglet Routage), ou active « Météo de la zone affichée ».";if(sr)sr.textContent='';return}
   let m='';
   if((FX.layer==='waves'||FX.layer==='swell')&&!LAST.wave)m=' · pas de données de vagues/houle : choisis un modèle de vagues dans Routage';
   if(FX.layer==='cur'&&!LAST.cur)m=' · pas de données de courant : coche « Courants » dans Routage';
   if(FX.layer==='pres'&&!(LAST.meta&&LAST.meta.prov==='openmeteo'))m=' · pression disponible seulement avec la source Open-Meteo';
-  e.textContent=(FX.layer==='none'?'Choisis une couche. ':'')+fmtDT(LAST.t0+FX.t*3600000)+' (départ +'+FX.t+' h)'+m;
+  e.textContent=(FX.layer==='none'?'Choisis une couche. ':'')+fmtDT(LAST.t0+FX.t*3600000)+' ('+tr('départ +'+FX.t+' h')+')'+m;
   if(sr){const mt=LAST.meta,ag=fxAge();sr.innerHTML=mt&&mt.prov==='openmeteo'?esc(tr('Source : Open-Meteo'))+' · '+esc(tr('modèle'))+' '+esc(tr(mt.lbl))+' · '+esc(tr('données'))+' '+esc(tr(ag))+(LAST.offline?' · <b>'+esc(tr('hors ligne'))+'</b>':'')+' · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)':mt?esc(tr('Source'))+' : '+esc(wxsrcName(mt)):''}
   fxMiniUp();
 }
@@ -10022,12 +10195,12 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-p';
+const APP_VERSION='4.0',APP_BUILD='40.2-q';
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
    Contexte limité à la version, la plateforme et la largeur d'écran : aucune position, aucun nom de bateau, aucune donnée de bord. */
 const isWindowsApp=()=>MAC&&/Windows/.test(navigator.userAgent);
 function feedbackCtx(){
-  const pf=NATIVE?(window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'?'iOS':'Android'):MAC?(isWindowsApp()?'Windows':'Mac'):window.PIBOX?'Pi':'navigateur';
+  const pf=NATIVE?(window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'?'iOS':'Android'):MAC?(isWindowsApp()?'Windows':'Mac'):window.PIBOX?'Pi':tr('navigateur');
   return 'NOROHE '+APP_VERSION+' build '+APP_BUILD+' · '+pf+' · '+window.innerWidth+' px';
 }
 /* Le texte voyage dans le fragment (#m=), que le navigateur ne transmet à aucun serveur. */
@@ -10451,7 +10624,8 @@ function viewBBox(){
 }
 async function loadZone(){
   const st=$('#fxZst'),v=viewBBox(),span=Math.max(v.n-v.s,v.e-v.w);
-  if(span>40){st.textContent='Zone trop grande : zoome davantage.';return}
+  $('#fxCard').classList.remove('err');
+  if(span>40){st.textContent='Zone trop grande : zoome davantage.';$('#fxCard').classList.add('err');return}
   const omZ=WXSRC.useOM()&&!GRIBS.on()&&$('#rWx').value!=='demo',wxM=$('#rWx').value,wave=omZ?'om':$('#rWave').value,cur2=omZ?true:$('#rCur').checked,t0=Math.floor(NOW()/3600000)*3600000,pad=span*0.35;   // marge large : on reste couvert plus longtemps en se déplaçant
   const bb={s:Math.max(-85,v.s-pad),n:Math.min(85,v.n+pad),w:Math.max(-180,v.w-pad),e:Math.min(180,v.e+pad)};
   $('#fxReload').disabled=true;
@@ -10466,7 +10640,7 @@ async function loadZone(){
       st.textContent=tr('Zone chargée à ')+fmtT(NOW())+' · '+((L.meta&&L.meta.lbl)||wxM)+' · '+tr('rechargement auto si tu sors de la zone ou après 3 h')+(L.warns.length?' · '+L.warns[0]:'');
     }
     if(FX.zone){LAST=LAST_ZONE;FX.key='';FX.parts=[];FX.t=0;$('#fxT').value=0;updFxLbl();scheduleDraw()}
-  }catch(e){st.textContent='Erreur : '+e.message}
+  }catch(e){st.textContent='Erreur : '+e.message;$('#fxCard').classList.add('err')}
   finally{$('#fxReload').disabled=false}
 }
 function fxZoneUI(){
@@ -10787,6 +10961,7 @@ window.addEventListener('langchange',()=>{nPh();if($('#v-notes').classList.conta
 /* ---------- Statistiques : total, saison, mois, semaine, jour ---------- */
 const STAT={mode:null,anchor:null,sy:null,f:{type:'all',crew:'',demo:false}};
 const MONTHS_FR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const monthN=m=>new Date(2001,m,1).toLocaleDateString(LOC(),{month:'long'});
 const sCfg=()=>({m1:(cfg.seaM1||4)-1,d1:cfg.seaD1||1,m2:(cfg.seaM2||10)-1,d2:cfg.seaD2||31});
 function seasonRange(y){const c=sCfg(),a=new Date(y,c.m1,c.d1),b=new Date(y,c.m2,c.d2,23,59,59,999);if(b<a)b.setFullYear(y+1);return{y,a:+a,b:+b}}
 function seasonLabel(y){const r=seasonRange(y);return new Date(r.b).getFullYear()===y?`Saison ${y}`:`Saison ${y}-${String((y+1)%100).padStart(2,'0')}`}
@@ -10801,9 +10976,9 @@ function statPeriod(mode,off,st){   // off = décalage de période (0 = courante
   if(mode==='total')return{a:-Infinity,b:Infinity,label:'Toutes les navigations',sub:''};
   if(mode==='season'){const y=seasonEff(st)+(off||0),r=seasonRange(y),f=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
     return{a:r.a,b:r.b,label:seasonLabel(y),sub:f(r.a)+' → '+f(r.b),y}}
-  if(mode==='month'){const a=new Date(A.getFullYear(),A.getMonth()+(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+1,1);return{a:+a,b:+b-1,label:MONTHS_FR[a.getMonth()]+' '+a.getFullYear(),sub:''}}
+  if(mode==='month'){const a=new Date(A.getFullYear(),A.getMonth()+(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+1,1);return{a:+a,b:+b-1,label:monthN(a.getMonth())+' '+a.getFullYear(),sub:''}}
   if(mode==='week'){const a=dayAdd(wkStart(A),7*(off||0)),b=new Date(a);b.setDate(b.getDate()+7);const f=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'});return{a,b:+b-1,label:'Semaine '+isoWeek(a),sub:f(a)+' → '+f(+b-1)}}
-  if(mode==='quarter'){const a=new Date(A.getFullYear(),Math.floor(A.getMonth()/3)*3+3*(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+3,1);return{a:+a,b:+b-1,label:'T'+(Math.floor(a.getMonth()/3)+1)+' '+a.getFullYear(),sub:MONTHS_FR[a.getMonth()]+' → '+MONTHS_FR[(a.getMonth()+2)%12]}}
+  if(mode==='quarter'){const a=new Date(A.getFullYear(),Math.floor(A.getMonth()/3)*3+3*(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+3,1);return{a:+a,b:+b-1,label:'T'+(Math.floor(a.getMonth()/3)+1)+' '+a.getFullYear(),sub:monthN(a.getMonth())+' → '+monthN((a.getMonth()+2)%12)}}
   if(mode==='year'){const y=A.getFullYear()+(off||0);return{a:+new Date(y,0,1),b:+new Date(y+1,0,1)-1,label:String(y),sub:''}}
   const a=new Date(A.getFullYear(),A.getMonth(),A.getDate()+(off||0)),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);
   return{a:+a,b:+b-1,label:a.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),sub:''};
@@ -10832,12 +11007,12 @@ async function renderStats(){
   const modes=[['total','Total'],['season','Saison'],['month','Mois'],['week','Semaine'],['day','Jour']];
   const auto=cfg.seasonAuto!==false,cs=seasonCurrent(),isCur=mode==='season'&&p.y===cs;
   let tag='';if(mode==='season'){const now=NOW(),r=seasonRange(p.y);tag=now>r.b?'terminée':now<r.a?'à venir':'en cours'}
-  const dlt=gp&&gp.dist>0||gp&&g.dist>0?(()=>{const d=g.dist-gp.dist;return`<div class="mut" style="margin-top:4px">${d>=0?'▲ +':'▼ '}${num(Math.abs(d),0)} NM par rapport à ${mode==='season'?'la saison précédente':mode==='month'?'au mois précédent':mode==='week'?'la semaine précédente':'au jour précédent'}</div>`})():'';
+  const dlt=gp&&gp.dist>0||gp&&g.dist>0?(()=>{const d=g.dist-gp.dist;return`<div class="mut" style="margin-top:4px">${d>=0?'▲ +':'▼ '}${TF(mode==='season'?'{1} NM par rapport à la saison précédente':mode==='month'?'{1} NM par rapport au mois précédent':mode==='week'?'{1} NM par rapport à la semaine précédente':'{1} NM par rapport au jour précédent',num(Math.abs(d),0))}</div>`})():'';
   // histogramme
   let bars=[];
   if(mode==='total'){const m={};all.forEach(t=>{if(!statFilter([t],{a:-Infinity,b:Infinity}).length)return;const y=seasonYearOf(t.start),k=y!=null?seasonLabel(y):'Hors saison';m[k]=(m[k]||0)+tripStats(t).dist});bars=Object.entries(m).sort((a,b)=>a[0]<b[0]?-1:1).map(([l,v])=>[l,v])}
   else if(mode==='season'){const r=seasonRange(p.y);let d=new Date(r.a);d=new Date(d.getFullYear(),d.getMonth(),1);const m={};L.forEach(t=>{const k=new Date(t.start).getFullYear()*12+new Date(t.start).getMonth();m[k]=(m[k]||0)+tripStats(t).dist});
-    for(;+d<=r.b;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=d.getFullYear()*12+d.getMonth();bars.push([MONTHS_FR[d.getMonth()].slice(0,3),m[k]||0])}}
+    for(;+d<=r.b;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=d.getFullYear()*12+d.getMonth();bars.push([monthN(d.getMonth()).slice(0,3),m[k]||0])}}
   else if(mode==='month'||mode==='week'){const m={};L.forEach(t=>{const k=new Date(t.start).getDate()+'/'+new Date(t.start).getMonth();m[k]=(m[k]||0)+tripStats(t).dist});
     for(let t=p.a;t<=p.b;t=dayAdd(t,1)){const d=new Date(t);bars.push([mode==='week'?d.toLocaleDateString(LOC(),{weekday:'short'}).slice(0,2):String(d.getDate()),m[d.getDate()+'/'+d.getMonth()]||0])}}
   else bars=L.map(t=>[fmtT(t.start),tripStats(t).dist]);
@@ -12324,10 +12499,14 @@ function initHist(){
     }).catch(e=>{$('#histRes').textContent=String(e.message||e)});
   };
 }
+/* « Mon voilier » est le nom proposé par défaut : affiché dans la langue choisie tant que rien n'a été saisi ; la valeur enregistrée ne change pas */
+const boatIsDef=()=>!cfg.boatTyped&&cfg.boat===DEF.boat;
+function boatShow(){const d=boatIsDef(),b=$('#boat'),f=$('#sBoat');b.textContent=d?tr(DEF.boat):cfg.boat;if(f){f.placeholder=tr(DEF.boat);if(document.activeElement!==f)f.value=d&&I18N.lang!=='fr'?'':cfg.boat}}
+window.addEventListener('langchange',()=>{try{boatShow()}catch(e){}});
 function loadSettings(){
   try{WXSRC.uiInit();WXSRC.ui()}catch(e){}
-  $('#boat').textContent=cfg.boat;
-  $('#sBoat').value=cfg.boat;$('#sSrc').value=cfg.src;if(window.SITE_DEMO){const s=$('#sSrc');s.disabled=true;if(!$('#sSrcDemo'))s.insertAdjacentHTML('afterend','<div class="mut" id="sSrcDemo">La source de données est fixée sur le voilier fictif dans la démo du site.</div>')}$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
+  boatShow();
+  $('#sSrc').value=cfg.src;if(window.SITE_DEMO){const s=$('#sSrc');s.disabled=true;if(!$('#sSrcDemo'))s.insertAdjacentHTML('afterend','<div class="mut" id="sSrcDemo">La source de données est fixée sur le voilier fictif dans la démo du site.</div>')}$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
   $('#sDemoSpd').value=String(cfg.demoSpeed||1);buildLogCfg();updDemoBar();
   $('#sNoGo').value=cfg.noGo;$('#sYdHost').value=cfg.ydHost;$('#sYdPort').value=cfg.ydPort;$('#sAwake').checked=!!cfg.awake;$('#sCerbo').value=cfg.cerbo||'';$('#alOn').checked=cfg.alOn!==false;$('#seaD1').value=cfg.seaD1||1;$('#enAh').value=cfg.batAh||'';$('#enRes').value=cfg.reserve!=null?cfg.reserve:'';$('#enWc').value=cfg.solWc||'';$('#seaM1').value=cfg.seaM1||4;$('#seaD2').value=cfg.seaD2||31;$('#seaM2').value=cfg.seaM2||10;$('#seaAuto').checked=cfg.seasonAuto!==false;$('#alSoc').value=cfg.alSoc!=null?cfg.alSoc:'';$('#alFuel').value=cfg.alFuel!=null?cfg.alFuel:'';$('#alWater').value=cfg.alWater!=null?cfg.alWater:'';$('#alTemp').value=cfg.alTemp!=null?cfg.alTemp:'';$('#b3Sail').checked=cfg.b3sail!==false;$('#b3Wake').checked=cfg.b3wake!==false;['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).checked=cfg[k]!==false);$('#lnMin').value=cfg.lnMin||30;$('#map3dCb').checked=M3D;$('#sAvoid').checked=cfg.avoidLand!==false;$('#sMinDepth').value=cfg.minDepth??3;$('#sHapLvl').value=String(cfg.hapLvl!=null?cfg.hapLvl:(cfg.haptic===false?0:2));$('#sCruise').value=cfg.cruise;$('#sHeel').value=cfg.heelAlert||25;$('#sKPoint').value=cfg.kPoint;$('#sKMap').value=cfg.kMap;
   $('#sStartKn').value=cfg.startKn;$('#sStartSec').value=cfg.startSec;$('#sStopKn').value=cfg.stopKn;$('#sStopMin').value=cfg.stopMin;$('#sInt').value=cfg.interval;$('#sTrkV').value=cfg.trkVmin||0.3;$('#sTrkU').value=cfg.trkUnc||15;
@@ -12344,7 +12523,7 @@ $('#lnMin').onchange=e=>{cfg.lnMin=Math.max(5,+e.target.value||30);saveCfg();sch
   $$('#v-set .saveb').forEach(b=>b.onclick=()=>$('#sSave').click())}
 $('#hapTest').onclick=()=>{const w=cfg.haptic,l=cfg.hapLvl;cfg.haptic=true;if(!cfg.hapLvl)cfg.hapLvl=2;hap('strong');cfg.haptic=w;cfg.hapLvl=l;setTimeout(()=>{alert(tr('Vibration : ')+HAP.msg)},400)};
 $('#sHapLvl').onchange=e=>{cfg.hapLvl=+e.target.value;cfg.haptic=cfg.hapLvl>0;saveCfg();if(cfg.hapLvl>0)hap('strong')};
-$('#sBoat').oninput=()=>{cfg.boat=$('#sBoat').value.trim()||DEF.boat;$('#boat').textContent=cfg.boat;saveCfg()};   // le nom change tout de suite en haut à gauche, sans attendre « Enregistrer »
+$('#sBoat').oninput=()=>{const v=$('#sBoat').value.trim();cfg.boat=v||DEF.boat;cfg.boatTyped=!!v;$('#boat').textContent=v||tr(DEF.boat);saveCfg()};   // le nom change tout de suite en haut à gauche, sans attendre « Enregistrer »
 $('#sSave').onclick=()=>{
   cfg={...cfg,boat:$('#sBoat').value||DEF.boat,src:$('#sSrc').value,gpsSrc:$('#sGps').value,windRef:$('#sWind').value,host:$('#sHost').value.trim(),
    ydHost:$('#sYdHost').value.trim()||DEF.ydHost,ydPort:+$('#sYdPort').value||DEF.ydPort,awake:$('#sAwake').checked,cerbo:$('#sCerbo').value.trim(),alOn:$('#alOn').checked,seaD1:Math.min(31,Math.max(1,+$('#seaD1').value||1)),batAh:+$('#enAh').value||null,reserve:$('#enRes').value===''?null:+$('#enRes').value,solWc:+$('#enWc').value||null,seaM1:+$('#seaM1').value||4,seaD2:Math.min(31,Math.max(1,+$('#seaD2').value||31)),seaM2:+$('#seaM2').value||10,seasonAuto:$('#seaAuto').checked,alSoc:$('#alSoc').value===''?null:+$('#alSoc').value,alFuel:$('#alFuel').value===''?null:+$('#alFuel').value,alWater:$('#alWater').value===''?null:+$('#alWater').value,alTemp:$('#alTemp').value===''?null:+$('#alTemp').value,b3sail:$('#b3Sail').checked,b3wake:$('#b3Wake').checked,avoidLand:$('#sAvoid').checked,minDepth:Math.max(0,+$('#sMinDepth').value||0),
@@ -13001,7 +13180,7 @@ function zoneLoad(bb){try{
   const cx=(bb.s+bb.n)/2,cy=(bb.w+bb.e)/2;if(!(cx>=z.bb.s&&cx<=z.bb.n&&cy>=z.bb.w&&cy<=z.bb.e))return null;
   return Object.assign({},z,{warns:(z.warns||[]).concat(['Hors ligne : dernier champ téléchargé '+ago(Date.now()-z.at)+'.']),offline:true})}catch(e){return null}}
 function diag(){
-  const o=qGet();return 'Prévisions : '+(useOM()?'Open-Meteo ('+model().om+')':'Windy')+' · appels Open-Meteo aujourd’hui : '+o.n+' points en '+o.req+' requêtes (quota gratuit 10 000 par jour)'+(LASTERR?' · dernière erreur : '+LASTERR:'');
+  const o=qGet();return tr('Prévisions : '+(useOM()?'Open-Meteo ('+model().om+')':'Windy')+' · appels Open-Meteo aujourd’hui : '+o.n+' points en '+o.req+' requêtes (quota gratuit 10 000 par jour)'+(LASTERR?' · dernière erreur : '+LASTERR:''));
 }
 /* ---- interface des réglages ---- */
 function ui(){
@@ -13364,21 +13543,21 @@ function renderPlan(){
    <tr><td>Vagues max</td>${R.map(r=>f(r,r=>`<td>${num(r.stats.maxHs)} m</td>`)).join('')}</tr>
    <tr><td>Houle max</td>${R.map(r=>f(r,r=>`<td>${num(r.stats.maxSw)} m</td>`)).join('')}</tr>
    <tr><td>Moteur</td>${R.map(r=>f(r,r=>`<td>${fmtDur(r.stats.motorH*3600)}</td>`)).join('')}</tr></table></div>`;
-  const errs=R.filter(r=>r.error).map(r=>`⚠️ ${r.name} : ${r.error}`);
-  if(!cr.route){$('#rRes').innerHTML=`<div class="card"><b>Routages</b>${cmp}<div class="mut">${errs.join('<br>')}</div></div>`;return}
+  const errs=R.filter(r=>r.error).map(r=>`${tr(r.name)} : ${tr(r.error)}`);
+  if(!cr.route){$('#rRes').innerHTML=`<div class="card"><b>Routages</b>${cmp}<div class="mut">${errs.map(e=>'⚠️ '+esc(e)).join('<br>')}</div></div>`;return}
   const rt=cr.route;
   const row=n=>{const cs=Math.hypot(n.cu,n.cv),cd=(Math.atan2(n.cu,n.cv)*R2D+360)%360;
     return`<tr><td>${new Date(n.t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${n.la.toFixed(2)}, ${n.lo.toFixed(2)}</td><td>${aT(n.h)}</td><td>${num(n.g)}${n.m?' ⚙':''}</td><td>${num(n.ws,0)}/${num(n.wa,0)}°</td><td>${num(n.hs)}</td><td>${num(n.sh)}</td><td>${cs>0.05?num(cs)+'/'+num(cd,0)+'°':'-'}</td></tr>`};
   const warns=[...(plan.warns||[]),...(cr.warns||[]),...errs];
   $('#rRes').innerHTML=`
-  <div class="card"><b>Routages prévus</b> <span class="mut">· calculés à ${fmtT(plan.at)} · ${esc(((m=>m?m.lbl.replace(/ \(.*$/,''):plan.form.wx)(WXSRC.MODELS.find(m=>m.id===plan.form.wx))))}${plan.form.wave!=='none'?' + '+esc(plan.form.wave==='om'?'Open-Meteo Marine':plan.form.wave):''}</span>
-   <div class="mut" style="margin:6px 0">Rapide : le plus court en temps. Confort : évite vent &gt; ${plan.form.maxW??22} nds et vagues &gt; ${plan.form.maxH??2} m. Voilier : moteur au minimum.</div>
+  <div class="card"><b>Routages prévus</b> <span class="mut">· ${TF('calculés à {1}',fmtT(plan.at))} · ${esc(((m=>m?m.lbl.replace(/ \(.*$/,''):plan.form.wx)(WXSRC.MODELS.find(m=>m.id===plan.form.wx))))}${plan.form.wave!=='none'?' + '+esc(plan.form.wave==='om'?'Open-Meteo Marine':plan.form.wave):''}</span>
+   <div class="mut" style="margin:6px 0">${esc(TF('Rapide : le plus court en temps. Confort : évite vent > {1} nds et vagues > {2} m. Voilier : moteur au minimum.',plan.form.maxW??22,plan.form.maxH??2))}</div>
    ${cmp}
-   ${warns.map(w=>`<div class="mut" style="margin-top:4px">⚠️ ${esc(w)}</div>`).join('')}
+   ${warns.map(w=>`<div class="mut" style="margin-top:4px">⚠️ ${esc(tr(w))}</div>`).join('')}
    ${rtShoalHtml(cr)}
-   <div class="mut" style="margin-top:10px"><b style="color:${cr.color}">${cr.name}</b> : détail étape par étape</div>
+   <div class="mut" style="margin-top:10px"><b style="color:${cr.color}">${cr.name}</b> : ${tr('détail étape par étape')}</div>
    <div class="scroll"><table><tr><th>Heure</th><th>Position</th><th>Cap</th><th>SOG</th><th>Vent nds/angle</th><th>Vagues m</th><th>Houle m</th><th>Courant nds/vers</th></tr>${rt.slice(1).map(row).join('')}</table></div>
-   <div class="row noprint" style="margin-top:8px"><button class="b sec" id="rGpx">Export GPX (${cr.name})</button><button class="b sec" id="rMap">Voir sur la carte</button><button class="b" id="rRw">🌦 Météo du parcours</button></div></div>`;
+   <div class="row noprint" style="margin-top:8px"><button class="b sec" id="rGpx">Export GPX (${tr(cr.name)})</button><button class="b sec" id="rMap">Voir sur la carte</button><button class="b" id="rRw">🌦 Météo du parcours</button></div></div>`;
   $$('[data-sel]').forEach(b=>b.onclick=()=>{plan.sel=+b.dataset.sel;localStorage.setItem('plan',JSON.stringify(plan));renderPlan();drawPlanOnWindy()});
   $('#rGpx').onclick=()=>download('routage-'+cr.id+'.gpx',toGPX({name:'Routage '+cr.name,points:rt.map(n=>({lat:n.la,lon:n.lo,t:n.t}))}),'application/gpx+xml');
   $('#rRw').onclick=()=>rwOpen('route');
@@ -15454,7 +15633,7 @@ function renderWx(){
     <input type="range" id="wxSl" min="0" max="${d.ts.length-1}" value="${k}" style="padding:0"><div class="mut" id="wxSlL" style="margin-top:2px">${fm(d.ts[k])} (dans ${Math.round((d.ts[k]-Date.now())/3600e3)} h)</div>`}
   h+=`<div class="row" style="margin-top:8px;gap:6px"><select id="wxMod" style="flex:1">${wxModList().map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')}</select><select id="wxWMod" style="flex:1">${wxWavList().map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')}</select><button class="b sec" id="wxRef" style="width:auto">↻</button></div></div>`;
   if(WXV.busy)h+='<div class="card mut">Chargement des prévisions…</div>';
-  else if(WXV.err)h+=`<div class="card warn">⚠️ ${esc(WXV.err)}${WXSRC.useOM()?'<div class="mut" style="margin-top:6px">Open-Meteo est gratuit et ne demande aucune clé, mais il faut une connexion Internet. Les prévisions déjà reçues s’affichent ensuite avec leur âge, même hors ligne.</div>':cfg.kPoint?'':'<div class="mut" style="margin-top:6px">Il faut une clé Windy Point Forecast (⚙️ Réglages → Routage et météo) ou des GRIB importés. Le mode démonstration affiche des données fictives.</div>'}</div>`;
+  else if(WXV.err)h+=`<div class="card warn">⚠️ ${esc(tr(WXV.err))}${WXSRC.useOM()?'<div class="mut" style="margin-top:6px">Open-Meteo est gratuit et ne demande aucune clé, mais il faut une connexion Internet. Les prévisions déjà reçues s’affichent ensuite avec leur âge, même hors ligne.</div>':cfg.kPoint?'':'<div class="mut" style="margin-top:6px">Il faut une clé Windy Point Forecast (⚙️ Réglages → Routage et météo) ou des GRIB importés. Le mode démonstration affiche des données fictives.</div>'}</div>`;
   else if(d){
     const k=wxIdx(d),S=d.S,t=d.ts[k],g=a=>S[a][k];const w=g('wind'),gu=g('gust'),dr=g('dir'),wh=g('wh'),sun=sunPos(d.place.lat,d.place.lon,t);
     const dial=(dr==null)?'':`<svg viewBox="0 0 100 100" style="width:104px;height:104px"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="50" cy="50" r="44" fill="none" stroke="${wxCol(w||0)}" stroke-width="5" stroke-dasharray="${Math.min(1,(w||0)/40)*276} 276" transform="rotate(-90 50 50)" stroke-linecap="round"/><g transform="rotate(${Math.round(dr+180)} 50 50)"><path d="M50 14 L60 40 L50 34 L40 40Z" fill="${wxCol(w||0)}"/></g><text x="50" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)">${w==null?'--':Math.round(w)}</text><text x="50" y="66" text-anchor="middle" font-size="9" fill="var(--mut)">nœuds</text></svg>`;
@@ -16568,7 +16747,7 @@ function tabsFit(on){const f=()=>{const t=tabsEl;if(!t)return;const ov=t.scrollW
 function renderTabs(){const T=k=>esc(tr(k));
   tabsEl.innerHTML=ST.list.map(b=>`<div class="bdt${b.id===ST.cur?' on':''}" role="tab" tabindex="0" aria-selected="${b.id===ST.cur}" data-id="${b.id}" title="${esc(dispName(b))}"><span class="bdtn">${esc(dispName(b))}</span></div>`).join('');
   const on=tabsEl.querySelector('.on'),cb=getB(),i=ST.list.findIndex(x=>x.id===ST.cur);tabsFit(on)
-  const tt=document.getElementById('bdTitle');if(tt){tt.textContent=dispName(cb);tt.dataset.notr='1'}
+  const tt=document.getElementById('bdTitle');if(tt){tt.textContent=dispName(cb);tt.dataset.notr='1';tt.setAttribute('aria-label',tr('Renommer la page'))}
   const cn=document.getElementById('bdCnt');if(cn)cn.textContent=ST.list.length>1?(i+1)+' / '+ST.list.length:'';
   const dt=document.getElementById('bdDots');if(dt)dt.innerHTML=ST.list.length>1?ST.list.map(x=>`<i${x.id===ST.cur?' class="on"':''}></i>`).join(''):''}
 document.getElementById('bdNew').addEventListener('click',()=>toggleMenu('new'));
@@ -17687,7 +17866,7 @@ async function computeWindow(){
     const rows=[],n=Math.floor(range/step)+1;
     for(let i=0;i<n;i++){
       const t0=tStart+i*step*3600000;
-      st.textContent=`Départ ${i+1}/${n}…`;await new Promise(r=>setTimeout(r,20));
+      st.textContent=TF('Départ {1}/{2}…',i+1,n);await new Promise(r=>setTimeout(r,20));
       if(t0>horizon){rows.push({t0,out:true});continue}
       const res=routeAll(pts,t0,V,smp,{motorBelow:motor,maxTws:maxW,maxHs:maxH,blocked});
       if(res.error){rows.push({t0,err:res.error});continue}
@@ -17700,7 +17879,7 @@ async function computeWindow(){
     const score=r=>goal==='fast'?r.hours:goal==='comfort'?r.c*100+r.hours*0.01:goal==='night'?r.night*100+r.hours:r.hours*(1+0.8*Math.max(0,r.c-0.6))+0.25*r.night;
     const best=pool.reduce((a,b)=>score(b)<score(a)?b:a),fast=pool.reduce((a,b)=>b.hours<a.hours?b:a);
     WIN={rows,best,fast,goal,maxW,maxH,marge,at:NOW()};
-    st.textContent=`${ok.length} départ${ok.length>1?'s':''} comparé${ok.length>1?'s':''}.`;
+    st.textContent=TF(ok.length>1?'{1} départs comparés.':'{1} départ comparé.',ok.length);
     renderWindow(notes);
   }catch(e){st.textContent='Erreur : '+e.message}
   finally{$('#wGo').disabled=false}
@@ -17713,15 +17892,15 @@ function renderWindow(notes){
   const why={balanced:'meilleur compromis durée / confort',fast:'le plus rapide',comfort:'le plus confortable',night:'le moins de nuit'}[W.goal];
   const tag=r=>[r===W.best?'⭐':'',r===W.fast&&r!==W.best?'⚡':''].join('');
   $('#wRes').innerHTML=`
-  <div class="card" style="border:1.5px solid var(--acc);margin-top:10px"><b>⭐ Départ conseillé : ${f(b.t0)}</b>
-   <div style="margin-top:4px">Arrivée ${f(b.end)} · ${fmtDur(b.hours*3600)} · vent max ${num(b.maxW,0)} nds · vagues max ${num(b.maxHs)} m${b.night>0.2?' · '+fmtDur(b.night*3600)+' de nuit':''}</div>
-   <div class="mut" style="margin-top:4px">Critère : ${tr(why)}${W.marge>0?` · prévisions majorées de ${Math.round(W.marge*100)} %`:''}</div>
+  <div class="card" style="border:1.5px solid var(--acc);margin-top:10px"><b>⭐ ${esc(TF('Départ conseillé : {1}',f(b.t0)))}</b>
+   <div style="margin-top:4px">${tr('Arrivée')} ${f(b.end)} · ${fmtDur(b.hours*3600)} · ${tr('vent max')} ${num(b.maxW,0)} ${tr('nds')} · ${tr('vagues max')} ${num(b.maxHs)} m${b.night>0.2?' · '+TF('{1} de nuit',fmtDur(b.night*3600)):''}</div>
+   <div class="mut" style="margin-top:4px">${tr('Critère')} : ${tr(why)}${W.marge>0?' · '+TF('prévisions majorées de {1} %',Math.round(W.marge*100)):''}</div>
    <button class="b" id="wUse" style="margin-top:8px;width:100%">Calculer le routage avec ce départ</button></div>
   <div class="scroll" style="margin-top:10px"><table class="wt"><tr><th>Départ</th><th>Durée</th><th>Vent</th><th>Vagues</th><th>Nuit</th><th></th></tr>
    ${W.rows.map((r,i)=>r.hours==null?`<tr class="mut"><td>${f(r.t0)}</td><td colspan="5">${r.out?'au-delà des prévisions':'non atteignable'}</td></tr>`
      :`<tr data-wi="${i}" class="${r===W.best?'wb':''}"><td>${f(r.t0)}</td><td><div class="wbar"><u style="width:${(30+70*(1-(r.hours-hmin)/Math.max(0.01,hmax-hmin))).toFixed(0)}%;background:${r.relaxed?'var(--bad)':r.c>0.8?'var(--acc)':'var(--ok)'}"></u></div>${fmtDur(r.hours*3600)}</td><td>${num(r.maxW,0)}</td><td>${num(r.maxHs)}</td><td>${r.night>0.2?fmtDur(r.night*3600):'–'}</td><td>${tag(r)}${r.relaxed?'⚠️':''}${r.beyond?'…':''}</td></tr>`).join('')}</table></div>
-  <div class="mut" style="margin-top:6px">⭐ conseillé · ⚡ le plus rapide · ⚠️ dépasse tes limites (${W.maxW} nds / ${W.maxH} m) · … arrive après l'horizon des prévisions. Touche une ligne pour calculer ce départ.</div>
-  ${(notes||[]).map(w=>`<div class="mut">⚠️ ${esc(w)}</div>`).join('')}`;
+  <div class="mut" style="margin-top:6px">${[tr('⭐ conseillé'),tr('⚡ le plus rapide'),TF('⚠️ dépasse tes limites ({1} nds / {2} m)',W.maxW,W.maxH),tr("… arrive après l'horizon des prévisions. Touche une ligne pour calculer ce départ.")].map(esc).join(' · ')}</div>
+  ${(notes||[]).map(w=>`<div class="mut">⚠️ ${esc(tr(w))}</div>`).join('')}`;
   const use=t=>{$('#rT').value=toLocalInput(t);computePlan(false)};
   $('#wUse').onclick=()=>use(b.t0);
   $$('#wRes [data-wi]').forEach(tr2=>tr2.onclick=()=>use(W.rows[+tr2.dataset.wi].t0));
@@ -18892,7 +19071,7 @@ function seaDescribe(el){
   const la=el.lat!=null?el.lat:el.center&&el.center.lat,lo=el.lon!=null?el.lon:el.center&&el.center.lon;
   return{lines:L,lat:la,lon:lo};
 }
-const OSM_UA='CarnetDeBord/'+APP_VERSION+' (journal de bord voilier; https://github.com/rochlaurentprive-bit/Sailing-Live-Logbook)';
+const OSM_UA='NOROHE/'+APP_VERSION+' (journal de bord voilier; https://github.com/rochlaurentprive-bit/Sailing-Live-Logbook)';
 const SEAQ={};
 async function seaQuery(g,x,y){
   const mpp=156543.03*Math.cos(g.lat*D2R)/2**MV.z,R=Math.round(Math.min(3000,Math.max(15,30*mpp)));
@@ -23634,7 +23813,7 @@ const IDENT=(()=>{
     if(k==='draft')return cfg.draft>0?String(cfg.draft):(S.draft||'');
     return S[k]==null?'':String(S[k])};
   const set=(k,v)=>{v=String(v==null?'':v).trim();
-    if(k==='name'){cfg.boat=v||DEF.boat;saveCfg();const b=$('#boat');if(b)b.textContent=cfg.boat;const s=$('#sBoat');if(s)s.value=cfg.boat;return}
+    if(k==='name'){cfg.boat=v||DEF.boat;cfg.boatTyped=!!v;saveCfg();boatShow();return}
     if(k==='mmsi'){cfg.aisMe=v.replace(/\D/g,'').slice(0,9);saveCfg();const a=document.querySelector('[data-ak=aisMe]');if(a)a.value=cfg.aisMe;return}
     if(k==='loa'){const n=parseFloat(v.replace(',','.'));if(isFinite(n)&&n>0){cfg.loa=n;saveCfg()}else if(!v){cfg.loa='';saveCfg()}S.loa=v;persist();return}
     if(k==='draft'){const n=parseFloat(v.replace(',','.'));S.draft=v;persist();if(isFinite(n)&&n>0){cfg.draft=n;cfg.draftUser=1;saveCfg();const o=$('#sTdDraft');if(o)o.value=n}return}
