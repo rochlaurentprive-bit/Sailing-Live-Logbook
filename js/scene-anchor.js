@@ -71,12 +71,12 @@
       var ax0 = sx(x0), pts = [], roller = [fx, sea - Y.BOW[1] * m + lift];
       for (i = 0; i <= 90; i++) { var d = c.reach * i / 90, h = rise(c, d), x = sx(x0 + d); pts.push([x, h <= 0 ? ground(x) - 1.5 : Math.min(ground(x) - 1.5, sy(h) + (roller[1] - sy(H)) * (h / H))]); }
       pts[pts.length - 1] = roller;
-      var carry = 0, link = 0, step = Math.max(4.2, m * 0.34);
+      var carry = 0, link = 0, step = Math.max(2.6, m * 0.13);
       for (i = 1; i < pts.length; i++) {
         var a = pts[i - 1], b = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
         for (var at = step - carry; at <= len; at += step, link++) {
           var cx = a[0] + (b[0] - a[0]) * at / len, cy = a[1] + (b[1] - a[1]) * at / len;
-          g.save(); g.translate(cx, cy); g.rotate(ang); g.strokeStyle = link % 2 ? '#9fb6c4' : '#eef5f9'; g.lineWidth = 1.5;
+          g.save(); g.translate(cx, cy); g.rotate(ang); g.strokeStyle = link % 2 ? '#9fb6c4' : '#eef5f9'; g.lineWidth = 1;
           g.beginPath(); g.ellipse(0, 0, step * 0.68, link % 2 ? 0.7 : step * 0.36, 0, 0, 7); g.stroke(); g.restore();
         }
         carry = (carry + len) % step;
