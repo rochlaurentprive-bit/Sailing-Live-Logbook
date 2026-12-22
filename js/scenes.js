@@ -147,32 +147,6 @@
     return api;
   };
 
-  /* ---------- AIS: closest approach ---------- */
-  F.ais = function (el) {
-    var PX = 110, own0 = { x: 230, y: 440 }, t0 = { x: 526, y: 262 };
-    return {
-      still: 4,
-      draw: function (t) {
-        var T = t % 14, min = T * 1.3, h = min / 60;          /* simulated minutes */
-        var o = { x: own0.x, y: own0.y - 6 * h * PX }, g = { x: t0.x - 12 * h * PX, y: t0.y };
-        var tcpa = 14 - min, rest = Math.max(tcpa, 0) / 60;
-        var oc = { x: o.x, y: o.y - 6 * rest * PX }, gc = { x: g.x - 12 * rest * PX, y: g.y };
-        set($(el, '.own'), { transform: 'translate(' + o.x + ' ' + o.y.toFixed(1) + ')' });
-        set($(el, '.tgt'), { transform: 'translate(' + g.x.toFixed(1) + ' ' + g.y + ')' });
-        set($(el, '.ring'), { cx: o.x, cy: o.y });
-        set($(el, '.p-own'), { x1: o.x, y1: o.y, x2: oc.x, y2: oc.y }); set($(el, '.p-tgt'), { x1: g.x, y1: g.y, x2: gc.x, y2: gc.y });
-        set($(el, '.p-cpa'), { x1: oc.x, y1: oc.y, x2: gc.x, y2: gc.y }); set($(el, '.d-own'), { cx: oc.x, cy: oc.y }); set($(el, '.d-tgt'), { cx: gc.x, cy: gc.y });
-        var danger = tcpa > 0 && tcpa < 12;
-        el.classList.toggle('danger', danger);
-        txt($(el, '.v-cpa'), 'CPA ' + num(0.25, 2) + ' NM');
-        txt($(el, '.v-tcpa'), 'TCPA ' + Math.max(0, Math.ceil(tcpa)) + ' min');
-        show($(el, '.lb-alarm'), danger ? 1 : 0); show($(el, '.lb-watch'), danger ? 0 : 1);
-        set($(el, '.sail2'), { transform: 'translate(' + (110 + T * 2.4).toFixed(1) + ' ' + (150 + T).toFixed(1) + ') rotate(115)' });
-        show($(el, '.pred'), tcpa > 0 ? 1 : 0);
-      }
-    };
-  };
-
   /* ---------- radar (demonstration) ---------- */
   F.radar = function (el) {
     var blips = $$(el, '.blip'), sw = $(el, '.sweep');
@@ -506,11 +480,15 @@
     };
   };
 
+  /* the scenes in relief live in their own files (depth.js, scene-*.js) */
+  for (var k3 in window.NH3d) F[k3] = window.NH3d[k3];
+
   /* ---------- engine ---------- */
   function paintStill(s) { s.draw(s.still, 0.6); }
   function loop(ts) {
     var dt = Math.min(0.06, last ? (ts - last) / 1000 : 0.016); last = ts;
     var any = false;
+    if (window.NHdepth && ts) window.NHdepth.frame(dt);
     if (!frozen) list.forEach(function (s) { if (s.vis) { any = true; s.time += dt; s.draw(s.time, dt); } });
     if (any && !document.hidden) requestAnimationFrame(loop); else { running = false; last = 0; }
   }
