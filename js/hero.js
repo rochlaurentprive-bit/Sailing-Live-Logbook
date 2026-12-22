@@ -682,9 +682,7 @@
       sea.draw({ W: W, H: H, CX: CX, CY: CY, K: K, MX: MX, MY: MY, cyaw: cyaw, syaw: syaw, cp: cp, sp: sp, t: t, lit: lit, wide: !port, scale: min(window.devicePixelRatio || 1, port ? 1.3 : 1) * (level ? (level === 1 ? .65 : .45) : 1) }, wv);
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round';
       twinkle(t);
-      if (level < 2) bubbles(t);
-      seabed(t);
-      g.globalAlpha = .62; underwater(lit); g.globalAlpha = 1;      /* seen through the water */
+      /* nothing is drawn below the surface: at night the sea is opaque, and a keel showing through it looked wrong (owner's remark) */
       var wr = hullRows[SPLIT].map(P);
       /* far rail, deck, hull, coachroof, rig */
       rails(-1, lit);
