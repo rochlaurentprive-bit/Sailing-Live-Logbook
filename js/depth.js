@@ -116,5 +116,12 @@
     window.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; pointer = [e.clientX, e.clientY]; wake(); }, { passive: true });
   }
 
+  /* a slider inside a <label> next to an <output> gets no name from it (the label goes to the output): name it by its caption */
+  all('.controls input[type=range]').forEach(function (r, i) {
+    var cap = r.parentNode.querySelector('span'); if (!cap) return;
+    if (!cap.id) cap.id = 'rg-cap-' + i;
+    r.setAttribute('aria-labelledby', cap.id);
+  });
+
   window.NHdepth = D;
 })();
