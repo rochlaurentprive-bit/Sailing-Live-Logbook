@@ -92,7 +92,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(f).toString());
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { role: 'appMenu' }, { role: 'editMenu' },
+    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : [{ label: 'Fichier', submenu: [{ role: 'quit' }] }]), { role: 'editMenu' },
     { label: 'Affichage', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
     { role: 'windowMenu' }]));
   createWindow();
