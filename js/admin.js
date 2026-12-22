@@ -72,11 +72,24 @@
     $('more').hidden = !cursor;
   }
 
+  /* counters of the site (numbers only, set as text) */
+  function stats() {
+    var mine = session;
+    return fetch('api/feedback-admin?stats=1', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (mine !== session || !d || !d.ok) return;
+        var f = $('figs'), n = d.downloads || {}; f.textContent = '';
+        [['Téléchargements', n.total], ['Aujourd’hui', n.today], ['Android', n.android], ['Mac à puce Apple', n.mac_arm64], ['Mac Intel', n.mac_intel], ['Windows', n.windows], ['Inscrits aux nouvelles', d.subscribers], ['Messages reçus', d.messages]]
+          .forEach(function (p) { var w = el('div'); w.append(el('dt', '', p[0]), el('dd', '', String(+p[1] || 0))); f.append(w); });
+      }).catch(function () { /* the figures are a bonus: the messages still show */ });
+  }
+
   function load(reset) {
     status('Chargement…');
     return api('GET', null, !reset && cursor ? '?cursor=' + encodeURIComponent(cursor) : '').then(function (d) {
       items = reset ? d.items : items.concat(d.items); cursor = d.cursor; total = d.total;
       status(''); render();
+      if (reset) stats();
     });
   }
 
@@ -106,7 +119,7 @@
   }
   function logout(why) {
     session++; token = ''; items = []; cursor = null; total = 0;
-    $('list').textContent = ''; $('login').reset(); $('box').hidden = true; $('login').hidden = false;
+    $('list').textContent = ''; $('figs').textContent = ''; $('login').reset(); $('box').hidden = true; $('login').hidden = false;
     status(typeof why === 'string' ? why : '');
   }
   function idle() { if (token && Date.now() - last > IDLE) { logout('Déconnecté après 30 minutes sans action.'); return true; } return false; }

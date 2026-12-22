@@ -1,5 +1,6 @@
 // api/feedback-admin : the author's view of the suggestion box. "Authorization: Bearer <ADMIN_TOKEN>"; 404 when ADMIN_TOKEN is not defined.
 //   GET ?cursor=…            newest first, 50 a page
+//   GET ?stats=1             counters only: downloads per platform and today, subscribers, messages
 //   POST {id, done:boolean}  mark as handled (or not)
 //   DELETE {id}              delete
 // After FAILS wrong tokens in an hour, the address is refused until the next hour (salted hash of the IP, kept one hour).
@@ -22,6 +23,13 @@ export async function onRequest({ request, env }) {
     return json({ ok: false, error: 'auth' }, 401, { 'WWW-Authenticate': 'Bearer' });
   }
 
+  if (request.method === 'GET' && new URL(request.url).searchParams.get('stats') === '1') {
+    // figures for the author's page: download counters, today's count, number of subscribers and of messages (counts only)
+    const dl = {}; for (const k of ['android', 'mac', 'mac-arm64', 'mac-intel', 'windows']) dl[k] = parseInt(await kv.get('dl:' + k), 10) || 0;
+    const count = async prefix => { let n = 0, c; do { const l = await kv.list({ prefix, cursor: c }); n += l.keys.length; c = l.list_complete ? undefined : l.cursor; } while (c); return n; };
+    const today = parseInt(await kv.get('dl:day:' + new Date().toISOString().slice(0, 10)), 10) || 0;
+    return json({ ok: true, downloads: { android: dl.android, mac_arm64: dl.mac + dl['mac-arm64'], mac_intel: dl['mac-intel'], windows: dl.windows, total: dl.android + dl.mac + dl['mac-arm64'] + dl['mac-intel'] + dl.windows, today }, subscribers: await count('sub:'), messages: await count('fb:') });
+  }
   if (request.method === 'GET') {
     const cursor = new URL(request.url).searchParams.get('cursor') || '';
     if (cursor && !ID.test(cursor)) return json({ ok: false, error: 'bad_request' }, 400);
