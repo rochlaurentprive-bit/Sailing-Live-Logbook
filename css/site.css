@@ -79,6 +79,9 @@ section{position:relative}
   .subbtn{display:none}
   .sub{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;background:none;border:0;box-shadow:none;padding:0!important;border-bottom:1px solid var(--line);margin-bottom:.4rem!important;border-radius:0}
   .sub a{padding:.7rem 0!important;font-size:1rem!important}
+  /* on a phone the list never changes shape under the finger: a touch sets :hover, which must not switch the grid to a single column */
+  .subbtn[aria-expanded=true]+.sub,.has-sub:hover .sub,.has-sub:focus-within .sub{display:grid}
+  .has-sub:hover .sub::before{content:none}
 }
 @media (max-width:420px){.brand{font-size:1rem;gap:.4rem}.brand img{width:28px;height:28px}.nav .wrap{gap:.4rem;width:calc(100% - 1rem)}.lang button{min-width:1.95rem;padding:.4rem .3rem}}
 
@@ -858,3 +861,9 @@ html.demo-full{overflow:hidden}
 @media (max-width:560px){.maccta .btn.sm,.dl .trydemo .btn{width:100%;justify-content:center}.maccta .ml{width:100%;text-align:center}}
 /* one more menu entry: tighter just above the burger breakpoint */
 @media (min-width:1181px) and (max-width:1320px){#menu>ul{gap:.7rem}#menu a,.subbtn{font-size:.87rem}#menu a.navdl{padding:.55rem .7rem}.nav .wrap{gap:.6rem}}
+
+/* very wide, short windows (ultrawide screens): a full-width scene must still fit in the window, so its width follows the height available */
+.stormbox{width:min(100%,calc((100vh - 9rem)*1000/470),1500px);margin-inline:auto}
+@media (max-width:700px){.stormbox{width:min(100%,calc((100vh - 7rem)*4/5))}}
+@media (min-width:701px){.stormbox{border-inline:1px solid var(--line);border-radius:18px}}
+@media (min-width:1000px){.herofig{max-width:min(1320px,calc((100vh - 5.5rem)*1240/905))}.scene.integfig{max-width:min(1180px,calc((100vh - 6.5rem)*1.355));margin-inline:auto}.scene.sc-wiring{max-width:min(1180px,calc((100vh - 6.5rem)*1.23));margin-inline:auto}}
