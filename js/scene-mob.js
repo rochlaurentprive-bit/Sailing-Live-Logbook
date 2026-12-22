@@ -12,7 +12,8 @@
     var btn = el.querySelector('.mobbtn'), ring = el.querySelector('.mobfill'), vd = el.querySelector('.v-d'), vb = el.querySelector('.v-b');
     var mark = null, user = false, now = 0, timer = 0, t1 = 0, drawn = -9, api;
     function txt(e, s) { if (e.textContent !== s) e.textContent = s; }
-    function drop() { mark = { p: track(now % CYCLE), t: now }; el.classList.add('marked'); if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) { } } }
+    function overboard(T) { var q = track(T); return [q[0] - 1.2, q[1] - 3.6]; }            /* over the lee rail: beside the wake, never under the hull */
+    function drop() { mark = { p: overboard(now % CYCLE), t: now }; el.classList.add('marked'); if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) { } } }
     function down(e) {
       if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return;
       if (e.type === 'keydown') e.preventDefault();
@@ -58,11 +59,25 @@
         /* the casualty, drawn large enough to be seen: lifejacket collar, head, waving arm */
         var k = s * (narrow ? 1.5 : 1.25);
         g.save(); g.translate(c[0], c[1] - bob * s);
-        g.strokeStyle = '#f3c9a0'; g.lineWidth = 0.28 * k; g.beginPath(); g.moveTo(0.45 * k, -0.45 * k); g.quadraticCurveTo(1.1 * k, -0.9 * k, (1.05 + Math.sin(t * 6) * 0.35) * k, -1.75 * k); g.stroke();
-        g.fillStyle = '#e8742a'; g.beginPath(); g.ellipse(0, -0.2 * k, 0.8 * k, 0.5 * k, 0, Math.PI, 0); g.quadraticCurveTo(0, 0.25 * k, -0.8 * k, -0.2 * k); g.fill();
-        g.fillStyle = '#ffd23f'; g.fillRect(-0.45 * k, -0.45 * k, 0.9 * k, 0.12 * k);
-        g.fillStyle = '#f3c9a0'; g.beginPath(); g.arc(0, -0.95 * k, 0.36 * k, 0, 7); g.fill();
-        g.fillStyle = '#5a3825'; g.beginPath(); g.arc(0, -1.05 * k, 0.36 * k, Math.PI * 0.95, Math.PI * 2.05); g.fill();
+        var wave = Math.sin(t * 6) * 0.3, skin = '#f1c7a0';
+        /* foam where the body breaks the surface */
+        g.strokeStyle = 'rgba(235,248,255,.75)'; g.lineWidth = 0.1 * k; g.beginPath(); g.ellipse(0, 0.02 * k, 1.25 * k, 0.3 * k, 0, 0, 7); g.stroke();
+        g.fillStyle = 'rgba(8,30,52,.35)'; g.beginPath(); g.ellipse(0, 0.02 * k, 1.1 * k, 0.24 * k, 0, 0, 7); g.fill();
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        /* far arm keeping afloat, near arm raised and waving (jacket sleeve, then the hand) */
+        g.strokeStyle = '#c9531b'; g.lineWidth = 0.3 * k; g.beginPath(); g.moveTo(-0.5 * k, -0.35 * k); g.quadraticCurveTo(-1.0 * k, -0.3 * k, -1.2 * k, 0); g.stroke();
+        g.beginPath(); g.moveTo(0.5 * k, -0.45 * k); g.quadraticCurveTo(1.0 * k, -0.8 * k, (0.95 + wave * 0.6) * k, -1.45 * k); g.stroke();
+        g.fillStyle = skin; g.beginPath(); g.arc((0.95 + wave * 0.75) * k, -1.68 * k, 0.17 * k, 0, 7); g.fill(); g.beginPath(); g.arc(-1.22 * k, 0, 0.14 * k, 0, 7); g.fill();
+        /* inflated lifejacket: two lobes round the neck, reflective bands, light */
+        var jg = g.createLinearGradient(0, -0.8 * k, 0, 0.1 * k); jg.addColorStop(0, '#ff9a4a'); jg.addColorStop(1, '#d85a17'); g.fillStyle = jg;
+        g.beginPath(); g.moveTo(-0.72 * k, 0.02 * k); g.quadraticCurveTo(-0.85 * k, -0.75 * k, -0.3 * k, -0.78 * k); g.quadraticCurveTo(0, -0.5 * k, 0.3 * k, -0.78 * k); g.quadraticCurveTo(0.85 * k, -0.75 * k, 0.72 * k, 0.02 * k); g.quadraticCurveTo(0, 0.2 * k, -0.72 * k, 0.02 * k); g.fill();
+        g.strokeStyle = '#ffe27a'; g.lineWidth = 0.09 * k; g.beginPath(); g.moveTo(-0.62 * k, -0.3 * k); g.lineTo(-0.2 * k, -0.36 * k); g.moveTo(0.2 * k, -0.36 * k); g.lineTo(0.62 * k, -0.3 * k); g.stroke();
+        var blink = 0.5 + 0.5 * Math.sin(t * 9); g.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.65 * blink).toFixed(2) + ')'; g.beginPath(); g.arc(-0.48 * k, -0.62 * k, (0.07 + 0.05 * blink) * k, 0, 7); g.fill();
+        /* neck, head, hair, face turned to the boat */
+        g.fillStyle = skin; g.fillRect(-0.13 * k, -0.82 * k, 0.26 * k, 0.2 * k); g.beginPath(); g.arc(0, -1.08 * k, 0.36 * k, 0, 7); g.fill();
+        g.fillStyle = '#4a2e1e'; g.beginPath(); g.arc(0, -1.14 * k, 0.37 * k, Math.PI * 0.98, Math.PI * 2.02); g.quadraticCurveTo(0.1 * k, -1.2 * k, -0.36 * k, -1.13 * k); g.fill();
+        g.fillStyle = '#2a1a12'; g.beginPath(); g.arc(-0.13 * k, -1.05 * k, 0.04 * k, 0, 7); g.arc(0.13 * k, -1.05 * k, 0.04 * k, 0, 7); g.fill();
+        g.strokeStyle = '#7a3b2a'; g.lineWidth = 0.05 * k; g.beginPath(); g.ellipse(0, -0.92 * k, 0.08 * k, 0.06 * k, 0, 0, 7); g.stroke();
         g.restore();
         /* the mark saved by the app: a pin standing over the place */
         var top = cam(m[0], 7.5, m[1]), foot = cam(m[0], 2.6, m[1]);
@@ -90,7 +105,7 @@
         now = this.t = t;
         var T = D.REDUCE ? 8 : t % CYCLE;
         if (!user) {
-          if (T < 3) mark = null; else if (T > 4 && !mark) mark = { p: track(4), t: t - T + 4 };
+          if (T < 3) mark = null; else if (T > 4 && !mark) mark = { p: overboard(4), t: t - T + 4 };
           el.classList.toggle('marked', !!mark); ring.style.strokeDashoffset = String(1 - clamp(T - 3));
         } else {
           ring.style.strokeDashoffset = timer ? String(1 - clamp((Date.now() - t1) / 1000)) : (mark ? '0' : '1');
