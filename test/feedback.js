@@ -1,9 +1,10 @@
 'use strict';
-/* Réglages › « Signaler un problème ou proposer une idée » : simple lien vers le formulaire du site, sans aucune donnée personnelle. */
+/* Réglages › « Signaler un problème ou proposer une idée » : simple lien vers le formulaire du site, sans aucune donnée personnelle ; et lien « Soutenir le projet ». */
 const { chromium } = require('playwright'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
 const WWW = path.join(__dirname, '..', 'www'), pause = ms => new Promise(r => setTimeout(r, ms));
 let n = 0; const ok = m => { n++; console.log('  ✓ ' + m); };
 const LABEL = { fr: 'Signaler un problème ou proposer une idée', nl: 'Een probleem melden of een idee voorstellen', en: 'Report a problem or suggest an idea', de: 'Ein Problem melden oder eine Idee vorschlagen', es: 'Informar de un problema o proponer una idea' };
+const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Support the project', de: 'Das Projekt unterstützen', es: 'Apoyar el proyecto' };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(WWW, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', f.endsWith('.html') ? 'text/html' : 'text/plain'); r.end(fs.readFileSync(f)); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const U = 'http://127.0.0.1:' + srv.address().port + '/';
@@ -28,7 +29,10 @@ const LABEL = { fr: 'Signaler un problème ou proposer une idée', nl: 'Een prob
     const [req, pop] = await Promise.all([c.waitForEvent('request', r => r.url().startsWith('https://norohe.com/')), c.waitForEvent('page'), a.click()]);
     assert.strictEqual(req.url(), want(lang, 'navigateur', 412)); assert.strictEqual(await pop.evaluate(() => window.opener), null);
     assert(!/Nom-Secret|192\.168/.test(decodeURIComponent(req.url())));
-    ok(lang + ' : bouton traduit, adresse exacte, nouvel onglet, rien de personnel'); await c.close();
+    const s = p.locator('#supLink');
+    assert.strictEqual((await s.textContent()).trim(), SUPPORT[lang]); assert.strictEqual(await s.getAttribute('href'), 'https://norohe.com/support?lang=' + lang);
+    assert.strictEqual(await s.getAttribute('target'), '_blank');
+    ok(lang + ' : bouton traduit, adresse exacte, nouvel onglet, rien de personnel ; lien de soutien traduit'); await c.close();
   }
   let x = await mk('fr', 1280);
   await x.p.setViewportSize({ width: 900, height: 800 }); await x.p.locator('#fbLink').focus();
