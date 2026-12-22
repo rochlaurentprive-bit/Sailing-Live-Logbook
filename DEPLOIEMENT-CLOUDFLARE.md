@@ -20,6 +20,7 @@ Le même dépôt (branche `gh-pages`) fonctionne aussi en site purement statique
 | `DL_ANDROID_URL` | texte | adresse https du fichier Android (ex. lien de la release GitHub). Vide : repli sur la page releases/latest |
 | `DL_MAC_ARM64_URL` | texte | idem pour le .dmg Mac à puce Apple (aussi utilisé par les anciens liens `p=mac`) |
 | `DL_MAC_INTEL_URL` | texte | idem pour le .dmg Mac Intel |
+| `DL_WINDOWS_URL` | texte | idem pour l’installateur Windows |
 | `ADMIN_TOKEN` | secret | longue chaîne aléatoire ; active l'export CSV. Absent : la route `api/export` répond 404 |
 | `RATE_SALT` | secret | chaîne aléatoire pour le hachage de l'IP (limite de débit) |
 | `TURNSTILE_SECRET` | secret | facultatif, voir étape 6 |

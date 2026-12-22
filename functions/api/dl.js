@@ -1,11 +1,11 @@
-// GET api/dl?p=android|mac-arm64|mac-intel (mac = old links, same as mac-arm64): counts one download anonymously, then redirects (302). Stores only counters.
+// GET api/dl?p=android|mac-arm64|mac-intel|windows (mac = old links, same as mac-arm64): counts one download anonymously, then redirects (302). Stores only counters.
 // Abuse limits (the free storage plan allows about 1,000 writes a day, shared with the subscriptions):
 //  - one count per visitor, per platform and per day (salted hash of the IP, kept 25 hours; the IP itself is never stored);
 //  - at most DAY_CAP counted downloads a day; beyond that the download still works but is no longer counted.
 import { RELEASES, safeUrl, sha256hex } from '../_lib.js';
 
 const DAY_CAP = 250;
-const PLATFORMS = { android: 'DL_ANDROID_URL', 'mac-arm64': 'DL_MAC_ARM64_URL', 'mac-intel': 'DL_MAC_INTEL_URL' };
+const PLATFORMS = { android: 'DL_ANDROID_URL', 'mac-arm64': 'DL_MAC_ARM64_URL', 'mac-intel': 'DL_MAC_INTEL_URL', windows: 'DL_WINDOWS_URL' };
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams.get('p'), p = q === 'mac' ? 'mac-arm64' : q;
