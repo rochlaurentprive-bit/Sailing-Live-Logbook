@@ -1,23 +1,20 @@
-/* NOROHE demo page: the app itself (same origin, in app/) inside a drawn device. Nothing is loaded before a click. */
+/* NOROHE demo page: the app itself, served from its own origin (demo.norohe.com), inside a drawn device. Nothing is loaded before a click.
+   The two pages only talk by postMessage: {norohe:1, cmd:'go'|'lang'|'reset'} to the app, {norohe:1, evt:'ready'} back.
+   Local tests only (localhost): there is no subdomain, so the app is taken from this origin with ?sitedemo=1. */
 (function () {
   'use strict';
   var stage = document.querySelector('.dstage'); if (!stage) return;
   var screen = stage.querySelector('.dscreen'), frameBox = stage.querySelector('.dframe'), poster = stage.querySelector('.dposter');
   var launch = stage.querySelector('.dlaunch'), full = document.querySelector('.dfull'), confirmBox = document.querySelector('.dconfirm'), done = document.querySelector('.ddone');
   var SIZE = { phone: [390, 844, 'm_live'], tablet: [1280, 800, 'x_boards'], mac: [1440, 900, 'x_boards'] };
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), APP = LOCAL ? location.origin : 'https://demo.norohe.com';
+  var wipe = 0, wiper = 0;          /* reset in progress: 1 = to be asked, 2 = asked, waiting for the app to come back */
   var dev = 'phone', frame = null, ready = false, small = window.matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)');
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function lang() { var l = document.documentElement.lang; return /^(en|fr|nl|de)$/.test(l) ? l : 'en'; }
   function isFull() { return stage.classList.contains('full'); }
 
-  /* the app reads its settings from this origin's storage: ask for the simulated boat and for the site's language */
-  function prepare() {
-    try {
-      var c = JSON.parse(localStorage.getItem('cfg') || '{}') || {};
-      c.src = 'demo'; c.lang = lang();
-      localStorage.setItem('cfg', JSON.stringify(c));
-    } catch (e) { /* private mode: the app starts in demo by default in a browser */ }
-  }
+  function send(msg) { if (frame && ready) { msg.norohe = 1; frame.contentWindow.postMessage(msg, APP); } }
 
   function layout() {
     var s = SIZE[dev], w = s[0], h = s[1], fill = isFull() && small.matches;
@@ -36,11 +33,13 @@
 
   function load() {
     if (frame) return;
-    prepare(); done.hidden = true;
+    done.hidden = true;
     frame = document.createElement('iframe');
     frame.title = screen.getAttribute('data-frametitle');
-    frame.addEventListener('load', function () { if (!frame) return; screen.classList.add('loaded'); enable(true); });
-    frame.src = 'app/';
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-modals');
+    frame.referrerPolicy = 'origin';
+    frame.addEventListener('load', function () { if (frame) screen.classList.add('loaded'); });
+    frame.src = APP + '/app/?lang=' + lang() + (LOCAL ? '&sitedemo=1' : '');
     screen.appendChild(frame);
     screen.classList.add('running'); full.disabled = false;
     layout();
@@ -48,6 +47,7 @@
   function unload() {
     if (frame) { screen.removeChild(frame); frame = null; }
     screen.classList.remove('running', 'loaded'); enable(false); full.disabled = true;
+    if (wipe) { wipe = 0; window.clearTimeout(wiper); }
     all('[data-go]').forEach(function (b) { b.removeAttribute('aria-current'); });
   }
 
@@ -58,16 +58,22 @@
     layout();
   }
 
-  /* shortcuts call the app's own navigation; if the app changes, they simply do nothing */
+  /* shortcuts ask the app to change tab; a tab it does not know is ignored */
   function go(v, b) {
     if (!ready) return;
-    var w = frame.contentWindow;
-    try {
-      if (v === 'anchor') { w.go('map'); w.ANCHOR.openUI(); }
-      else w.go(v);
-    } catch (e) { return; }
+    send({ cmd: 'go', tab: v });
     all('[data-go]').forEach(function (x) { if (x === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
   }
+
+  /* the app says it is ready after each of its starts */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== APP || !frame || e.source !== frame.contentWindow) return;
+    var m = e.data; if (!m || m.norohe !== 1 || m.evt !== 'ready') return;
+    if (wipe === 2) { window.clearTimeout(wiper); wipe = 0; unload(); done.hidden = false; return; }
+    ready = true;
+    if (wipe === 1) { wipe = 2; send({ cmd: 'reset' }); enable(false); return; }
+    enable(true); send({ cmd: 'lang', lang: lang() });
+  });
 
   /* full screen: a fixed layer (works everywhere), plus the browser's own full screen where it exists */
   var opener = null;
@@ -89,15 +95,13 @@
     if (opener) opener.focus();
   }
 
+  /* the app's data lives on its own origin: only the app can erase it, so it is started if need be */
   function reset() {
-    unload();
-    try {
-      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('norohe') !== 0) localStorage.removeItem(k); });
-      sessionStorage.clear();
-    } catch (e) { /* nothing was stored */ }
-    if (window.indexedDB) ['carnet', 'carnet-climat', 'myboat-docs'].forEach(function (n) { window.indexedDB.deleteDatabase(n); });
-    if (window.caches) window.caches.keys().then(function (ks) { ks.forEach(function (k) { window.caches.delete(k); }); });
-    done.hidden = false;
+    done.hidden = true;
+    window.clearTimeout(wiper);
+    if (frame && ready) { wipe = 2; send({ cmd: 'reset' }); enable(false); }
+    else { wipe = 1; load(); }
+    wiper = window.setTimeout(function () { wipe = 0; unload(); }, 30000);    /* no answer: nothing is announced as erased */
   }
 
   launch.addEventListener('click', load);
@@ -116,8 +120,7 @@
   document.addEventListener('norohe:lang', function () {
     if (frame) {
       frame.title = screen.getAttribute('data-frametitle');
-      var s = ready && frame.contentDocument.getElementById('sLang');
-      if (s && s.value !== lang()) { s.value = lang(); s.dispatchEvent(new frame.contentWindow.Event('change')); }
+      send({ cmd: 'lang', lang: lang() });
     }
     layout();
   });

@@ -1,5 +1,8 @@
 // Entry point when the site runs as a Cloudflare Worker with static assets.
-// Static files are served by Cloudflare directly; this code only receives requests that match no file (the /api/* routes).
+// Every request comes here first (run_worker_first in wrangler.jsonc), because what may be served depends on the host name:
+//   demo.norohe.com : the demo copy of the app (app/) and nothing else
+//   any other host  : the site and /api/*, but not the app (it must never run with the site's origin)
+// The headers of _headers are applied by the assets binding to what it returns.
 // The handlers are the same ones used as Pages Functions (functions/api/*.js).
 import * as health from './functions/api/health.js';
 import * as dl from './functions/api/dl.js';
@@ -11,9 +14,33 @@ import * as exp from './functions/api/export.js';
 const ROUTES = { '/api/health': health, '/api/dl': dl, '/api/stats': stats, '/api/subscribe': subscribe, '/api/unsubscribe': unsubscribe, '/api/export': exp };
 const NOT_FOUND = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
+const DEMO_HOST = 'demo.norohe.com';
+const DEMO_FILES = new Set(['/app/', '/app/index.html', '/app/manifest.webmanifest', '/app/icon-512.png']);
+const GO = location => new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } });
+
+// The path as the assets would read it: decoded, single slashes, lower case. null = not decodable.
+function plain(pathname) {
+  try { return decodeURIComponent(pathname).replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase(); } catch (e) { return null; }
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+    const url = new URL(request.url);
+
+    if (url.hostname === DEMO_HOST) {
+      if (url.pathname === '/' || url.pathname === '/app') return GO('/app/' + url.search);
+      return DEMO_FILES.has(url.pathname) && env.ASSETS ? env.ASSETS.fetch(request) : NOT_FOUND();
+    }
+
+    const p = plain(url.pathname);
+    if (p === null) return NOT_FOUND();
+    if (p === '/app' || p.startsWith('/app/') || p.includes('/app/..') || /(^|\/)\.\.(\/|$)/.test(p)) {
+      // local tests have no subdomain: on localhost the app answers to ?sitedemo=1 (never reachable in production)
+      const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      if (!local || (p === '/app/' && url.searchParams.get('sitedemo') !== '1')) return GO('https://norohe.com/demo');
+    }
+
+    const path = url.pathname.replace(/\/+$/, '') || '/';
     const mod = ROUTES[path];
     if (mod) {
       const m = request.method;

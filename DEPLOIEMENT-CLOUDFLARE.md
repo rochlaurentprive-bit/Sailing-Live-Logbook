@@ -55,3 +55,15 @@ Compteurs anonymes `dl:android`, `dl:mac`, `dl:<plateforme>:<date>` ; inscrits `
 ## Variante réellement utilisée : Worker avec fichiers statiques (décembre 2026)
 
 Le projet Cloudflare `sail360` est un Worker relié au dépôt GitHub (branche de production `gh-pages`, commande `npx wrangler deploy`). La configuration est dans `wrangler.jsonc` ; `worker.js` sert les routes `/api/*` avec les mêmes fonctions que `functions/api/`. Les fichiers listés dans `.assetsignore` ne sont jamais servis. Les secrets (`RATE_SALT`, `ADMIN_TOKEN`) se saisissent dans Settings › Variables and Secrets ; l'espace KV se déclare dans `wrangler.jsonc` (`kv_namespaces`, liaison `SAIL360_KV`, avec son identifiant).
+
+## Démo sur une origine séparée : `demo.norohe.com`
+
+- `wrangler.jsonc` déclare `demo.norohe.com` en `custom_domain` : `npx wrangler deploy` crée l'enregistrement DNS et le certificat. S'il existe déjà un enregistrement DNS `demo`, le supprimer avant (sinon le déploiement échoue et l'ancienne version reste en ligne).
+- `run_worker_first: true` : toutes les requêtes passent par `worker.js`, qui choisit selon le nom d'hôte. Sur `demo.norohe.com` : seulement `/app/` (et `/` qui y redirige). Ailleurs : `/app/*` redirige (302) vers `https://norohe.com/demo`. Chaque fichier servi compte donc comme une requête Worker (offre gratuite : 100 000 par jour, au-delà réponse 429 pour tout le site).
+- La règle Cloudflare de redirection `www` vers l'apex, si elle existe, ne doit pas toucher `demo`.
+- Après déploiement, vérifier :
+  - `curl -sI https://demo.norohe.com/app/` : 200, `frame-ancestors https://norohe.com https://www.norohe.com`, `x-robots-tag: noindex`, pas de `x-frame-options` ;
+  - `curl -sI https://norohe.com/app/` : 302 vers `https://norohe.com/demo` ;
+  - `curl -sI https://demo.norohe.com/api/health` et `https://demo.norohe.com/index.html` : 404 ;
+  - `https://norohe.com/demo` : la démo se lance, les raccourcis, la langue et la réinitialisation répondent.
+- L'adresse `*.workers.dev` se comporte comme `norohe.com` : la démo ne s'y affiche pas (cadre refusé), c'est voulu.

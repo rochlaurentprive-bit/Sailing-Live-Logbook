@@ -5,13 +5,15 @@
   // Garde aussi l'adresse provisoire en workers.dev (utile pour vérifier un déploiement).
   "workers_dev": true,
   "compatibility_date": "2025-09-01",
-  "assets": { "directory": ".", "binding": "ASSETS" },
+  // run_worker_first : worker.js voit toutes les requêtes et choisit selon le nom d'hôte (démo séparée sur demo.norohe.com).
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true },
   // Espace de stockage du compteur de téléchargements et des inscriptions.
   "kv_namespaces": [{ "binding": "SAIL360_KV", "id": "dcfaaf6f2cea4e16b11c904722c7e223" }],
   // Adresses publiques du site (le domaine est géré par Cloudflare).
   "routes": [
     { "pattern": "norohe.com", "custom_domain": true },
-    { "pattern": "www.norohe.com", "custom_domain": true }
+    { "pattern": "www.norohe.com", "custom_domain": true },
+    { "pattern": "demo.norohe.com", "custom_domain": true }
   ],
   // Fichier servi par le bouton Android (le compteur redirige vers cette adresse).
   "vars": { "DL_ANDROID_URL": "https://norohe.com/download/norohe.apk" },
