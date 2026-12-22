@@ -2,7 +2,7 @@
 # Compile l'appli Mac sur ton Mac (Apple Silicon). Usage, depuis la racine du dépôt :
 #   bash mac/build-local.sh          → construit, installe dans /Applications et ouvre l'appli
 #   bash mac/build-local.sh --run    → lance seulement en mode développement (sans installer)
-#   bash mac/build-local.sh --package → construit puis crée les fichiers à publier (.dmg et .zip) dans mac/paquet/, sans rien installer
+#   bash mac/build-local.sh --package → construit puis crée les fichiers à publier (.dmg et .zip, puce Apple et Intel) dans mac/paquet/, sans rien installer
 set -euo pipefail
 cd "$(dirname "$0")/.."
 command -v node >/dev/null || { echo "Node.js manquant : installe-le avec « brew install node » (ou nodejs.org)."; exit 1; }
@@ -18,12 +18,19 @@ APP="$(ls -d dist/mac-arm64/*.app | head -1)"
 codesign --force --deep --sign - "$APP"
 NAME="$(basename "$APP")"
 if [ "${1:-}" = "--package" ]; then
-  codesign --verify --deep --strict "$APP"
-  rm -rf paquet dmgroot && mkdir -p paquet dmgroot
-  ditto -c -k --keepParent "$APP" "paquet/NOROHE_Mac_arm64_v$VER.zip"
-  cp -R "$APP" dmgroot/ && ln -s /Applications dmgroot/Applications
-  hdiutil create -volname "NOROHE" -srcfolder dmgroot -ov -format UDZO "paquet/NOROHE_Mac_arm64_v$VER.dmg" >/dev/null
-  rm -rf dmgroot
+  # Les deux familles de Mac : puce Apple (arm64, déjà construite ci-dessus) et Intel (x64, construite ici depuis le même Mac).
+  npx electron-builder --mac dir --x64 --publish never
+  APPX="$(ls -d dist/mac/*.app | head -1)"
+  codesign --force --deep --sign - "$APPX"
+  rm -rf paquet && mkdir -p paquet
+  for PAIR in "arm64|$APP" "intel|$APPX"; do
+    ARCH="${PAIR%%|*}"; A="${PAIR#*|}"
+    codesign --verify --deep --strict "$A"
+    ditto -c -k --keepParent "$A" "paquet/NOROHE_Mac_${ARCH}_v$VER.zip"
+    rm -rf dmgroot && mkdir dmgroot && cp -R "$A" dmgroot/ && ln -s /Applications dmgroot/Applications
+    hdiutil create -volname "NOROHE" -srcfolder dmgroot -ov -format UDZO "paquet/NOROHE_Mac_${ARCH}_v$VER.dmg" >/dev/null
+    rm -rf dmgroot
+  done
   echo "Fichiers à publier (version $VER) :"; ls -lh paquet
   open paquet
   exit 0
