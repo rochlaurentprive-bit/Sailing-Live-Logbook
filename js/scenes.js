@@ -147,44 +147,6 @@
     return api;
   };
 
-  /* ---------- low pressure system (northern hemisphere) ---------- */
-  F.low = function (el) {
-    var cv = $(el, 'canvas'), ctx = cv.getContext('2d'), W = 0, H = 0, s = 1, ox = 0, oy = 0, P = [], C = { x: 440, y: 290 };
-    function size() {
-      var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 1.5);
-      if (Math.round(r.width * d) === cv.width && Math.round(r.height * d) === cv.height) return;
-      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); W = cv.width; H = cv.height;
-      s = Math.max(W / 1000, H / 560); ox = (W - 1000 * s) / 2; oy = (H - 560 * s) / 2;
-      var n = r.width < 600 ? 260 : 620; P = []; for (var i = 0; i < n; i++) P.push(spawn({}));
-    }
-    function spawn(p) { p.x = -80 + Math.random() * 1160; p.y = -80 + Math.random() * 720; p.life = 1 + Math.random() * 4; p.tail = []; return p; }
-    function vel(x, y) {
-      var dx = x - C.x, dy = (y - C.y) * 1.25, r = Math.hypot(dx, dy) || 1, v = 150 * Math.min(r / 90, 1) / (1 + r / 420);
-      return [(dy / r - 0.36 * dx / r) * v, (-dx / r - 0.36 * dy / r) * v * 0.82];
-    }
-    function paint(dt) {
-      size(); ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round';
-      P.forEach(function (p) {
-        p.life -= dt; var u = vel(p.x, p.y); p.x += u[0] * dt; p.y += u[1] * dt;
-        p.tail.push([p.x, p.y]); if (p.tail.length > 14) p.tail.shift();
-        if (p.life < 0 || Math.hypot(p.x - C.x, p.y - C.y) < 24) { spawn(p); return; }
-        if (p.tail.length < 3) return;
-        var sp = Math.hypot(u[0], u[1]);
-        ctx.strokeStyle = sp > 108 ? 'rgba(242,177,52,.85)' : sp > 88 ? 'rgba(130,220,200,.75)' : 'rgba(79,179,232,.65)';
-        ctx.lineWidth = 1.8 * s; ctx.beginPath();
-        p.tail.forEach(function (q, i) { var X = ox + q[0] * s, Y = oy + q[1] * s; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
-        ctx.stroke();
-      });
-      var bx = 700, by = 400, u = vel(bx, by), a = Math.atan2(u[1], u[0]) * 180 / Math.PI;
-      set($(el, '.wx-arrow'), { transform: 'translate(' + bx + ' ' + by + ') rotate(' + a.toFixed(0) + ')' });
-    }
-    var warmed = 0;
-    return {
-      still: 1,
-      draw: function (t, dt) { size(); if (warmed !== cv.width) { warmed = cv.width; for (var i = 0; i < 24; i++) paint(0.05); } paint(Math.max(dt, REDUCE ? 0.001 : 0)); }
-    };
-  };
-
   /* ---------- laylines ---------- */
   F.layline = function (el) {
     var S = [150, 520], K = [423, 217], M = [300, 80], L1 = Math.hypot(K[0] - S[0], K[1] - S[1]), L2 = Math.hypot(M[0] - K[0], M[1] - K[1]);
