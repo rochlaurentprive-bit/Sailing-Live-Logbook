@@ -1,6 +1,6 @@
 # Documentation par version (NOROHE · norohe.com)
 
-Chaque version a un dossier `docs/v<version>/<langue>/` (fr, nl, en, de ; es si demandé), avec les mêmes noms de fichiers :
+Chaque version a un dossier `docs/v<version>/<langue>/` (fr, nl, en, de, es), avec les mêmes noms de fichiers :
 
 | Fichier | Contenu | Dans quel package |
 |---|---|---|

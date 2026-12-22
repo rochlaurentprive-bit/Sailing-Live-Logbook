@@ -1,6 +1,6 @@
 # NOROHE 4.0
 
-L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **norohe.com**) sur smartphone, tablette et Mac. Les trajets, notes, photos, check-lists, réglages et sauvegardes de la 3.0 sont conservés : l'APK s'installe par-dessus l'ancienne version (le fichier APK s'appelle `norohe.apk`).
+L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **norohe.com**) sur smartphone, tablette, Mac et PC Windows. Les trajets, notes, photos, check-lists, réglages et sauvegardes de la 3.0 sont conservés : l'APK s'installe par-dessus l'ancienne version (le fichier APK s'appelle `norohe.apk`).
 
 ## Nouveautés
 - **Écrans personnalisés** : bibliothèque de 34 formes de cadrans, pages nommées, modèles, panneau d'édition ancré, graphiques dans le temps, outils de régate.
@@ -17,13 +17,14 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - **Météo Open-Meteo par défaut** : gratuite, sans clé, usage non commercial (mention « Weather data by Open-Meteo.com »), couche de vent animée sur la carte (vent, rafales, vagues, houle, courant, pression), routage sur les mêmes données, repli annoncé quand un modèle ne couvre pas l'horizon. Windy reste possible en option avec vos propres clés.
 - **Balises de sécurité** : plusieurs PLB, balises AIS-MOB et EPIRB dans l'identité du bateau, attribuées à une personne ou au bateau, avec échéances.
 - **Pièces d'identité de l'équipage** numérisées, toujours chiffrées (AES-256-GCM).
-- **Langues** : traductions complétées en anglais, néerlandais et allemand, onglet Pilote traduit.
+- **Suggestions** : écran pour signaler un problème, proposer une idée ou poser une question (menu Plus ; brouillon gardé sur l'appareil, envoi par le formulaire de norohe.com), et lien « Soutenir le projet ».
+- **Langues** : appli en français, néerlandais, anglais, allemand et espagnol ; onglet Pilote traduit.
 - **Cap, radar, calculs** : cap affiché vrai ou magnétique et calculs qui le suivent, radar sans cap (route fond en haut), méthodes d'heure d'arrivée, VMG sur la vitesse surface, filtre du bruit GPS pour la distance.
 - **Réglages** regroupés en six familles ; occupation de l'écran revue sur Mac et tablette.
 - **Audit des calculs** : 324 cas conformes et 15 écarts documentés sur le banc principal, 44 cas conformes pour le pilote ; erreurs corrigées (vent vrai sans vitesse, antiméridien, cible AIS sans route, échelle de Douglas, formats de position, directions de vagues GRIB, durées météo, profondeur Signal K, statistiques lors d'un changement d'heure, lever et coucher du soleil, horloge qui recule dans le pilote).
 
 ## Documentation
-La documentation 4.0 est fournie en français, néerlandais, anglais et allemand : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
+La documentation 4.0 est fournie en français, néerlandais, anglais, allemand et espagnol : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
 
 ## À savoir
 - Le paquet Raspberry Pi garde le numéro 2.6.1 (plugin inchangé, nom affiché NOROHE). Noms techniques conservés : identifiant du plugin `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier `signalk-carnet-de-bord-2.6.1.tgz`.
@@ -32,9 +33,9 @@ La documentation 4.0 est fournie en français, néerlandais, anglais et allemand
 - Windows (PC 64 bits) : `NOROHE_Windows_x64_v4.0.0_Installation.exe` (installateur) ou `NOROHE_Windows_x64_v4.0.0.zip` (sans installation). Version construite automatiquement, pas encore essayée sur un PC. Elle n'est pas signée : Windows affiche « Windows a protégé votre ordinateur » ; choisir « Informations complémentaires », puis « Exécuter quand même ».
 
 ## Honnêteté : ce qui a été essayé, ce qui ne l'a pas été
-Essayé à bord par l'auteur et fonctionnel : la lecture des données du bateau par la passerelle Yacht Devices YDWG-02 (Wi-Fi) ; l'AIS (réception et affichage des cibles) ; le matériel Victron (un Cerbo GX, un régulateur solaire SmartSolar MPPT 75/15 et deux moniteurs de batterie SmartShunt 500A), via le Cerbo GX ; les capteurs Ruuvi (température, humidité et pression), via le Cerbo GX et en Bluetooth direct. De même pour le niveau du réservoir de gasoil, mesuré par un capteur radar Simarine STR2 sur le réseau NMEA 2000 et lu à travers la passerelle YDWG-02.
+Essayé à bord par l'auteur et fonctionnel : la lecture des données du bateau par la passerelle Yacht Devices YDWG-02 (Wi-Fi) ; l'AIS (réception et affichage des cibles) ; le matériel Victron (un Cerbo GX, un régulateur solaire SmartSolar MPPT 75/15 et deux moniteurs de batterie SmartShunt 500A), via le Cerbo GX ; les capteurs Ruuvi (température, humidité et pression), via le Cerbo GX et en Bluetooth direct. De même pour le niveau du réservoir de gasoil, mesuré par un capteur radar Simarine STR2 sur le réseau NMEA 2000 et lu à travers la passerelle YDWG-02. L'application Mac (puce Apple) a elle aussi été essayée à bord : elle lit les données du bateau par la passerelle YDWG-02.
 
-Pas encore essayé : le radar et le pilote automatique (à tester) ; les appareils Victron en Bluetooth direct (Instant Readout) ; le Raspberry Pi et Signal K ; l'écriture vers le réseau ; et tout le reste. Le radar reste une démonstration tant que le boîtier de liaison n'est pas installé.
+Pas encore essayé : le radar et le pilote automatique (à tester) ; les appareils Victron en Bluetooth direct (Instant Readout) ; le Raspberry Pi et Signal K ; l'écriture vers le réseau ; l'application Mac sur un Mac Intel ; l'application Windows sur un PC ; et tout le reste. Le radar reste une démonstration tant que le boîtier de liaison n'est pas installé.
 
 Une version iOS est prévue à l'avenir, sans date.
 
