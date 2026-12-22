@@ -1,4 +1,4 @@
-/* Numbered steps: the strip of the nine dials (it changes the phone and the close-up), a light tilt of the
+/* Numbered steps: the strip of the nine dials (it drives the close-up), a light tilt of the
    close-ups towards the pointer, and their one-time entrance. No library; nothing runs while nothing moves. */
 (function () {
   'use strict';
@@ -7,19 +7,22 @@
   function lang() { return document.documentElement.lang || 'en'; }
 
   all('.dials').forEach(function (box) {
-    var step = box.closest('.step'), story = box.closest('.story'), i = step.getAttribute('data-step');
-    var imgs = all('.inline img, .loupe img', step).concat(all('.stackp img.s' + i, story)), cap = box.querySelector('.dcap');
+    var step = box.closest('.step'), im = step.querySelector('.loupe img'), cap = box.querySelector('.dcap');
     var buttons = all('button', box);
     function pick(n) {
       buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', k === n ? 'true' : 'false'); });
-      var name = 'd_' + n;
-      imgs.forEach(function (im) { im.setAttribute('data-shot', name); im.setAttribute('src', 'img/s/' + lang() + '/' + name + '.webp'); });
+      var name = 'z_d' + n;
+      im.removeAttribute('width'); im.removeAttribute('height');
+      im.setAttribute('data-shot', name); im.setAttribute('src', 'img/s/' + lang() + '/' + name + '.webp');
       var lp = step.querySelector('.loupe'); lp.className = 'loupe seen lp-dial lp-d' + n;
-      step.classList.toggle('offwind', n !== 0); story.setAttribute('data-dial', n);
+      step.classList.toggle('offwind', n !== 0);
       all('[data-d]', cap).forEach(function (p) { p.hidden = +p.getAttribute('data-d') !== n; });
     }
     buttons.forEach(function (b, n) { b.addEventListener('click', function () { pick(n); }); });
   });
+
+  // "Good to know" is folded on a phone, open where the text sits next to its picture
+  if (window.matchMedia && window.matchMedia('(min-width: 861px)').matches) all('.step .gtk').forEach(function (d) { d.open = true; });
 
   var loupes = all('.loupe');
   if (still || !window.IntersectionObserver) { loupes.forEach(function (l) { l.classList.add('seen'); }); return; }
