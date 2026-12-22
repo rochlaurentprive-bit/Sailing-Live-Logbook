@@ -14,7 +14,7 @@ const WWW = path.join(__dirname, '..', 'www'); const pause = ms => new Promise(r
   assert.deepStrictEqual(await vis(), ['Direct', 'Carte', 'Logbook', 'Énergie', 'Plus']); console.log('5 entrées', await vis());
   await P.click('#navMore'); await pause(400);
   assert(await P.evaluate(() => document.documentElement.classList.contains('lk-more')));
-  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#moreSheet button').length), 10);
+  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#moreSheet button').length), 11);
   const h = await P.evaluate(() => Math.min(...[...document.querySelectorAll('#moreSheet button,nav button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().height))); assert(h >= 44, 'cible ' + h);
   await P.click('#moreSheet [data-go=wx]'); await pause(400);
   assert(await P.evaluate(() => document.getElementById('v-wx').classList.contains('on') && document.getElementById('navMore').classList.contains('on') && !document.documentElement.classList.contains('lk-more')));
