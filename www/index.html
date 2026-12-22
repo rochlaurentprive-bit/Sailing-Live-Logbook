@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1316" id="metaTheme">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* Démo du site (demo.norohe.com ; en test local : ?sitedemo=1). Calculé une fois, avant toute lecture de la configuration. Jamais sur Android ni Mac. */window.SITE_DEMO=(function(){try{var h=location.hostname,q=new URLSearchParams(location.search),on=(location.protocol==='https:'&&h==='demo.norohe.com')||((h==='localhost'||h==='127.0.0.1')&&!window.Capacitor&&!window.carnetMac&&q.get('sitedemo')==='1'),l=q.get('lang');if(on&&/^(fr|en|nl|de|es)$/.test(l||'')){var c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}return on}catch(e){return false}})();</script>
 <script>try{if((JSON.parse(localStorage.getItem('cfg')||'{}').look||'relief')!=='classic')document.documentElement.classList.add('lk-relief')}catch(e){document.documentElement.classList.add('lk-relief')};(function(){var t0=Date.now(),n=0;window.addEventListener('error',function(e){if(Date.now()-t0>20000||n++>2)return;var show=function(){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;border-radius:12px;font:600 13px system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.5)';b.textContent='Erreur au démarrage (envoie une capture de ce message) :';(document.body||document.documentElement).appendChild(b)}b.textContent+='\n'+(e.message||'erreur')+' · ligne '+(e.lineno||'?')+':'+(e.colno||'?')};if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})})()</script>
 <title>NOROHE</title>
 <style>
@@ -6965,6 +6966,8 @@ périmé|verouderd|outdated|veraltet|caducado
 données|gegevens|data|Daten|datos
 pression disponible seulement avec la source Open-Meteo|luchtdruk alleen beschikbaar met de bron Open-Meteo|pressure available only with the Open-Meteo source|Luftdruck nur mit der Quelle Open-Meteo verfügbar|presión disponible solo con la fuente Open-Meteo
 @@WXSRC-RAW-END
+La source de données est fixée sur le voilier fictif dans la démo du site.|In de demo op de website ligt de gegevensbron vast op de fictieve zeilboot.|In the website demo the data source is fixed to the simulated boat.|In der Demo der Website ist die Datenquelle fest auf das simulierte Boot eingestellt.|En la demo del sitio la fuente de datos está fijada en el velero ficticio.
+Le téléchargement de cartes hors ligne est désactivé dans la démo du site.|Het downloaden van offline kaarten is uitgeschakeld in de demo op de website.|Offline map download is disabled in the website demo.|Der Download von Offline-Karten ist in der Demo der Website deaktiviert.|La descarga de mapas sin conexión está desactivada en la demo del sitio.
 `;
   const EX=new Map(),PAT=[];
   RAW.split('\n').forEach(l=>{const a=l.split('|');if(a.length!==5)return;const fr=a[0],t=a.slice(1);
@@ -7108,6 +7111,7 @@ const cfgHaptic=()=>{try{return JSON.parse(localStorage.getItem('cfg')||'{}').ha
 const DEF={look:'relief',noGo:40,boat:'Mon voilier',src:BOATLINK?'ydwg':'demo',gpsSrc:'auto',demoSpeed:1,logMin:60,ydHost:'192.168.4.1',ydPort:1456,awake:true,host:location.hostname?location.hostname+':3000':'',startKn:1.5,startSec:30,stopKn:0.5,stopMin:5,interval:10,cruise:6,kPoint:'',kMap:'',hdgType:'auto',decSrc:'auto',decMan:'',dispRef:'V',etaMode:'avg',etaWin:10};
 let cfg={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')};
 if(cfg.src==='sim')cfg.src='demo';
+if(window.SITE_DEMO)cfg.src='demo';
 if(NATIVE)document.body.classList.add('native');
 
 /* ---------- Stockage IndexedDB ---------- */
@@ -9972,7 +9976,7 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-l';
+const APP_VERSION='4.0',APP_BUILD='40.2-m';
 (()=>{const e=document.getElementById('appVer');if(e)e.textContent='NOROHE · v'+APP_VERSION+' ('+APP_BUILD+')'})();
 /* ---------- Météo du parcours : vent, vagues, houle et courant le long du tracé (routage, tracé modifié, depuis ma position) ---------- */
 const RWL={wind:{n:'Vent',u:'nds',lim:'maxW',def:22,to:false},waves:{n:'Vagues',u:'m',lim:'maxH',def:2,to:false},swell:{n:'Houle',u:'m',lim:'maxH',def:2,to:false},cur:{n:'Courant',u:'nds',lim:null,to:true}};
@@ -12258,7 +12262,7 @@ function initHist(){
 function loadSettings(){
   try{WXSRC.uiInit();WXSRC.ui()}catch(e){}
   $('#boat').textContent=cfg.boat;
-  $('#sBoat').value=cfg.boat;$('#sSrc').value=cfg.src;$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
+  $('#sBoat').value=cfg.boat;$('#sSrc').value=cfg.src;if(window.SITE_DEMO){const s=$('#sSrc');s.disabled=true;if(!$('#sSrcDemo'))s.insertAdjacentHTML('afterend','<div class="mut" id="sSrcDemo">La source de données est fixée sur le voilier fictif dans la démo du site.</div>')}$('#sGps').value=cfg.gpsSrc||'auto';$('#sWind').value=cfg.windRef||'auto';try{initHist()}catch(e){}try{initSync()}catch(e){}$('#sHost').value=cfg.host;
   $('#sDemoSpd').value=String(cfg.demoSpeed||1);buildLogCfg();updDemoBar();
   $('#sNoGo').value=cfg.noGo;$('#sYdHost').value=cfg.ydHost;$('#sYdPort').value=cfg.ydPort;$('#sAwake').checked=!!cfg.awake;$('#sCerbo').value=cfg.cerbo||'';$('#alOn').checked=cfg.alOn!==false;$('#seaD1').value=cfg.seaD1||1;$('#enAh').value=cfg.batAh||'';$('#enRes').value=cfg.reserve!=null?cfg.reserve:'';$('#enWc').value=cfg.solWc||'';$('#seaM1').value=cfg.seaM1||4;$('#seaD2').value=cfg.seaD2||31;$('#seaM2').value=cfg.seaM2||10;$('#seaAuto').checked=cfg.seasonAuto!==false;$('#alSoc').value=cfg.alSoc!=null?cfg.alSoc:'';$('#alFuel').value=cfg.alFuel!=null?cfg.alFuel:'';$('#alWater').value=cfg.alWater!=null?cfg.alWater:'';$('#alTemp').value=cfg.alTemp!=null?cfg.alTemp:'';$('#b3Sail').checked=cfg.b3sail!==false;$('#b3Wake').checked=cfg.b3wake!==false;['lnHdg','lnCog','lnLay'].forEach(k=>$('#'+k).checked=cfg[k]!==false);$('#lnMin').value=cfg.lnMin||30;$('#map3dCb').checked=M3D;$('#sAvoid').checked=cfg.avoidLand!==false;$('#sMinDepth').value=cfg.minDepth??3;$('#sHapLvl').value=String(cfg.hapLvl!=null?cfg.hapLvl:(cfg.haptic===false?0:2));$('#sCruise').value=cfg.cruise;$('#sHeel').value=cfg.heelAlert||25;$('#sKPoint').value=cfg.kPoint;$('#sKMap').value=cfg.kMap;
   $('#sStartKn').value=cfg.startKn;$('#sStartSec').value=cfg.startSec;$('#sStopKn').value=cfg.stopKn;$('#sStopMin').value=cfg.stopMin;$('#sInt').value=cfg.interval;$('#sTrkV').value=cfg.trkVmin||0.3;$('#sTrkU').value=cfg.trkUnc||15;
@@ -15489,6 +15493,7 @@ function moreMark(v){const b=$('#navMore');if(b)b.classList.toggle('on',LOOK_MOR
 $('#mapSel').onchange=()=>drawMapSel(true);
 $('#btnRec').onclick=()=>cur?endTrip():depStart();
 function startSource(){
+  if(window.SITE_DEMO)cfg.src='demo';
   if(cfg.src!=='demo'&&(CLK.k!==1||DM)){if(cur&&cur.demo)endTrip();setClock(1,true);DM=null}
   updDemoBar();
   startPhoneGps();
@@ -15510,6 +15515,7 @@ function startSource(){
     try{computeTrueWind();const id=DS.ids[DS.idx];if(id&&DS.ups[id])DS.ups[id]();if(window.DASH)DASH.upd()}catch(e){}})();
   setInterval(()=>{if(fluid().map<5000&&!document.hidden&&$('#v-map').classList.contains('on')&&$('#mapSel').value==='live')scheduleDraw()},1000);
   if(!NATIVE&&!MAC&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  window.APP_BOOTED=true;
 })();
 /* @@BOARDS-JS : onglet « Écrans » — mesures, historique, formes, constructeur (module autonome, ne modifie aucun cadran existant) */
 const BOARDS=(()=>{
@@ -18880,6 +18886,7 @@ function seaDraw(g,P){
 /* ---------- Cartes hors ligne : enregistre les tuiles de la zone affichée (Cache API) ---------- */
 const OFFA=(()=>{try{return JSON.parse(localStorage.getItem('offAreas'))||[]}catch(e){return[]}})();
 const OFF={busy:false,stop:false};
+const OFF_DEMO='Le téléchargement de cartes hors ligne est désactivé dans la démo du site.';   // démo du site : pas de téléchargement en masse chez les serveurs de cartes
 const OFF_KB={osm:15,voy:12,esri:26,depth:8,iso:5,enc_nl:12,enc_be:6,enc_de:12,sea:4};
 const offLayers=()=>{const l=[],b=$('#mapBase').value;if(b!=='none')l.push(b);if($('#mapDepth').checked)l.push('depth');if($('#mapIso').checked)l.push('iso');if(encL())l.push(encL());if($('#mapSea').checked)l.push('sea');return l};
 function offPlan(z1){   // liste des tuiles à enregistrer pour la zone visible
@@ -18900,8 +18907,10 @@ function offUi(){
   $('#offWarn').textContent=big?tr('Zone trop grande (4000 tuiles max) : zoome sur la zone voulue ou réduis le niveau de détail.'):'';
   $('#offList').innerHTML=OFFA.length?OFFA.map(a=>`<div class="mut">💾 ${fmtD(a.t)} · ${fmtPos(a.lat,a.lon).split('  ')[0]}… · ${a.n} ${tr('tuiles')} · ${(a.bytes/1048576).toFixed(1)} Mo</div>`).join(''):'';
   $('#offDel').classList.toggle('hide',!OFFA.length);
+  if(window.SITE_DEMO){$('#offGo').disabled=true;$('#offDepth').checked=false;$('#offDepth').disabled=true;$('#offWarn').textContent=OFF_DEMO}
 }
 async function offGo(){
+  if(window.SITE_DEMO){$('#offWarn').textContent=OFF_DEMO;return}
   if(OFF.busy)return;if(!window.caches){$('#offWarn').textContent=tr('Stockage hors ligne indisponible sur cet appareil.');return}
   const p=offPlan(+$('#offZ').value);if(!p.tiles.length||p.tiles.length>4000)return;
   OFF.busy=true;OFF.stop=false;$('#offGo').disabled=true;$('#offStop').classList.remove('hide');
@@ -25565,6 +25574,39 @@ HELP.push([["Radar Raymarine Quantum (Doppler)","Raymarine Quantum-radar (Dopple
  ["Sécurité : le radar émet des micro-ondes. Passe en émission seulement si personne n’est près de l’antenne : appui maintenu sur le bouton, l’état affiché est toujours celui lu sur le radar, jamais supposé. Si la liaison est perdue, l’image est figée et grisée avec son âge.","Veiligheid: de radar zendt microgolven uit. Schakel alleen over op zenden als niemand bij de antenne staat: knop ingedrukt houden; de getoonde status is altijd die van de radar zelf, nooit aangenomen. Bij verbindingsverlies wordt het beeld vastgezet en grijs getoond met zijn leeftijd.","Safety: the radar emits microwaves. Switch to transmit only if nobody is near the antenna: press and hold the button; the state shown is always the one read from the radar, never assumed. If the link is lost, the image is frozen and greyed with its age.","Sicherheit: Das Radar sendet Mikrowellen. Nur senden, wenn sich niemand in der Nähe der Antenne befindet: Taste gedrückt halten; der angezeigte Zustand ist immer der vom Radar gelesene, nie angenommen. Bei Verbindungsverlust wird das Bild eingefroren und grau mit seinem Alter gezeigt.","Seguridad: el radar emite microondas. Pasa a emisión solo si no hay nadie cerca de la antena: mantén pulsado el botón; el estado mostrado es siempre el leído del radar, nunca supuesto. Si se pierde el enlace, la imagen se congela y se muestra en gris con su antigüedad."],
  ["Limites : la prise en charge du Quantum par le serveur libre est assurée par des bénévoles et reste à valider à bord ; le Wi-Fi du radar n’est pas pris en charge (câble Ethernet obligatoire) ; l’image dans l’appli peut avoir quelques secondes de retard. Le traceur reste la référence et l’appli ne remplace jamais la veille visuelle.","Beperkingen: de ondersteuning van de Quantum door de vrije server wordt door vrijwilligers verzorgd en moet aan boord worden gevalideerd; de wifi van de radar wordt niet ondersteund (Ethernetkabel vereist); het beeld in de app kan enkele seconden vertraagd zijn. De plotter blijft de referentie en de app vervangt nooit de uitkijk.","Limits: Quantum support in the free server is provided by volunteers and still has to be validated on board; the radar’s Wi-Fi is not supported (Ethernet cable required); the image in the app may lag by a few seconds. The chartplotter remains the reference and the app never replaces a visual lookout.","Grenzen: Die Unterstützung des Quantum im freien Server wird von Freiwilligen geleistet und muss an Bord noch bestätigt werden; das WLAN des Radars wird nicht unterstützt (Ethernetkabel nötig); das Bild in der App kann einige Sekunden verzögert sein. Der Plotter bleibt die Referenz, die App ersetzt nie den Ausguck.","Límites: el soporte del Quantum en el servidor libre lo dan voluntarios y falta validarlo a bordo; el Wi-Fi del radar no es compatible (hace falta cable Ethernet); la imagen de la app puede llegar con algunos segundos de retraso. El plotter sigue siendo la referencia y la app nunca sustituye a la vigilancia visual."]
 ]]);
+</script>
+<script>
+/* Démo du site : seule liaison avec la page qui l'affiche (norohe.com). Inactif partout ailleurs.
+   Trois commandes à liste fermée (go, lang, reset) ; rien n'est lu ni renvoyé, à part « prêt ». */
+(()=>{
+if(!window.SITE_DEMO||window.parent===window)return;
+const OK=['https://norohe.com','https://www.norohe.com'];
+if(location.hostname!=='demo.norohe.com')OK.push(location.origin);   // test local uniquement
+const TABS=['live','boards','trips','map','anchor','route','energy','wx','notes','stats','climat'];
+let wiping=false;
+async function wipe(){
+  if(wiping)return;wiping=true;const lang=I18N.lang;
+  try{Storage.prototype.setItem=()=>{}}catch(e){}   // rien ne se réécrit pendant l'effacement
+  try{localStorage.clear();sessionStorage.clear()}catch(e){}
+  try{db.h&&db.h.close()}catch(e){}
+  let names=['carnet','carnet-climat','myboat-docs'];try{names=names.concat((await indexedDB.databases()).map(d=>d.name))}catch(e){}
+  await Promise.all([...new Set(names)].map(n=>new Promise(ok=>{try{const r=indexedDB.deleteDatabase(n);r.onsuccess=r.onerror=()=>ok()}catch(e){ok()}setTimeout(ok,1500)})));
+  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(history.state,'',u.href)}catch(e){}
+  location.reload();   // reload (et non une nouvelle adresse) : garde la page d'origine comme référent
+}
+window.addEventListener('message',e=>{
+  if(e.source!==window.parent||!OK.includes(e.origin))return;
+  const m=e.data;if(!m||typeof m!=='object'||m.norohe!==1||!window.APP_BOOTED||wiping)return;
+  if(m.cmd==='go'&&TABS.includes(m.tab)){if(m.tab==='anchor'){go('map');if(window.ANCHOR&&ANCHOR.openUI)ANCHOR.openUI()}else go(m.tab)}
+  else if(m.cmd==='lang'&&typeof m.lang==='string'&&Object.prototype.hasOwnProperty.call(I18N.NAMES,m.lang)){const s=$('#sLang');if(s.value!==m.lang){s.value=m.lang;s.dispatchEvent(new Event('change'))}}
+  else if(m.cmd==='reset')wipe();
+});
+/* « prêt », adressé à la seule origine de la page parente, si elle est autorisée */
+let parent_='';try{parent_=(location.ancestorOrigins&&location.ancestorOrigins[0])||(document.referrer?new URL(document.referrer).origin:'')}catch(e){}
+if(!OK.includes(parent_))return;
+const t=setInterval(()=>{if(window.APP_BOOTED){clearInterval(t);window.parent.postMessage({norohe:1,evt:'ready'},parent_)}},100);
+})();
 </script>
 </body>
 </html>
