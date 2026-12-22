@@ -6,7 +6,7 @@
   var fig = document.querySelector('.herofig'); if (!fig) return;
   var stage = fig.querySelector('.hstage'), canvas = stage.querySelectorAll('canvas'), slides = stage.querySelectorAll('.hs');
   var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var STEPS = ['wind', 'speed', 'depth', 'ais', 'batt', 'cabin'], ZOOM = { wind: 1.5, speed: 1.14, depth: 1.14, ais: 1.2, batt: 1.45, cabin: 1.2 };
+  var STEPS = ['wind', 'speed', 'depth', 'ais', 'batt', 'cabin'], ZOOM = { wind: 1, speed: 1, depth: 1, ais: 1, batt: 1, cabin: 1 }   /* the whole screen, never cropped */;
   var STEP = 3800, INTRO = 6200, HOLD = 9000;       /* the boat takes about six seconds to wake up */
   var chips = {}, dots = {}, step = -1, front = 0, timer = 0, held = false, visible = false, started = false, ticket = 0;
   STEPS.forEach(function (k) { chips[k] = stage.querySelector('[data-chip="' + k + '"]'); dots[k] = stage.querySelector('[data-step="' + k + '"]'); });

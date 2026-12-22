@@ -761,7 +761,7 @@
       var a1 = P([-3.6, -.05, 1.8]), a2 = P(GW);
       tag('bus', a1[0], a1[1] + .45 * K, ramp(t, 3.4, 4));
       tag('gw', a2[0] - (port ? .2 : .3) * K, a2[1] + (port ? 1.5 : 1.25) * K, ramp(t, 3.8, 4.4));
-      phone.style.setProperty('--on', ramp(t, 4.7, 5.6).toFixed(3));
+      phone.style.setProperty('--on', '1');   /* the screen shows data at once */
 
       /* a slow machine gets a lighter picture rather than a jerky one */
       if (t0 && !REDUCE) {
