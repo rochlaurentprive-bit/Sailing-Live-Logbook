@@ -1,20 +1,30 @@
 // GET api/dl?p=android|mac : counts one download anonymously, then redirects (302). Stores only counters.
-import { RELEASES, safeUrl } from '../_lib.js';
+// Abuse limits (the free storage plan allows about 1,000 writes a day, shared with the subscriptions):
+//  - one count per visitor, per platform and per day (salted hash of the IP, kept 25 hours; the IP itself is never stored);
+//  - at most DAY_CAP counted downloads a day; beyond that the download still works but is no longer counted.
+import { RELEASES, safeUrl, sha256hex } from '../_lib.js';
 
-async function bump(kv, key) {
-  const n = parseInt(await kv.get(key), 10) || 0;   // not atomic: totals are approximate, which is fine for a public counter
-  await kv.put(key, String(n + 1));
-}
+const DAY_CAP = 250;
 
 export async function onRequestGet({ request, env }) {
   const p = new URL(request.url).searchParams.get('p');
   if (p !== 'android' && p !== 'mac') return new Response('Bad request', { status: 400, headers: { 'Cache-Control': 'no-store' } });
   const dest = safeUrl(p === 'android' ? env.DL_ANDROID_URL : env.DL_MAC_URL, RELEASES);
   try {
-    if (env.SAIL360_KV) {
-      const day = new Date().toISOString().slice(0, 10);
-      await bump(env.SAIL360_KV, 'dl:' + p);
-      await bump(env.SAIL360_KV, 'dl:' + p + ':' + day);
+    const kv = env.SAIL360_KV;
+    if (kv) {
+      const day = new Date().toISOString().slice(0, 10), dayKey = 'dl:day:' + day;
+      const today = parseInt(await kv.get(dayKey), 10) || 0;
+      if (today < DAY_CAP) {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const seen = 'dls:' + await sha256hex((env.RATE_SALT || 'sail360-salt') + '|' + ip + '|' + day + '|' + p);
+        if (!(await kv.get(seen))) {
+          await kv.put(seen, '1', { expirationTtl: 90000 });
+          const n = parseInt(await kv.get('dl:' + p), 10) || 0;   // not atomic: totals are approximate, which is fine for a public counter
+          await kv.put('dl:' + p, String(n + 1));
+          await kv.put(dayKey, String(today + 1), { expirationTtl: 172800 });
+        }
+      }
     }
   } catch (e) { /* counting must never block a download */ }
   return new Response(null, { status: 302, headers: { Location: dest, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
