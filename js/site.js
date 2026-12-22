@@ -186,6 +186,7 @@
       steps.forEach(function (st, i) { if (st.getBoundingClientRect().top < mid) on = i; });
       steps.forEach(function (st, i) { st.classList.toggle('on', i === on); });
       all('.stackp img', s).forEach(function (im, i) { im.classList.toggle('on', i === on); });
+      all('.zone', s).forEach(function (z) { z.classList.toggle('on', z.classList.contains('s' + on)); });
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
