@@ -1,5 +1,7 @@
 'use strict';
 /* Écran « Suggestions » : brouillon local, adresse du formulaire avec le texte dans le fragment, rien de personnel, hors ligne. */
+// nom de la plateforme « navigateur » dans la langue de l'interface
+const PF = { fr: 'navigateur', nl: 'browser', en: 'browser', de: 'Browser', es: 'navegador' };
 const { chromium } = require('playwright'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
 const WWW = path.join(__dirname, '..', 'www'), pause = ms => new Promise(r => setTimeout(r, ms));
 let n = 0; const ok = m => { n++; console.log('  ✓ ' + m); };
@@ -19,7 +21,7 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept()); await p.goto(U); await pause(2000);
     return { c, p, asked };
   };
-  const ctx = (pf, w) => `NOROHE 4.0 build 40.2-p · ${pf} · ${w} px`;
+  const ctx = (pf, w) => `NOROHE 4.0 build 40.2-q · ${pf} · ${w} px`;
   const want = (lang, kind, c, text) => `https://norohe.com/feedback?kind=${kind}&lang=${lang}` + (c ? '&ctx=' + encodeURIComponent(c) : '') + (text ? '#m=' + encodeURIComponent(text) : '');
   const TEXT = 'La carte reste noire <b>"test"</b> & javascript:alert(1) # 100 % é\nligne 2';
   const msg = p => p.textContent('#sgMsg');
@@ -29,18 +31,18 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     await p.click('#navMore'); await p.click('#moreSheet [data-go=sugg]'); await pause(400);
     assert(await p.locator('#v-sugg').isVisible() && await p.evaluate(() => document.querySelector('#navMore').classList.contains('on')));
     if (lang !== 'fr') assert(!/De quoi s|Ton message|Effacer le brouillon|Le brouillon est/.test(await p.textContent('#v-sugg')), 'traduit ' + lang);
-    assert.strictEqual(await p.textContent('#sgCtx'), ctx('navigateur', 412), 'aperçu exact');
+    assert.strictEqual(await p.textContent('#sgCtx'), ctx(PF[lang], 412), 'aperçu exact');
     await p.fill('#sgText', 'court'); await p.click('#sgSend'); await pause(300);
     assert((await msg(p)).length > 10 && !asked.some(u => u.includes('norohe.com')), 'trop court : rien ne s’ouvre');
     await p.fill('#sgText', TEXT); await p.click('#v-sugg .sgk label:nth-of-type(2)');
-    assert.strictEqual(await p.getAttribute('#sgSend', 'href'), want(lang, 'idea', ctx('navigateur', 412), TEXT));
+    assert.strictEqual(await p.getAttribute('#sgSend', 'href'), want(lang, 'idea', ctx(PF[lang], 412), TEXT));
     assert(!asked.some(u => u.includes('norohe.com')), 'rien ne part en écrivant');
     // hors ligne
     await c.setOffline(true); await p.click('#sgSend'); await pause(400);
     assert.strictEqual(c.pages().length, 1, 'hors ligne : rien ne s’ouvre'); assert((await msg(p)).length > 20); assert.strictEqual(await p.inputValue('#sgText'), TEXT);
     await c.setOffline(false);
     const [req, pop] = await Promise.all([c.waitForEvent('request', r => r.url().startsWith('https://norohe.com/')), c.waitForEvent('page'), p.click('#sgSend')]);
-    assert.strictEqual(req.url(), want(lang, 'idea', ctx('navigateur', 412)), 'le serveur ne reçoit pas le fragment');
+    assert.strictEqual(req.url(), want(lang, 'idea', ctx(PF[lang], 412)), 'le serveur ne reçoit pas le fragment');
     assert(!req.url().includes('#') && !req.url().includes('javascript'), 'le texte n’est pas envoyé au serveur');
     assert.strictEqual(await pop.evaluate(() => window.opener), null);
     assert(!/Nom-Secret|192\.168/.test(decodeURIComponent(await p.getAttribute('#sgSend', 'href')))); await pop.close();
@@ -52,7 +54,7 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     await p.click('#sgClear'); assert.strictEqual(await p.inputValue('#sgText'), ''); assert.strictEqual(await p.evaluate(() => localStorage.getItem('suggDraft')), null);
     const s = p.locator('#supLink');
     assert.strictEqual((await s.textContent()).trim(), SUPPORT[lang]); assert.strictEqual(await s.getAttribute('href'), 'https://norohe.com/support?lang=' + lang);
-    assert.strictEqual(await p.textContent('#sgVer'), 'NOROHE · v4.0 (40.2-p)');
+    assert.strictEqual(await p.textContent('#sgVer'), 'NOROHE · v4.0 (40.2-q)');
     // Réglages : un seul lien, qui mène à l'écran
     await p.evaluate(() => go('set')); assert.strictEqual((await p.textContent('#fbGo')).trim(), LABEL[lang]); assert.strictEqual(await p.locator('#v-set a[href*="norohe.com/"]').count(), 0);
     await p.click('#fbGo'); assert(await p.locator('#v-sugg').isVisible());
