@@ -27,7 +27,9 @@ La documentation 4.0 est fournie en français, néerlandais, anglais et allemand
 
 ## À savoir
 - Le paquet Raspberry Pi garde le numéro 2.6.1 (plugin inchangé, nom affiché NOROHE). Noms techniques conservés : identifiant du plugin `carnet-de-bord`, paquet npm `signalk-carnet-de-bord`, fichier `signalk-carnet-de-bord-2.6.1.tgz`.
-- Les deux packages s'appellent `NOROHE_Android_v4.0.0.zip` et `NOROHE_RaspberryPi_v4.0.0.zip` ; la version Mac 4.0 (`NOROHE.app`) est préparée à part et ne fait pas partie de ces packages.
+- Les deux packages s'appellent `NOROHE_Android_v4.0.0.zip` et `NOROHE_RaspberryPi_v4.0.0.zip` (appli ou plugin, plus la documentation).
+- Mac : `NOROHE_Mac_arm64_v4.0.0.dmg` pour les Mac à puce Apple (M1 et suivants), essayée à bord par l'auteur ; `NOROHE_Mac_intel_v4.0.0.dmg` pour les Mac Intel, non essayée sur un Mac Intel. L'appli n'est pas signée avec un compte développeur Apple : au premier lancement, l'autoriser dans Réglages Système › Confidentialité et sécurité › « Ouvrir quand même ».
+- Windows (PC 64 bits) : `NOROHE_Windows_x64_v4.0.0_Installation.exe` (installateur) ou `NOROHE_Windows_x64_v4.0.0.zip` (sans installation). Version construite automatiquement, pas encore essayée sur un PC. Elle n'est pas signée : Windows affiche « Windows a protégé votre ordinateur » ; choisir « Informations complémentaires », puis « Exécuter quand même ».
 
 ## Honnêteté : ce qui a été essayé, ce qui ne l'a pas été
 Essayé à bord par l'auteur et fonctionnel : la lecture des données du bateau par la passerelle Yacht Devices YDWG-02 (Wi-Fi) ; l'AIS (réception et affichage des cibles) ; le matériel Victron (un Cerbo GX, un régulateur solaire SmartSolar MPPT 75/15 et deux moniteurs de batterie SmartShunt 500A), via le Cerbo GX ; les capteurs Ruuvi (température, humidité et pression), via le Cerbo GX et en Bluetooth direct. De même pour le niveau du réservoir de gasoil, mesuré par un capteur radar Simarine STR2 sur le réseau NMEA 2000 et lu à travers la passerelle YDWG-02.
