@@ -44,6 +44,8 @@
     for (var i = 0; i < 520; i++) parts.push({ x: 0, y: 0, life: -1 });
 
     /* what belongs to the low (shading, isobars, fronts) is painted once per size, then only slid across */
+    var series = { p: [], w: [] };                                                 /* at the boat, over the whole passage */
+    for (i = 0; i <= 90; i++) { series.p.push(pressure(SPAN * (0.5 - i / 90), BY)); series.w.push(wind(SPAN * (0.5 - i / 90), BY)[2]); }
     var X0 = -2400, X1 = 2400, Y0, Y1;
     function buildMap(k, dpr) {
       var m = map.getContext('2d'), w = Math.round((X1 - X0) * k * dpr), h = Math.round((Y1 - Y0) * k * dpr);
@@ -112,7 +114,7 @@
       var sx = function (x) { return bsx + (x + lx) * k; }, sy = function (y) { return bsy - (y - BY) * k; };      /* x in the frame of the low */
       g.save(); g.beginPath(); g.rect(0, 0, W, mh); g.clip();
       g.fillStyle = '#0d3252'; g.fillRect(0, 0, W, mh);
-      g.drawImage(map, sx(X0), sy(Y1), (X1 - X0) * k, (Y1 - Y0) * k);
+      g.drawImage(map, Math.round(sx(X0) * cv.k) / cv.k, Math.round(sy(Y1) * cv.k) / cv.k, map.width / cv.k, map.height / cv.k);
       /* the wind: threads carried by the field, colour and length given by the speed */
       g.lineCap = 'round';
       var n = D.lite ? 180 : narrow ? 300 : parts.length, step = D.REDUCE ? 0 : Math.min(0.05, dt || 0.016), buckets = {};
@@ -154,8 +156,7 @@
       /* what the barometer and the anemometer write as the low goes by */
       g.fillStyle = '#071a2c'; g.fillRect(0, mh, W, graph);
       var gx0 = 12, gx1 = W - 12, gy0 = mh + 10, gy1 = H - 16, X = function (v) { return gx0 + (gx1 - gx0) * v; };
-      var pts = [], ws = [], min = 2000, max = 0;
-      for (i = 0; i <= 90; i++) { var x = SPAN * (0.5 - i / 90), pv = pressure(x, BY); pts.push(pv); ws.push(wind(x, BY)[2]); min = Math.min(min, pv); max = Math.max(max, pv); }
+      var pts = series.p, ws = series.w, min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
       for (i = 0; i <= 90; i++) { var bh = (gy1 - gy0) * ws[i] / 45; g.fillStyle = colour(ws[i], i / 90 <= u ? 0.8 : 0.28); g.fillRect(X(i / 91), gy1 - bh, (gx1 - gx0) / 91 - 1.5, bh); }
       var PY = function (v) { return gy0 + (max - v) / (max - min || 1) * (gy1 - gy0 - 8); };
       g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.beginPath(); pts.forEach(function (v, i) { if (i) g.lineTo(X(i / 90), PY(v)); else g.moveTo(X(0), PY(v)); }); g.stroke();
