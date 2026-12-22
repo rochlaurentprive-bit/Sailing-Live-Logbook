@@ -57,8 +57,8 @@
   var lb = document.querySelectorAll('.lang button');
   for (var i = 0; i < lb.length; i++) lb[i].addEventListener('click', function (e) { setLang(e.currentTarget.getAttribute('data-l')); });
   var cur = pick();
-  /* the suggestion box can be opened in a given language (link from the app): shown, not remembered */
-  if (document.body.getAttribute('data-page') === 'feedback') { var q = /[?&]lang=(en|fr|nl|de)(&|$)/.exec(location.search); if (q) cur = q[1]; }
+  /* the pages the app links to can be opened in a given language: shown, not remembered */
+  if (/^(feedback|support)$/.test(document.body.getAttribute('data-page'))) { var q = /[?&]lang=(en|fr|nl|de)(&|$)/.exec(location.search); if (q) cur = q[1]; }
   if (cur !== 'en') apply(cur); else apply('en');
 
   /* donation: shown only when KOFI_URL is set */
@@ -70,7 +70,13 @@
     for (i = 0; i < els.length; i++) if (!els[i].hasAttribute('data-toast')) els[i].hidden = false;
     var toast = document.getElementById('donate');
     var dl = document.querySelectorAll('a[data-download]');
-    for (i = 0; i < dl.length; i++) dl[i].addEventListener('click', function () { if (toast) toast.hidden = false; });
+    /* a thank-you after a download, shown once per visitor: never blocking, closed with the cross or Escape */
+    var thanked = false;
+    try { thanked = localStorage.getItem('norohe.thanked') === '1'; } catch (e) { /* private mode: once per page view */ }
+    for (i = 0; i < dl.length; i++) dl[i].addEventListener('click', function () {
+      if (!toast || thanked) return; thanked = true; toast.hidden = false;
+      try { localStorage.setItem('norohe.thanked', '1'); } catch (e) { /* private mode */ }
+    });
     var x = document.getElementById('donate-x');
     if (x && toast) x.addEventListener('click', function () { toast.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toast && !toast.hidden) toast.hidden = true; });

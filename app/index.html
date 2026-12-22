@@ -2647,7 +2647,8 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="b" id="recGo">Enregistrer le log</button><button class="b sec hide" id="recShare">Partager / exporter le log</button><button class="b sec hide" id="recCopy">Copier le log</button><button class="b sec hide" id="recClear">Effacer le log</button></div>
     <div class="mut" id="recSt" style="margin-top:6px"></div></div></details>
   <div id="aboutLinks" style="order:900;margin:14px 0 0"><a class="b" id="fbLink" href="https://norohe.com/feedback?kind=bug" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;box-sizing:border-box;text-align:center;text-decoration:none;color:var(--acc);border:1px solid var(--line);border-radius:12px;font-weight:600">Signaler un problème ou proposer une idée</a>
-    <div class="mut" style="margin:6px 4px 0;font-size:12px;text-align:center">Ouvre le formulaire du site dans le navigateur (connexion internet). Seuls la version de l'appli, la plateforme et la largeur d'écran sont ajoutés, et tu peux les retirer avant d'envoyer.</div></div>
+    <div class="mut" style="margin:6px 4px 0;font-size:12px;text-align:center">Ouvre le formulaire du site dans le navigateur (connexion internet). Seuls la version de l'appli, la plateforme et la largeur d'écran sont ajoutés, et tu peux les retirer avant d'envoyer.</div>
+    <div style="text-align:center;margin-top:8px"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline">Soutenir le projet</a></div></div>
   <div class="mut" id="appVer" data-notr style="margin:16px 4px 6px;text-align:center"></div>
 </section>
 
@@ -6969,6 +6970,7 @@ données|gegevens|data|Daten|datos
 pression disponible seulement avec la source Open-Meteo|luchtdruk alleen beschikbaar met de bron Open-Meteo|pressure available only with the Open-Meteo source|Luftdruck nur mit der Quelle Open-Meteo verfügbar|presión disponible solo con la fuente Open-Meteo
 Signaler un problème ou proposer une idée|Een probleem melden of een idee voorstellen|Report a problem or suggest an idea|Ein Problem melden oder eine Idee vorschlagen|Informar de un problema o proponer una idea
 Ouvre le formulaire du site dans le navigateur (connexion internet). Seuls la version de l'appli, la plateforme et la largeur d'écran sont ajoutés, et tu peux les retirer avant d'envoyer.|Opent het formulier van de website in de browser (internet nodig). Alleen de versie van de app, het platform en de schermbreedte worden toegevoegd, en je kunt ze vóór het versturen verwijderen.|Opens the website form in the browser (internet needed). Only the app version, the platform and the screen width are added, and you can remove them before sending.|Öffnet das Formular der Website im Browser (Internet nötig). Nur App-Version, Plattform und Bildschirmbreite werden hinzugefügt, und du kannst sie vor dem Senden entfernen.|Abre el formulario del sitio en el navegador (requiere internet). Solo se añaden la versión de la app, la plataforma y el ancho de pantalla, y puedes quitarlos antes de enviar.
+Soutenir le projet|Het project steunen|Support the project|Das Projekt unterstützen|Apoyar el proyecto
 @@WXSRC-RAW-END
 La source de données est fixée sur le voilier fictif dans la démo du site.|In de demo op de website ligt de gegevensbron vast op de fictieve zeilboot.|In the website demo the data source is fixed to the simulated boat.|In der Demo der Website ist die Datenquelle fest auf das simulierte Boot eingestellt.|En la demo del sitio la fuente de datos está fijada en el velero ficticio.
 Le téléchargement de cartes hors ligne est désactivé dans la démo du site.|Het downloaden van offline kaarten is uitgeschakeld in de demo op de website.|Offline map download is disabled in the website demo.|Der Download von Offline-Karten ist in der Demo der Website deaktiviert.|La descarga de mapas sin conexión está desactivada en la demo del sitio.
@@ -9990,6 +9992,13 @@ function feedbackUrl(){
 (function(){
   const a=document.getElementById('fbLink');if(!a)return;
   const set=()=>{a.href=feedbackUrl()};                       // recalculé au moment de s'en servir
+  ['pointerdown','click','auxclick','contextmenu','focus'].forEach(e=>a.addEventListener(e,set));
+  window.addEventListener('langchange',set);window.addEventListener('load',set);
+})();
+/* « Soutenir le projet » : un lien discret, jamais de fenêtre ni de rappel. */
+(function(){
+  const a=document.getElementById('supLink');if(!a)return;
+  const set=()=>{a.href='https://norohe.com/support?lang='+encodeURIComponent(I18N.lang)};
   ['pointerdown','click','auxclick','contextmenu','focus'].forEach(e=>a.addEventListener(e,set));
   window.addEventListener('langchange',set);window.addEventListener('load',set);
 })();
