@@ -63,28 +63,85 @@
   /* the home boat lives in hero.js */
   if (window.NHhero) F.hero = window.NHhero;
 
-  /* ---------- instruments: true and apparent wind ---------- */
+  /* ---------- instruments: true and apparent wind ----------
+     The dial is the app's own code (winddial.js). Nothing is redrawn while the values do not change. */
   F.wind = function (el) {
-    var bsI = $(el, '[data-in=bs]'), twaI = $(el, '[data-in=twa]'), user = false, TWS = 12;
-    [bsI, twaI].forEach(function (i) { i.addEventListener('input', function () { user = true; if (REDUCE || frozen) api.draw(api.t || 3, 0); }); });
+    var bsI = $(el, '[data-in=bs]'), twaI = $(el, '[data-in=twa]'), user = false, TWS = 12, K = 16;
+    var host = $(el, '[data-dial]'), W = window.NHwind, dial = null, dialLang = '', key = '', at = -1;
+    function input() { user = true; if (REDUCE || frozen) api.draw(api.t || 3, 0); else api.draw(api.t || 0, 0); wake(); }
+    [bsI, twaI].forEach(function (i) { i.addEventListener('input', input); });
+    document.addEventListener('norohe:lang', function () { key = ''; api.draw(api.t || 3, 0); });
+
+    /* one arrow from a to b: soft shadow, shaft stopping at the base of a sharp head */
+    function arrow(c, a, b, hl, hw) {
+      var g = $(el, '.vec.' + c), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      var h = Math.min(hl, L * 0.6), bx = b[0] - ux * h, by = b[1] - uy * h, f = function (v) { return v.toFixed(1); };
+      var shaft = 'M' + f(a[0]) + ' ' + f(a[1]) + 'L' + f(bx + ux * 2) + ' ' + f(by + uy * 2);
+      set($(g, '.ln'), { d: shaft });
+      set($(g, '.hd'), { d: 'M' + f(b[0]) + ' ' + f(b[1]) + 'L' + f(bx - uy * hw) + ' ' + f(by + ux * hw) + 'L' + f(bx + uy * hw) + ' ' + f(by - ux * hw) + 'Z' });
+      set($(g, '.sh'), { d: shaft, transform: 'translate(3 5)' });
+    }
+    /* a value label beside its arrow, clear of the line: pushed out along the normal, away from the point "other" */
+    function pill(c, text, a, b, u, other, fallback) {
+      var g = $(el, '.pill.' + c), t = $(g, 'text');
+      txt(t, text);
+      var w = Math.ceil((t.getComputedTextLength ? t.getComputedTextLength() : 0) || text.length * 8) + 20;
+      var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      var x = a[0] + dx * u, y = a[1] + dy * u, side = (other[0] - x) * nx + (other[1] - y) * ny;
+      if (Math.abs(side) < 3) side = -(fallback[0] * nx + fallback[1] * ny);
+      if (side > 0) { nx = -nx; ny = -ny; }
+      var d = Math.abs(nx) * w / 2 + Math.abs(ny) * 13 + 12, x0 = x + nx * d - w / 2, y0 = y + ny * d - 13;
+      return { g: g, w: w, x: Math.max(2, Math.min(418 - w, x0)), y: Math.max(2, Math.min(318, y0)) };
+    }
+    function place(ps) {   /* never on top of each other */
+      ps.sort(function (a, b) { return a.y - b.y; });
+      for (var n = 0; n < 3; n++) for (var i = 0; i < ps.length; i++) for (var j = i + 1; j < ps.length; j++) {
+        var a = ps[i], b = ps[j];
+        if (a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && b.y < a.y + 30) { b.y = a.y + 30; if (b.y > 318) { b.y = 318; a.y = 288; } }
+      }
+      ps.forEach(function (p) {
+        set(p.g, { transform: 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')' });
+        set($(p.g, 'rect'), { width: p.w }); set($(p.g, 'text'), { x: (p.w / 2).toFixed(1) });
+      });
+    }
+
     var api = {
       still: 3,
-      draw: function (t) {
+      draw: function (t, dt) {
         this.t = t;
-        if (!user) { bsI.value = (4.5 + 3.5 * Math.sin(t * 0.7 - 1)).toFixed(1); twaI.value = Math.round(85 + 35 * Math.sin(t * 0.23)); }
-        var vb = +bsI.value, a = +twaI.value * Math.PI / 180;
-        var x = TWS * Math.sin(a), y = TWS * Math.cos(a) + vb, awa = Math.atan2(x, y) * 180 / Math.PI, aws = Math.hypot(x, y);
-        set($(el, '.n-true'), { transform: 'rotate(' + (+twaI.value) + ' 210 210)' });
-        set($(el, '.n-app'), { transform: 'rotate(' + awa.toFixed(1) + ' 210 210)' });
-        txt($(el, '.v-aws'), num(aws, 1)); txt($(el, '.v-awa'), Math.round(awa) + '°');
-        txt($(el, '.v-twa'), Math.round(+twaI.value) + '°');
-        $$(el, '.v-bs').forEach(function (e) { txt(e, num(vb, 1) + ' kn'); });
-        txt($(el, '.o-twa'), Math.round(+twaI.value) + '°');
-        var k = 13, Bx = 170, By = 265, P1x = Bx + k * TWS * Math.sin(a), P1y = By - k * TWS * Math.cos(a), P2y = P1y - k * vb;
-        set($(el, '.t-true'), { x1: P1x, y1: P1y, x2: Bx, y2: By });
-        set($(el, '.t-head'), { x1: P1x, y1: P2y, x2: P1x, y2: P1y });
-        set($(el, '.t-app'), { x1: P1x, y1: P2y, x2: Bx, y2: By });
-        show($(el, '.t-head'), vb < 0.4 ? 0 : 1);
+        if (!user) {
+          if (at >= 0 && dt && t - at < 0.15 && key) return;          /* demonstration: a few updates a second are enough */
+          at = t;
+          bsI.value = (4.5 + 3.5 * Math.sin(t * 0.45 - 1)).toFixed(1); twaI.value = Math.round(85 + 35 * Math.sin(t * 0.15));
+        }
+        var vb = +bsI.value, twa = +twaI.value, L = lang(), k = vb + '|' + twa + '|' + L;
+        if (k === key || !W) return;
+        key = k;
+        var a = twa * Math.PI / 180, x = TWS * Math.sin(a), y = TWS * Math.cos(a) + vb, awa = Math.atan2(x, y) * 180 / Math.PI, aws = Math.hypot(x, y);
+        if (dialLang !== L) { dialLang = L; dial = W.create(host); }
+        /* same numbers, rounding and units as in the app */
+        dial({ sog: vb, stw: vb, cog: 205, hdg: 205, aws: aws, awa: awa, tws: TWS, twa: twa });
+        var kn = W.text.word('nœuds'), n = W.text.num, deg = function (v) { return Math.round(v) + '°'; };
+        var sApp = n(aws) + ' ' + kn + ' · ' + deg(awa), sTrue = n(TWS) + ' ' + kn + ' · ' + deg(twa), sHead = n(vb) + ' ' + kn;
+        /* legend chips: the very letters the needles carry */
+        txt($(el, '.key.true .lt'), $(host, '.dTw .lt').textContent); txt($(el, '.key.app .lt'), $(host, '.dAw .lt').textContent);
+        txt($(el, '.v-twa'), deg(twa)); txt($(el, '.o-twa'), deg(twa));
+        $$(el, '.v-bs').forEach(function (e) { txt(e, sHead); });
+        bsI.setAttribute('aria-valuetext', sHead + '; ' + sApp);
+        twaI.setAttribute('aria-valuetext', deg(twa) + '; ' + W.text.word('vent apparent') + ' ' + sApp);
+        host.setAttribute('aria-label', W.text.word('vent apparent') + ' ' + sApp + '; ' + W.text.word('vent vrai') + ' ' + sTrue);
+
+        /* the triangle, at a constant scale, centred: O = the bow */
+        var p1 = [K * x, -K * TWS * Math.cos(a)], p2 = [p1[0], p1[1] - K * vb];
+        var xs = [-20, 20, p1[0]], ys = [0, 66, p1[1], p2[1]];
+        var ox = 210 - (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, oy = 172 - (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+        var O = [ox, oy], P1 = [ox + p1[0], oy + p1[1]], P2 = [ox + p2[0], oy + p2[1]], head = vb >= 0.4;
+        set($(el, '.tboat'), { transform: 'translate(' + O[0].toFixed(1) + ' ' + O[1].toFixed(1) + ')' });
+        arrow('t-true', P1, O, 20, 11); arrow('t-app', P2, O, 16, 7.5); arrow('t-head', P2, P1, 15, 8.5);
+        $(el, '.vec.t-head').style.display = $(el, '.pill.p-head').style.display = head ? '' : 'none';
+        var ps = [pill('p-app', sApp, P2, O, 0.42, P1, [-1, -0.3]), pill('p-true', sTrue, P1, O, head ? 0.3 : 0.6, P2, [1, 0.3])];
+        if (head) ps.push(pill('p-head', sHead, P2, P1, 0.5, O, [1, 0]));
+        place(ps);
       }
     };
     return api;
