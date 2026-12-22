@@ -194,24 +194,6 @@
     };
   };
 
-  /* ---------- tide and water under the keel ---------- */
-  F.tide = function (el) {
-    return {
-      still: 5,
-      draw: function (t) {
-        var c = Math.cos(t * 2 * Math.PI / 11), y = 140 - 46 * c;
-        var d = 'M0 ' + y.toFixed(1); for (var x = 0; x <= 600; x += 30) d += ' L' + x + ' ' + (y + Math.sin(x * 0.045 + t * 2) * 3).toFixed(1);
-        set($(el, '.water'), { d: d + ' L600 360 L0 360 Z' });
-        set($(el, '.tboat'), { transform: 'translate(300 ' + y.toFixed(1) + ')' });
-        var keel = y + 74, bed = 286, gap = bed - keel;
-        set($(el, '.gap'), { y1: keel, y2: bed }); set($(el, '.gaplb'), { transform: 'translate(322 ' + ((keel + bed) / 2).toFixed(1) + ')' });
-        txt($(el, '.v-uk'), num(gap / 26, 1) + ' m');
-        el.classList.toggle('low', gap < 45);
-        set($(el, '.tdot'), { cx: 30 + ((t / 11) % 1) * 160, cy: 40 - 18 * c });
-      }
-    };
-  };
-
   /* ---------- logbook writes itself ---------- */
   F.log = function (el) {
     var track = $(el, '.track'), pins = $$(el, '.pin'), items = $$(el, '.entries li'), boat = $(el, '.lgboat');
