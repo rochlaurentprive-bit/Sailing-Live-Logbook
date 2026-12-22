@@ -147,35 +147,6 @@
     return api;
   };
 
-  /* ---------- anchor watch ---------- */
-  F.anchor = function (el) {
-    var A = { x: 300, y: 250 }, R = 130, trail = [];
-    return {
-      still: 15,
-      draw: function (t) {
-        var T = t % 18;
-        var ang = 180 + 62 * ease(ramp(T, 1, 8)) + Math.sin(T * 2.1) * 6;    /* downwind bearing, clockwise from north */
-        var drag = ease(ramp(T, 9, 15)) * 100;
-        var r = ang * Math.PI / 180, ax = A.x + Math.sin(r) * drag, ay = A.y - Math.cos(r) * drag;
-        var bx = ax + Math.sin(r) * 102, by = ay - Math.cos(r) * 102;
-        var d = Math.hypot(bx - A.x, by - A.y), alarm = d > R;
-        if (T < 0.1) trail = [];
-        var lastP = trail[trail.length - 1];
-        if (!lastP || Math.hypot(lastP[0] - bx, lastP[1] - by) > 3) trail.push([bx, by]);
-        if (REDUCE || (trail.length < 3 && T > 2)) { trail = []; for (var q = 0; q <= 40; q++) { var s = T * q / 40, an = (180 + 62 * ease(ramp(s, 1, 8)) + Math.sin(s * 2.1) * 6) * Math.PI / 180, dr = ease(ramp(s, 9, 15)) * 100 + 102; trail.push([A.x + Math.sin(an) * dr, A.y - Math.cos(an) * dr]); } }
-        set($(el, '.trail'), { points: trail.map(function (p) { return p[0].toFixed(0) + ',' + p[1].toFixed(0); }).join(' ') });
-        set($(el, '.chain'), { x1: ax, y1: ay, x2: bx, y2: by });
-        set($(el, '.anch'), { transform: 'translate(' + ax.toFixed(1) + ' ' + ay.toFixed(1) + ')' });
-        set($(el, '.abt'), { transform: 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') rotate(' + ((ang + 180) % 360).toFixed(1) + ')' });
-        set($(el, '.windarrow'), { transform: 'rotate(' + ((ang + 180) % 360).toFixed(1) + ' 520 90)' });
-        el.classList.toggle('alarm', alarm);
-        show($(el, '.lb-ok'), alarm ? 0 : 1); show($(el, '.lb-al'), alarm ? 1 : 0);
-        txt($(el, '.v-dist'), Math.round(d / R * 40) + ' m / 40 m');
-        $$(el, '.siren').forEach(function (s, i) { var p = (t * 0.9 + i / 3) % 1; set(s, { r: (20 + p * 90).toFixed(0), cx: bx, cy: by }); show(s, alarm ? 1 - p : 0); });
-      }
-    };
-  };
-
   /* ---------- man overboard: hold the button ---------- */
   F.mob = function (el) {
     var btn = $(el, '.mobbtn'), ring = $(el, '.mobfill'), holdAt = 0, mark = null, user = false, now = 0;
