@@ -87,6 +87,8 @@
     var W = 0, H = 0, dpr = 1, port = false, K = 40, CX = 0, CY = 0, HZ = 0, MX = 0, MY = 0, MR = 24;
     var lastT = 30, px = 0, tx = 0, tilt = 0, scroll = 0, drawnT = -9, slow = 0, prev = 0, count = 0, level = 0, lite = false, qual = 1;
     var back = document.createElement('canvas'), shift = '', chips = {}, tags = {}, vals = {};
+    var focus = '', points = el.nhPoints = {};
+    el.addEventListener('nh:focus', function () { drawnT = -9; if (REDUCE) draw(lastT); });
     ORDER.forEach(function (k) { chips[k] = el.querySelector('[data-chip="' + k + '"]'); });
     Array.prototype.forEach.call(el.querySelectorAll('[data-tag]'), function (e) { tags[e.getAttribute('data-tag')] = e; });
 
@@ -583,7 +585,12 @@
           var tee = run[run.length - 1];
           if (drop === 1) { g.fillStyle = '#5d7282'; g.fillRect(tee[0] - .09 * K, tee[1] - .11 * K, .18 * K, .22 * K); g.fillStyle = '#e8f4fb'; g.fillRect(tee[0] - .09 * K, tee[1] - .11 * K, .18 * K, .08 * K); }
         }
-        if (t > 3.6) comet(route, ((t - 3.6) * .34 + n * .167) % 1, 'g', .36 * K + 3, ramp(t, 3.6, 4.2));
+        var on = focus === k, quiet = focus && !on;
+        if (on && drop === 1) { line(route, max(9, .2 * K), 'rgba(90,255,190,' + (.2 + .12 * sin(t * 6)) + ')'); line(route, max(2.2, .055 * K), '#d8fff0'); }
+        if (t > 3.6) {
+          if (on) for (var m = 0; m < 3; m++) comet(route, ((t - 3.6) * .7 + m / 3) % 1, 'g', .56 * K + 5, 1);
+          else comet(route, ((t - 3.6) * .34 + n * .167) % 1, 'g', .36 * K + 3, ramp(t, 3.6, 4.2) * (quiet ? .35 : 1));
+        }
       });
       /* gateway box */
       var gp = P(GW), s = .52 * K, on = ramp(t, 3.6, 4.2);
@@ -600,7 +607,9 @@
     function sensors(t) {
       ORDER.forEach(function (k, n) {
         var t0 = 1.2 + n * .32, wake = ramp(t, t0, t0 + .35); if (!wake) return;
-        var p = P(SENS[k]), r = (port ? .36 : .27) * K * (.6 + .4 * wake), pulse = ((t - t0) * .5) % 1;
+        var p = P(SENS[k]), on = focus === k, r = (port ? .36 : .27) * K * (.6 + .4 * wake) * (on ? 1.45 : 1), pulse = ((t - t0) * (on ? 1.1 : .5)) % 1;
+        points[k] = [p[0], p[1]];
+        if (on) { glow('a', p[0], p[1], r * 3.6, .95); g.strokeStyle = 'rgba(255,236,190,' + (1 - pulse) + ')'; g.lineWidth = 2.5; g.beginPath(); g.arc(p[0], p[1], r * (1.2 + pulse * 2.2), 0, TAU); g.stroke(); }
         glow('a', p[0], p[1], r * (2 + (1 - wake) * 4), wake * .55);
         g.lineWidth = 1; g.strokeStyle = 'rgba(255,215,140,' + wake * (1 - pulse) * .85 + ')';
         g.beginPath(); g.arc(p[0], p[1], r * (1 + pulse * 1.5), 0, TAU); g.stroke();
@@ -624,6 +633,7 @@
       for (i = 0; i < 4; i++) { var p = ((t - 4.2) * .42 + i / 4) % 1; if (p > reach) continue; for (var k = 5; k >= 0; k--) { var q = bz(max(0, p - k * .014)); glow('a', q[0], q[1], (.34 * K + 4) * (1 - k * .12), on * (1 - k * .15) * sin(PI * p)); } }
       for (i = 0; i < 3; i++) { var w = (t * .8 + i / 3) % 1; g.strokeStyle = 'rgba(255,214,130,' + on * (1 - w) * .9 + ')'; g.lineWidth = 2; g.beginPath(); g.arc(a[0], a[1] - .35 * K, (.3 + w * 1.9) * K, -PI * .7, -PI * .22); g.stroke(); }
       glow('a', b[0], b[1], .8 * K, on * reach * (.6 + .4 * sin(t * 6)));
+      if (focus && reach === 1) for (i = 0; i < 2; i++) { var fp = (t * .95 + i / 2) % 1, fq = bz(fp); glow('a', fq[0], fq[1], .7 * K + 8, sin(PI * fp)); }
       var m = bz(port ? .56 : .6);
       tag('wifi', m[0] + (port ? -.6 : 1.3) * K, m[1] + (port ? .3 : .35) * K, ramp(t, 4.4, 5));
     }
@@ -633,22 +643,25 @@
       ORDER.forEach(function (k, n) {
         var c = chips[k]; if (!c) return;
         var a = ramp(t, 1.45 + n * .32, 1.95 + n * .32);
-        c.style.opacity = a.toFixed(2); c.style.transform = 'translateY(' + ((1 - a) * 14).toFixed(1) + 'px)';
+        c.style.opacity = (a * (focus && focus !== k ? .6 : 1)).toFixed(2); c.style.transform = 'translateY(' + ((1 - a) * 14).toFixed(1) + 'px)';
         if (port || !a) return;        /* on a phone the pictograms pair chips and sensors: no lines */
         var r = c.getBoundingClientRect(); if (!r.width) return;
         var p = P(SENS[k]), x0 = r.left - host.left, x1 = r.right - host.left, y0 = r.top - host.top, y1 = r.bottom - host.top;
         var ax = p[0] > x1 ? x1 : p[0] < x0 ? x0 : (x0 + x1) / 2, ay = p[0] > x1 || p[0] < x0 ? (y0 + y1) / 2 : (p[1] < y0 ? y0 : y1);
         var dx = p[0] - ax, dy = p[1] - ay, d = Math.hypot(dx, dy) || 1, ex = p[0] - dx / d * .34 * K, ey = p[1] - dy / d * .34 * K;
         var gr = g.createLinearGradient(ax, ay, ex, ey); gr.addColorStop(0, 'rgba(225,242,255,' + a * .85 + ')'); gr.addColorStop(1, 'rgba(255,205,120,' + a * .6 + ')');
-        line([[ax, ay], [lerp(ax, ex, .28), ay], [ex, ey]], 1, gr);
+        var way = [[ax, ay], [lerp(ax, ex, .28), ay], [ex, ey]];
+        if (focus === k) { line(way, 7, 'rgba(255,196,96,.28)'); line(way, 2.2, 'rgba(255,232,180,.98)'); }
+        else { if (focus) g.globalAlpha = .4; line(way, 1, gr); g.globalAlpha = 1; }
         g.fillStyle = 'rgba(255,255,255,' + a + ')'; g.beginPath(); g.arc(ax, ay, 2.3, 0, TAU); g.fill();
       });
     }
 
     function values(t) {
-      var lg = document.documentElement.lang || 'en', s = REDUCE ? t : Math.floor(t / 1.3) * 1.3;
+      var lg = document.documentElement.lang || 'en';
       function f(v, d) { var x = v.toFixed(d); return lg === 'en' ? x : x.replace('.', ','); }
-      var v = { wind: f(14.2 + sin(s * .8) * 1.3 + sin(s * 2.3) * .4, 1) + ' kn', depth: f(8.4 + sin(s * .35) * 1.6, 1) + ' m', speed: f(5.8 + sin(s * .55) * .4, 1) + ' kn', batt: f(13.1 + sin(s * .9) * .04, 2) + ' V', cabin: f(19.3 + sin(s * .12) * .2, 1) + ' °C', ais: '2' };
+      /* the very figures that are on the phone screens (sitetools/v2/hero-shots.js): they do not move */
+      var v = { wind: f(14.8, 1) + ' kn', depth: f(10, 1) + ' m', speed: f(6.1, 1) + ' kn', batt: f(13.13, 2) + ' V', cabin: f(19.4, 1) + ' °C', ais: '2' };
       ORDER.forEach(function (k) {
         var e = vals[k] || (vals[k] = chips[k] && chips[k].querySelector('[data-v]'));
         if (!e || e.textContent === v[k]) return;
@@ -666,6 +679,7 @@
       if (!REDUCE && t > drawnT && t - drawnT < .031) return;
       drawnT = t;
       var t0 = window.performance ? performance.now() : 0, i;
+      focus = el.getAttribute('data-focus') || '';
       var rect = cv.getBoundingClientRect();
       scroll = REDUCE ? 0 : Math.max(-1, Math.min(1, -rect.top / (rect.height || 1)));
       px += ((tx || tilt) - px) * .07;
