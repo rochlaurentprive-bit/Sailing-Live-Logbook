@@ -1,6 +1,7 @@
 import { json } from '../_lib.js';
 export async function onRequestGet({ env }) {
-  let a = 0, m = 0;
-  try { if (env.SAIL360_KV) { a = parseInt(await env.SAIL360_KV.get('dl:android'), 10) || 0; m = parseInt(await env.SAIL360_KV.get('dl:mac'), 10) || 0; } } catch (e) { /* zeros */ }
-  return json({ android: a, mac: m, total: a + m }, 200, { 'Cache-Control': 'public, max-age=300' });
+  const n = { android: 0, mac: 0, 'mac-arm64': 0, 'mac-intel': 0 };   // 'mac' = the counter from before the two Mac downloads
+  try { if (env.SAIL360_KV) for (const k of Object.keys(n)) n[k] = parseInt(await env.SAIL360_KV.get('dl:' + k), 10) || 0; } catch (e) { /* zeros */ }
+  const mac = n.mac + n['mac-arm64'] + n['mac-intel'];
+  return json({ android: n.android, mac, mac_arm64: n.mac + n['mac-arm64'], mac_intel: n['mac-intel'], total: n.android + mac }, 200, { 'Cache-Control': 'public, max-age=300' });
 }

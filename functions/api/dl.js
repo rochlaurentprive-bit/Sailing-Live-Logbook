@@ -1,15 +1,16 @@
-// GET api/dl?p=android|mac : counts one download anonymously, then redirects (302). Stores only counters.
+// GET api/dl?p=android|mac-arm64|mac-intel (mac = old links, same as mac-arm64): counts one download anonymously, then redirects (302). Stores only counters.
 // Abuse limits (the free storage plan allows about 1,000 writes a day, shared with the subscriptions):
 //  - one count per visitor, per platform and per day (salted hash of the IP, kept 25 hours; the IP itself is never stored);
 //  - at most DAY_CAP counted downloads a day; beyond that the download still works but is no longer counted.
 import { RELEASES, safeUrl, sha256hex } from '../_lib.js';
 
 const DAY_CAP = 250;
+const PLATFORMS = { android: 'DL_ANDROID_URL', 'mac-arm64': 'DL_MAC_ARM64_URL', 'mac-intel': 'DL_MAC_INTEL_URL' };
 
 export async function onRequestGet({ request, env }) {
-  const p = new URL(request.url).searchParams.get('p');
-  if (p !== 'android' && p !== 'mac') return new Response('Bad request', { status: 400, headers: { 'Cache-Control': 'no-store' } });
-  const dest = safeUrl(p === 'android' ? env.DL_ANDROID_URL : env.DL_MAC_URL, RELEASES);
+  const q = new URL(request.url).searchParams.get('p'), p = q === 'mac' ? 'mac-arm64' : q;
+  if (!Object.hasOwn(PLATFORMS, p)) return new Response('Bad request', { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  const dest = safeUrl(env[PLATFORMS[p]], RELEASES);
   try {
     const kv = env.SAIL360_KV;
     if (kv) {
