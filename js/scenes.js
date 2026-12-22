@@ -147,37 +147,6 @@
     return api;
   };
 
-  /* ---------- logbook writes itself ---------- */
-  F.log = function (el) {
-    var track = $(el, '.track'), pins = $$(el, '.pin'), items = $$(el, '.entries li'), boat = $(el, '.lgboat');
-    return {
-      still: 20,
-      draw: function (t) {
-        var p = REDUCE ? 1 : ramp(t % 12, 0.3, 9);
-        drawn(track, p);
-        if (track.getTotalLength) { var L = track.getTotalLength(), q = track.getPointAtLength(L * p), q2 = track.getPointAtLength(Math.min(L, L * p + 3));
-          set(boat, { transform: 'translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') rotate(' + (Math.atan2(q2.x - q.x, q.y - q2.y) * 180 / Math.PI || 0).toFixed(0) + ')' }); }
-        pins.forEach(function (pin, i) { var on = p >= +pin.getAttribute('data-at') - 0.002 && (p > 0.001); pin.classList.toggle('on', on); if (items[i]) items[i].classList.toggle('on', on); });
-      }
-    };
-  };
-
-  /* ---------- papers: scan, deadlines, lock ---------- */
-  F.papers = function (el) {
-    return {
-      still: 9,
-      draw: function (t) {
-        var T = REDUCE ? 9 : t % 11;
-        $$(el, '.doc').forEach(function (d, i) { var p = ease(ramp(T, 0.2 + i * 0.5, 1.1 + i * 0.5)); set(d, { transform: 'translate(0 ' + ((1 - p) * -90).toFixed(1) + ')' }); show(d, p); });
-        var sc = ramp(T, 2.4, 4.4); set($(el, '.scan'), { y: (60 + sc * 210).toFixed(1) }); show($(el, '.scan'), sc > 0 && sc < 1 ? 1 : 0);
-        $$(el, '.badge').forEach(function (b, i) { show(b, ramp(T, 4.3 + i * 0.4, 4.7 + i * 0.4)); });
-        var lk = ease(ramp(T, 6, 6.8)); set($(el, '.shackle'), { transform: 'translate(0 ' + ((1 - lk) * -16).toFixed(1) + ')' });
-        el.classList.toggle('locked', lk > 0.95);
-        show($(el, '.locklb'), ramp(T, 6.8, 7.4));
-      }
-    };
-  };
-
   /* ---------- wiring diagram (Raspberry Pi page) ---------- */
   F.wiring = function (el) {
     var fl = flows(el), segs = $$(el, '.seg'), boxes = $$(el, '.wb'), since = 0, mode = el.getAttribute('data-mode'), user = false;

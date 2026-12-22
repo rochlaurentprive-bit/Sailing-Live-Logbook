@@ -87,7 +87,7 @@
 /* every scene fits whole in the window under the top bar: its width follows the height available (--sw) */
 .sc-ais{--sw:clamp(280px,calc((100vh - 11rem) * 1.08),800px)}
 .sc-radar{--sw:clamp(280px,calc(100vh - 14rem),740px)}
-.sc-climate{--sw:clamp(300px,calc((100vh - 6rem - 245px) * 1.1),780px)}
+.sc-climate{--sw:clamp(300px,calc((100vh - 6rem - 260px) * 1.07),780px)}
 .sc-anchor{--sw:clamp(300px,calc(100vh - 17rem),800px)}
 .scene.sc-ais,.scene.sc-radar,.scene.sc-climate,.scene.sc-anchor{width:min(100%,var(--sw));margin-inline:auto}
 .radar3d,.climate3d{max-width:none}
@@ -177,3 +177,50 @@
 .iso3d .hud small{display:block;font-size:.75rem;color:#cfdde6}.iso3d .hud b{font:800 1.3rem/1.2 var(--sans);color:#ffd98a}
 .iso3d [class^=n-]{display:none}
 @media (max-width:600px){.iso3d .plate{aspect-ratio:4/5}.iso3d .hud{padding:.3rem .5rem}.iso3d .hud b{font-size:1rem}}
+
+/* logbook: the chart and the trip sheet; on a wide screen side by side */
+.sc-log{--sw:clamp(320px,calc((100vh - 6rem - 110px) * 1.9),1320px)}
+.moment .wrap>.sc-log{margin-inline:auto}
+.log3d{display:grid;grid-template-columns:1.45fr 1fr;gap:1rem;align-items:stretch}
+.log3d .plate{min-height:0;aspect-ratio:3/2.4;transform:none}
+.log3d .plate canvas{position:absolute;inset:0}
+.log3d .sheet{display:flex;flex-direction:column;gap:.55rem;padding:.8rem .9rem;border-radius:22px;background:linear-gradient(165deg,rgba(27,70,102,.96),rgba(7,21,34,.98));border:1px solid rgba(120,190,235,.24);box-shadow:0 34px 50px -30px rgba(0,0,0,.9),inset 1px 1px 0 rgba(255,255,255,.14);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));font-variant-numeric:tabular-nums}
+.log3d .shead{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin:0;max-width:none;font-size:.95rem}
+.log3d .shead>b{font:800 1.15rem/1.2 var(--sans);color:#fff}.log3d .shead strong{color:#ffd98a}
+.log3d .entries{gap:.3rem}
+.log3d .entries li{padding:.32rem .6rem;gap:.55rem;font-size:.86rem;box-shadow:none;background:rgba(6,22,38,.65);transform:translateX(14px)}
+.log3d .entries li.on{transform:none}
+.log3d .entries li.cur{border-color:#f2b134;background:#17405f}
+.log3d .entries b{width:1.35rem;height:1.35rem;font-size:.75rem}
+.log3d .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:auto}
+.log3d .tl{padding:.35rem .5rem .4rem;border-radius:12px;background:rgba(6,22,38,.8);border:1px solid var(--line);box-shadow:inset 1px 1px 0 rgba(255,255,255,.07)}
+.log3d .tl small{display:block;font-size:.68rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log3d .tl b{font:800 1.2rem/1.2 var(--sans);color:#fff}.log3d .tl i{font-style:normal;font-size:.72rem;color:#cfdde6;margin-left:.2rem}
+@media (max-width:860px){.log3d{grid-template-columns:1fr}.log3d .plate{aspect-ratio:4/3}}
+
+/* logbook: the documents */
+.sc-papers{--sw:clamp(320px,calc((100vh - 6rem - 120px) * 1.25),720px)}
+.pap3d{perspective:1100px;container-type:inline-size}
+.pap3d .plate{border:0;box-shadow:none;background:none;overflow:visible;aspect-ratio:5/4;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;font-size:2.7cqw}
+.fan3{position:absolute;inset:0 0 18% 0;transform-style:preserve-3d}
+.pap3d .doc{position:absolute;top:8%;width:31%;height:82%;display:flex;flex-direction:column;align-items:center;gap:.7em;padding:0 .7em .9em;border-radius:1.1em;background:linear-gradient(165deg,#fbfdfc,#dbe8ec);color:var(--marine);text-align:center;box-shadow:0 1.6em 2.4em -1em rgba(0,0,0,.75),0 .25em 0 #9fbccc;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .5s,filter .6s;overflow:hidden}
+.pap3d .d1{left:1.5%;transform:rotateY(16deg) rotateZ(-4deg)}.pap3d .d2{left:34.5%;transform:translateZ(3em)}.pap3d .d3{left:67.5%;transform:rotateY(-16deg) rotateZ(4deg)}
+.pap3d .band-d{align-self:stretch;margin:0 -.7em;height:1.4em;background:linear-gradient(90deg,#14466b,#2e7fc0)}
+.pap3d .doc b{font-size:1.15em;line-height:1.2}
+.pap3d .ident{display:flex;flex-direction:column;align-items:center;gap:.55em;width:100%;flex:1}
+.pap3d .ident i{display:block;width:88%;height:.45em;border-radius:1em;background:#b9ccd6}.pap3d .ident i:nth-child(3){width:70%}.pap3d .ident i:nth-child(4){width:80%}
+.pap3d .ident i.ph{width:44%;height:4.6em;border-radius:.6em;background:linear-gradient(160deg,#c9dbe4,#a9c3d1)}
+.pap3d .doc em{font-style:normal;font-weight:800;font-size:.9em;padding:.35em .7em;border-radius:2em;opacity:0;transform:scale(.6);transition:opacity .4s,transform .4s cubic-bezier(.2,1.6,.4,1)}
+.pap3d .ok em{background:#2bbf7e;color:#06251a}.pap3d .soon em{background:#f2b134;color:#2a1c02}.pap3d .exp em{background:#d93a2b;color:#fff}
+.pap3d .doc time{font-family:var(--mono);font-size:.85em;color:#486579;opacity:0;transition:opacity .4s}
+.pap3d .scanl{position:absolute;left:0;right:0;top:6%;height:.35em;border-radius:1em;background:#4fb3e8;box-shadow:0 0 1.4em .5em rgba(79,179,232,.55);opacity:0;transform:translateZ(5em)}
+.pap3d .vault{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:.6em;margin:0;max-width:none;font-weight:800;font-size:1.25em;color:var(--light);opacity:0;transition:opacity .5s}
+.pap3d .vault svg{width:2.6em;height:2.6em}.pap3d .vault rect{fill:var(--amber)}.pap3d .vault circle{fill:var(--marine)}
+.pap3d .vault .shk{fill:none;stroke:#dce8ee;stroke-width:6;transform:translateY(-7px);transition:transform .5s .2s}
+.pap3d.s0 .doc{opacity:0;transform:translateY(-4em) rotateX(40deg)}
+.pap3d.s2 .scanl{opacity:1;animation:papscan 2.1s ease-in-out both}
+@keyframes papscan{from{top:6%}to{top:88%}}
+.pap3d.s3 .doc em,.pap3d.s4 .doc em{opacity:1;transform:none}.pap3d.s3 .doc time,.pap3d.s4 .doc time{opacity:1}
+.pap3d.s4 .vault{opacity:1}.pap3d.s4 .vault .shk{transform:none}
+.pap3d.s4 .ident{filter:blur(.28em)}
+.lite .pap3d.s4 .ident{filter:none;opacity:.35}
