@@ -50,3 +50,25 @@
 .energy3d .daykeys{display:flex;gap:1.2rem;justify-content:center;font-size:.85rem;color:var(--mut);margin:.2rem 0 0;padding:0;list-style:none}
 .energy3d .daykeys li::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:.4rem;vertical-align:middle;background:#f2a444}
 .energy3d .daykeys li+li::before{background:#46dd9a}
+
+/* climate: the app's deck plan lying in perspective, sensors standing on it */
+.climate3d{max-width:600px;margin:0 auto;perspective:1100px}
+.climate3d .plate{border:0;box-shadow:none;border-radius:0;overflow:visible;transform:none;transform-style:preserve-3d;padding:0 0 .5rem}
+.climate3d .deck{position:relative;width:40%;margin:0 auto;transform-style:preserve-3d;transform:rotateX(calc(34deg + var(--rx,0deg))) rotateZ(calc(-7deg + var(--ry,0deg)))}
+.climate3d .deck img{display:block;width:100%;height:auto;filter:drop-shadow(22px 26px 18px rgba(0,0,0,.6))}
+.cpin{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:translateZ(2px) rotateZ(calc(7deg - var(--ry,0deg))) rotateX(calc(-34deg - var(--rx,0deg)))}
+.cpin .stem{position:absolute;left:-1px;bottom:0;width:2px;height:calc(30px * var(--up,1));background:linear-gradient(#9fd6f5,rgba(159,214,245,.2))}
+.cpin .arm{position:absolute;bottom:calc(30px * var(--up,1));left:0;width:calc(var(--arm,60px) * var(--up,1));height:2px;background:#9fd6f5}
+.cpin.left .arm{left:auto;right:0}
+.cpin .card{position:absolute;bottom:calc(30px * var(--up,1) - 20px);left:var(--arm,60px);display:grid;grid-template-columns:auto auto;column-gap:.6rem;align-items:baseline;white-space:nowrap;padding:.45rem .7rem .5rem;border-radius:14px;background:linear-gradient(160deg,rgba(27,70,102,.97),rgba(7,26,44,.97));border:1px solid rgba(160,215,255,.3);box-shadow:10px 16px 22px -8px rgba(0,0,0,.75),inset 1px 1px 0 rgba(255,255,255,.14);opacity:var(--up,1);font-variant-numeric:tabular-nums}
+.cpin.left .card{left:auto;right:var(--arm,60px)}
+.cpin .card span{grid-column:1/-1;font-size:.75rem;color:#cfdde6;font-weight:600}
+.cpin .card b{font:800 1.3rem/1.15 var(--sans);color:#fff}
+.cpin .card small{font-size:.78rem;color:var(--mut)}
+.climate3d .press{margin:1.4rem 0 0;padding:.8rem 1rem .5rem;border-radius:18px;background:linear-gradient(165deg,rgba(27,70,102,.9),rgba(7,21,34,.95));border:1px solid rgba(120,190,235,.24);box-shadow:0 24px 36px -22px rgba(0,0,0,.9)}
+.climate3d .press p{display:flex;justify-content:space-between;align-items:baseline;margin:0;font-weight:600;color:var(--light);max-width:none}
+.climate3d .press b{font:800 1.4rem/1.2 var(--sans)}
+.climate3d .press svg{display:block;width:100%;height:auto;overflow:visible}
+.climate3d .pcurve{fill:none;stroke:#b98ef2;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 1}
+.climate3d .pdot{fill:#fff}
+@media (max-width:600px){.climate3d .deck{width:42%}.cpin .card{padding:.3rem .4rem;border-radius:10px;column-gap:.3rem}.cpin .card span{font-size:.62rem;max-width:6.5rem;overflow:hidden;text-overflow:ellipsis}.cpin .card b{font-size:.92rem}.cpin .card small{font-size:.62rem}}

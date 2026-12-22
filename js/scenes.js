@@ -310,27 +310,6 @@
     };
   };
 
-  /* ---------- climate on the plan of the boat ---------- */
-  F.climate = function (el) {
-    var curve = $(el, '.pcurve'), dot = $(el, '.pdot');
-    return {
-      still: 9,
-      draw: function (t) {
-        $$(el, '.cs').forEach(function (c, i) {
-          show(c, ramp(t, 0.3 + i * 0.35, 0.8 + i * 0.35));
-          var base = +c.getAttribute('data-t'), h = +c.getAttribute('data-h');
-          txt($(c, '.v-t'), num(base + Math.sin(t * 0.4 + i * 2) * 0.3, 1) + ' °C');
-          txt($(c, '.v-h'), Math.round(h + Math.sin(t * 0.3 + i) * 2) + ' %');
-        });
-        $$(el, '.pulse').forEach(function (c, i) { var p = (t * 0.6 + i * 0.27) % 1; set(c, { r: (7 + p * 22).toFixed(1) }); show(c, REDUCE ? 0 : 1 - p); });
-        var p = REDUCE ? 1 : ease(ramp(t % 11, 0.4, 7));
-        drawn(curve, p);
-        if (curve.getTotalLength) { var q = curve.getPointAtLength(curve.getTotalLength() * p); set(dot, { cx: q.x, cy: q.y }); }
-        txt($(el, '.v-hpa'), Math.round(1018 - 4 * p) + ' hPa');
-      }
-    };
-  };
-
   /* ---------- logbook writes itself ---------- */
   F.log = function (el) {
     var track = $(el, '.track'), pins = $$(el, '.pin'), items = $$(el, '.entries li'), boat = $(el, '.lgboat');
