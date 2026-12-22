@@ -106,7 +106,7 @@
     function tsLoad() {
       if (!TURNSTILE_SITEKEY || tsAsked) return; tsAsked = true;
       var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
-      sc.onload = function () { if (window.turnstile) tsId = window.turnstile.render('#nts', { sitekey: TURNSTILE_SITEKEY, language: document.documentElement.lang || 'auto', callback: function (t) { tsTok = t; }, 'expired-callback': function () { tsTok = ''; }, 'error-callback': function () { tsTok = ''; } }); };
+      sc.onload = function () { if (window.turnstile) tsId = window.turnstile.render('#nts', { sitekey: TURNSTILE_SITEKEY, theme: 'dark', language: document.documentElement.lang || 'auto', callback: function (t) { tsTok = t; }, 'expired-callback': function () { tsTok = ''; }, 'error-callback': function () { tsTok = ''; } }); };
       document.head.appendChild(sc);
     }
     f.addEventListener('focusin', tsLoad); f.addEventListener('pointerdown', tsLoad);
