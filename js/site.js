@@ -1,4 +1,4 @@
-/* NOROHE site script: language switch, donation panel, optional film. No external request. */
+/* NOROHE site script: language switch, donation panel, optional film. External requests: the visit counter and, on a form, the anti-robot check. */
 (function () {
   'use strict';
 
@@ -9,6 +9,18 @@
   /* Optional light server (Cloudflare Pages Functions). Everything below stays hidden and every
      link keeps its direct address unless api/health answers. */
   var STATS_MIN = 50;          // the download count is shown only above this total
+  /* Visit counting: Cloudflare Web Analytics (no cookie). The token is public by nature. Not loaded on a local copy
+     of the site, nor for a visitor whose browser asks not to be tracked. Empty token = no counting at all. */
+  var CF_BEACON = 'b7dbdb105d554adb99b3e19c40e0980c';
+  (function () {
+    var h = location.hostname, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+    if (!CF_BEACON || dnt || (h !== 'norohe.com' && h !== 'www.norohe.com')) return;
+    var s = document.createElement('script');
+    s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_BEACON }));
+    document.head.appendChild(s);
+  })();
+
   var TURNSTILE_SITEKEY = '0x4AAAAAAG75aPWIEVAt4YSY';  // Cloudflare Turnstile site key; empty = no captcha (set TURNSTILE_SECRET on the server too)
 
   var LANGS = ['en', 'fr', 'nl', 'de'];
