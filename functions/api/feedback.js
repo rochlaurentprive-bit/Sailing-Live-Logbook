@@ -59,8 +59,13 @@ export async function onRequestPost({ request, env }) {
   const today = await kv.list({ prefix: 'fb:' + at.slice(0, 10), limit: DAY_CAP });
   if (today.keys.length >= DAY_CAP) return bad('day', 429);
 
-  await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
-  await kv.put('fb:' + at + ':' + randomHex(4), JSON.stringify({ kind: b.kind, message, email, lang, ctx, at }), { expirationTtl: YEAR });
+  // the storage has a daily write quota shared with the counters: if it refuses, the message must still reach the author by mail
+  let stored = false, mailed = false;
+  try {
+    await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
+    await kv.put('fb:' + at + ':' + randomHex(4), JSON.stringify({ kind: b.kind, message, email, lang, ctx, at }), { expirationTtl: YEAR });
+    stored = true;
+  } catch (e) { console.log('feedback not stored'); }
   // A copy to the author's mailbox (binding EMAIL, one fixed recipient). The stored message stays the reference: a failed mail never fails the request.
   if (env.EMAIL) {
     const label = { bug: 'Problem', idea: 'Idea', question: 'Question' }[b.kind];
@@ -71,8 +76,9 @@ export async function onRequestPost({ request, env }) {
       text: message + '\n\n--\nType: ' + label + '\nLanguage: ' + lang + '\nContext: ' + (ctx || '-') + '\nReply to: ' + (email || '(no address given)') + '\nSent: ' + at + '\nhttps://norohe.com/admin\n'
     };
     if (email) mail.replyTo = email;
-    try { await env.EMAIL.send(mail); } catch (e) { console.log('feedback mail failed: ' + ((e && e.code) || 'error')); }
+    try { await env.EMAIL.send(mail); mailed = true; } catch (e) { console.log('feedback mail failed: ' + ((e && e.code) || 'error')); }
   }
+  if (!stored && !mailed) return bad('unavailable', 503);
   return json({ ok: true });
 }
 export async function onRequest() {   // any other method

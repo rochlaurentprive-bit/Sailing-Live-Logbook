@@ -38,6 +38,8 @@ export default {
 
     const p = plain(url.pathname);
     if (p === null) return NOT_FOUND();
+    // no hidden file is ever served (a stray .env or .dev.vars must not leak), except the standard /.well-known/ folder
+    if (/(^|\/)\.(?!well-known\/)/.test(p)) return NOT_FOUND();
     if (p === '/app' || p.startsWith('/app/') || p.includes('/app/..') || /(^|\/)\.\.(\/|$)/.test(p)) {
       // local tests have no subdomain: on localhost the app answers to ?sitedemo=1 (never reachable in production)
       const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';

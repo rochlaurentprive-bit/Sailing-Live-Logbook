@@ -9,6 +9,7 @@ export async function onRequestPost({ request, env }) {
   const kv = env.NOROHE_KV;
   if (!kv) return json({ ok: false, error: 'unavailable' }, 503);
   if (!(request.headers.get('Content-Type') || '').includes('application/json')) return json({ ok: false, error: 'bad_request' }, 415);
+  if (+(request.headers.get('Content-Length') || 0) > 2048) return json({ ok: false, error: 'bad_request' }, 413);
   let raw; try { raw = await request.text(); } catch (e) { return json({ ok: false, error: 'bad_request' }, 400); }
   if (raw.length > 2048) return json({ ok: false, error: 'bad_request' }, 413);
   let b; try { b = JSON.parse(raw); } catch (e) { return json({ ok: false, error: 'bad_request' }, 400); }
@@ -26,7 +27,6 @@ export async function onRequestPost({ request, env }) {
   const rk = 'rl:' + await sha256hex((env.RATE_SALT || 'norohe-salt') + '|' + ip + '|' + hour);
   const n = parseInt(await kv.get(rk), 10) || 0;
   if (n >= MAX_PER_HOUR) return json({ ok: false, error: 'rate' }, 429);
-  await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
 
   if (env.TURNSTILE_SECRET) {
     const t = typeof b.turnstile === 'string' ? b.turnstile : '';
@@ -39,6 +39,7 @@ export async function onRequestPost({ request, env }) {
     } catch (e) { return json({ ok: false, error: 'captcha' }, 400); }
   }
 
+  await kv.put(rk, String(n + 1), { expirationTtl: 3600 });   // counted only once the anti-robot check has passed: a refused robot costs no write
   const key = 'sub:' + await sha256hex(email.toLowerCase());
   if (!(await kv.get(key))) {                       // already subscribed: answer the same way, do not reveal it
     const token = randomHex(24);

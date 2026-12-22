@@ -7,7 +7,8 @@ const T = {
   es: ['Te has dado de baja', 'Tu dirección se ha borrado de la lista. No volveremos a escribirte.', 'Este enlace no es válido, o la dirección ya se había borrado.', 'Volver al sitio de NOROHE']
 };
 const page = (lang, ok) => {
-  const t = T[lang] || T.en;
+  if (!Object.hasOwn(T, lang)) lang = 'en';
+  const t = T[lang];
   return new Response(`<!DOCTYPE html><html lang="${T[lang] ? lang : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>NOROHE</title><link rel="stylesheet" href="/css/site.css"></head><body><main class="legal"><div class="wrap"><h1>${ok ? t[0] : 'NOROHE'}</h1><p>${ok ? t[1] : t[2]}</p><p><a href="/${T[lang] && lang !== 'en' ? lang + '/' : ''}">${t[3]}</a></p></div></main></body></html>`,
     { status: ok ? 200 : 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 };
@@ -19,7 +20,7 @@ export async function onRequestGet({ request, env }) {
   if (!kv || !/^[0-9a-f]{48}$/.test(t)) return page(lang, false);
   const subKey = await kv.get('tok:' + t);
   if (!subKey) return page(lang, false);
-  try { const s = JSON.parse(await kv.get(subKey)); if (s && T[s.lang]) lang = s.lang; } catch (e) { /* keep requested language */ }
+  try { const s = JSON.parse(await kv.get(subKey)); if (s && Object.hasOwn(T, s.lang)) lang = s.lang; } catch (e) { /* keep requested language */ }
   await kv.delete(subKey); await kv.delete('tok:' + t);
   return page(lang, true);
 }
