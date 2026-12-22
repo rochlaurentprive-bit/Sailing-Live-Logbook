@@ -1,0 +1,122 @@
+/* The energy flow diagram of the NOROHE app, taken from its source. DO NOT EDIT BY HAND.
+   Source: www/index.html (enSchemaBuild, enSchemaUpd), build 40.2-p, commit 19f6421. GPL-3.0, like the app and this site.
+   Regenerate: sitetools/v2/energy-flow-build.js (only change to the drawing code: style="" attributes are applied by script, for the CSP). */
+.appflow{--bg:#0A1D2E;--hdr:rgba(14,42,64,.78);--card:#0E2A40;--surf2:#0A2236;--line:#2A5170;--tx:#EAF3FA;--mut:#A9C2D4;--acc:#F28A3A;--on-acc:#0A1D2E;--ok:#46DD9A;--bad:#FF6B5C;--warn:#FFB35C;--port:#FF6B5C;--stbd:#46DD9A;--wind:#6CC4F0;--map:#0B2B45;--grid:rgba(143,208,242,.2);--dock:rgba(14,42,64,.7);--rl-bg:linear-gradient(180deg,#134062 0%,#0A1D2E 40%,#071522 100%);--rl-hi:#1B4666;--rl-mid:#0E2A40;--rl-lo:#0A1D2E;--rl-bd:rgba(120,190,235,.24);--rl-sh:0 14px 28px rgba(0,0,0,.48);--rl-in:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.35);--rl-hole:#061523;--rl-hole-sh:inset 0 3px 7px rgba(0,0,0,.6),inset 0 -1px 0 rgba(160,210,245,.12);--rl-b1:#FFC078;--rl-b2:#E8742A;--rl-bt:#1A0B00;--rl-bg-glow:rgba(232,116,42,.45);--rl-bsh:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(120,50,0,.35);--rl-a1:#FF9A8C;--rl-a2:#E23B2E;--rl-at:#1A0503;--rl-al:rgba(255,70,50,.5);--rl-lit:#FFC078;--rl-nav-bd:rgba(255,255,255,.16);--rl-txt-sh:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(108,196,240,.28);--dl-f0:#1F5173;--dl-f1:#0C2639;--dl-f2:#040C14;--dl-ring:#02070C;--dl-tk:#7FA3BC;--dl-tkm:#E8F2F8;--dl-num:#CFE0EA;--dl-hub0:#1A3F5A;--dl-hub1:#050F1A;--dl-hubt:#EAF3FA;--dl-hubl:#A9C2D4;--dl-a1:#9ADBF8;--dl-a2:#2E7FC0;--dl-ab:#1F6FB0;--dl-at:#fff;--dl-t1:#F4F8FA;--dl-t2:#7E8E99;--dl-tb:#E8EEF2;--dl-tt:#0B2236;--dl-ln:rgba(10,30,45,.8);--dl-h0:#2D5A78;--dl-h1:#6FA2C2;--dl-h2:#1B3D55;--dl-hs:#9CC3DA;--dl-bz0:#C9DDEA;--dl-bz1:#3C5F78;--dl-bz2:#10283A;--dl-bz3:#5E8199;--dl-bz4:#D5E6F0;--dl-gl:.22;--dl-ins:#000;--dl-trk:rgba(0,0,0,.45);--num:'Bahnschrift','DIN Alternate','Barlow Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif}
+@keyframes enRing{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(1.75)}}
+@keyframes enFlow{to{stroke-dashoffset:-22}}
+@keyframes enWave{to{transform:translateX(-70px)}}
+@keyframes enUp{to{transform:translate(250px,-60px)}}
+@keyframes enDn{to{transform:translate(250px,60px)}}
+@keyframes enPulse{50%{opacity:.12}}
+@keyframes enIn{from{opacity:0;transform:translateY(9px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes enFade{from{opacity:0}to{opacity:1}}
+.appflow .enFl{--c-sol:#F2A444;--c-qua:#4FB3E8;--c-alt:#F0663F;--c-con:#B07CF2;--en-hl:#fff;--en-edge:rgba(255,255,255,.2);--en-ink:#1A0B00;--en-sh:rgba(0,0,0,.34);width:100%;display:flex;flex-direction:column;min-height:0}
+.appflow #enSvg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.appflow #enSvg .enN,.appflow #enSvg .enS,.appflow #enSvg .enB{outline:none;transform-box:fill-box;transform-origin:center;transition:transform .14s}
+.appflow #enSvg .enN:active,.appflow #enSvg .enS:active{transform:scale(.96)}
+.appflow #enSvg .nsh{fill:var(--en-sh)}
+.appflow #enSvg .enb{fill:url(#enNb);stroke:var(--rl-bd,var(--line));stroke-width:1.2}
+.appflow #enSvg .ned{fill:none;stroke:var(--en-edge);stroke-width:1}
+.appflow #enSvg .nhalo{fill:none;stroke:var(--c);stroke-width:8;opacity:0;transition:opacity .7s}
+.appflow #enSvg .nring{fill:none;stroke:var(--c);stroke-width:1.8;opacity:0;transition:opacity .7s}
+.appflow #enSvg .enN.on .nhalo{opacity:.2}
+.appflow #enSvg .enN.on .nring{opacity:1}
+.appflow #enSvg .pb{fill:var(--rl-hole,var(--surf2));stroke:var(--rl-bd,var(--line));stroke-width:1;transition:fill .6s}
+.appflow #enSvg .enN.on .pb{fill:var(--c);stroke:none}
+.appflow #enSvg .pr{fill:none;stroke:var(--c);stroke-width:1.6;opacity:0;display:none;transform-box:fill-box;transform-origin:center}
+.appflow #enSvg .enN.on .pr{display:inline;animation:enRing 2.8s ease-out infinite;animation-delay:var(--d,0s)}
+.appflow .enFl.eco #enSvg .pr,.appflow .enFl.st #enSvg .pr{display:none!important}
+.appflow #enSvg .pg{fill:url(#enPh);opacity:0;transition:opacity .6s}
+.appflow #enSvg .enN.on .pg{opacity:.7}
+.appflow #enSvg .ic{fill:none;stroke:var(--mut);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.appflow #enSvg .enN.on .ic{stroke:var(--en-ink)}
+.appflow #enSvg .lab{font:600 13px system-ui,sans-serif;fill:var(--mut)}
+.appflow #enSvg .enN.on .lab{fill:var(--tx)}
+.appflow #enSvg .val{font:700 15px var(--num);fill:var(--mut);letter-spacing:.01em}
+.appflow #enSvg .enN.on .val{fill:var(--c)}
+.appflow #enSvg .val .u{font-size:13.5px;font-weight:500;opacity:.75}
+.appflow #enSvg .enN.na{opacity:.7}
+.appflow #enSvg .enN.hid{display:none}
+.appflow #enSvg .enN:focus-visible .nring,.appflow #enSvg .enS:focus-visible .sh1{opacity:1;stroke:var(--acc);stroke-width:2.8}
+.appflow #enSvg .enN:focus-visible .nhalo{opacity:.4;stroke:var(--acc)}
+.appflow #enSvg .p1{fill:none;stroke:var(--rl-bd,var(--line));stroke-width:10;stroke-linecap:round}
+.appflow #enSvg .p2{fill:none;stroke:var(--rl-hole,var(--surf2));stroke-width:7.4;stroke-linecap:round}
+.appflow #enSvg .pl{fill:none;stroke:var(--c);stroke-width:var(--wl,6);stroke-linecap:round;opacity:0;transition:opacity .6s}
+.appflow #enSvg .enw.on .pl{opacity:.26}
+.appflow #enSvg .pa,.appflow #enSvg .ph{fill:none;stroke:var(--c);stroke-linecap:round;display:none}
+.appflow #enSvg .pa{stroke-width:var(--wa,3.2);stroke-dasharray:9 13}
+.appflow #enSvg .ph{stroke-width:var(--wh,5);stroke-dasharray:.1 21.9;stroke:color-mix(in srgb,var(--c) 55%,var(--en-hl))}
+.appflow #enSvg .enw.on .pa,.appflow #enSvg .enw.on .ph{display:inline;animation:enFlow var(--dur,1s) steps(22) infinite}
+.appflow #enSvg .enCh{display:none}
+.appflow #enSvg .enCh path{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.appflow .enFl.st #enSvg .enw.on .enCh{display:inline}
+.appflow .enFl.st #enSvg .enw.on .ph{display:none}
+.appflow .enFl.eco #enSvg .enw.on .pa,.appflow .enFl.eco #enSvg .enw.on .ph{animation-timing-function:steps(11)}
+.appflow #enSvg .bz{fill:url(#enBz);stroke:var(--rl-bd,var(--line));stroke-width:1.2}
+.appflow #enSvg .bt{fill:url(#enBz);stroke:var(--rl-bd,var(--line))}
+.appflow #enSvg .well{fill:var(--dl-f2,var(--surf2));stroke:rgba(0,0,0,.35);stroke-width:1}
+.appflow #enSvg .enlv{transition:transform 1.5s cubic-bezier(.25,.7,.2,1)}
+.appflow #enSvg .lvf{stroke:var(--en-hl);stroke-opacity:.32;stroke-width:1}
+.appflow #enSvg .wv2{opacity:.5}
+.appflow #enSvg .enB.ok .lvf{fill:url(#enGok)}
+.appflow #enSvg .enB.wn .lvf{fill:url(#enGwn)}
+.appflow #enSvg .enB.bd .lvf{fill:url(#enGbd)}
+.appflow #enSvg .enB.nd .lvf{fill:none;stroke:none}
+.appflow #enSvg .wv1{animation:enWave 7s steps(70) infinite}
+.appflow #enSvg .wv2{animation:enWave 11s steps(105) infinite reverse}
+.appflow #enSvg .tk{stroke:var(--dl-tk,var(--mut));stroke-width:1.2;stroke-linecap:round;opacity:.7}
+.appflow #enSvg .bpl{fill:var(--dl-f2,var(--surf2));fill-opacity:.82;stroke:var(--rl-bd,var(--line));stroke-width:1}
+.appflow #enSvg .bpc,.appflow #enSvg .bsm{fill:var(--dl-hubt,var(--tx));pointer-events:none}
+.appflow #enSvg .bnm{fill:var(--tx);pointer-events:none}
+.appflow #enSvg .baura{fill:none}
+.appflow #enSvg .baura.ok{fill:url(#enAuok)}
+.appflow #enSvg .baura.wn{fill:url(#enAuwn)}
+.appflow #enSvg .baura.bd{fill:url(#enAubd)}
+.appflow #enSvg .bpc{font:700 27px var(--num)}
+.appflow #enSvg .bpc .u{font-size:15px;font-weight:600}
+.appflow #enSvg .bsm{font:600 14px var(--num)}
+.appflow #enSvg .bnm{font:600 13.5px system-ui,sans-serif;fill:var(--mut)}
+.appflow #enSvg .enB.nd .bpc{fill:var(--mut)}
+.appflow #enSvg .ba{display:none;fill:none;stroke:var(--ok);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+.appflow #enSvg .enB.chg .ba,.appflow #enSvg .enB.dis .ba{display:inline}
+.appflow #enSvg .enB.dis .ba{stroke:var(--warn);transform:rotate(180deg)}
+.appflow #enSvg .bch{display:none}
+.appflow #enSvg .bch path{stroke:var(--en-hl);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.3}
+.appflow #enSvg .enB.chg .bch,.appflow #enSvg .enB.dis .bch{display:inline}
+.appflow #enSvg .enB.chg .bch g{animation:enUp var(--cd,2.4s) steps(40) infinite}
+.appflow #enSvg .enB.dis .bch g{animation:enDn var(--cd,2.4s) steps(40) infinite}
+.appflow #enSvg .bpulse{fill:none;stroke:var(--ok);stroke-width:3;opacity:0}
+.appflow #enSvg .enB.chg .bpulse{opacity:.5;animation:enPulse 2.6s ease-in-out infinite}
+.appflow #enSvg .enB.bd.dis .bpulse{stroke:var(--bad);opacity:.5;animation:enPulse 1.3s ease-in-out infinite}
+.appflow #enSvg .enB:focus-visible .bz{stroke:var(--acc);stroke-width:2.8}
+.appflow #enSvg .sh0{fill:transparent}
+.appflow #enSvg .sh1{fill:url(#enNb);stroke:var(--rl-bd,var(--line));stroke-width:1.2}
+.appflow #enSvg .enS text{font:700 16px system-ui,sans-serif;fill:var(--mut);pointer-events:none}
+.appflow .enFl.eco #enSvg .wv1,.appflow .enFl.eco #enSvg .wv2,.appflow .enFl.eco #enSvg .bch g,.appflow .enFl.eco #enSvg .bpulse{animation:none!important}
+.appflow .enFl.pz #enSvg *,.appflow .enFl.pz .enBil *{animation-play-state:paused!important}
+.appflow .enBil{padding:0 8px 6px;box-sizing:border-box;flex:none}
+.appflow .enNet{display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;font:600 14px/1.2 system-ui,sans-serif;color:var(--mut);text-align:center;flex-wrap:wrap}
+.appflow .enNet b{font:700 21px var(--num);color:var(--ok);text-shadow:var(--rl-txt-sh,none)}
+.appflow .enNet svg{width:19px;height:19px;fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .5s}
+.appflow .enNet.n b{color:var(--warn)}
+.appflow .enNet.n svg{stroke:var(--warn);transform:rotate(180deg)}
+.appflow .enNet.n.bd b{color:var(--bad)}
+.appflow .enNet.n.bd svg{stroke:var(--bad)}
+.appflow .enNet.z svg{opacity:.3}
+.appflow .enNet.z b{color:var(--tx)}
+.appflow .enBr{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;font:600 13px system-ui,sans-serif;color:var(--mut)}
+.appflow .enBr b{font:700 16px var(--num);color:var(--tx)}
+.appflow .enBar{display:flex;gap:2px;height:16px;padding:2px;box-sizing:border-box;border-radius:99px;margin-top:3px;background:var(--rl-hole,var(--surf2));box-shadow:var(--rl-hole-sh,inset 0 1px 3px rgba(0,0,0,.3));overflow:hidden}
+.appflow .enBar i{display:block;flex:0 0 0%;min-width:0;height:100%;border-radius:99px;transition:flex-basis .9s cubic-bezier(.25,.7,.2,1);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 62%,var(--en-hl)),var(--c))}
+.appflow .enBar i.sol{--c:var(--c-sol)}
+.appflow .enBar i.qua{--c:var(--c-qua)}
+.appflow .enBar i.alt{--c:var(--c-alt)}
+.appflow .enBar i.con{--c:var(--c-con)}
+.appflow .enLeg{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;margin-top:7px;min-height:16px;font:600 12px system-ui,sans-serif;color:var(--mut)}
+.appflow .enLeg span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.appflow .enLeg .sol{--c:var(--c-sol)}
+.appflow .enLeg .qua{--c:var(--c-qua)}
+.appflow .enLeg .alt{--c:var(--c-alt)}
+.appflow .enFl.intro #enSvg .enN,.appflow .enFl.intro #enSvg .enB,.appflow .enFl.intro #enSvg .enS,.appflow .enFl.intro .enBil{animation:enIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.appflow .enFl.intro #enSvg .enw{animation:enFade .6s ease both;animation-delay:var(--d,0s)}
+.appflow soc)/100:252;if(!lv._i&&!simple&&$('#enFl.intro')){void lv.getBoundingClientRect()}

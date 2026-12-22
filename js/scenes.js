@@ -310,34 +310,6 @@
     };
   };
 
-  /* ---------- energy flow ---------- */
-  F.energy = function (el) {
-    var hourI = $(el, '[data-in=hour]'), user = false, fl = flows(el), by = {};
-    fl.forEach(function (f) { by[f.path.getAttribute('data-src')] = f; });
-    function power(h) {
-      var sol = h > 6.5 && h < 19.5 ? Math.round(Math.sin((h - 6.5) / 13 * Math.PI) * 190) : 0;
-      return { solar: sol, shore: 0, alt: h >= 9 && h < 10.5 ? 220 : 0, fridge: (h % 2) < 1.2 ? 48 : 6, nav: 24, light: (h >= 19.5 || h < 1) ? 22 : (h < 7 ? 6 : 0) };
-    }
-    var soc = [], c = 68; for (var i = 0; i <= 96; i++) { var p = power(i / 4); c += (p.solar + p.shore + p.alt - p.fridge - p.nav - p.light) * 0.25 / 40; c = Math.max(30, Math.min(100, c)); soc.push(c); }
-    hourI.addEventListener('input', function () { user = true; if (REDUCE || frozen) api.draw(0, 0.6); });
-    var api = {
-      still: 7.5,
-      draw: function (t, dt) {
-        if (!user) hourI.value = ((6 + t * 1.5) % 24).toFixed(2);
-        var h = +hourI.value, p = power(h), pc = soc[Math.round(h * 4)];
-        Object.keys(by).forEach(function (k) { var f = by[k], w = p[k]; f.rate = 30 + w * 0.8; f.step(dt, w > 7 ? 1 : 0); f.path.style.strokeWidth = String(w > 7 ? 2 + w / 28 : 1.5); f.path.classList.toggle('off', w <= 7); });
-        Object.keys(p).forEach(function (k) { txt($(el, '.w-' + k), p[k] + ' W'); });
-        txt($(el, '.v-soc'), Math.round(pc) + ' %');
-        set($(el, '.fill'), { y: (330 - pc * 1.2).toFixed(1), height: (pc * 1.2).toFixed(1) });
-        var hh = Math.floor(h), mm = Math.floor((h - hh) * 4) * 15;
-        txt($(el, '.o-hour'), (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm);
-        var day = clamp(Math.sin((h - 6) / 13 * Math.PI) * 1.6);
-        show($(el, '.sun'), day); show($(el, '.moon'), 1 - day); el.style.setProperty('--day', day.toFixed(2));
-      }
-    };
-    return api;
-  };
-
   /* ---------- climate on the plan of the boat ---------- */
   F.climate = function (el) {
     var curve = $(el, '.pcurve'), dot = $(el, '.pdot');
