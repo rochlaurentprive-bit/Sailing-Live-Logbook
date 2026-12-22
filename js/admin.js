@@ -19,7 +19,7 @@
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (mine !== session) throw new Error('');          /* signed out meanwhile: the answer is dropped */
         if (r.ok && d.ok) return d;
-        throw new Error(r.status === 401 ? 'Jeton refusé.' : r.status === 429 ? 'Trop d’essais : réessayez dans une heure.' : r.status === 404 && d.error !== 'not_found' ? 'Administration non activée (ADMIN_TOKEN absent).' : d.error === 'not_found' ? 'Ce message n’existe plus.' : 'Erreur ' + r.status + '.');
+        throw new Error(r.status === 401 ? 'Jeton refusé.' : r.status === 429 ? 'Trop d’essais : réessayez dans une heure.' : r.status === 404 && d.error !== 'not_found' ? 'Le site ne voit pas le secret ADMIN_TOKEN. Dans Cloudflare : Workers & Pages → sail360 → Settings → Variables and Secrets (pas la section Build), type Secret, puis Deploy.' : d.error === 'not_found' ? 'Ce message n’existe plus.' : 'Erreur ' + r.status + '.');
       });
     });
   }

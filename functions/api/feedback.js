@@ -15,7 +15,7 @@ const bad = (error, status = 400) => json({ ok: false, error }, status);
 export const clean = s => s.replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, '').trim();
 
 export async function onRequestPost({ request, env }) {
-  const kv = env.SAIL360_KV;
+  const kv = env.NOROHE_KV;
   if (!kv) return bad('unavailable', 503);
   if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return bad('bad_request', 415);
   if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return bad('size', 413);
@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const at = new Date().toISOString();
-  const rk = 'rlf:' + await sha256hex((env.RATE_SALT || 'sail360-salt') + '|' + ip + '|' + at.slice(0, 13));
+  const rk = 'rlf:' + await sha256hex((env.RATE_SALT || 'norohe-salt') + '|' + ip + '|' + at.slice(0, 13));
   const n = parseInt(await kv.get(rk), 10) || 0;
   if (n >= MAX_PER_HOUR) return bad('rate', 429);
 

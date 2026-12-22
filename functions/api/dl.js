@@ -12,13 +12,13 @@ export async function onRequestGet({ request, env }) {
   if (!Object.hasOwn(PLATFORMS, p)) return new Response('Bad request', { status: 400, headers: { 'Cache-Control': 'no-store' } });
   const dest = safeUrl(env[PLATFORMS[p]], RELEASES);
   try {
-    const kv = env.SAIL360_KV;
+    const kv = env.NOROHE_KV;
     if (kv) {
       const day = new Date().toISOString().slice(0, 10), dayKey = 'dl:day:' + day;
       const today = parseInt(await kv.get(dayKey), 10) || 0;
       if (today < DAY_CAP) {
         const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-        const seen = 'dls:' + await sha256hex((env.RATE_SALT || 'sail360-salt') + '|' + ip + '|' + day + '|' + p);
+        const seen = 'dls:' + await sha256hex((env.RATE_SALT || 'norohe-salt') + '|' + ip + '|' + day + '|' + p);
         if (!(await kv.get(seen))) {
           await kv.put(seen, '1', { expirationTtl: 90000 });
           const n = parseInt(await kv.get('dl:' + p), 10) || 0;   // not atomic: totals are approximate, which is fine for a public counter

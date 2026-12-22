@@ -9,10 +9,10 @@ const FAILS = 10, PAGE = 50, YEAR = 365 * 86400;
 const ID = /^fb:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z:[0-9a-f]{8}$/;
 
 export async function onRequest({ request, env }) {
-  const kv = env.SAIL360_KV;
+  const kv = env.NOROHE_KV;
   if (!env.ADMIN_TOKEN || !kv) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const rk = 'rla:' + await sha256hex((env.RATE_SALT || 'sail360-salt') + '|' + ip + '|' + new Date().toISOString().slice(0, 13));
+  const rk = 'rla:' + await sha256hex((env.RATE_SALT || 'norohe-salt') + '|' + ip + '|' + new Date().toISOString().slice(0, 13));
   const fails = parseInt(await kv.get(rk), 10) || 0;
   if (fails >= FAILS) return json({ ok: false, error: 'rate' }, 429);
   const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || '');

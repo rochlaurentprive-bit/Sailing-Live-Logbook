@@ -6,7 +6,7 @@ import { json, sha256hex, randomHex, validEmail, LANGS } from '../_lib.js';
 const MAX_PER_HOUR = 5;
 
 export async function onRequestPost({ request, env }) {
-  const kv = env.SAIL360_KV;
+  const kv = env.NOROHE_KV;
   if (!kv) return json({ ok: false, error: 'unavailable' }, 503);
   if (!(request.headers.get('Content-Type') || '').includes('application/json')) return json({ ok: false, error: 'bad_request' }, 415);
   let raw; try { raw = await request.text(); } catch (e) { return json({ ok: false, error: 'bad_request' }, 400); }
@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
   // rate limit: salted hash of the IP and of the current hour, kept at most one hour; the IP itself is never stored
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const hour = new Date().toISOString().slice(0, 13);
-  const rk = 'rl:' + await sha256hex((env.RATE_SALT || 'sail360-salt') + '|' + ip + '|' + hour);
+  const rk = 'rl:' + await sha256hex((env.RATE_SALT || 'norohe-salt') + '|' + ip + '|' + hour);
   const n = parseInt(await kv.get(rk), 10) || 0;
   if (n >= MAX_PER_HOUR) return json({ ok: false, error: 'rate' }, 429);
   await kv.put(rk, String(n + 1), { expirationTtl: 3600 });

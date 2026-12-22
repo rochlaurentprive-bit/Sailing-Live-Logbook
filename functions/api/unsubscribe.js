@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   let lang = u.searchParams.get('lang') || (request.headers.get('Accept-Language') || 'en').slice(0, 2).toLowerCase();
   const t = u.searchParams.get('t') || '';
-  const kv = env.SAIL360_KV;
+  const kv = env.NOROHE_KV;
   if (!kv || !/^[0-9a-f]{48}$/.test(t)) return page(lang, false);
   const subKey = await kv.get('tok:' + t);
   if (!subKey) return page(lang, false);

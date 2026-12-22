@@ -11,8 +11,8 @@ Le même dépôt (branche `gh-pages`) fonctionne aussi en site purement statique
 5. Save and Deploy. Le dossier `functions/` à la racine est détecté automatiquement.
 
 ## 2. Espace KV
-1. Workers & Pages > KV > Create a namespace, nom au choix (ex. `sail360`).
-2. Projet Pages > Settings > Bindings (ou Functions > KV namespace bindings) > Add > KV namespace : variable name **`SAIL360_KV`**, choisir l'espace créé. À faire pour Production (et Preview si vous testez).
+1. Workers & Pages > KV > Create a namespace, nom au choix (ex. `norohe`).
+2. Projet Pages > Settings > Bindings (ou Functions > KV namespace bindings) > Add > KV namespace : variable name **`NOROHE_KV`**, choisir l'espace créé. À faire pour Production (et Preview si vous testez).
 
 ## 3. Variables et secrets (Settings > Variables and Secrets, Production)
 | Nom | Type | Rôle |
@@ -35,7 +35,7 @@ Après chaque changement de variable ou de liaison KV : Deployments > Retry depl
 5. Les balises canonical, og:url, og:image, `sitemap.xml` et `robots.txt` pointent déjà sur `https://norohe.com/`.
 
 ## 5. Vérifications après déploiement
-- `https://norohe.com/api/health` répond `{"ok":true}`.
+- `https://norohe.com/api/health` répond `{"ok":true,"kv":true,"admin":…,"turnstile":…,"salt":…,"email":…}` : présence (jamais la valeur) de la liaison KV, d’`ADMIN_TOKEN`, de `TURNSTILE_SECRET`, de `RATE_SALT` et de la liaison EMAIL.
 - Le bloc « Être prévenu des nouvelles versions » apparaît sur la page.
 - Un clic sur un bouton de téléchargement passe par `api/dl` (redirection 302) et `api/stats` s'incrémente.
 - `https://norohe.com/ETAT.md`, `/DEPLOIEMENT-CLOUDFLARE.md` et `/functions/api/dl.js` répondent 404.
@@ -52,11 +52,11 @@ Sans cette étape, tout fonctionne sans captcha (champ leurre + limite de débit
 Aucun service d'envoi d'e-mail n'est configuré : le site ne fait que collecter les adresses (consentement explicite). Pour annoncer une version, exportez le CSV (étape 5) et écrivez vous-même, ou branchez plus tard un service d'envoi. Chaque inscrit a un code de désinscription (`api/unsubscribe?t=…`) mais aucun e-mail ne le contient tant qu'aucun envoi n'existe : en cas de demande de retrait, supprimez l'entrée dans le KV (clé `sub:…` et `tok:…`).
 
 ## 8. Données conservées (pour la page « mentions »)
-Compteurs anonymes `dl:android`, `dl:mac`, `dl:day:<date>` (plafond quotidien) ; `dls:<empreinte salée>` (un comptage par visiteur et par jour, expire en 25 h) ; inscrits `sub:<sha256>` (adresse, langue, date, code) et `tok:<code>` ; `rl:<empreinte salée>` (limite de débit, expire en 1 h).
+Compteurs anonymes `dl:android`, `dl:mac-arm64`, `dl:mac-intel`, `dl:windows` (et l’ancien `dl:mac`), `dl:day:<date>` (plafond quotidien) ; `dls:<empreinte salée>` (un comptage par visiteur et par jour, expire en 25 h) ; inscrits `sub:<sha256>` (adresse, langue, date, code) et `tok:<code>` ; `rl:<empreinte salée>` (limite de débit, expire en 1 h).
 
 ## Variante réellement utilisée : Worker avec fichiers statiques (décembre 2026)
 
-Le projet Cloudflare `sail360` est un Worker relié au dépôt GitHub (branche de production `gh-pages`, commande `npx wrangler deploy`). La configuration est dans `wrangler.jsonc` ; `worker.js` sert les routes `/api/*` avec les mêmes fonctions que `functions/api/`. Les fichiers listés dans `.assetsignore` ne sont jamais servis. Les secrets (`RATE_SALT`, `ADMIN_TOKEN`) se saisissent dans Settings › Variables and Secrets ; l'espace KV se déclare dans `wrangler.jsonc` (`kv_namespaces`, liaison `SAIL360_KV`, avec son identifiant).
+Le projet Cloudflare `sail360` (nom du Worker, à ne pas renommer) est un Worker relié au dépôt GitHub (branche de production `gh-pages`, commande `npx wrangler deploy`). La configuration est dans `wrangler.jsonc` ; `worker.js` sert les routes `/api/*` avec les mêmes fonctions que `functions/api/`. Les fichiers listés dans `.assetsignore` ne sont jamais servis. Les secrets (`RATE_SALT`, `ADMIN_TOKEN`) se saisissent dans Settings › Variables and Secrets ; l'espace KV se déclare dans `wrangler.jsonc` (`kv_namespaces`, liaison `NOROHE_KV`, avec son identifiant).
 
 ## Démo sur une origine séparée : `demo.norohe.com`
 
