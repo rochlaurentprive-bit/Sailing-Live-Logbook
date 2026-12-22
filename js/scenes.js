@@ -147,25 +147,6 @@
     return api;
   };
 
-  /* ---------- laylines ---------- */
-  F.layline = function (el) {
-    var S = [150, 520], K = [423, 217], M = [300, 80], L1 = Math.hypot(K[0] - S[0], K[1] - S[1]), L2 = Math.hypot(M[0] - K[0], M[1] - K[1]);
-    return {
-      still: 3.6,
-      draw: function (t) {
-        var T = t % 13, d = Math.min(T * 58, L1 + L2), x, y, h, a = S, b = K;
-        if (d < L1) { x = S[0] + (K[0] - S[0]) * d / L1; y = S[1] + (K[1] - S[1]) * d / L1; h = 42; }
-        else { var q = (d - L1) / L2; x = K[0] + (M[0] - K[0]) * q; y = K[1] + (M[1] - K[1]) * q; h = -42; }
-        set($(el, '.lboat'), { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + h + ')' });
-        set($(el, '.wake'), { points: S.join(',') + (d > L1 ? ' ' + K.join(',') : '') + ' ' + x.toFixed(0) + ',' + y.toFixed(0) });
-        var left = (L1 - d) / 58, state = d < L1 - 12 ? 0 : d < L1 + 40 ? 1 : 2;
-        show($(el, '.ll-in'), state === 0 ? 1 : 0); show($(el, '.ll-now'), state === 1 ? 1 : 0); show($(el, '.ll-on'), state === 2 ? 1 : 0);
-        txt($(el, '.v-min'), state === 0 ? Math.max(1, Math.ceil(left * 1.4)) + ' min' : '');
-        $(el, '.lay-r').classList.toggle('hot', state === 1);
-      }
-    };
-  };
-
   /* ---------- routing isochrones ---------- */
   F.iso = function (el) {
     var fronts = $$(el, '.front'), route = $(el, '.route'), S = [70, 400], I = { x: 300, y: 240, a: 92, b: 62 };
