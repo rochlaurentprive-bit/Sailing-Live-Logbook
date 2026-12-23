@@ -9,6 +9,7 @@ on:
       - 'native/ios/**'
       - 'scripts/patch-ios.js'
       - 'scripts/add-ios-files.rb'
+      - 'scripts/ios-web.js'
       - '.github/workflows/build-ios.yml'
 
 jobs:
@@ -16,6 +17,10 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+
+      # Apple exige depuis le 28 avril 2026 le SDK iOS 26 pour tout envoi : on compile avec le même Xcode que TestFlight.
+      - name: Choisir Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
 
       - uses: actions/setup-node@v4
         with:
@@ -37,6 +42,9 @@ jobs:
 
       - name: Copier l'appli dans le projet iOS
         run: npx cap sync ios
+
+      - name: Adapter la copie de l'appli à iOS
+        run: node scripts/ios-web.js
 
       - name: Compiler pour le simulateur
         working-directory: ios/App
