@@ -220,7 +220,7 @@
         lns.forEach(function (l, i) { var p = ease(ramp(t, 0.9 + i * 0.08, 1.7 + i * 0.08)); if (p >= 1) l.removeAttribute('opacity'); else show(l, p); });
         /* the packets repaint the whole large drawing: moved twenty times a second, not sixty */
         held += dt; if (held >= 0.048 || REDUCE || frozen) { fl.forEach(function (f) { var k = f.path.classList; f.rate = k.contains('tried') ? 85 : k.contains('totest') ? 45 : 26; f.step(held, ramp(t, 2.1, 2.9)); }); held = 0; }
-        var v = { wind: num(12.4 + Math.sin(t * 0.8) * 1.4, 1) + ' kn', fuel: Math.round(74 + Math.sin(t * 0.15) * 1.4) + ' %', temp: num(19.3 + Math.sin(t * 0.3) * 0.4, 1) + ' °C', volt: num(13.2 + Math.sin(t * 0.6) * 0.09, 2) + ' V' };
+        var v = { wind: num(12.4 + Math.sin(t * 0.8) * 1.4, 1) + ' kn', fuel: Math.round(74 + Math.sin(t * 0.15) * 1.4) + ' %', temp: num(19.3 + Math.sin(t * 0.3) * 0.4, 1) + ' °C', solar: num(86 + Math.sin(t * 0.45) * 4, 0) + ' W', volt: num(13.2 + Math.sin(t * 0.6) * 0.09, 2) + ' V' };
         $$(el, '[data-live]').forEach(function (e) { txt(e, v[e.getAttribute('data-live')]); });
       }
     };
