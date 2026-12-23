@@ -4,9 +4,20 @@ name: Construire l'appli Mac (puce Apple et Intel)
 # Produit quatre fichiers : NOROHE_Mac_arm64_v<version>.dmg/.zip (puce Apple M1 et suivants) et NOROHE_Mac_intel_v<version>.dmg/.zip (Mac Intel).
 # Signature ad hoc, sans compte Apple Developer. Mêmes étapes que « bash mac/build-local.sh --package » sur un Mac.
 # Si la version GitHub vX.Y existe déjà (workflow « Publier les 2 packages »), les fichiers Mac y sont ajoutés.
-# Machine : macos-15 (puce Apple). L'ancienne « macos-14 » a été retirée par GitHub le 2 novembre 2026 : les exécutions étaient annulées dès le départ.
+# Machine : macos-15 (puce Apple) par défaut ; au lancement manuel on peut choisir macos-26 ou macos-15-intel
+# quand GitHub manque de machines (annulation « The job was not acquired by Runner »).
+# Les deux architectures sont construites quelle que soit la machine. L'ancienne « macos-14 » a été retirée par GitHub le 2 novembre 2026 : les exécutions étaient annulées dès le départ.
 on:
   workflow_dispatch:
+    inputs:
+      machine:
+        description: "Machine GitHub (changer si la compilation reste en attente puis est annulée)"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-15-intel
   push:
     tags: ['v*']
 
@@ -15,7 +26,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: ${{ inputs.machine || 'macos-15' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
