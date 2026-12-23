@@ -55,7 +55,7 @@ const WWW = path.join(__dirname, '..', 'www');
   // persistance
   await P.evaluate(() => ANCHOR._s.pts.length && 0); await P.reload(); await pause(2500);
   assert(await P.evaluate(() => ANCHOR.on && ANCHOR.radius === 40)); ok('la veille reprend après redémarrage');
-  assert(await P.evaluate(() => { go('set'); const d = document.querySelector('details[data-g="anchor"]'); return !!d && d.nextElementSibling.dataset.g === 'route'; })); ok('groupe de réglages placé avant « route »');
+  assert(await P.evaluate(() => { go('set'); /* ordre des seuls groupes : des titres de rubrique sont intercalés entre eux */ const g = [...document.querySelectorAll('#v-set>details.sg')].map(d => d.dataset.g); return g.includes('anchor') && g.indexOf('route') === g.indexOf('anchor') + 1; })); ok('groupe de réglages placé avant « route »');
   await P.evaluate(() => { go('map'); document.querySelector('#mAnc').click(); }); await pause(300);
   await P.click('#ancLift'); await pause(300);
   assert(await P.evaluate(() => !ANCHOR.on && $('#ancStMap').hidden && localStorage.getItem('ancS').includes('"on":0'))); ok('lever l’ancre arrête la veille et l’état persistant');

@@ -470,6 +470,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief .dkc[data-ill=dep] .ill,.lk-relief .tile[data-ill=dep] .ill{left:0;right:0;bottom:0;height:20px;opacity:.9;border-radius:0 0 18px 18px;overflow:hidden}
 /* carte : boutons en verre dépoli */
 .lk-relief canvas#map{border-color:var(--rl-bd);box-shadow:var(--rl-sh),inset 0 1px 0 rgba(255,255,255,.12)}
+/* 40.2-r : crédits des fonds de carte, toujours visibles en bas de la carte (licences OpenStreetMap, CARTO, Esri…) */
+#mapAttr{position:absolute;right:6px;top:0;max-width:calc(100% - 12px);z-index:5;box-sizing:border-box;padding:1px 7px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--tx);font:10px/1.35 system-ui;text-align:right}
+#mapAttr:empty{display:none}
+#mapAttr a{color:inherit;text-decoration:underline}
 .lk-relief #mapStage{border-radius:20px!important;box-shadow:var(--rl-sh);border:1px solid var(--rl-bd)}
 .lk-relief #mapStage canvas#map{border:0;box-shadow:none;border-radius:20px}
 .lk-relief #mapStage>div .b.sec,.lk-relief #mapName,.lk-relief #fxMini{background:var(--dock);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--rl-nav-bd);color:var(--tx);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -524,6 +528,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief .dbar{overflow:visible;flex-wrap:nowrap;gap:4px;padding:0 0 6px;margin:0}
  .lk-relief .dbp{flex:1 1 auto;min-width:44px;padding:0 4px;font-size:13px;min-height:44px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  @media(max-width:380px){.lk-relief .dbp{font-size:12px;padding:0 3px}.lk-relief .dbar{gap:3px}}
+ /* 40.2-r : noms d'onglets entiers ; la rangée défile quand elle ne tient pas */
+ .lk-relief .dbar{overflow-x:auto}.lk-relief .dbp{flex:1 0 auto;padding:0 10px;overflow:visible}
  .lk-relief #demoBar{margin:0 0 6px;padding:4px 10px!important}
  .lk-relief #demoBar b{font-size:13px!important}
  .lk-relief #demoBar .b{min-height:40px;padding:0 10px;min-width:44px}
@@ -541,6 +547,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #btnRec{margin:6px 0 0;padding:0 6px;min-height:52px;height:52px;font-size:14px;border-radius:16px;line-height:1.15}
  .lk-relief #recInfo{margin:3px 0 0;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .lk-relief .lvmore{display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;height:52px;margin:6px 0 0;padding:0;border-radius:16px;border:1px solid var(--rl-bd);background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));color:var(--tx);box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in);font:600 12px/1.1 system-ui;text-align:center;flex-direction:column;cursor:pointer}
+ /* 40.2-r : écrans hauts, la hauteur libre autour du cadran est répartie (ruban, boutons, marges) ; valeurs calculées par lvFit */
+ .lk-relief #v-live .dialbox>#dialDots{margin-top:var(--gpx,0px)}
+ .lk-relief #v-live .dialbox>#mobBtn,.lk-relief #v-live .dialbox>#btnRec,.lk-relief #v-live .dialbox>.lvmore{height:calc(52px + var(--mbx,0px));min-height:calc(52px + var(--mbx,0px));margin-top:calc(6px + var(--gpx,0px))}
  .lk-relief #lvDown{font-size:12px}.lk-relief #lvDown span{font-size:18px;line-height:1}
  .lk-relief #tiles{padding-top:8px}
  .lk-relief #liveMore{padding:4px 0 8px}
@@ -601,7 +610,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief #v-map #mapStage canvas#map{height:100%!important;min-height:0}
 .lk-relief #mapBtns{position:absolute;right:8px;top:8px;z-index:4;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,44px);grid-auto-columns:44px;gap:4px}
 .lk-relief #mapStage #mapBtns>.b{width:44px!important;min-height:44px;height:44px;padding:0!important;font-size:17px!important;display:flex;align-items:center;justify-content:center;border-radius:14px}
-.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
+.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:calc(var(--attrh,0px) + 36px);z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
 .lk-relief #mapOv::before{content:"";order:5;flex:1 1 0;min-height:0}
 .lk-relief #mapOv>*{pointer-events:auto;flex:none;min-width:0}
 .lk-relief #mapOv [hidden]{display:none!important}
@@ -872,6 +881,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 }
 @media(min-width:1000px){.lk-relief #mapOv>.card{max-width:440px}}
 /* téléphone : le nom du bateau passe sur deux lignes plutôt que d'être coupé (« Mein Segelboot ») */
+@media(max-width:400px){header h1 #boat{font-size:17px}}@media(max-width:370px){header h1 #boat{font-size:14.5px}}
 @media (max-width:599px){header h1 #boat{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}}
 /* (portrait : panneau en bas de carte ; paysage : il reste en haut, le bas de page passant sous la barre) */
 @media (max-width:599px){.lk-relief #mapOv>#fxCard{order:6}}
@@ -1445,6 +1455,8 @@ svg.ni.big{width:44px;height:44px;stroke-width:1.4;color:var(--mut)}
  .lk-relief :is(#v-notes,#nEditM) .mnops{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
  .lk-relief :is(#v-notes,#nEditM) .mnsum{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* 40.2-r : icône au-dessus du libellé sur téléphone, les trois onglets ne se chevauchent plus */
+@media(max-width:560px){:is(#v-notes,#nEditM) .nseg .hc{flex:1 1 auto;flex-direction:column;gap:2px;padding:5px 2px;font-size:12px;line-height:1.15;white-space:normal;text-align:center}}
 @media(max-width:380px){:is(#v-notes,#nEditM) .ncomp,:is(#v-notes,#nEditM) .nfil{padding-left:12px;padding-right:12px}:is(#v-notes,#nEditM) .nseg .hc{font-size:12.5px}:is(#v-notes,#nEditM) .nmini{width:104px}}
 @media(prefers-reduced-motion:reduce){:is(#v-notes,#nEditM) *{animation:none!important;transition:none!important}}
 @media(min-width:1360px){
@@ -2136,6 +2148,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 
 <section id="v-map">
   <div id="mapStage" style="position:relative;overflow:hidden;border-radius:12px">
+    <div id="mapAttr" data-notr></div>
     <div id="mapTilt" style="position:relative"><canvas id="map"></canvas>
     <canvas id="mapFx" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:12px"></canvas></div>
     <div id="map3dFog"></div><div id="map3dBoat"></div>
@@ -2305,7 +2318,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="sga"><button type="button" class="b sec" id="sgCopy">Copier le texte</button><button type="button" class="b sec" id="sgClear">Effacer le brouillon</button></div>
     </div>
   </div>
-  <div class="sgf"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener">Soutenir le projet</a><div class="mut" id="sgVer" data-notr></div></div>
+  <div class="sgf"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener">Soutenir le projet</a><a id="privLink" href="https://norohe.com/privacy-app" target="_blank" rel="noopener">Confidentialité</a><div class="mut" id="sgVer" data-notr></div></div>
 </section>
 
 <section id="v-notes">
@@ -2426,7 +2439,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
       <div class="btns"><button class="b" id="tYdCon" type="button">🔍 Console de diagnostic YDWG</button></div>
       <div class="muted" id="tYdMsg" style="white-space:pre-line"></div>
     </div>
-    <div class="fs"><b class="fst">Cerbo GX Victron (facultatif)</b>
+    <div class="fs"><b class="fst">Cerbo GX de Victron Energy (facultatif)</b>
       <label for="sCerbo">Batteries, solaire, Ruuvi · adresse IP ou IP:port (9001)</label><input id="sCerbo" placeholder="192.168.4.20" autocapitalize="off" autocorrect="off">
       <div class="muted">Sur le Cerbo : Réglages › Services › MQTT sur LAN (activé).</div>
       <div class="btns"><button class="b" id="tCer" type="button">Tester le Cerbo</button></div>
@@ -2472,7 +2485,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="savebar"><button class="b saveb">Enregistrer</button></div>
   </div></details>
   <details class="sg" data-g="equip"><summary>Batteries et réservoirs</summary><div class="sgb"><div id="eqCfg" style="margin:4px 0"></div></div></details>
-  <details class="sg" data-g="victron"><summary>Appareils Victron en Bluetooth</summary><div class="sgb" id="vbSet"></div></details>
+  <details class="sg" data-g="victron"><summary>Appareils Victron Energy en Bluetooth</summary><div class="sgb" id="vbSet"></div></details>
   <details class="sg" data-g="climat"><summary>Climat à bord</summary><div class="sgb" id="clSet"></div></details>
   <details class="sg" data-g="hap"><summary>Retour haptique (vibration)</summary><div class="sgb">
     <label>Intensité du retour haptique</label>
@@ -2873,7 +2886,7 @@ Vitesse de lecture ×{1}|Afspeelsnelheid ×{1}|Playback speed ×{1}|Wiedergabege
 📡 Voir sur la carte|📡 Op de kaart tonen|📡 Show on map|📡 Auf der Karte zeigen|📡 Ver en el mapa
 🔭 Tour d’horizon|🔭 Rondkijken|🔭 Look around|🔭 Rundumblick|🔭 Mirada alrededor
 Adresse (Wi-Fi du boîtier)|Adres (wifi van de box)|Address (box Wi-Fi)|Adresse (WLAN der Box)|Dirección (Wi-Fi de la caja)
-Cerbo GX Victron (facultatif)|Cerbo GX Victron (optioneel)|Cerbo GX Victron (optional)|Cerbo GX Victron (optional)|Cerbo GX Victron (opcional)
+Cerbo GX de Victron Energy (facultatif)|Cerbo GX van Victron Energy (optioneel)|Victron Energy Cerbo GX (optional)|Cerbo GX von Victron Energy (optional)|Cerbo GX de Victron Energy (opcional)
 Batteries, solaire, Ruuvi · adresse IP ou IP:port (9001)|Accu's, zonne-energie, Ruuvi · IP-adres of IP:poort (9001)|Batteries, solar, Ruuvi · IP address or IP:port (9001)|Batterien, Solar, Ruuvi · IP-Adresse oder IP:Port (9001)|Baterías, solar, Ruuvi · dirección IP o IP:puerto (9001)
 = affichée|= weergegeven|= shown|= angezeigt|= mostrada
 Frigo : laisse vide pour ne pas être alarmé.|Koelkast: laat leeg om geen alarm te krijgen.|Fridge: leave empty for no alarm.|Kühlschrank: leer lassen, um keinen Alarm zu bekommen.|Nevera: déjalo vacío para no recibir alarma.
@@ -3658,6 +3671,8 @@ Aucun départ calculable (hors de l'horizon des prévisions).|Geen vertrek te be
 Départ conseillé : {1}|Aanbevolen vertrek: {1}|Recommended departure: {1}|Empfohlene Abfahrt: {1}|Salida recomendada: {1}
 vagues max|max. golven|max waves|max. Wellen|olas máx.
 {1} de nuit|{1} 's nachts|{1} at night|{1} bei Nacht|{1} de noche
+évité|vermeden|avoided|gemieden|evitado
+{1}, {2} requêtes manquantes|{1}, {2} ontbrekende verzoeken|{1}, {2} missing requests|{1}, {2} fehlende Anfragen|{1}, {2} solicitudes sin respuesta
 Critère|Criterium|Criterion|Kriterium|Criterio
 prévisions majorées de {1} %|voorspellingen met {1} % verhoogd|forecasts increased by {1} %|Vorhersagen um {1} % erhöht|previsiones aumentadas un {1} %
 ⭐ conseillé|⭐ aanbevolen|⭐ recommended|⭐ empfohlen|⭐ recomendada
@@ -3681,7 +3696,8 @@ Trajets de la période|Tochten in deze periode|Trips in the period|Törns im Zei
 {1} NM par rapport à la semaine précédente|{1} NM t.o.v. de vorige week|{1} NM compared with the previous week|{1} NM gegenüber der Vorwoche|{1} NM respecto a la semana anterior
 {1} NM par rapport au jour précédent|{1} NM t.o.v. de vorige dag|{1} NM compared with the previous day|{1} NM gegenüber dem Vortag|{1} NM respecto al día anterior
 Console YDWG|YDWG-console|YDWG console|YDWG-Konsole|Consola YDWG
-Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n'existe pas dans le navigateur.|Android- of Mac-app nodig: de directe TCP-verbinding met de gateway bestaat niet in de browser.|Android or Mac app required: the direct TCP link to the gateway does not exist in a browser.|Android- oder Mac-App erforderlich: Die direkte TCP-Verbindung zum Gateway gibt es im Browser nicht.|Se necesita la app Android o Mac: el enlace TCP directo con la pasarela no existe en el navegador.
+Appli Android, Windows ou Mac requise : la liaison TCP directe avec le boîtier n'existe pas dans le navigateur.|Android-, Windows- of Mac-app nodig: de directe TCP-verbinding met de gateway bestaat niet in de browser.|Android, Windows or Mac app required: the direct TCP link to the gateway does not exist in a browser.|Android-, Windows- oder Mac-App erforderlich: Die direkte TCP-Verbindung zum Gateway gibt es im Browser nicht.|Se necesita la app Android, Windows o Mac: el enlace TCP directo con la pasarela no existe en el navegador.
+appli Android, Windows ou Mac requise|Android-, Windows- of Mac-app nodig|Android, Windows or Mac app required|Android-, Windows- oder Mac-App erforderlich|se necesita la app Android, Windows o Mac
 La source de données choisie n'est pas « YDWG-02 direct » (actuellement : {1}).|De gekozen gegevensbron is niet “YDWG-02 direct” (nu: {1}).|The selected data source is not “YDWG-02 direct” (currently: {1}).|Die gewählte Datenquelle ist nicht „YDWG-02 direkt“ (derzeit: {1}).|La fuente de datos elegida no es «YDWG-02 directo» (actualmente: {1}).
 Pas de liaison TCP avec {1} (état : {2}).|Geen TCP-verbinding met {1} (status: {2}).|No TCP link with {1} (state: {2}).|Keine TCP-Verbindung mit {1} (Status: {2}).|Sin enlace TCP con {1} (estado: {2}).
 Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.|De gateway antwoordt maar weigert: TCP-server uitgeschakeld in het beheer, of een andere poort.|The gateway answers but refuses: TCP server disabled in its admin page, or another port.|Das Gateway antwortet, lehnt aber ab: TCP-Server in der Verwaltung deaktiviert oder anderer Port.|La pasarela responde pero rechaza: servidor TCP desactivado en su administración, u otro puerto.
@@ -4020,7 +4036,7 @@ Chaque capteur peut forcer sa propre source (bouton « Modifier »). L'écran Cl
 Arrêter l'écoute|Luisteren stoppen|Stop listening|Mithören beenden|Dejar de escuchar
 en pause : appli en arrière-plan|gepauzeerd: app op de achtergrond|paused: app in the background|pausiert: App im Hintergrund|en pausa: app en segundo plano
 en pause : aucun capteur en Bluetooth|gepauzeerd: geen sensor via Bluetooth|paused: no sensor uses Bluetooth|pausiert: kein Sensor nutzt Bluetooth|en pausa: ningún sensor usa Bluetooth
-Appareils Victron en Bluetooth|Victron-apparaten via Bluetooth|Victron devices over Bluetooth|Victron-Geräte per Bluetooth|Aparatos Victron por Bluetooth
+Appareils Victron Energy en Bluetooth|Apparaten van Victron Energy via Bluetooth|Victron Energy devices over Bluetooth|Geräte von Victron Energy per Bluetooth|Aparatos de Victron Energy por Bluetooth
 32 caractères hexadécimaux (coller accepté)|32 hexadecimale tekens (plakken mag)|32 hexadecimal characters (pasting accepted)|32 Hexadezimalzeichen (Einfügen möglich)|32 caracteres hexadecimales (se admite pegar)
 Absorption|Absorptie|Absorption|Absorption|Absorción
 Absorption répétée|Herhaalde absorptie|Repeated absorption|Wiederholte Absorption|Absorción repetida
@@ -4029,19 +4045,19 @@ Adresse Bluetooth|Bluetooth-adres|Bluetooth address|Bluetooth-Adresse|Dirección
 Adresse Bluetooth : 6 octets hexadécimaux, par exemple AA:BB:CC:DD:EE:FF.|Bluetooth-adres: 6 hexadecimale bytes, bijvoorbeeld AA:BB:CC:DD:EE:FF.|Bluetooth address: 6 hexadecimal bytes, for example AA:BB:CC:DD:EE:FF.|Bluetooth-Adresse: 6 Hexadezimal-Bytes, zum Beispiel AA:BB:CC:DD:EE:FF.|Dirección Bluetooth: 6 bytes hexadecimales, por ejemplo AA:BB:CC:DD:EE:FF.
 Afficher la clé|Sleutel tonen|Show the key|Schlüssel anzeigen|Mostrar la clave
 Ajouter un appareil|Apparaat toevoegen|Add a device|Gerät hinzufügen|Añadir un aparato
-Ajouter un appareil Victron|Victron-apparaat toevoegen|Add a Victron device|Victron-Gerät hinzufügen|Añadir un aparato Victron
+Ajouter un appareil Victron Energy|Apparaat van Victron Energy toevoegen|Add a Victron Energy device|Gerät von Victron Energy hinzufügen|Añadir un aparato de Victron Energy
 Alarme|Alarm|Alarm|Alarm|Alarma
 Alimentation|Voeding|Power supply|Netzteilbetrieb|Fuente de alimentación
 Alimente l'élément|Voedt het element|Feeds the element|Speist das Element|Alimenta el elemento
 Annonce incomplète : aucune valeur affichée.|Onvolledige advertentie: geen waarden getoond.|Incomplete advertisement: no value shown.|Unvollständige Ankündigung: kein Wert angezeigt.|Anuncio incompleto: no se muestra ningún valor.
 Annonce reçue mais pas encore décodée.|Advertentie ontvangen maar nog niet gedecodeerd.|Advertisement received but not decoded yet.|Ankündigung empfangen, aber noch nicht dekodiert.|Anuncio recibido pero aún sin decodificar.
-Appareil Victron|Victron-apparaat|Victron device|Victron-Gerät|Aparato Victron
-Appareil Victron de type|Victron-apparaat van type|Victron device of type|Victron-Gerät vom Typ|Aparato Victron de tipo
+Appareil Victron Energy|Apparaat van Victron Energy|Victron Energy device|Gerät von Victron Energy|Aparato de Victron Energy
+Appareil Victron Energy de type|Apparaat van Victron Energy, type|Victron Energy device of type|Gerät von Victron Energy, Typ|Aparato de Victron Energy de tipo
 Appareil enregistré|Apparaat opgeslagen|Device saved|Gerät gespeichert|Aparato guardado
-Appareils Victron|Victron-apparaten|Victron devices|Victron-Geräte|Aparatos Victron
-Appareils Victron entendus à proximité. « Instant readout » doit être activé sur chaque appareil (VictronConnect › Réglages › Infos produit). Approche le téléphone d'un appareil : son signal monte.|Victron-apparaten in de buurt. “Instant readout” moet op elk apparaat aan staan (VictronConnect › Instellingen › Productinfo). Houd de telefoon bij een apparaat: het signaal wordt sterker.|Victron devices heard nearby. “Instant readout” must be switched on for each device (VictronConnect › Settings › Product info). Bring the phone close to a device: its signal rises.|Victron-Geräte in der Nähe. „Instant readout“ muss an jedem Gerät eingeschaltet sein (VictronConnect › Einstellungen › Produktinfo). Halte das Telefon an ein Gerät: sein Signal steigt.|Aparatos Victron oídos cerca. «Instant readout» debe estar activado en cada aparato (VictronConnect › Ajustes › Información del producto). Acerca el teléfono a un aparato: su señal sube.
-Aucun appareil Victron entendu pour le moment (Instant readout activé, appareil à portée).|Nog geen Victron-apparaat gehoord (Instant readout aan, apparaat binnen bereik).|No Victron device heard yet (Instant readout on, device in range).|Noch kein Victron-Gerät gehört (Instant readout ein, Gerät in Reichweite).|Ningún aparato Victron oído por ahora (Instant readout activado, aparato al alcance).
-Aucun appareil Victron.|Geen Victron-apparaten.|No Victron device.|Kein Victron-Gerät.|Ningún aparato Victron.
+Appareils Victron Energy|Apparaten van Victron Energy|Victron Energy devices|Geräte von Victron Energy|Aparatos de Victron Energy
+Appareils Victron Energy entendus à proximité. « Instant readout » doit être activé sur chaque appareil (VictronConnect › Réglages › Infos produit). Approche le téléphone d'un appareil : son signal monte.|Apparaten van Victron Energy in de buurt. “Instant readout” moet op elk apparaat aan staan (VictronConnect › Instellingen › Productinfo). Houd de telefoon bij een apparaat: het signaal wordt sterker.|Victron Energy devices heard nearby. “Instant readout” must be switched on for each device (VictronConnect › Settings › Product info). Bring the phone close to a device: its signal rises.|Geräte von Victron Energy in der Nähe. „Instant readout“ muss an jedem Gerät eingeschaltet sein (VictronConnect › Einstellungen › Produktinfo). Halte das Telefon an ein Gerät: sein Signal steigt.|Aparatos de Victron Energy oídos cerca. «Instant readout» debe estar activado en cada aparato (VictronConnect › Ajustes › Información del producto). Acerca el teléfono a un aparato: su señal sube.
+Aucun appareil Victron Energy entendu pour le moment (Instant readout activé, appareil à portée).|Nog geen apparaat van Victron Energy gehoord (Instant readout aan, apparaat binnen bereik).|No Victron Energy device heard yet (Instant readout on, device in range).|Noch kein Gerät von Victron Energy gehört (Instant readout ein, Gerät in Reichweite).|Ningún aparato de Victron Energy oído por ahora (Instant readout activado, aparato al alcance).
+Aucun appareil Victron Energy.|Geen apparaten van Victron Energy.|No Victron Energy device.|Kein Gerät von Victron Energy.|Ningún aparato de Victron Energy.
 Aucune annonce reçue pour le moment.|Nog geen advertentie ontvangen.|No advertisement received yet.|Noch keine Ankündigung empfangen.|Ningún anuncio recibido por ahora.
 Autre batterie|Andere accu|Other battery|Andere Batterie|Otra batería
 Batterie de démarrage|Startaccu|Starter battery|Starterbatterie|Batería de arranque
@@ -4089,10 +4105,10 @@ La clé doit avoir 32 caractères hexadécimaux.|De sleutel moet 32 hexadecimale
 La clé est vide.|De sleutel is leeg.|The key is empty.|Der Schlüssel ist leer.|La clave está vacía.
 La clé ne contient que des chiffres et des lettres A à F.|De sleutel bevat alleen cijfers en de letters A t/m F.|The key only contains digits and the letters A to F.|Der Schlüssel enthält nur Ziffern und die Buchstaben A bis F.|La clave solo contiene cifras y las letras A a F.
 Le micrologiciel de l'appareil doit être à jour pour proposer cette option.|De firmware van het apparaat moet actueel zijn om deze optie te bieden.|The device firmware must be up to date to offer this option.|Die Firmware des Geräts muss aktuell sein, um diese Option anzubieten.|El firmware del aparato debe estar actualizado para ofrecer esta opción.
-Les appareils Victron en Bluetooth ne sont disponibles que dans l'appli Android pour l'instant.|Victron-apparaten via Bluetooth zijn voorlopig alleen beschikbaar in de Android-app.|Victron devices over Bluetooth are only available in the Android app for now.|Victron-Geräte per Bluetooth gibt es vorerst nur in der Android-App.|Los aparatos Victron por Bluetooth solo están disponibles por ahora en la app Android.
+Les appareils Victron Energy en Bluetooth ne sont disponibles que dans l'appli Android pour l'instant.|Apparaten van Victron Energy via Bluetooth zijn voorlopig alleen beschikbaar in de Android-app.|Victron Energy devices over Bluetooth are only available in the Android app for now.|Geräte von Victron Energy per Bluetooth gibt es vorerst nur in der Android-App.|Los aparatos de Victron Energy por Bluetooth solo están disponibles por ahora en la app Android.
 Les clés restent sur cet appareil : jamais synchronisées, jamais écrites dans le journal. Elles ne sont dans la sauvegarde JSON que si cette case est cochée.|De sleutels blijven op dit apparaat: nooit gesynchroniseerd, nooit in het logboek. Ze staan alleen in de JSON-back-up als dit vakje is aangevinkt.|The keys stay on this device: never synchronised, never written to the log. They are in the JSON backup only if this box is ticked.|Die Schlüssel bleiben auf diesem Gerät: nie synchronisiert, nie ins Protokoll geschrieben. Sie sind nur in der JSON-Sicherung, wenn dieses Kästchen angekreuzt ist.|Las claves se quedan en este aparato: nunca se sincronizan ni se escriben en el registro. Solo están en la copia JSON si esta casilla está marcada.
 Liaison avec le BMS perdue|Verbinding met de BMS verloren|BMS connection lost|Verbindung zum BMS verloren|Conexión con el BMS perdida
-Lis l'énergie de tes appareils Victron directement par Bluetooth, sans Cerbo : SmartShunt, BMV, régulateurs solaires (MPPT), chargeurs, convertisseurs… Lecture seule, par les annonces « Instant readout ».|Lees de energie van je Victron-apparaten rechtstreeks via Bluetooth, zonder Cerbo: SmartShunt, BMV, zonneregelaars (MPPT), laders, omvormers… Alleen lezen, via de “Instant readout”-advertenties.|Read the energy of your Victron devices directly over Bluetooth, without a Cerbo: SmartShunt, BMV, solar chargers (MPPT), chargers, inverters… Read-only, through “Instant readout” advertisements.|Lies die Energiedaten deiner Victron-Geräte direkt per Bluetooth, ohne Cerbo: SmartShunt, BMV, Solarladeregler (MPPT), Ladegeräte, Wechselrichter… Nur lesen, über die „Instant readout“-Ankündigungen.|Lee la energía de tus aparatos Victron directamente por Bluetooth, sin Cerbo: SmartShunt, BMV, reguladores solares (MPPT), cargadores, inversores… Solo lectura, mediante los anuncios «Instant readout».
+Lis l'énergie de tes appareils Victron Energy directement par Bluetooth, sans Cerbo : SmartShunt, BMV, régulateurs solaires (MPPT), chargeurs, convertisseurs… Lecture seule, par les annonces « Instant readout ».|Lees de energie van je apparaten van Victron Energy rechtstreeks via Bluetooth, zonder Cerbo: SmartShunt, BMV, zonneregelaars (MPPT), laders, omvormers… Alleen lezen, via de “Instant readout”-advertenties.|Read the energy of your Victron Energy devices directly over Bluetooth, without a Cerbo: SmartShunt, BMV, solar chargers (MPPT), chargers, inverters… Read-only, through “Instant readout” advertisements.|Lies die Energiedaten deiner Geräte von Victron Energy direkt per Bluetooth, ohne Cerbo: SmartShunt, BMV, Solarladeregler (MPPT), Ladegeräte, Wechselrichter… Nur lesen, über die „Instant readout“-Ankündigungen.|Lee la energía de tus aparatos de Victron Energy directamente por Bluetooth, sin Cerbo: SmartShunt, BMV, reguladores solares (MPPT), cargadores, inversores… Solo lectura, mediante los anuncios «Instant readout».
 Lynx Smart BMS|Lynx Smart BMS|Lynx Smart BMS|Lynx Smart BMS|Lynx Smart BMS
 Maintien (float)|Druppellading (float)|Float|Erhaltungsladung (Float)|Flotación (float)
 Mesure considérée comme absente après (minutes)|Meting geldt als afwezig na (minuten)|Reading considered missing after (minutes)|Messwert gilt als fehlend nach (Minuten)|Medida considerada ausente tras (minutos)
@@ -4112,7 +4128,7 @@ Propulseur d'étrave|Boegschroef|Bow thruster|Bugstrahlruder|Hélice de proa
 Protection contre la surcharge|Overlaadbeveiliging|Over-charge protection|Überladeschutz|Protección contra sobrecarga
 Puissance solaire excessive|Te veel zonnevermogen|PV over-power|Zu hohe Solarleistung|Potencia solar excesiva
 Quai non connecté|Walstroom niet verbonden|Shore not connected|Landstrom nicht verbunden|Pantalán no conectado
-Rechercher les appareils Victron|Victron-apparaten zoeken|Search for Victron devices|Victron-Geräte suchen|Buscar aparatos Victron
+Rechercher les appareils Victron Energy|Apparaten van Victron Energy zoeken|Search for Victron Energy devices|Geräte von Victron Energy suchen|Buscar aparatos de Victron Energy
 Reconditionnement|Herconditioneren|Recondition|Wiederaufbereitung|Reacondicionamiento
 Régulateur solaire|Zonneregelaar|Solar charger|Solarladeregler|Regulador solar
 Réglages perdus|Instellingen verloren|Settings lost|Einstellungen verloren|Ajustes perdidos
@@ -4124,7 +4140,7 @@ Sortie active|Uitgang aan|Output on|Ausgang aktiv|Salida activa
 Sortie coupée|Uitgang uitgeschakeld|Output shut down|Ausgang abgeschaltet|Salida cortada
 Sortie éteinte|Uitgang uit|Output off|Ausgang aus|Salida apagada
 Source de cet appareil|Bron van dit apparaat|Source of this device|Quelle dieses Geräts|Fuente de este aparato
-Source des données Victron|Bron van de Victron-gegevens|Source of the Victron data|Quelle der Victron-Daten|Fuente de los datos Victron
+Source des données Victron Energy|Bron van de gegevens van Victron Energy|Source of the Victron Energy data|Quelle der Daten von Victron Energy|Fuente de los datos de Victron Energy
 Stockage|Opslag|Storage|Lagerung|Almacenamiento
 Supprimer cet appareil ?|Dit apparaat verwijderen?|Delete this device?|Dieses Gerät löschen?|¿Eliminar este aparato?
 Surcharge|Overbelasting|Overload|Überlast|Sobrecarga
@@ -4167,7 +4183,7 @@ sortie 2|uitgang 2|output 2|Ausgang 2|salida 2
 sortie 3|uitgang 3|output 3|Ausgang 3|salida 3
 sortie AC|AC-uitgang|AC output|AC-Ausgang|salida AC
 voir VictronConnect|zie VictronConnect|see VictronConnect|siehe VictronConnect|ver VictronConnect
-Écouter les appareils Victron|Victron-apparaten beluisteren|Listen for Victron devices|Victron-Geräte abhören|Escuchar los aparatos Victron
+Écouter les appareils Victron Energy|Apparaten van Victron Energy beluisteren|Listen for Victron Energy devices|Geräte von Victron Energy abhören|Escuchar los aparatos de Victron Energy
 Égalisation manuelle|Handmatige egalisatie|Manual equalisation|Manuelles Ausgleichsladen|Ecualización manual
 Égalisation automatique|Automatische egalisatie|Automatic equalisation|Automatisches Ausgleichsladen|Ecualización automática
 Équilibrage : inconnu|Balancering: onbekend|Balancing: unknown|Balancing: unbekannt|Equilibrado: desconocido
@@ -4971,7 +4987,7 @@ Inclure identité, équipage et documents dans la sauvegarde (fichier JSON non c
 Décoché par défaut. Si tu coches, le fichier de sauvegarde contiendra des numéros de pièces d’identité et des images de documents : garde-le en lieu sûr.|Standaard uitgevinkt. Als je het aanvinkt, bevat het back-upbestand identiteitsbewijsnummers en documentafbeeldingen: bewaar het op een veilige plaats.|Unticked by default. If you tick it, the backup file will contain ID document numbers and document images: keep it somewhere safe.|Standardmäßig aus. Wenn du es aktivierst, enthält die Sicherungsdatei Ausweisnummern und Dokumentbilder: bewahre sie sicher auf.|Desmarcado por defecto. Si lo marcas, el archivo de copia contendrá números de documentos de identidad e imágenes de documentos: guárdalo en un lugar seguro.
 Cette sauvegarde inclura identité, équipage et documents.|Deze back-up bevat identiteit, bemanning en documenten.|This backup will include identity, crew and documents.|Diese Sicherung enthält Identität, Crew und Dokumente.|Esta copia incluirá identidad, tripulación y documentos.
 Identité, équipage et documents : non inclus (case « Inclure… » dans Identité du bateau et équipage).|Identiteit, bemanning en documenten: niet inbegrepen (vakje “Opnemen…” bij Bootidentiteit en bemanning).|Identity, crew and documents: not included (“Include…” box in Boat identity and crew).|Identität, Crew und Dokumente: nicht enthalten (Kästchen „Aufnehmen…“ unter Bootsidentität und Crew).|Identidad, tripulación y documentos: no incluidos (casilla «Incluir…» en Identidad del barco y tripulación).
-ex. Amazone|bv. Amazone|e.g. Amazone|z. B. Amazone|p. ej. Amazone
+ex. Mon voilier|bv. Mijn zeilboot|e.g. My sailboat|z. B. Mein Segelboot|p. ej. Mi velero
 ex. OT1234|bv. OT1234|e.g. OT1234|z. B. OT1234|p. ej. OT1234
 ex. 205123456|bv. 205123456|e.g. 205123456|z. B. 205123456|p. ej. 205123456
 ex. Belgique|bv. België|e.g. Belgium|z. B. Belgien|p. ej. Bélgica
@@ -5940,7 +5956,7 @@ Gasoil sous (%)|Diesel onder (%)|Diesel below (%)|Diesel unter (%)|Gasoil por de
 Eau douce sous (%)|Drinkwater onder (%)|Fresh water below (%)|Frischwasser unter (%)|Agua dulce por debajo de (%)
 Frigo au-dessus de (°C)|Koelkast boven (°C)|Fridge above (°C)|Kühlschrank über (°C)|Nevera por encima de (°C)
 vide = pas d'alarme|leeg = geen alarm|empty = no alarm|leer = kein Alarm|vacío = sin alarma
-Cerbo GX Victron (optionnel : batteries, solaire, Ruuvi) · adresse IP ou IP:port (9001)|Victron Cerbo GX (optioneel: accu's, zonne-energie, Ruuvi) · IP-adres of IP:poort (9001)|Victron Cerbo GX (optional: batteries, solar, Ruuvi) · IP address or IP:port (9001)|Victron Cerbo GX (optional: Batterien, Solar, Ruuvi) · IP-Adresse oder IP:Port (9001)|Victron Cerbo GX (opcional: baterías, solar, Ruuvi) · dirección IP o IP:puerto (9001)
+Cerbo GX Victron Energy (optionnel : batteries, solaire, Ruuvi) · adresse IP ou IP:port (9001)|Victron Energy Cerbo GX (optioneel: accu's, zonne-energie, Ruuvi) · IP-adres of IP:poort (9001)|Victron Energy Cerbo GX (optional: batteries, solar, Ruuvi) · IP address or IP:port (9001)|Victron Energy Cerbo GX (optional: Batterien, Solar, Ruuvi) · IP-Adresse oder IP:Port (9001)|Victron Energy Cerbo GX (opcional: baterías, solar, Ruuvi) · dirección IP o IP:puerto (9001)
 Sur le Cerbo : Réglages › Services › MQTT sur LAN (activé).|Op de Cerbo: Instellingen › Services › MQTT op LAN (ingeschakeld).|On the Cerbo: Settings › Services › MQTT on LAN (enabled).|Am Cerbo: Einstellungen › Dienste › MQTT im LAN (aktiviert).|En el Cerbo: Ajustes › Servicios › MQTT en LAN (activado).
 Vues 3D : voiles animées (réglées selon le vent, rangées au moteur ou à l'arrêt)|3D-weergaven: bewegende zeilen (afgesteld op de wind, gestreken onder motor of bij stilstand)|3D views: animated sails (trimmed to the wind, furled under engine or at rest)|3D-Ansichten: animierte Segel (nach dem Wind getrimmt, unter Motor oder im Stand eingerollt)|Vistas 3D: velas animadas (reguladas según el viento, recogidas con motor o parado)
 Vues 3D : remous de l'hélice quand le moteur tourne|3D-weergaven: schroefwater wanneer de motor draait|3D views: propeller wake when the engine runs|3D-Ansichten: Schraubenwasser, wenn der Motor läuft|Vistas 3D: estela de la hélice con el motor en marcha
@@ -6010,7 +6026,7 @@ Charge batterie|Accu-lading|Battery charge|Batterieladung|Carga de la batería
 Tension|Spanning|Voltage|Spannung|Tensión
 charge|laden|charging|Laden|carga
 Courant batterie|Accustroom|Battery current|Batteriestrom|Corriente de la batería
-Autonomie (Victron)|Autonomie (Victron)|Autonomy (Victron)|Autonomie (Victron)|Autonomía (Victron)
+Autonomie (Victron Energy)|Autonomie (Victron Energy)|Autonomy (Victron Energy)|Autonomie (Victron Energy)|Autonomía (Victron Energy)
 Production solaire|Zonneproductie|Solar production|Solarertrag|Producción solar
 Gasoil|Diesel|Diesel|Diesel|Gasoil
 {1} % hum.|{1} % vocht.|{1} % hum.|{1} % Feuchte|{1} % hum.
@@ -6711,7 +6727,7 @@ Météo et climat à bord|Weer en klimaat aan boord|Weather and onboard climate|
 Sécurité|Veiligheid|Safety|Sicherheit|Seguridad
 Trajet et temps|Traject en tijd|Trip and time|Fahrt und Zeit|Trayecto y tiempo
 Régate|Wedstrijd|Racing|Regatta|Regata
-Croisière|Cruising|Cruising|Fahrtensegeln|Crucero
+Croisière|Toerzeilen|Cruising|Fahrtensegeln|Crucero
 Près|Aan de wind|Upwind|Am Wind|Ceñida
 Portant|Ruime wind|Downwind|Raumschots|Popa
 Moteur|Motor|Engine|Motor|Motor
@@ -7136,6 +7152,7 @@ périmé|verouderd|outdated|veraltet|caducado
 données|gegevens|data|Daten|datos
 pression disponible seulement avec la source Open-Meteo|luchtdruk alleen beschikbaar met de bron Open-Meteo|pressure available only with the Open-Meteo source|Luftdruck nur mit der Quelle Open-Meteo verfügbar|presión disponible solo con la fuente Open-Meteo
 Signaler un problème ou proposer une idée|Een probleem melden of een idee voorstellen|Report a problem or suggest an idea|Ein Problem melden oder eine Idee vorschlagen|Informar de un problema o proponer una idea
+Confidentialité|Privacy|Privacy|Datenschutz|Privacidad
 Soutenir le projet|Het project steunen|Support the project|Das Projekt unterstützen|Apoyar el proyecto
 Un problème, une idée, une question ? Le message est privé : seul l'auteur le lit.|Een probleem, een idee, een vraag? Het bericht is privé: alleen de auteur leest het.|A problem, an idea, a question? The message is private: only the author reads it.|Ein Problem, eine Idee, eine Frage? Die Nachricht ist privat: Nur der Autor liest sie.|¿Un problema, una idea, una pregunta? El mensaje es privado: solo lo lee el autor.
 De quoi s'agit-il ?|Waar gaat het over?|What is it about?|Worum geht es?|¿De qué se trata?
@@ -7825,7 +7842,7 @@ setInterval(()=>{if(cfg.src!=='ydwg'||YDS.st!=='connected')return;const e=$('#sr
   else if(/^YDWG-02 ·/.test(e.textContent)&&YDS.frames>0)setSrc('YDWG-02','ok')},3000);
 function startYdwg(){
   closeSrc();
-  if(!BOATLINK){setSrc('appli Android ou Mac requise','bad');return}
+  if(!BOATLINK){setSrc('appli Android, Windows ou Mac requise','bad');return}
   BL=BL||plug('BoatLink');
   setSrc('connexion…','');
   Promise.resolve(BL.removeAllListeners?BL.removeAllListeners():null).then(async()=>{
@@ -7866,7 +7883,7 @@ function ydInject(){   // trame de test : profondeur 12,3 m (PGN 128267) → vé
 function ydVerdict(){
   const V=[],now=Date.now(),conn=YDS.st==='connected',last=YDX.ev.length?YDX.ev[YDX.ev.length-1]:'';
   const lastDis=[...YDX.ev].reverse().find(x=>/disconnected/.test(x))||'';
-  if(!BOATLINK)V.push('ℹ️ '+tr('Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.'));
+  if(!BOATLINK)V.push('ℹ️ '+tr('Appli Android, Windows ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.'));
   if(cfg.src!=='ydwg')V.push('ℹ️ '+TF('La source de données choisie n\'est pas « YDWG-02 direct » (actuellement : {1}).',cfg.src||'—'));
   if(BOATLINK&&cfg.src==='ydwg'){
     if(!conn){
@@ -8427,7 +8444,7 @@ function mkWind(root){
       const a=((ang%360)+540)%360-180;ev.textContent=Math.round(Math.abs(a))+'°';es.textContent=tr(a>=0?'tribord':'bâbord');const c=a>=0?'var(--stbd)':'var(--port)';ev.style.fill=c;es.style.fill=c};
     {const st=fresh('stw')?D.stw:null;q('.dStwV').textContent=st!=null?num(st):'--';
       let ok=false;if(st!=null&&fresh('sog')&&fresh('cog')&&fresh('hdg')){const vx=D.sog*Math.sin(D.cog*D2R)-st*Math.sin(D.hdg*D2R),vy=D.sog*Math.cos(D.cog*D2R)-st*Math.cos(D.hdg*D2R),c=Math.hypot(vx,vy),dr=((Math.atan2(vx,vy)/D2R)+360)%360;
-        ok=true;q('.dCur').textContent=num(c)+' nds';q('.dCurD').textContent=c>=0.2?aT(dr,{hdg:true}):'';
+        ok=true;q('.dCur').textContent=num(c)+' '+tr('nds');q('.dCurD').textContent=c>=0.2?aT(dr,{hdg:true}):'';
         const A=q('.dCurA');A.setAttribute('transform','rotate('+(c>=0.2?((dr-D.hdg+360)%360):0).toFixed(0)+')');A.setAttribute('opacity',c>=0.2?1:.3)}
       if(!ok){q('.dCur').textContent='--';q('.dCurD').textContent='';q('.dCurA').setAttribute('opacity',.25)}}
     wv('.dAsv',fresh('aws')?num(D.aws):'--');wv('.dTsv',fresh('tws')?num(D.tws):'--');
@@ -8532,7 +8549,10 @@ const hsh=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.flo
 /* État de mer : houle/vagues Windy (ou démo) à la position du bateau */
 const SEA={raw:null,lat:0,lon:0,at:0,busy:false,err:'',trains:[],lbl:'',src:'',off:0};
 const CARD8=['N','NE','E','SE','S','SO','O','NO'];
-const card=d=>CARD8[Math.round(((d%360)+360)%360/45)%8];
+const CARDL={en:['N','NE','E','SE','S','SW','W','NW'],nl:['N','NO','O','ZO','Z','ZW','W','NW'],de:['N','NO','O','SO','S','SW','W','NW'],es:CARD8};
+// en nl/de, « O » et « SO » désignent l'est : le caractère invisible évite qu'ils soient retraduits comme l'ouest français
+const card=d=>{const L=I18N.lang,c=(CARDL[L]||CARD8)[Math.round(((d%360)+360)%360/45)%8];return(L==='nl'||L==='de')&&/^(O|SO|NO)$/.test(c)?c+'\u2060':c};
+const WEST=()=>I18N.lang==='fr'||I18N.lang==='es'?'O':'W';
 function seaPick(){
   const tn=[];let lbl='';
   if(SEA.src==='demo'){
@@ -8823,7 +8843,7 @@ function mkAtt3D(root,opts){
         for(let c=0;c<360;c+=10){
           const rel=c-hdg0,big=c%30===0,q1=P3(R,rel),q2=P3(R-(big?.7:.35),rel);
           g.strokeStyle=c===0?'#ff5a4d':`rgba(${tx[0]},${tx[1]},${tx[2]},${big?.7:.38})`;g.lineWidth=big?lw*1.5:lw;g.beginPath();g.moveTo(q1[0],q1[1]);g.lineTo(q2[0],q2[1]);g.stroke();
-          if(big){const lab=c%90===0?['N','E','S','O'][c/90]:String(c).padStart(3,'0'),q=P3(R+(c%90===0?1.0:.95),rel);
+          if(big){const lab=c%90===0?card(c):String(c).padStart(3,'0'),q=P3(R+(c%90===0?1.0:.95),rel);
             txt(lab,q,c%90===0?.95:.6,c===0?'#ff5a4d':txc,c%90===0)}
         }
         // repère d'étrave et cap
@@ -9115,7 +9135,7 @@ function renderLive(){
     const el=$('#t-'+t[0]);const v=t[3](D);
     el.className='tile'+(v==='--'?' stale':'');
     const pk=t[0]==='vmg'?'calc':SRC[t[0]];if(pk&&v!=='--'&&cfg.src!=='demo')el.dataset.src=pk;else delete el.dataset.src;
-    el.querySelector('b').innerHTML=v+'<i>'+t[2]+'</i>';
+    el.querySelector('b').innerHTML=v+'<i>'+tr(t[2])+'</i>';
     el.querySelector('.sub').textContent=t[4]?t[4](D):'';
     if(el.dataset.ill)illUpd(el,[v]);
   });
@@ -9193,7 +9213,7 @@ const DASH=(()=>{
   function upd(){const g=$('#dashKeys');if(!g||g.classList.contains('hide'))return;
     g.querySelectorAll('.dkc').forEach(el=>{let r=null;try{r=KEYS[el.dataset.k].f()}catch(e){}
       const b=el.querySelector('b'),t=r?r[0]:'--';
-      el.classList.toggle('stale',!r);b.innerHTML=esc(t)+(r&&r[1]?'<i>'+esc(r[1])+'</i>':'');b.style.fontSize=t.length>5?'34px':'';illUpd(el,r)})}
+      el.classList.toggle('stale',!r);b.innerHTML=esc(t)+(r&&r[1]?'<i>'+esc(tr(r[1]))+'</i>':'');b.style.fontSize=t.length>5?'34px':'';illUpd(el,r)})}
 
   function select(id,manual){if(!all().some(p=>p.id===id))id='std';cfg.dashProf=id;saveCfg();
     renderBar();renderKeys();try{buildStage()}catch(e){}upd();renderCfg()}
@@ -9256,6 +9276,19 @@ window.DASH=DASH;
   const k=document.createElement('div');k.id='dashKeys';k.className='dkg hide';k.setAttribute('data-notr','');$('#dialLegend').after(k);
   const mq=matchMedia('(min-width:1000px)'),place=()=>{try{const wide=mq.matches&&document.documentElement.classList.contains('lk-relief'),t=$('#tiles');if(wide&&t&&t.parentNode)t.parentNode.insertBefore(k,t);else $('#dialLegend').after(k)}catch(e){}};place();try{mq.addEventListener('change',place)}catch(e){}window.dashPlace=place;
   DASH.renderBar();DASH.renderKeys();DASH.renderCfg();GOX.push(v=>{if(v==='set')DASH.renderCfg()})})();
+/* 40.2-r : Direct sur téléphone haut — la hauteur que le cadran (limité par la largeur) laisse libre est répartie entre le ruban de cap, les boutons et les marges.
+   Calcul sur la hauteur « naturelle » (rangée du cadran + ce qui a déjà été distribué) : stable, sans boucle de redimensionnement. */
+function lvFit(){
+  const box=$('#v-live .dialbox'),svg=$('#dialStage');if(!box||!svg||!box.clientWidth||!svg.clientHeight)return;
+  const px=n=>parseFloat(box.style.getPropertyValue(n))||0,tape=$('#dialTop'),hasTape=!!(tape&&tape.offsetHeight&&$('#tape'));
+  let tp=0,mb=0,gp=0;
+  if(matchMedia('(max-width:560px) and (min-height:760px)').matches&&document.documentElement.classList.contains('lk-relief')){
+    const cs=getComputedStyle(box),w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const free=svg.clientHeight+(hasTape?px('--tpx'):0)+px('--mbx')+2*px('--gpx')-w*316/380-8;
+    if(free>16){tp=hasTape?Math.round(Math.min(30,free*.25)):0;mb=Math.round(Math.min(32,free*.25));gp=Math.round(Math.min(30,free*.2))}}
+  [['--tpx',tp],['--mbx',mb],['--gpx',gp]].forEach(([n,v])=>{if(Math.abs(px(n)-v)>1||(!v&&px(n)))box.style.setProperty(n,v+'px')});
+}
+try{let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;lvFit()})};const o=new ResizeObserver(later);o.observe($('#dialStage'));o.observe($('#dialTop'));addEventListener('resize',later)}catch(e){}
 /* L1 : cartes — éléments flottants regroupés dans #mapOv (pastilles #mapTL en haut, panneaux dessous, AIS / info en bas) */
 (()=>{const ov=$('#mapOv'),tl=$('#mapTL'),ai=$('#aisInfo');if(!ov||!tl)return;
   ['mobBar','selCard','fxCard','offCard'].forEach(id=>{const e=$('#'+id);if(e)ov.insertBefore(e,ai)});
@@ -9370,7 +9403,7 @@ const boatSvg=r=>`<svg viewBox="0 0 46 46"><g transform="rotate(${r||0} 23 31)" 
 function logViz(id,d,x){
   const has=v=>v!=null;
   switch(id){
-    case'pos':return has(d.lat)&&has(d.lon)?`<div class="lv w2"><small>Position</small><div class="pos">${dm(d.lat,'N','S',2)}<br>${dm(d.lon,'E','O',3)}</div></div>`:'';
+    case'pos':return has(d.lat)&&has(d.lon)?`<div class="lv w2"><small>Position</small><div class="pos">${dm(d.lat,'N','S',2)}<br>${dm(d.lon,'E',WEST(),3)}</div></div>`:'';
     case'cog':return has(d.cog)?`<div class="lv" title="${esc(tr('Déclinaison')+' '+(d.dec!=null?hrFmtD(d.dec):'--'))}">${cogSvg(aRef(d.cog,{dec:d.dec}).n)}<small>Cap fond</small><b>${aN(d.cog,{dec:d.dec})}<i>${aS(d.cog,{dec:d.dec})}</i></b>${has(d.hdg)?`<small>${esc(tr('Cap'))} ${d.hr?aT(d.hdg,{dec:d.dec,hdg:d.hr==='Mu'}):esc(Math.round(d.hdg)+'° ('+tr('référence inconnue')+')')}</small>`:''}</div>`:'';
     case'sog':return has(d.sog)?vz('Vitesse fond',num(d.sog),'nds',d.sog/x.sog*100):'';
     case'stw':return has(d.stw)?vz('Vitesse surface',num(d.stw),'nds',d.stw/x.sog*100,'var(--wind)'):'';
@@ -9791,6 +9824,17 @@ function fitView(W,H){
   let z=14;for(;z>3;z--){if(wx(r,z)-wx(l,z)<W*0.8&&wy(a,z)-wy(b,z)<H*0.8)break}
   MV={lat:(a+b)/2,lon:(l+r)/2,z,auto:true};
 }
+const OSM_CR='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+const MAPCR={osm:[OSM_CR],voy:[OSM_CR,'© CARTO'],esri:['Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community'],
+  depth:['EMODnet Bathymetry'],iso:['EMODnet Bathymetry'],enc_nl:['© Rijkswaterstaat'],enc_be:['© Agentschap MDK (Afdeling Kust)'],enc_de:['© WSV'],sea:['© OpenSeaMap',OSM_CR]};
+function mapAttr(layers,H){   // suit les couches actives ; renvoie la hauteur prise en bas de la carte
+  const a=$('#mapAttr');if(!a)return 0;
+  const html=[...new Set(layers.flatMap(l=>MAPCR[l]||[]))].join(' · ');
+  if(a._h!==html){a._h=html;a.innerHTML=html}
+  const h=a.offsetHeight,st=$('#mapStage');
+  a.style.top=Math.max(0,Math.min(st.clientHeight,H)-h-3)+'px';st.style.setProperty('--attrh',h+'px');
+  return h?h+3:0;
+}
 function renderMap(){
   const c=$('#map'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
@@ -9810,6 +9854,7 @@ function renderMap(){
   for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}
   // fonds de carte
   const base=$('#mapBase').value,layers=[];if(base!=='none')layers.push(base);if($('#mapDepth').checked)layers.push('depth');if(encL())layers.push(encL());if($('#mapIso').checked&&(ISO.span>2.5||!ISO.segs))layers.push('iso');if($('#mapSea').checked)layers.push('sea');
+  const crH=mapAttr(layers,H);
   const tz=Math.min(z,Math.max(...layers.map(l=>MAPSRC[l].max),0)),sc=2**(z-tz),n=2**tz;
   for(const layer of layers){
     if(window.ANCMAP&&ANCMAP.skip(layer,z))continue;
@@ -9857,8 +9902,11 @@ function renderMap(){
   if(!ancOn){
   const mPx=156543.03*Math.cos(MV.lat*D2R)/2**z, nmPx=1852/mPx, nice=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500];
   let nm=nice[0];for(const v of nice)if(v*nmPx<=120)nm=v;
-  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;g.shadowColor='#000';g.shadowBlur=3;
-  g.beginPath();g.moveTo(12,H-24);g.lineTo(12+nm*nmPx,H-24);g.stroke();g.font='12px system-ui';g.fillText(nm+' NM',12,H-30);g.shadowBlur=0;
+  const sy=H-Math.max(24,crH+10);g.font='600 12px system-ui';
+  g.fillStyle=cs.getPropertyValue('--card').trim()||'#fff';g.strokeStyle=cs.getPropertyValue('--line').trim()||'#888';g.lineWidth=1;
+  g.beginPath();const bw=Math.max(nm*nmPx,g.measureText(nm+' NM').width)+12,by=sy-20;g.roundRect?g.roundRect(6,by,bw,27,7):g.rect(6,by,bw,27);g.fill();g.stroke();
+  g.strokeStyle=g.fillStyle=cs.getPropertyValue('--tx').trim()||'#000';g.lineWidth=3;
+  g.beginPath();g.moveTo(12,sy);g.lineTo(12+nm*nmPx,sy);g.stroke();g.fillText(nm+' NM',12,sy-6);
   }
   if(window.ANCMAP&&ANCMAP.post)ANCMAP.post(g,W,H);   // vue 3D du mouillage : repeint tout le canevas en perspective
   const msg=[];
@@ -10195,7 +10243,7 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-q';
+const APP_VERSION='4.0',APP_BUILD='40.2-r';
 /* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
 const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
@@ -10209,6 +10257,13 @@ function feedbackCtx(){
 function feedbackUrl(kind,text,withCtx){
   return 'https://norohe.com/feedback?kind='+(kind||'bug')+'&lang='+encodeURIComponent(I18N.lang)+(withCtx===false?'':'&ctx='+encodeURIComponent(feedbackCtx()))+(text?'#m='+encodeURIComponent(text.toWellFormed?text.toWellFormed():text):'');
 }
+/* « Confidentialité » : la page du site, dans la langue de l'appli (aussi dans la version Google Play). */
+(function(){
+  const a=document.getElementById('privLink');if(!a)return;
+  const set=()=>{a.href='https://norohe.com/privacy-app?lang='+encodeURIComponent(I18N.lang)};
+  ['pointerdown','click','auxclick','contextmenu','focus'].forEach(e=>a.addEventListener(e,set));
+  window.addEventListener('langchange',set);window.addEventListener('load',set);
+})();
 /* « Soutenir le projet » : un lien discret, jamais de fenêtre ni de rappel. */
 (function(){
   const a=document.getElementById('supLink');if(!a)return;
@@ -11266,7 +11321,7 @@ function enGauges(e){
   if(b&&b.v!=null)g.push(enGauge((b.v-11.5)/(14.8-11.5),b.v<12?'var(--bad)':b.v<12.4?'var(--warn)':'var(--wind)',b.v.toFixed(2)+' V','Tension','11,5 → 14,8 V'));
   if(b&&b.i!=null)g.push(enGauge(Math.min(1,Math.abs(b.i)/60),b.i>=0?'var(--ok)':'var(--acc)',(b.i>0?'+':'')+b.i.toFixed(1)+' A','Courant batterie',b.i>=0?'charge':'décharge'));
   if(b&&b.i!=null&&b.i<-.3&&cfg.batAh&&b.soc!=null){const h=cfg.batAh*Math.max(0,(b.soc-(cfg.reserve||30)))/100/-b.i;g.push(enGauge(Math.min(1,h/48),h<6?'var(--bad)':h<18?'var(--warn)':'var(--ok)',h>=48?Math.round(h/24)+' j':h.toFixed(h<10?1:0)+' h','Autonomie jusqu’à la réserve','réserve '+(cfg.reserve||30)+' %'))}
-  else if(b&&b.tr!=null&&b.tr>0)g.push(enGauge(Math.min(1,b.tr/48),b.tr<6?'var(--bad)':'var(--ok)',b.tr>=48?Math.round(b.tr/24)+' j':b.tr.toFixed(1)+' h','Autonomie (Victron)',''));
+  else if(b&&b.tr!=null&&b.tr>0)g.push(enGauge(Math.min(1,b.tr/48),b.tr<6?'var(--bad)':'var(--ok)',b.tr>=48?Math.round(b.tr/24)+' j':b.tr.toFixed(1)+' h','Autonomie (Victron Energy)',''));
   if(e.solW!=null)g.push(enGauge(Math.min(1,e.solW/Math.max(100,cfg.solWc||600)),'var(--warn)',Math.round(e.solW)+' W','Production solaire',cfg.solWc?'sur '+cfg.solWc+' Wc':''));
   if(e.cons!=null)g.push(enGauge(Math.min(1,e.cons/400),'#B07CF2',Math.round(e.cons)+' W','Consommation',''));
   if(e.fuel){const p=e.fuel.lvl/100,L=fuelL()?Math.round(fuelL()*p)+' L':'';let au='';const fr=fresh('fuelRate')&&D.fuelRate>0?D.fuelRate:null;if(fr&&fuelL())au=Math.round(fuelL()*p/fr)+' h moteur';g.push(enGauge(p,p<.15?'var(--bad)':p<.3?'var(--warn)':'var(--wind)',Math.round(e.fuel.lvl)+'%','Gasoil',au||L,undefined,'fuel'))}
@@ -13469,7 +13524,7 @@ const rtThr=()=>Math.max(+cfg.minDepth||0,(cfg.draft!=null&&+cfg.draft>0?+cfg.dr
 const RTM={state:'idle',cell:0,thr:0,land:'wms'};   // état affiché sous la case « Éviter… »
 function rtMaskUi(){
   const e=$('#rtMaskSt');if(!e)return;
-  e.textContent=RTM.state==='ok'?tr('Profondeurs chargées pour la zone')+` (≈ ${RTM.cell.toFixed(1)} NM, < ${RTM.thr.toFixed(1)} m évité)`:RTM.state==='none'?tr('Profondeurs indisponibles : routage sans évitement'):RTM.state==='off'?tr('Évitement désactivé'):tr('Les profondeurs seront chargées au calcul (EMODnet, ou hors ligne si téléchargées).');
+  e.textContent=RTM.state==='ok'?tr('Profondeurs chargées pour la zone')+` (≈ ${RTM.cell.toFixed(1)} NM, < ${RTM.thr.toFixed(1)} m ${tr('évité')})`:RTM.state==='none'?tr('Profondeurs indisponibles : routage sans évitement'):RTM.state==='off'?tr('Évitement désactivé'):tr('Les profondeurs seront chargées au calcul (EMODnet, ou hors ligne si téléchargées).');
   if(RTM.state==='ok'&&RTM.land!=='wms')e.textContent+=' · '+tr(LAND_MSG)+(RTM.land==='heur'?' · '+tr('Repli prudent actif : les zones négatives isolées de la mer ouverte sont traitées comme terre.'):'');
   e.style.color=RTM.state==='none'||(RTM.state==='ok'&&RTM.land!=='wms')?'var(--warn)':'';
 }
@@ -15394,10 +15449,10 @@ async function anchSearch(c,rNM,kinds,prog){
   const dl=fetchR/60,dn=fetchR/60/Math.max(.2,Math.cos(c.lat*D2R)),b=`(${(cl-dl).toFixed(4)},${(cn-dn).toFixed(4)},${(cl+dl).toFixed(4)},${(cn+dn).toFixed(4)})`;
   const ql='[out:json][timeout:12];('+fetchK.map(k=>ANCH_KINDS[k].q(b)).join('')+');out center tags 150;';
   let j=null,err=null,n429=0;const codes=[],t0=Date.now();
-  const SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+  const SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter'];
   let last=-1;try{last=SRV.indexOf(localStorage.getItem('ovLast'))}catch(e){}
   if(last>0)SRV.unshift(SRV.splice(last,1)[0]);
-  const host=u=>u.split('/')[2].replace(/^overpass\.|^maps\./,'');
+  const host=u=>u.split('/')[2].replace(/^overpass\./,'');
   for(const u of SRV){
     if(Date.now()-t0>40000||ac.signal.aborted)break;
     const tmo=new AbortController(),onab=()=>tmo.abort();let tm;const dl=new Promise((_,rej)=>{tm=setTimeout(()=>{tmo.abort();rej(Object.assign(new Error('t'),{name:'AbortError'}))},9000)});dl.catch(()=>{});ac.signal.addEventListener('abort',onab);
@@ -16442,7 +16497,7 @@ F('tape','nav','Ruban de cap',[4,1],[6,1],'hdg',{accepts:m=>m.circ==='n',mk(host
     cur=cur==null?v:cur+dA(v,cur)*(reduced()?1:.35);const half=Math.max(22,Math.min(60,w/12)),ppd=w/(half*2);
     const band=Math.min(26,Math.max(20,h*.36)),yb=h-8,tk=Math.max(6,Math.min(14,(yb-band-16)*.9));g.font=FONT(12,700);g.textAlign='center';g.textBaseline='middle';
     for(let a=Math.ceil((cur-half)/5)*5;a<=cur+half;a+=5){const x=w/2+(a-cur)*ppd,n=nrm(a),M=n%10===0;g.strokeStyle=P.mut;g.lineWidth=M?2:1;g.beginPath();g.moveTo(x,yb);g.lineTo(x,yb-(M?tk:tk*.62));g.stroke();
-      if(M){const t=CARD[n]||String(n/10|0).padStart(2,'0');g.fillStyle=CARD[n]?(n===0?P.bad:P.acc):P.tx;g.fillText(t,x,yb-tk-7)}}
+      if(M){const t=CARD[n]?card(n):String(n/10|0).padStart(2,'0');g.fillStyle=CARD[n]?(n===0?P.bad:P.acc):P.tx;g.fillText(t,x,yb-tk-7)}}
     g.fillStyle=P.acc;g.beginPath();g.moveTo(w/2,yb+1);g.lineTo(w/2-6,h-1);g.lineTo(w/2+6,h-1);g.closePath();g.fill();
     g.fillStyle=P.tx;g.font=FONT(Math.min(22,band*.8),700);g.fillText(String(Math.round(nrm(v))).padStart(3,'0')+S.unit(),w/2,band/2+4)},destroy(){C.destroy()}}}});
 /* rose des vents : répartition direction / force de la sortie */
@@ -17107,7 +17162,7 @@ const HELP=[
  [["Énergie","Energie","Energy","Energie","Energía"],
   [["« Énergie › Direct » : un schéma animé montre les flux entre panneaux, MPPT, quai 230 V, chargeur, alternateur, batteries et consommateurs ; dessous, des cadrans de charge, tension, courant, autonomie, solaire, consommation, gasoil, eau douce, eaux grises et noires.","“Energie › Live”: een geanimeerd schema toont de stromen tussen zonnepanelen, MPPT, walstroom 230 V, lader, dynamo, accu's en verbruikers; eronder instrumenten voor lading, spanning, stroom, autonomie, zon, verbruik, diesel, zoet water, grijs en zwart water.","“Energy › Live”: an animated diagram shows flows between panels, MPPT, 230 V shore power, charger, alternator, batteries and loads; below, dials for charge, voltage, current, endurance, solar, consumption, diesel, fresh water, grey and black water.","„Energie › Live“: ein animiertes Schema zeigt die Flüsse zwischen Solarmodulen, MPPT, Landstrom 230 V, Ladegerät, Lichtmaschine, Batterien und Verbrauchern; darunter Anzeigen für Ladung, Spannung, Strom, Reichweite, Solar, Verbrauch, Diesel, Frischwasser, Grau- und Schwarzwasser.","«Energía › En vivo»: un esquema animado muestra los flujos entre paneles, MPPT, pantalán 230 V, cargador, alternador, baterías y consumidores; debajo, diales de carga, tensión, corriente, autonomía, solar, consumo, gasoil, agua dulce, aguas grises y negras."],
    ["« Énergie › Analyse » : jour, semaine, mois, trimestre, année ou saison avec ‹ › ; production, consommation, bilan, heures de moteur et constats écrits ; « Comparer » met deux périodes côte à côte ; exports CSV et PDF. « Énergie › Passage » : indique durée, charge et consommation, l'appli dit si la réserve tient et combien d'heures de moteur ajouter ; « Surveiller ce passage » alerte si la réserve ne sera pas tenue.","“Energie › Analyse”: dag, week, maand, kwartaal, jaar of seizoen met ‹ ›; productie, verbruik, balans, motoruren en geschreven bevindingen; “Vergelijken” zet twee perioden naast elkaar; export naar CSV en PDF. “Energie › Overtocht”: geef duur, lading en verbruik op, de app zegt of de reserve volstaat en hoeveel motoruren erbij moeten; “Deze overtocht bewaken” waarschuwt als de reserve niet gehaald wordt.","“Energy › Analysis”: day, week, month, quarter, year or season with ‹ ›; production, consumption, balance, engine hours and written findings; “Compare” puts two periods side by side; CSV and PDF exports. “Energy › Crossing”: enter duration, charge and consumption, and the app says whether the reserve holds and how many engine hours to add; “Monitor this passage” alerts if the reserve will not be kept.","„Energie › Analyse“: Tag, Woche, Monat, Quartal, Jahr oder Saison mit ‹ ›; Erzeugung, Verbrauch, Bilanz, Motorstunden und schriftliche Befunde; „Vergleichen“ stellt zwei Zeiträume nebeneinander; Export als CSV und PDF. „Energie › Überfahrt“: gib Dauer, Ladung und Verbrauch an, die App sagt, ob die Reserve reicht und wie viele Motorstunden fehlen; „Diese Passage überwachen“ warnt, wenn die Reserve nicht gehalten wird.","«Energía › Análisis»: día, semana, mes, trimestre, año o temporada con ‹ ›; producción, consumo, balance, horas de motor y conclusiones escritas; «Comparar» pone dos periodos lado a lado; exportaciones CSV y PDF. «Energía › Travesía»: indica duración, carga y consumo, y la aplicación dice si la reserva aguanta y cuántas horas de motor añadir; «Vigilar esta travesía» avisa si no se mantendrá la reserva."],
-   ["Capacité des batteries (Ah), réserve minimale (%) et puissance des panneaux se règlent dans « Réglages › Bateau et connexion », avec les « Alarmes installation » (batterie, gasoil, eau douce sous un pourcentage, frigo trop chaud). Un Cerbo GX Victron peut compléter les données (MQTT sur le réseau local).","Batterijcapaciteit (Ah), minimale reserve (%) en vermogen van de panelen stel je in bij “Instellingen › Boot en verbinding”, samen met de “Installatiealarmen” (accu, diesel, zoet water onder een percentage, te warme koelkast). Een Victron Cerbo GX kan de gegevens aanvullen (MQTT op het lokale netwerk).","Battery capacity (Ah), minimum reserve (%) and panel power are set in “Settings › Boat and connection”, along with the “Installation alarms” (battery, diesel, fresh water below a percentage, fridge too warm). A Victron Cerbo GX can add data (MQTT on the local network).","Batteriekapazität (Ah), Mindestreserve (%) und Modulleistung stellst du unter „Einstellungen › Boot und Verbindung“ ein, zusammen mit den „Anlagenalarme“ (Batterie, Diesel, Frischwasser unter einem Prozentsatz, Kühlschrank zu warm). Ein Victron Cerbo GX kann Daten ergänzen (MQTT im lokalen Netz).","La capacidad de las baterías (Ah), la reserva mínima (%) y la potencia de los paneles se ajustan en «Ajustes › Barco y conexión», junto con las «Alarmas de la instalación» (batería, gasoil, agua dulce bajo un porcentaje, nevera demasiado caliente). Un Victron Cerbo GX puede completar los datos (MQTT en la red local)."]]],
+   ["Capacité des batteries (Ah), réserve minimale (%) et puissance des panneaux se règlent dans « Réglages › Bateau et connexion », avec les « Alarmes installation » (batterie, gasoil, eau douce sous un pourcentage, frigo trop chaud). Un Cerbo GX de Victron Energy peut compléter les données (MQTT sur le réseau local).","Batterijcapaciteit (Ah), minimale reserve (%) en vermogen van de panelen stel je in bij “Instellingen › Boot en verbinding”, samen met de “Installatiealarmen” (accu, diesel, zoet water onder een percentage, te warme koelkast). Een Victron Energy Cerbo GX kan de gegevens aanvullen (MQTT op het lokale netwerk).","Battery capacity (Ah), minimum reserve (%) and panel power are set in “Settings › Boat and connection”, along with the “Installation alarms” (battery, diesel, fresh water below a percentage, fridge too warm). A Victron Energy Cerbo GX can add data (MQTT on the local network).","Batteriekapazität (Ah), Mindestreserve (%) und Modulleistung stellst du unter „Einstellungen › Boot und Verbindung“ ein, zusammen mit den „Anlagenalarme“ (Batterie, Diesel, Frischwasser unter einem Prozentsatz, Kühlschrank zu warm). Ein Cerbo GX von Victron Energy kann Daten ergänzen (MQTT im lokalen Netz).","La capacidad de las baterías (Ah), la reserva mínima (%) y la potencia de los paneles se ajustan en «Ajustes › Barco y conexión», junto con las «Alarmas de la instalación» (batería, gasoil, agua dulce bajo un porcentaje, nevera demasiado caliente). Un Cerbo GX de Victron Energy puede completar los datos (MQTT en la red local)."]]],
  [["Batteries et réservoirs, élément par élément","Accu's en tanks, element per element","Batteries and tanks, one by one","Batterien und Tanks, einzeln","Baterías y depósitos, uno por uno"],
   [["Dans « Réglages › Batteries et réservoirs », chaque batterie et chaque réservoir détecté sur le bus se règle séparément : nom, affichage (oui / non), infos affichées (tension, courant, charge, température, autonomie), alarme et, pour un réservoir, capacité.","In “Instellingen › Accu's en tanks” wordt elke accu en elke tank die op de bus is gevonden apart ingesteld: naam, weergave (ja / nee), getoonde info (spanning, stroom, lading, temperatuur, autonomie), alarm en, voor een tank, capaciteit.","In “Settings › Batteries and tanks”, each battery and each tank detected on the bus is set separately: name, display (yes / no), information shown (voltage, current, charge, temperature, endurance), alarm and, for a tank, capacity.","Unter „Einstellungen › Batterien und Tanks“ wird jede am Bus erkannte Batterie und jeder Tank einzeln eingestellt: Name, Anzeige (ja / nein), angezeigte Infos (Spannung, Strom, Ladung, Temperatur, Reichweite), Alarm und, bei einem Tank, Kapazität.","En «Ajustes › Baterías y depósitos», cada batería y cada depósito detectado en el bus se ajusta por separado: nombre, visualización (sí / no), información mostrada (tensión, corriente, carga, temperatura, autonomía), alarma y, para un depósito, capacidad."],
    ["L'alarme se règle en pourcentage (et en volts pour une batterie). Saisis la capacité en litres d'un réservoir pour voir son niveau en litres plutôt qu'en %. Les noms choisis servent partout : cadrans, liste « Énergie », alarmes.","Het alarm stel je in op een percentage (en in volt voor een accu). Vul de capaciteit in liters van een tank in om het niveau in liters in plaats van in % te zien. De gekozen namen worden overal gebruikt: instrumenten, lijst “Energie”, alarmen.","The alarm is set as a percentage (and in volts for a battery). Enter a tank's capacity in litres to see its level in litres rather than %. The names you choose are used everywhere: dials, the “Energy” list, alarms.","Der Alarm wird als Prozentwert eingestellt (bei einer Batterie auch in Volt). Trage die Kapazität eines Tanks in Litern ein, um den Füllstand in Litern statt in % zu sehen. Die gewählten Namen gelten überall: Instrumente, Liste „Energie“, Alarme.","La alarma se ajusta en porcentaje (y en voltios para una batería). Introduce la capacidad de un depósito en litros para ver su nivel en litros en lugar de en %. Los nombres elegidos se usan en todas partes: diales, lista «Energía», alarmas."]]],
@@ -17624,7 +17679,7 @@ recUI();
 
 /* Barre de compas animée au-dessus de l'anémomètre */
 (function(){
-  const top=$('#dialTop');top.innerHTML='<canvas id="tape" style="width:100%;height:50px;display:block"></canvas>';
+  const top=$('#dialTop');top.innerHTML='<canvas id="tape" style="width:100%;height:calc(50px + var(--tpx,0px));display:block"></canvas>';
   const cv=$('#tape'),CARD={fr:['N','E','S','O'],nl:['N','O','Z','W'],en:['N','E','S','W'],de:['N','O','S','W'],es:['N','E','S','O']};
   let cur=null,tgt=null,last=0,cs=null,csT=0;
   const sh=(a,b)=>((a-b+540)%360)-180;
@@ -17636,9 +17691,9 @@ recUI();
     const h0=fresh('hdg')?D.hdg:hdgNow(),h=h0==null?null:aRef(h0,{hdg:true}).n;tgt=h;   // ruban gradué dans la référence affichée (°V ou °M)
     if(h!=null){cur=cur==null?h:cur+sh(h,cur)*(1-Math.exp(-dt*6))}
     if(!cs||now-csT>1000){csT=now;const c=getComputedStyle(document.documentElement);cs={tx:c.getPropertyValue('--tx').trim()||'#111',mut:c.getPropertyValue('--mut').trim()||'#888',card:c.getPropertyValue('--card').trim()||'#fff',line:c.getPropertyValue('--line').trim()||'#ccc',acc:c.getPropertyValue('--acc').trim()||'#c60',wind:c.getPropertyValue('--wind').trim()||'#2a8',bad:c.getPropertyValue('--bad').trim()||'#d33'}}
-    const dpr=Math.min(2,devicePixelRatio||1),W=Math.max(100,cv.clientWidth),H=50;
-    if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    const dpr=Math.min(2,devicePixelRatio||1),CW=Math.max(100,cv.clientWidth),CH=cv.clientHeight||50,k=1+(CH/50-1)*.35,W=CW/k,H=CH/k;
+    if(cv.width!==Math.round(CW*dpr)||cv.height!==Math.round(CH*dpr)){cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr)}
+    const g=cv.getContext('2d');g.setTransform(dpr*k,0,0,dpr*k,0,0);g.clearRect(0,0,W,H);
     g.fillStyle=cs.card;g.strokeStyle=cs.line;g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(.5,.5,W-1,H-1,12):g.rect(.5,.5,W-1,H-1);g.fill();g.stroke();
     g.save();g.beginPath();g.rect(2,2,W-4,H-4);g.clip();
     if(cur==null){g.fillStyle=cs.mut;g.font='600 14px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('cap --',W/2,H/2);g.restore();return}
@@ -17712,7 +17767,7 @@ function mobUpd(){
   const el=Math.max(0,Math.floor((NOW()-MOB.t)/1000));
   pill.textContent='MOB '+mmss(el);$('#mobEl').textContent=mmss(el);
   const has=MOB.lat!=null;
-  $('#mobLL').textContent=has?dm(MOB.lat,'N','S',2)+'   '+dm(MOB.lon,'E','O',3):tr('Position indisponible');
+  $('#mobLL').textContent=has?dm(MOB.lat,'N','S',2)+'   '+dm(MOB.lon,'E',WEST(),3):tr('Position indisponible');
   $('#mobDec').textContent=has?MOB.lat.toFixed(5)+', '+MOB.lon.toFixed(5):'';
   $('#mobT').textContent=fmtDT(MOB.t)+(MOB.src?' · '+tr(MOB.src):'')+(MOB.stale?' ⚠':'');
   ['mobRoute','mobMap','mobCopy'].forEach(i=>$('#'+i).disabled=!has);
@@ -17729,7 +17784,7 @@ function mobUpd(){
 }
 async function mobCopy(){
   if(!MOB||MOB.lat==null)return;
-  const t=`MOB ${fmtDT(MOB.t)} — ${dm(MOB.lat,'N','S',2)} ${dm(MOB.lon,'E','O',3)} (${MOB.lat.toFixed(5)}, ${MOB.lon.toFixed(5)})`;
+  const t=`MOB ${fmtDT(MOB.t)} — ${dm(MOB.lat,'N','S',2)} ${dm(MOB.lon,'E',WEST(),3)} (${MOB.lat.toFixed(5)}, ${MOB.lon.toFixed(5)})`;
   try{await navigator.clipboard.writeText(t);$('#mobCopy').textContent=tr('Copié ✓')}catch(e){prompt(tr('Coordonnées :'),t)}
   setTimeout(()=>{$('#mobCopy').textContent=tr('Copier les coordonnées')},2000);
 }
@@ -17900,7 +17955,7 @@ function renderWindow(notes){
   $('#wRes').innerHTML=`
   <div class="card" style="border:1.5px solid var(--acc);margin-top:10px"><b>⭐ ${esc(TF('Départ conseillé : {1}',f(b.t0)))}</b>
    <div style="margin-top:4px">${tr('Arrivée')} ${f(b.end)} · ${fmtDur(b.hours*3600)} · ${tr('vent max')} ${num(b.maxW,0)} ${tr('nds')} · ${tr('vagues max')} ${num(b.maxHs)} m${b.night>0.2?' · '+TF('{1} de nuit',fmtDur(b.night*3600)):''}</div>
-   <div class="mut" style="margin-top:4px">${tr('Critère')} : ${tr(why)}${W.marge>0?' · '+TF('prévisions majorées de {1} %',Math.round(W.marge*100)):''}</div>
+   <div class="mut" style="margin-top:4px">${tr('Critère')}${I18N.lang==='fr'?' : ':': '}${tr(why)}${W.marge>0?' · '+TF('prévisions majorées de {1} %',Math.round(W.marge*100)):''}</div>
    <button class="b" id="wUse" style="margin-top:8px;width:100%">Calculer le routage avec ce départ</button></div>
   <div class="scroll" style="margin-top:10px"><table class="wt"><tr><th>Départ</th><th>Durée</th><th>Vent</th><th>Vagues</th><th>Nuit</th><th></th></tr>
    ${W.rows.map((r,i)=>r.hours==null?`<tr class="mut"><td>${f(r.t0)}</td><td colspan="5">${r.out?'au-delà des prévisions':'non atteignable'}</td></tr>`
@@ -19094,7 +19149,7 @@ async function seaQuery(g,x,y){
 }
 /* Overpass : plusieurs serveurs publics, souvent saturés. On part du dernier qui a répondu, puis on lance les suivants toutes les 1,5 s
    sans attendre l'échec du précédent ; la première réponse valide gagne et annule les autres. */
-const OV_SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const OV_SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter'];
 function ovRace(ql,codes,opt){
   const o=opt||{},S=OV_SRV.slice();let last=-1;try{last=S.indexOf(localStorage.getItem('ovLast'))}catch(e){}if(last>0)S.unshift(S.splice(last,1)[0]);
   return new Promise((res,rej)=>{let done=false,left=S.length;const acs=[],tms=[];
@@ -19789,15 +19844,19 @@ html:not(.lk-relief) nav button[data-v="pilot"]{display:none}
 @media(min-width:1000px) and (max-height:860px){#v-pilot .apb{min-height:56px}}
 /* téléphone : cadran le plus grand possible, tuiles compactes, VEILLE toujours visible, aucun défilement */
 @media(max-width:560px){
-  #v-pilot .aphd{grid-template-columns:auto minmax(0,1fr);gap:4px 6px}
-  #v-pilot .apinfo{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:5px}
+  /* 40.2-r : l'état (STANDBY, AUTO…) n'est jamais réduit ni recouvert ; les boutons restent à côté (libellés sur deux lignes au besoin), sinon passent à la ligne */
+  #v-pilot .aphd{display:flex;flex-wrap:wrap;gap:4px 6px}
+  #v-pilot .apstw{flex:0 0 auto;gap:6px}
+  #v-pilot .aphb{flex:1 1 0;min-width:min-content;max-width:100%}
+  #v-pilot .apinfo{order:3;flex:1 1 100%;justify-content:flex-start;gap:5px}
   #v-pilot .apchip{font-size:10.5px;padding:1px 8px}
   #v-pilot .apchip#apLast,#v-pilot .apchip#apSrc,#v-pilot .apchip.ok{display:none}
   #v-pilot .apinfo:not(:has(.bad)){display:none}
   #v-pilot .aphb{justify-content:flex-end;gap:5px}
-  #v-pilot .apmini{min-height:34px;padding:3px 8px;font-size:11.5px}
-  #v-pilot .apst{font-size:25px}
-  .lk-relief #v-pilot .apstw{padding:2px 10px 2px 9px}
+  #v-pilot .apmini{min-height:34px;padding:2px 5px;font-size:10.5px;line-height:1.15;white-space:normal;min-width:min-content}
+  #v-pilot .apst{font-size:23px;letter-spacing:.02em}
+  @media(max-width:370px){#v-pilot .apst{font-size:19px;letter-spacing:0}#v-pilot .apmini{font-size:10px;padding:2px 3px}#v-pilot .aphb{gap:3px}#v-pilot .apld{width:10px;height:10px}}
+  .lk-relief #v-pilot .apstw{padding:2px 7px}
   #v-pilot .apw{gap:4px}
   #v-pilot .apvals{gap:4px}
   #v-pilot .apv{padding:2px 6px 3px;border-radius:12px}
@@ -22202,7 +22261,7 @@ function importBackup(b){if(!b||typeof b!=='object')return 0;let n=0;
 /* ---------- Aide (5 langues) ---------- */
 const HELP_CL=[["Climat à bord (capteurs Ruuvi)","Klimaat aan boord (Ruuvi-sensoren)","Onboard climate (Ruuvi sensors)","Klima an Bord (Ruuvi-Sensoren)","Clima a bordo (sensores Ruuvi)"],[
  ["L'onglet « Climat » (menu latéral sur grand écran, « Plus » sur smartphone) montre le plan du bateau vu de dessus, étrave en haut et bâbord à gauche, avec la température et l'humidité de chaque capteur Ruuvi. Touche un capteur pour voir son détail et ses courbes (24 h, 7 j, 30 j). « ⋯ » permet de modifier, ajouter, placer les capteurs en les faisant glisser, exporter en CSV.","Het tabblad “Klimaat” (zijmenu op een groot scherm, “Meer” op een smartphone) toont het bovenaanzicht van de boot, voorsteven boven en bakboord links, met temperatuur en vochtigheid van elke Ruuvi-sensor. Tik op een sensor voor details en grafieken (24 u, 7 d, 30 d). Met “⋯” pas je aan, voeg je toe, plaats je sensoren door te slepen en exporteer je naar CSV.","The “Climate” tab (side menu on a large screen, under “More” on a phone) shows the boat from above, bow at the top and port on the left, with the temperature and humidity of each Ruuvi sensor. Tap a sensor for its details and curves (24 h, 7 d, 30 d). “⋯” lets you edit, add, place sensors by dragging them, and export to CSV.","Der Reiter „Klima“ (Seitenmenü auf großem Bildschirm, unter „Mehr“ am Smartphone) zeigt das Boot von oben, Bug oben und Backbord links, mit Temperatur und Feuchte jedes Ruuvi-Sensors. Tippe auf einen Sensor für Details und Kurven (24 h, 7 T, 30 T). Mit „⋯“ bearbeitest, ergänzt und platzierst du Sensoren per Ziehen und exportierst als CSV.","La pestaña «Clima» (menú lateral en pantalla grande, en «Más» en el móvil) muestra el barco visto desde arriba, proa arriba y babor a la izquierda, con la temperatura y la humedad de cada sensor Ruuvi. Toca un sensor para ver su detalle y sus curvas (24 h, 7 d, 30 d). «⋯» permite modificar, añadir, colocar los sensores arrastrándolos y exportar a CSV."],
- ["Sources, par priorité : 1) le Cerbo GX (Venus OS 2.80 ou plus), lu en MQTT sur WebSocket avec l'adresse saisie dans « Bateau et connexion » : il ne relaie QUE les Ruuvi qu'il a lui-même appairés, et Victron signale que le Bluetooth intégré du Cerbo n'est pas assez fiable pour les Ruuvi (adaptateur USB conseillé) ; 2) le Bluetooth direct (annonces Ruuvi, format 5 « RAWv2 »), si l'appareil le permet ; 3) Signal K (chemins environment.inside.*). La source utilisée est affichée pour chaque capteur.","Bronnen, op volgorde van voorrang: 1) de Cerbo GX (Venus OS 2.80 of hoger), gelezen via MQTT over WebSocket met het adres uit “Boot en verbinding”: hij geeft ALLEEN de Ruuvi's door die hij zelf heeft gekoppeld, en Victron meldt dat de ingebouwde Bluetooth van de Cerbo niet betrouwbaar genoeg is voor Ruuvi (USB-adapter aanbevolen); 2) directe Bluetooth (Ruuvi-advertenties, formaat 5 “RAWv2”), als het toestel dat toelaat; 3) Signal K (paden environment.inside.*). De gebruikte bron staat bij elke sensor.","Sources, in priority order: 1) the Cerbo GX (Venus OS 2.80 or later), read over MQTT on WebSocket with the address entered in “Boat and connection”: it ONLY relays the Ruuvi tags it has paired itself, and Victron notes that the Cerbo's built-in Bluetooth is not reliable enough for Ruuvi (a USB adapter is advised); 2) direct Bluetooth (Ruuvi advertisements, format 5 “RAWv2”), if the device allows it; 3) Signal K (environment.inside.* paths). The source in use is shown for each sensor.","Quellen in dieser Rangfolge: 1) der Cerbo GX (Venus OS 2.80 oder neuer), gelesen per MQTT über WebSocket mit der Adresse aus „Boot und Verbindung“: Er gibt NUR die Ruuvi weiter, die er selbst gekoppelt hat, und Victron weist darauf hin, dass das eingebaute Bluetooth des Cerbo für Ruuvi nicht zuverlässig genug ist (USB-Adapter empfohlen); 2) direktes Bluetooth (Ruuvi-Advertisements, Format 5 „RAWv2“), wenn das Gerät es erlaubt; 3) Signal K (Pfade environment.inside.*). Die verwendete Quelle steht bei jedem Sensor.","Fuentes, por prioridad: 1) el Cerbo GX (Venus OS 2.80 o superior), leído por MQTT sobre WebSocket con la dirección indicada en «Barco y conexión»: SOLO retransmite los Ruuvi que él mismo ha emparejado, y Victron advierte de que el Bluetooth integrado del Cerbo no es lo bastante fiable para Ruuvi (se aconseja un adaptador USB); 2) Bluetooth directo (anuncios Ruuvi, formato 5 «RAWv2»), si el dispositivo lo permite; 3) Signal K (rutas environment.inside.*). La fuente usada se muestra en cada sensor."],
+ ["Sources, par priorité : 1) le Cerbo GX (Venus OS 2.80 ou plus), lu en MQTT sur WebSocket avec l'adresse saisie dans « Bateau et connexion » : il ne relaie QUE les Ruuvi qu'il a lui-même appairés, et Victron Energy signale que le Bluetooth intégré du Cerbo n'est pas assez fiable pour les Ruuvi (adaptateur USB conseillé) ; 2) le Bluetooth direct (annonces Ruuvi, format 5 « RAWv2 »), si l'appareil le permet ; 3) Signal K (chemins environment.inside.*). La source utilisée est affichée pour chaque capteur.","Bronnen, op volgorde van voorrang: 1) de Cerbo GX (Venus OS 2.80 of hoger), gelezen via MQTT over WebSocket met het adres uit “Boot en verbinding”: hij geeft ALLEEN de Ruuvi's door die hij zelf heeft gekoppeld, en Victron Energy meldt dat de ingebouwde Bluetooth van de Cerbo niet betrouwbaar genoeg is voor Ruuvi (USB-adapter aanbevolen); 2) directe Bluetooth (Ruuvi-advertenties, formaat 5 “RAWv2”), als het toestel dat toelaat; 3) Signal K (paden environment.inside.*). De gebruikte bron staat bij elke sensor.","Sources, in priority order: 1) the Cerbo GX (Venus OS 2.80 or later), read over MQTT on WebSocket with the address entered in “Boat and connection”: it ONLY relays the Ruuvi tags it has paired itself, and Victron Energy notes that the Cerbo's built-in Bluetooth is not reliable enough for Ruuvi (a USB adapter is advised); 2) direct Bluetooth (Ruuvi advertisements, format 5 “RAWv2”), if the device allows it; 3) Signal K (environment.inside.* paths). The source in use is shown for each sensor.","Quellen in dieser Rangfolge: 1) der Cerbo GX (Venus OS 2.80 oder neuer), gelesen per MQTT über WebSocket mit der Adresse aus „Boot und Verbindung“: Er gibt NUR die Ruuvi weiter, die er selbst gekoppelt hat, und Victron Energy weist darauf hin, dass das eingebaute Bluetooth des Cerbo für Ruuvi nicht zuverlässig genug ist (USB-Adapter empfohlen); 2) direktes Bluetooth (Ruuvi-Advertisements, Format 5 „RAWv2“), wenn das Gerät es erlaubt; 3) Signal K (Pfade environment.inside.*). Die verwendete Quelle steht bei jedem Sensor.","Fuentes, por prioridad: 1) el Cerbo GX (Venus OS 2.80 o superior), leído por MQTT sobre WebSocket con la dirección indicada en «Barco y conexión»: SOLO retransmite los Ruuvi que él mismo ha emparejado, y Victron Energy advierte de que el Bluetooth integrado del Cerbo no es lo bastante fiable para Ruuvi (se aconseja un adaptador USB); 2) Bluetooth directo (anuncios Ruuvi, formato 5 «RAWv2»), si el dispositivo lo permite; 3) Signal K (rutas environment.inside.*). La fuente usada se muestra en cada sensor."],
  ["Choix de la source (Réglages › Climat à bord › « Source des capteurs ») : « Automatique » (Cerbo s'il répond, sinon Bluetooth), « Cerbo uniquement » ou « Bluetooth uniquement ». Chaque capteur peut forcer sa propre source (« Modifier › Source de ce capteur »). L'écran Climat indique la source réellement utilisée et, en Bluetooth, le signal et l'âge de la dernière annonce. Signal K ne sert qu'en dernier recours, si un nom de capteur Signal K est saisi.","Keuze van de bron (Instellingen › Klimaat aan boord › “Bron van de sensoren”): “Automatisch” (Cerbo als die antwoordt, anders Bluetooth), “Alleen Cerbo” of “Alleen Bluetooth”. Elke sensor kan zijn eigen bron afdwingen (“Wijzigen › Bron van deze sensor”). Het Klimaat-scherm toont de werkelijk gebruikte bron en, bij Bluetooth, het signaal en de leeftijd van de laatste advertentie. Signal K wordt alleen als laatste redmiddel gebruikt, als er een Signal K-sensornaam is ingevuld.","Choosing the source (Settings › Onboard climate › “Source of the sensors”): “Automatic” (Cerbo if it answers, otherwise Bluetooth), “Cerbo only” or “Bluetooth only”. Each sensor can force its own source (“Edit › Source of this sensor”). The Climate screen shows the source actually used and, for Bluetooth, the signal and the age of the last advertisement. Signal K is only a last resort, if a Signal K sensor name is entered.","Quelle wählen (Einstellungen › Klima an Bord › „Quelle der Sensoren“): „Automatisch“ (Cerbo, wenn er antwortet, sonst Bluetooth), „Nur Cerbo“ oder „Nur Bluetooth“. Jeder Sensor kann seine eigene Quelle erzwingen („Ändern › Quelle dieses Sensors“). Der Klima-Bildschirm zeigt die tatsächlich genutzte Quelle und bei Bluetooth das Signal und das Alter der letzten Anzeige. Signal K dient nur als letzter Ausweg, wenn ein Signal-K-Sensorname eingetragen ist.","Elección de la fuente (Ajustes › Clima a bordo › «Fuente de los sensores»): «Automático» (Cerbo si responde, si no Bluetooth), «Solo Cerbo» o «Solo Bluetooth». Cada sensor puede imponer su propia fuente («Modificar › Fuente de este sensor»). La pantalla Clima indica la fuente realmente utilizada y, en Bluetooth, la señal y la antigüedad del último anuncio. Signal K solo sirve como último recurso, si se ha introducido un nombre de sensor Signal K."],
  ["Bluetooth sur Android : « Écouter les Ruuvi » demande l'autorisation « Appareils à proximité » (Android 12 et plus ; sur Android 11 et moins, Android exige la localisation pour tout balayage Bluetooth). L'appli écoute passivement les annonces, sans jamais se connecter au capteur, en mode basse consommation. Elle se met en pause quand l'appli passe en arrière-plan, sauf si la liaison avec la passerelle YDWG-02 est active (service de premier plan). Si tu refuses la permission, un message l'indique ; tu peux l'accorder plus tard dans les réglages Android de l'appli. Sur Mac et dans un navigateur sans Web Bluetooth, le choix Bluetooth est grisé.","Bluetooth op Android: “Ruuvi's beluisteren” vraagt de toestemming “Apparaten in de buurt” (Android 12 en hoger; op Android 11 en lager eist Android locatie voor elke Bluetooth-scan). De app luistert passief naar advertenties, verbindt nooit met de sensor en gebruikt de energiezuinige modus. Ze pauzeert als de app naar de achtergrond gaat, behalve als de verbinding met de YDWG-02-gateway actief is (voorgrondservice). Weiger je de toestemming, dan verschijnt een melding; je kunt ze later in de Android-instellingen van de app geven. Op Mac en in een browser zonder Web Bluetooth is de Bluetooth-keuze grijs.","Bluetooth on Android: “Listen for Ruuvi” asks for the “Nearby devices” permission (Android 12 and later; on Android 11 and earlier, Android requires location for any Bluetooth scan). The app listens passively to advertisements, never connects to the sensor, in low-power mode. It pauses when the app goes to the background, unless the YDWG-02 gateway link is active (foreground service). If you refuse the permission, a message says so; you can grant it later in the app's Android settings. On Mac and in a browser without Web Bluetooth, the Bluetooth choice is greyed out.","Bluetooth unter Android: „Ruuvi abhören“ fragt die Berechtigung „Geräte in der Nähe“ an (Android 12 und neuer; unter Android 11 und älter verlangt Android für jede Bluetooth-Suche den Standort). Die App hört passiv die Anzeigen mit, verbindet sich nie mit dem Sensor und arbeitet im Energiesparmodus. Sie pausiert, wenn die App in den Hintergrund geht, außer die Verbindung zum YDWG-02-Gateway ist aktiv (Vordergrunddienst). Verweigerst du die Berechtigung, erscheint eine Meldung; du kannst sie später in den Android-Einstellungen der App erteilen. Auf dem Mac und in einem Browser ohne Web Bluetooth ist die Bluetooth-Auswahl ausgegraut.","Bluetooth en Android: «Escuchar los Ruuvi» pide el permiso «Dispositivos cercanos» (Android 12 y posteriores; en Android 11 y anteriores, Android exige la ubicación para cualquier búsqueda Bluetooth). La app escucha pasivamente los anuncios, nunca se conecta al sensor y trabaja en modo de bajo consumo. Se pone en pausa cuando la app pasa a segundo plano, salvo si el enlace con la pasarela YDWG-02 está activo (servicio en primer plano). Si rechazas el permiso, aparece un mensaje; puedes concederlo más tarde en los ajustes de Android de la app. En Mac y en un navegador sin Web Bluetooth, la opción Bluetooth aparece atenuada."],
  ["Association Bluetooth : « Rechercher les capteurs » liste les Ruuvi entendus (adresse, température, signal, âge de la dernière annonce). Pour reconnaître un capteur, regarde sa température : celui qui est dans le frigo est le plus froid ; approche aussi le téléphone d'un capteur pour voir son signal monter. Affecte chacun à un capteur existant ou à une nouvelle zone. Seul le format de données 5 (celui des Ruuvi récents) est lu.","Bluetooth-koppeling: “Sensoren zoeken” toont de gehoorde Ruuvi's (adres, temperatuur, signaal, leeftijd van de laatste advertentie). Herken een sensor aan zijn temperatuur: die in de koelkast is de koudste; houd de telefoon ook dicht bij een sensor om zijn signaal te zien stijgen. Wijs elke sensor toe aan een bestaande sensor of een nieuwe zone. Alleen gegevensformaat 5 (dat van recente Ruuvi's) wordt gelezen.","Bluetooth pairing: “Search for sensors” lists the Ruuvi tags heard (address, temperature, signal, age of the last advertisement). To recognise a sensor, look at its temperature: the one in the fridge is the coldest; also bring the phone close to a sensor to see its signal rise. Assign each one to an existing sensor or a new zone. Only data format 5 (that of recent Ruuvi tags) is read.","Bluetooth-Zuordnung: „Sensoren suchen“ listet die gehörten Ruuvi auf (Adresse, Temperatur, Signal, Alter der letzten Anzeige). Erkenne einen Sensor an seiner Temperatur: der im Kühlschrank ist der kälteste; halte das Telefon auch nah an einen Sensor, um sein Signal steigen zu sehen. Weise jeden einem vorhandenen Sensor oder einer neuen Zone zu. Gelesen wird nur das Datenformat 5 (das der neueren Ruuvi).","Asociación Bluetooth: «Buscar los sensores» enumera los Ruuvi oídos (dirección, temperatura, señal, antigüedad del último anuncio). Para reconocer un sensor, mira su temperatura: el del frigorífico es el más frío; acerca también el teléfono a un sensor para ver subir su señal. Asigna cada uno a un sensor existente o a una zona nueva. Solo se lee el formato de datos 5 (el de los Ruuvi recientes)."],
@@ -22268,7 +22327,7 @@ function encBlock(w,inp){let s=Uint8Array.from(inp);for(let i=0;i<16;i++)s[i]^=w
   return s}
 const aesJs=(key,blk)=>encBlock(expandKey(key),blk);
 /* ---- Compteur : nonce 16 bits (octets 5-6 de l'annonce) en tête d'un bloc de 16 octets, entier de 128 bits petit-boutiste, incrémenté par bloc.
-   Documenté par Victron : « nonce de 2 octets, compteur démarrant à 0 » ; l'ordre des octets du compteur est celui de la bibliothèque de référence
+   Documenté par Victron Energy : « nonce de 2 octets, compteur démarrant à 0 » ; l'ordre des octets du compteur est celui de la bibliothèque de référence
    victron-ble (Counter.new(128, initial_value=nonce, little_endian=True)). Tous les enregistrements tiennent dans un seul bloc : l'ordre d'incrément est sans effet. ---- */
 function ctrBlock(nonce,i){const b=new Uint8Array(16);let v=(nonce&0xffff)+i;for(let k=0;k<16&&v>0;k++){b[k]=v&255;v=Math.floor(v/256)}return b}
 const AES={mode:'auto',used:'',ck:new Map()};                       // mode : auto | js ; used : dernier moteur utilisé (webcrypto | js)
@@ -23225,8 +23284,8 @@ function status(d){
     src:bleFeeds?'ble':cerOn?'cerbo':'none'}}
 const SRCN=s=>s==='ble'?T('Bluetooth'):s==='cerbo'?T('Cerbo'):T('aucune');
 const sigT=r=>r==null?'':r>=-60?T('signal fort'):r>=-75?T('signal moyen'):T('signal faible');
-function typeName(type){const t=VC.types[type];if(t)return T(t.nom);const u=VC.unsupported[type];return T('Appareil Victron de type')+' '+type+(u?' ('+u+')':'')}
-function notDecoded(type,model){const o=VC.override[model];return o?o+' : '+T('pas encore décodé'):T('Appareil Victron de type')+' '+type+(VC.unsupported[type]?' ('+VC.unsupported[type]+')':'')+' : '+T('pas encore décodé')}
+function typeName(type){const t=VC.types[type];if(t)return T(t.nom);const u=VC.unsupported[type];return T('Appareil Victron Energy de type')+' '+type+(u?' ('+u+')':'')}
+function notDecoded(type,model){const o=VC.override[model];return o?o+' : '+T('pas encore décodé'):T('Appareil Victron Energy de type')+' '+type+(VC.unsupported[type]?' ('+VC.unsupported[type]+')':'')+' : '+T('pas encore décodé')}
 const erTxt=e=>e==null?null:e===0?null:T('Erreur')+' '+e+(VC.ERR_TXT[e]?' : '+T(VC.ERR_TXT[e]):' ('+T('voir VictronConnect')+')');
 /* Phrases de mesures d'un enregistrement décodé (null absents omis : jamais de valeur inventée) */
 function parts(type,m){const o=[],add=s=>{if(s)o.push(s)},N=(x,d)=>x==null?null:nf(x,d),ST=s=>{if(s==null)return null;const t=VC.stateTxt(s,type);return t?T(t):T('état n°')+' '+s};
@@ -23266,7 +23325,7 @@ function bleSyncNow(){try{const B=CLIMAT.BLE;if(wanted()&&!B.on&&CLIMAT.bleInfo(
 const KEYERR=e=>e==='empty'?T('La clé est vide.'):e==='chars'?T('La clé ne contient que des chiffres et des lettres A à F.'):T('La clé doit avoir 32 caractères hexadécimaux.');
 function editor(id,pre){const d=id?devs().find(z=>z.id===id):null,P=d||pre||{},role=P.role||'svc';
   const heard=Object.values(SEEN).sort((a,b)=>(b.rssi==null?-999:b.rssi)-(a.rssi==null?-999:a.rssi)),ex=elList();
-  const m=modal(`<b>${d?E(T('Appareil Victron')+' : '+d.name):E(T('Ajouter un appareil Victron'))}</b>
+  const m=modal(`<b>${d?E(T('Appareil Victron Energy')+' : '+d.name):E(T('Ajouter un appareil Victron Energy'))}</b>
    <details class="sg" style="margin-top:8px"><summary>${E(T('Où trouver la clé de chiffrement ?'))}</summary><div class="sgb"><ol class="vb-ol">
     <li>${E(T('Ouvre VictronConnect et connecte-toi à l\'appareil (une seule application à la fois peut s\'y connecter).'))}</li>
     <li>${E(T('Touche la roue dentée : Réglages de l\'appareil.'))}</li>
@@ -23275,7 +23334,7 @@ function editor(id,pre){const d=id?devs().find(z=>z.id===id):null,P=d||pre||{},r
     <div class="mut">${E(T('Le micrologiciel de l\'appareil doit être à jour pour proposer cette option.'))}</div></div></details>
    <label for="vbN">${E(T('Nom'))}</label><input id="vbN" maxlength="40" value="${E(P.name||'')}" autocomplete="off">
    <label for="vbA">${E(T('Adresse Bluetooth'))}</label><input id="vbA" value="${E(P.addr||'')}" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false" autocapitalize="characters">
-   ${heard.length?`<select id="vbH" aria-label="${E(T('Choisir parmi les appareils entendus'))}"><option value="">${E(T('Choisir parmi les appareils entendus'))}</option>${heard.map(h=>`<option value="${E(h.addr)}">${E((h.name||modelName(h.model)||T('Appareil Victron'))+' · '+h.addr+' · '+(h.rssi!=null?h.rssi+' dBm':''))}</option>`).join('')}</select>`:''}
+   ${heard.length?`<select id="vbH" aria-label="${E(T('Choisir parmi les appareils entendus'))}"><option value="">${E(T('Choisir parmi les appareils entendus'))}</option>${heard.map(h=>`<option value="${E(h.addr)}">${E((h.name||modelName(h.model)||T('Appareil Victron Energy'))+' · '+h.addr+' · '+(h.rssi!=null?h.rssi+' dBm':''))}</option>`).join('')}</select>`:''}
    <label for="vbK">${E(T('Clé de chiffrement'))}</label><input id="vbK" type="password" autocomplete="off" spellcheck="false" placeholder="${E(d&&d.key?T('Clé enregistrée : laisse vide pour la conserver'):T('32 caractères hexadécimaux (coller accepté)'))}">
    <label class="tg"><span>${E(T('Afficher la clé'))}</span><input type="checkbox" id="vbKs"></label><div class="mut" id="vbKe" role="alert" style="color:var(--bad)"></div>
    <label for="vbR">${E(T('Rôle'))}</label><select id="vbR">${ROLE_ORDER.map(r=>`<option value="${r}"${r===role?' selected':''}>${E(T(ROLES[r].n))}</option>`).join('')}</select>
@@ -23309,17 +23368,17 @@ function elList(){const s=new Set([...Object.keys(D.bats||{}),...Object.keys(D.s
 async function scan(){
   if(!isDemo()){if(!bleOK()){note(CLIMAT.bleInfo().t);return null}
     const B=CLIMAT.BLE;if(!B.on){await CLIMAT.bleStart();if(!B.on){note(B.err||CLIMAT.bleInfo().t);return null}}B.wiz=true;CLIMAT.bleSync()}
-  const m=modal(`<b>${E(T('Rechercher les appareils Victron'))}</b>
-   <div class="mut" style="margin:6px 0">${E(T('Appareils Victron entendus à proximité. « Instant readout » doit être activé sur chaque appareil (VictronConnect › Réglages › Infos produit). Approche le téléphone d\'un appareil : son signal monte.'))}</div>
+  const m=modal(`<b>${E(T('Rechercher les appareils Victron Energy'))}</b>
+   <div class="mut" style="margin:6px 0">${E(T('Appareils Victron Energy entendus à proximité. « Instant readout » doit être activé sur chaque appareil (VictronConnect › Réglages › Infos produit). Approche le téléphone d\'un appareil : son signal monte.'))}</div>
    <div id="vbWz" role="list"></div><div class="row" style="margin-top:12px"><button type="button" class="b" id="vbWzX">${E(T('Terminer'))}</button></div>`);
   const box=q('#vbWz',m);let iv=0;
   const stop=()=>{clearInterval(iv);if(!isDemo()){try{CLIMAT.BLE.wiz=false;CLIMAT.bleSync()}catch(e){}}render()};
   const draw=()=>{if(!m.isConnected){stop();return}
     const now=Date.now(),list=isDemo()?demoDevs().map(d=>({addr:d.addr,name:d.name,model:d.model,type:d.type,rssi:d.rssi,ts:now-1500,fict:1})):Object.values(SEEN).filter(s=>now-s.ts<120000);
     list.sort((a,b)=>(b.rssi==null?-999:b.rssi)-(a.rssi==null?-999:a.rssi));
-    if(!list.length){box.innerHTML='<div class="mut">'+E((!isDemo()&&CLIMAT.BLE.err)||T('Aucun appareil Victron entendu pour le moment (Instant readout activé, appareil à portée).'))+'</div>';return}
+    if(!list.length){box.innerHTML='<div class="mut">'+E((!isDemo()&&CLIMAT.BLE.err)||T('Aucun appareil Victron Energy entendu pour le moment (Instant readout activé, appareil à portée).'))+'</div>';return}
     box.innerHTML=list.map(s=>{const known=devs().some(d=>nAddr(d.addr)===nAddr(s.addr)),ok=!!VC.types[s.type]&&!VC.override[s.model];
-      return`<div class="cl-sr vb-r" role="listitem"><div><b>${E(s.name||modelName(s.model)||T('Appareil Victron'))}</b><small>${E([s.addr,modelName(s.model)||(T('modèle')+' n° 0x'+(s.model||0).toString(16).toUpperCase()),ok?typeName(s.type):notDecoded(s.type,s.model),s.rssi!=null?Math.round(s.rssi)+' dBm ('+sigT(s.rssi)+')':'',T('dernière annonce')+' : '+ago(now-s.ts),s.fict?T('fictif'):''].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · '))}</small></div>
+      return`<div class="cl-sr vb-r" role="listitem"><div><b>${E(s.name||modelName(s.model)||T('Appareil Victron Energy'))}</b><small>${E([s.addr,modelName(s.model)||(T('modèle')+' n° 0x'+(s.model||0).toString(16).toUpperCase()),ok?typeName(s.type):notDecoded(s.type,s.model),s.rssi!=null?Math.round(s.rssi)+' dBm ('+sigT(s.rssi)+')':'',T('dernière annonce')+' : '+ago(now-s.ts),s.fict?T('fictif'):''].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · '))}</small></div>
        ${known?`<span class="mut">${E(T('déjà ajouté'))}</span>`:ok?`<button type="button" class="b sec" data-add="${E(s.addr)}">${E(T('Ajouter'))}</button>`:''}</div>`}).join('');
     qa('[data-add]',box).forEach(b=>b.onclick=()=>{const s=list.find(x=>x.addr===b.dataset.add);m.remove();stop();if(s)editor(null,{addr:s.addr,name:s.name||modelName(s.model)||'',role:roleFor(s.type)})})};
   iv=setInterval(draw,1000);draw();q('#vbWzX',m).onclick=()=>m.remove();return m}
@@ -23333,13 +23392,13 @@ function stLine(s){const o=[];o.push(T('Source')+' : '+SRCN(s.src)+(s.pol!=='aut
   if(s.age!=null&&!s.stale)o.push(T('dernière annonce')+' : '+ago(s.age));return o.join(' · ')}
 function render(){const box=q('#vbSet');if(!box)return;const c=V(),ok=platOK(),bi=(()=>{try{return CLIMAT.bleInfo()}catch(e){return{k:'none',t:''}}})(),dm=isDemo(),list=devs(),g=gsrc();
   const dis=ok?'':' disabled',B=window.CLIMAT?CLIMAT.BLE:{};
-  box.innerHTML=`<div class="mut" style="margin:4px 0 8px">${E(T('Lis l\'énergie de tes appareils Victron directement par Bluetooth, sans Cerbo : SmartShunt, BMV, régulateurs solaires (MPPT), chargeurs, convertisseurs… Lecture seule, par les annonces « Instant readout ».'))}</div>
-   ${ok?'':`<div class="mut vb-na" id="vbNa">${E(bi.k==='none'&&bi.t?bi.t+' ':'')}${E(T('Les appareils Victron en Bluetooth ne sont disponibles que dans l\'appli Android pour l\'instant.'))}</div>`}
+  box.innerHTML=`<div class="mut" style="margin:4px 0 8px">${E(T('Lis l\'énergie de tes appareils Victron Energy directement par Bluetooth, sans Cerbo : SmartShunt, BMV, régulateurs solaires (MPPT), chargeurs, convertisseurs… Lecture seule, par les annonces « Instant readout ».'))}</div>
+   ${ok?'':`<div class="mut vb-na" id="vbNa">${E(bi.k==='none'&&bi.t?bi.t+' ':'')}${E(T('Les appareils Victron Energy en Bluetooth ne sont disponibles que dans l\'appli Android pour l\'instant.'))}</div>`}
    ${dm?`<div class="mut" style="margin:4px 0">${E(T('Mode démo : appareils fictifs, rien n\'est lu ni déchiffré.'))}</div>`:''}
-   <label for="vbSrc">${E(T('Source des données Victron'))}</label><select id="vbSrc"${dis}><option value="auto"${g==='auto'?' selected':''}>${E(T('Automatique (Cerbo s\'il répond, sinon Bluetooth)'))}</option><option value="cerbo"${g==='cerbo'?' selected':''}>${E(T('Cerbo uniquement'))}</option><option value="ble"${g==='ble'?' selected':''}${ok?'':' disabled'}>${E(T('Bluetooth uniquement')+(ok?'':' ('+T('indisponible ici')+')'))}</option></select>
+   <label for="vbSrc">${E(T('Source des données Victron Energy'))}</label><select id="vbSrc"${dis}><option value="auto"${g==='auto'?' selected':''}>${E(T('Automatique (Cerbo s\'il répond, sinon Bluetooth)'))}</option><option value="cerbo"${g==='cerbo'?' selected':''}>${E(T('Cerbo uniquement'))}</option><option value="ble"${g==='ble'?' selected':''}${ok?'':' disabled'}>${E(T('Bluetooth uniquement')+(ok?'':' ('+T('indisponible ici')+')'))}</option></select>
    <div class="mut" style="margin:4px 0 8px">${E(T('Chaque appareil peut forcer sa propre source (bouton « Modifier »). L\'onglet Énergie indique la source réellement utilisée.'))}</div>
-   <div class="fst">${E(T('Appareils Victron'))} (${list.length})</div>${list.map((d,i)=>rowHtml(d,i,list.length)).join('')||'<div class="mut">'+E(T('Aucun appareil Victron.'))+'</div>'}
-   <div class="row" style="margin-top:10px"><button type="button" class="b" id="vbAdd"${dis}>${E(T('Ajouter un appareil'))}</button><button type="button" class="b sec" id="vbScan"${dis}>${E(T('Rechercher les appareils Victron'))}</button>${!dm&&B.on&&B.mode==='android'?`<button type="button" class="b sec" id="vbOff">${E(T('Arrêter l\'écoute'))}</button>`:!dm?`<button type="button" class="b sec" id="vbOn"${dis}>${E(T('Écouter les appareils Victron'))}</button>`:''}</div>
+   <div class="fst">${E(T('Appareils Victron Energy'))} (${list.length})</div>${list.map((d,i)=>rowHtml(d,i,list.length)).join('')||'<div class="mut">'+E(T('Aucun appareil Victron Energy.'))+'</div>'}
+   <div class="row" style="margin-top:10px"><button type="button" class="b" id="vbAdd"${dis}>${E(T('Ajouter un appareil'))}</button><button type="button" class="b sec" id="vbScan"${dis}>${E(T('Rechercher les appareils Victron Energy'))}</button>${!dm&&B.on&&B.mode==='android'?`<button type="button" class="b sec" id="vbOff">${E(T('Arrêter l\'écoute'))}</button>`:!dm?`<button type="button" class="b sec" id="vbOn"${dis}>${E(T('Écouter les appareils Victron Energy'))}</button>`:''}</div>
    ${dm?'':`<div class="mut" id="vbBleSt" style="margin-top:6px">${window.CLIMAT?CLIMAT.bleSt():''}</div>`}
    <label for="vbStale">${E(T('Mesure considérée comme absente après (minutes)'))}</label><input id="vbStale" type="number" min="0.5" max="60" step="0.5" value="${+(staleMs()/60000).toFixed(1)}"${dis}>
    <label class="tg"><span>${E(T('Inclure les clés dans la sauvegarde'))}</span><input type="checkbox" id="vbBk"${c.bkKeys?' checked':''}${dis}></label>
@@ -23358,8 +23417,8 @@ function tickSet(){const box=q('#vbSet');if(!box||!box.offsetParent||document.hi
   devs().forEach(d=>{const r=q('[data-id="'+d.id+'"]',box);if(!r)return;const s=status(d),a=q('[data-f=st]',r),v=q('[data-f=vl]',r);if(a)a.textContent=stLine(s);if(v)v.textContent=summary(s)});
   const bs=q('#vbBleSt',box);if(bs&&window.CLIMAT)bs.innerHTML=CLIMAT.bleSt()}
 /* ---- Onglet Énergie : source réelle, âge de la dernière annonce, signal ---- */
-function strip(){const l=devs();if(!l.length)return'';return`<div class="vb-strip" id="vbStrip" role="status" aria-label="${E(T('Appareils Victron'))}">${stripIn(l)}</div>`}
-function stripIn(l){return'<b>'+E(T('Appareils Victron'))+'</b>'+l.map(d=>{const s=status(d),R=ROLES[d.role]||ROLES.other,bad=s.src==='none',lab=bad?(s.st==='badkey'||s.st==='nokey'||s.st==='trunc'||s.st==='type'||s.st==='model'?summary(s):s.stale?(s.age!=null?T('Pas de mesure depuis')+' '+ago(s.age):T('Aucune annonce reçue pour le moment.')):''):
+function strip(){const l=devs();if(!l.length)return'';return`<div class="vb-strip" id="vbStrip" role="status" aria-label="${E(T('Appareils Victron Energy'))}">${stripIn(l)}</div>`}
+function stripIn(l){return'<b>'+E(T('Appareils Victron Energy'))+'</b>'+l.map(d=>{const s=status(d),R=ROLES[d.role]||ROLES.other,bad=s.src==='none',lab=bad?(s.st==='badkey'||s.st==='nokey'||s.st==='trunc'||s.st==='type'||s.st==='model'?summary(s):s.stale?(s.age!=null?T('Pas de mesure depuis')+' '+ago(s.age):T('Aucune annonce reçue pour le moment.')):''):
       [SRCN(s.src),s.src==='ble'&&s.rssi!=null?Math.round(s.rssi)+' dBm':'',s.src==='ble'&&s.age!=null?T('dernière annonce')+' : '+ago(s.age):''].filter(Boolean).join(' · ');
     return`<span class="vb-ch${bad?' bad':''}"><i aria-hidden="true"></i><span><b>${E(d.name)}</b> <small>${d.fict?E(T('fictif'))+' · ':''}${E(lab)}</small></span></span>`}).join('')}
 function stripUpd(){const e=q('#vbStrip');if(e)e.innerHTML=stripIn(devs())}
@@ -23367,15 +23426,15 @@ function stripUpd(){const e=q('#vbStrip');if(e)e.innerHTML=stripIn(devs())}
 function exportBackup(){const c=V(),keys=!!c.bkKeys;return{v:1,src:c.src,stale:c.stale,keys,devs:c.devs.map(d=>{const o={...d};if(!keys)delete o.key;return o})}}
 function importBackup(b){if(!b||!Array.isArray(b.devs))return 0;const c=V();let n=0;
   b.devs.forEach(x=>{if(!x||!x.addr)return;const addr=nAddr(x.addr),o=c.devs.find(d=>nAddr(d.addr)===addr);
-    const k=VC.parseKey(x.key||'');if(o){if(k.ok)o.key=k.hex}else{c.devs.push({id:uid(),name:String(x.name||'Victron').slice(0,40),addr,key:k.ok?k.hex:'',role:ROLES[x.role]?x.role:'other',el:cleanEl(x.el),src:x.src==='cerbo'||x.src==='ble'?x.src:''});n++}});
+    const k=VC.parseKey(x.key||'');if(o){if(k.ok)o.key=k.hex}else{c.devs.push({id:uid(),name:String(x.name||'Victron Energy').slice(0,40),addr,key:k.ok?k.hex:'',role:ROLES[x.role]?x.role:'other',el:cleanEl(x.el),src:x.src==='cerbo'||x.src==='ble'?x.src:''});n++}});
   if(b.src==='auto'||b.src==='cerbo'||b.src==='ble')c.src=b.src;if(+b.stale>0)c.stale=+b.stale;save();render();return n}
 /* ---- Aide intégrée (5 langues) ---- */
-const HELP_VB=[["Victron en Bluetooth (énergie sans Cerbo)","Victron via Bluetooth (energie zonder Cerbo)","Victron over Bluetooth (energy without a Cerbo)","Victron per Bluetooth (Energie ohne Cerbo)","Victron por Bluetooth (energía sin Cerbo)"],[
- ["À quoi ça sert : lire tes appareils Victron (SmartShunt, BMV, régulateurs solaires MPPT, chargeurs, convertisseurs…) directement par Bluetooth, sans Cerbo GX. Les mesures alimentent les mêmes données que le Cerbo : jauges de batterie, alarmes, schéma des flux d'énergie, écrans personnalisés et historique fonctionnent sans changement. Réglages › Appareils Victron en Bluetooth.",
-  "Waarvoor: je Victron-apparaten (SmartShunt, BMV, MPPT-zonneregelaars, laders, omvormers…) rechtstreeks via Bluetooth uitlezen, zonder Cerbo GX. De metingen voeden dezelfde gegevens als de Cerbo: accumeters, alarmen, energiestroomschema, eigen schermen en geschiedenis werken ongewijzigd. Instellingen › Victron-apparaten via Bluetooth.",
-  "What it is for: reading your Victron devices (SmartShunt, BMV, MPPT solar chargers, chargers, inverters…) directly over Bluetooth, without a Cerbo GX. The readings feed the same data as the Cerbo: battery gauges, alarms, the energy-flow diagram, custom screens and history work unchanged. Settings › Victron devices over Bluetooth.",
-  "Wozu: deine Victron-Geräte (SmartShunt, BMV, MPPT-Solarregler, Ladegeräte, Wechselrichter…) direkt per Bluetooth auslesen, ohne Cerbo GX. Die Messwerte speisen dieselben Daten wie der Cerbo: Batterieanzeigen, Alarme, Energieflussschema, eigene Bildschirme und Verlauf funktionieren unverändert. Einstellungen › Victron-Geräte per Bluetooth.",
-  "Para qué sirve: leer tus aparatos Victron (SmartShunt, BMV, reguladores solares MPPT, cargadores, inversores…) directamente por Bluetooth, sin Cerbo GX. Las medidas alimentan los mismos datos que el Cerbo: indicadores de batería, alarmas, esquema de flujos de energía, pantallas personalizadas e historial funcionan sin cambios. Ajustes › Aparatos Victron por Bluetooth."],
+const HELP_VB=[["Victron Energy en Bluetooth (énergie sans Cerbo)","Victron Energy via Bluetooth (energie zonder Cerbo)","Victron Energy over Bluetooth (energy without a Cerbo)","Victron Energy per Bluetooth (Energie ohne Cerbo)","Victron Energy por Bluetooth (energía sin Cerbo)"],[
+ ["À quoi ça sert : lire tes appareils Victron Energy (SmartShunt, BMV, régulateurs solaires MPPT, chargeurs, convertisseurs…) directement par Bluetooth, sans Cerbo GX. Les mesures alimentent les mêmes données que le Cerbo : jauges de batterie, alarmes, schéma des flux d'énergie, écrans personnalisés et historique fonctionnent sans changement. Réglages › Appareils Victron Energy en Bluetooth.",
+  "Waarvoor: je apparaten van Victron Energy (SmartShunt, BMV, MPPT-zonneregelaars, laders, omvormers…) rechtstreeks via Bluetooth uitlezen, zonder Cerbo GX. De metingen voeden dezelfde gegevens als de Cerbo: accumeters, alarmen, energiestroomschema, eigen schermen en geschiedenis werken ongewijzigd. Instellingen › Apparaten van Victron Energy via Bluetooth.",
+  "What it is for: reading your Victron Energy devices (SmartShunt, BMV, MPPT solar chargers, chargers, inverters…) directly over Bluetooth, without a Cerbo GX. The readings feed the same data as the Cerbo: battery gauges, alarms, the energy-flow diagram, custom screens and history work unchanged. Settings › Victron Energy devices over Bluetooth.",
+  "Wozu: deine Geräte von Victron Energy (SmartShunt, BMV, MPPT-Solarregler, Ladegeräte, Wechselrichter…) direkt per Bluetooth auslesen, ohne Cerbo GX. Die Messwerte speisen dieselben Daten wie der Cerbo: Batterieanzeigen, Alarme, Energieflussschema, eigene Bildschirme und Verlauf funktionieren unverändert. Einstellungen › Geräte von Victron Energy per Bluetooth.",
+  "Para qué sirve: leer tus aparatos de Victron Energy (SmartShunt, BMV, reguladores solares MPPT, cargadores, inversores…) directamente por Bluetooth, sin Cerbo GX. Las medidas alimentan los mismos datos que el Cerbo: indicadores de batería, alarmas, esquema de flujos de energía, pantallas personalizadas e historial funcionan sin cambios. Ajustes › Aparatos de Victron Energy por Bluetooth."],
  ["Où trouver la clé : chaque appareil chiffre ses annonces. Dans VictronConnect, connecte-toi à l'appareil › roue dentée (Réglages) › Infos produit › Instant readout : active-le s'il est désactivé, puis « Afficher les données de chiffrement » et copie la clé de 32 caractères. Colle-la dans l'appli (espaces et deux-points acceptés). Le micrologiciel de l'appareil doit être à jour. Si la clé est incorrecte (ou si tu changes le code PIN de l'appareil), l'appli affiche « Clé incorrecte » et aucune valeur.",
   "Waar vind je de sleutel: elk apparaat versleutelt zijn advertenties. In VictronConnect: verbind met het apparaat › tandwiel (Instellingen) › Productinfo › Instant readout: zet het aan als het uit staat, kies dan “Versleutelingsgegevens tonen” en kopieer de sleutel van 32 tekens. Plak hem in de app (spaties en dubbele punten mogen). De firmware van het apparaat moet actueel zijn. Is de sleutel fout (of wijzig je de pincode van het apparaat), dan toont de app “Onjuiste sleutel” en geen waarden.",
   "Where to find the key: every device encrypts its advertisements. In VictronConnect, connect to the device › gear icon (Settings) › Product info › Instant readout: switch it on if it is off, then “Show encryption data” and copy the 32-character key. Paste it into the app (spaces and colons are accepted). The device firmware must be up to date. If the key is wrong (or if you change the device PIN), the app shows “Incorrect key” and no values.",
@@ -23391,11 +23450,11 @@ const HELP_VB=[["Victron en Bluetooth (énergie sans Cerbo)","Victron via Blueto
   "Roles and elements: each device has a role (house battery, starter battery, bow thruster, other battery with a free name, solar, shore charger, inverter, DC/DC, other) and feeds an existing “element” (for example “Servitude”, the battery read by the Cerbo) or a new one, created automatically. The number of devices is free: to add a shunt, inverter or shore charger later, just add a device. Chargers, inverters and DC/DC converters are shown (list, Energy tab) but are not yet in the flow diagram.",
   "Rollen und Elemente: Jedes Gerät hat eine Rolle (Verbraucherbatterie, Starterbatterie, Bugstrahlruder, andere Batterie mit freiem Namen, Solar, Landstromlader, Wechselrichter, DC/DC, anderes) und speist ein vorhandenes „Element“ (zum Beispiel „Servitude“, die vom Cerbo gelesene Batterie) oder ein neues, automatisch angelegtes. Die Zahl der Geräte ist frei: Um später einen Shunt, Wechselrichter oder Landstromlader hinzuzufügen, füge einfach ein Gerät hinzu. Ladegeräte, Wechselrichter und DC/DC werden angezeigt (Liste, Reiter Energie), sind aber noch nicht im Flussschema.",
   "Roles y elementos: cada aparato tiene un rol (batería de servicio, de arranque, hélice de proa, otra batería con nombre libre, solar, cargador de pantalán, inversor, DC/DC, otro) y alimenta un «elemento» existente (por ejemplo «Servitude», la batería que lee el Cerbo) o uno nuevo, creado automáticamente. El número de aparatos es libre: para añadir más tarde un shunt, un inversor o un cargador de pantalán, añade simplemente un aparato. Cargadores, inversores y DC/DC se muestran (lista, pestaña Energía) pero aún no están en el esquema de flujos."],
- ["Choix de la source (Réglages › Appareils Victron en Bluetooth › « Source des données Victron ») : « Automatique » (le Cerbo s'il répond, sinon le Bluetooth), « Cerbo uniquement » ou « Bluetooth uniquement » ; chaque appareil peut forcer la sienne. En Bluetooth uniquement, les valeurs de batterie et de solaire envoyées par le Cerbo sont ignorées ; les totaux du système (consommation, quai, alternateur), que le Bluetooth ne fournit pas, restent lus par le Cerbo. L'onglet Énergie indique la source réellement utilisée, le signal et l'âge de la dernière annonce.",
-  "Bronkeuze (Instellingen › Victron-apparaten via Bluetooth › “Bron van de Victron-gegevens”): “Automatisch” (de Cerbo als die antwoordt, anders Bluetooth), “Alleen Cerbo” of “Alleen Bluetooth”; elk apparaat kan zijn eigen bron afdwingen. Bij alleen Bluetooth worden de accu- en zonnewaarden van de Cerbo genegeerd; de systeemtotalen (verbruik, wal, dynamo), die Bluetooth niet levert, blijven via de Cerbo komen. Het tabblad Energie toont de werkelijk gebruikte bron, het signaal en de leeftijd van de laatste advertentie.",
-  "Source choice (Settings › Victron devices over Bluetooth › “Source of the Victron data”): “Automatic” (the Cerbo if it answers, otherwise Bluetooth), “Cerbo only” or “Bluetooth only”; each device can force its own. With Bluetooth only, the battery and solar values sent by the Cerbo are ignored; the system totals (consumption, shore, alternator), which Bluetooth does not provide, are still read from the Cerbo. The Energy tab shows the source actually used, the signal and the age of the last advertisement.",
-  "Quellenwahl (Einstellungen › Victron-Geräte per Bluetooth › „Quelle der Victron-Daten“): „Automatisch“ (der Cerbo, wenn er antwortet, sonst Bluetooth), „Nur Cerbo“ oder „Nur Bluetooth“; jedes Gerät kann seine eigene Quelle erzwingen. Bei „Nur Bluetooth“ werden die Batterie- und Solarwerte des Cerbo ignoriert; die Systemsummen (Verbrauch, Landstrom, Lichtmaschine), die Bluetooth nicht liefert, kommen weiter vom Cerbo. Der Reiter Energie zeigt die tatsächlich genutzte Quelle, das Signal und das Alter der letzten Ankündigung.",
-  "Elección de la fuente (Ajustes › Aparatos Victron por Bluetooth › «Fuente de los datos Victron»): «Automática» (el Cerbo si responde, si no Bluetooth), «Solo Cerbo» o «Solo Bluetooth»; cada aparato puede forzar la suya. Con solo Bluetooth se ignoran los valores de batería y solar enviados por el Cerbo; los totales del sistema (consumo, pantalán, alternador), que Bluetooth no da, se siguen leyendo del Cerbo. La pestaña Energía indica la fuente realmente usada, la señal y la antigüedad del último anuncio."],
+ ["Choix de la source (Réglages › Appareils Victron Energy en Bluetooth › « Source des données Victron Energy ») : « Automatique » (le Cerbo s'il répond, sinon le Bluetooth), « Cerbo uniquement » ou « Bluetooth uniquement » ; chaque appareil peut forcer la sienne. En Bluetooth uniquement, les valeurs de batterie et de solaire envoyées par le Cerbo sont ignorées ; les totaux du système (consommation, quai, alternateur), que le Bluetooth ne fournit pas, restent lus par le Cerbo. L'onglet Énergie indique la source réellement utilisée, le signal et l'âge de la dernière annonce.",
+  "Bronkeuze (Instellingen › Apparaten van Victron Energy via Bluetooth › “Bron van de gegevens van Victron Energy”): “Automatisch” (de Cerbo als die antwoordt, anders Bluetooth), “Alleen Cerbo” of “Alleen Bluetooth”; elk apparaat kan zijn eigen bron afdwingen. Bij alleen Bluetooth worden de accu- en zonnewaarden van de Cerbo genegeerd; de systeemtotalen (verbruik, wal, dynamo), die Bluetooth niet levert, blijven via de Cerbo komen. Het tabblad Energie toont de werkelijk gebruikte bron, het signaal en de leeftijd van de laatste advertentie.",
+  "Source choice (Settings › Victron Energy devices over Bluetooth › “Source of the Victron Energy data”): “Automatic” (the Cerbo if it answers, otherwise Bluetooth), “Cerbo only” or “Bluetooth only”; each device can force its own. With Bluetooth only, the battery and solar values sent by the Cerbo are ignored; the system totals (consumption, shore, alternator), which Bluetooth does not provide, are still read from the Cerbo. The Energy tab shows the source actually used, the signal and the age of the last advertisement.",
+  "Quellenwahl (Einstellungen › Geräte von Victron Energy per Bluetooth › „Quelle der Daten von Victron Energy“): „Automatisch“ (der Cerbo, wenn er antwortet, sonst Bluetooth), „Nur Cerbo“ oder „Nur Bluetooth“; jedes Gerät kann seine eigene Quelle erzwingen. Bei „Nur Bluetooth“ werden die Batterie- und Solarwerte des Cerbo ignoriert; die Systemsummen (Verbrauch, Landstrom, Lichtmaschine), die Bluetooth nicht liefert, kommen weiter vom Cerbo. Der Reiter Energie zeigt die tatsächlich genutzte Quelle, das Signal und das Alter der letzten Ankündigung.",
+  "Elección de la fuente (Ajustes › Aparatos de Victron Energy por Bluetooth › «Fuente de los datos de Victron Energy»): «Automática» (el Cerbo si responde, si no Bluetooth), «Solo Cerbo» o «Solo Bluetooth»; cada aparato puede forzar la suya. Con solo Bluetooth se ignoran los valores de batería y solar enviados por el Cerbo; los totales del sistema (consumo, pantalán, alternador), que Bluetooth no da, se siguen leyendo del Cerbo. La pestaña Energía indica la fuente realmente usada, la señal y la antigüedad del último anuncio."],
  ["Limites : lecture seule (aucune commande envoyée aux appareils) ; seul Android pour l'instant (Mac et navigateur : section grisée) ; la portée Bluetooth à bord est limitée (quelques mètres, cloisons et coque métalliques gênantes) ; moins complet que le Cerbo (pas d'historique interne de l'appareil, pas de totaux système) ; « Instant readout » doit être activé sur chaque appareil. Une mesure plus ancienne que le délai réglé (2 minutes par défaut) est affichée comme absente (« Pas de mesure depuis… »), jamais comme une valeur actuelle. Les clés restent sur l'appareil, ne sont jamais synchronisées ni journalisées, et ne vont dans la sauvegarde que si tu coches « Inclure les clés ». Aide à la décision : ne remplace pas une surveillance régulière des batteries.",
   "Beperkingen: alleen lezen (er worden geen opdrachten naar de apparaten gestuurd); voorlopig alleen Android (Mac en browser: sectie grijs); het Bluetooth-bereik aan boord is beperkt (enkele meters, metalen schotten en romp storen); minder compleet dan de Cerbo (geen interne geschiedenis van het apparaat, geen systeemtotalen); “Instant readout” moet op elk apparaat aan staan. Een meting ouder dan de ingestelde tijd (standaard 2 minuten) wordt als afwezig getoond (“Geen meting sinds…”), nooit als actuele waarde. De sleutels blijven op het apparaat, worden nooit gesynchroniseerd of gelogd en komen alleen in de back-up als je “Sleutels opnemen” aanvinkt. Hulp bij beslissingen: vervangt geen regelmatige controle van de accu's.",
   "Limits: read-only (no command is sent to the devices); Android only for now (Mac and browser: section greyed out); Bluetooth range on board is limited (a few metres, metal bulkheads and hull get in the way); less complete than the Cerbo (no on-device history, no system totals); “Instant readout” must be switched on for each device. A reading older than the set delay (2 minutes by default) is shown as missing (“No reading for…”), never as a current value. Keys stay on the device, are never synchronised or logged, and only go into the backup if you tick “Include keys”. Decision aid: does not replace regular checks of the batteries.",
@@ -23805,7 +23864,7 @@ const IDENT=(()=>{
   const migrate=async dir=>{if(!CRY.unlocked())throw new Error('verrouillé');await sync();await persist()};
   /* [clé, libellé, groupe, type, aide] ; name, mmsi, loa, draft partagent la valeur déjà saisie ailleurs dans l'appli */
   const F=[
-   ['name','Nom du bateau','id','t','ex. Amazone'],['call','Indicatif radio','id','t','ex. OT1234'],['mmsi','MMSI (9 chiffres)','id','n','ex. 205123456'],
+   ['name','Nom du bateau','id','t','ex. Mon voilier'],['call','Indicatif radio','id','t','ex. OT1234'],['mmsi','MMSI (9 chiffres)','id','n','ex. 205123456'],
    ['reg','Immatriculation / numéro d\u2019enregistrement','id','t',''],['flag','Pavillon','id','t','ex. Belgique'],['port','Port d\u2019attache','id','t',''],['hin','Numéro de coque (HIN / CIN)','id','t',''],
    ['type','Type de bateau','bt','s','sail,motor'],['loa','Longueur hors tout (m)','bt','d',''],['beam','Largeur (m)','bt','d',''],['draft','Tirant d\u2019eau (m)','bt','d',''],['air','Tirant d\u2019air (m)','bt','d',''],
    ['hull','Couleur de la coque','bt','t','ex. bleu'],['deck','Couleur du pont / de la cabine','bt','t','ex. blanc'],['marks','Signes distinctifs','bt','t','ex. bande rouge, bimini bleu'],['engine','Moteur','bt','t','ex. Volvo 29 ch'],
@@ -25840,7 +25899,7 @@ HELP.push([["Radar Raymarine Quantum (Doppler)","Raymarine Quantum-radar (Dopple
 #v-sugg #sgSend{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;border-radius:16px;background:var(--acc);color:var(--on-acc);text-decoration:none;font-weight:700}
 #v-sugg #sgMsg:empty{display:none}
 #v-sugg .sga{display:flex;flex-wrap:wrap;gap:8px}#v-sugg .sga .b{flex:1 1 180px;min-height:44px}
-#v-sugg .sgf{text-align:center;margin:14px 0 0}#v-sugg #supLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline}
+#v-sugg .sgf{text-align:center;margin:14px 0 0}#v-sugg #supLink,#v-sugg #privLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline}
 #v-sugg .sgf .mut{font-size:12px}
 #v-sugg .sgl,#v-sugg .sgr{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media(min-width:1000px){

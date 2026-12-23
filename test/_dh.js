@@ -7,7 +7,7 @@ async function start(opt = {}) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const U = 'http://127.0.0.1:' + srv.address().port + '/';
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const c = await b.newContext({ viewport: opt.vp || { width: 1440, height: 900 }, serviceWorkers: 'block' });
-  const cfg = Object.assign({ src: 'demo', demoSpeed: 20, lang: 'fr', boat: 'Amazone', aisMe: '205123456' }, opt.cfg || {});
+  const cfg = Object.assign({ src: 'demo', demoSpeed: 20, lang: 'fr', boat: 'Albatros', aisMe: '205123456' }, opt.cfg || {});
   await c.addInitScript(([cf, first]) => { if (!localStorage.getItem('cfg')) localStorage.setItem('cfg', JSON.stringify(cf)); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); }, [cfg]);
   const P = await c.newPage(); const errs = []; P.on('pageerror', e => errs.push(e.message)); await P.goto(U); await pause(2500);
   return { P, c, b, srv, errs, U, pause, async stop() { await b.close(); srv.close(); } };

@@ -137,7 +137,8 @@ const ALL = { asHold: true, asPolar: true, asGust: true, asHeel: true, asShift: 
   const card = await P.evaluate(() => { const a = document.querySelector('[data-as=apply]'); return a ? { k: a.dataset.k, t: a.textContent.trim() } : null });
   if (card) {
     const before = await P.evaluate(() => ({ tx: window.__tx.length, env: PILOT.A.log.filter(e => e.k === 'envoi').length, th: PILOT.SIM.tgtH, step: COACH.out.props.find(p => p.kind === document.querySelector('[data-as=apply]').dataset.k).step }));
-    await click(P, '[data-as=apply]'); await pause(500);
+    await click(P, '[data-as=apply]');
+    await P.waitForFunction(th => window.__tx.length === 0 && PILOT.SIM.tgtH !== th, before.th, { timeout: 5000 }).catch(() => {});   // le pilote simulé répond après 350 à 600 ms
     const after = await P.evaluate(() => ({ tx: window.__tx.length, env: PILOT.A.log.filter(e => e.k === 'envoi').map(e => e.txt || e.c || e.d), th: PILOT.SIM.tgtH, n: PILOT.A.log.filter(e => e.k === 'envoi').length }));
     assert.strictEqual(after.tx, 0); assert.strictEqual(after.n, before.env + 1); assert.strictEqual(((after.th - before.th) % 360 + 540) % 360 - 180, before.step);
     ok('un appui sur « Appliquer » (' + card.t + ') : exactement un envoi (touche ' + (before.step > 0 ? '+' : '') + before.step + '), consigne simulée ' + before.th + '° → ' + after.th + '° ; toujours 0 trame réelle en démonstration');
