@@ -887,10 +887,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 @media (max-width:599px){.lk-relief #mapOv>#fxCard{order:6}}
 @media (max-height:499px) and (min-width:600px){.lk-relief #mapOv>#fxCard{align-self:flex-start;width:340px;max-width:100%}}
 /* météo sur la carte : sur téléphone (portrait ou paysage), panneau compact en bas ; le reste derrière « ⋯ » */
-#fxMore{display:none!important}
+#fxMore,#fxFold,#fxBar{display:none!important}
 @media (max-width:599px),(max-height:499px){
- #fxCard:not(.hide){display:flex;flex-direction:column;gap:4px;padding:8px!important}
- #fxCard>*{margin:0!important;flex:none}
+ #fxCard:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:6px;row-gap:4px;align-items:center;align-content:start;padding:8px!important}
+ #fxCard>*{margin:0!important;grid-column:1/-1;min-width:0}
+ #fxCard>#fxT,#fxCard>#fxLbl{grid-column:1}
+ #fxCard>#fxFold{display:flex!important;align-items:center;justify-content:center;grid-column:2;grid-row:span 2;order:2;width:44px!important;min-height:44px;padding:0!important}
  #fxCard>.row:not(.depWxR){order:1;gap:6px;flex-wrap:nowrap}
  #fxLayer{min-width:0;padding-left:8px!important}
  #fxPlay{width:44px!important}
@@ -908,6 +910,23 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  #fxCard.need>#fxZoneRow:not(.hide),#fxCard.err>#fxZoneRow:not(.hide){display:block!important}
  .lk-relief #mapOv>#fxCard.more{flex:0 1 auto;max-height:66%;min-height:0;overflow:auto}
  #mapStage.fxon #mapOv>#mapInfo{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mapStage.fxon #mapOv>#mapInfo:empty{display:none!important}
+ /* panneau météo replié (choix mémorisé) : une seule ligne, couche, heure, lecture */
+ #fxCard.need>#fxFold,#fxCard.err>#fxFold{display:none!important}
+ #fxCard.need>#fxT,#fxCard.err>#fxT,#fxCard.need>#fxLbl,#fxCard.err>#fxLbl{grid-column:1/-1}
+ #fxCard.min:not(.need):not(.err):not(.hide){padding:4px 6px!important}
+ #fxCard.min:not(.need):not(.err)>label,#fxCard.min:not(.need):not(.err)>#fxT,#fxCard.min:not(.need):not(.err)>#fxLbl,#fxCard.min:not(.need):not(.err)>#fxMode,#fxCard.min:not(.need):not(.err)>#fxSrc,#fxCard.min:not(.need):not(.err)>#fxZoneRow,#fxCard.min:not(.need):not(.err)>.depWxR{display:none!important}
+ #fxCard.min:not(.need):not(.err)>.row:not(.depWxR){grid-column:1}
+ #fxCard.min:not(.need):not(.err)>#fxFold{order:1}
+ #fxCard.min:not(.need):not(.err)>#fxFold svg{transform:rotate(180deg)}
+ #fxCard.min:not(.need):not(.err) #fxLayer,#fxCard.min:not(.need):not(.err) #fxMore{display:none!important}
+ #fxCard.min:not(.need):not(.err) #fxBar{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;flex:1;min-width:0;min-height:44px;margin:0;padding:0 8px!important;line-height:1.25;text-align:left}
+ #fxBar span,#fxBar small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #fxBar span{font-size:13px}#fxBar small{font-size:11.5px;font-weight:400}
+ /* carte dégagée : nom du trajet masqué, « Relire » réduit à sa flèche */
+ #mapStage.fxmin #mapTL>#mapName,body.rpOn.rpMin #mapTL>#mapName{display:none!important}
+ #mapStage.fxmin #mapTL #rpOpen:not(.hide){width:44px;min-width:44px;min-height:44px;padding:0;font-size:0}
+ #mapStage.fxmin #mapTL #rpOpen:not(.hide)::before{content:'▶';font-size:16px}
 }
 .lk-relief nav button:focus-visible{outline-offset:-3px}
 @media(min-width:1000px){.lk-relief nav button:not(.on):hover{background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));box-shadow:var(--rl-in)}}
@@ -2163,10 +2182,11 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
   <div class="card hide" id="fxCard" style="margin:0;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.4)">
     <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fxZone" style="width:auto"> Météo de la zone affichée (sans routage)</label>
     <div id="fxZoneRow" class="hide" style="margin-bottom:10px"><div class="row"><button class="b sec" id="fxReload">Charger cette zone</button></div><div class="mut" id="fxZst" style="margin-top:4px">Utilise les modèles choisis dans l'onglet Routage.</div></div>
-    <div class="row"><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="gust">Rafales (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option><option value="pres">Pression (isobares)</option></select>
+    <div class="row"><button type="button" class="b sec" id="fxBar" data-notr aria-expanded="false"><span id="fxBarN"></span><small id="fxBarT"></small></button><select id="fxLayer" style="flex:1"><option value="none">Météo animée : aucune</option><option value="wind">Vent (nœuds)</option><option value="gust">Rafales (nœuds)</option><option value="waves">Vagues (m)</option><option value="swell">Houle (m)</option><option value="cur">Courants (nœuds)</option><option value="pres">Pression (isobares)</option></select>
     <button class="b sec" id="fxPlay" style="width:52px">▶︎</button><button type="button" class="b sec" id="fxMore" aria-expanded="false" aria-label="Plus d'options" title="Plus d'options">⋯</button></div>
     <select id="fxMode" style="margin-top:8px" aria-label="Affichage de la couche"><option value="auto">Affichage : automatique</option><option value="particles">Particules animées</option><option value="arrows">Flèches fixes</option></select>
     <input type="range" id="fxT" min="0" max="48" value="0" style="margin-top:8px;padding:0">
+    <button type="button" class="b sec" id="fxFold" aria-expanded="true" aria-label="Réduire le panneau météo" title="Réduire le panneau météo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="mut" id="fxLbl" style="margin-top:4px"></div>
     <div class="mut" id="fxSrc" style="margin-top:2px;font-size:11.5px"></div>
     <div class="row noprint depWxR hide"><button class="b sec" type="button" data-depwx="map" id="depWxMap" disabled>Consigner dans le journal</button><span class="mut depWxMsg" role="status" aria-live="polite"></span></div>
@@ -3636,6 +3656,10 @@ vert = départ, rouge = arrivée|groen = vertrek, rood = aankomst|green = start,
 Affiner la zone (tu as beaucoup zoomé)|Zone verfijnen (je hebt ver ingezoomd)|Refine the zone (you zoomed in a lot)|Zone verfeinern (du hast stark gezoomt)|Afinar la zona (has ampliado mucho)
 départ +{1} h|vertrek +{1} u|departure +{1} h|Start +{1} h|salida +{1} h
 Plus d'options|Meer opties|More options|Weitere Optionen|Más opciones
+Réduire le panneau météo|Weerpaneel inklappen|Collapse the weather panel|Wetterfeld einklappen|Plegar el panel del tiempo
+Déplier le panneau météo|Weerpaneel uitklappen|Expand the weather panel|Wetterfeld aufklappen|Desplegar el panel del tiempo
+Réduire la relecture|Terugspelen inklappen|Collapse the replay panel|Wiedergabe einklappen|Plegar la reproducción
+Déplier la relecture|Terugspelen uitklappen|Expand the replay panel|Wiedergabe aufklappen|Desplegar la reproducción
 AIS {1} : passage à {2} NM dans {3} min|AIS {1}: passage op {2} NM over {3} min|AIS {1}: passes at {2} NM in {3} min|AIS {1}: Passage in {2} NM in {3} Min.|AIS {1}: paso a {2} NM en {3} min
 AIS {1} à {2} NM|AIS {1} op {2} NM|AIS {1} at {2} NM|AIS {1} in {2} NM|AIS {1} a {2} NM
 AIS {1} : plus de signal depuis {2} min|AIS {1}: al {2} min geen signaal|AIS {1}: no signal for {2} min|AIS {1}: seit {2} Min. kein Signal|AIS {1}: sin señal desde hace {2} min
@@ -9915,6 +9939,8 @@ function renderMap(){
   if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
   if(layers.length&&tileErr>0)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
   msg.push(tr('Glisser pour déplacer, +/− ou pincer pour zoomer.'));
+  try{fxBarUp()}catch(e){}
+  if(mapLean())msg.splice(0,msg.length,...msg.filter(m=>m.startsWith('⚠')));   // panneau replié : plus de ligne d'aide, seule l'alerte de fond de carte reste
   {const mi=$('#mapInfo'),tx=msg.join(' · ');   // texte déjà traduit, écrit seulement s'il change : plus de clignotement à chaque redessin
     const now=Date.now(),ext=mi._last!=null&&mi.textContent!==mi._last;   // un autre message (profondeur au toucher…) reste 12 s puis la légende revient
     if(ext&&!mi._ext)mi._ext=now;
@@ -10134,6 +10160,7 @@ function fxLegendSmall(g,L,P){
     if(tl&&tl.offsetHeight)y=ov.offsetTop+tl.offsetTop+tl.offsetHeight+6;
     if(cd.offsetHeight&&ov.offsetTop+cd.offsetTop<y+50)x=ov.offsetLeft+cd.offsetLeft+cd.offsetWidth+6;   // panneau en haut (paysage) : à côté de lui
   }
+  if(mapLean()){fxLegendLine(g,L,P,x,y);return}
   g.fillStyle=P.bg;g.fillRect(x,y,w,50);g.textAlign='left';
   const m=LAST.meta,age=fxAge(),old=LAST.at&&Date.now()-LAST.at>WXSRC.STALE_H*3600e3,st=(age?tr(age):'')+(LAST.offline?' · '+tr('HORS LIGNE'):old?' · '+tr('PÉRIMÉ'):'');
   g.font='9px system-ui';const sm=g.measureText(st).width;g.font='bold 10px system-ui';
@@ -10147,6 +10174,29 @@ function fxLegendSmall(g,L,P){
     g.fillStyle=P.tx;g.fillText(L==='pres'?tr('isobares tous les')+' '+(fxIso.st||2)+' hPa':lo,x+6,y+34);if(L!=='pres'){g.textAlign='right';g.fillText(hi+'+',x+w-6,y+34)}}
   g.textAlign='left';g.fillStyle=P.tx;g.fillText(m&&m.prov==='openmeteo'?'© Open-Meteo.com · CC BY 4.0':m?wxsrcName(m):'',x+6,y+45);
 }
+/* panneau replié : une ligne de couleurs et la mention de la source (périmé ou hors ligne signalés) */
+function fxLegendLine(g,L,P,x,y){
+  const m=LAST.meta,old=LAST.at&&Date.now()-LAST.at>WXSRC.STALE_H*3600e3,warn=LAST.offline?tr('HORS LIGNE'):old?tr('PÉRIMÉ'):'';
+  const src=m&&m.prov==='openmeteo'?'© Open-Meteo.com · CC BY 4.0':m?wxsrcName(m):'',t=[src,warn].filter(Boolean).join(' · ');
+  const strip=L!=='pres',bf=L==='wind'||L==='gust';g.font='9px system-ui';g.textAlign='left';
+  const w=Math.max(132,Math.ceil(g.measureText(t).width)+12),h=(strip?11:3)+(t?13:0);
+  g.fillStyle=P.bg;g.fillRect(x,y,w,h);
+  if(strip){if(bf){const sw=(w-12)/13;for(let n=0;n<13;n++){g.fillStyle=fxColor('wind',n===0?0:BFT[n-1],1);g.fillRect(x+6+n*sw,y+4,sw-1,5)}}
+    else{const[lo,hi]=FXRANGE[L],gr=g.createLinearGradient(x+6,0,x+w-6,0);for(let k=0;k<=4;k++)gr.addColorStop(k/4,fxColor(L,lo+(hi-lo)*k/4,1));g.fillStyle=gr;g.fillRect(x+6,y+4,w-12,5)}}
+  if(t){g.fillStyle=warn?(fxTheme()==='red'?P.tx:fxTheme()==='day'?'#b3261e':'#ff8a7a'):P.tx;g.fillText(t,x+6,y+h-4)}
+}
+function fxFolded(){const c=$('#fxCard').classList;return c.contains('min')&&!c.contains('hide')&&!c.contains('need')&&!c.contains('err')}
+function mapLean(){const b=document.body.classList;return fxNarrow()&&(fxFolded()||b.contains('rpOn')&&b.contains('rpMin'))}
+/* barre repliée et bouton de repli */
+function fxBarUp(){
+  const cd=$('#fxCard'),min=cd.classList.contains('min'),b=$('#fxFold'),L=$('#fxLayer').value,n=$('#fxBarN'),tm=$('#fxBarT');
+  $('#mapStage').classList.toggle('fxmin',fxFolded());
+  if(b.dataset.min!==String(min)){b.dataset.min=min;const l=min?'Déplier le panneau météo':'Réduire le panneau météo';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-expanded',!min)}
+  const name=L==='none'?tr('Météo animée : aucune'):({wind:'🌬',gust:'💨',waves:'🌊',swell:'🌊',cur:'↗',pres:'🧭'}[L]||'')+' '+tr(FXNAME[L]);
+  const when=LAST&&L!=='none'?new Date(LAST.t0+FX.t*3600000).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · +'+FX.t+' h':'';
+  if(n.textContent!==name)n.textContent=name;if(tm.textContent!==when)tm.textContent=when;
+}
+function fxFold(min){$('#fxCard').classList.toggle('min',min);try{localStorage.setItem('fxMin',min?'1':'0')}catch(e){}fxBarUp();scheduleDraw()}
 function fxPauseWhy(){
   if(FX.layer==='none')return'none';
   if(document.hidden)return'hidden';
@@ -10186,11 +10236,14 @@ function fxLoop(ts){
 function fxStart(){if(!FX.raf)FX.raf=requestAnimationFrame(fxLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fxStart()});
 setInterval(()=>{if(FX.layer!=='none'&&!FX.raf&&!fxPauseWhy())fxStart()},3000);   // reprise après la veille au mouillage ou un changement d'onglet
-function fxMiniUp(){$('#mapStage').classList.toggle('fxon',FX.layer!=='none'&&!!LAST);const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
+function fxMiniUp(){$('#mapStage').classList.toggle('fxon',FX.layer!=='none'&&!!LAST);try{fxBarUp()}catch(e){}const m=$('#fxMini'),on=FX.layer!=='none'&&LAST&&$('#fxCard').classList.contains('hide');m.classList.toggle('hide',!on);
   if(on)m.textContent=({wind:'🌬',gust:'💨',waves:'🌊',swell:'🌊',cur:'↗',pres:'🧭'}[FX.layer]||'')+' '+fmtDT(LAST.t0+FX.t*3600000).slice(0,16)+' (+'+FX.t+' h)';
   const b=$('#mWx');b.style.outline=FX.layer!=='none'?'2px solid var(--acc)':'';b.setAttribute('aria-pressed',!$('#fxCard').classList.contains('hide'))}
 $('#mWx').onclick=()=>{rwClose();$('#selCard').classList.add('hide');$('#fxCard').classList.toggle('hide');fxMiniUp();mapNameUp();scheduleDraw()};
 $('#fxMore').onclick=()=>{$('#fxMore').setAttribute('aria-expanded',$('#fxCard').classList.toggle('more'))};
+$('#fxCard').classList.toggle('min',localStorage.getItem('fxMin')==='1');
+$('#fxFold').onclick=()=>fxFold(!$('#fxCard').classList.contains('min'));
+$('#fxBar').onclick=()=>fxFold(false);
 /* temps commun avec l'onglet Météo (zone affichée seulement) */
 function fxSyncFromWx(){
   if(!LAST||!LAST.zone)return;const mx=fxMax();
@@ -10202,6 +10255,7 @@ function fxSyncToWx(){
 function updFxLbl(){
   try{depWxMapUI()}catch(e){}
   const mx=fxMax();$('#fxT').max=mx;if(FX.t>mx){FX.t=mx;$('#fxT').value=mx}
+  try{fxBarUp()}catch(e){}
   const e=$('#fxLbl'),sr=$('#fxSrc');
   $('#fxCard').classList.toggle('need',!LAST&&!FX.zone);
   if(!LAST){e.textContent=FX.zone?'Chargement de la météo de la zone…':"Calcule d'abord un routage (onglet Routage), ou active « Météo de la zone affichée ».";if(sr)sr.textContent='';return}
@@ -10245,7 +10299,8 @@ function fxOpenWind(){
 }
 
 
-const APP_VERSION='4.0',APP_BUILD='40.2-s';
+const MU=()=>{try{return I18N.lang==='fr'?'Mo':'MB'}catch(e){return 'Mo'}};   // unité affichée : « Mo » en français seulement
+const APP_VERSION='4.0',APP_BUILD='40.2-t';
 /* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
 const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
@@ -19213,11 +19268,11 @@ function offUi(){
   const p=offPlan(+sel.value),big=p.tiles.length>4000;
   const depth=$('#offDepth').checked;
   $('#offNoOsm').classList.toggle('hide',$('#mapBase').value!=='osm');$('#offNoSea').classList.toggle('hide',!$('#mapSea').checked);
-  $('#offInfo').textContent=p.tiles.length?`${p.tiles.length} ${tr('tuiles')} · ≈ ${(p.kb/1024).toFixed(1)} Mo · zoom ${p.z0}–${sel.value}`:tr(depth?'Aucune carte à télécharger : seules les profondeurs seront enregistrées.':'Aucune couche téléchargeable n’est active.');
+  $('#offInfo').textContent=p.tiles.length?`${p.tiles.length} ${tr('tuiles')} · ≈ ${(p.kb/1024).toFixed(1)} ${MU()} · zoom ${p.z0}–${sel.value}`:tr(depth?'Aucune carte à télécharger : seules les profondeurs seront enregistrées.':'Aucune couche téléchargeable n’est active.');
   $('#offZ').disabled=!p.tiles.length;
   $('#offGo').disabled=OFF.busy||(!p.tiles.length&&!depth)||big;
   $('#offWarn').textContent=big?tr('Zone trop grande (4000 tuiles max) : zoome sur la zone voulue ou réduis le niveau de détail.'):'';
-  $('#offList').innerHTML=OFFA.length?OFFA.map(a=>`<div class="mut">💾 ${fmtD(a.t)} · ${fmtPos(a.lat,a.lon).split('  ')[0]}… · ${a.n} ${tr('tuiles')} · ${(a.bytes/1048576).toFixed(1)} Mo</div>`).join(''):'';
+  $('#offList').innerHTML=OFFA.length?OFFA.map(a=>`<div class="mut">💾 ${fmtD(a.t)} · ${fmtPos(a.lat,a.lon).split('  ')[0]}… · ${a.n} ${tr('tuiles')} · ${(a.bytes/1048576).toFixed(1)} ${MU()}</div>`).join(''):'';
   $('#offDel').classList.toggle('hide',!OFFA.length);
   if(window.SITE_DEMO){$('#offGo').disabled=true;$('#offDepth').checked=false;$('#offDepth').disabled=true;$('#offWarn').textContent=OFF_DEMO}
 }
@@ -19227,7 +19282,7 @@ async function offGo(){
   const p=offPlan(+$('#offZ').value);if((!p.tiles.length&&!$('#offDepth').checked)||p.tiles.length>4000)return;
   OFF.busy=true;OFF.stop=false;$('#offGo').disabled=true;$('#offStop').classList.remove('hide');$('#offWarn').textContent='';$('#offMsg').textContent='';
   const cache=await caches.open('tiles-v1');let done=0,fail=0,bytes=0,i=0;const t0=p.tiles.length;
-  const upd=()=>{$('#offProg').style.width=Math.round((done+fail)/t0*100)+'%';$('#offMsg').textContent=`${done+fail} / ${t0} · ${(bytes/1048576).toFixed(1)} Mo${fail?' · '+fail+' '+tr('échecs'):''}`};
+  const upd=()=>{$('#offProg').style.width=Math.round((done+fail)/t0*100)+'%';$('#offMsg').textContent=`${done+fail} / ${t0} · ${(bytes/1048576).toFixed(1)} ${MU()}${fail?' · '+fail+' '+tr('échecs'):''}`};
   const worker=async()=>{
     while(!OFF.stop){const k=i++;if(k>=t0)break;const[ly,z,x,y]=p.tiles[k],url=MAPSRC[ly].u(z,x,y);
       try{if(await cache.match(url)){done++;upd();continue}
@@ -19260,10 +19315,10 @@ const RP=(()=>{
   const SPEEDS=[1,10,60,300];
   const TRK=[{k:'sog',n:'Vitesse fond',u:'nds'},{k:'tws',n:'Vent vrai',u:'nds'},{k:'depth',n:'Profondeur',u:'m',inv:1},{k:'soc',n:'Batterie',u:'%',alt:'bat',au:'V'}];
   const css=document.createElement('style');
-  css.textContent='@media (max-width:999px){body.rpOn canvas#map{height:44vh}body.rpOn #rpBar{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;margin:0!important;max-height:48vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}body.rpOn #rpCv{height:84px!important}body.rpOn #rpBar .row{gap:4px!important}}@media (min-width:1000px){body.rpOn canvas#map{height:38vh}}#rpBar .rpb{min-width:44px;min-height:44px;padding:4px 8px}#rpBar .rpb.sel{background:var(--acc);color:var(--on-acc)}#rpCv{width:100%;height:150px;display:block;touch-action:pan-y;margin-top:6px;border-radius:8px;background:var(--surf2)}#rpVals{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-family:var(--num);font-size:15px}#rpVals small{color:var(--mut);font-size:11px;margin-right:3px}#rpLg{margin-top:4px;font-size:13px}#rpBan{position:absolute;left:8px;top:34px;z-index:4;max-width:calc(100% - 70px);padding:5px 10px;border-radius:12px;background:var(--warn);color:var(--on-acc);font-weight:600;font-size:12px;pointer-events:none}#rpOpen{position:absolute;left:8px;top:62px;z-index:3;min-height:44px;width:auto;padding:4px 14px}@media(min-width:1000px){#rpCv{height:230px}#rpVals{flex-wrap:nowrap;font-size:17px}body.rpOn canvas#map{height:52vh}}';
+  css.textContent='@media (max-width:999px){body.rpOn canvas#map{height:44vh}body.rpOn #rpBar{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;margin:0!important;max-height:48vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}body.rpOn #rpCv{height:84px!important}body.rpOn #rpBar .row{gap:4px!important}}@media (min-width:1000px){body.rpOn canvas#map{height:38vh}}#rpBar .rpb{min-width:44px;min-height:44px;padding:4px 8px}#rpFold{display:none}@media (max-width:599px),(max-height:499px){#rpFold{display:flex;align-items:center;justify-content:center}body.rpMin #rpBar:not(.hide){display:flex;align-items:center;gap:6px;padding:6px!important}body.rpMin #rpBar>.row:first-child{display:contents}body.rpMin #rpBar>.row:first-child>*:not(#rpPlay):not(#rpFold){display:none!important}body.rpMin #rpBar>.row:nth-child(2){order:1;flex:1;min-width:0;margin:0!important}body.rpMin #rpBar>#rpFold,body.rpMin #rpFold{order:2;margin:0!important}body.rpMin #rpFold svg{transform:rotate(180deg)}body.rpMin #rpBar>#rpVals,body.rpMin #rpBar>#rpLg,body.rpMin #rpBar>#rpCv{display:none}body.rpOn.rpMin canvas#map{height:max(44vh,calc(100vh - 270px))}}@media (max-height:499px){body.rpOn.rpMin #mapSide #rpBar:not(.hide){position:fixed!important;left:8px;right:auto;width:min(420px,calc(100vw - 16px));bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;margin:0!important;box-shadow:0 10px 30px rgba(0,0,0,.45)}}#rpBar .rpb.sel{background:var(--acc);color:var(--on-acc)}#rpCv{width:100%;height:150px;display:block;touch-action:pan-y;margin-top:6px;border-radius:8px;background:var(--surf2)}#rpVals{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-family:var(--num);font-size:15px}#rpVals small{color:var(--mut);font-size:11px;margin-right:3px}#rpLg{margin-top:4px;font-size:13px}#rpBan{position:absolute;left:8px;top:34px;z-index:4;max-width:calc(100% - 70px);padding:5px 10px;border-radius:12px;background:var(--warn);color:var(--on-acc);font-weight:600;font-size:12px;pointer-events:none}#rpOpen{position:absolute;left:8px;top:62px;z-index:3;min-height:44px;width:auto;padding:4px 14px}@media(min-width:1000px){#rpCv{height:230px}#rpVals{flex-wrap:nowrap;font-size:17px}body.rpOn canvas#map{height:52vh}}';
   document.head.appendChild(css);
   const bar=document.createElement('div');bar.id='rpBar';bar.className='card hide';bar.setAttribute('style','margin:8px 0 96px;padding:8px');
-  bar.innerHTML=`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="b rpb" id="rpPlay" aria-label="Lecture">▶</button>${SPEEDS.map(s=>`<button class="b sec rpb" data-sp="${s}" aria-label="Vitesse de lecture ×${s}">×${s}</button>`).join('')}<label class="ckrow" style="display:flex;gap:5px;align-items:center;color:var(--tx);font-size:13px;margin:0 0 0 4px"><input type="checkbox" id="rpFol" style="width:auto"> Suivre le bateau</label><button class="b sec rpb" id="rpX" style="margin-left:auto" aria-label="Fermer la relecture">✕</button></div>
+  bar.innerHTML=`<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap"><button class="b rpb" id="rpPlay" aria-label="Lecture">▶</button>${SPEEDS.map(s=>`<button class="b sec rpb" data-sp="${s}" aria-label="Vitesse de lecture ×${s}">×${s}</button>`).join('')}<label class="ckrow" style="display:flex;gap:5px;align-items:center;color:var(--tx);font-size:13px;margin:0 0 0 4px"><input type="checkbox" id="rpFol" style="width:auto"> Suivre le bateau</label><button type="button" class="b sec rpb" id="rpFold" style="margin-left:auto" aria-expanded="true" aria-label="Réduire la relecture" title="Réduire la relecture"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="b sec rpb" id="rpX" aria-label="Fermer la relecture">✕</button></div>
   <div class="row" style="align-items:center;gap:8px;margin-top:6px"><input type="range" id="rpSl" min="0" max="1000" step="1" value="0" style="flex:1;padding:0;min-height:44px" aria-label="Instant de la relecture"><b id="rpClk" style="font:600 15px var(--num);min-width:92px;text-align:right"></b></div>
   <div id="rpVals" aria-live="off"></div><div id="rpLg" class="mut"></div><canvas id="rpCv" aria-label="Frise du trajet"></canvas>`;
   $('#mapSide').appendChild(bar);
@@ -19377,6 +19432,10 @@ const RP=(()=>{
   $$('#rpBar [data-sp]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
   $('#rpFol').onchange=e=>{st.follow=e.target.checked;if(st.follow&&MV.z<13)MV.z=14;upd(true)};
   $('#rpX').onclick=()=>close();
+  const fold=(min,keep)=>{document.body.classList.toggle('rpMin',min);const b=$('#rpFold'),l=min?'Déplier la relecture':'Réduire la relecture';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-expanded',!min);
+    if(keep){try{localStorage.setItem('rpMin',min?'1':'0')}catch(e){}st.bg=null;scheduleDraw();if(!min&&st.on)drawFrise()}};
+  fold(localStorage.getItem('rpMin')==='1');
+  $('#rpFold').onclick=()=>fold(!document.body.classList.contains('rpMin'),true);
   $('#rpSl').oninput=e=>seek(st.t0+(st.t1-st.t0)*e.target.value/1000);
   (()=>{const cv=$('#rpCv');let dn=false;const pk=e=>{const r=cv.getBoundingClientRect();seek(st.t0+(st.t1-st.t0)*Math.max(0,Math.min(1,(e.clientX-r.left-6)/(r.width-12))))};
     cv.onpointerdown=e=>{dn=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}pk(e)};cv.onpointermove=e=>{if(dn)pk(e)};cv.onpointerup=cv.onpointercancel=()=>{dn=false}})();
@@ -19427,9 +19486,9 @@ async function stoRender(){
   const el=$('#stoBox');if(!el)return;
   const t=await stoTiles(),dm=ODEP.reduce((s,a)=>s+a.bytes,0)/1048576;let gr=[];try{gr=await db.all('grib')}catch(e){}
   const gm=gr.reduce((s,r)=>s+(r.buf?r.buf.byteLength:0),0)/1048576;let est='';
-  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();est=`<div class="mut" style="margin-top:8px">${tr('Espace utilisé par l\'appli')} : ${(e.usage/1048576).toFixed(1)} Mo${e.quota?' / '+Math.round(e.quota/1048576)+' Mo':''}</div>`}}catch(e){}
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();est=`<div class="mut" style="margin-top:8px">${tr('Espace utilisé par l\'appli')} : ${(e.usage/1048576).toFixed(1)} ${MU()}${e.quota?' / '+Math.round(e.quota/1048576)+' '+MU():''}</div>`}}catch(e){}
   const row=(ic,l,d,id,dis)=>`<div class="ckit" style="align-items:center"><div class="ckt" style="cursor:default"><span>${ic} ${tr(l)}</span><small class="mut">${d}</small></div><button class="b sec" id="${id}" ${dis?'disabled':''}>${tr('Purger')}</button></div>`;
-  el.innerHTML=row('🗺','Cartes hors ligne',`${t.n} ${tr('tuiles')} · ≈ ${t.mb.toFixed(1)} Mo`,'stoT',!t.n)+row('🌊','Profondeurs hors ligne',`${ODEP.length} ${tr('zone(s)')} · ≈ ${dm.toFixed(1)} Mo`,'stoD',!ODEP.length)+row('🌬','Fichiers GRIB',`${gr.length} ${tr('fichier(s)')} · ≈ ${gm.toFixed(1)} Mo`,'stoG',!gr.length)+est
+  el.innerHTML=row('🗺','Cartes hors ligne',`${t.n} ${tr('tuiles')} · ≈ ${t.mb.toFixed(1)} ${MU()}`,'stoT',!t.n)+row('🌊','Profondeurs hors ligne',`${ODEP.length} ${tr('zone(s)')} · ≈ ${dm.toFixed(1)} ${MU()}`,'stoD',!ODEP.length)+row('🌬','Fichiers GRIB',`${gr.length} ${tr('fichier(s)')} · ≈ ${gm.toFixed(1)} Mo`,'stoG',!gr.length)+est
    +`<button class="b red" id="stoAll" style="margin-top:8px;width:100%">${tr('Tout purger (cartes, profondeurs, GRIB)')}</button>`;
   $('#stoT').onclick=async()=>{if(confirm(tr('Supprimer toutes les cartes hors ligne ?'))){await offPurgeTiles();stoRender()}};
   $('#stoD').onclick=async()=>{if(confirm(tr('Supprimer les profondeurs hors ligne ?'))){await odPurge();stoRender()}};
@@ -19814,6 +19873,8 @@ html:not(.lk-relief) nav button[data-v="pilot"]{display:none}
 #v-pilot .spz{stroke:var(--mut);stroke-opacity:.4;stroke-dasharray:2 3;stroke-width:1}
 #v-pilot .spk.auto .spz{display:none}
 #v-pilot .apv.rud{padding:0}
+/* libellés longs (« Wahrer Wind », « Abweichung », « V. aparente ») : entiers plutôt que coupés */
+html:is([lang=de],[lang=nl],[lang=es]) #v-pilot .apv:is(.aw,.tw,.dev){padding-left:5px;padding-right:5px}html:is([lang=de],[lang=nl],[lang=es]) #v-pilot .apv:is(.aw,.tw,.dev) small{letter-spacing:-.01em}
 #v-pilot .apv.rud .spk{margin:0 12px 7px;width:calc(100% - 24px)}
 #v-pilot .apv.rud em{right:12px;top:8px}
 /* fenêtres : avertissement, journal, test à quai, réglages : même matière que le reste de l'écran */
