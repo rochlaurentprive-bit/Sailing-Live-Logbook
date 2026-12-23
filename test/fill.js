@@ -25,7 +25,7 @@ const SCENES = [
   ['trip-dep', 'Logbook : trajet avec fiche de départ', async () => { go('trips'); await showTrip('synth2'); }, 1],
   ['dep-dlg', 'Fiche de départ (dialogue)', () => { go('live'); depOpen('start', null); }, 1],
   ['route', 'Routage', () => { go('route'); }, 1],
-  ['route-res', 'Routage : résultat calculé', async () => { go('route'); document.querySelector('#rA').value = '47.52, -3.05'; document.querySelector('#rB').value = '46.15, -1.17'; document.querySelector('#rGo').click(); await new Promise(r => setTimeout(r, 6000)); }, 1],
+  ['route-res', 'Routage : résultat calculé', async () => { go('route'); document.querySelector('#rA').value = '47.52, -3.05'; document.querySelector('#rB').value = '46.15, -1.17'; document.querySelector('#rWx').value = 'demo'; /* météo de démo : le test n'a pas de réseau */ document.querySelector('#rGo').click(); await new Promise(r => setTimeout(r, 6000)); }, 1],
   ['en-live', 'Énergie : synoptique', () => { EN.sub = 'live'; go('energy'); }, 1],
   ['en-ana', 'Énergie : analyse', () => { EN.sub = 'ana'; go('energy'); }, 1],
   ['en-pas', 'Énergie : passage', () => { EN.sub = 'pas'; go('energy'); }, 1],

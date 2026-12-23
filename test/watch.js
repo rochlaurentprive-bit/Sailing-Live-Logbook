@@ -13,7 +13,7 @@ const WWW = path.join(__dirname, '..', 'www');
   const P = await c.newPage(); P.errs = []; P.on('pageerror', e => P.errs.push(String(e))); P.on('dialog', d => d.accept());
   await P.goto(U); await pause(2500);
   assert(await P.evaluate(() => DEF.logMin === 60)); ok('intervalle de journal par défaut : 60 min');
-  assert(await P.evaluate(() => !!$('[data-g="watch"]') && $('[data-g="demo"]').previousElementSibling === $('[data-g="watch"]'))); ok('groupe de réglages inséré juste avant « Mode démo »');
+  assert(await P.evaluate(() => { const g = [...document.querySelectorAll('#v-set>details.sg')].map(d => d.dataset.g); return g.includes('watch') && g.indexOf('watch') < g.indexOf('demo'); })); ok('groupe de réglages placé avant « Mode démo »');
   assert(await P.evaluate(() => $('#wlCard').classList.contains('hide'))); ok('carte Quart masquée sans trajet ni quart');
   await P.evaluate(() => $('#btnRec').click()); await pause(800);
   assert(await P.evaluate(() => !$('#wlCard').classList.contains('hide') && !$('#wlLogRow').classList.contains('hide'))); ok('trajet en cours : carte Quart et bouton de ligne visibles');

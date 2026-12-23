@@ -20,7 +20,8 @@ const WWW = path.join(__dirname, '..', 'www');
       for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const la = bb.s + i * d, lo = bb.w + j * d; if (la >= 47.42 && la <= 47.58 && lo >= -3.2 && lo <= -2.8) v[i * cols + j] = 8; else if (la >= 47.58 && la <= 47.66 && lo >= -3.2 && lo <= -2.8) v[i * cols + j] = -1.5 }
       return { bb, rows, cols, dLa: (bb.n - bb.s) / (rows - 1), dLo: (bb.e - bb.w) / (cols - 1), v, cellNM: d * 60, fail: 0 };
     };
-    go('route'); $('#rA').value = '47.5, -3.6'; $('#rB').value = '47.5, -2.4'; $('#rV').value = ''; $('#rT').value = toLocalInput(NOW()); $('#rWx').value = 'demo'; $('#rWave').value = 'none'; $('#rMotor').value = 0;
+    go('route'); $('#rA').value = '47.5, -3.6'; $('#rB').value = '47.5, -2.4'; $('#rV').value = ''; $('#rT').value = toLocalInput(Date.UTC(2026, 11, 20));   // départ figé : la météo de démo dépend de la date, la distance aussi
+    $('#rWx').value = 'demo'; $('#rWave').value = 'none'; $('#rMotor').value = 0;
   });
   console.log('Interface routage');
   assert(await P.evaluate(() => $('#rtAvoid').checked && cfg.rtAvoid !== false)); ok('case « Éviter la terre et les hauts-fonds » cochée par défaut');
