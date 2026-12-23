@@ -2,7 +2,7 @@
 const { start, ok, count } = require('./_dh');
 (async () => {
   const T = await start(), P = T.P;
-  ok(await P.evaluate(() => IDENT.val('name')) === 'Amazone', 'le nom du bateau est repris de cfg.boat');
+  ok(await P.evaluate(() => IDENT.val('name')) === 'Albatros', 'le nom du bateau est repris de cfg.boat');
   ok(await P.evaluate(() => IDENT.val('mmsi')) === '205123456', 'le MMSI est repris de cfg.aisMe');
   await P.evaluate(() => { IDENT.set('call', 'ON4ABC'); IDENT.set('reg', 'B-1234'); IDENT.set('mmsi', '205 999 111'); IDENT.set('loa', '11,5'); });
   const r = await P.evaluate(() => ({ ak: cfg.aisMe, loa: cfg.loa, cs: IDENT.val('call') }));

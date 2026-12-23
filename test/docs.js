@@ -11,7 +11,7 @@ const { start, ok, count } = require('./_dh'); const fs = require('fs');
     await DOCS.put({ id: o.id, title: o.title, kind: o.kind || '', cat: o.cat || 'boat', who: o.who || '', num: 'N-' + o.id, issued: '2024-01-01', expires: o.exp, notes: '', created: Date.now(), pages }); await DOCS.refreshList(); return DOCS.all().length;
   }, o);
   const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  ok(await add({ id: 'd1', title: 'Assurance Amazone', kind: 'insurance', exp: d(200) }) === 1, 'ajout d’un document image (2 pages)');
+  ok(await add({ id: 'd1', title: 'Assurance Albatros', kind: 'insurance', exp: d(200) }) === 1, 'ajout d’un document image (2 pages)');
   ok(await add({ id: 'd2', title: 'Carte européenne Jean', kind: 'ehic', who: 'Jean', exp: d(45), pdf: 1 }) === 2, 'ajout d’un document avec image + PDF (3 pages)');
   await add({ id: 'd3', title: 'Radeau révision', exp: d(-5) });
   ok(await P.evaluate(async () => { try { await DOCS.put({ id: 'dx', title: 'Passeport', kind: 'passport', cat: 'crew', pages: [{ id: 'p', type: 'image/jpeg', blob: new Blob([1]), thumb: '' }] }); return 'écrit' } catch (e) { return e.code } }) === 'idcrypt', 'pièce d’identité avec image : refusée sans chiffrement (jamais écrite en clair)');

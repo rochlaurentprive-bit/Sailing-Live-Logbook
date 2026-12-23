@@ -97,7 +97,7 @@ const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   ok(rs2 === 'nouveau|0', 'restauration d’une sauvegarde RÉCENTE : les listes remplacent les anciennes');
   /* chiffrement actif puis verrouillé : identifiants visibles, personne masquée */
   await P.evaluate(() => { IDENT.restore({ boat: { bc: { plb: [{ id: 'p1', lab: 'gilet jaune', mk: '', uid: '1D0E1234ABCD567', asg: 1, bat: '', rd: '', rx: '', note: '' }], aismob: [{ id: 'a1', lab: 'gilet Marie', mk: '', uid: '972555000', asg: 1, bat: '', rd: '', rx: '', note: '' }], epirb: [] }, bcWho: { p1: 'c1', a1: 'c2' } }, crew: [{ id: 'c1', first: 'Jean', last: 'Moulinsart', role: 'skipper', aboard: true }, { id: 'c2', first: 'Marie', last: 'Moulinsart', aboard: true }] }); });
-  await P.evaluate(async () => { const w = await CRY.prep('voilier amazone ocean bleu', false); CRY.commit(w); await CRYUI.runMigration('on'); await IDENT.save(); });
+  await P.evaluate(async () => { const w = await CRY.prep('voilier albatros ocean bleu', false); CRY.commit(w); await CRYUI.runMigration('on'); await IDENT.save(); });
   await pause(500);
   const raw1 = await P.evaluate(() => IDENT.raw());
   ok(!/Moulinsart|"c1"|"c2"|bcWho/.test(raw1) && /972555000/.test(raw1) && /1D0E1234ABCD567/.test(raw1), 'chiffrement actif : stockage brut sans nom de personne ni lien (bcWho chiffré) ; identifiants de balises toujours en clair');
@@ -110,10 +110,10 @@ const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   await P.screenshot({ path: OUT + '/listes-verrouille-390.png' });
   const nb = await P.evaluate(() => { IDENT.bcPut('plb', { lab: 'nouveau gilet', uid: '1D0E1234ABCD569' }); const e = IDENT.bcList('plb'); return e.length + ':' + JSON.stringify(JSON.parse(IDENT.raw()).enc).length });
   ok(/^2:/.test(nb), 'verrouillé : ajout d’une balise possible (au bateau)');
-  await P.evaluate(async () => { await CRY.unlock('voilier amazone ocean bleu'); await CRYUI.ready(); }); await pause(600);
+  await P.evaluate(async () => { await CRY.unlock('voilier albatros ocean bleu'); await CRYUI.ready(); }); await pause(600);
   ok(await P.evaluate(() => /Jean Moulinsart/.test(IDENT.bcText(IDENT.bcList('plb')[0]))), 'déverrouillé : le lien avec la personne est restitué après relecture du carnet chiffré');
   /* traductions : chaque texte français affiché (listes, formulaire, fiche d'équipier, VHF, Documents) possède une entrée de traduction ; les 5 colonnes sont renseignées */
-  const USER = /^(Identification|Contacts|Note|Documents|Suggestions)$|^Acte de francisation|gilet|Moulinsart|Jean|Marie|Amazone|nouveau|ZZZ|^[A-Z0-9 .:·\-\/()’'«»,;]+$|^\d/;
+  const USER = /^(Identification|Contacts|Note|Documents|Suggestions)$|^Acte de francisation|gilet|Moulinsart|Jean|Marie|Albatros|nouveau|ZZZ|^[A-Z0-9 .:·\-\/()’'«»,;]+$|^\d/;
   const frTexts = async () => P.evaluate(async () => { const out = new Set(); const sleep = ms => new Promise(r => setTimeout(r, ms)); I18N.setLang('fr'); await sleep(200);
     const scan = () => { document.querySelectorAll('.mbm,#identBox,#v-docs,#vSteps .vasn,#vMob').forEach(r => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const t = n.data.trim(); if (t.length > 2 && /[a-zà-ÿ]/i.test(t)) out.add(t) }
         r.querySelectorAll('[aria-label],[placeholder],[title]').forEach(e => ['aria-label', 'placeholder', 'title'].forEach(a => { const t = (e.getAttribute(a) || '').trim(); if (t.length > 2 && /[a-zà-ÿ]/i.test(t)) out.add(t) })) }) };
@@ -133,7 +133,7 @@ const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   /* =====================================================================================================
      LOT 2 : pièces d'identité numérisées, stockées chiffrées (nouveau profil, sans chiffrement au départ)
      ===================================================================================================== */
-  const PASS = 'voilier amazone ocean bleu';
+  const PASS = 'voilier albatros ocean bleu';
   const WIT = ['Moulinsart', 'Hector', 'EH-PIECE-4242', 'ICN-777-TEMOIN', 'PAYS-TEMOIN', 'data:image', 'JFIF', 'Exif', '%PDF', '\xFF\xD8\xFF'];
   const T2 = await start({ vp: { width: 1472, height: 920 } }), Q = T2.P; const dialogs = []; let acceptConfirm = false;
   Q.on('dialog', async dlg => { dialogs.push(dlg.type() + ':' + dlg.message().slice(0, 220)); if (dlg.type() === 'confirm' && acceptConfirm) await dlg.accept(); else if (dlg.type() === 'confirm') await dlg.dismiss(); else await dlg.accept().catch(() => { }) });

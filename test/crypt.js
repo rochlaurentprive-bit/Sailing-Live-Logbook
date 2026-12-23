@@ -4,7 +4,7 @@
 const { start, ok, count, pause } = require('./_dh'); const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const OUT = '/tmp/crypt-shots'; fs.mkdirSync(OUT, { recursive: true });
-const PASS = 'voilier amazone ocean bleu', PASS2 = 'nouvelle phrase du grand large';
+const PASS = 'voilier albatros ocean bleu', PASS2 = 'nouvelle phrase du grand large';
 const W = ['TEMOIN-TITRE-Zorglub', 'NUM-TEMOIN-777', 'Zorglub Dupont', 'NOTE-TEMOIN-xyz', 'TEMOIN-PDF-CONTENU', 'Hector', 'Moulinsart', 'EH-PIECE-4242', '1971-03-04', 'TEL-TEMOIN-0499', 'data:image'];
 const SIG = ['\xFF\xD8\xFF\xE0\x00\x10JFIF', '%PDF-1.4'];
 const seed = (P) => P.evaluate(async () => {
@@ -85,7 +85,7 @@ async function wizard(P, T, shots, vp) {
   ok(await P.evaluate(() => JSON.parse(localStorage.getItem('docsDue')).d.length === 3 && !/TEMOIN/.test(localStorage.getItem('docsDue'))), 'index en clair limité à identifiant aléatoire + date (3 échéances dont la pièce migrée), sans titre');
   /* VHF verrouillé */
   const mayday = await P.evaluate(() => { VHF.set({ lang: 'en' }); return VHF.text('mayday') });
-  ok(/MAYDAY MAYDAY MAYDAY\nTHIS IS\nAMAZONE AMAZONE AMAZONE\nON4ABC\nMMSI 205 123 456/.test(mayday) && /PERSONS ON BOARD 3/.test(mayday) && /OVER$/.test(mayday) && !/Moulinsart|Hector/.test(mayday), 'Mayday VHF complet généré TOUT VERROUILLÉ (nom, indicatif, MMSI, 3 personnes à bord)');
+  ok(/MAYDAY MAYDAY MAYDAY\nTHIS IS\nALBATROS ALBATROS ALBATROS\nON4ABC\nMMSI 205 123 456/.test(mayday) && /PERSONS ON BOARD 3/.test(mayday) && /OVER$/.test(mayday) && !/Moulinsart|Hector/.test(mayday), 'Mayday VHF complet généré TOUT VERROUILLÉ (nom, indicatif, MMSI, 3 personnes à bord)');
   /* formalités verrouillées */
   await P.evaluate(() => go('formal')); await pause(600);
   ok(await P.evaluate(() => { FORMAL.ST.tab = 'crew'; FORMAL.paint(); return /Données verrouillées/.test(document.getElementById('fmBody').innerText) && !/Moulinsart/.test(document.getElementById('fmBody').innerText) }), 'formalités : liste d’équipage verrouillée → demande le déverrouillage');

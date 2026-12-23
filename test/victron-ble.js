@@ -185,11 +185,11 @@ const LYNX = '0040388b0afaff951555148ccf0200ffb3eaf174d6fc7a4854b8ec008609e9ca';
   if (errs.length) console.log(errs); assert.deepStrictEqual(errs, []); await P.context().close();
 
   /* ================= 4. Appareils : ajout, clé, rôle, balayage ================= */
-  console.log('Réglages › Appareils Victron en Bluetooth (Android, plugin simulé)');
+  console.log('Réglages › Appareils Victron Energy en Bluetooth (Android, plugin simulé)');
   P = await mk(real, FAKE, { width: 390, height: 844 }, { theme: 'night' }); await openV(P);
   assert.strictEqual(await P.evaluate(() => window.__bt.calls.length), 0); assert.strictEqual(await P.evaluate(() => VBLE.platOK()), true);
   const T0 = await P.evaluate(() => ({ txt: document.getElementById('vbSet').innerText, dis: [...document.querySelectorAll('#vbSet button,#vbSet select,#vbSet input')].filter(e => e.disabled).length, summ: document.querySelector('[data-g=victron] summary').textContent }));
-  assert(/Aucun appareil Victron\./.test(T0.txt) && T0.dis === 0 && /Appareils Victron en Bluetooth/.test(T0.summ)); ok('section visible dans Réglages, liste vide, tous les champs actifs ; rien n\'est demandé ni balayé tant que rien n\'est ajouté (0 appel au plugin)');
+  assert(/Aucun appareil Victron Energy\./.test(T0.txt) && T0.dis === 0 && /Appareils Victron Energy en Bluetooth/.test(T0.summ)); ok('section visible dans Réglages, liste vide, tous les champs actifs ; rien n\'est demandé ni balayé tant que rien n\'est ajouté (0 appel au plugin)');
   await shot(P, 'victron-390-vide');
   await P.click('#vbAdd'); await pause(300);
   const F = await P.evaluate(() => { const m = document.querySelector('.vb-modal'), r = e => e.getBoundingClientRect(); return { h: [...m.querySelectorAll('input:not([type=checkbox]),select,button')].filter(e => e.offsetParent).map(e => [e.id || e.textContent.trim().slice(0, 12), Math.round(r(e).height)]), steps: m.querySelectorAll('.vb-ol li').length, type: document.getElementById('vbK').type, roles: [...document.querySelectorAll('#vbR option')].map(o => o.textContent) } });
@@ -270,7 +270,7 @@ const LYNX = '0040388b0afaff951555148ccf0200ffb3eaf174d6fc7a4854b8ec008609e9ca';
   console.log('Recherche, modification, ordre, suppression, sauvegarde');
   P = await mk(real, FAKE, { width: 390, height: 844 }, { theme: 'day' }); await openV(P);
   await P.click('#vbScan'); await pause(700); assert.strictEqual(await P.evaluate(() => window.__bt.calls.filter(c => c.m === 'requestLEScan').pop().o.scanMode), 1); ok('« Rechercher » : balayage en mode équilibré (1) pendant la recherche');
-  assert(/Aucun appareil Victron entendu/.test(await P.textContent('#vbWz'))); await shot(P, 'victron-390-recherche-vide');
+  assert(/Aucun appareil Victron Energy entendu/.test(await P.textContent('#vbWz'))); await shot(P, 'victron-390-recherche-vide');
   await fire(P, 'D4:11:22:33:44:55', ad(KS.svc, 0xA389, 2, 300, bm({ tr: 600, v: 12.84, i: -7.3, ah: -57.2, soc: 81.5 })), -52); await fire(P, 'E5:22:33:44:55:66', ad(KS.sol, 0xA042, 1, 301, sol({ state: 5, v: 13.65, i: 3.2, y: 1200, w: 45 })), -71);
   await fire(P, 'F6:33:44:55:66:77', ad(KS.sol, 0xA3A4, 2, 302, bm({ tr: 0, v: 12, i: 0, ah: 0, soc: 50 })), -80); await fire(P, 'A7:44:55:66:77:88', ad(KS.sol, 0x1234, 6, 303, sol({ state: 5, v: 13, i: 3, y: 1200, w: 45 })), -85); await fire(P, '0A:55:66:77:88:99', '0f0102', -90); await pause(1300);
   const SLst = await P.evaluate(() => [...document.querySelectorAll('#vbWz .vb-r')].map(r => ({ t: r.innerText.replace(/\s+/g, ' '), add: !!r.querySelector('[data-add]') })));
@@ -333,20 +333,20 @@ const LYNX = '0040388b0afaff951555148ccf0200ffb3eaf174d6fc7a4854b8ec008609e9ca';
 
   /* ================= 9. Traductions, aide, grands écrans, aucune erreur ================= */
   console.log('Traductions, aide, 1440 × 900');
-  const ENS = { en: [/Source of the Victron data/, /Search for Victron devices/, /Instant readout/, /Add a device/], nl: [/Bron van de Victron-gegevens/, /Victron-apparaten zoeken/, /Apparaat toevoegen/], de: [/Quelle der Victron-Daten/, /Victron-Geräte suchen/, /Gerät hinzufügen/], es: [/Fuente de los datos Victron/, /Buscar aparatos Victron/, /Añadir un aparato/] };
+  const ENS = { en: [/Source of the Victron Energy data/, /Search for Victron Energy devices/, /Instant readout/, /Add a device/], nl: [/Bron van de gegevens van Victron Energy/, /Apparaten van Victron Energy zoeken/, /Apparaat toevoegen/], de: [/Quelle der Daten von Victron Energy/, /Geräte von Victron Energy suchen/, /Gerät hinzufügen/], es: [/Fuente de los datos Victron Energy|Fuente de los datos de Victron Energy/, /Buscar aparatos de Victron Energy/, /Añadir un aparato/] };
   for (const [lg, res] of Object.entries(ENS)) {
     P = await mk({ ...real, lang: lg }, FAKE); await P.evaluate(([K, M]) => { const c = VBLE.V(); c.devs.push({ id: 't', name: 'S', addr: M.svc, key: K.svc, role: 'svc', el: 'Servitude', src: '' }); saveCfg() }, [KS, MAC]); await openV(P);
     await fire(P, MAC.svc, ad(KS.svc, 0xA389, 2, 400, bm({ tr: 600, v: 12.84, i: -7.3, ah: -57.2, soc: 81.5 })), -61); await pause(1500);
     const t = await P.evaluate(() => document.getElementById('vbSet').innerText); res.forEach(re => assert(re.test(t), lg + ' : ' + re + ' — ' + t.slice(0, 300)));
     assert(!/Ajouter un appareil|Source des données|Batterie de service|Chaque appareil peut|Lis l'énergie/.test(t), lg + ' : texte français restant');
     await P.click('#vbAdd'); await pause(300); const m = await P.evaluate(() => document.querySelector('.vb-modal').innerText); assert(!/Où trouver|Clé de chiffrement|Alimente l'élément|Rôle|Nom\n/.test(m), lg + ' formulaire non traduit : ' + m.slice(0, 200)); await P.click('#vbNo');
-    await P.click('#vbScan'); await pause(900); const w = await P.evaluate(() => document.querySelector('.vb-modal').innerText); assert(!/Appareils Victron entendus|dernière annonce|Terminer|Rechercher les appareils/.test(w), lg + ' recherche non traduite : ' + w.slice(0, 200)); await P.click('#vbWzX');
-    await P.evaluate(() => go('energy')); await pause(900); const st = await P.evaluate(() => document.getElementById('vbStrip').innerText); assert(!/dernière annonce|Appareils Victron/.test(st), lg + ' énergie non traduite : ' + st);
+    await P.click('#vbScan'); await pause(900); const w = await P.evaluate(() => document.querySelector('.vb-modal').innerText); assert(!/Appareils Victron Energy entendus|dernière annonce|Terminer|Rechercher les appareils/.test(w), lg + ' recherche non traduite : ' + w.slice(0, 200)); await P.click('#vbWzX');
+    await P.evaluate(() => go('energy')); await pause(900); const st = await P.evaluate(() => document.getElementById('vbStrip').innerText); assert(!/dernière annonce|Appareils Victron Energy/.test(st), lg + ' énergie non traduite : ' + st);
     const hp = await P.evaluate(() => { const h = HELP.find(x => /Victron/.test(x[0][0])); return h && h[0][['fr', 'nl', 'en', 'de', 'es'].indexOf(document.documentElement.lang === '' ? 'fr' : 'fr')] });
     ok(lg + ' : réglages, formulaire, recherche et onglet Énergie traduits'); await P.context().close() }
   P = await mk(real, FAKE); const HLP = await P.evaluate(() => { const h = HELP.find(x => /Victron/.test(x[0][0])); return h ? { titres: h[0], n: h[1].length, tailles: h[1].map(p => p.length), vide: h[1].some(p => p.some(t => !t || t.length < 40)), txt: h[1].map(p => p[0]).join(' ') } : null });
   assert(HLP && HLP.n === 6 && HLP.tailles.every(x => x === 5) && !HLP.vide); assert(/Instant readout/.test(HLP.txt) && /Afficher les données de chiffrement/.test(HLP.txt) && /lecture seule/.test(HLP.txt) && /Android/.test(HLP.txt)); ok('aide intégrée : 6 rubriques × 5 langues (à quoi ça sert, où trouver la clé, appareils pris en charge, rôles, choix de la source, limites) : ' + HLP.titres.join(' | '));
-  await P.evaluate(() => openHelp()); await pause(800); const HT = await P.evaluate(() => document.getElementById('v-help').innerText); assert(/Victron en Bluetooth/.test(HT)); ok('l\'aide intégrée affiche la rubrique « Victron en Bluetooth (énergie sans Cerbo) »'); await P.context().close();
+  await P.evaluate(() => openHelp()); await pause(800); const HT = await P.evaluate(() => document.getElementById('v-help').innerText); assert(/Victron Energy en Bluetooth/.test(HT)); ok('l\'aide intégrée affiche la rubrique « Victron en Bluetooth (énergie sans Cerbo) »'); await P.context().close();
   P = await mk(real, FAKE, { width: 1440, height: 900 }, { theme: 'day' }); await P.evaluate(([K, M]) => { const c = VBLE.V(); [['Shunt service', M.svc, K.svc, 'svc', 'Servitude'], ['Shunt démarrage', M.start, K.start, 'start', 'Démarrage'], ['Propulseur d\'étrave', M.bow, K.bow, 'bow', 'Propulseur'], ['MPPT bimini', M.sol, K.sol, 'sol', 'MPPT']].forEach(([name, addr, key, role, el], i) => c.devs.push({ id: 'w' + i, name, addr, key, role, el, src: '' })); saveCfg() }, [KS, MAC]);
   await openV(P); await P.click('#vbOn'); await pause(500);
   await fire(P, MAC.svc, ad(KS.svc, 0xA389, 2, 500, bm({ tr: 600, v: 12.84, i: -7.3, ah: -57.2, soc: 81.5 })), -61); await fire(P, MAC.start, ad(KS.start, 0xA389, 2, 501, bm({ tr: null, v: 12.61, i: 0.2, ah: -3, soc: 97 })), -66); await fire(P, MAC.bow, ad(KS.bow, 0xA389, 2, 502, bm({ tr: 120, v: 12.4, i: -42.5, ah: -9.5, soc: 78 })), -70); await fire(P, MAC.sol, ad(KS.sol, 0xA042, 1, 503, sol({ state: 5, v: 13.65, i: 3.2, y: 1200, w: 45 })), -72); await pause(400);
