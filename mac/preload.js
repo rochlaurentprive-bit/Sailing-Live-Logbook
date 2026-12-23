@@ -9,6 +9,12 @@ contextBridge.exposeInMainWorld('carnetMac', {
   send: text => ipcRenderer.invoke('boat:send', text),   // lignes RAW terminées par CRLF ; rejet si invalide / liaison fermée / débit dépassé
   keepAwake: on => ipcRenderer.invoke('boat:awake', !!on),
   http: host => ipcRenderer.invoke('boat:http', host),
+  mbt: {
+    pick: () => ipcRenderer.invoke('mbt:pick'),
+    stat: id => ipcRenderer.invoke('mbt:stat', id),
+    read: (id, offset, length) => ipcRenderer.invoke('mbt:read', id, offset, length),
+    release: id => ipcRenderer.invoke('mbt:release', id)
+  },
   on: (ev, fn) => { (subs[ev] = subs[ev] || []).push(fn); },
   off: () => { for (const k in subs) subs[k] = []; }
 });
