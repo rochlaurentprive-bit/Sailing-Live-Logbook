@@ -2305,7 +2305,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="sga"><button type="button" class="b sec" id="sgCopy">Copier le texte</button><button type="button" class="b sec" id="sgClear">Effacer le brouillon</button></div>
     </div>
   </div>
-  <div class="sgf"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener">Soutenir le projet</a><div class="mut" id="sgVer" data-notr></div></div>
+  <div class="sgf"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener">Soutenir le projet</a><a id="privLink" href="https://norohe.com/privacy-app" target="_blank" rel="noopener">Confidentialité</a><div class="mut" id="sgVer" data-notr></div></div>
 </section>
 
 <section id="v-notes">
@@ -4971,7 +4971,7 @@ Inclure identité, équipage et documents dans la sauvegarde (fichier JSON non c
 Décoché par défaut. Si tu coches, le fichier de sauvegarde contiendra des numéros de pièces d’identité et des images de documents : garde-le en lieu sûr.|Standaard uitgevinkt. Als je het aanvinkt, bevat het back-upbestand identiteitsbewijsnummers en documentafbeeldingen: bewaar het op een veilige plaats.|Unticked by default. If you tick it, the backup file will contain ID document numbers and document images: keep it somewhere safe.|Standardmäßig aus. Wenn du es aktivierst, enthält die Sicherungsdatei Ausweisnummern und Dokumentbilder: bewahre sie sicher auf.|Desmarcado por defecto. Si lo marcas, el archivo de copia contendrá números de documentos de identidad e imágenes de documentos: guárdalo en un lugar seguro.
 Cette sauvegarde inclura identité, équipage et documents.|Deze back-up bevat identiteit, bemanning en documenten.|This backup will include identity, crew and documents.|Diese Sicherung enthält Identität, Crew und Dokumente.|Esta copia incluirá identidad, tripulación y documentos.
 Identité, équipage et documents : non inclus (case « Inclure… » dans Identité du bateau et équipage).|Identiteit, bemanning en documenten: niet inbegrepen (vakje “Opnemen…” bij Bootidentiteit en bemanning).|Identity, crew and documents: not included (“Include…” box in Boat identity and crew).|Identität, Crew und Dokumente: nicht enthalten (Kästchen „Aufnehmen…“ unter Bootsidentität und Crew).|Identidad, tripulación y documentos: no incluidos (casilla «Incluir…» en Identidad del barco y tripulación).
-ex. Amazone|bv. Amazone|e.g. Amazone|z. B. Amazone|p. ej. Amazone
+ex. Alizé|bv. Alizé|e.g. Alizé|z. B. Alizé|p. ej. Alizé
 ex. OT1234|bv. OT1234|e.g. OT1234|z. B. OT1234|p. ej. OT1234
 ex. 205123456|bv. 205123456|e.g. 205123456|z. B. 205123456|p. ej. 205123456
 ex. Belgique|bv. België|e.g. Belgium|z. B. Belgien|p. ej. Bélgica
@@ -7136,6 +7136,7 @@ périmé|verouderd|outdated|veraltet|caducado
 données|gegevens|data|Daten|datos
 pression disponible seulement avec la source Open-Meteo|luchtdruk alleen beschikbaar met de bron Open-Meteo|pressure available only with the Open-Meteo source|Luftdruck nur mit der Quelle Open-Meteo verfügbar|presión disponible solo con la fuente Open-Meteo
 Signaler un problème ou proposer une idée|Een probleem melden of een idee voorstellen|Report a problem or suggest an idea|Ein Problem melden oder eine Idee vorschlagen|Informar de un problema o proponer una idea
+Confidentialité|Privacy|Privacy|Datenschutz|Privacidad
 Soutenir le projet|Het project steunen|Support the project|Das Projekt unterstützen|Apoyar el proyecto
 Un problème, une idée, une question ? Le message est privé : seul l'auteur le lit.|Een probleem, een idee, een vraag? Het bericht is privé: alleen de auteur leest het.|A problem, an idea, a question? The message is private: only the author reads it.|Ein Problem, eine Idee, eine Frage? Die Nachricht ist privat: Nur der Autor liest sie.|¿Un problema, una idea, una pregunta? El mensaje es privado: solo lo lee el autor.
 De quoi s'agit-il ?|Waar gaat het over?|What is it about?|Worum geht es?|¿De qué se trata?
@@ -10209,6 +10210,13 @@ function feedbackCtx(){
 function feedbackUrl(kind,text,withCtx){
   return 'https://norohe.com/feedback?kind='+(kind||'bug')+'&lang='+encodeURIComponent(I18N.lang)+(withCtx===false?'':'&ctx='+encodeURIComponent(feedbackCtx()))+(text?'#m='+encodeURIComponent(text.toWellFormed?text.toWellFormed():text):'');
 }
+/* « Confidentialité » : la page du site, dans la langue de l'appli (aussi dans la version Google Play). */
+(function(){
+  const a=document.getElementById('privLink');if(!a)return;
+  const set=()=>{a.href='https://norohe.com/privacy-app?lang='+encodeURIComponent(I18N.lang)};
+  ['pointerdown','click','auxclick','contextmenu','focus'].forEach(e=>a.addEventListener(e,set));
+  window.addEventListener('langchange',set);window.addEventListener('load',set);
+})();
 /* « Soutenir le projet » : un lien discret, jamais de fenêtre ni de rappel. */
 (function(){
   const a=document.getElementById('supLink');if(!a)return;
@@ -23805,7 +23813,7 @@ const IDENT=(()=>{
   const migrate=async dir=>{if(!CRY.unlocked())throw new Error('verrouillé');await sync();await persist()};
   /* [clé, libellé, groupe, type, aide] ; name, mmsi, loa, draft partagent la valeur déjà saisie ailleurs dans l'appli */
   const F=[
-   ['name','Nom du bateau','id','t','ex. Amazone'],['call','Indicatif radio','id','t','ex. OT1234'],['mmsi','MMSI (9 chiffres)','id','n','ex. 205123456'],
+   ['name','Nom du bateau','id','t','ex. Alizé'],['call','Indicatif radio','id','t','ex. OT1234'],['mmsi','MMSI (9 chiffres)','id','n','ex. 205123456'],
    ['reg','Immatriculation / numéro d\u2019enregistrement','id','t',''],['flag','Pavillon','id','t','ex. Belgique'],['port','Port d\u2019attache','id','t',''],['hin','Numéro de coque (HIN / CIN)','id','t',''],
    ['type','Type de bateau','bt','s','sail,motor'],['loa','Longueur hors tout (m)','bt','d',''],['beam','Largeur (m)','bt','d',''],['draft','Tirant d\u2019eau (m)','bt','d',''],['air','Tirant d\u2019air (m)','bt','d',''],
    ['hull','Couleur de la coque','bt','t','ex. bleu'],['deck','Couleur du pont / de la cabine','bt','t','ex. blanc'],['marks','Signes distinctifs','bt','t','ex. bande rouge, bimini bleu'],['engine','Moteur','bt','t','ex. Volvo 29 ch'],
@@ -25840,7 +25848,7 @@ HELP.push([["Radar Raymarine Quantum (Doppler)","Raymarine Quantum-radar (Dopple
 #v-sugg #sgSend{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;border-radius:16px;background:var(--acc);color:var(--on-acc);text-decoration:none;font-weight:700}
 #v-sugg #sgMsg:empty{display:none}
 #v-sugg .sga{display:flex;flex-wrap:wrap;gap:8px}#v-sugg .sga .b{flex:1 1 180px;min-height:44px}
-#v-sugg .sgf{text-align:center;margin:14px 0 0}#v-sugg #supLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline}
+#v-sugg .sgf{text-align:center;margin:14px 0 0}#v-sugg #supLink,#v-sugg #privLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline}
 #v-sugg .sgf .mut{font-size:12px}
 #v-sugg .sgl,#v-sugg .sgr{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media(min-width:1000px){
