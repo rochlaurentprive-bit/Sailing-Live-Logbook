@@ -1,8 +1,10 @@
-name: Construire l'appli Mac (Apple Silicon M1/M2/M3)
+name: Construire l'appli Mac (puce Apple et Intel)
 
-# Lancement : Actions > « Construire l'appli Mac » > Run workflow, ou pousser un tag vX.Y.
-# Produit : NOROHE_Mac_arm64_v<version>.dmg et .zip (signature ad hoc, sans compte Apple Developer).
+# Lancement : Actions > « Construire l'appli Mac (puce Apple et Intel) » > Run workflow, ou pousser un tag vX.Y.
+# Produit quatre fichiers : NOROHE_Mac_arm64_v<version>.dmg/.zip (puce Apple M1 et suivants) et NOROHE_Mac_intel_v<version>.dmg/.zip (Mac Intel).
+# Signature ad hoc, sans compte Apple Developer. Mêmes étapes que « bash mac/build-local.sh --package » sur un Mac.
 # Si la version GitHub vX.Y existe déjà (workflow « Publier les 2 packages »), les fichiers Mac y sont ajoutés.
+# Machine : macos-15 (puce Apple). L'ancienne « macos-14 » a été retirée par GitHub le 2 novembre 2026 : les exécutions étaient annulées dès le départ.
 on:
   workflow_dispatch:
   push:
@@ -13,7 +15,8 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-14   # Apple Silicon (arm64)
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -32,43 +35,66 @@ jobs:
           mkdir -p mac/build && cp icone-512.png mac/build/icon.png
           cd mac && npm version "${{ steps.v.outputs.ver }}" --no-git-tag-version --allow-same-version && npm install
 
-      - name: Construire l'application (arm64)
+      - name: Construire l'application pour puce Apple (arm64)
         working-directory: mac
         run: npx electron-builder --mac dir --arm64 --publish never
 
-      - name: Signature ad hoc (obligatoire sur Apple Silicon)
+      - name: Construire l'application pour Mac Intel (x64)
+        working-directory: mac
+        run: npx electron-builder --mac dir --x64 --publish never
+
+      - name: Signature ad hoc, contrôle de l'architecture, .zip et .dmg
+        working-directory: mac
+        run: |
+          set -euo pipefail
+          VER="${{ steps.v.outputs.ver }}"
+          ARM="$(ls -d dist/mac-arm64/*.app | head -1)"
+          X64="$(ls -d dist/mac/*.app | head -1)"
+          for PAIR in "arm64|arm64|$ARM" "intel|x86_64|$X64"; do
+            NAME="${PAIR%%|*}"; REST="${PAIR#*|}"; WANT="${REST%%|*}"; APP="${REST#*|}"
+            codesign --force --deep --sign - "$APP"
+            codesign --verify --deep --strict "$APP"
+            # chaque paquet doit contenir le programme de sa famille de Mac, et seulement celui-là
+            BIN="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
+            GOT="$(lipo -archs "$BIN")"
+            echo "$NAME : $GOT"
+            [ "$GOT" = "$WANT" ] || { echo "::error::Le paquet $NAME contient « $GOT » au lieu de « $WANT »"; exit 1; }
+            ditto -c -k --keepParent "$APP" "../NOROHE_Mac_${NAME}_v$VER.zip"
+            rm -rf dmgroot && mkdir dmgroot && cp -R "$APP" dmgroot/ && ln -s /Applications dmgroot/Applications
+            hdiutil create -volname "NOROHE" -srcfolder dmgroot -ov -format UDZO "../NOROHE_Mac_${NAME}_v$VER.dmg"
+            rm -rf dmgroot
+          done
+          ls -lh ../NOROHE_Mac_*
+
+      - name: Démarrage de la version puce Apple (contrôle rapide)
         working-directory: mac
         run: |
           APP="$(ls -d dist/mac-arm64/*.app | head -1)"
-          codesign --force --deep --sign - "$APP"
-          codesign --verify --deep --strict "$APP"
-          echo "APP=$APP" >> "$GITHUB_ENV"
-
-      - name: Créer le .zip et le .dmg
-        working-directory: mac
-        run: |
-          VER="${{ steps.v.outputs.ver }}"
-          ditto -c -k --keepParent "$APP" "../NOROHE_Mac_arm64_v$VER.zip"
-          rm -rf dmgroot && mkdir dmgroot && cp -R "$APP" dmgroot/ && ln -s /Applications dmgroot/Applications
-          hdiutil create -volname "NOROHE" -srcfolder dmgroot -ov -format UDZO "../NOROHE_Mac_arm64_v$VER.dmg"
+          BIN="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
+          "$BIN" & PID=$!
+          sleep 12
+          if kill -0 "$PID" 2>/dev/null; then echo "L'application est restée ouverte 12 secondes"; kill "$PID" || true; else echo "::warning::L'application s'est fermée avant 12 secondes (sans écran sur cette machine, ce contrôle n'est qu'indicatif)"; fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}
+          name: NOROHE_Mac_v${{ steps.v.outputs.ver }}
           path: |
             NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.dmg
             NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.zip
+            NOROHE_Mac_intel_v${{ steps.v.outputs.ver }}.dmg
+            NOROHE_Mac_intel_v${{ steps.v.outputs.ver }}.zip
+          if-no-files-found: error
 
       - name: Ajouter à la version GitHub (si elle existe)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v${{ steps.v.outputs.ver }}"
+          VER="${{ steps.v.outputs.ver }}"; TAG="v$VER"
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
             if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.dmg NOROHE_Mac_arm64_v${{ steps.v.outputs.ver }}.zip --clobber
+              gh release upload "$TAG" "NOROHE_Mac_arm64_v$VER.dmg" "NOROHE_Mac_arm64_v$VER.zip" "NOROHE_Mac_intel_v$VER.dmg" "NOROHE_Mac_intel_v$VER.zip" --clobber
               echo "Fichiers Mac ajoutés à $TAG"; exit 0
             fi
             echo "Version $TAG pas encore publiée, nouvel essai dans 60 s…"; sleep 60
           done
-          echo "::notice::Pas de version GitHub $TAG : télécharger le DMG dans les artefacts de cette exécution."
+          echo "::notice::Pas de version GitHub $TAG : télécharger les fichiers dans les artefacts de cette exécution."
