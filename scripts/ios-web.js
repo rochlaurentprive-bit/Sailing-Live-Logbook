@@ -23,8 +23,7 @@ const MARKS = [
   'ne sont disponibles que dans l',
   'autorise-la dans les réglages Android',
   'Garder l\'écran allumé (Android)',
-  'Appli Android ou Mac requise',
-  'appli Android ou Mac requise',
+  'ou Mac requise',
   'Test complet : appli Android requise',
   'YDWG-02 direct (appli Android)',
 ];
