@@ -17,7 +17,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
     await c.addInitScript(cf => { if (!sessionStorage.getItem('i')) { sessionStorage.setItem('i', '1'); localStorage.setItem('cfg', JSON.stringify(cf)); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); } }, Object.assign({}, CFG, extra || {}));
     const P = await c.newPage(); P.errs = []; P.on('pageerror', e => P.errs.push(e.message));
-    await P.route(/openstreetmap|openseamap|emodnet|cartocdn|arcgisonline|bund\.de|rijkswaterstaat|afdelingkust/, r => { tileReq++; if (process.env.TILES && !/openseamap|emodnet/.test(r.request().url())) return r.fulfill({ contentType: 'image/png', body: fs.readFileSync(process.env.TILES) }); r.abort(); });   // par défaut aucun réseau : l'appli doit fonctionner sans fond de carte (TILES=fichier.png : tuile factice pour juger le contraste sur fond clair / sombre)
+    await P.route(/openstreetmap|openseamap|emodnet|bund\.de|rijkswaterstaat|afdelingkust/, r => { tileReq++; if (process.env.TILES && !/openseamap|emodnet/.test(r.request().url())) return r.fulfill({ contentType: 'image/png', body: fs.readFileSync(process.env.TILES) }); r.abort(); });   // par défaut aucun réseau : l'appli doit fonctionner sans fond de carte (TILES=fichier.png : tuile factice pour juger le contraste sur fond clair / sombre)
     await P.goto(U); await pause(2200);
     await P.evaluate(t => { document.documentElement.dataset.theme = t; clearInterval(simT); simT = null; set('hdg', 90); set('cog', 90); set('sog', 0.1); set('twd', 90); set('tws', 12); set('twa', 0); set('depth', 6); set('lat', 47.5); set('lon', -3.1); }, theme || 'night');
     return P;
