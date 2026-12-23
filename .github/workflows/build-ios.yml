@@ -1,7 +1,7 @@
 name: Compiler l'appli iOS (test)
 
-# Compilation pour le simulateur iOS, sans signature : vérifie que le plugin Swift BoatLink compile.
-# Ne touche ni à build-apk.yml ni au noyau de l'appli. Déclenchement manuel, ou si les fichiers iOS changent.
+# Compilation pour le simulateur iOS, sans compte Apple : vérifie que le plugin Swift compile et fournit l'appli à essayer.
+# Ne touche ni à build-apk.yml ni au noyau de l'appli. Se lance à chaque envoi qui touche aux fichiers iOS ou à l'appli, ou à la main (une fois le fichier sur main).
 on:
   workflow_dispatch:
   push:
@@ -10,6 +10,7 @@ on:
       - 'scripts/patch-ios.js'
       - 'scripts/add-ios-files.rb'
       - 'scripts/ios-web.js'
+      - 'www/**'
       - '.github/workflows/build-ios.yml'
 
 jobs:
@@ -46,14 +47,32 @@ jobs:
       - name: Adapter la copie de l'appli à iOS
         run: node scripts/ios-web.js
 
+      # Simulateur des Mac à puce Apple (arm64), signature locale « ad hoc » : aucun compte Apple nécessaire.
       - name: Compiler pour le simulateur
         working-directory: ios/App
         run: |
-          if [ -d App.xcworkspace ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
-          xcodebuild $TARGET -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tee xcodebuild.log | tail -40
-          test ${PIPESTATUS[0]} -eq 0
+          set -o pipefail
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- \
+            build | tee xcodebuild.log | tail -40
+
+      - name: Préparer l'appli à télécharger
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          test -d "$APP"
+          lipo -archs "$APP/App" | grep -q arm64
+          mkdir -p "$RUNNER_TEMP/out"
+          cp -R "$APP" "$RUNNER_TEMP/out/NOROHE.app"
+          # « ditto » conserve les droits d'exécution et les liens, que l'envoi d'un dossier à GitHub perdrait
+          (cd "$RUNNER_TEMP/out" && ditto -c -k --keepParent NOROHE.app NOROHE-app.zip)
+
+      - name: Appli pour le simulateur (à télécharger)
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOROHE-simulateur-ios
+          path: ${{ runner.temp }}/out/NOROHE-app.zip
+          if-no-files-found: error
 
       - name: Journal de compilation
         if: always()
