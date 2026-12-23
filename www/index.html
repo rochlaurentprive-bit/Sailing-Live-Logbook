@@ -470,6 +470,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief .dkc[data-ill=dep] .ill,.lk-relief .tile[data-ill=dep] .ill{left:0;right:0;bottom:0;height:20px;opacity:.9;border-radius:0 0 18px 18px;overflow:hidden}
 /* carte : boutons en verre dépoli */
 .lk-relief canvas#map{border-color:var(--rl-bd);box-shadow:var(--rl-sh),inset 0 1px 0 rgba(255,255,255,.12)}
+/* 40.2-r : crédits des fonds de carte, toujours visibles en bas de la carte (licences OpenStreetMap, CARTO, Esri…) */
+#mapAttr{position:absolute;right:6px;top:0;max-width:calc(100% - 12px);z-index:5;box-sizing:border-box;padding:1px 7px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--tx);font:10px/1.35 system-ui;text-align:right}
+#mapAttr:empty{display:none}
+#mapAttr a{color:inherit;text-decoration:underline}
 .lk-relief #mapStage{border-radius:20px!important;box-shadow:var(--rl-sh);border:1px solid var(--rl-bd)}
 .lk-relief #mapStage canvas#map{border:0;box-shadow:none;border-radius:20px}
 .lk-relief #mapStage>div .b.sec,.lk-relief #mapName,.lk-relief #fxMini{background:var(--dock);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--rl-nav-bd);color:var(--tx);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -543,6 +547,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #btnRec{margin:6px 0 0;padding:0 6px;min-height:52px;height:52px;font-size:14px;border-radius:16px;line-height:1.15}
  .lk-relief #recInfo{margin:3px 0 0;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .lk-relief .lvmore{display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;height:52px;margin:6px 0 0;padding:0;border-radius:16px;border:1px solid var(--rl-bd);background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));color:var(--tx);box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in);font:600 12px/1.1 system-ui;text-align:center;flex-direction:column;cursor:pointer}
+ /* 40.2-r : écrans hauts, la hauteur libre autour du cadran est répartie (ruban, boutons, marges) ; valeurs calculées par lvFit */
+ .lk-relief #v-live .dialbox>#dialDots{margin-top:var(--gpx,0px)}
+ .lk-relief #v-live .dialbox>#mobBtn,.lk-relief #v-live .dialbox>#btnRec,.lk-relief #v-live .dialbox>.lvmore{height:calc(52px + var(--mbx,0px));min-height:calc(52px + var(--mbx,0px));margin-top:calc(6px + var(--gpx,0px))}
  .lk-relief #lvDown{font-size:12px}.lk-relief #lvDown span{font-size:18px;line-height:1}
  .lk-relief #tiles{padding-top:8px}
  .lk-relief #liveMore{padding:4px 0 8px}
@@ -603,7 +610,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief #v-map #mapStage canvas#map{height:100%!important;min-height:0}
 .lk-relief #mapBtns{position:absolute;right:8px;top:8px;z-index:4;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,44px);grid-auto-columns:44px;gap:4px}
 .lk-relief #mapStage #mapBtns>.b{width:44px!important;min-height:44px;height:44px;padding:0!important;font-size:17px!important;display:flex;align-items:center;justify-content:center;border-radius:14px}
-.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
+.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:calc(var(--attrh,0px) + 36px);z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
 .lk-relief #mapOv::before{content:"";order:5;flex:1 1 0;min-height:0}
 .lk-relief #mapOv>*{pointer-events:auto;flex:none;min-width:0}
 .lk-relief #mapOv [hidden]{display:none!important}
@@ -2141,6 +2148,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 
 <section id="v-map">
   <div id="mapStage" style="position:relative;overflow:hidden;border-radius:12px">
+    <div id="mapAttr" data-notr></div>
     <div id="mapTilt" style="position:relative"><canvas id="map"></canvas>
     <canvas id="mapFx" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:12px"></canvas></div>
     <div id="map3dFog"></div><div id="map3dBoat"></div>
@@ -3663,6 +3671,8 @@ Aucun départ calculable (hors de l'horizon des prévisions).|Geen vertrek te be
 Départ conseillé : {1}|Aanbevolen vertrek: {1}|Recommended departure: {1}|Empfohlene Abfahrt: {1}|Salida recomendada: {1}
 vagues max|max. golven|max waves|max. Wellen|olas máx.
 {1} de nuit|{1} 's nachts|{1} at night|{1} bei Nacht|{1} de noche
+évité|vermeden|avoided|gemieden|evitado
+{1}, {2} requêtes manquantes|{1}, {2} ontbrekende verzoeken|{1}, {2} missing requests|{1}, {2} fehlende Anfragen|{1}, {2} solicitudes sin respuesta
 Critère|Criterium|Criterion|Kriterium|Criterio
 prévisions majorées de {1} %|voorspellingen met {1} % verhoogd|forecasts increased by {1} %|Vorhersagen um {1} % erhöht|previsiones aumentadas un {1} %
 ⭐ conseillé|⭐ aanbevolen|⭐ recommended|⭐ empfohlen|⭐ recomendada
@@ -8539,7 +8549,10 @@ const hsh=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.flo
 /* État de mer : houle/vagues Windy (ou démo) à la position du bateau */
 const SEA={raw:null,lat:0,lon:0,at:0,busy:false,err:'',trains:[],lbl:'',src:'',off:0};
 const CARD8=['N','NE','E','SE','S','SO','O','NO'];
-const card=d=>CARD8[Math.round(((d%360)+360)%360/45)%8];
+const CARDL={en:['N','NE','E','SE','S','SW','W','NW'],nl:['N','NO','O','ZO','Z','ZW','W','NW'],de:['N','NO','O','SO','S','SW','W','NW'],es:CARD8};
+// en nl/de, « O » et « SO » désignent l'est : le caractère invisible évite qu'ils soient retraduits comme l'ouest français
+const card=d=>{const L=I18N.lang,c=(CARDL[L]||CARD8)[Math.round(((d%360)+360)%360/45)%8];return(L==='nl'||L==='de')&&/^(O|SO|NO)$/.test(c)?c+'\u2060':c};
+const WEST=()=>I18N.lang==='fr'||I18N.lang==='es'?'O':'W';
 function seaPick(){
   const tn=[];let lbl='';
   if(SEA.src==='demo'){
@@ -8830,7 +8843,7 @@ function mkAtt3D(root,opts){
         for(let c=0;c<360;c+=10){
           const rel=c-hdg0,big=c%30===0,q1=P3(R,rel),q2=P3(R-(big?.7:.35),rel);
           g.strokeStyle=c===0?'#ff5a4d':`rgba(${tx[0]},${tx[1]},${tx[2]},${big?.7:.38})`;g.lineWidth=big?lw*1.5:lw;g.beginPath();g.moveTo(q1[0],q1[1]);g.lineTo(q2[0],q2[1]);g.stroke();
-          if(big){const lab=c%90===0?['N','E','S','O'][c/90]:String(c).padStart(3,'0'),q=P3(R+(c%90===0?1.0:.95),rel);
+          if(big){const lab=c%90===0?card(c):String(c).padStart(3,'0'),q=P3(R+(c%90===0?1.0:.95),rel);
             txt(lab,q,c%90===0?.95:.6,c===0?'#ff5a4d':txc,c%90===0)}
         }
         // repère d'étrave et cap
@@ -9263,6 +9276,19 @@ window.DASH=DASH;
   const k=document.createElement('div');k.id='dashKeys';k.className='dkg hide';k.setAttribute('data-notr','');$('#dialLegend').after(k);
   const mq=matchMedia('(min-width:1000px)'),place=()=>{try{const wide=mq.matches&&document.documentElement.classList.contains('lk-relief'),t=$('#tiles');if(wide&&t&&t.parentNode)t.parentNode.insertBefore(k,t);else $('#dialLegend').after(k)}catch(e){}};place();try{mq.addEventListener('change',place)}catch(e){}window.dashPlace=place;
   DASH.renderBar();DASH.renderKeys();DASH.renderCfg();GOX.push(v=>{if(v==='set')DASH.renderCfg()})})();
+/* 40.2-r : Direct sur téléphone haut — la hauteur que le cadran (limité par la largeur) laisse libre est répartie entre le ruban de cap, les boutons et les marges.
+   Calcul sur la hauteur « naturelle » (rangée du cadran + ce qui a déjà été distribué) : stable, sans boucle de redimensionnement. */
+function lvFit(){
+  const box=$('#v-live .dialbox'),svg=$('#dialStage');if(!box||!svg||!box.clientWidth||!svg.clientHeight)return;
+  const px=n=>parseFloat(box.style.getPropertyValue(n))||0,tape=$('#dialTop'),hasTape=!!(tape&&tape.offsetHeight&&$('#tape'));
+  let tp=0,mb=0,gp=0;
+  if(matchMedia('(max-width:560px) and (min-height:760px)').matches&&document.documentElement.classList.contains('lk-relief')){
+    const cs=getComputedStyle(box),w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const free=svg.clientHeight+(hasTape?px('--tpx'):0)+px('--mbx')+2*px('--gpx')-w*316/380-8;
+    if(free>16){tp=hasTape?Math.round(Math.min(30,free*.25)):0;mb=Math.round(Math.min(32,free*.25));gp=Math.round(Math.min(30,free*.2))}}
+  [['--tpx',tp],['--mbx',mb],['--gpx',gp]].forEach(([n,v])=>{if(Math.abs(px(n)-v)>1||(!v&&px(n)))box.style.setProperty(n,v+'px')});
+}
+try{let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;lvFit()})};const o=new ResizeObserver(later);o.observe($('#dialStage'));o.observe($('#dialTop'));addEventListener('resize',later)}catch(e){}
 /* L1 : cartes — éléments flottants regroupés dans #mapOv (pastilles #mapTL en haut, panneaux dessous, AIS / info en bas) */
 (()=>{const ov=$('#mapOv'),tl=$('#mapTL'),ai=$('#aisInfo');if(!ov||!tl)return;
   ['mobBar','selCard','fxCard','offCard'].forEach(id=>{const e=$('#'+id);if(e)ov.insertBefore(e,ai)});
@@ -9377,7 +9403,7 @@ const boatSvg=r=>`<svg viewBox="0 0 46 46"><g transform="rotate(${r||0} 23 31)" 
 function logViz(id,d,x){
   const has=v=>v!=null;
   switch(id){
-    case'pos':return has(d.lat)&&has(d.lon)?`<div class="lv w2"><small>Position</small><div class="pos">${dm(d.lat,'N','S',2)}<br>${dm(d.lon,'E','O',3)}</div></div>`:'';
+    case'pos':return has(d.lat)&&has(d.lon)?`<div class="lv w2"><small>Position</small><div class="pos">${dm(d.lat,'N','S',2)}<br>${dm(d.lon,'E',WEST(),3)}</div></div>`:'';
     case'cog':return has(d.cog)?`<div class="lv" title="${esc(tr('Déclinaison')+' '+(d.dec!=null?hrFmtD(d.dec):'--'))}">${cogSvg(aRef(d.cog,{dec:d.dec}).n)}<small>Cap fond</small><b>${aN(d.cog,{dec:d.dec})}<i>${aS(d.cog,{dec:d.dec})}</i></b>${has(d.hdg)?`<small>${esc(tr('Cap'))} ${d.hr?aT(d.hdg,{dec:d.dec,hdg:d.hr==='Mu'}):esc(Math.round(d.hdg)+'° ('+tr('référence inconnue')+')')}</small>`:''}</div>`:'';
     case'sog':return has(d.sog)?vz('Vitesse fond',num(d.sog),'nds',d.sog/x.sog*100):'';
     case'stw':return has(d.stw)?vz('Vitesse surface',num(d.stw),'nds',d.stw/x.sog*100,'var(--wind)'):'';
@@ -9798,6 +9824,17 @@ function fitView(W,H){
   let z=14;for(;z>3;z--){if(wx(r,z)-wx(l,z)<W*0.8&&wy(a,z)-wy(b,z)<H*0.8)break}
   MV={lat:(a+b)/2,lon:(l+r)/2,z,auto:true};
 }
+const OSM_CR='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+const MAPCR={osm:[OSM_CR],voy:[OSM_CR,'© CARTO'],esri:['Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community'],
+  depth:['EMODnet Bathymetry'],iso:['EMODnet Bathymetry'],enc_nl:['© Rijkswaterstaat'],enc_be:['© Agentschap MDK (Afdeling Kust)'],enc_de:['© WSV'],sea:['© OpenSeaMap',OSM_CR]};
+function mapAttr(layers,H){   // suit les couches actives ; renvoie la hauteur prise en bas de la carte
+  const a=$('#mapAttr');if(!a)return 0;
+  const html=[...new Set(layers.flatMap(l=>MAPCR[l]||[]))].join(' · ');
+  if(a._h!==html){a._h=html;a.innerHTML=html}
+  const h=a.offsetHeight,st=$('#mapStage');
+  a.style.top=Math.max(0,Math.min(st.clientHeight,H)-h-3)+'px';st.style.setProperty('--attrh',h+'px');
+  return h?h+3:0;
+}
 function renderMap(){
   const c=$('#map'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
@@ -9817,6 +9854,7 @@ function renderMap(){
   for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}
   // fonds de carte
   const base=$('#mapBase').value,layers=[];if(base!=='none')layers.push(base);if($('#mapDepth').checked)layers.push('depth');if(encL())layers.push(encL());if($('#mapIso').checked&&(ISO.span>2.5||!ISO.segs))layers.push('iso');if($('#mapSea').checked)layers.push('sea');
+  const crH=mapAttr(layers,H);
   const tz=Math.min(z,Math.max(...layers.map(l=>MAPSRC[l].max),0)),sc=2**(z-tz),n=2**tz;
   for(const layer of layers){
     if(window.ANCMAP&&ANCMAP.skip(layer,z))continue;
@@ -9864,8 +9902,11 @@ function renderMap(){
   if(!ancOn){
   const mPx=156543.03*Math.cos(MV.lat*D2R)/2**z, nmPx=1852/mPx, nice=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500];
   let nm=nice[0];for(const v of nice)if(v*nmPx<=120)nm=v;
-  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;g.shadowColor='#000';g.shadowBlur=3;
-  g.beginPath();g.moveTo(12,H-24);g.lineTo(12+nm*nmPx,H-24);g.stroke();g.font='12px system-ui';g.fillText(nm+' NM',12,H-30);g.shadowBlur=0;
+  const sy=H-Math.max(24,crH+10);g.font='600 12px system-ui';
+  g.fillStyle=cs.getPropertyValue('--card').trim()||'#fff';g.strokeStyle=cs.getPropertyValue('--line').trim()||'#888';g.lineWidth=1;
+  g.beginPath();const bw=Math.max(nm*nmPx,g.measureText(nm+' NM').width)+12,by=sy-20;g.roundRect?g.roundRect(6,by,bw,27,7):g.rect(6,by,bw,27);g.fill();g.stroke();
+  g.strokeStyle=g.fillStyle=cs.getPropertyValue('--tx').trim()||'#000';g.lineWidth=3;
+  g.beginPath();g.moveTo(12,sy);g.lineTo(12+nm*nmPx,sy);g.stroke();g.fillText(nm+' NM',12,sy-6);
   }
   if(window.ANCMAP&&ANCMAP.post)ANCMAP.post(g,W,H);   // vue 3D du mouillage : repeint tout le canevas en perspective
   const msg=[];
@@ -13483,7 +13524,7 @@ const rtThr=()=>Math.max(+cfg.minDepth||0,(cfg.draft!=null&&+cfg.draft>0?+cfg.dr
 const RTM={state:'idle',cell:0,thr:0,land:'wms'};   // état affiché sous la case « Éviter… »
 function rtMaskUi(){
   const e=$('#rtMaskSt');if(!e)return;
-  e.textContent=RTM.state==='ok'?tr('Profondeurs chargées pour la zone')+` (≈ ${RTM.cell.toFixed(1)} NM, < ${RTM.thr.toFixed(1)} m évité)`:RTM.state==='none'?tr('Profondeurs indisponibles : routage sans évitement'):RTM.state==='off'?tr('Évitement désactivé'):tr('Les profondeurs seront chargées au calcul (EMODnet, ou hors ligne si téléchargées).');
+  e.textContent=RTM.state==='ok'?tr('Profondeurs chargées pour la zone')+` (≈ ${RTM.cell.toFixed(1)} NM, < ${RTM.thr.toFixed(1)} m ${tr('évité')})`:RTM.state==='none'?tr('Profondeurs indisponibles : routage sans évitement'):RTM.state==='off'?tr('Évitement désactivé'):tr('Les profondeurs seront chargées au calcul (EMODnet, ou hors ligne si téléchargées).');
   if(RTM.state==='ok'&&RTM.land!=='wms')e.textContent+=' · '+tr(LAND_MSG)+(RTM.land==='heur'?' · '+tr('Repli prudent actif : les zones négatives isolées de la mer ouverte sont traitées comme terre.'):'');
   e.style.color=RTM.state==='none'||(RTM.state==='ok'&&RTM.land!=='wms')?'var(--warn)':'';
 }
@@ -16456,7 +16497,7 @@ F('tape','nav','Ruban de cap',[4,1],[6,1],'hdg',{accepts:m=>m.circ==='n',mk(host
     cur=cur==null?v:cur+dA(v,cur)*(reduced()?1:.35);const half=Math.max(22,Math.min(60,w/12)),ppd=w/(half*2);
     const band=Math.min(26,Math.max(20,h*.36)),yb=h-8,tk=Math.max(6,Math.min(14,(yb-band-16)*.9));g.font=FONT(12,700);g.textAlign='center';g.textBaseline='middle';
     for(let a=Math.ceil((cur-half)/5)*5;a<=cur+half;a+=5){const x=w/2+(a-cur)*ppd,n=nrm(a),M=n%10===0;g.strokeStyle=P.mut;g.lineWidth=M?2:1;g.beginPath();g.moveTo(x,yb);g.lineTo(x,yb-(M?tk:tk*.62));g.stroke();
-      if(M){const t=CARD[n]||String(n/10|0).padStart(2,'0');g.fillStyle=CARD[n]?(n===0?P.bad:P.acc):P.tx;g.fillText(t,x,yb-tk-7)}}
+      if(M){const t=CARD[n]?card(n):String(n/10|0).padStart(2,'0');g.fillStyle=CARD[n]?(n===0?P.bad:P.acc):P.tx;g.fillText(t,x,yb-tk-7)}}
     g.fillStyle=P.acc;g.beginPath();g.moveTo(w/2,yb+1);g.lineTo(w/2-6,h-1);g.lineTo(w/2+6,h-1);g.closePath();g.fill();
     g.fillStyle=P.tx;g.font=FONT(Math.min(22,band*.8),700);g.fillText(String(Math.round(nrm(v))).padStart(3,'0')+S.unit(),w/2,band/2+4)},destroy(){C.destroy()}}}});
 /* rose des vents : répartition direction / force de la sortie */
@@ -17638,7 +17679,7 @@ recUI();
 
 /* Barre de compas animée au-dessus de l'anémomètre */
 (function(){
-  const top=$('#dialTop');top.innerHTML='<canvas id="tape" style="width:100%;height:50px;display:block"></canvas>';
+  const top=$('#dialTop');top.innerHTML='<canvas id="tape" style="width:100%;height:calc(50px + var(--tpx,0px));display:block"></canvas>';
   const cv=$('#tape'),CARD={fr:['N','E','S','O'],nl:['N','O','Z','W'],en:['N','E','S','W'],de:['N','O','S','W'],es:['N','E','S','O']};
   let cur=null,tgt=null,last=0,cs=null,csT=0;
   const sh=(a,b)=>((a-b+540)%360)-180;
@@ -17650,9 +17691,9 @@ recUI();
     const h0=fresh('hdg')?D.hdg:hdgNow(),h=h0==null?null:aRef(h0,{hdg:true}).n;tgt=h;   // ruban gradué dans la référence affichée (°V ou °M)
     if(h!=null){cur=cur==null?h:cur+sh(h,cur)*(1-Math.exp(-dt*6))}
     if(!cs||now-csT>1000){csT=now;const c=getComputedStyle(document.documentElement);cs={tx:c.getPropertyValue('--tx').trim()||'#111',mut:c.getPropertyValue('--mut').trim()||'#888',card:c.getPropertyValue('--card').trim()||'#fff',line:c.getPropertyValue('--line').trim()||'#ccc',acc:c.getPropertyValue('--acc').trim()||'#c60',wind:c.getPropertyValue('--wind').trim()||'#2a8',bad:c.getPropertyValue('--bad').trim()||'#d33'}}
-    const dpr=Math.min(2,devicePixelRatio||1),W=Math.max(100,cv.clientWidth),H=50;
-    if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    const dpr=Math.min(2,devicePixelRatio||1),CW=Math.max(100,cv.clientWidth),CH=cv.clientHeight||50,k=1+(CH/50-1)*.35,W=CW/k,H=CH/k;
+    if(cv.width!==Math.round(CW*dpr)||cv.height!==Math.round(CH*dpr)){cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr)}
+    const g=cv.getContext('2d');g.setTransform(dpr*k,0,0,dpr*k,0,0);g.clearRect(0,0,W,H);
     g.fillStyle=cs.card;g.strokeStyle=cs.line;g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(.5,.5,W-1,H-1,12):g.rect(.5,.5,W-1,H-1);g.fill();g.stroke();
     g.save();g.beginPath();g.rect(2,2,W-4,H-4);g.clip();
     if(cur==null){g.fillStyle=cs.mut;g.font='600 14px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('cap --',W/2,H/2);g.restore();return}
@@ -17726,7 +17767,7 @@ function mobUpd(){
   const el=Math.max(0,Math.floor((NOW()-MOB.t)/1000));
   pill.textContent='MOB '+mmss(el);$('#mobEl').textContent=mmss(el);
   const has=MOB.lat!=null;
-  $('#mobLL').textContent=has?dm(MOB.lat,'N','S',2)+'   '+dm(MOB.lon,'E','O',3):tr('Position indisponible');
+  $('#mobLL').textContent=has?dm(MOB.lat,'N','S',2)+'   '+dm(MOB.lon,'E',WEST(),3):tr('Position indisponible');
   $('#mobDec').textContent=has?MOB.lat.toFixed(5)+', '+MOB.lon.toFixed(5):'';
   $('#mobT').textContent=fmtDT(MOB.t)+(MOB.src?' · '+tr(MOB.src):'')+(MOB.stale?' ⚠':'');
   ['mobRoute','mobMap','mobCopy'].forEach(i=>$('#'+i).disabled=!has);
@@ -17743,7 +17784,7 @@ function mobUpd(){
 }
 async function mobCopy(){
   if(!MOB||MOB.lat==null)return;
-  const t=`MOB ${fmtDT(MOB.t)} — ${dm(MOB.lat,'N','S',2)} ${dm(MOB.lon,'E','O',3)} (${MOB.lat.toFixed(5)}, ${MOB.lon.toFixed(5)})`;
+  const t=`MOB ${fmtDT(MOB.t)} — ${dm(MOB.lat,'N','S',2)} ${dm(MOB.lon,'E',WEST(),3)} (${MOB.lat.toFixed(5)}, ${MOB.lon.toFixed(5)})`;
   try{await navigator.clipboard.writeText(t);$('#mobCopy').textContent=tr('Copié ✓')}catch(e){prompt(tr('Coordonnées :'),t)}
   setTimeout(()=>{$('#mobCopy').textContent=tr('Copier les coordonnées')},2000);
 }
@@ -17914,7 +17955,7 @@ function renderWindow(notes){
   $('#wRes').innerHTML=`
   <div class="card" style="border:1.5px solid var(--acc);margin-top:10px"><b>⭐ ${esc(TF('Départ conseillé : {1}',f(b.t0)))}</b>
    <div style="margin-top:4px">${tr('Arrivée')} ${f(b.end)} · ${fmtDur(b.hours*3600)} · ${tr('vent max')} ${num(b.maxW,0)} ${tr('nds')} · ${tr('vagues max')} ${num(b.maxHs)} m${b.night>0.2?' · '+TF('{1} de nuit',fmtDur(b.night*3600)):''}</div>
-   <div class="mut" style="margin-top:4px">${tr('Critère')} : ${tr(why)}${W.marge>0?' · '+TF('prévisions majorées de {1} %',Math.round(W.marge*100)):''}</div>
+   <div class="mut" style="margin-top:4px">${tr('Critère')}${I18N.lang==='fr'?' : ':': '}${tr(why)}${W.marge>0?' · '+TF('prévisions majorées de {1} %',Math.round(W.marge*100)):''}</div>
    <button class="b" id="wUse" style="margin-top:8px;width:100%">Calculer le routage avec ce départ</button></div>
   <div class="scroll" style="margin-top:10px"><table class="wt"><tr><th>Départ</th><th>Durée</th><th>Vent</th><th>Vagues</th><th>Nuit</th><th></th></tr>
    ${W.rows.map((r,i)=>r.hours==null?`<tr class="mut"><td>${f(r.t0)}</td><td colspan="5">${r.out?'au-delà des prévisions':'non atteignable'}</td></tr>`

@@ -44,6 +44,9 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - Traductions : unité « nds » des tuiles et du courant, « Croisière » en néerlandais (Toerzeilen).
 - Téléphone : noms d'onglets entiers (rangée défilante), onglets Notes / Check-lists / Entretien sans chevauchement, nom par défaut du bateau sur une ligne.
 - Console de la passerelle : le message cite aussi l'appli Windows.
+- Carte : les crédits du fond actif (OpenStreetMap, OpenSeaMap, CARTO, Esri, EMODnet…) sont affichés en bas de la carte ; échelle sur fond opaque, lisible sur tous les fonds.
+- Routage : « évité » traduit, ponctuation de « Critère » ; lettres cardinales et ouest (W ou O) selon la langue.
+- Direct, téléphones hauts : la hauteur libre est répartie (ruban de cap et boutons plus grands, marges) ; tablettes et petits écrans inchangés.
 
 ## Documentation
 La documentation 4.0 est fournie en français, néerlandais, anglais, allemand et espagnol : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
