@@ -35,6 +35,10 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - Nom de bateau proposé par défaut (« Mon voilier ») affiché dans la langue choisie ; un nom saisi n'est jamais modifié.
 - Téléphone, veille au mouillage : la carte de veille et la question « Tu as levé l'ancre ? » ne sont plus écrasées ni superposées sur l'écran Direct.
 
+## Corrections du build 40.2-s
+- Cartes : les fonds « Carte claire » (CARTO) et satellite (Esri) sont retirés ; un réglage qui les utilisait revient à OpenStreetMap.
+- Hors ligne : seules les cartes marines officielles (Pays-Bas, Belgique, Allemagne), les profondeurs et les isobathes EMODnet s'enregistrent ; plus le fond OpenStreetMap ni les balises OpenSeaMap. Les tuiles OpenStreetMap, CARTO et Esri enregistrées auparavant sont supprimées au premier lancement.
+
 ## Corrections du build 40.2-r
 
 - La marque est écrite en entier, « Victron Energy », dans les textes de l'appli, dans les 5 langues (les noms de produits Cerbo GX, SmartShunt, SmartSolar, VE.Direct, VRM, Instant readout ne changent pas).

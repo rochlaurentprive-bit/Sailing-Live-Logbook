@@ -24,7 +24,7 @@ fs.copyFileSync(path.join(root, 'www', 'manifest.webmanifest'), path.join(out, '
 fs.copyFileSync(path.join(root, 'icone-512.png'), path.join(out, 'icon.png'));
 fs.copyFileSync(path.join(root, 'icone-512.png'), path.join(out, 'icon-512.png'));
 fs.writeFileSync(path.join(out, 'sw.js'), `const C='carnet-pi-${ver}';
-const TILE_HOSTS=['tile.openstreetmap.org','basemaps.cartocdn.com','server.arcgisonline.com','tiles.openseamap.org'];
+const TILE_HOSTS=['tile.openstreetmap.org','tiles.openseamap.org'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./pi-adapter.js','./manifest.webmanifest'])));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('carnet-pi-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
