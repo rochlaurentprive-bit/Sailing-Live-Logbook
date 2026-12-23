@@ -80,12 +80,13 @@ La liste exacte est à relire dans la console après le premier envoi (elle vien
 
 ## 5. Formulaire « Sécurité des données »
 
-Ce que fait le code (build 40.2-q) : pas de compte, pas de publicité, pas d'outil de mesure d'audience, pas de serveur NOROHE qui reçoit les données de navigation. Le carnet, les traces et les photos restent sur l'appareil, sauf partage ou export demandé par l'utilisateur. **Mais des données quittent l'appareil vers des services tiers** :
+Ce que fait le code (build 40.2-s) : pas de compte, pas de publicité, pas d'outil de mesure d'audience, pas de serveur NOROHE qui reçoit les données de navigation. Le carnet, les traces et les photos restent sur l'appareil, sauf partage ou export demandé par l'utilisateur. **Mais des données quittent l'appareil vers des services tiers** :
 
 | Service | Ce qui est envoyé | Quand |
 |---|---|---|
 | Open-Meteo (météo, mer, marées) | position ou zone affichée (environ 100 m ; environ 10 m pour les marées) | météo, routage, marées |
-| Fonds de carte : OpenStreetMap, CARTO, Esri, OpenSeaMap, EMODnet | zone affichée, adresse IP | affichage de la carte |
+| Fond OpenStreetMap et balises OpenSeaMap (en ligne seulement) | zone affichée, adresse IP | affichage de la carte |
+| Couches officielles (geo.rijkswaterstaat.nl, via.bund.de, inspire.afdelingkust.be) et couches de profondeur EMODnet | zone affichée, adresse IP | couche activée, ou enregistrement d'une zone pour le hors ligne |
 | EMODnet (profondeurs) | zone ou points de la route | routage, profondeurs |
 | Serveurs Overpass (données OpenStreetMap) | zone rectangulaire | points d'intérêt nautiques |
 | Nominatim (OpenStreetMap) | texte cherché, langue | recherche d'un lieu |
@@ -108,8 +109,8 @@ Google admet des exceptions au « partage » (prestataire, action demandée par 
 
 ## 6. À régler avant l'envoi
 
-1. **Règles de confidentialité** : la console demande une adresse, et Google attend aussi un lien dans l'appli (pas encore présent). `https://norohe.com/mentions` parle surtout du site et dit que l'appli n'a besoin « ni compte ni cloud » : ajouter un paragraphe sur l'appli. Proposition :
-   > The NOROHE app has no account, no advertising and no analytics. Your logbook, tracks and photos stay on your device. To show weather, tides, charts, depths, points of interest and search results, the app sends your position or the area you are viewing, and your search text, to third-party services (Open-Meteo, OpenStreetMap and Nominatim, Overpass, CARTO, Esri, OpenSeaMap, EMODnet and, only if you enter your own key, Windy). These services also see your IP address. If you open the suggestion form, the app passes your language, app version, platform and screen width to norohe.com.
+1. **Règles de confidentialité** : la console demande une adresse, et Google attend aussi un lien dans l'appli (présent depuis la 40.2-q, écran Suggestions, vers https://norohe.com/privacy-app : à vérifier sur l'appareil). `https://norohe.com/mentions` parle surtout du site et dit que l'appli n'a besoin « ni compte ni cloud » : ajouter un paragraphe sur l'appli. Proposition :
+   > The NOROHE app has no account, no advertising and no analytics. Your logbook, tracks and photos stay on your device. To show weather, tides, charts, depths, points of interest and search results, the app sends your position or the area you are viewing, and your search text, to third-party services (Open-Meteo, OpenStreetMap and Nominatim, Overpass, OpenSeaMap, EMODnet, the official chart services of the Netherlands, Germany and the Belgian coast and, only if you enter your own key, Windy). These services also see your IP address. If you open the suggestion form, the app passes your language, app version, platform and screen width to norohe.com.
 2. **Lien « Soutenir le projet »** (écran Suggestions, vers norohe.com/support et Ko-fi). La [règle des paiements](https://support.google.com/googleplay/android-developer/answer/10281818) tolère un don reversé en totalité au créateur et sans contrepartie, mais encadre les liens vers un paiement externe. Risque de refus : si cela arrive, retirer le lien de la version Play.
 3. **Carte Windy** : elle charge du code distant dans l'appli. Si Google le relève, la désactiver dans la version Play.
 4. **Compte développeur** : un compte personnel créé après novembre 2023 doit faire un [test fermé avec au moins 12 testeurs pendant 14 jours](https://support.google.com/googleplay/android-developer/answer/14151465) avant la mise en production. Prévoir ce délai.
