@@ -57,6 +57,8 @@ if (mode === 'version') {
   const cfg = JSON.parse(read('capacitor.config.json'));
   if (cfg.android) delete cfg.android.adjustMarginsForEdgeToEdge;   // option supprimée en Capacitor 8 (marges gérées par SystemBars)
   write('capacitor.config.json', JSON.stringify(cfg, null, 2) + '\n');
+  // Version Play : sans lien de soutien ni carte Windy (voir PLAY_BUILD dans www/index.html)
+  write('www/index.html', sub(read('www/index.html'), /\bconst PLAY_BUILD=false;/, 'const PLAY_BUILD=true;', 'PLAY_BUILD dans www/index.html'));
   console.log('Capacitor 8 sélectionné pour cette compilation');
 } else if (mode === 'android') {
   const v = version();

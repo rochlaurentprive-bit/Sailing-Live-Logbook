@@ -10196,6 +10196,8 @@ function fxOpenWind(){
 
 
 const APP_VERSION='4.0',APP_BUILD='40.2-q';
+/* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
+const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
    Contexte limité à la version, la plateforme et la largeur d'écran : aucune position, aucun nom de bateau, aucune donnée de bord. */
 const isWindowsApp=()=>MAC&&/Windows/.test(navigator.userAgent);
@@ -10211,6 +10213,7 @@ function feedbackUrl(kind,text,withCtx){
 (function(){
   const a=document.getElementById('supLink');if(!a)return;
   const go_=document.getElementById('fbGo');if(go_)go_.onclick=e=>{e.preventDefault();go('sugg')};
+  if(PLAY_BUILD){a.style.display='none';a.removeAttribute('href');return}
   const set=()=>{a.href='https://norohe.com/support?lang='+encodeURIComponent(I18N.lang)};
   ['pointerdown','click','auxclick','contextmenu','focus'].forEach(e=>a.addEventListener(e,set));
   window.addEventListener('langchange',set);window.addEventListener('load',set);
@@ -13567,6 +13570,7 @@ function renderPlan(){
 let wm=null, wLayer=null;
 const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('chargement impossible : '+src));document.head.appendChild(s)});
 async function showWindy(){
+  if(PLAY_BUILD)return;
   if(!cfg.kMap){alert('Renseigne la clé Windy Map Forecast dans ⚙️ Réglages.');return}
   $('#windy').classList.remove('hide');$('#windyCtl').classList.remove('hide');
   if(wm){setTimeout(()=>{try{wm.map.invalidateSize()}catch(e){}},50);drawPlanOnWindy();return}
@@ -13667,7 +13671,9 @@ $('#rUpd').onclick=()=>{
   wpFromFields();computePlan(true);
 };
 $('#rHere').onclick=()=>{if(fresh('lat')){$('#rA').value=D.lat.toFixed(4)+', '+D.lon.toFixed(4);wpFromFields()}else $('#rStat').textContent='Position actuelle indisponible.'};
-$('#wShow').onclick=showWindy;$('#wOv').onchange=applyWindyLayers;$('#wPr').onchange=applyWindyLayers;
+/* masqués, pas supprimés : le reste du code continue de trouver ces éléments */
+if(PLAY_BUILD){const w=$('#rtWindy');if(w)w.style.display='none';const k=$('#sKMap');if(k){const l=k.previousElementSibling;if(l&&l.tagName==='LABEL')l.style.display='none';k.style.display='none'}}
+if(!PLAY_BUILD)$('#wShow').onclick=showWindy;$('#wOv').onchange=applyWindyLayers;$('#wPr').onchange=applyWindyLayers;
 $('#rCruise').onchange=e=>{if(+e.target.value>0){cfg.cruise=+e.target.value;localStorage.setItem('cfg',JSON.stringify(cfg))}};
 $('#gear').onclick=()=>go('set');
 const THEMES=['night','day','red'];

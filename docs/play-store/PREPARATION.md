@@ -118,3 +118,13 @@ Google admet des exceptions au « partage » (prestataire, action demandée par 
 ## 7. À vérifier sur un vrai appareil (piste de test interne)
 
 Capacitor 8 et l'API 36 changent le comportement : affichage bord à bord (haut et bas d'écran, couleur des icônes système), Bluetooth (plugin passé de 7 à 8), notifications et alarmes, liaison YDWG écran éteint, export et partage de fichiers, prise de photo, géolocalisation, retour arrière, tablette.
+
+
+## Différences de la version Play
+
+La compilation Play met `PLAY_BUILD` à `true` (dans la copie de compilation seulement). Deux éléments disparaissent alors de l'appli :
+
+- le lien « Soutenir le projet » (règles de paiement de Google Play) ;
+- la carte météo Windy et sa clé « Map Forecast » (elle chargeait du code depuis un autre site). Les prévisions Open-Meteo, les GRIB et la clé Windy « Point Forecast » (simples données) restent.
+
+L'APK du site n'est pas concerné.
