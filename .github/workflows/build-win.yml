@@ -1,0 +1,65 @@
+name: Construire l'appli Windows (PC 64 bits)
+
+# Lancement : Actions > « Construire l'appli Windows » > Run workflow.
+# Produit : NOROHE_Windows_x64_v<version>_Installation.exe (installateur) et NOROHE_Windows_x64_v<version>.zip (sans installation).
+# L'appli n'est pas signée (pas de certificat) : Windows affiche « Windows a protégé votre ordinateur » au premier lancement.
+# Même code que l'appli Mac (dossier mac/). Si la version GitHub vX.Y existe déjà, les fichiers y sont ajoutés.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Version
+        id: v
+        run: echo "ver=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Préparer le projet
+        run: |
+          rm -rf mac/www && cp -R www mac/www
+          rm -f mac/www/sw.js
+          mkdir -p mac/build && cp icone-512.png mac/build/icon.png
+          cd mac && npm version "${{ steps.v.outputs.ver }}" --no-git-tag-version --allow-same-version && npm install
+
+      - name: Construire l'application (x64)
+        working-directory: mac
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Nommer les fichiers
+        run: |
+          VER="${{ steps.v.outputs.ver }}"
+          ls -la mac/dist
+          cp mac/dist/*.exe "NOROHE_Windows_x64_v${VER}_Installation.exe"
+          cp mac/dist/*.zip "NOROHE_Windows_x64_v${VER}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOROHE_Windows_x64_v${{ steps.v.outputs.ver }}
+          path: |
+            NOROHE_Windows_x64_v${{ steps.v.outputs.ver }}_Installation.exe
+            NOROHE_Windows_x64_v${{ steps.v.outputs.ver }}.zip
+
+      - name: Ajouter à la version GitHub (si elle existe)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${{ steps.v.outputs.ver }}"; TAG="v$VER"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "NOROHE_Windows_x64_v${VER}_Installation.exe" "NOROHE_Windows_x64_v${VER}.zip" --clobber
+            echo "Fichiers Windows ajoutés à $TAG"
+          else
+            echo "::notice::Pas de version GitHub $TAG : télécharger les fichiers dans les artefacts de cette exécution."
+          fi

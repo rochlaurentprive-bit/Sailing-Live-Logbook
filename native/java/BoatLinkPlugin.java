@@ -26,6 +26,13 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -132,6 +139,93 @@ public class BoatLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    // ---- Émission RAW vers la passerelle (pilote automatique) : mêmes règles que mac/rawsend.js ----
+    // Format : « 19F51323 01 02 » (identifiant CAN en 8 chiffres hexa, puis 1 à 8 octets), une trame par ligne, CR LF à l'envoi.
+    private static final Pattern RAW_LINE = Pattern.compile("^[0-9A-Fa-f]{8}(?: [0-9A-Fa-f]{2}){1,8}$");
+    private static final int TX_MAX_CHARS = 2048;
+    private static final int TX_MAX_LINES = 32;
+    private static final int TX_RATE = 20;          // trames par seconde, au maximum
+    private final ArrayDeque<Long> txStamps = new ArrayDeque<>();
+    private final ExecutorService txExec = Executors.newSingleThreadExecutor();   // un seul fil : ordre des envois conservé, aucune E/S réseau sur le fil principal
+
+    /** Limiteur de débit : true si n trames de plus restent sous TX_RATE par seconde (et les compte), sinon false. */
+    private synchronized boolean txAllow(int n) {
+        long t = System.currentTimeMillis();
+        while (!txStamps.isEmpty() && t - txStamps.peekFirst() >= 1000) txStamps.pollFirst();
+        if (txStamps.size() + n > TX_RATE) return false;
+        for (int i = 0; i < n; i++) txStamps.addLast(t);
+        return true;
+    }
+
+    /**
+     * Écrit des lignes RAW sur la socket TCP déjà ouverte vers la passerelle. Argument : data (texte, lignes séparées par CRLF ou LF).
+     * Succès : { ok:true, lines:n, bytes:n }. Refus (reject) : format invalide, trop de trames, débit dépassé, liaison fermée, échec d'écriture.
+     * Seule la liaison TCP existe dans ce plugin : pas d'envoi UDP (la passerelle n'est lue qu'en TCP).
+     */
+    @PluginMethod
+    public void send(final PluginCall call) {
+        final String text = call.getString("data");
+        if (text == null || text.length() == 0 || text.length() > TX_MAX_CHARS) {
+            call.reject("envoi refusé : longueur invalide");
+            return;
+        }
+        String[] parts = text.split("\n", -1);
+        final List<String> lines = new ArrayList<>();
+        for (String raw : parts) {
+            String l = raw.endsWith("\r") ? raw.substring(0, raw.length() - 1) : raw;
+            lines.add(l);
+        }
+        while (!lines.isEmpty() && lines.get(lines.size() - 1).isEmpty()) lines.remove(lines.size() - 1);
+        if (lines.isEmpty()) {
+            call.reject("envoi refusé : aucune trame");
+            return;
+        }
+        if (lines.size() > TX_MAX_LINES) {
+            call.reject("envoi refusé : trop de trames (" + TX_MAX_LINES + " au plus)");
+            return;
+        }
+        final StringBuilder out = new StringBuilder();
+        for (String l : lines) {
+            if (!RAW_LINE.matcher(l).matches()) {
+                call.reject("envoi refusé : trame hors format RAW (« IDENTIFIANT 00 11 … », 1 à 8 octets hexa)");
+                return;
+            }
+            out.append(l.toUpperCase()).append("\r\n");
+        }
+        final int n = lines.size();
+        try {
+            txExec.execute(() -> {
+                Socket s;
+                synchronized (lock) {
+                    s = socket;
+                }
+                if (s == null || s.isClosed() || !s.isConnected()) {
+                    call.reject("liaison avec la passerelle fermée : rien envoyé");
+                    return;
+                }
+                if (!txAllow(n)) {
+                    call.reject("envoi refusé : débit maximal dépassé (" + TX_RATE + " trames par seconde)");
+                    return;
+                }
+                try {
+                    byte[] b = out.toString().getBytes("US-ASCII");
+                    OutputStream os = s.getOutputStream();
+                    os.write(b);
+                    os.flush();
+                    JSObject r = new JSObject();
+                    r.put("ok", true);
+                    r.put("lines", n);
+                    r.put("bytes", b.length);
+                    call.resolve(r);
+                } catch (Exception e) {
+                    call.reject("écriture impossible : " + e.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            call.reject("envoi impossible : " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void disconnect(PluginCall call) {
         stopInternal();
@@ -142,6 +236,7 @@ public class BoatLinkPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         stopInternal();
+        txExec.shutdownNow();
         super.handleOnDestroy();
     }
 
@@ -206,6 +301,22 @@ public class BoatLinkPlugin extends Plugin {
         emit("status", o);
     }
 
+    private String lastErr = null;
+
+    private static String hex(byte[] b, int len) {
+        StringBuilder h = new StringBuilder();
+        for (int i = 0; i < Math.min(len, 48); i++) h.append(String.format("%02X ", b[i]));
+        return h.toString().trim();
+    }
+
+    private void stats(long bytes, String hex, String hexFirst) {
+        JSObject o = new JSObject();
+        o.put("bytes", bytes);
+        o.put("hex", hex);
+        o.put("hexFirst", hexFirst);
+        emit("stats", o);
+    }
+
     private void flush(StringBuilder out) {
         if (out.length() == 0) return;
         JSObject o = new JSObject();
@@ -233,8 +344,15 @@ public class BoatLinkPlugin extends Plugin {
                 status("connected", n != null ? "Wi-Fi du bateau" : "réseau par défaut");
                 backoff = 1000;
 
+                try {
+                    status("connected", "local " + s.getLocalSocketAddress() + " → " + s.getRemoteSocketAddress());
+                } catch (Exception ignored) {
+                }
                 InputStream in = s.getInputStream();
                 byte[] buf = new byte[4096];
+                long totalBytes = 0;
+                long lastStats = 0;
+                String hexFirst = null;
                 StringBuilder pending = new StringBuilder();
                 StringBuilder out = new StringBuilder();
                 long lastFlush = 0;
@@ -251,7 +369,14 @@ public class BoatLinkPlugin extends Plugin {
                     if (len < 0) break;
                     long now = System.currentTimeMillis();
                     lastData = now;
+                    totalBytes += len;
+                    if (hexFirst == null) hexFirst = hex(buf, len);
+                    if (now - lastStats > 1000) {
+                        lastStats = now;
+                        stats(totalBytes, hex(buf, len), hexFirst);
+                    }
                     pending.append(new String(buf, 0, len, "US-ASCII"));
+                    if (pending.length() > 16384) pending.setLength(0);   // flux sans fin de ligne (binaire) : on évite de grossir sans limite
                     int idx;
                     while ((idx = pending.indexOf("\n")) >= 0) {
                         out.append(pending, 0, idx).append('\n');
@@ -267,6 +392,7 @@ public class BoatLinkPlugin extends Plugin {
                 break;
             } catch (Exception e) {
                 // échec de connexion ou coupure : on réessaie ci-dessous
+                lastErr = e.getClass().getSimpleName() + ": " + e.getMessage();
             } finally {
                 synchronized (lock) {
                     socket = null;
@@ -279,7 +405,8 @@ public class BoatLinkPlugin extends Plugin {
                 }
             }
             if (!running) break;
-            status("disconnected", "nouvelle tentative…");
+            status("disconnected", lastErr != null ? lastErr : "nouvelle tentative…");
+            lastErr = null;
             try {
                 Thread.sleep(backoff);
             } catch (InterruptedException e) {

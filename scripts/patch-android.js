@@ -35,6 +35,16 @@ if (missing.length) {
   const block = missing.map((p) => `    <uses-permission android:name="${p}" />`).join('\n') + '\n';
   m = m.replace(/(\s*)<\/manifest>/, `\n${block}$1</manifest>`);
 }
+// Bluetooth basse consommation (plugin @capacitor-community/bluetooth-le 7.3.2). Son manifeste apporte tout seul : ACCESS_COARSE/FINE_LOCATION (sans plafond),
+// BLUETOOTH et BLUETOOTH_ADMIN (maxSdkVersion 30), BLUETOOTH_SCAN, BLUETOOTH_CONNECT (Android 12+) et <uses-feature bluetooth_le required=false>.
+// Ce qu'il faut ajouter ici : BLUETOOTH_SCAN avec « neverForLocation » (le balayage ne sert pas à localiser : plus de demande de localisation sur Android 12+).
+// La localisation reste déclarée SANS maxSdkVersion plus haut : le GPS du téléphone en a besoin à toutes les versions d'Android.
+if (!m.includes('xmlns:tools=')) {
+  m = m.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ');
+}
+if (!m.includes('"android.permission.BLUETOOTH_SCAN"')) {
+  m = m.replace(/(\s*)<\/manifest>/, '\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />$1</manifest>');
+}
 if (!m.includes('android.hardware.camera')) {
   m = m.replace(/(\s*)<\/manifest>/, '\n    <uses-feature android:name="android.hardware.camera" android:required="false" />$1</manifest>');
 }

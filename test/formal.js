@@ -1,0 +1,26 @@
+'use strict';
+const { start, ok, count } = require('./_dh');
+(async () => {
+  const T = await start(), P = T.P;
+  await P.evaluate(() => { IDENT.set('call', 'ON4ABC'); IDENT.set('flag', 'Belgique'); const s = IDENT.S(); s.crew.length = 0; s.crew.push({ id: 'a', first: 'Jean', last: 'Dupont', role: 'skipper', aboard: true, nat: 'Belge', idType: 'passport', idNo: 'EH123456', idExp: '2031-03-01', dob: '1970-05-02', pob: 'Bruges' }, { id: 'b', first: 'Marie', last: 'Dupont', aboard: true, idType: 'passport', idNo: '', nat: 'Belge' }); IDENT.save(); });
+  const plan = (a, b) => P.evaluate(([a, b]) => FORMAL.plan(a, b, '2027-06-10'), [a, b]);
+  const ids = p => p.secs.flatMap(s => s.items.map(i => i.id));
+  const bu = await plan('BE', 'GB');
+  ok(bu.known && ids(bu).includes('be_decl') && ids(bu).includes('uk_spcr') && ids(bu).includes('q_conf'), 'BE → GB : sPCR, déclaration de sortie belge, pavillon Q confirmé');
+  ok(bu.secs.some(s => s.k === 'doc') && bu.links.length > 0, 'BE → GB : section documents et liens officiels');
+  const bf = await plan('BE', 'FR'); ok(ids(bf).includes('sch_int') && !ids(bf).includes('uk_spcr'), 'BE → FR : espace Schengen, pas de sPCR');
+  const gb = await plan('GB', 'FR'); ok(ids(gb).length > 0 && !gb.same, 'GB → FR : check-list produite');
+  const same = await plan('BE', 'BE'); ok(same.same === true, 'même pays : message dédié');
+  const xx = await plan('BE', 'XX'); ok(xx.known === false && ids(xx).includes('gen_all'), 'pays inconnu : check-list générique honnête');
+  ok(await P.evaluate(() => FORMAL.VER) > '2026-01-01' && await P.evaluate(() => Object.keys(FORMAL.DATA).length) >= 11, 'table unique : date de vérification et 11 pays/territoires');
+  const nov = await P.evaluate(() => { const o = []; for (const a of Object.keys(FORMAL.DATA)) for (const b of Object.keys(FORMAL.DATA)) if (a !== b) { const p = FORMAL.plan(a, b, '2027-06-10'); p.secs.forEach(s => s.items.forEach(i => { if (!i.t) o.push(a + b + i.id) })) } return o });
+  ok(nov.length === 0, 'toutes les paires de pays : aucun libellé vide');
+  const rows = await P.evaluate(() => FORMAL.crewTable()); ok(rows.length === 2 && rows[0].last === 'Dupont' && rows[0].docNo === 'EH123456' && rows[0].role.length > 0, 'liste d’équipage : 2 personnes, données de la fiche');
+  const dr = await P.evaluate(() => FORMAL.docRows('2027-06-10')); ok(dr.some(r => r.s === 'miss' && r.k === 'insurance') && dr.some(r => r.person && r.s === 'miss'), 'documents : manquants détectés (assurance, pièce de Marie)');
+  const pdf = await P.evaluate(() => { const u = FORMAL.pdfCrew({ from: 'BE', to: 'GB', date: '2027-06-10' }); return [u.length, String.fromCharCode(...u.slice(0, 5)), String.fromCharCode(...u.slice(-6))] });
+  ok(pdf[0] > 800 && pdf[1] === '%PDF-' && /%%EOF/.test(pdf[2]), 'PDF de la liste d’équipage généré (' + pdf[0] + ' octets)');
+  await P.evaluate(() => go('formal')); await T.pause(800);
+  ok(await P.evaluate(() => document.getElementById('v-formal').classList.contains('on') && document.getElementById('fmFrom') && document.getElementById('fmTo')), 'écran Formalités affiché');
+  ok(T.errs.length === 0, 'aucune erreur JavaScript ' + T.errs.join('|'));
+  await T.stop(); console.log(count() + ' vérifications réussies');
+})().catch(e => { console.error(e); process.exit(1); });

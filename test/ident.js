@@ -1,0 +1,22 @@
+'use strict';
+const { start, ok, count } = require('./_dh');
+(async () => {
+  const T = await start(), P = T.P;
+  ok(await P.evaluate(() => IDENT.val('name')) === 'Amazone', 'le nom du bateau est repris de cfg.boat');
+  ok(await P.evaluate(() => IDENT.val('mmsi')) === '205123456', 'le MMSI est repris de cfg.aisMe');
+  await P.evaluate(() => { IDENT.set('call', 'ON4ABC'); IDENT.set('reg', 'B-1234'); IDENT.set('mmsi', '205 999 111'); IDENT.set('loa', '11,5'); });
+  const r = await P.evaluate(() => ({ ak: cfg.aisMe, loa: cfg.loa, cs: IDENT.val('call') }));
+  ok(r.ak === '205999111' && r.loa === 11.5 && r.cs === 'ON4ABC', 'la saisie réécrit les réglages existants (MMSI, longueur), sans doublon');
+  ok(await P.evaluate(() => !!document.querySelector('#identBox [data-idk],#identBox input')), 'groupe Réglages « identité » présent');
+  await P.evaluate(() => { const s = IDENT.S(); s.crew.push({ id: 'x1', first: 'Jean', last: 'Dupont', role: 'skipper', aboard: true, idType: 'passport', idNo: 'EH123456', idExp: '2030-01-01' }, { id: 'x2', first: 'Marie', last: 'Dupont', aboard: true }); IDENT.save(); });
+  ok(await P.evaluate(() => IDENT.aboard().n) === 2, 'deux personnes à bord comptées');
+  ok((await P.evaluate(() => IDENT.mask('EH123456'))).indexOf('EH12') < 0, 'numéro de pièce masqué');
+  const sync = await P.evaluate(() => JSON.stringify([typeof SYNC_KV !== 'undefined' ? SYNC_KV : [], typeof SYNC_ST !== 'undefined' ? SYNC_ST : []]));
+  ok(!/ident|myboatIdent/i.test(sync), 'identité absente des listes de synchronisation');
+  await P.reload(); await T.pause(2000);
+  ok(await P.evaluate(() => IDENT.val('call')) === 'ON4ABC' && await P.evaluate(() => IDENT.crew().length) === 2, 'persistance après rechargement');
+  ok(await P.evaluate(() => IDENT.backup()) === undefined, 'sauvegarde : identité exclue par défaut');
+  await P.evaluate(() => IDENT.setBk(true)); ok(await P.evaluate(() => !!IDENT.backup()), 'sauvegarde : incluse si la case est cochée');
+  ok(T.errs.length === 0, 'aucune erreur JavaScript ' + T.errs.join('|'));
+  await T.stop(); console.log(count() + ' vérifications réussies');
+})().catch(e => { console.error(e); process.exit(1); });

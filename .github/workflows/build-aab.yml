@@ -1,0 +1,112 @@
+name: Compiler l'AAB (Google Play)
+
+# Déclenchement manuel uniquement. L'APK du site (build-apk.yml, com.carnetdebord.app) n'est pas concerné.
+# Voir docs/play-store/PREPARATION.md.
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: "Révision (0 à 9) : à augmenter seulement pour renvoyer à Google Play le même build"
+        required: true
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la présence des 4 secrets
+        env:
+          PLAY_KEYSTORE_B64: ${{ secrets.PLAY_KEYSTORE_B64 }}
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
+        run: |
+          missing=""
+          for n in PLAY_KEYSTORE_B64 PLAY_KEYSTORE_PASSWORD PLAY_KEY_ALIAS PLAY_KEY_PASSWORD; do
+            [ -n "${!n}" ] || missing="$missing $n"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets GitHub manquants :$missing. Créez-les dans Settings > Secrets and variables > Actions (voir docs/play-store/PREPARATION.md)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Passer à Capacitor 8 (API 36) pour cette compilation
+        run: node scripts/play.js deps
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Créer le projet Android
+        run: npx cap add android
+
+      - name: Ajouter le plugin natif, les permissions et l'icône
+        run: node scripts/patch-android.js
+
+      - name: Copier l'appli dans le projet Android
+        run: npx cap sync android
+
+      - name: Régler l'identifiant, la version et la signature Play
+        env:
+          PLAY_REVISION: ${{ inputs.revision }}
+        run: node scripts/play.js android
+
+      - name: Préparer la clé de téléversement (hors du dépôt)
+        env:
+          PLAY_KEYSTORE_B64: ${{ secrets.PLAY_KEYSTORE_B64 }}
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+        run: |
+          umask 077
+          if ! printf '%s' "$PLAY_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/play.jks"; then
+            echo "::error::PLAY_KEYSTORE_B64 n'est pas un texte base64 valide."; exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/play.jks" -storepass:env PLAY_KEYSTORE_PASSWORD -alias "$PLAY_KEY_ALIAS" > /dev/null; then
+            echo "::error::Impossible d'ouvrir la clé : vérifiez PLAY_KEYSTORE_B64, PLAY_KEYSTORE_PASSWORD et PLAY_KEY_ALIAS."; exit 1
+          fi
+
+      - name: Compiler l'AAB
+        working-directory: android
+        env:
+          PLAY_KEYSTORE_FILE: ${{ runner.temp }}/play.jks
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
+        run: |
+          for i in 1 2 3; do
+            ./gradlew bundleRelease && break
+            echo "Tentative $i échouée (réseau ?), nouvelle tentative…"; sleep 20
+          done
+          test -f app/build/outputs/bundle/release/app-release.aab
+
+      - name: Vérifier la signature et nommer le fichier
+        run: |
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified" \
+            || { echo "::error::L'AAB n'est pas signé."; exit 1; }
+          cp android/app/build/outputs/bundle/release/app-release.aab "norohe-play-$(node -p "JSON.parse(require('child_process').execSync('node scripts/play.js version')).code").aab"
+        env:
+          PLAY_REVISION: ${{ inputs.revision }}
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.jks"
+
+      - name: Publier l'AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: norohe-play-aab
+          path: norohe-play-*.aab
+          if-no-files-found: error

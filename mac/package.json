@@ -1,0 +1,34 @@
+{
+  "name": "carnet-de-bord-mac",
+  "version": "2.6.1",
+  "private": true,
+  "description": "NOROHE : instruments, carte et carnet de bord (Mac)",
+  "main": "main.js",
+  "author": "NOROHE",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "be.carnetdebord.mac",
+    "productName": "NOROHE",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "rawsend.js", "www/**/*", "package.json"],
+    "mac": {
+      "category": "public.app-category.navigation",
+      "icon": "build/icon.png",
+      "target": [{ "target": "dir", "arch": ["arm64"] }],
+      "identity": null
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "NOROHE"
+    }
+  }
+}

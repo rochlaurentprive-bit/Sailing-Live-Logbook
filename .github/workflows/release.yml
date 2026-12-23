@@ -62,7 +62,7 @@ jobs:
           test -f app/build/outputs/apk/debug/app-debug.apk
 
       - name: Nommer l'APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk "carnet-de-bord-${{ steps.v.outputs.ver }}.apk"
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "norohe.apk"
 
       - name: Playwright (test de synchro dans un navigateur)
         run: npm install --no-save playwright && npx playwright install --with-deps chromium
@@ -77,7 +77,7 @@ jobs:
       - name: Assembler les 2 packages
         run: |
           scripts/package-release.sh "${{ steps.v.outputs.ver }}" \
-            "carnet-de-bord-${{ steps.v.outputs.ver }}.apk" \
+            "norohe.apk" \
             "$(ls pi/signalk-carnet-de-bord-*.tgz | head -1)" dist
 
       - name: Publier la version sur GitHub
@@ -86,11 +86,11 @@ jobs:
         run: |
           TAG="v${{ steps.v.outputs.ver }}"
           NOTES="docs/v${{ steps.v.outputs.ver }}/NOTES.md"
-          [ -f "$NOTES" ] || { echo "Carnet de bord $TAG : un package Android et un package Raspberry Pi, avec leur documentation." > /tmp/notes.md; NOTES=/tmp/notes.md; }
+          [ -f "$NOTES" ] || { echo "NOROHE $TAG : un package Android et un package Raspberry Pi, avec leur documentation." > /tmp/notes.md; NOTES=/tmp/notes.md; }
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber
           else
-            gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "Carnet de bord $TAG" --notes-file "$NOTES"
+            gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "NOROHE $TAG" --notes-file "$NOTES"
           fi
 
       - name: Garder aussi les packages comme artefacts

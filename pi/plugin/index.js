@@ -20,7 +20,7 @@ function readBody(req) {
 }
 
 module.exports = function (app) {
-  const plugin = { id: 'carnet-de-bord', name: 'Carnet de bord' };
+  const plugin = { id: 'carnet-de-bord', name: 'NOROHE' };
   let col = null, rec = null, store = null, mirror = null, timer = null, unsub = [], opts = {};
   const dbg = m => { try { app.debug(m); } catch (e) {} };
 
