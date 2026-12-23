@@ -1,0 +1,93 @@
+name: Construire la version de TEST (Android, branche next)
+
+# Lancement : Actions > « Construire la version de TEST (Android, branche next) » > Run workflow.
+# Compile la branche « next » (la prochaine version, pas encore publiée) en une appli « NOROHE Test »
+# qui s'installe À CÔTÉ de NOROHE sur la tablette ou le téléphone, avec ses propres données.
+# Le fichier NOROHE-Test.apk est déposé dans la publication GitHub « Version de test » (marquée pré-version).
+# Ne touche ni au site, ni à la version publique, ni à Google Play.
+on:
+  workflow_dispatch:
+    inputs:
+      branche:
+        description: "Branche à compiler"
+        type: string
+        default: next
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branche || 'next' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Version
+        id: v
+        run: |
+          echo "ver=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "build=$(grep -o "APP_BUILD='[^']*'" www/index.html | head -1 | cut -d"'" -f2)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Test de non-régression
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node test/regression.js
+
+      - name: Créer le projet Android
+        run: npx cap add android
+
+      - name: Ajouter le plugin natif, les permissions et l'icône
+        run: node scripts/patch-android.js
+
+      - name: Identité de la version de test
+        run: node scripts/test-build.js
+
+      - name: Copier l'appli dans le projet Android
+        run: npx cap sync android
+
+      - name: Compiler l'APK de test
+        working-directory: android
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleDebug && break
+            echo "Tentative $i échouée (réseau ?), nouvelle tentative…"; sleep 20
+          done
+          test -f app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Nommer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "NOROHE-Test.apk"
+
+      - name: Déposer dans la publication « Version de test »
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="Version de TEST, non publiée. Branche ${{ inputs.branche || 'next' }}, build ${{ steps.v.outputs.build }}, commit ${{ steps.v.outputs.sha }}. S'installe à côté de NOROHE, avec ses propres données."
+          if gh release view test >/dev/null 2>&1; then
+            gh release upload test NOROHE-Test.apk --clobber
+            gh release edit test --notes "$NOTES" --prerelease
+          else
+            gh release create test NOROHE-Test.apk --target "$GITHUB_SHA" --title "Version de test" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Garder aussi l'APK comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOROHE-Test-${{ steps.v.outputs.build }}
+          path: NOROHE-Test.apk
