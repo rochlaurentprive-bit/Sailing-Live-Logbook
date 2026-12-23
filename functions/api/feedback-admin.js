@@ -4,7 +4,7 @@
 //   POST {id, done:boolean}  mark as handled (or not)
 //   DELETE {id}              delete
 // After FAILS wrong tokens in an hour, the address is refused until the next hour (salted hash of the IP, kept one hour).
-import { json, sha256hex, constEq } from '../_lib.js';
+import { json, sha256hex, constEq, readDl } from '../_lib.js';
 
 const FAILS = 10, PAGE = 50, YEAR = 365 * 86400;
 const ID = /^fb:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z:[0-9a-f]{8}$/;
@@ -25,9 +25,9 @@ export async function onRequest({ request, env }) {
 
   if (request.method === 'GET' && new URL(request.url).searchParams.get('stats') === '1') {
     // figures for the author's page: download counters, today's count, number of subscribers and of messages (counts only)
-    const dl = {}; for (const k of ['android', 'mac', 'mac-arm64', 'mac-intel', 'windows']) dl[k] = parseInt(await kv.get('dl:' + k), 10) || 0;
+    const rec = await readDl(kv), dl = rec.tot;
     const count = async prefix => { let n = 0, c; do { const l = await kv.list({ prefix, cursor: c }); n += l.keys.length; c = l.list_complete ? undefined : l.cursor; } while (c); return n; };
-    const today = parseInt(await kv.get('dl:day:' + new Date().toISOString().slice(0, 10)), 10) || 0;
+    const today = rec.day === new Date().toISOString().slice(0, 10) ? rec.n : 0;
     return json({ ok: true, downloads: { android: dl.android, mac_arm64: dl.mac + dl['mac-arm64'], mac_intel: dl['mac-intel'], windows: dl.windows, total: dl.android + dl.mac + dl['mac-arm64'] + dl['mac-intel'] + dl.windows, today }, subscribers: await count('sub:'), messages: await count('fb:') });
   }
   if (request.method === 'GET') {
