@@ -55,6 +55,8 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     const s = p.locator('#supLink');
     assert.strictEqual((await s.textContent()).trim(), SUPPORT[lang]); assert.strictEqual(await s.getAttribute('href'), 'https://norohe.com/support?lang=' + lang);
     assert.strictEqual(await p.textContent('#sgVer'), 'NOROHE · v4.0 (40.2-r)');
+    const pl = p.locator('#privLink');
+    assert.strictEqual((await pl.textContent()).trim(), { fr: 'Confidentialité', nl: 'Privacy', en: 'Privacy', de: 'Datenschutz', es: 'Privacidad' }[lang]); assert.strictEqual(await pl.getAttribute('href'), 'https://norohe.com/privacy-app?lang=' + lang);
     // Réglages : un seul lien, qui mène à l'écran
     await p.evaluate(() => go('set')); assert.strictEqual((await p.textContent('#fbGo')).trim(), LABEL[lang]); assert.strictEqual(await p.locator('#v-set a[href*="norohe.com/"]').count(), 0);
     await p.click('#fbGo'); assert(await p.locator('#v-sugg').isVisible());

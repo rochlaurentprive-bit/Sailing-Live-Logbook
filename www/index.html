@@ -2305,7 +2305,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="sga"><button type="button" class="b sec" id="sgCopy">Copier le texte</button><button type="button" class="b sec" id="sgClear">Effacer le brouillon</button></div>
     </div>
   </div>
-  <div class="sgf"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener">Soutenir le projet</a><div class="mut" id="sgVer" data-notr></div></div>
+  <div class="sgf"><a id="supLink" href="https://norohe.com/support" target="_blank" rel="noopener">Soutenir le projet</a><a id="privLink" href="https://norohe.com/privacy-app" target="_blank" rel="noopener">Confidentialité</a><div class="mut" id="sgVer" data-notr></div></div>
 </section>
 
 <section id="v-notes">
@@ -7136,6 +7136,7 @@ périmé|verouderd|outdated|veraltet|caducado
 données|gegevens|data|Daten|datos
 pression disponible seulement avec la source Open-Meteo|luchtdruk alleen beschikbaar met de bron Open-Meteo|pressure available only with the Open-Meteo source|Luftdruck nur mit der Quelle Open-Meteo verfügbar|presión disponible solo con la fuente Open-Meteo
 Signaler un problème ou proposer une idée|Een probleem melden of een idee voorstellen|Report a problem or suggest an idea|Ein Problem melden oder eine Idee vorschlagen|Informar de un problema o proponer una idea
+Confidentialité|Privacy|Privacy|Datenschutz|Privacidad
 Soutenir le projet|Het project steunen|Support the project|Das Projekt unterstützen|Apoyar el proyecto
 Un problème, une idée, une question ? Le message est privé : seul l'auteur le lit.|Een probleem, een idee, een vraag? Het bericht is privé: alleen de auteur leest het.|A problem, an idea, a question? The message is private: only the author reads it.|Ein Problem, eine Idee, eine Frage? Die Nachricht ist privat: Nur der Autor liest sie.|¿Un problema, una idea, una pregunta? El mensaje es privado: solo lo lee el autor.
 De quoi s'agit-il ?|Waar gaat het over?|What is it about?|Worum geht es?|¿De qué se trata?
@@ -10209,6 +10210,13 @@ function feedbackCtx(){
 function feedbackUrl(kind,text,withCtx){
   return 'https://norohe.com/feedback?kind='+(kind||'bug')+'&lang='+encodeURIComponent(I18N.lang)+(withCtx===false?'':'&ctx='+encodeURIComponent(feedbackCtx()))+(text?'#m='+encodeURIComponent(text.toWellFormed?text.toWellFormed():text):'');
 }
+/* « Confidentialité » : la page du site, dans la langue de l'appli (aussi dans la version Google Play). */
+(function(){
+  const a=document.getElementById('privLink');if(!a)return;
+  const set=()=>{a.href='https://norohe.com/privacy-app?lang='+encodeURIComponent(I18N.lang)};
+  ['pointerdown','click','auxclick','contextmenu','focus'].forEach(e=>a.addEventListener(e,set));
+  window.addEventListener('langchange',set);window.addEventListener('load',set);
+})();
 /* « Soutenir le projet » : un lien discret, jamais de fenêtre ni de rappel. */
 (function(){
   const a=document.getElementById('supLink');if(!a)return;
@@ -25844,7 +25852,7 @@ HELP.push([["Radar Raymarine Quantum (Doppler)","Raymarine Quantum-radar (Dopple
 #v-sugg #sgSend{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;border-radius:16px;background:var(--acc);color:var(--on-acc);text-decoration:none;font-weight:700}
 #v-sugg #sgMsg:empty{display:none}
 #v-sugg .sga{display:flex;flex-wrap:wrap;gap:8px}#v-sugg .sga .b{flex:1 1 180px;min-height:44px}
-#v-sugg .sgf{text-align:center;margin:14px 0 0}#v-sugg #supLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline}
+#v-sugg .sgf{text-align:center;margin:14px 0 0}#v-sugg #supLink,#v-sugg #privLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:underline}
 #v-sugg .sgf .mut{font-size:12px}
 #v-sugg .sgl,#v-sugg .sgr{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media(min-width:1000px){
