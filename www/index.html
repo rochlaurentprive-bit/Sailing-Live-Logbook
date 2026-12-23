@@ -524,6 +524,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief .dbar{overflow:visible;flex-wrap:nowrap;gap:4px;padding:0 0 6px;margin:0}
  .lk-relief .dbp{flex:1 1 auto;min-width:44px;padding:0 4px;font-size:13px;min-height:44px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  @media(max-width:380px){.lk-relief .dbp{font-size:12px;padding:0 3px}.lk-relief .dbar{gap:3px}}
+ /* 40.2-r : noms d'onglets entiers ; la rangée défile quand elle ne tient pas */
+ .lk-relief .dbar{overflow-x:auto}.lk-relief .dbp{flex:1 0 auto;padding:0 10px;overflow:visible}
  .lk-relief #demoBar{margin:0 0 6px;padding:4px 10px!important}
  .lk-relief #demoBar b{font-size:13px!important}
  .lk-relief #demoBar .b{min-height:40px;padding:0 10px;min-width:44px}
@@ -872,6 +874,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 }
 @media(min-width:1000px){.lk-relief #mapOv>.card{max-width:440px}}
 /* téléphone : le nom du bateau passe sur deux lignes plutôt que d'être coupé (« Mein Segelboot ») */
+@media(max-width:400px){header h1 #boat{font-size:17px}}@media(max-width:370px){header h1 #boat{font-size:14.5px}}
 @media (max-width:599px){header h1 #boat{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}}
 /* (portrait : panneau en bas de carte ; paysage : il reste en haut, le bas de page passant sous la barre) */
 @media (max-width:599px){.lk-relief #mapOv>#fxCard{order:6}}
@@ -1445,6 +1448,8 @@ svg.ni.big{width:44px;height:44px;stroke-width:1.4;color:var(--mut)}
  .lk-relief :is(#v-notes,#nEditM) .mnops{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
  .lk-relief :is(#v-notes,#nEditM) .mnsum{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* 40.2-r : icône au-dessus du libellé sur téléphone, les trois onglets ne se chevauchent plus */
+@media(max-width:560px){:is(#v-notes,#nEditM) .nseg .hc{flex:1 1 auto;flex-direction:column;gap:2px;padding:5px 2px;font-size:12px;line-height:1.15;white-space:normal;text-align:center}}
 @media(max-width:380px){:is(#v-notes,#nEditM) .ncomp,:is(#v-notes,#nEditM) .nfil{padding-left:12px;padding-right:12px}:is(#v-notes,#nEditM) .nseg .hc{font-size:12.5px}:is(#v-notes,#nEditM) .nmini{width:104px}}
 @media(prefers-reduced-motion:reduce){:is(#v-notes,#nEditM) *{animation:none!important;transition:none!important}}
 @media(min-width:1360px){
@@ -3681,7 +3686,8 @@ Trajets de la période|Tochten in deze periode|Trips in the period|Törns im Zei
 {1} NM par rapport à la semaine précédente|{1} NM t.o.v. de vorige week|{1} NM compared with the previous week|{1} NM gegenüber der Vorwoche|{1} NM respecto a la semana anterior
 {1} NM par rapport au jour précédent|{1} NM t.o.v. de vorige dag|{1} NM compared with the previous day|{1} NM gegenüber dem Vortag|{1} NM respecto al día anterior
 Console YDWG|YDWG-console|YDWG console|YDWG-Konsole|Consola YDWG
-Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n'existe pas dans le navigateur.|Android- of Mac-app nodig: de directe TCP-verbinding met de gateway bestaat niet in de browser.|Android or Mac app required: the direct TCP link to the gateway does not exist in a browser.|Android- oder Mac-App erforderlich: Die direkte TCP-Verbindung zum Gateway gibt es im Browser nicht.|Se necesita la app Android o Mac: el enlace TCP directo con la pasarela no existe en el navegador.
+Appli Android, Windows ou Mac requise : la liaison TCP directe avec le boîtier n'existe pas dans le navigateur.|Android-, Windows- of Mac-app nodig: de directe TCP-verbinding met de gateway bestaat niet in de browser.|Android, Windows or Mac app required: the direct TCP link to the gateway does not exist in a browser.|Android-, Windows- oder Mac-App erforderlich: Die direkte TCP-Verbindung zum Gateway gibt es im Browser nicht.|Se necesita la app Android, Windows o Mac: el enlace TCP directo con la pasarela no existe en el navegador.
+appli Android, Windows ou Mac requise|Android-, Windows- of Mac-app nodig|Android, Windows or Mac app required|Android-, Windows- oder Mac-App erforderlich|se necesita la app Android, Windows o Mac
 La source de données choisie n'est pas « YDWG-02 direct » (actuellement : {1}).|De gekozen gegevensbron is niet “YDWG-02 direct” (nu: {1}).|The selected data source is not “YDWG-02 direct” (currently: {1}).|Die gewählte Datenquelle ist nicht „YDWG-02 direkt“ (derzeit: {1}).|La fuente de datos elegida no es «YDWG-02 directo» (actualmente: {1}).
 Pas de liaison TCP avec {1} (état : {2}).|Geen TCP-verbinding met {1} (status: {2}).|No TCP link with {1} (state: {2}).|Keine TCP-Verbindung mit {1} (Status: {2}).|Sin enlace TCP con {1} (estado: {2}).
 Le boîtier répond mais refuse : serveur TCP désactivé dans son admin, ou autre port.|De gateway antwoordt maar weigert: TCP-server uitgeschakeld in het beheer, of een andere poort.|The gateway answers but refuses: TCP server disabled in its admin page, or another port.|Das Gateway antwortet, lehnt aber ab: TCP-Server in der Verwaltung deaktiviert oder anderer Port.|La pasarela responde pero rechaza: servidor TCP desactivado en su administración, u otro puerto.
@@ -6711,7 +6717,7 @@ Météo et climat à bord|Weer en klimaat aan boord|Weather and onboard climate|
 Sécurité|Veiligheid|Safety|Sicherheit|Seguridad
 Trajet et temps|Traject en tijd|Trip and time|Fahrt und Zeit|Trayecto y tiempo
 Régate|Wedstrijd|Racing|Regatta|Regata
-Croisière|Cruising|Cruising|Fahrtensegeln|Crucero
+Croisière|Toerzeilen|Cruising|Fahrtensegeln|Crucero
 Près|Aan de wind|Upwind|Am Wind|Ceñida
 Portant|Ruime wind|Downwind|Raumschots|Popa
 Moteur|Motor|Engine|Motor|Motor
@@ -7826,7 +7832,7 @@ setInterval(()=>{if(cfg.src!=='ydwg'||YDS.st!=='connected')return;const e=$('#sr
   else if(/^YDWG-02 ·/.test(e.textContent)&&YDS.frames>0)setSrc('YDWG-02','ok')},3000);
 function startYdwg(){
   closeSrc();
-  if(!BOATLINK){setSrc('appli Android ou Mac requise','bad');return}
+  if(!BOATLINK){setSrc('appli Android, Windows ou Mac requise','bad');return}
   BL=BL||plug('BoatLink');
   setSrc('connexion…','');
   Promise.resolve(BL.removeAllListeners?BL.removeAllListeners():null).then(async()=>{
@@ -7867,7 +7873,7 @@ function ydInject(){   // trame de test : profondeur 12,3 m (PGN 128267) → vé
 function ydVerdict(){
   const V=[],now=Date.now(),conn=YDS.st==='connected',last=YDX.ev.length?YDX.ev[YDX.ev.length-1]:'';
   const lastDis=[...YDX.ev].reverse().find(x=>/disconnected/.test(x))||'';
-  if(!BOATLINK)V.push('ℹ️ '+tr('Appli Android ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.'));
+  if(!BOATLINK)V.push('ℹ️ '+tr('Appli Android, Windows ou Mac requise : la liaison TCP directe avec le boîtier n\'existe pas dans le navigateur.'));
   if(cfg.src!=='ydwg')V.push('ℹ️ '+TF('La source de données choisie n\'est pas « YDWG-02 direct » (actuellement : {1}).',cfg.src||'—'));
   if(BOATLINK&&cfg.src==='ydwg'){
     if(!conn){
@@ -8428,7 +8434,7 @@ function mkWind(root){
       const a=((ang%360)+540)%360-180;ev.textContent=Math.round(Math.abs(a))+'°';es.textContent=tr(a>=0?'tribord':'bâbord');const c=a>=0?'var(--stbd)':'var(--port)';ev.style.fill=c;es.style.fill=c};
     {const st=fresh('stw')?D.stw:null;q('.dStwV').textContent=st!=null?num(st):'--';
       let ok=false;if(st!=null&&fresh('sog')&&fresh('cog')&&fresh('hdg')){const vx=D.sog*Math.sin(D.cog*D2R)-st*Math.sin(D.hdg*D2R),vy=D.sog*Math.cos(D.cog*D2R)-st*Math.cos(D.hdg*D2R),c=Math.hypot(vx,vy),dr=((Math.atan2(vx,vy)/D2R)+360)%360;
-        ok=true;q('.dCur').textContent=num(c)+' nds';q('.dCurD').textContent=c>=0.2?aT(dr,{hdg:true}):'';
+        ok=true;q('.dCur').textContent=num(c)+' '+tr('nds');q('.dCurD').textContent=c>=0.2?aT(dr,{hdg:true}):'';
         const A=q('.dCurA');A.setAttribute('transform','rotate('+(c>=0.2?((dr-D.hdg+360)%360):0).toFixed(0)+')');A.setAttribute('opacity',c>=0.2?1:.3)}
       if(!ok){q('.dCur').textContent='--';q('.dCurD').textContent='';q('.dCurA').setAttribute('opacity',.25)}}
     wv('.dAsv',fresh('aws')?num(D.aws):'--');wv('.dTsv',fresh('tws')?num(D.tws):'--');
@@ -9116,7 +9122,7 @@ function renderLive(){
     const el=$('#t-'+t[0]);const v=t[3](D);
     el.className='tile'+(v==='--'?' stale':'');
     const pk=t[0]==='vmg'?'calc':SRC[t[0]];if(pk&&v!=='--'&&cfg.src!=='demo')el.dataset.src=pk;else delete el.dataset.src;
-    el.querySelector('b').innerHTML=v+'<i>'+t[2]+'</i>';
+    el.querySelector('b').innerHTML=v+'<i>'+tr(t[2])+'</i>';
     el.querySelector('.sub').textContent=t[4]?t[4](D):'';
     if(el.dataset.ill)illUpd(el,[v]);
   });
@@ -9194,7 +9200,7 @@ const DASH=(()=>{
   function upd(){const g=$('#dashKeys');if(!g||g.classList.contains('hide'))return;
     g.querySelectorAll('.dkc').forEach(el=>{let r=null;try{r=KEYS[el.dataset.k].f()}catch(e){}
       const b=el.querySelector('b'),t=r?r[0]:'--';
-      el.classList.toggle('stale',!r);b.innerHTML=esc(t)+(r&&r[1]?'<i>'+esc(r[1])+'</i>':'');b.style.fontSize=t.length>5?'34px':'';illUpd(el,r)})}
+      el.classList.toggle('stale',!r);b.innerHTML=esc(t)+(r&&r[1]?'<i>'+esc(tr(r[1]))+'</i>':'');b.style.fontSize=t.length>5?'34px':'';illUpd(el,r)})}
 
   function select(id,manual){if(!all().some(p=>p.id===id))id='std';cfg.dashProf=id;saveCfg();
     renderBar();renderKeys();try{buildStage()}catch(e){}upd();renderCfg()}
@@ -15402,10 +15408,10 @@ async function anchSearch(c,rNM,kinds,prog){
   const dl=fetchR/60,dn=fetchR/60/Math.max(.2,Math.cos(c.lat*D2R)),b=`(${(cl-dl).toFixed(4)},${(cn-dn).toFixed(4)},${(cl+dl).toFixed(4)},${(cn+dn).toFixed(4)})`;
   const ql='[out:json][timeout:12];('+fetchK.map(k=>ANCH_KINDS[k].q(b)).join('')+');out center tags 150;';
   let j=null,err=null,n429=0;const codes=[],t0=Date.now();
-  const SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+  const SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter'];
   let last=-1;try{last=SRV.indexOf(localStorage.getItem('ovLast'))}catch(e){}
   if(last>0)SRV.unshift(SRV.splice(last,1)[0]);
-  const host=u=>u.split('/')[2].replace(/^overpass\.|^maps\./,'');
+  const host=u=>u.split('/')[2].replace(/^overpass\./,'');
   for(const u of SRV){
     if(Date.now()-t0>40000||ac.signal.aborted)break;
     const tmo=new AbortController(),onab=()=>tmo.abort();let tm;const dl=new Promise((_,rej)=>{tm=setTimeout(()=>{tmo.abort();rej(Object.assign(new Error('t'),{name:'AbortError'}))},9000)});dl.catch(()=>{});ac.signal.addEventListener('abort',onab);
@@ -19102,7 +19108,7 @@ async function seaQuery(g,x,y){
 }
 /* Overpass : plusieurs serveurs publics, souvent saturés. On part du dernier qui a répondu, puis on lance les suivants toutes les 1,5 s
    sans attendre l'échec du précédent ; la première réponse valide gagne et annule les autres. */
-const OV_SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const OV_SRV=['https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass-api.de/api/interpreter'];
 function ovRace(ql,codes,opt){
   const o=opt||{},S=OV_SRV.slice();let last=-1;try{last=S.indexOf(localStorage.getItem('ovLast'))}catch(e){}if(last>0)S.unshift(S.splice(last,1)[0]);
   return new Promise((res,rej)=>{let done=false,left=S.length;const acs=[],tms=[];

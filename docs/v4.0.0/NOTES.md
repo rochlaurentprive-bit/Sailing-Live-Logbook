@@ -40,6 +40,10 @@ L'application « Carnet de bord » s'appelle désormais **NOROHE** (site : **nor
 - La marque est écrite en entier, « Victron Energy », dans les textes de l'appli, dans les 5 langues (les noms de produits Cerbo GX, SmartShunt, SmartSolar, VE.Direct, VRM, Instant readout ne changent pas).
 - Exemple du champ « Nom du bateau » : « ex. Mon voilier », traduit dans chaque langue.
 - Écran Pilote sur téléphone : le libellé d'état (STANDBY, AUTO…) n'est plus recouvert par les boutons, qui passent à la ligne quand ils ne tiennent pas à côté. Le cadran est un peu plus petit dans ce cas.
+- Recherche de lieux : le serveur OpenStreetMap hébergé par maps.mail.ru n'est plus utilisé ; les autres serveurs publics restent.
+- Traductions : unité « nds » des tuiles et du courant, « Croisière » en néerlandais (Toerzeilen).
+- Téléphone : noms d'onglets entiers (rangée défilante), onglets Notes / Check-lists / Entretien sans chevauchement, nom par défaut du bateau sur une ligne.
+- Console de la passerelle : le message cite aussi l'appli Windows.
 
 ## Documentation
 La documentation 4.0 est fournie en français, néerlandais, anglais, allemand et espagnol : fiche produit recto verso (avec norohe.com), notes de version, manuel de référence, déploiement Android, déploiement Raspberry Pi, note détaillée des évolutions et guide d'installation Raspberry Pi. L'aide intégrée à l'appli est à jour.
