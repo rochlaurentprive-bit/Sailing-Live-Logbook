@@ -870,6 +870,13 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox .pnx-pos{display:flex;gap:4px;margin-top:6px}
 #enBox .pnx-pos button{flex:1 1 0;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 12px system-ui;overflow-wrap:anywhere}
 #enBox .pnx-pos button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#1A1100)}
+#enBox .pnx-ang{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
+#enBox .pnx-ang button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 22px system-ui}
+#enBox .pnx-ang output{flex:1 1 0;min-width:0;text-align:center;font:700 17px var(--num,system-ui)}
+#enBox .pnx-abri{display:flex;flex-direction:column;gap:8px;padding:10px!important;font-size:12.5px}
+#enBox .pnx-abri .pnx-pos{margin-top:4px}
+#enBox .pnx-angw{text-align:center;color:var(--mut);font-size:11.5px;line-height:1.25;min-height:2.5em}
+#enBox .pnx-tile input[type=range]{width:100%;min-width:0;min-height:44px;margin:0;padding:0}
 #enBox .pnx-advc{display:flex;flex-direction:column;gap:6px;border-width:1.5px;border-style:solid;font-size:14px;line-height:1.4}
 #enBox .pnx-adv{font-size:19px;line-height:1.25}
 #enBox .pnx-advc .b{min-height:44px}
@@ -5695,9 +5702,7 @@ face au soleil|recht op de zon|facing the sun|zur Sonne gerichtet|de cara al sol
 soleil de biais|zon schuin|sun at an angle|Sonne schräg|sol de lado
 soleil rasant|zon scherend|grazing sun|streifende Sonne|sol rasante
 Pend|Hangt|Hanging|Hängt|Colgando
-Relevé|Opgeklapt|Raised|Hochgeklappt|Levantado
-Position 1|Stand 1|Position 1|Stellung 1|Posición 1
-Position 2|Stand 2|Position 2|Stellung 2|Posición 2
+À plat|Plat|Flat|Flach|Plano
 Calcul par ciel clair, maintenant. La part de chaque panneau est estimée par le calcul.|Berekening bij heldere hemel, nu. Het aandeel van elk paneel is berekend (schatting).|Clear-sky calculation, now. Each panel's share is estimated by calculation.|Rechnung bei klarem Himmel, jetzt. Der Anteil jedes Paneels ist rechnerisch geschätzt.|Cálculo con cielo despejado, ahora. La parte de cada panel se estima por cálculo.
 Calcul par ciel clair à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.|Berekening bij heldere hemel op het gekozen uur en de gekozen koers. Het aandeel van elk paneel is berekend (schatting).|Clear-sky calculation for the chosen time and heading. Each panel's share is estimated by calculation.|Rechnung bei klarem Himmel für die gewählte Zeit und den gewählten Kurs. Der Anteil jedes Paneels ist rechnerisch geschätzt.|Cálculo con cielo despejado para la hora y el rumbo elegidos. La parte de cada panel se estima por cálculo.
 Glisse un panneau pour le placer ; la poignée orange le tourne.|Sleep een paneel om het te plaatsen; de oranje greep draait het.|Drag a panel to place it; the orange handle rotates it.|Zieh ein Paneel an seinen Platz; der orange Griff dreht es.|Arrastra un panel para colocarlo; el tirador naranja lo gira.
@@ -5723,10 +5728,9 @@ Ailleurs (placé à la main)|Elders (met de hand geplaatst)|Elsewhere (placed by
 Inclinaison|Helling|Tilt|Neigung|Inclinación
 À plat, fixe|Plat, vast|Flat, fixed|Flach, fest|Plano, fijo
 Incliné, fixe|Schuin, vast|Tilted, fixed|Geneigt, fest|Inclinado, fijo
-Orientable entre deux positions|Verstelbaar tussen twee standen|Adjustable between two positions|Zwischen zwei Stellungen verstellbar|Orientable entre dos posiciones
+Orientable|Verstelbaar|Adjustable|Verstellbar|Orientable
 Angle avec l’horizontale (°)|Hoek met de horizontaal (°)|Angle from horizontal (°)|Winkel zur Waagerechten (°)|Ángulo con la horizontal (°)
-Position 1 : angle (90 = pend à la verticale)|Stand 1: hoek (90 = hangt verticaal)|Position 1: angle (90 = hangs vertically)|Stellung 1: Winkel (90 = hängt senkrecht)|Posición 1: ángulo (90 = cuelga vertical)
-Position 2 : angle (0 = relevé à plat)|Stand 2: hoek (0 = plat opgeklapt)|Position 2: angle (0 = raised flat)|Stellung 2: Winkel (0 = flach hochgeklappt)|Posición 2: ángulo (0 = levantado en plano)
+Course maximale en degrés depuis « pend » (180 = demi-tour, 90 = jusqu’à plat)|Maximale slag in graden vanaf „hangt” (180 = halve draai, 90 = tot plat)|Maximum travel in degrees from “hanging” (180 = half turn, 90 = up to flat)|Maximaler Schwenkweg in Grad ab „hängt“ (180 = halbe Drehung, 90 = bis flach)|Recorrido máximo en grados desde «colgando» (180 = media vuelta, 90 = hasta plano)
 Tourné vers (°, 0 = étrave, 90 = tribord)|Gericht naar (°, 0 = boeg, 90 = stuurboord)|Facing (°, 0 = bow, 90 = starboard)|Ausrichtung (°, 0 = Bug, 90 = Steuerbord)|Orientado a (°, 0 = proa, 90 = estribor)
 Branchement|Aansluiting|Wiring|Verschaltung|Conexión
 En parallèle|Parallel|In parallel|Parallel|En paralelo
@@ -5744,8 +5748,20 @@ Longueur hors tout (m)|Lengte over alles (m)|Length overall (m)|Länge über all
 Mât : hauteur au-dessus du pont (m)|Mast: hoogte boven het dek (m)|Mast: height above deck (m)|Mast: Höhe über Deck (m)|Mástil: altura sobre cubierta (m)
 Bôme : hauteur au-dessus du pont (m)|Giek: hoogte boven het dek (m)|Boom: height above deck (m)|Baum: Höhe über Deck (m)|Botavara: altura sobre cubierta (m)
 Bôme : écart de l’axe (°, + vers tribord)|Giek: hoek met de middellijn (°, + naar stuurboord)|Boom: angle off centreline (°, + to starboard)|Baum: Abweichung von der Mittellinie (°, + nach Steuerbord)|Botavara: ángulo respecto a crujía (°, + a estribor)
-Bimini : hauteur au-dessus du pont (m)|Bimini: hoogte boven het dek (m)|Bimini: height above deck (m)|Bimini: Höhe über Deck (m)|Bimini: altura sobre cubierta (m)
-Capote de descente|Buiskap|Sprayhood|Sprayhood|Capota antirrociones
+Bimini : toile au-dessus du plancher du cockpit (m)|Bimini: doek boven de kuipvloer (m)|Bimini: canvas above the cockpit floor (m)|Bimini: Tuch über dem Cockpitboden (m)|Bimini: lona sobre el suelo de la bañera (m)
+Capote|Buiskap|Sprayhood|Sprayhood|Capota
+Ouvert|Open|Open|Offen|Abierto
+Replié|Ingeklapt|Folded|Eingeklappt|Plegado
+Pas de bimini|Geen bimini|No bimini|Kein Bimini|Sin bimini
+Levée|Opgezet|Up|Aufgestellt|Levantada
+Baissée|Neergeklapt|Down|Umgelegt|Bajada
+Pas de capote|Geen buiskap|No sprayhood|Keine Sprayhood|Sin capota
+replié avec le bimini|met de bimini ingeklapt|folded with the bimini|mit dem Bimini eingeklappt|plegado con el bimini
+Le bimini fait de l’ombre au panneau {1}.|De bimini werpt schaduw op paneel {1}.|The bimini is shading panel {1}.|Das Bimini beschattet Paneel {1}.|El bimini da sombra al panel {1}.
+Bimini : longueur (m)|Bimini: lengte (m)|Bimini: length (m)|Bimini: Länge (m)|Bimini: longitud (m)
+Bimini : largeur (m)|Bimini: breedte (m)|Bimini: width (m)|Bimini: Breite (m)|Bimini: anchura (m)
+Bimini : distance de la poupe à son milieu (m)|Bimini: afstand van het achterschip tot het midden (m)|Bimini: distance from the stern to its middle (m)|Bimini: Abstand vom Heck bis zu seiner Mitte (m)|Bimini: distancia de la popa a su centro (m)
+Au départ, le bimini va d’une filière à l’autre et couvre tout le cockpit, avec la toile à 1,90 m au-dessus de son plancher. Ce sont des estimations : ajuste-les à ton bimini.|In het begin loopt de bimini van reling tot reling en bedekt hij de hele kuip, met het doek 1,90 m boven de kuipvloer. Dit zijn schattingen: pas ze aan je eigen bimini aan.|At the start, the bimini spans from guardrail to guardrail and covers the whole cockpit, with the canvas 1.90 m above its floor. These are estimates: adjust them to your bimini.|Anfangs reicht das Bimini von Reling zu Reling und deckt das ganze Cockpit ab, das Tuch 1,90 m über dem Cockpitboden. Das sind Schätzungen: Passe sie an dein Bimini an.|Al principio, el bimini va de guardamancebos a guardamancebos y cubre toda la bañera, con la lona a 1,90 m sobre su suelo. Son estimaciones: ajústalas a tu bimini.
 Longueur de 10,5 m supposée : saisis la tienne.|Lengte van 10,5 m aangenomen: vul de jouwe in.|A length of 10.5 m is assumed: enter yours.|Länge 10,5 m angenommen: Gib deine ein.|Se supone una eslora de 10,5 m: introduce la tuya.
 Hypothèses du calcul et limites|Aannames en grenzen van de berekening|Calculation assumptions and limits|Annahmen und Grenzen der Rechnung|Hipótesis y límites del cálculo
 Position du soleil calculée sur l’appareil d’après la date, l’heure et la position.|Zonnestand op het toestel berekend uit datum, uur en positie.|Sun position calculated on the device from date, time and position.|Sonnenstand auf dem Gerät aus Datum, Uhrzeit und Position berechnet.|Posición del sol calculada en el dispositivo a partir de la fecha, la hora y la posición.
@@ -5779,9 +5795,19 @@ le panneau {1} (tribord)|paneel {1} (stuurboord)|panel {1} (starboard)|Paneel {1
 le panneau {1}|paneel {1}|panel {1}|Paneel {1}|el panel {1}
 Soleil couché ou trop bas : rien à régler|Zon onder of te laag: niets te regelen|Sun set or too low: nothing to adjust|Sonne unter oder zu tief: nichts einzustellen|Sol puesto o demasiado bajo: nada que ajustar
 Aucun panneau orientable : rien à régler|Geen verstelbaar paneel: niets te regelen|No adjustable panel: nothing to adjust|Kein verstellbares Paneel: nichts einzustellen|Ningún panel orientable: nada que ajustar
-relever {1}|{1} opklappen|raise {1}|{1} hochklappen|levantar {1}
+mettre {1} à plat|{1} plat zetten|set {1} flat|{1} flach stellen|poner {1} en plano
 laisser pendre {1}|{1} laten hangen|let {1} hang|{1} hängen lassen|dejar colgando {1}
-mettre {1} à l’autre position|{1} in de andere stand zetten|set {1} to the other position|{1} in die andere Stellung bringen|poner {1} en la otra posición
+incliner {1} à {2}°, face vers l’extérieur|{1} op {2}° zetten, naar buiten gericht|tilt {1} to {2}°, facing outboard|{1} auf {2}° neigen, nach außen gerichtet|inclinar {1} a {2}°, mirando hacia fuera
+incliner {1} à {2}°, face vers l’intérieur|{1} op {2}° zetten, naar binnen gericht|tilt {1} to {2}°, facing inboard|{1} auf {2}° neigen, nach innen gerichtet|inclinar {1} a {2}°, mirando hacia dentro
+Angle du panneau {1}|Hoek van paneel {1}|Angle of panel {1}|Winkel von Paneel {1}|Ángulo del panel {1}
+Angle mesuré depuis l’horizontale (0° = à plat). Curseur : « pend » à gauche, face vers l’intérieur à droite.|Hoek gemeten vanaf de horizontaal (0° = plat). Schuifregelaar: „hangt” links, naar binnen gericht rechts.|Angle measured from horizontal (0° = flat). Slider: “hanging” on the left, facing inboard on the right.|Winkel zur Waagerechten (0° = flach). Schieberegler: „hängt“ links, nach innen gerichtet rechts.|Ángulo desde la horizontal (0° = plano). Control: «colgando» a la izquierda, hacia dentro a la derecha.
+à plat, face au ciel|plat, naar de hemel|flat, facing the sky|flach, zum Himmel|plano, hacia el cielo
+pend, face vers l’extérieur|hangt, naar buiten gericht|hanging, facing outboard|hängt, nach außen|colgando, hacia fuera
+debout, face vers l’intérieur|rechtop, naar binnen gericht|upright, facing inboard|aufrecht, nach innen|vertical, hacia dentro
+face vers l’extérieur|naar buiten gericht|facing outboard|nach außen gerichtet|hacia fuera
+face vers l’intérieur|naar binnen gericht|facing inboard|nach innen gerichtet|hacia dentro
+Panneau {1} : 5° vers l’extérieur|Paneel {1}: 5° naar buiten|Panel {1}: 5° outboard|Paneel {1}: 5° nach außen|Panel {1}: 5° hacia fuera
+Panneau {1} : 5° vers l’intérieur|Paneel {1}: 5° naar binnen|Panel {1}: 5° inboard|Paneel {1}: 5° nach innen|Panel {1}: 5° hacia dentro
 À envisager : {1}|Te overwegen: {1}|To consider: {1}|Zu erwägen: {1}|A considerar: {1}
 Gain estimé d’environ {1} W (entre {2} et {3} W) sur l’heure qui vient.|Geschatte winst van ongeveer {1} W (tussen {2} en {3} W) voor het komende uur.|Estimated gain of about {1} W (between {2} and {3} W) over the next hour.|Geschätzter Gewinn von etwa {1} W (zwischen {2} und {3} W) in der nächsten Stunde.|Ganancia estimada de unos {1} W (entre {2} y {3} W) en la próxima hora.
 C’est fait : mettre à jour les positions|Gedaan: standen bijwerken|Done: update the positions|Erledigt: Stellungen aktualisieren|Hecho: actualizar las posiciones
@@ -5790,7 +5816,7 @@ Aucun autre réglage ne rapporterait nettement plus sur l’heure qui vient.|Gee
 Cap inconnu : calcul moyenné sur toutes les directions.|Koers onbekend: berekening gemiddeld over alle richtingen.|Heading unknown: calculation averaged over all directions.|Kurs unbekannt: Rechnung über alle Richtungen gemittelt.|Rumbo desconocido: cálculo promediado en todas las direcciones.
 Calculé au cap actuel ({1}°).|Berekend op de huidige koers ({1}°).|Calculated for the current heading ({1}°).|Für den aktuellen Kurs ({1}°) berechnet.|Calculado para el rumbo actual ({1}°).
 Calculé au cap actuel ({1}°). Au mouillage le bateau évite avec le vent : revois ce conseil si le cap change.|Berekend op de huidige koers ({1}°). Voor anker zwaait de boot met de wind: bekijk dit advies opnieuw als de koers verandert.|Calculated for the current heading ({1}°). At anchor the boat swings with the wind: check this advice again if the heading changes.|Für den aktuellen Kurs ({1}°) berechnet. Vor Anker schwojt das Boot mit dem Wind: Prüfe den Tipp erneut, wenn sich der Kurs ändert.|Calculado para el rumbo actual ({1}°). Fondeado, el barco bornea con el viento: revisa este consejo si cambia el rumbo.
-Avant de relever un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent.|Controleer voor het opklappen of het paneel niet hindert: steiger, bijboot, golven, wind.|Before raising a panel, check it is not in the way: pontoon, dinghy, waves, wind.|Vor dem Hochklappen prüfen, ob das Paneel nicht stört: Steg, Beiboot, Wellen, Wind.|Antes de levantar un panel, comprueba que no estorbe: pantalán, anexo, olas, viento.
+Avant de changer l’angle d’un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent, passage à bord.|Controleer voor je de hoek van een paneel verandert of het niet hindert: steiger, bijboot, golven, wind, doorgang aan boord.|Before changing a panel’s angle, check it is not in the way: pontoon, dinghy, waves, wind, passage on board.|Vor dem Ändern des Paneelwinkels prüfen, ob es nicht stört: Steg, Beiboot, Wellen, Wind, Durchgang an Bord.|Antes de cambiar el ángulo de un panel, comprueba que no estorbe: pantalán, anexo, olas, viento, paso a bordo.
 Ombre probable sur le panneau {1} : {2}.|Waarschijnlijk schaduw op paneel {1}: {2}.|Likely shadow on panel {1}: {2}.|Wahrscheinlich Schatten auf Paneel {1}: {2}.|Sombra probable en el panel {1}: {2}.
 En parallèle, un panneau à l’ombre ne bride pas les autres.|Parallel geschakeld remt een beschaduwd paneel de andere niet af.|Wired in parallel, a shaded panel does not hold back the others.|Parallel geschaltet bremst ein verschattetes Paneel die anderen nicht.|En paralelo, un panel a la sombra no frena a los demás.
 La production mesurée plafonne près de la limite du régulateur (≈ {1} W) depuis plusieurs minutes.|De gemeten opbrengst blijft al enkele minuten tegen de grens van de regelaar hangen (≈ {1} W).|The measured production has been capped near the controller limit (≈ {1} W) for several minutes.|Die gemessene Erzeugung liegt seit einigen Minuten nahe der Reglergrenze (≈ {1} W).|La producción medida lleva varios minutos topada cerca del límite del regulador (≈ {1} W).
@@ -5831,7 +5857,7 @@ Une recharge de {1} h {2} vers {3} te ramène à {4} % et te fait tenir jusqu’
 La recharge au moteur indiquée ne suffit pas à couvrir la consommation : réduis la consommation ou prévois le quai.|Het opgegeven laadvermogen van de motor dekt het verbruik niet: verbruik minder of voorzie walstroom.|The engine charging power given does not cover the consumption: cut consumption or plan on shore power.|Die angegebene Ladeleistung des Motors deckt den Verbrauch nicht: Senke den Verbrauch oder plane Landstrom ein.|La potencia de recarga del motor indicada no cubre el consumo: reduce el consumo o prevé la toma de puerto.
 Il manque environ {1} Wh. Indique la puissance de recharge du moteur pour l’avoir en heures.|Er ontbreekt ongeveer {1} Wh. Vul het laadvermogen van de motor in om het in uren te zien.|About {1} Wh is missing. Enter the engine charging power to get it in hours.|Es fehlen etwa {1} Wh. Gib die Ladeleistung des Motors an, um Stunden zu erhalten.|Faltan unos {1} Wh. Indica la potencia de recarga del motor para verlo en horas.
 Autre piste : consommer environ {1} W de moins.|Andere mogelijkheid: ongeveer {1} W minder verbruiken.|Another option: use about {1} W less.|Andere Möglichkeit: etwa {1} W weniger verbrauchen.|Otra opción: consumir unos {1} W menos.
-Panneaux orientables relevés : environ {1} Wh de plus par jour (entre {2} et {3} Wh), si rien ne les gêne.|Verstelbare panelen opgeklapt: ongeveer {1} Wh extra per dag (tussen {2} en {3} Wh), als niets ze hindert.|Adjustable panels raised: about {1} Wh more per day (between {2} and {3} Wh), if nothing is in their way.|Verstellbare Paneele hochgeklappt: etwa {1} Wh mehr pro Tag (zwischen {2} und {3} Wh), wenn nichts stört.|Paneles orientables levantados: unos {1} Wh más al día (entre {2} y {3} Wh), si nada les estorba.
+Panneaux orientables mis à plat : environ {1} Wh de plus par jour (entre {2} et {3} Wh), si rien ne les gêne.|Verstelbare panelen plat gezet: ongeveer {1} Wh extra per dag (tussen {2} en {3} Wh), als niets ze hindert.|Adjustable panels set flat: about {1} Wh more per day (between {2} and {3} Wh), if nothing is in their way.|Verstellbare Paneele flach gestellt: etwa {1} Wh mehr pro Tag (zwischen {2} und {3} Wh), wenn nichts stört.|Paneles orientables en plano: unos {1} Wh más al día (entre {2} y {3} Wh), si nada les estorba.
 Solaire prévu|Verwachte zonne-energie|Forecast solar|Solarprognose|Solar previsto
 Consommation habituelle|Gewoon verbruik|Usual consumption|Üblicher Verbrauch|Consumo habitual
 grand soleil|stralende zon|full sun|strahlende Sonne|pleno sol
@@ -12971,7 +12997,7 @@ document.addEventListener('visibilitychange',()=>{const f=$('#enFl');if(f)f.clas
 const PNX=(()=>{
   const RAD=Math.PI/180,PR=0.8,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const demo=()=>cfg.src==='demo',KEY=()=>demo()?'pnxDemo':'pnx';
-  const BOAT_DEF={loa:null,mast:null,boomH:1.3,boomA:0,bim:true,bimH:1.55,hood:true};
+  const BOAT_DEF={loa:null,mast:null,boomH:1.3,boomA:0,bim:true,bimOpen:true,bimS:null,bimL:null,bimW:null,bimP:null,hood:true,hoodUp:true};
   const nf=(v,d=0)=>v==null||!isFinite(v)?'--':Number(v).toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
   const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60)%24,M=m%60,L=I18N.lang;return L==='en'||L==='es'?String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'):H+(L==='de'?':':L==='nl'?'.':' h ')+String(M).padStart(2,'0')+(L==='de'?' Uhr':L==='nl'?' u':'')};
 
@@ -12982,11 +13008,18 @@ const PNX=(()=>{
     o.panels=o.panels||[];o.regs=o.regs||{};o.boat=o.boat||{};return o;
   }
   const save=()=>{data();saveCfg();cache.clear()};
+  const COCKPIT=[0.035,0.32],LARG=0.27,CREUX=0.38,RAIL=0.98;   // cockpit : de la poupe à la descente (parts de la longueur), demi-largeur (part du bau), profondeur sous le pont (m)
   function boat(){
     const b=Object.assign({},BOAT_DEF,data().boat);
     b.loaSup=!(b.loa>0)&&!(cfg.loa>0);b.loa=clamp(+b.loa||+cfg.loa||10.5,5,24);
     b.mast=+b.mast>0?+b.mast:Math.round(b.loa*12.5)/10;
-    b.beam=b.loa*0.32;b.fb=b.loa*0.095;return b;
+    b.beam=b.loa*0.32;b.fb=b.loa*0.095;
+    /* bimini : par défaut il couvre tout le cockpit (arrière du cockpit → descente, toute sa largeur), toile à 1,90 m au-dessus du plancher.
+       Ce sont des valeurs de départ estimées, pas des cotes relevées. Un ancien réglage « au-dessus du pont » (bimH) est repris. */
+    const r=v=>Math.round(v*100)/100;
+    b.bimS=+b.bimS>0?+b.bimS:+b.bimH>0?r(+b.bimH+CREUX):1.9;
+    b.bimL=+b.bimL>0?+b.bimL:r(b.loa*(COCKPIT[1]-COCKPIT[0]));b.bimP=+b.bimP>0?+b.bimP:r(b.loa*(COCKPIT[0]+COCKPIT[1])/2);
+    b.bimW=+b.bimW>0?+b.bimW:r(halfAt(b,clamp(b.bimP/b.loa,0,1))*RAIL*2);return b;   // de filière à filière : les arceaux s'appuient au livet
   }
   const shape=u=>u<0.55?0.62+0.38*Math.sin(u/0.55*Math.PI/2):Math.pow(Math.max(0,Math.cos((u-0.55)/0.45*Math.PI/2)),0.85);
   const zAt=(B,u)=>-B.loa/2+B.loa*u,uAt=(B,z)=>clamp(z/B.loa+0.5,0,1),halfAt=(B,u)=>B.beam/2*shape(u),deckY=(B,u)=>B.fb*(1+0.35*u*u);
@@ -13008,17 +13041,27 @@ const PNX=(()=>{
     return Object.assign({id:'p'+Date.now().toString(36)+n,n,wc,spot:k,kind:side?'orient':'flat',ta:90,tb:0,pos:'a',tilt:30,wire:'par',reg:'SmartSolar MPPT 75/15'},dims(wc),s);
   }
   function example(){return[newPanel(1,'ab',110),newPanel(2,'at',110)]}   // cas de référence : deux souples de 110 Wc sur les filières arrière, en parallèle
-  const tiltOf=(p,pos)=>p.kind==='flat'?0:p.kind==='fixed'?+p.tilt||0:(pos||p.pos)==='b'?+p.tb:+p.ta;
+  /* angle d'un panneau orientable, en degrés : 0 = à plat (face au ciel), +90 = pend (face vers l'extérieur), −90 = debout (face vers l'intérieur).
+     « course » : amplitude du montage depuis « pend » (180 = demi-tour autour de la filière, par défaut ; 90 = jusqu'à plat).
+     La convention de sens tient dans SENS et dans quad() : inclinaison physique = SENS × angle.
+     « ang » s'il a été choisi, sinon l'une des deux positions enregistrées (réglages d'avant : rien à convertir).
+     v peut être un angle (degrés), 'a' / 'b' (position enregistrée) ou rien (angle actuel). */
+  const SENS=1,course=p=>clamp(Math.round((+p.course||180)/5)*5,5,180),amin=p=>90-course(p);
+  const tiltOf=(p,v)=>p.kind==='flat'?0:p.kind==='fixed'?+p.tilt||0:typeof v==='number'?v:v==='b'?+p.tb:v==='a'?+p.ta:clamp(p.ang!=null&&isFinite(p.ang)?+p.ang:p.pos==='b'?+p.tb:+p.ta,amin(p),90);
+  /* « pos » reste tenu sur la position la plus proche : une version plus ancienne de l'appli relit ainsi un réglage cohérent */
+  const setAngle=(p,a)=>{p.ang=clamp(Math.round(a/5)*5,amin(p),90)+0;p.pos=Math.abs(p.ang-p.ta)<=Math.abs(p.ang-p.tb)?'a':'b'};
+  /* ce que veut dire un angle, en mots */
+  const angMot=a=>a===0?'à plat, face au ciel':a>=90?'pend, face vers l’extérieur':a<=-90?'debout, face vers l’intérieur':a>0?'face vers l’extérieur':'face vers l’intérieur';
   const regA=name=>{const r=data().regs[name];if(r&&r.a>0)return+r.a;const m=/(\d+)\s*\/\s*(\d+)/.exec(name||'');return m?+m[2]:null};
 
   /* ---------- géométrie du bateau (triangles, pour le dessin et pour les ombres) ---------- */
   function cockpit(B){
-    const z0=zAt(B,0.035),z1=zAt(B,0.32),y=deckY(B,0.15);
-    return{z0,z1,y,bimZ:zAt(B,0.17),bimY:y+clamp(+B.bimH||1.55,0.9,2.4),bimL:B.loa*0.17,bimW:B.beam*0.66};
+    const z0=zAt(B,COCKPIT[0]),z1=zAt(B,COCKPIT[1]),y=deckY(B,0.15);
+    return{z0,z1,y,bimZ:-B.loa/2+clamp(B.bimP,0,B.loa),bimY:y-CREUX+clamp(+B.bimS||1.9,1.2,2.8),bimL:B.bimL,bimW:B.bimW};
   }
   const geoC=new Map();
   function geometry(B){
-    const key=[B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimH,B.hood].join();let G=geoC.get(key);if(G)return G;
+    const key=[B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join();let G=geoC.get(key);if(G)return G;
     const F=[];   // faces : {p:[points],k:matière,occ:fait de l'ombre,two:visible des deux côtés}
     const face=(k,p,o)=>F.push(Object.assign({k,p,occ:true},o||{}));
     const N=18,prof=u=>{const w=halfAt(B,u),yd=deckY(B,u);return[[w,yd],[w*0.98,yd*0.62],[w*0.95,yd*0.45],[w*0.86,0.02]]};
@@ -13027,7 +13070,7 @@ const PNX=(()=>{
       for(const s of[1,-1])for(let j=0;j<3;j++)face(j===1?'stripe':'hull',[[s*a[j][0],a[j][1],z0],[s*a[j+1][0],a[j+1][1],z0],[s*b[j+1][0],b[j+1][1],z1],[s*b[j][0],b[j][1],z1]],{n:[s,0.12,0]});
     }
     const tr_=prof(0);face('hull',[[-tr_[0][0],tr_[0][1],zAt(B,0)],[tr_[0][0],tr_[0][1],zAt(B,0)],[tr_[3][0],tr_[3][1],zAt(B,0)],[-tr_[3][0],tr_[3][1],zAt(B,0)]],{n:[0,0,-1]});
-    const C=cockpit(B),cw=B.beam*0.27,sole=C.y-0.38;
+    const C=cockpit(B),cw=B.beam*LARG,sole=C.y-CREUX;
     // pont découpé en petites dalles (pour recevoir les ombres), avec le trou du cockpit
     const NZ=26,NX=6;
     for(let i=0;i<NZ;i++){const u0=i/NZ,u1=(i+1)/NZ,z0=zAt(B,u0),z1=zAt(B,u1),zm=(z0+z1)/2,hole=zm>C.z0&&zm<C.z1;
@@ -13046,11 +13089,16 @@ const PNX=(()=>{
     for(const s of[1,-1]){const P=(t,h)=>{const a=s>0?Bs[1]:Bs[0],b=s>0?Bs[2]:Bs[3],c=s>0?T[1]:T[0],d=s>0?T[2]:T[3],lo=[0,1,2].map(i=>a[i]+(b[i]-a[i])*t),hi=[0,1,2].map(i=>c[i]+(d[i]-c[i])*t);const r=[0,1,2].map(i=>lo[i]+(hi[i]-lo[i])*h);r[0]+=s*0.012;return r};face('glass',[P(0.15,0.3),P(0.72,0.35),P(0.66,0.72),P(0.17,0.72)],{occ:false,n:[s,0.3,0]})}
     // capote et bimini (toile bleu marine sur arceaux)
     const lines=[];
-    if(B.hood){const hz=C.z1+0.05,hw=w0*0.95,y0=ry+rh,pt=(x,t)=>[x*(1-0.12*t),y0+0.42*Math.sin(t*Math.PI*0.62),hz-0.55+t*0.95];
+    const rouleau=(y,z,w,r)=>{const e=[[0,r],[r,0],[0,-r],[-r,0]];for(let i=0;i<4;i++){const a=e[i],b=e[(i+1)%4];face('toile',[[-w,y+a[1],z+a[0]],[-w,y+b[1],z+b[0]],[w,y+b[1],z+b[0]],[w,y+a[1],z+a[0]]],{two:true})}};
+    if(B.hood&&!B.hoodUp)rouleau(ry+rh+0.06,C.z1-0.45,w0*0.9,0.07);
+    if(B.hood&&B.hoodUp){const hz=C.z1+0.05,hw=w0*0.95,y0=ry+rh,pt=(x,t)=>[x*(1-0.12*t),y0+0.42*Math.sin(t*Math.PI*0.62),hz-0.55+t*0.95];
       for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=-hw+2*hw*i/4,x2=-hw+2*hw*(i+1)/4;face('toile',[pt(x,1-j/4),pt(x2,1-j/4),pt(x2,1-(j+1)/4),pt(x,1-(j+1)/4)],{two:true})}}
-    if(B.bim){const w=C.bimW/2,l=C.bimL/2,pt=(i,j)=>{const x=-w+2*w*i/4,z=C.bimZ-l+2*l*j/4,d=1-0.5*((x/w)**2)-0.25*(((z-C.bimZ)/l)**2);return[x,C.bimY-0.12+0.12*d,z]};
+    /* bimini replié : la toile roulée sur l'arceau arrière, avec ses deux montants */
+    if(B.bim&&!B.bimOpen){const w=C.bimW/2,z=C.bimZ-C.bimL/2,y=C.bimY-0.2;rouleau(y,z,w,0.09);
+      for(const s of[1,-1])lines.push({k:'inox',a:[s*w,y,z],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*RAIL,C.y,C.bimZ-0.1],w:2})}
+    if(B.bim&&B.bimOpen){const w=C.bimW/2,l=C.bimL/2,pt=(i,j)=>{const x=-w+2*w*i/4,z=C.bimZ-l+2*l*j/4,d=1-0.5*((x/w)**2)-0.25*(((z-C.bimZ)/l)**2);return[x,C.bimY-0.12+0.12*d,z]};
       for(let i=0;i<4;i++)for(let j=0;j<4;j++)face('toile',[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],{two:true});
-      for(const s of[1,-1]){lines.push({k:'inox',a:[s*w,C.bimY-0.12,C.bimZ-l],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*0.93,C.y,C.bimZ-0.1],w:2},{k:'inox',a:[s*w,C.bimY-0.12,C.bimZ+l],b:[s*halfAt(B,uAt(B,C.bimZ+0.1))*0.93,C.y,C.bimZ+0.1],w:2})}}
+      for(const s of[1,-1]){lines.push({k:'inox',a:[s*w,C.bimY-0.12,C.bimZ-l],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*RAIL,C.y,C.bimZ-0.1],w:2},{k:'inox',a:[s*w,C.bimY-0.12,C.bimZ+l],b:[s*halfAt(B,uAt(B,C.bimZ+0.1))*RAIL,C.y,C.bimZ+0.1],w:2})}}
     // mât et bôme (prismes à 6 pans, pour une ombre de largeur réaliste) ; voile ferlée sur la bôme
     const mz=zAt(B,0.56),my=ry+rh,prism=(k,a,b,r,r2)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1,n=d.map(v=>v/l),h=Math.abs(n[1])>0.9?[1,0,0]:[0,1,0],
       e=[n[1]*h[2]-n[2]*h[1],n[2]*h[0]-n[0]*h[2],n[0]*h[1]-n[1]*h[0]],el=Math.hypot(...e),e1=e.map(v=>v/el),e2=[n[1]*e1[2]-n[2]*e1[1],n[2]*e1[0]-n[0]*e1[2],n[0]*e1[1]-n[1]*e1[0]],
@@ -13085,7 +13133,7 @@ const PNX=(()=>{
   }
   /* rectangle d'un panneau : point(s,t) avec s le long de la charnière et t dans la pente, de 0 à 1 */
   function quad(p,pos){
-    const b=tiltOf(p,pos)*RAD,a=p.az*RAD,o=[Math.sin(a),0,Math.cos(a)],along=[Math.cos(a),0,-Math.sin(a)],d=[o[0]*Math.cos(b),-Math.sin(b),o[2]*Math.cos(b)],
+    const b=SENS*tiltOf(p,pos)*RAD,a=p.az*RAD,o=[Math.sin(a),0,Math.cos(a)],along=[Math.cos(a),0,-Math.sin(a)],d=[o[0]*Math.cos(b),-Math.sin(b),o[2]*Math.cos(b)],
       n=[o[0]*Math.sin(b),Math.cos(b),o[2]*Math.sin(b)],c=p.kind==='orient'?0:0.5;
     const pt=(s,t)=>[0,1,2].map(i=>[p.x,p.y,p.z][i]+along[i]*(s-0.5)*p.l+d[i]*(t-c)*p.w);
     return{pt,n,o,along,d};
@@ -13107,10 +13155,12 @@ const PNX=(()=>{
     return{f:k/(ns*nt),cells,q};
   }
   /* puissance crête → watts par ciel clair, pour un panneau (sans le rendement) ; lo/hi : bornes du modèle d'ombre */
+  const replie=(p,B)=>p.spot==='bim'&&B.bim&&!B.bimOpen;   // un panneau posé sur le bimini se replie avec lui
   function panelW(p,pos,sp,hdg,list,B,ns,nt){
+    if(replie(p,B))return{w:0,lo:0,hi:0,cos:0,shade:0,night:sp.el<=0.5,plie:true};
     if(sp.el<=0.5)return{w:0,lo:0,hi:0,cos:0,shade:0,night:true};
     const G=geometry(B),sv=sunVec(sp,hdg),S=clearSky(sp.el),others=[];
-    for(const o of list)if(o!==p)others.push(...quadTris(quad(o)));
+    for(const o of list)if(o!==p&&!replie(o,B))others.push(...quadTris(quad(o)));
     const q=quad(p,pos),cos=q.n[0]*sv[0]+q.n[1]*sv[1]+q.n[2]*sv[2],b=tiltOf(p,pos)*RAD;
     const f=cos>0?shadeOf(p,pos,others,G,sv,ns||9,nt||4).f:0;
     const iam=cos>0.05?clamp(1-0.05*(1/cos-1),0,1):0,dir=S.dni*Math.max(0,cos)*iam,dif=S.dhi*(1+Math.cos(b))/2+S.ghi*0.06*(1-Math.cos(b))/2,k=p.wc/1000;
@@ -13163,7 +13213,7 @@ const PNX=(()=>{
 
   /* ---------- journées : énergie par ciel clair, rendement appris ---------- */
   const cache=new Map();
-  const posKey=pos=>data().panels.map(p=>(pos&&pos[p.id])||p.pos).join('');
+  const posKey=pos=>data().panels.map(p=>(pos&&pos[p.id])??tiltOf(p)).join();
   /* Wh par ciel clair entre deux heures d'une journée, cap moyenné sur 8 directions (au mouillage le bateau évite) */
   function hourly(day,pos){
     const P=position();if(!P)return Array(24).fill(0);
@@ -13211,17 +13261,35 @@ const PNX=(()=>{
     const t=NOW(),hd=hdgLive(),sp=sunPos(P.lat,P.lon,t),o=list.filter(p=>p.kind==='orient'),out={night:sp.el<=3,sp,hd,list:[]};
     if(!o.length||out.night)return out;
     const h=hd==null?null:hd;
-    const combos=[];for(let m=0;m<(1<<o.length)&&o.length<=4;m++){const pos={};o.forEach((p,i)=>pos[p.id]=(m>>i)&1?'b':'a');combos.push(pos)}
-    const cur={};o.forEach(p=>cur[p.id]=p.pos);
+    const cur={};o.forEach(p=>cur[p.id]=tiltOf(p));
     const val=pos=>{let w=0,lo=0,hi=0,n=0;for(const dt of[0,0.5,1]){const c=calc(t+dt*3600e3,pos,h,{ns:6,nt:3});w+=c.w;lo+=c.lo;hi+=c.hi;n++}return{w:w/n*eff,lo:lo/n*eff,hi:hi/n*eff}};
-    const now=val(cur);let best=null,bv=now;
-    for(const pos of combos){const v=val(pos);if(v.w>bv.w+0.5){bv=v;best=pos}}
-    const tot=list.reduce((a,p)=>a+p.wc,0);
-    out.now=now;out.best=best;
+    const now=val(cur),tot=list.reduce((a,p)=>a+p.wc,0),seuil=Math.max(5,tot*0.03);
+    /* meilleur angle, de 5 en 5°, un panneau après l'autre (deux tours) ; à production presque égale, l'angle le plus proche de l'actuel */
+    const pos=Object.assign({},cur);
+    for(let tour=0;tour<2;tour++)for(const p of o){
+      const essais=[];for(let a=amin(p);a<=90;a+=5)essais.push([a,val({...pos,[p.id]:a}).w]);
+      const max=Math.max(...essais.map(e=>e[1]));
+      pos[p.id]=essais.filter(e=>e[1]>=max-1).sort((x,y)=>Math.abs(x[0]-cur[p.id])-Math.abs(y[0]-cur[p.id]))[0][0];
+    }
+    /* un panneau dont le changement ne rapporte presque rien reste comme il est */
+    let bv=val(pos);
+    for(const p of o){if(pos[p.id]===cur[p.id])continue;const sans=val({...pos,[p.id]:cur[p.id]});if(bv.w-sans.w<Math.max(2,seuil/2)){pos[p.id]=cur[p.id];bv=sans}}
+    const best=o.some(p=>pos[p.id]!==cur[p.id])?pos:null;
+    out.now=now;
     if(best){const g=bv.w-now.w,a=bv.lo-now.lo,b=bv.hi-now.hi;
-      out.gain=g;out.gmin=Math.max(0,Math.min(g*0.6,a*0.8,b*0.8));out.gmax=Math.max(g*1.3,a*1.2,b*1.2);out.small=g<Math.max(5,tot*0.03);}
+      out.gain=g;out.gmin=Math.max(0,Math.min(g*0.6,a*0.8,b*0.8));out.gmax=Math.max(g*1.3,a*1.2,b*1.2);
+      /* on ne propose un changement que si le gain dépasse l'incertitude : au-dessus du seuil ET encore positif dans les deux cas extrêmes d'ombre */
+      out.small=g<seuil||out.gmin<=0;}
+    out.best=best;
     out.pos=best||cur;
     return out;
+  }
+  /* panneaux que le bimini ouvert met à l'ombre en ce moment (au cap actuel) : une information, jamais un conseil de le replier */
+  function bimShade(){
+    const list=data().panels,P=position(),hd=hdgLive(),B=boat();if(!P||hd==null||!B.bim||!B.bimOpen)return[];
+    const sp=sunPos(P.lat,P.lon,NOW());if(sp.el<=3)return[];
+    const sans=Object.assign({},B,{bim:false});
+    return list.filter(p=>p.spot!=='bim'&&(()=>{const a=panelW(p,null,sp,hd,list,B,9,4),b=panelW(p,null,sp,hd,list,sans,9,4);return a.cos>0.15&&a.shade-b.shade>=0.1})());
   }
   /* créneaux d'ombre probables pour le reste de la journée, au cap actuel */
   function shadeAhead(){
@@ -13239,6 +13307,7 @@ const PNX=(()=>{
   const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   function panelState(p,r){
     if(r.night)return['nuit','var(--mut)'];
+    if(r.plie)return['replié avec le bimini','var(--mut)'];
     if(r.cos<=0.02)return['soleil derrière le panneau','var(--bad)'];
     if(r.shade>=0.5)return['à l’ombre','var(--bad)'];
     if(r.shade>=0.08)return['ombre partielle','var(--warn)'];
@@ -13247,45 +13316,179 @@ const PNX=(()=>{
     return['soleil rasant','var(--warn)'];
   }
   const ordre=list=>list.map((p,i)=>[p,i]).sort((a,b)=>(a[0].id===UI.sel)-(b[0].id===UI.sel));
-  function svgTop(c){
-    const{B,G}=S2(),M=mapTop(B),C=G.C,list=data().panels,sp=c?c.sp:null,hd=hdgUse();
-    const outline=[];for(let i=0;i<=30;i++){const u=i/30;outline.push([M.X(halfAt(B,u)),M.Y(zAt(B,u))])}for(let i=30;i>=0;i--){const u=i/30;outline.push([M.X(-halfAt(B,u)),M.Y(zAt(B,u))])}
-    const poly=(f,attr)=>`<polygon points="${pts(f.map(p=>[M.X(p[0]),M.Y(p[2])]))}" ${attr}/>`;
-    let h=`<rect width="${M.W}" height="${M.H}" rx="14" fill="#061523"/><polygon points="${pts(outline)}" fill="#DDE6EA" stroke="#8FA6B3" stroke-width="2"/>`;
-    h+=`<rect x="${M.X(-B.beam*0.27)}" y="${M.Y(C.z1)}" width="${B.beam*0.54*M.s}" height="${(C.z1-C.z0)*M.s}" rx="6" fill="#B58E5E"/>`;
-    h+=G.F.filter(f=>f.k==='cabin'&&!f.two&&f.n[1]===1).map(f=>poly(f.p,'fill="#C3D0D7" stroke="#8FA6B3"')).join('');
-    // ombres projetées sur le plan du pont
-    if(sp&&sp.el>2){const sv=sunVec(sp,hd),y0=deckY(B,0.3);let d='';
-      for(const t of G.tris){const a=t.a,b=[0,1,2].map(i=>a[i]+t.e1[i]),cc=[0,1,2].map(i=>a[i]+t.e2[i]);if(Math.max(a[1],b[1],cc[1])<y0+0.25)continue;
-        const q=[a,b,cc].map(p=>{const k=Math.max(0,p[1]-y0)/sv[1];return[M.X(p[0]-sv[0]*k),M.Y(p[2]-sv[2]*k)]});
-        if((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0)q.reverse();d+='M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z'}
-      h+=`<clipPath id="pnxDeck"><polygon points="${pts(outline)}"/></clipPath><path d="${d}" clip-path="url(#pnxDeck)" fill="#0A1D2E" opacity=".34"/>`}
-    if(B.bim)h+=`<rect x="${M.X(-C.bimW/2)}" y="${M.Y(C.bimZ+C.bimL/2)}" width="${C.bimW*M.s}" height="${C.bimL*M.s}" rx="8" fill="#14233F" fill-opacity=".45" stroke="#5B79B8" stroke-dasharray="5 4"/>`;
-    h+=`<line x1="${M.X(0)}" y1="${M.Y(G.mz)}" x2="${M.X(G.bend[0])}" y2="${M.Y(G.bend[2])}" stroke="#3A4D59" stroke-width="${Math.max(4,0.24*M.s)}" stroke-linecap="round"/><circle cx="${M.X(0)}" cy="${M.Y(G.mz)}" r="6" fill="#1B2A33"/>`;
-    h+=ordre(list).map(([p,i])=>{const q=quad(p),co=[q.pt(0,0),q.pt(1,0),q.pt(1,1),q.pt(0,1)].map(v=>[M.X(v[0]),M.Y(v[2])]),mid=q.pt(.5,.5),cx=M.X(mid[0]),cy=M.Y(mid[2]),sel=UI.sel===p.id,
-        r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',hx=cx+Math.sin(p.az*RAD)*44,hy=cy-Math.cos(p.az*RAD)*44;
-      return`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="24" fill="transparent"/><polygon points="${pts(co)}" fill="#1E4E9A" stroke="${col}" stroke-width="${tiltOf(p)>55?(sel?10:8):sel?4:2.5}" stroke-linejoin="round"/><text x="${cx}" y="${cy+5}" text-anchor="middle" style="font:700 14px system-ui;fill:#fff;stroke:#0A1D2E;stroke-width:3px;paint-order:stroke">${p.n}</text></g>`
-       +(sel?`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#FFB35C" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="22" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="#FFB35C"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`:'')}).join('');
-    if(sp&&sp.el>0){const r=(sp.az-hd)*RAD,sx=180+Math.sin(r)*152,sy=170-Math.cos(r)*148;h+=`<line x1="${sx}" y1="${sy}" x2="${180+Math.sin(r)*112}" y2="${170-Math.cos(r)*108}" stroke="#FFB35C" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${sx}" cy="${sy}" r="12" fill="#FFB35C"/>`}
-    h+=`<text x="10" y="18" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Étrave en haut'))}</text><text x="10" y="330" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Bâbord'))}</text><text x="350" y="330" text-anchor="end" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Tribord'))}</text>`;
-    return`<svg id="pnxSvg" data-v="top" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr('Bateau vu de dessus avec les panneaux'))}">${h}</svg>`;
+  /* --- relief --- couleurs selon le thème (en rouge : seulement du rouge), et une seule lumière pour les deux vues : le soleil choisi, sinon une lumière fixe */
+  const theme=()=>document.documentElement.dataset.theme||'day';
+  function teinte(r,g,b){const t=theme();if(t==='red'){const l=0.3*r+0.59*g+0.11*b;r=l*0.9+6;g=l*0.2;b=l*0.15}else if(t==='night'){r*=0.74;g*=0.78;b*=0.86}
+    return'#'+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('')}
+  const K=h=>teinte(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));
+  function lumiere(c,hd){const v=c&&c.sp&&c.sp.el>3?sunVec(c.sp,hd):[0.45,0.8,-0.4],n=Math.hypot(...v)||1;return v.map(x=>x/n)}
+  const degrade=(id,stops,vec)=>`<linearGradient id="${id}" ${vec||'x1="0" y1="0" x2="0" y2="1"'}>${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${K(c)}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+  const chemin=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+  /* faces du bateau (les mêmes que pour les ombres et la vue en volume), en projection droite, éclairées une à une, de la plus loin à la plus proche.
+     axe : 1 = vu de dessus, 0 = vu de tribord. */
+  function facesVues(G,axe,pr,L,garde){
+    const out=[];
+    for(const f of G.F){if(!garde(f))continue;const p=f.p,e=[0,1,2].map(i=>p[2][i]-p[0][i]),g=[0,1,2].map(i=>p[3%p.length][i]-p[1][i]);
+      let n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];const l=Math.hypot(...n);if(l<1e-9)continue;n=n.map(v=>v/l);
+      if(f.n?n[0]*f.n[0]+n[1]*f.n[1]+n[2]*f.n[2]<0:n[axe]<0)n=n.map(v=>-v);
+      if(n[axe]<=0.02){if(!f.two)continue;n=n.map(v=>-v)}
+      const k=0.56+0.5*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]),col=teinte(...MAT[f.k].map(v=>v*k));
+      out.push([p.reduce((a,v)=>a+v[axe],0)/p.length+(f.k==='glass'?0.02:0),`<path d="${chemin(p.map(pr))}" fill="${col}" stroke="${col}" stroke-width=".6" stroke-linejoin="round"/>`]);
+    }
+    return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
   }
-  function svgSide(c){
-    const{B,G}=S2(),M=mapSide(B),C=G.C,list=data().panels;
-    const line=(a,b,col,w,extra)=>`<line x1="${M.Z(a[2])}" y1="${M.Y(a[1])}" x2="${M.Z(b[2])}" y2="${M.Y(b[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra||''}/>`;
-    const hull=[];for(let i=0;i<=20;i++){const u=i/20;hull.push([M.Z(zAt(B,u)),M.Y(deckY(B,u))])}hull.push([M.Z(zAt(B,0.9)),M.Y(0)],[M.Z(zAt(B,0.02)),M.Y(0)]);
-    let h=`<rect width="${M.W}" height="${M.H}" rx="14" fill="#061523"/><rect y="${M.Y(0)}" width="${M.W}" height="${M.H-M.Y(0)}" fill="#0E3A5E"/><polygon points="${pts(hull)}" fill="#E9EEF0" stroke="#8FA6B3" stroke-width="1.5"/>`;
-    h+=G.F.filter(f=>f.k==='cabin'&&!f.two&&f.n[0]===1).map(f=>`<polygon points="${pts(f.p.map(p=>[M.Z(p[2]),M.Y(p[1])]))}" fill="#C3D0D7"/>`).join('');
-    h+=G.lines.filter(l=>(l.k==='rig'||l.a[0]>0)).map(l=>line(l.a,l.b,l.k==='rig'?'#6F8CA0':'#C9D5DB',1)).join('');
-    h+=line([0,G.ry-0.1,G.mz],[0,G.top,G.mz],'#D5DEE3',4)+line([0,G.by,G.mz],[0,G.by,G.bend[2]],'#D5DEE3',4)+line([0,G.by+0.15,G.mz-0.15],[0,G.by+0.12,G.bend[2]+0.1],'#2A4374',Math.max(5,0.3*M.s));
-    if(B.hood)h+=`<path d="M${M.Z(C.z1-0.5)} ${M.Y(G.ry)}Q${M.Z(C.z1-0.1)} ${M.Y(G.ry+0.6)} ${M.Z(C.z1+0.45)} ${M.Y(G.ry)}Z" fill="#2A4374"/>`;
-    if(B.bim)h+=line([0,C.bimY-0.08,C.bimZ-C.bimL/2],[0,C.bimY-0.08,C.bimZ+C.bimL/2],'#4563A0',7);
-    h+=ordre(list).map(([p,i])=>{const q=quad(p),co=[q.pt(0,0),q.pt(1,0),q.pt(1,1),q.pt(0,1)].map(v=>[M.Z(v[2]),M.Y(v[1])]),mid=q.pt(.5,.5),cx=M.Z(mid[2]),cy=M.Y(mid[1]),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',
-        a=tiltOf(p)*RAD,hx=cx+Math.cos(a)*44,hy=cy+Math.sin(a)*44;
-      return`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="24" fill="transparent"/><polygon points="${pts(co)}" fill="#1E4E9A" fill-opacity="${p.x<-0.1?.55:.95}" stroke="${col}" stroke-width="${sel?4:2.5}" stroke-linejoin="round" ${p.x<-0.1?'stroke-dasharray="6 4"':''}/><text x="${cx+(p.x<-0.1?-10:p.x>0.1?10:0)}" y="${cy+5}" text-anchor="middle" style="font:700 14px system-ui;fill:#fff;stroke:#0A1D2E;stroke-width:3px;paint-order:stroke">${p.n}</text></g>`
-       +(sel&&p.kind!=='flat'?`<g data-tilt="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#FFB35C" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="22" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="#FFB35C"/><text x="${hx}" y="${hy-15}" text-anchor="middle" style="font:700 12px system-ui;fill:#FFB35C">${Math.round(tiltOf(p))}°</text></g>`:'')}).join('');
-    h+=`<text x="10" y="18" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Vu de tribord, étrave à droite'))}</text><text x="10" y="332" style="font:600 11px system-ui;fill:#A9C2D4">${esc(tr('En pointillés : panneau côté bâbord'))}</text>`;
-    return`<svg id="pnxSvg" data-v="side" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr('Bateau vu de profil avec les panneaux'))}">${h}</svg>`;
+  /* un panneau : son épaisseur, sa face active (cellules) quand on la voit, son dos sinon */
+  function panneau2D(p,pr,axe,etat,sel,extra){
+    const q=quad(p),c=[[0,0],[1,0],[1,1],[0,1]].map(([s,t])=>q.pt(s,t)),front=c.map(pr),back=c.map(v=>pr(v.map((x,i)=>x-q.n[i]*0.07))),actif=q.n[axe]>-0.02;
+    let h=`<path d="${chemin(back)}" fill="${K('#6D7C88')}" stroke="${K('#2B3A46')}" stroke-width="1"/>`;
+    for(let i=0;i<4;i++)h+=`<path d="${chemin([front[i],front[(i+1)%4],back[(i+1)%4],back[i]])}" fill="${K(i%2?'#A9B8C3':'#D3DEE5')}"/>`;
+    const fin=Math.abs(tiltOf(p))>55&&axe===1;
+    h+=`<polygon points="${pts(front)}" fill="${actif?'url(#pnxCell)':K('#8796A2')}" stroke="${etat}" stroke-width="${fin?(sel?8:6):sel?3.5:2.5}" stroke-linejoin="round" ${extra||''}/>`;
+    if(actif&&!fin){let d='';const l=(a,b)=>{const u=pr(a),v=pr(b);d+='M'+u[0].toFixed(1)+' '+u[1].toFixed(1)+'L'+v[0].toFixed(1)+' '+v[1].toFixed(1)};
+      for(let i=1;i<9;i++)l(q.pt(i/9,0.06),q.pt(i/9,0.94));for(let j=1;j<4;j++)l(q.pt(0.04,j/4),q.pt(0.96,j/4));
+      h+=`<path d="${d}" fill="none" stroke="${K('#8FC4F0')}" stroke-width=".8" opacity=".8" pointer-events="none"/>`}
+    return h;
+  }
+  /* numéros : des pastilles à côté des panneaux, reliées par un trait, posées après tous les panneaux (jamais recouvertes) et saisissables comme eux */
+  function pastilles(liste){
+    const mis=[];let h='';
+    for(const b of liste){if(!b)continue;let[x,y]=b.at;const w=b.ang==null?24:56;x=clamp(x,w/2+3,357-w/2);y=clamp(y,30,312);
+      for(let k=0;k<8&&mis.some(m=>Math.abs(m[0]-x)<(m[2]+w)/2+3&&Math.abs(m[1]-y)<25);k++)y+=y>170?-26:26;
+      mis.push([x,y,w]);
+      h+=`<g data-pan="${b.id}" class="pnx-g"><line x1="${b.c[0]}" y1="${b.c[1]}" x2="${x}" y2="${y}" stroke="${K('#FFFFFF')}" stroke-width="1" opacity=".75" pointer-events="none"/><rect x="${x-Math.max(52,w)/2}" y="${y-26}" width="${Math.max(52,w)}" height="52" fill="transparent"/>
+        <rect x="${x-w/2}" y="${y-12}" width="${w}" height="24" rx="12" fill="${K('#06151F')}" stroke="${b.col}" stroke-width="${b.sel?3:1.8}"/><text x="${b.ang==null?x:x-17}" y="${y+5}" text-anchor="middle" style="font:800 14px system-ui;fill:${K('#FFFFFF')}">${b.n}</text>${b.ang==null?'':`<text x="${x+9}" y="${y+4}" text-anchor="middle" style="font:600 11px system-ui;fill:${K('#BFD4E4')}">${b.ang}°</text>`}</g>`}
+    return h;
+  }
+  const texte=(x,y,t,al,taille)=>`<text x="${x}" y="${y}"${al?` text-anchor="${al}"`:''} style="font:600 ${taille||12}px system-ui;fill:${K('#C2D8E8')}">${esc(tr(t))}</text>`;
+  const houle=(y0,pas,n)=>{let h='';for(let i=0;i<n;i++)h+=`<path d="M0 ${y0+i*pas}q22.5 ${(i%2?1:-1)*(3+i%3)} 45 0${'t45 0'.repeat(7)}" fill="none" stroke="${K('#8CC4EA')}" stroke-width="1.2" opacity="${(0.07+0.025*(i%3)).toFixed(3)}"/>`;return h};
+
+  /* la partie fixe : eau et bateau (refaite seulement quand le bateau, la lumière ou le thème changent) */
+  function fondTop(B,G,M,L){
+    const C=G.C,P=v=>[M.X(v[0]),M.Y(v[2])],bord=k=>{const o=[];for(let i=0;i<=30;i++){const u=i/30;o.push([M.X(halfAt(B,u)*k),M.Y(zAt(B,u)*(k<1?0.985:1))])}for(let i=30;i>=0;i--){const u=i/30;o.push([M.X(-halfAt(B,u)*k),M.Y(zAt(B,u)*(k<1?0.985:1))])}return o},
+      outline=bord(1),lx=L[0],lz=L[2],dx=-lx*9,dy=lz*9,sens=lx>=0?'x1="1" y1="0" x2="0" y2="0"':'x1="0" y1="0" x2="1" y2="0"',cw=B.beam*LARG;
+    let h=`<defs>${degrade('pnxSea',[[0,'#0B2C48'],[0.55,'#0A2238'],[1,'#051422']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxPont',[[0,'#F4F6F4'],[0.45,'#DDE3E2'],[1,'#A9B7BD']],sens)}${degrade('pnxTeck',[[0,'#6E5131'],[0.35,'#A97F50'],[1,'#C79C6A']])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}</defs>`;
+    h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSea)"/>${houle(34,46,7)}`;
+    h+=`<path d="${chemin(outline)}" transform="translate(${(dx*1.8).toFixed(1)} ${(dy*1.8).toFixed(1)})" fill="${K('#DDE6EA')}" opacity=".08"/><path d="${chemin(outline)}" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})" fill="#000" opacity=".38"/>`;
+    /* coque (liston), puis le pont en retrait */
+    h+=`<path d="${chemin(outline)}" fill="${K('#7E94A2')}" stroke="${K('#EAF1F4')}" stroke-width="1.2"/><path d="${chemin(bord(0.955))}" fill="url(#pnxPont)"/><path d="${chemin(bord(0.9))}" fill="none" stroke="${K('#7F929D')}" stroke-width=".8" opacity=".8"/>`;
+    /* cockpit en creux : fond en teck, hiloires en relief */
+    const x0=M.X(-cw),x1=M.X(cw),y0=M.Y(C.z1),y1=M.Y(C.z0),ep=Math.max(4,0.16*M.s);
+    h+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="6" fill="url(#pnxTeck)" stroke="${K('#4A3826')}" stroke-width="1.5"/>`;
+    for(let i=1;i<6;i++){const x=x0+(x1-x0)*i/6;h+=`<line x1="${x}" y1="${y0+4}" x2="${x+0.6}" y2="${y1-4}" stroke="${K('#5C452C')}" stroke-width=".8" opacity=".6"/>`}
+    for(const s of[1,-1]){const x=s>0?x1:x0-ep,clair=s*lx<=0;h+=`<rect x="${x}" y="${y0-2}" width="${ep}" height="${y1-y0+2}" rx="${ep/2}" fill="${K(clair?'#F7F9F8':'#B4C1C7')}"/><rect x="${s>0?x-2:x+ep}" y="${y0}" width="2" height="${y1-y0}" fill="#000" opacity="${clair?.12:.3}"/>`}
+    h+=`<circle cx="${M.X(0)}" cy="${M.Y(C.z0+(C.z1-C.z0)*0.3)}" r="${(cw*0.55*M.s).toFixed(1)}" fill="none" stroke="${K('#DCE6EC')}" stroke-width="2"/>`;
+    /* ombres du rouf, des toiles et du gréement : celles que donne le soleil */
+    if(L[1]>0.05){const y=deckY(B,0.3);let d='';
+      for(const t of G.tris){const a=t.a,b=[0,1,2].map(i=>a[i]+t.e1[i]),c=[0,1,2].map(i=>a[i]+t.e2[i]);if(Math.max(a[1],b[1],c[1])<y+0.25)continue;
+        const q=[a,b,c].map(p=>{const k=Math.max(0,p[1]-y)/Math.max(L[1],0.25);return[M.X(p[0]-L[0]*k),M.Y(p[2]-L[2]*k)]});
+        if((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0)q.reverse();d+=chemin(q)}
+      h+=`<clipPath id="pnxDeck"><path d="${chemin(outline)}"/></clipPath><path d="${d}" clip-path="url(#pnxDeck)" fill="${K('#0A1D2E')}" opacity=".3"/>`}
+    /* rouf, hublots, capote, bimini, bôme et mât : mêmes faces que la vue en volume */
+    h+=facesVues(G,1,P,L,f=>f.k==='cabin'&&!f.two||f.k==='glass');
+    h+=G.lines.filter(l=>l.k==='inox').map(l=>{const a=P(l.a),b=P(l.b);return Math.hypot(b[0]-a[0],b[1]-a[1])<1?`<circle cx="${a[0]}" cy="${a[1]}" r="2" fill="${K('#F4F9FB')}"/>`:`<line x1="${a[0]+1.5}" y1="${a[1]+1.5}" x2="${b[0]+1.5}" y2="${b[1]+1.5}" stroke="#000" stroke-width="1.6" opacity=".25"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#D5E1E8')}" stroke-width="1.2" stroke-linecap="round"/>`}).join('');
+    const capote=f=>f.k==='toile'&&f.two&&f.p[0][2]>C.z1-0.7,bim=f=>f.k==='toile'&&f.two&&f.p[0][2]<=C.z1-0.7;
+    if(B.hood)h+=facesVues(G,1,P,L,capote);
+    if(B.bim){const toile=facesVues(G,1,P,L,bim),r=(dx_,dy_,extra)=>`<rect x="${M.X(-C.bimW/2)+dx_}" y="${M.Y(C.bimZ+C.bimL/2)+dy_}" width="${C.bimW*M.s}" height="${C.bimL*M.s}" rx="8" ${extra}/>`;
+      /* le bimini couvre le cockpit et les panneaux se règlent sous ou à côté : toile translucide pour garder le cockpit lisible */
+      h+=B.bimOpen?r(-lx*7,lz*7,'fill="#000" opacity=".2"')+`<g opacity=".55">${toile}</g>`+r(0,0,`fill="none" stroke="${K('#8FABE0')}" stroke-width="1.8"`):toile}
+    h+=facesVues(G,1,P,L,f=>f.k==='mat'||f.k==='toile'&&!f.two);
+    h+=G.lines.filter(l=>l.k==='rig').map(l=>{const a=P(l.a),b=P(l.b);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#B9CCD9')}" stroke-width=".8" opacity=".7"/>`}).join('');
+    h+=`<circle cx="${M.X(0)}" cy="${M.Y(G.mz)}" r="5.5" fill="${K('#8E9DA8')}" stroke="${K('#1B2A33')}" stroke-width="1.5"/><circle cx="${M.X(0)+lx*1.8}" cy="${M.Y(G.mz)-lz*1.8}" r="2.2" fill="${K('#F4F8FA')}"/>`;
+    return h;
+  }
+  /* profil : la silhouette d'un voilier de croisière (étrave élancée, tonture, tableau incliné, exactement celle des repères), mise en volume par des dégradés */
+  function fondSide(B,G,M,L){
+    const C=G.C,w=M.Y(0),X=u=>M.Z(zAt(B,u)),D_=u=>M.Y(deckY(B,u)),f=n=>n.toFixed(1),P=v=>[M.Z(v[2]),M.Y(v[1])];
+    const tonture=[];for(let i=0;i<=24;i++)tonture.push([X(i/24),D_(i/24)]);
+    const hull=tonture.concat([[X(0.9),w],[X(0.02),w]]),coque=chemin(hull),
+      eclat=0.86+0.14*Math.max(0,L[0]),H=h=>teinte(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)*eclat));   // le bordé tribord s'éclaire quand le soleil est de ce côté
+    const grad=(id,stops,vec)=>`<linearGradient id="${id}" ${vec||'x1="0" y1="0" x2="0" y2="1"'}>${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+    const ligne=(x1,y1,x2,y2,col,ep,op)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="${ep}" stroke-linecap="round"${op!=null?` opacity="${op}"`:''}/>`;
+    let h=`<defs>${degrade('pnxSky',[[0,'#04101D'],[1,'#16395A']])}${degrade('pnxSea',[[0,'#17547C'],[0.3,'#0D3557'],[1,'#061A2D']])}${grad('pnxBord',[[0,H('#FFFFFF')],[0.45,H('#EDF2F5')],[0.8,H('#B7C7D2')],[0.92,H('#A3BACA')],[1,H('#BBD6E8')]])}${grad('pnxBouts',[[0,'#000',0.22],[0.16,'#000',0],[0.72,'#000',0],[1,'#000',0.2]],'x1="0" y1="0" x2="1" y2="0"')}${degrade('pnxRouf',[[0,'#FFFFFF'],[1,'#B9C8D2']])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxToile',[[0,'#6485C4'],[0.45,'#34529A'],[1,'#1A2A52']])}${degrade('pnxMat',[[0,'#8FA1AE'],[0.4,'#F4F8FA'],[1,'#9DAEBA']],'x1="0" y1="0" x2="1" y2="0"')}${degrade('pnxBome',[[0,'#F4F8FA'],[1,'#8FA1AE']])}${degrade('pnxFond',[[0,'#8E3B33',0.85],[1,'#8E3B33',0]])}</defs>`;
+    h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSky)"/><rect y="${w}" width="${M.W}" height="${M.H-w}" fill="url(#pnxSea)"/>`;
+    /* sous l'eau, à peine visibles : carène, quille et safran ; puis le reflet de la même silhouette */
+    h+=`<g opacity=".55"><path d="M${f(X(0.02))} ${w}Q${f(X(0.2))} ${w+9} ${f(X(0.45))} ${w+13}Q${f(X(0.72))} ${w+13} ${f(X(0.9))} ${w}Z" fill="url(#pnxFond)"/><path d="M${f(X(0.42))} ${w+11}L${f(X(0.6))} ${w+11}L${f(X(0.52))} ${w+38}L${f(X(0.44))} ${w+38}Z" fill="url(#pnxFond)"/><path d="M${f(X(0.06))} ${w+4}L${f(X(0.12))} ${w+7}L${f(X(0.1))} ${w+29}L${f(X(0.07))} ${w+29}Z" fill="url(#pnxFond)"/></g>`;
+    h+=`<path d="${chemin(hull.map(p=>[p[0],w+(w-p[1])*0.62]))}" fill="${K('#C8DAE6')}" opacity=".13"/><path d="M${f(M.Z(G.mz))} ${w+27}q3 8 -1 16t1 18" fill="none" stroke="${K('#C8DAE6')}" stroke-width="2" opacity=".16"/>`;
+    /* côté opposé, derrière : filière bâbord */
+    const inox=G.lines.filter(l=>l.k==='inox'&&!(l.w===2&&Math.abs(l.a[1]-l.b[1])>0.05)),trait=(l,col,ep,op)=>{const a=P(l.a),b=P(l.b);return ligne(a[0],a[1],b[0],b[1],col,ep,op)};
+    h+=inox.filter(l=>l.a[0]<0&&l.b[0]<0).map(l=>trait(l,K('#9FB6C6'),0.8,0.3)).join('');
+    /* gréement dormant (étai, pataras, haubans), mât, bôme et voile ferlée */
+    h+=G.lines.filter(l=>l.k==='rig').map(l=>trait(l,K('#86A2B8'),1,0.9)).join('');
+    const mx=M.Z(G.mz),by=M.Y(G.by),bx=M.Z(G.bend[2]),bh=Math.max(7,0.32*M.s);
+    h+=`<path d="M${f(mx-2.6)} ${f(M.Y(G.ry-0.1))}L${f(mx-1.7)} ${f(M.Y(G.top))}L${f(mx+1.7)} ${f(M.Y(G.top))}L${f(mx+2.6)} ${f(M.Y(G.ry-0.1))}Z" fill="url(#pnxMat)"/>`;
+    h+=`<rect x="${f(bx)}" y="${f(by-1.8)}" width="${f(mx-bx)}" height="3.6" rx="1.8" fill="url(#pnxBome)"/>`;
+    h+=`<path d="M${f(bx+3)} ${f(by-2)}Q${f(bx+6)} ${f(by-bh*0.8)} ${f(bx+20)} ${f(by-bh*0.85)}L${f(mx-10)} ${f(by-bh*1.1)}Q${f(mx-1)} ${f(by-bh*1.5)} ${f(mx-1)} ${f(by-2)}Z" fill="url(#pnxToile)"/>`;
+    /* rouf : volume posé sur le pont, face éclairée, toit, hublots */
+    const rz0=C.z1,rz1=zAt(B,0.72),u1=0.72,y0=M.Y(G.ry),y1=M.Y(deckY(B,0.45)+0.46*0.72),a0=M.Z(rz0),a1=M.Z(rz1-0.4),a2=M.Z(rz1);
+    h+=`<path d="M${f(a0-2)} ${f(D_(uAt(B,rz0))+1)}L${f(a0+2)} ${f(y0)}Q${f((a0+a1)/2)} ${f((y0+y1)/2-4)} ${f(a1)} ${f(y1)}L${f(a2+3)} ${f(D_(u1)+1)}Z" fill="url(#pnxRouf)" stroke="${K('#8CA3B1')}" stroke-width=".8"/>`;
+    h+=`<path d="M${f(a0+3)} ${f(y0+1.5)}Q${f((a0+a1)/2)} ${f((y0+y1)/2-2.5)} ${f(a1-1)} ${f(y1+1.5)}" fill="none" stroke="#fff" stroke-width="1.6" opacity="${(0.55*eclat).toFixed(2)}"/>`;
+    const hub=(t0,t1)=>{const q=(t,k)=>{const x=a0+(a2-a0)*t,yb=D_(uAt(B,rz0+(rz1-rz0)*t)),yt=y0+(y1-y0)*t;return`${f(x)} ${f(yb+(yt-yb)*k)}`};return`<path d="M${q(t0,0.36)}L${q(t1,0.4)}L${q(t1-0.05,0.74)}L${q(t0+0.02,0.76)}Z" fill="${K('#152B49')}" stroke="${K('#8CA3B1')}" stroke-width=".7" stroke-linejoin="round"/>`};
+    h+=hub(0.1,0.42)+hub(0.47,0.68);
+    /* hiloire de cockpit */
+    h+=`<path d="M${f(M.Z(C.z0+0.25))} ${f(D_(uAt(B,C.z0+0.25))+0.5)}L${f(M.Z(C.z0+0.4))} ${f(D_(0.1)-4.5)}L${f(M.Z(C.z1))} ${f(D_(uAt(B,C.z1))-5)}L${f(M.Z(C.z1))} ${f(D_(uAt(B,C.z1))+0.5)}Z" fill="url(#pnxRouf)" stroke="${K('#8CA3B1')}" stroke-width=".7"/>`;
+    /* capote : toile ombrée sur ses arceaux */
+    if(B.hood&&!B.hoodUp)h+=`<ellipse cx="${f(M.Z(C.z1-0.4))}" cy="${f(M.Y(G.ry+0.05))}" rx="7" ry="3" fill="url(#pnxToile)"/>`;
+    if(B.hood&&B.hoodUp){const x0=M.Z(C.z1-0.55),x1=M.Z(C.z1+0.55),yb=y0+1,ht=M.Y(G.ry+0.5),xm=M.Z(C.z1-0.3);
+      h+=`<path d="M${f(x0)} ${f(yb)}Q${f(x0+1)} ${f(ht+1)} ${f(xm+2)} ${f(ht)}Q${f(x1-5)} ${f(ht+1)} ${f(x1)} ${f(yb)}Z" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width=".9"/>`+
+        ligne(x0+1,yb,xm+2,ht+1,K('#C9D8F4'),0.8,0.7)+ligne(xm+2,ht+1,(xm+x1)/2+3,yb,K('#C9D8F4'),0.8,0.5)}
+    /* coque : un franc-bord d'un seul tenant */
+    h+=`<path d="${coque}" fill="url(#pnxBord)"/><path d="${coque}" fill="url(#pnxBouts)"/>`;
+    /* tableau arrière, incliné */
+    h+=`<path d="M${f(X(0))} ${f(D_(0))}L${f(X(0.028))} ${f(D_(0.028))}L${f(X(0.043))} ${w}L${f(X(0.02))} ${w}Z" fill="${K('#7F97A8')}" opacity=".55"/>`;
+    /* liseré fin sous le liston, puis liston */
+    h+=`<polyline points="${pts(tonture.slice(1,23).map(([x,y])=>[x,y+(w-y)*0.3]))}" fill="none" stroke="${K('#2E5488')}" stroke-width="1.8" stroke-linecap="round"/>`;
+    h+=`<polyline points="${pts(tonture)}" fill="none" stroke="${K('#A77B4B')}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    /* flottaison : l'antifouling suit l'étrave et le tableau, et s'enfonce dans l'eau */
+    const hf=4,xa=y=>X(0.02)+(X(0)-X(0.02))*(w-y)/(w-D_(0)),xf=y=>X(0.9)+(X(1)-X(0.9))*(w-y)/(w-D_(1));
+    h+=`<path d="M${f(xa(w-hf))} ${f(w-hf+0.6)}Q${f(X(0.45))} ${f(w-hf+2)} ${f(xf(w-hf-1))} ${f(w-hf-1)}L${f(X(0.9))} ${w}L${f(X(0.02))} ${w}Z" fill="${K('#8E3B33')}"/>`+ligne(X(0.02),w+0.6,X(0.9),w+0.6,K('#D6EEFF'),1.1,0.7);
+    h+=houle(w+10,14,4);
+    /* par-dessus : bimini et ses arceaux, puis filières et balcons */
+    const za=C.bimZ-C.bimL/2,zb=C.bimZ+C.bimL/2,zm=C.bimZ,pied=M.Y(C.y),arc=(x0,y0_,x1)=>ligne(x0,y0_,x1,pied,K('#C3D3DE'),1.1,0.95);
+    if(B.bim&&B.bimOpen){const a=M.Z(za),b=M.Z(zb),c=M.Z(zm),y=M.Y(C.bimY);
+      h+=arc(a+1,y+6,c-4)+arc(b-1,y+6,c+4)+arc(c,y+1,c);
+      h+=`<path d="M${f(a)} ${f(y+3)}Q${f(c)} ${f(y-7)} ${f(b)} ${f(y+3)}Q${f(b+1)} ${f(y+7)} ${f(b-2)} ${f(y+8)}Q${f(c)} ${f(y+1)} ${f(a+2)} ${f(y+8)}Q${f(a-1)} ${f(y+7)} ${f(a)} ${f(y+3)}Z" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width=".9"/>`}
+    if(B.bim&&!B.bimOpen){const x=M.Z(za),y=M.Y(C.bimY-0.2);h+=arc(x,y,M.Z(zm))+arc(x+3,y,M.Z(zm)+4)+`<ellipse cx="${f(x+1)}" cy="${f(y)}" rx="5" ry="6.5" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width=".9"/>`}
+    h+=inox.filter(l=>l.a[0]>0&&l.b[0]>0).map(l=>{const montant=Math.abs(l.a[2]-l.b[2])<0.01;return trait(l,K('#E3EDF2'),montant?1.2:0.7,montant?0.95:0.75)}).join('');
+    for(const[u,v]of[[0.015,0.09],[0.985,0.9]]){const yh=D_(u)-LIFE*M.s,yv=D_(v)-LIFE*M.s;
+      h+=`<path d="M${f(X(v))} ${f(D_(v))}L${f(X(v))} ${f(yv)}L${f(X(u))} ${f(yh-1.5)}L${f(X(u+(u<0.5?0.006:-0.012)))} ${f(D_(u))}" fill="none" stroke="${K('#F2F7FA')}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`}
+    return h;
+  }
+  /* ce qui bouge : ombres et panneaux, numéros, poignées, soleil, légendes */
+  function dessusTop(c,L){
+    const{B}=S2(),M=mapTop(B),list=data().panels,hd=hdgUse(),P=v=>[M.X(v[0]),M.Y(v[2])],yp=deckY(B,0.3),sp=c?c.sp:null;
+    let h='',pan='',poignees='';const badges=[];
+    for(const[p,i]of ordre(list)){const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',a=p.az*RAD;
+      if(sp&&sp.el>3&&!(r&&r.plie))h+=`<path d="${chemin([[0,0],[1,0],[1,1],[0,1]].map(([s,t])=>{const v=q.pt(s,t),k=Math.max(0,v[1]-yp)/Math.max(L[1],0.25);return P([v[0]-L[0]*k,yp,v[2]-L[2]*k])}))}" fill="#000" opacity=".3" pointer-events="none"/>`;
+      let port='';if(p.spot==='por')for(const s of[-0.4,0.4]){const[x2,y2]=P([p.x+s,0,zAt(B,0.03)]);port+=`<line x1="${M.X(p.x+s)}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`}
+      pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}${panneau2D(p,P,1,col,sel)}</g>`;
+      /* la pastille part à 45° de la direction du panneau, du côté qui ne gêne pas la poignée */
+      const b=a+(Math.sin(a)>0?-45:45)*RAD;badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx+Math.sin(b)*40,cy-Math.cos(b)*40],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
+      if(sel){const hx=cx+Math.sin(a)*46,hy=cy-Math.cos(a)*46;poignees=`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`}}
+    h+=pan+pastilles(badges)+poignees;
+    if(sp&&sp.el>0){const r=(sp.az-hd)*RAD,sx=180+Math.sin(r)*152,sy=170-Math.cos(r)*148;h+=`<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${180+Math.sin(r)*112}" y2="${170-Math.cos(r)*108}" stroke="${K('#FFB35C')}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${sx}" cy="${sy}" r="17" fill="${K('#FFB35C')}" opacity=".25"/><circle cx="${sx}" cy="${sy}" r="11" fill="${K('#FFC978')}"/></g>`}
+    return h+texte(10,18,'Étrave en haut')+texte(10,330,'Bâbord')+texte(350,330,'Tribord','end');
+  }
+  function dessusSide(c){
+    const{B}=S2(),M=mapSide(B),list=data().panels,P=v=>[M.Z(v[2]),M.Y(v[1])];
+    let pan='',poignees='';const badges=[];
+    for(const[p,i]of ordre(list)){const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',loin=p.x<-0.1;
+      let port='';if(p.spot==='por')for(const s of[-0.25,0.25])port+=`<line x1="${M.Z(p.z+s)}" y1="${cy}" x2="${M.Z(p.z+s*0.6)}" y2="${M.Y(deckY(B,0.02))}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`;
+      pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}<g opacity="${loin?.65:1}">${panneau2D(p,P,0,col,sel,loin?'stroke-dasharray="6 4"':'')}</g></g>`;
+      /* à gauche du panneau : la poignée d'inclinaison occupe toujours la droite */
+      badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx-44,cy+(loin?26:-30)],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
+      if(sel&&p.kind!=='flat'){const a=SENS*tiltOf(p)*RAD,hx=cx+Math.cos(a)*46,hy=cy+Math.sin(a)*46;
+        poignees=`<g data-tilt="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><text x="${hx+17}" y="${hy+4}" style="font:700 12px system-ui;fill:${K('#FFB35C')};stroke:${K('#04101D')};stroke-width:3px;paint-order:stroke">${Math.round(Math.abs(tiltOf(p)))}°</text></g>`}}
+    return pan+pastilles(badges)+poignees+texte(10,18,'Vu de tribord, étrave à droite')+texte(10,332,'En pointillés : panneau côté bâbord',null,11);
+  }
+  /* dessine la vue demandée ; pendant un glissement, seule la partie mobile est refaite */
+  const fonds={};
+  function dessine2D(stage,c){
+    const{B,G}=S2(),top=UI.view==='top',M=top?mapTop(B):mapSide(B),L=lumiere(c,hdgUse()),v=top?'top':'side',
+      key=[v,theme(),L.map(x=>Math.round(x*16)).join(),B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join('|');
+    if(!fonds[v]||fonds[v].k!==key)fonds[v]={k:key,h:(top?fondTop:fondSide)(B,G,M,L)};
+    let svg=stage.querySelector('#pnxSvg');
+    if(!svg||svg.dataset.k!==key){stage.innerHTML=`<svg id="pnxSvg" data-v="${v}" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr(top?'Bateau vu de dessus avec les panneaux':'Bateau vu de profil avec les panneaux'))}"><g>${fonds[v].h}</g><g id="pnxDyn"></g></svg>`;svg=stage.querySelector('#pnxSvg');svg.dataset.k=key}
+    svg.querySelector('#pnxDyn').innerHTML=top?dessusTop(c,L):dessusSide(c);
   }
 
   /* ================== vue en volume (canevas, projection maison) ================== */
@@ -13392,8 +13595,13 @@ const PNX=(()=>{
     if(!list.some(p=>p.id===UI.sel))UI.sel=list[0].id;
     return`<div class="pnx"><div class="pnx-l"><div class="seg pnx-seg" role="group" aria-label="Vue">${[['top','Dessus'],['side','Profil'],['3d','En volume']].map(([k,l])=>`<button type="button" data-pv="${k}" class="${UI.view===k?'on':''}" aria-pressed="${UI.view===k}">${l}</button>`).join('')}</div>
       <div class="card pnx-view"><div id="pnxStage"></div><div id="pnxCtl"></div></div>
-      <div id="pnxTiles" class="pnx-tiles"></div><div id="pnxNote" class="mut pnx-small"></div></div>
+      <div id="pnxTiles" class="pnx-tiles"></div>${abri()}<div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div></div>
       <div class="pnx-r"><div id="pnxAdv"></div><div id="pnxMes"></div>${fiche()}${boatForm()}${hypo()}</div></div>`;
+  }
+  /* bimini et capote : l'état du moment, d'un geste */
+  function abri(){
+    const B=boat(),g=(k,titre,choix,cur)=>`<div class="pnx-abri-g"><span>${titre}</span><div class="pnx-pos" role="group" aria-label="${esc(tr(titre))}">${choix.map(([v,l])=>`<button type="button" data-abri="${k}:${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div></div>`;
+    return`<div class="card pnx-abri">${g('bim','Bimini',[['ouvert','Ouvert'],['replie','Replié'],['aucun','Pas de bimini']],!B.bim?'aucun':B.bimOpen?'ouvert':'replie')}${g('hood','Capote',[['levee','Levée'],['baissee','Baissée'],['aucune','Pas de capote']],!B.hood?'aucune':B.hoodUp?'levee':'baissee')}</div>`;
   }
   const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`;
   const num_=(id,l,v,step,attr)=>`<label>${l}<input data-pf="${id}" type="number" inputmode="decimal" step="${step||1}" value="${v??''}" ${attr||''}></label>`;
@@ -13403,8 +13611,8 @@ const PNX=(()=>{
     return card(`<div class="pnx-tabs" role="tablist" aria-label="Panneaux">${list.map(x=>`<button type="button" role="tab" data-psel="${x.id}" class="spb${x.id===p.id?' on':''}" aria-selected="${x.id===p.id}">${TF('Panneau {1}',x.n)}</button>`).join('')}</div>
       <div class="pnx-f">${num_('wc','Puissance crête (Wc)',p.wc,5,'min="5" max="1000"')}
       <label class="pnx-w">Emplacement<select data-pf="spot">${SPOTS.map(([k,l])=>opt(k,l,p.spot)).join('')}</select></label>
-      <label class="pnx-w">Inclinaison<select data-pf="kind">${opt('flat','À plat, fixe',p.kind)}${opt('fixed','Incliné, fixe',p.kind)}${opt('orient','Orientable entre deux positions',p.kind)}</select></label>
-      ${p.kind==='fixed'?num_('tilt','Angle avec l’horizontale (°)',p.tilt,5,'min="0" max="90"'):''}${p.kind==='orient'?num_('ta','Position 1 : angle (90 = pend à la verticale)',p.ta,5,'min="0" max="90"')+num_('tb','Position 2 : angle (0 = relevé à plat)',p.tb,5,'min="0" max="90"'):''}
+      <label class="pnx-w">Inclinaison<select data-pf="kind">${opt('flat','À plat, fixe',p.kind)}${opt('fixed','Incliné, fixe',p.kind)}${opt('orient','Orientable',p.kind)}</select></label>
+      ${p.kind==='fixed'?num_('tilt','Angle avec l’horizontale (°)',p.tilt,5,'min="0" max="90"'):''}${p.kind==='orient'?`<label class="pnx-w">Course maximale en degrés depuis « pend » (180 = demi-tour, 90 = jusqu’à plat)<input data-pf="course" type="number" inputmode="numeric" step="5" min="5" max="180" value="${course(p)}"></label>`:''}
       ${num_('az','Tourné vers (°, 0 = étrave, 90 = tribord)',p.az,5,'min="0" max="359"')}
       <label>Branchement<select data-pf="wire">${opt('par','En parallèle',p.wire)}${opt('ser','En série',p.wire)}</select></label>
       <label class="pnx-w">Régulateur<input data-pf="reg" list="pnxRegs" value="${esc(p.reg)}" maxlength="40"></label><datalist id="pnxRegs">${regs.map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
@@ -13416,8 +13624,8 @@ const PNX=(()=>{
   function boatForm(){
     const B=boat(),o=data().boat;
     return`<details class="card pnx-boat"><summary>Silhouette du voilier</summary><div class="mut pnx-small">Un voilier générique réglé à tes cotes : il sert à calculer les ombres.</div>
-      <div class="pnx-f">${[['loa','Longueur hors tout (m)',B.loa,0.1],['mast','Mât : hauteur au-dessus du pont (m)',B.mast,0.1],['boomH','Bôme : hauteur au-dessus du pont (m)',B.boomH,0.05],['boomA','Bôme : écart de l’axe (°, + vers tribord)',B.boomA,5],['bimH','Bimini : hauteur au-dessus du pont (m)',B.bimH,0.05]].map(([k,l,v,s])=>`<label>${l}<input data-pb="${k}" type="number" inputmode="decimal" step="${s}" value="${v}"></label>`).join('')}</div>
-      <label class="tg"><span>Bimini</span><input type="checkbox" data-pb="bim"${B.bim?' checked':''}></label><label class="tg"><span>Capote de descente</span><input type="checkbox" data-pb="hood"${B.hood?' checked':''}></label>
+      <div class="pnx-f">${[['loa','Longueur hors tout (m)',B.loa,0.1],['mast','Mât : hauteur au-dessus du pont (m)',B.mast,0.1],['boomH','Bôme : hauteur au-dessus du pont (m)',B.boomH,0.05],['boomA','Bôme : écart de l’axe (°, + vers tribord)',B.boomA,5],['bimS','Bimini : toile au-dessus du plancher du cockpit (m)',B.bimS,0.05],['bimL','Bimini : longueur (m)',B.bimL,0.05],['bimW','Bimini : largeur (m)',B.bimW,0.05],['bimP','Bimini : distance de la poupe à son milieu (m)',B.bimP,0.05]].map(([k,l,v,s])=>`<label>${l}<input data-pb="${k}" type="number" inputmode="decimal" step="${s}" value="${v}"></label>`).join('')}</div>
+      <div class="mut pnx-small">Au départ, le bimini va d’une filière à l’autre et couvre tout le cockpit, avec la toile à 1,90 m au-dessus de son plancher. Ce sont des estimations : ajuste-les à ton bimini.</div>
       ${B.loaSup&&!(o.loa>0)?'<div class="mut pnx-small">Longueur de 10,5 m supposée : saisis la tienne.</div>':''}</details>`;
   }
   function hypo(){
@@ -13445,12 +13653,11 @@ const PNX=(()=>{
     if(!P){if(!$('#pnxLat'))root.querySelector('#pnxAdv').innerHTML=posForm();$('#pnxStage').innerHTML='';return}
     const list=data().panels,t=timeUse(),c=calc(t,null,hdgUse()),eff=effUse(),st=$('#pnxStage');
     if(UI.view==='3d'){let cv=$('#pnxCv');if(!cv){st.innerHTML=`<canvas id="pnxCv" role="img" aria-label="Vue en volume : bateau, panneaux, soleil et ombres"></canvas>`;cv=$('#pnxCv');bind3(cv)}draw3(cv)}
-    else st.innerHTML=UI.view==='top'?svgTop(c):svgSide(c);
+    else dessine2D(st,c);
     if(part==='view')return;
+    if(part==='angle'){tiles(list,c,eff);return}
     const meas=measured(),live=UI.hour==null&&UI.hdg==null,cnow=live?c:calc(NOW(),null,hdgLive()??hdgUse()),sumE=cnow.each.reduce((a,x)=>a+x.w,0);
-    $('#pnxTiles').innerHTML=list.map((p,i)=>{const r=c.each[i],s=panelState(p,r);
-      return`<div class="card pnx-tile" data-ptile="${p.id}" style="border-color:${s[1]}"><span class="mut">${TF('Panneau {1}',p.n)} · ${tr(p.x<-0.3?'bâbord':p.x>0.3?'tribord':'au centre')}</span><b>≈ ${nf(r.w*eff.v)} W</b><span style="color:${s[1]}">${tr(s[0])}</span>
-        ${p.kind==='orient'?`<span class="pnx-pos" role="group" aria-label="${esc(TF('Position du panneau {1}',p.n))}">${['a','b'].map(k=>`<button type="button" data-ppos="${p.id}:${k}" class="${p.pos===k?'on':''}" aria-pressed="${p.pos===k}">${tr(tiltOf(p,k)>=75?'Pend':tiltOf(p,k)<=15?'Relevé':k==='a'?'Position 1':'Position 2')}</button>`).join('')}</span>`:''}</div>`}).join('');
+    tiles(list,c,eff);
     $('#pnxNote').textContent=tr(live?'Calcul par ciel clair, maintenant. La part de chaque panneau est estimée par le calcul.':'Calcul par ciel clair à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.');
     /* mesuré contre attendu */
     const soc=socNow(),exp=cnow.w;
@@ -13477,6 +13684,26 @@ const PNX=(()=>{
     const mx=Math.max(1,...days.map(d=>d.th)),w=320/Math.max(6,days.length);
     return`<svg viewBox="0 0 340 74" width="100%" role="img" aria-label="${esc(tr('Production mesurée et attendue par jour'))}">${days.map((d,i)=>`<rect x="${10+i*w}" y="${60-d.th/mx*56}" width="${w*0.8}" height="${d.th/mx*56}" rx="2" fill="none" stroke="var(--mut)" stroke-width="1"/><rect x="${10+i*w}" y="${60-d.m/mx*56}" width="${w*0.8}" height="${d.m/mx*56}" rx="2" fill="#FFAE45"/>`).join('')}<text x="10" y="72" style="font:10px system-ui;fill:var(--mut)">${esc(tr('plein : mesuré · contour : ciel clair'))}</text></svg>`;
   }
+  /* cartes des panneaux : reconstruites seulement si leur structure change, sinon mises à jour sur place (le curseur reste sous le doigt) */
+  function tiles(list,c,eff){
+    const box=$('#pnxTiles');if(!box)return;
+    const sig=I18N.lang+JSON.stringify(list.map(p=>[p.id,p.n,p.kind,p.course,p.x<-0.3?-1:p.x>0.3?1:0]));
+    if(box.dataset.sig!==sig){box.dataset.sig=sig;
+      box.innerHTML=list.map(p=>`<div class="card pnx-tile" data-ptile="${p.id}"><span class="mut">${TF('Panneau {1}',p.n)} · ${tr(p.x<-0.3?'bâbord':p.x>0.3?'tribord':'au centre')}</span><b></b><span data-etat></span>
+        ${p.kind==='orient'?`<span class="pnx-pos" role="group" aria-label="${esc(TF('Position du panneau {1}',p.n))}">${[[90,'Pend'],[0,'À plat']].filter(([a])=>a>=amin(p)).map(([a,l])=>`<button type="button" data-ppos="${p.id}:${a}">${tr(l)}</button>`).join('')}</span>
+        <span class="pnx-ang"><button type="button" data-pstep="${p.id}:5" aria-label="${esc(TF('Panneau {1} : 5° vers l’extérieur',p.n))}">−</button><output data-angv></output><button type="button" data-pstep="${p.id}:-5" aria-label="${esc(TF('Panneau {1} : 5° vers l’intérieur',p.n))}">+</button></span>
+        <span class="pnx-angw" data-angw></span>
+        <input type="range" min="0" max="${course(p)}" step="5" data-pang="${p.id}" aria-label="${esc(TF('Angle du panneau {1}',p.n))}">`:''}</div>`).join('');
+    }
+    list.forEach((p,i)=>{const el=box.querySelector(`[data-ptile="${p.id}"]`);if(!el)return;const r=c.each[i],etat=panelState(p,r),e=el.querySelector('[data-etat]');
+      el.style.borderColor=etat[1];el.querySelector('b').textContent='≈ '+nf(r.w*eff.v)+' W';e.textContent=tr(etat[0]);e.style.color=etat[1];
+      if(p.kind!=='orient')return;const a=tiltOf(p);
+      el.querySelectorAll('[data-ppos]').forEach(bt=>{const on=Math.abs(+bt.dataset.ppos.split(':')[1]-a)<0.5;bt.classList.toggle('on',on);bt.setAttribute('aria-pressed',on)});
+      const mot=tr(angMot(a)),txt=Math.round(Math.abs(a))+'°';el.querySelector('[data-angv]').textContent=txt;el.querySelector('[data-angw]').textContent=mot;
+      /* le curseur part de « pend » : valeur = 90 − angle */
+      const sl=el.querySelector('[data-pang]');if(+sl.value!==90-a)sl.value=90-a;sl.setAttribute('aria-valuetext',txt+' '+mot)});
+    const leg=$('#pnxLeg');if(leg)leg.textContent=list.some(p=>p.kind==='orient')?tr('Angle mesuré depuis l’horizontale (0° = à plat). Curseur : « pend » à gauche, face vers l’intérieur à droite.'):'';
+  }
   function updAdvice(eff){
     const el=$('#pnxAdv');if(!el)return;const a=advice(eff.v),list=data().panels;if(!a){el.innerHTML='';return}
     let h=`<span class="mut" style="font-size:13px">${tr('Conseil du moment')}</span>`;
@@ -13485,13 +13712,14 @@ const PNX=(()=>{
     if(a.night)h+=`<b class="pnx-adv">Soleil couché ou trop bas : rien à régler</b>`;
     else if(!orient.length)h+=`<b class="pnx-adv">Aucun panneau orientable : rien à régler</b>`;
     else if(a.best&&!a.small){
-      const acts=orient.filter(p=>a.best[p.id]!==p.pos).map(p=>{const tl=tiltOf(p,a.best[p.id]);return TF(tl<=15?'relever {1}':tl>=75?'laisser pendre {1}':'mettre {1} à l’autre position',name(p))});
+      const acts=orient.filter(p=>a.best[p.id]!==tiltOf(p)).map(p=>{const tl=a.best[p.id];return tl===0?TF('mettre {1} à plat',name(p)):tl>=90?TF('laisser pendre {1}',name(p)):TF(tl>0?'incliner {1} à {2}°, face vers l’extérieur':'incliner {1} à {2}°, face vers l’intérieur',name(p),Math.abs(tl))});
       h+=`<b class="pnx-adv">${TF('À envisager : {1}',acts.join(' · '))}</b><span>${TF('Gain estimé d’environ {1} W (entre {2} et {3} W) sur l’heure qui vient.',nf(a.gain),nf(a.gmin),nf(a.gmax))}</span>
         <button type="button" class="b sec" data-pnx="apply">C’est fait : mettre à jour les positions</button>`;
     }else h+=`<b class="pnx-adv">Les positions actuelles conviennent</b><span class="mut">Aucun autre réglage ne rapporterait nettement plus sur l’heure qui vient.</span>`;
     if(!a.night){
       h+=`<span class="mut pnx-small">${a.hd==null?tr('Cap inconnu : calcul moyenné sur toutes les directions.'):underWay()?TF('Calculé au cap actuel ({1}°).',Math.round(a.hd)):TF('Calculé au cap actuel ({1}°). Au mouillage le bateau évite avec le vent : revois ce conseil si le cap change.',Math.round(a.hd))}</span>`;
-      if(a.best&&!a.small)h+=`<span class="mut pnx-small">Avant de relever un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent.</span>`;
+      if(a.best&&!a.small)h+=`<span class="mut pnx-small">Avant de changer l’angle d’un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent, passage à bord.</span>`;
+      bimShade().forEach(p=>{h+=`<span class="pnx-shade">${TF('Le bimini fait de l’ombre au panneau {1}.',p.n)}</span>`});
       const sh=shadeAhead();
       if(sh)list.forEach((p,i)=>{const s=sh[i].slice(0,2);if(s.length)h+=`<span class="pnx-shade">${TF('Ombre probable sur le panneau {1} : {2}.',p.n,s.map(([x,y])=>hm(x)+' – '+hm(y+0.25)).join(', '))}</span>`});
       if(list.some(p=>p.wire==='par')&&list.length>1)h+=`<span class="mut pnx-small">En parallèle, un panneau à l’ombre ne bride pas les autres.</span>`;
@@ -13500,7 +13728,7 @@ const PNX=(()=>{
     el.innerHTML=card(h,'pnx-advc','border-color:var(--acc)');
   }
   async function refreshHist(force){
-    const k=KEY()+JSON.stringify(data().panels.map(p=>[p.id,p.wc,p.pos,p.kind,p.x,p.z,p.az]));
+    const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az]));
     if(!force&&k===histKey&&Date.now()-histAt<5*60e3)return;histKey=k;histAt=Date.now();
     try{hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
     upd();
@@ -13513,11 +13741,11 @@ const PNX=(()=>{
   function apply(p,key,v){
     const n=parseFloat(v);
     if(key==='spot'){p.spot=v;const s=spot(v);if(s)Object.assign(p,s)}
-    else if(key==='kind'){p.kind=v;p.pos='a'}
+    else if(key==='kind'){p.kind=v;p.pos='a';delete p.ang}
     else if(key==='wire')p.wire=v;
     else if(key==='reg'){p.reg=String(v).trim().slice(0,40)||p.reg}
     else if(key==='rega'){const d=data();if(isFinite(n)&&n>0)d.regs[p.reg]={a:n};else delete d.regs[p.reg]}
-    else if(isFinite(n)){const R={wc:[5,1000],tilt:[0,90],ta:[0,90],tb:[0,90],az:[0,359],l:[0.2,3],w:[0.1,2],y:[0,8]}[key];if(!R)return;p[key]=clamp(n,R[0],R[1]);if(key==='wc')Object.assign(p,dims(p.wc))}
+    else if(isFinite(n)){const R={wc:[5,1000],tilt:[0,90],course:[5,180],az:[0,359],l:[0.2,3],w:[0.1,2],y:[0,8]}[key];if(!R)return;p[key]=clamp(n,R[0],R[1]);if(key==='course'){p.course=course(p);if(p.ang!=null)p.ang=clamp(p.ang,amin(p),90)}if(key==='wc')Object.assign(p,dims(p.wc))}
   }
   let drag=null;
   function svgPt(svg,e){const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]}
@@ -13538,8 +13766,8 @@ const PNX=(()=>{
       else{p.z=r2(clamp(drag.p0.z+dx/M.s,-B.loa/2-0.4,B.loa/2));p.y=r2(clamp(drag.p0.y-dy/M.s,0.1,B.fb+4))}
       p.spot='libre';
     }else if(drag.mode==='rot'){p.az=(Math.round(Math.atan2(q[0]-drag.c[0],drag.c[1]-q[1])/RAD/5)*5+360)%360}
-    else{const a=Math.round(clamp(Math.atan2(q[1]-drag.c[1],q[0]-drag.c[0])/RAD,0,90)/5)*5;if(p.kind==='fixed')p.tilt=a;else if(p.pos==='b')p.tb=a;else p.ta=a}
-    upd('view');
+    else{const g=Math.atan2(q[1]-drag.c[1],Math.max(0,q[0]-drag.c[0]))/RAD;if(p.kind==='fixed')p.tilt=Math.round(clamp(g,0,90)/5)*5;else setAngle(p,SENS*g)}
+    upd('view');if(drag.mode==='tilt')upd('angle');
   }
   function onUp(e){
     if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
@@ -13565,11 +13793,15 @@ const PNX=(()=>{
     $('#pnxCtl').innerHTML=ctl();
   }
   function onClick(e){
-    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos]');if(!b)return;
+    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep],#enBox .pnx [data-abri]');if(!b)return;
     const d=data();
+    if(b.dataset.abri){const[k,v]=b.dataset.abri.split(':'),o=d.boat;
+      if(k==='bim'){o.bim=v!=='aucun';if(o.bim)o.bimOpen=v==='ouvert'}else{o.hood=v!=='aucune';if(o.hood)o.hoodUp=v==='levee'}
+      save();redrawAll();return}
     if(b.dataset.pv){UI.view=b.dataset.pv;stopPlay();redrawAll();return}
     if(b.dataset.psel){UI.sel=b.dataset.psel;redrawAll();return}
-    if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){p.pos=k;save();upd();refreshHist()}return}
+    if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){setAngle(p,+k);save();upd();refreshHist()}return}
+    if(b.dataset.pstep){const[id,dv]=b.dataset.pstep.split(':'),p=panel(id);if(p){setAngle(p,tiltOf(p)+ +dv);save();upd();refreshHist()}return}
     const a=b.dataset.pnx;
     if(a==='add'){const n=d.panels.reduce((m,p)=>Math.max(m,p.n),0)+1,k=['ab','at','por','bim','rouf','av'].find(s=>!d.panels.some(p=>p.spot===s))||'av',np=newPanel(n,k,d.panels.length?d.panels[d.panels.length-1].wc:110);d.panels.push(np);UI.sel=np.id;save();redrawAll()}
     else if(a==='ex'){d.panels=example();UI.sel=d.panels[0].id;save();redrawAll()}
@@ -13578,18 +13810,21 @@ const PNX=(()=>{
     else if(a==='cap'){UI.hdg=null;$('#pnxCtl').innerHTML=ctl();upd()}
     else if(a==='play')play();
     else if(a==='vue'){vi=(vi+1)%VIEWS.length;[UI.psi,UI.el,UI.near]=VIEWS[vi];UI.zoom=1;soon()}
-    else if(a==='apply'){const ad=advice(effUse().v);if(ad&&ad.best){d.panels.forEach(p=>{if(ad.best[p.id])p.pos=ad.best[p.id]});save();upd();refreshHist()}}
+    else if(a==='apply'){const ad=advice(effUse().v);if(ad&&ad.best&&!ad.small){d.panels.forEach(p=>{if(ad.best[p.id]!=null)setAngle(p,ad.best[p.id])});save();upd();refreshHist()}}
     else if(a==='pos'){const la=parseFloat($('#pnxLat').value),lo=parseFloat($('#pnxLon').value);if(Math.abs(la)<=89&&Math.abs(lo)<=180){d.pos={lat:la,lon:lo,man:true};save();redrawAll()}}
   }
   function onInput(e){
     const t=e.target;if(!t.closest||!t.closest('#enBox .pnx'))return;
+    if(t.dataset.pang){const p=panel(t.dataset.pang);if(p){setAngle(p,90-t.value);upd('angle')}return}
     if(t.id==='pnxHour'){stopPlay();UI.hour=+t.value;$('#pnxHL').textContent=hm(UI.hour);$$('#enBox [data-pnx=now]').forEach(b=>b.classList.remove('on'));upd()}
     else if(t.id==='pnxHdg'){UI.hdg=+t.value;$('#pnxCL').textContent=TF('cap {1}°',UI.hdg);$$('#enBox [data-pnx=cap]').forEach(b=>b.classList.remove('on'));upd()}
   }
   function onChange(e){
     const t=e.target;if(!t.closest||!t.closest('#enBox .pnx'))return;
+    if(t.dataset.pang){const p=panel(t.dataset.pang);if(p){setAngle(p,90-t.value);save();upd();refreshHist()}return}
     if(t.dataset.pf){const p=panel(UI.sel);if(p){apply(p,t.dataset.pf,t.value);save();redrawAll()}}
-    else if(t.dataset.pb){const o=data().boat,k=t.dataset.pb;if(t.type==='checkbox')o[k]=t.checked;else{const n=parseFloat(t.value),R={loa:[5,24],mast:[5,35],boomH:[0.6,3],boomA:[-90,90],bimH:[0.9,2.4]}[k];if(isFinite(n))o[k]=clamp(n,R[0],R[1]);else delete o[k]}
+    else if(t.dataset.pb){const o=data().boat,k=t.dataset.pb;if(t.type==='checkbox')o[k]=t.checked;else{const n=parseFloat(t.value),R={loa:[5,24],mast:[5,35],boomH:[0.6,3],boomA:[-90,90],bimS:[1.2,2.8],bimL:[0.5,8],bimW:[0.5,6],bimP:[0,24]}[k];if(isFinite(n))o[k]=clamp(n,R[0],R[1]);else delete o[k]}
+      data().panels.forEach(p=>{if(p.spot==='bim')Object.assign(p,spot('bim'))});   // un panneau posé sur le bimini le suit
       save();const open=true;renderEnergy().then(()=>{const det=$('#enBox .pnx-boat');if(det)det.open=open})}
   }
   function bind(){
@@ -13604,6 +13839,8 @@ const PNX=(()=>{
       if(side){p.z=Math.round((p.z+k[0]*0.1)*100)/100;p.y=Math.round((p.y+k[1]*0.1)*100)/100}else{p.x=Math.round((p.x+k[0]*0.1)*100)/100;p.z=Math.round((p.z+k[1]*0.1)*100)/100}p.spot='libre';save();upd('view');const n=$(`#pnxSvg [data-pan="${p.id}"]`);if(n)n.focus()});
     const cv=$('#pnxStage');if(cv){$('#pnxCtl').innerHTML=ctl();upd();refreshHist()}
   }
+  /* changement de thème : le dessin suit */
+  new MutationObserver(()=>{if(visible()&&UI.view!=='3d')upd('view')}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   /* mesures vivantes : toutes les 5 s, sans toucher aux commandes */
   setInterval(()=>{try{if(document.hidden||drag||UI.play||!visible())return;const a=document.activeElement;if(a&&a.closest&&a.closest('#pnxCtl,.pnx-f'))return;
     if(UI.hour==null){const s=$('#pnxHour'),l=$('#pnxHL');if(s){s.value=Math.round(hourNow()*4)/4;l.textContent=hm(hourNow())}}
@@ -13612,7 +13849,7 @@ const PNX=(()=>{
   window.addEventListener('langchange',()=>{if(EN.sub==='pan'||EN.sub==='pas')if($('#v-energy').classList.contains('on'))setTimeout(renderEnergy,0)});
   window.addEventListener('resize',()=>{if(visible()&&UI.view==='3d')soon()});
 
-  return{view,bind,data,boat,calc,panelW,geometry,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,plateau,UI,nf,hm,tiltOf,DEMO_EFF,PR,stopPlay};
+  return{view,bind,data,boat,calc,panelW,geometry,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay};
 })();
 
 /* ====== MOUILLAGE SUR PLUSIEURS JOURS (Énergie › Passage) : charge des batteries sur 3 jours, verdict et conseil de recharge. Tout est estimation. ====== */
@@ -13667,7 +13904,7 @@ const MOU=(()=>{
       return obs!=null?{v:obs,src:'obs'}:{v:50,src:'sup'}});
     const cloudAt=t=>{const d=enMid(t);let i=days.indexOf(d);const k=enDay(d);if(clMan[k]!=null)return clMan[k]/100;if(fc){const c=enCloudAt(t);if(c!=null)return c/100}return clouds[i<0?0:i].v/100};
     const solarFor=raised=>{
-      const sol=[];const posMap={};if(raised)panels.forEach(p=>{if(p.kind==='orient')posMap[p.id]=PNX.tiltOf(p,'a')<PNX.tiltOf(p,'b')?'a':'b'});
+      const sol=[];const posMap={};if(raised)panels.forEach(p=>{if(p.kind==='orient')posMap[p.id]=Math.max(0,PNX.amin(p))});
       for(let i=0;i<hours;i++){const t=t0+i*3600e3,h=new Date(t).getHours();
         if(usePan)sol.push(PNX.hourly(enMid(t),raised?posMap:null)[h]*eff.v*PNX.cloudK(cloudAt(t)));
         else if(cfg.solWc&&pos){const s=sunPos(pos.lat,pos.lon,t+1800e3);sol.push(cfg.solWc*PNX.clearSky(s.el).ghi/1000*PNX.PR*PNX.cloudK(cloudAt(t)))}
@@ -13714,9 +13951,9 @@ const MOU=(()=>{
       adv+=' '+TF('Autre piste : consommer environ {1} W de moins.',red);
     }
     let raise='';
-    if(usePan&&!noSol&&panels.some(p=>p.kind==='orient'&&PNX.tiltOf(p)>PNX.tiltOf(p,p.pos==='a'?'b':'a'))){
+    if(usePan&&!noSol&&panels.some(p=>p.kind==='orient'&&PNX.tiltOf(p)>Math.max(0,PNX.amin(p)))){
       const s2=solarFor(true),gain=(s2.reduce((a,b)=>a+b,0)-sol.reduce((a,b)=>a+b,0))/hours*24;
-      if(gain>20)raise=TF('Panneaux orientables relevés : environ {1} Wh de plus par jour (entre {2} et {3} Wh), si rien ne les gêne.',nf(gain),nf(gain*0.6),nf(gain*1.3));
+      if(gain>20)raise=TF('Panneaux orientables mis à plat : environ {1} Wh de plus par jour (entre {2} et {3} Wh), si rien ne les gêne.',nf(gain),nf(gain*0.6),nf(gain*1.3));
     }
     /* jour par jour */
     const per=days.map((d,i)=>{let s=0,c=0,n=0;for(let j=0;j<hours;j++){const t=t0+j*3600e3;if(enMid(t)===d){s+=sol[j];c+=o.cons;n++}}return{d,s,c,n,net:(s-c)/12.8}});

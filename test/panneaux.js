@@ -64,7 +64,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   // conseil, puis positions mises à jour
   const adv = await P.evaluate(() => { PNX.data().panels.forEach(p => p.pos = 'a'); const a = PNX.advice(0.8); return { g: a.gain, lo: a.gmin, hi: a.gmax, best: a.best && Object.values(a.best) } });
   assert(adv.best && adv.g > 5 && adv.lo <= adv.g && adv.hi >= adv.g); await P.evaluate(() => renderEnergy()); await pause(600);
-  t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/À envisager : relever/.test(t) && /Gain estimé d’environ \d+ W \(entre \d+ et \d+ W\)/.test(t) && !/chang(e|er) de cap/.test(t)); ok('conseil chiffré avec marge : ' + t.split('\n')[1]);
+  t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/À envisager : (mettre|incliner|laisser)/.test(t) && /Gain estimé d’environ \d+ W \(entre \d+ et \d+ W\)/.test(t) && !/chang(e|er) de cap/.test(t)); ok('conseil chiffré avec marge : ' + t.split('\n')[1]);
   await P.click('#pnxAdv [data-pnx=apply]'); await pause(500); assert(await P.evaluate(() => PNX.data().panels.some(p => p.pos === 'b'))); ok('« C’est fait » met à jour les positions');
   assert(await P.evaluate(() => [...document.querySelectorAll('#enBox .pnx button,#enBox .pnx input:not([type=checkbox]),#enBox .pnx select,#enBox .enTabs button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).length === 0)); ok('cibles tactiles hautes (≥ 40 px, soit la taille des onglets existants)');
   for (const v of ['top', 'side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(400); const o = await overflow(P); assert.deepStrictEqual(o, { doc: 0, out: [] }, v + JSON.stringify(o)); await P.screenshot({ path: path.join(OUT, 'demo-390-' + v + '.png') }); }
@@ -91,6 +91,102 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   await P.mouse.move(c[0], c[1]); await P.mouse.down(); await P.mouse.move(c[0] + 30, c[1] - 30, { steps: 6 }); await P.mouse.up(); await pause(500);
   a1 = await pp(); assert(a1.y > a0.y + 0.5 && a1.z > a0.z + 0.5); ok('vue de profil : panneau monté et avancé');
   await P.context().close();
+
+  console.log('Relief : repères et poignées');
+  P = await mk(demo, { vp: { width: 360, height: 780 } }); await open(P);
+  await P.evaluate(() => { PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(600);
+  id = await P.evaluate(() => PNX.data().panels[1].id);
+  const tailles = () => P.evaluate(() => $$('#pnxSvg circle[fill=transparent],#pnxSvg rect[fill=transparent]').map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
+  for (const v of ['top', 'side']) {
+    await P.click(`[data-pv="${v}"]`); await pause(500); await P.locator('#pnxSvg').scrollIntoViewIfNeeded();
+    const sz2 = await tailles(); assert(sz2.length >= 5 && Math.min(...sz2) >= 43.9, sz2.join());
+    // la pastille du numéro n’est recouverte par aucun panneau, et se saisit comme le panneau
+    const libre = await P.evaluate(() => $$('#pnxSvg g[data-pan] > rect:not([fill=transparent])').map(r => { const b = r.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return e.closest('g') === r.parentNode }));
+    assert(libre.length === 2 && libre.every(Boolean), v + libre.join());
+    for (const sel of [`#pnxSvg [data-pan="${id}"] circle`, `#pnxSvg g[data-pan="${id}"] > rect:not([fill=transparent])`]) {
+      const fond = await P.evaluate(() => $('#pnxSvg > g').innerHTML.length), av = await pp(), c0 = await at(`#pnxSvg [data-pan="${id}"] circle`), de = await at(sel), echelle = await P.evaluate(() => { const B = PNX.boat(), v = $('#pnxSvg').dataset.v; return $('#pnxSvg').getScreenCTM().a * (v === 'top' ? Math.min(300 / (B.loa + 0.7), 300 / (B.beam + 2.4)) : 330 / (B.loa + 0.9)) });
+      await P.mouse.move(de[0], de[1]); await P.mouse.down(); await P.mouse.move(de[0] + 12, de[1] - 18, { steps: 4 }); await P.mouse.up(); await pause(500);
+      const ap2 = await pp(), c1 = await at(`#pnxSvg [data-pan="${id}"] circle`);
+      near(c1[0] - c0[0], 12, 1.5); near(c1[1] - c0[1], -18, 1.5);
+      if (v === 'top') { near(ap2.x - av.x, 12 / echelle, 0.02); near(ap2.z - av.z, 18 / echelle, 0.02) } else { near(ap2.z - av.z, 12 / echelle, 0.02); near(ap2.y - av.y, 18 / echelle, 0.02) }
+      assert(fond > 1000);
+    }
+    ok((v === 'top' ? 'dessus' : 'profil') + ' : pastilles non recouvertes, cibles ≥ 44 px à 360, le panneau suit exactement (par le panneau comme par son numéro)');
+  }
+  const rouge = await P.evaluate(async () => { document.documentElement.dataset.theme = 'red'; await new Promise(r => setTimeout(r, 300)); const bad = ($('#pnxSvg').innerHTML.match(/#[0-9a-f]{6}/gi) || []).filter(h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return h !== '#1A0B00' && h.toUpperCase() !== '#1A0B00' && (g > r * 0.6 + 8 || b > r * 0.6 + 8) }); document.documentElement.dataset.theme = 'day'; return [...new Set(bad)] });
+  assert.deepStrictEqual(rouge, []); ok('thème rouge : le dessin n’emploie que du rouge');
+  assert(!(await P.evaluate(() => /<filter|filter=/.test($('#pnxSvg').outerHTML)))); ok('aucun filtre SVG');
+  await P.context().close();
+
+  console.log('Angle au choix');
+  P = await mk({ ...demo, pnxDemo: { regs: {}, boat: {}, panels: [{ id: 'old1', n: 1, wc: 110, l: 1.08, w: 0.54, x: -1.34, y: 1.63, z: -3.46, az: 270, spot: 'ab', kind: 'orient', ta: 90, tb: 0, pos: 'b', tilt: 30, wire: 'par', reg: 'SmartSolar MPPT 75/15' },
+    { id: 'old2', n: 2, wc: 110, l: 1.08, w: 0.54, x: 1.34, y: 1.63, z: -3.46, az: 90, spot: 'at', kind: 'orient', ta: 70, tb: 10, pos: 'a', tilt: 30, wire: 'par', reg: 'SmartSolar MPPT 75/15' }] } }, { vp: { width: 360, height: 780 } }); await open(P);
+  const st = () => P.evaluate(() => PNX.data().panels.map(p => [PNX.tiltOf(p), p.ang ?? null, p.pos, p.ta, p.tb]));
+  assert.deepStrictEqual(await st(), [[0, null, 'b', 90, 0], [70, null, 'a', 70, 10]]); ok('réglages d’avant relus tels quels : angle repris de la position enregistrée, rien n’est réécrit');
+  assert.deepStrictEqual(await P.evaluate(() => $$('#pnxTiles [data-angv]').map(e => e.textContent)), ['0°', '70°']);
+  const watts = () => P.evaluate(() => $$('#pnxTiles [data-ptile] b').map(e => e.textContent).join());
+  await P.click('[data-pv="3d"]'); await pause(400); const im0 = await P.evaluate(() => $('#pnxCv').toDataURL()), w0 = await watts();
+  // pendant le geste (évènement « input »), le curseur reste le même élément et la puissance suit
+  const live = await P.evaluate(() => { const s = $('#pnxTiles [data-pang=old1]'); s.value = 45; s.dispatchEvent(new Event('input', { bubbles: true })); return { same: s === $('#pnxTiles [data-pang=old1]'), v: $('#pnxTiles [data-angv]').textContent, saved: JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang ?? null } });
+  assert(live.same && live.v === '45°' && live.saved === null); assert.notStrictEqual(await watts(), w0); assert.notStrictEqual(await P.evaluate(() => $('#pnxCv').toDataURL()), im0); ok('curseur à 45° : puissance estimée et vue en volume suivent pendant le réglage');
+  await P.evaluate(() => $('#pnxTiles [data-pang=old1]').dispatchEvent(new Event('change', { bubbles: true }))); await pause(400);
+  assert.deepStrictEqual((await st())[0].slice(0, 2), [45, 45]);
+  await P.click('#pnxTiles [data-pstep="old1:-5"]'); await pause(300); assert.strictEqual((await st())[0][0], 40); assert.strictEqual((await st())[0][2], 'b');
+  assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang), 40); ok('− / + par pas de 5°, angle enregistré ; « pos » reste sur la position la plus proche');
+  await P.click('#pnxTiles [data-ppos="old2:0"]'); await pause(300); assert.strictEqual((await st())[1][0], 0); await P.click('#pnxTiles [data-ppos="old2:90"]'); await pause(300); assert.strictEqual((await st())[1][0], 90); ok('raccourcis « Pend » (90°) et « À plat » (0°)');
+  const sz = await P.evaluate(() => $$('#pnxTiles button,#pnxTiles input').map(e => { const r = e.getBoundingClientRect(); return Math.min(r.height, e.type === 'range' ? r.height : r.width) })); assert(Math.min(...sz) >= 43.9, sz.join()); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] });
+  assert.strictEqual(await P.evaluate(() => new Set($$('#pnxTiles [data-ptile]').map(e => Math.round(e.getBoundingClientRect().top))).size), 1); ok('360 px : deux cartes côte à côte, cibles d’au moins 44 px, pas de débordement');
+  await P.click('[data-pv="side"]'); await pause(300); await P.evaluate(() => { PNX.UI.sel = 'old1'; renderEnergy() }); await pause(500);
+  const hb = await P.locator('#pnxSvg [data-tilt="old1"] circle').last().boundingBox();
+  const c0 = await P.evaluate(() => { const l = $('#pnxSvg [data-tilt="old1"] line'), m = $('#pnxSvg').getScreenCTM(), q = new DOMPoint(+l.getAttribute('x1'), +l.getAttribute('y1')).matrixTransform(m); return [q.x, q.y] });
+  await P.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await P.mouse.down(); await P.mouse.move(c0[0] + 40, c0[1] + 40 * Math.tan(60 * Math.PI / 180), { steps: 5 }); await P.mouse.up(); await pause(500);
+  assert.deepStrictEqual((await st())[0].slice(0, 2), [60, 60]); assert.strictEqual(await P.evaluate(() => $('#pnxTiles [data-angv]').textContent), '60°'); assert.deepStrictEqual((await st())[0].slice(3), [90, 0]); ok('la poignée du profil règle le même angle (60°), sans toucher aux deux positions');
+  // demi-tour : face vers l’intérieur, bornes, course d’un quart de tour
+  const inv = await P.evaluate(() => { const p = { ...PNX.data().panels[1] }; PNX.setAngle(p, -90); const q = PNX.quad(p), r = { n: q.n, haut: q.pt(0.5, 1)[1] - p.y, a: p.ang };
+    PNX.setAngle(p, -200); r.min = p.ang; PNX.setAngle(p, 200); r.max = p.ang;
+    const c = { ...p, course: 90 }; PNX.setAngle(c, -45); r.quart = c.ang; r.lu = PNX.tiltOf({ ...c, ang: -45 }); return r });
+  near(inv.n[0], -1, 1e-9); assert(inv.haut > 0.5 && inv.a === -90 && inv.min === -90 && inv.max === 90 && inv.quart === 0 && inv.lu === 0, JSON.stringify(inv)); ok('face vers l’intérieur : panneau debout, normale vers le bateau ; bornes −90/+90, course de 90° bornée à plat');
+  // à l’intérieur, le gréement et le bimini font de l’ombre
+  const om = await P.evaluate(() => { const B = PNX.boat(), p = PNX.data().panels[1], C = PNX.geometry(B).C; let max = 0;
+    for (let el = 15; el <= 75; el += 10) for (let az = 200; az <= 340; az += 20) { const r = PNX.panelW({ ...p, ang: -45 }, null, { el, az }, 0, [p], B, 9, 4); max = Math.max(max, r.shade) } return max });
+  assert(om > 0, om); ok('face vers l’intérieur : ombres du bateau prises en compte (jusqu’à ' + Math.round(om * 100) + ' %)');
+  await P.evaluate(() => { const s = $('#pnxTiles [data-pang=old1]'); s.value = 135; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })) }); await pause(400);
+  assert.strictEqual((await st())[0][0], -45); assert.deepStrictEqual(await P.evaluate(() => [$('#pnxTiles [data-angv]').textContent, $('#pnxTiles [data-angw]').textContent]), ['45°', 'face vers l’intérieur']); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }); ok('curseur au-delà de « à plat » : 45°, face vers l’intérieur');
+  // le conseil suit le bimini : « face vers l’intérieur » quand il est replié, pas sous la toile quand il est ouvert
+  const tout = await P.evaluate(() => { const r = [false, true].map(o => { PNX.data().boat.bimOpen = o; PNX.data().panels.forEach(p => p.ang = 90); const a = PNX.advice(0.8); return a.best && Object.values(a.best) }); delete PNX.data().boat.bimOpen; return r });
+  assert(tout[0] && tout[0].some(v => v < 0) && !(tout[1] || []).some(v => v < 0), JSON.stringify(tout)); ok('conseil sur toute la course : bimini replié ' + JSON.stringify(tout[0]) + ', ouvert ' + JSON.stringify(tout[1]));
+  // conseil : un angle intermédiaire, puis appliqué
+  const a = await P.evaluate(() => { PNX.data().panels.forEach(p => { p.ang = 90 }); renderEnergy(); const a = PNX.advice(0.8); return { best: a.best, small: a.small, g: a.gain, lo: a.gmin } });
+  assert(a.best && !a.small && a.lo > 0 && a.lo <= a.g && Object.values(a.best).some(v => v > 0 && v < 90) && Object.values(a.best).every(v => v % 5 === 0 && v >= -90 && v <= 90), JSON.stringify(a)); await pause(600);
+  const tx = await P.evaluate(() => $('#pnxAdv').innerText); assert(/(incliner|mettre) le panneau \d \((bâbord|tribord)\) (à \d+°|à plat)/.test(tx), tx); ok('conseil d’angle : ' + tx.split('\n')[1]);
+  const vise = await P.evaluate(() => { const b = PNX.advice(PNX.DEMO_EFF).best; $('#pnxAdv [data-pnx=apply]').click(); return b }); await pause(600); const ap = await st(); assert.deepStrictEqual(ap.map(x => x[0]), ['old1', 'old2'].map(k => vise[k])); ok('« C’est fait » applique les angles conseillés');
+  const again = await P.evaluate(() => { const a = PNX.advice(0.8); return !a.best || a.small }); assert(again); ok('une fois appliqué, rien de plus n’est proposé (gain sous l’incertitude)');
+  await P.context().close();
+
+  console.log('Bimini et capote');
+  P = await mk(demo); await open(P);
+  const G = () => P.evaluate(() => PNX.geometry(PNX.boat()).F.filter(f => f.k === 'toile').length);
+  const omb = () => P.evaluate(() => { const B = PNX.boat(), C = PNX.geometry(B).C, p = { ...PNX.data().panels[1], x: 0, y: C.bimY - 0.5, z: C.bimZ, kind: 'flat', spot: 'libre' }; return PNX.panelW(p, null, { el: 80, az: 180 }, 0, [p], B, 9, 4).shade });
+  assert((await omb()) > 0.9); const n0 = await G(); const pressed = () => P.evaluate(() => $$('#enBox [data-abri].on').map(b => b.dataset.abri));
+  assert.deepStrictEqual(await pressed(), ['bim:ouvert', 'hood:levee']); ok('par défaut : bimini ouvert, capote levée ; le bimini masque un panneau placé dessous');
+  await P.click('[data-abri="bim:replie"]'); await pause(500); assert((await omb()) < 0.1); assert((await G()) < n0); assert.deepStrictEqual(await pressed(), ['bim:replie', 'hood:levee']);
+  assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.getItem('cfg')).pnxDemo.boat.bimOpen), false); ok('bimini replié : plus d’ombre, toile roulée, état mémorisé');
+  await P.reload(); await pause(1800); await open(P); assert.deepStrictEqual(await pressed(), ['bim:replie', 'hood:levee']); ok('état relu après rechargement');
+  await P.click('[data-abri="bim:aucun"]'); await pause(400); assert((await omb()) === 0); await P.click('[data-abri="bim:ouvert"]'); await pause(400); assert((await omb()) > 0.9); await P.click('[data-abri="hood:baissee"]'); await pause(400); assert.deepStrictEqual(await pressed(), ['bim:ouvert', 'hood:baissee']); ok('pas de bimini, rouvert, capote baissée');
+  const ref = await P.evaluate(() => { const B = PNX.boat(), C = PNX.geometry(B).C, L = PNX.data().panels, p = L[1], f = (ang, az, ouvert) => { const b = { ...B, bimOpen: ouvert }; return PNX.panelW({ ...p, ang }, null, { el: 45, az }, 0, [p], b, 18, 8).shade };
+    return { L: [B.bimL, C.z1 - C.z0], W: [B.bimW, B.beam * 0.54], h: C.bimY - (C.y - 0.38), rail: 2 * Math.abs(p.x) * 0.98, charniere: p.y - (B.fb * (1 + 0.35 * 0.17 * 0.17)), pl: p.l, haut: p.y + p.w, toile: C.bimY, dedans: [f(-45, 270, true), f(-45, 270, false)], pend: [f(90, 90, true), f(90, 90, false)], plat: [f(0, 270, true), f(0, 270, false)] } });
+  near(ref.L[0], ref.L[1], 0.02); near(ref.W[0], ref.rail, 0.03); assert(ref.W[0] > ref.W[1] + 0.5); near(ref.h, 1.9, 1e-9); assert(ref.pl < ref.L[0] && ref.haut < ref.toile); near(ref.charniere, 0.62, 0.02); ok('référence : panneau accroché à la filière haute, bimini de filière à filière sur tout le cockpit (' + ref.L[0] + ' × ' + ref.W[0] + ' m), toile à 1,90 m du plancher (estimation) ; panneaux plus courts, sous la toile');
+  assert(ref.dedans[0] > ref.dedans[1] + 0.2 && ref.plat[0] > ref.plat[1] && ref.pend[0] === ref.pend[1], JSON.stringify(ref)); ok('soleil de l’autre bord : la toile masque le panneau tourné vers l’intérieur (' + Math.round(ref.dedans[0] * 100) + ' % contre ' + Math.round(ref.dedans[1] * 100) + ' %) ; « pend » côté soleil reste dégagé');
+  const haut = await P.evaluate(() => { const B = PNX.boat(), p = PNX.data().panels[1]; return [[-90, 60], [0, 45], [90, 45]].map(([ang, el]) => PNX.panelW({ ...p, ang }, null, { el, az: 270 }, 0, [p], B, 18, 8).shade) });
+  assert(haut[0] > 0.9 && haut[1] > 0.9 && haut[2] === 0, haut.join()); ok('soleil de l’autre bord : debout (60°) et à plat (45°) sont sous l’ombre de la toile, « pend » ne l’est pas');
+  assert.strictEqual(await P.evaluate(() => { PNX.data().boat.bimH = 1.55; const v = PNX.boat().bimS; delete PNX.data().boat.bimH; return v }), 1.93); ok('ancienne hauteur « au-dessus du pont » reprise au-dessus du plancher');
+  const posee = await P.evaluate(() => { const p = PNX.newPanel(3, 'bim', 100); PNX.data().panels.push(p); const B = PNX.boat(), sp = { el: 50, az: 180 }; const a = PNX.panelW(p, null, sp, 0, PNX.data().panels, B).w; B.bimOpen = false; const b = PNX.panelW(p, null, sp, 0, PNX.data().panels, B); PNX.data().panels.pop(); return [a, b.w, b.plie] });
+  assert(posee[0] > 20 && posee[1] === 0 && posee[2]); ok('un panneau posé sur le bimini est compté replié avec lui');
+  const info = await P.evaluate(() => { const B = PNX.boat(), C = PNX.geometry(B).C, p = PNX.data().panels[1]; Object.assign(p, { x: 0, y: C.bimY - 0.5, z: C.bimZ, kind: 'flat', spot: 'libre' }); renderEnergy(); return PNX.bimShade().map(x => x.n) });
+  await pause(700); const ta = await P.evaluate(() => $('#pnxAdv').innerText); assert.deepStrictEqual(info, [2]); assert(/Le bimini fait de l’ombre au panneau 2\./.test(ta) && !/repli/i.test(ta), ta); ok('conseil : le bimini est signalé comme cause d’ombre, sans dire de le replier');
+  const jour = await P.evaluate(() => { const t = enMid(NOW()), wh = () => PNX.dayClear(t, 0, 24).wh, B = data => PNX.data().boat; B().bimOpen = true; const a = wh(); B().bimOpen = false; const b = wh(); return [a, b] });
+  assert(jour[1] > jour[0] * 1.05, jour.join()); ok('« Mouillage, 3 jours » (même calcul journalier) suit l’état du bimini : ' + jour.map(Math.round).join(' Wh ouvert, ') + ' Wh replié');
+  assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }); await P.context().close();
 
   console.log('Glisser au doigt');
   P = await mk(demo, { touch: true }); await open(P);
