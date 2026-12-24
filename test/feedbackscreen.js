@@ -21,7 +21,7 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept()); await p.goto(U); await pause(2000);
     return { c, p, asked };
   };
-  const ctx = (pf, w) => `NOROHE 4.0 build 40.3-b · ${pf} · ${w} px`;
+  const ctx = (pf, w) => `NOROHE 4.0 build 40.3-c · ${pf} · ${w} px`;
   const want = (lang, kind, c, text) => `https://norohe.com/feedback?kind=${kind}&lang=${lang}` + (c ? '&ctx=' + encodeURIComponent(c) : '') + (text ? '#m=' + encodeURIComponent(text) : '');
   const TEXT = 'La carte reste noire <b>"test"</b> & javascript:alert(1) # 100 % é\nligne 2';
   const msg = p => p.textContent('#sgMsg');
@@ -54,7 +54,7 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     await p.click('#sgClear'); assert.strictEqual(await p.inputValue('#sgText'), ''); assert.strictEqual(await p.evaluate(() => localStorage.getItem('suggDraft')), null);
     const s = p.locator('#supLink');
     assert.strictEqual((await s.textContent()).trim(), SUPPORT[lang]); assert.strictEqual(await s.getAttribute('href'), 'https://norohe.com/support?lang=' + lang);
-    assert.strictEqual(await p.textContent('#sgVer'), 'NOROHE · v4.0 (40.3-b)');
+    assert.strictEqual(await p.textContent('#sgVer'), 'NOROHE · v4.0 (40.3-c)');
     const pl = p.locator('#privLink');
     assert.strictEqual((await pl.textContent()).trim(), { fr: 'Confidentialité', nl: 'Privacy', en: 'Privacy', de: 'Datenschutz', es: 'Privacidad' }[lang]); assert.strictEqual(await pl.getAttribute('href'), 'https://norohe.com/privacy-app?lang=' + lang);
     // Réglages : un seul lien, qui mène à l'écran
