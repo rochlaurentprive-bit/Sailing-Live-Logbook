@@ -8363,6 +8363,20 @@ function parseRawLines(txt){   // format : « hh:mm:ss.mmm R 09F80115 A0 A1 … 
     YDS.frames++;n2kFrame(id,b);
   }
 }
+/* @@BARRE-ETAT : Android — couleur derrière les barres du système et couleur de leurs icônes, selon le thème de l'appli.
+   Sans cela (Capacitor 7, marges « force »), le fond blanc de la fenêtre Android reste visible sous des icônes blanches. */
+(function(){
+  const H=window.Capacitor&&window.Capacitor.PluginHeaders,h=Array.isArray(H)&&H.find(x=>x.name==='BoatLink');
+  if(!h||!(h.methods||[]).some(m=>m.name==='systemBars'))return;
+  const P=plug('BoatLink'),el=document.documentElement;let last='';
+  const sync=()=>{const t=el.dataset.theme;if(!t)return;
+    const color=getComputedStyle(el).getPropertyValue('--bg').trim(),light=t==='day',k=color+light;
+    if(k===last)return;last=k;
+    Promise.resolve(P.systemBars({color,light})).catch(()=>{last=''})};
+  new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['data-theme','class']});
+  sync();
+})();
+/* @@/BARRE-ETAT */
 /* ---------- Liaison native Android avec le YDWG-02 (plugin BoatLink) ---------- */
 let BL=null;
 const YDS={st:'',since:0,bytes:0,frames:0,last:0};
