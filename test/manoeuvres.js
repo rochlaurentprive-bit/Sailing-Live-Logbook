@@ -103,6 +103,31 @@ const search = () => {
     await p.evaluate(() => { localStorage.removeItem('mnv'); MNV.setBoat('loa', ''); });
     await p.reload(); await p.waitForTimeout(1200);
 
+    /* A01 reste proposée en créneau */
+    const cr = await p.evaluate(() => [1.45, 1.2].map(len => MNV.evaluate({ type: 'quai', act: 'in', vdir: 'ecarte', vcl: 0, ccl: 0, crew: 2, len }, {}).list.map(x => x.m.id)));
+    t(cr[0].includes('A01') && !cr[1].length, 'créneau : A01 proposée, et rien sous 1,3 : ' + JSON.stringify(cr));
+
+    /* barre à roue ou barre franche */
+    const lire = id => p.evaluate(id => { MNV.open(id); const q = s => [...document.querySelectorAll('#v-mnv ' + s)].map(e => e.textContent); return { tags: q('.mnvBarre'), note: q('.mnvBarreN')[0], tout: document.querySelector('#v-mnv .mnvW').textContent }; }, id);
+    t(await p.evaluate(() => MNV.boat().helm === null), 'barre : non renseignée par défaut');
+    const n0 = await lire('A03');
+    t(n0.tags.includes('Barre : vers le quai') && /Avec une barre franche, le geste est inversé/.test(n0.note), 'sans type : formulation actuelle ' + n0.tags);
+    await p.evaluate(() => MNV.show('boat')); await tap(p, 'boat', 'helm:roue');
+    const r0 = await lire('A03');
+    t(r0.tags.includes('Roue : vers le quai') && /barre à roue/.test(r0.note), 'roue ' + r0.tags);
+    await p.evaluate(() => MNV.show('boat')); await tap(p, 'boat', 'helm:franche');
+    const f0 = await lire('A03');
+    t(f0.tags.includes('Barre franche : vers le large') && /barre franche vers le large : l’avant|barre franche vers le large : l'avant/.test(f0.tout) && !/barre vers le quai/.test(f0.tout), 'franche, A03 ' + f0.tags);
+    /* toutes les étapes : chaque consigne avec un côté est convertie, les phrases ne gardent aucun « barre vers » */
+    const tous = await p.evaluate(() => MNV.M.map(m => { MNV.open(m.id); return [m.id, [...document.querySelectorAll('#v-mnv .mnvBarre')].map(e => e.textContent), document.querySelector('#v-mnv .mnvW').textContent]; }));
+    const reste = tous.flatMap(([id, tags]) => tags.map((x, i) => [id + '.' + (i + 1), x]).filter(([, x]) => !/^Barre franche : /.test(x) && !/: (milieu)$/.test(x)));
+    t(reste.every(([k, x]) => k === 'A05.1' && /à confirmer/.test(x)), 'seul doute marqué : ' + JSON.stringify(reste));
+    const vieux = tous.filter(([id, , txt]) => /barre (légèrement )?(vers le (large|quai)|à l'opposé)|Barrer vers/.test(id === 'A05' ? txt.replace(/\(barre franche vers le large\)/, '') : txt)).map(x => x[0]);
+    t(!vieux.length, 'phrases non adaptées à la barre franche : ' + vieux);
+    const sauve = await p.evaluate(() => { const j = JSON.parse(JSON.stringify(MNV.exportBackup())); MNV.setBoat('helm', null); MNV.importBackup(j); return [j.boat.helm, MNV.boat().helm]; });
+    t(sauve[0] === 'franche' && sauve[1] === 'franche', 'barre dans la sauvegarde ' + sauve);
+    await p.evaluate(() => { localStorage.removeItem('mnv'); }); await p.reload(); await p.waitForTimeout(1200);
+
     /* parcours par les questions */
     await p.evaluate(() => MNV.show('q'));
     await tap(p, 'analyse', 'q');
@@ -233,6 +258,11 @@ const search = () => {
     t(!bad.length, lang + ' : manœuvres incomplètes ' + bad);
     if (lang !== 'fr') { const same = Object.keys(txt).filter(id => txt[id].steps.some((s, i) => s === fr[id].steps[i])); t(!same.length, lang + ' : étapes restées en français ' + same.slice(0, 5)); }
     t(Object.values(txt).filter(x => x.ban).length === 19, lang + ' : bandeau sur les 19 non relues');
+    await p.evaluate(() => MNV.setBoat('helm', 'franche'));
+    const fr2 = await p.evaluate(() => MNV.M.map(m => { MNV.open(m.id); return document.querySelector('#v-mnv .mnvW').textContent; }).join(' '));
+    t(!/undefined|\bk_[a-z]+\b|\bh_franche\b|\bbarreF\b/.test(fr2), lang + ' : barre franche, textes présents');
+    const oo = await overflow(p); t(oo.doc <= 0 && !oo.bad.length, lang + ' 360 barre franche ' + JSON.stringify(oo));
+    await p.evaluate(() => MNV.setBoat('helm', null));
     for (const v of ['q', 'sc', 'boat', 'cat']) {
       await p.evaluate(v => MNV.show(v), v);
       const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, lang + ' 360 ' + v + ' ' + JSON.stringify(o));
