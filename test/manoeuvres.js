@@ -66,14 +66,24 @@ const search = () => {
         r1: MNV.evaluate({ type: 'coffre', act: 'in', vcl: 3, ccl: 0, crew: 2 }, bt),
         r1q: MNV.evaluate(Object.assign({}, base, { vcl: 3 }), bt),
         shoal: MNV.evaluate(Object.assign({ shoals: [{ x: -0.2, y: 0.3, r: 1.5 }] }, base), bt).code,
-        order: MNV.evaluate({ type: 'quai', act: 'in', vdir: 'pousse', vcl: 1, ccl: 0, crew: 2 }, {}).list.map(x => [x.m.id, x.score, x.m.rel])
+        order: MNV.evaluate({ type: 'quai', act: 'in', vdir: 'pousse', vcl: 1, ccl: 0, crew: 2 }, {}).list.map(x => [x.m.id, x.spec, x.score, x.m.rel === 'n' ? 1 : 0, x.m.diff])
       };
     });
     t(r.calm.miss.includes('vforce') && !r.calm.list.length, 'vent inconnu : demandé, rien de proposé');
     t(!r.unknownBoat.includes('A02') && !r.unknownBoat.includes('A11') && r.mid.includes('A02'), 'un renseignement absent ne remplit aucune condition');
     t(r.r1q.code === 'R1' && !r.r1q.list.length && r.r1.list.length > 0 && r.r1.list.every(x => x.m.r === 'coffre'), 'vent fort : aucune place, le coffre reste');
     t(r.shoal === 'R6', 'haut-fond sur la trajectoire : ' + r.shoal);
-    t(r.order.every((x, i) => !i || r.order[i - 1][1] > x[1] || r.order[i - 1][1] === x[1] && !(r.order[i - 1][2] === 'n' && x[2] !== 'n')), 'classement : validées d’abord à pertinence égale ' + JSON.stringify(r.order));
+    const cmp = (a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3] || a[4] - b[4];
+    t(r.order.every((x, i) => !i || cmp(r.order[i - 1], x) <= 0), 'classement : précision, favorables, statut, difficulté ' + JSON.stringify(r.order));
+    /* la manœuvre écrite pour le cas passe devant la générique */
+    const k = await p.evaluate(() => {
+      const f = (vcl, vdir, mid) => MNV.evaluate({ type: 'quai', act: 'in', vdir, vcl, ccl: 0, crew: 2 }, { mid }).list.map(x => x.m.id);
+      return { c1: f(1, 'ecarte', true), c2: f(2, 'ecarte', true), c0: f(0, null, true), c0d: f(0, 'ecarte', true), sans: f(1, 'ecarte', false) };
+    });
+    t(k.c1[0] === 'A02' && k.c1.indexOf('A02') < k.c1.indexOf('A01'), 'vent qui écarte, classe 1 : A02 avant A01 ' + k.c1);
+    t(k.c2[0] === 'A02' && !(k.c2.indexOf('A01') >= 0 && k.c2.indexOf('A01') < k.c2.indexOf('A02')), 'vent qui écarte, classe 2 : A02 en tête ' + k.c2);
+    t(k.c0[0] === 'A01' && k.c0d[0] === 'A01', 'vent classe 0 : A01 en tête ' + k.c0 + ' / ' + k.c0d);
+    t(!k.sans.includes('A02') && k.sans[0] === 'A03', 'sans taquet au maître-bau : A03 ' + k.sans);
 
     /* parcours par les questions */
     await p.evaluate(() => MNV.show('q'));
@@ -83,9 +93,12 @@ const search = () => {
     for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
     let o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '390 questions ' + JSON.stringify(o));
     t(!(await small(p)).length, 'cibles questions : ' + await small(p));
+    await p.evaluate(() => MNV.setBoat('mid', true));
     await tap(p, 'analyse', 'q');
     const quick = await p.evaluate(() => MNV.result().list.map(x => x.m.id).join());
     t(quick.length > 0, 'des propositions par les questions');
+    const a01 = await p.locator(Q + '.mnvCard[data-v=A01]').innerText();
+    t(/Convient surtout par vent faible/.test(a01), 'générique : mention ' + a01);
     await p.click(Q + '.mnvCard >> nth=0');
     t(await p.locator(Q + '.mnvWarn').count() >= 1 && await p.locator(Q + '.mnvBadge[data-rel]').count() === 1, 'avertissement et statut sur la manœuvre');
     await tap(p, 'rate'); t(await p.locator(Q + '.mnvRate').isVisible(), '« Et si ça rate ? »');

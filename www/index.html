@@ -29453,6 +29453,8 @@ html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:no
 
 /* apparence classique : ni menu « Plus » ni place dans la barre, l'entrée est en tête des Réglages */
 .lk-relief #mnvSet{display:none}#mnvSet{width:100%;min-height:48px;margin:0 0 10px}
+#v-mnv .mnvCard small.mnvPq{color:var(--tx)}#v-mnv .mnvCard small.mnvAtt,#v-mnv .mnvMotifs .mnvAtt{color:var(--warn)}
+#v-mnv .mnvMotifs{display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.4}#v-mnv .mnvMotifs small{font-size:13.5px}
 </style>
 <script id="mnv-js">
 /* @@MNV : aide aux manœuvres de port. Aide à la décision hors ligne : ni IA ni réseau.
@@ -30345,7 +30347,43 @@ const MNV=(()=>{
     nom:["Nom de la place","Naam van de plek","Name of the place","Name des Platzes","Nombre del sitio"],
     enreg:["Enregistrer cette place","Deze plek opslaan","Save this place","Platz speichern","Guardar este sitio"],
     effacer:["Effacer cette place enregistrée ?","Deze opgeslagen plek wissen?","Delete this saved place?","Diesen gespeicherten Platz löschen?","¿Borrar este sitio guardado?"],
-    extr:["Un bateau à couple de vous","Een boot langszij bij jou","A boat rafted outside you","Ein Boot außen längsseits","Un barco abarloado por fuera"]
+    extr:["Un bateau à couple de vous","Een boot langszij bij jou","A boat rafted outside you","Ein Boot außen längsseits","Un barco abarloado por fuera"],
+    parce:["Parce que :","Omdat:","Because:","Weil:","Porque:"],
+    att:["Attention :","Let op:","Watch out:","Achtung:","Atención:"],
+    surtout:["Convient surtout","Vooral geschikt","Best suited","Passt vor allem","Indicada sobre todo"],
+    ou:["ou","of","or","oder","o"],
+    v_pousse:["vent qui pousse","aanlandige wind","wind pushing on","auflandiger Wind","viento que empuja"],
+    v_ecarte:["vent qui écarte","aflandige wind","wind blowing off","ablandiger Wind","viento que separa"],
+    v_trav:["vent de travers","dwarswind","crosswind","Seitenwind","viento de través"],
+    v_face:["vent de l’avant","wind van voren","wind from ahead","Wind von vorn","viento de proa"],
+    v_arr:["vent de l’arrière","wind van achteren","wind from astern","Wind von achtern","viento de popa"],
+    v_nul:["pas de vent","geen wind","no wind","kein Wind","sin viento"],
+    b_vent:["vent {1}","wind {1}","wind {1}","Wind {1}","viento {1}"],
+    b_cour:["courant {1}","stroming {1}","current {1}","Strom {1}","corriente {1}"],
+    c_nul:["sans courant","geen stroming","no current","kein Strom","sin corriente"],
+    cr_p:["courant qui pousse","stroming die aandrukt","current setting on","Strom drückt heran","corriente que empuja"],
+    cr_e:["courant qui écarte","stroming die afdrijft","current setting off","Strom drückt weg","corriente que separa"],
+    cr_face:["courant de l’avant","stroming van voren","current from ahead","Strom von vorn","corriente de proa"],
+    cr_arr:["courant de l’arrière","stroming van achteren","current from astern","Strom von achtern","corriente de popa"],
+    am_pend:["amarrage sur pendille","op mooringlijn","on a lazy line","an der Mooring","con muerto"],
+    am_ancre:["amarrage sur ancre","op anker","on the anchor","am Anker","con ancla"],
+    b_mid:["taquet au maître-bau","kikker midscheeps","midship cleat","Mittelklampe","cornamusa en el través"],
+    b_thr:["propulseur d’étrave","boegschroef","bow thruster","Bugstrahlruder","hélice de proa"],
+    b_pasb:["pas d’hélice favorable à ce bord","schroefwerking gunstig aan deze zijde","prop walk favourable on this side","Radeffekt zu dieser Seite günstig","paso de hélice favorable a esta banda"],
+    b_pas:["pas d’hélice marqué","duidelijke schroefwerking","marked prop walk","deutlicher Radeffekt","paso de hélice marcado"],
+    b_saf:["deux safrans","twee roeren","twin rudders","zwei Ruder","dos timones"],
+    b_ast:["marche arrière maîtrisée","achteruitvaren onder controle","confident going astern","Rückwärtsfahren sicher","marcha atrás dominada"],
+    b_rem:["remous forts","sterke werveling","strong turbulence","starke Verwirbelung","turbulencias fuertes"],
+    s_dir:["avec : {1}","bij: {1}","with: {1}","bei: {1}","con: {1}"],
+    s_v0:["par vent faible","bij zwakke wind","in light wind","bei wenig Wind","con viento flojo"],
+    s_v01:["par vent faible à modéré","bij zwakke tot matige wind","in light to moderate wind","bei wenig bis mäßigem Wind","con viento flojo a moderado"],
+    s_v1:["par vent modéré","bij matige wind","in moderate wind","bei mäßigem Wind","con viento moderado"],
+    s_v12:["par vent modéré à soutenu","bij matige tot krachtige wind","in moderate to fresh wind","bei mäßigem bis frischem Wind","con viento moderado a fresco"],
+    s_v2:["par vent soutenu","bij krachtige wind","in fresh wind","bei frischem Wind","con viento fresco"],
+    s_vm:["hors vent fort","zolang de wind niet hard is","short of strong wind","solange der Wind nicht stark ist","sin viento fuerte"],
+    s_c0:["sans courant","zonder stroming","with no current","ohne Strom","sin corriente"],
+    s_c1:["avec un courant faible","bij zwakke stroming","in a weak current","bei schwachem Strom","con corriente débil"],
+    s_c:["avec du courant","bij stroming","in a current","bei Strom","con corriente"]
   };
   const L=(k,...a)=>{const t=TX[k];if(!t)return k;return a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),t[li()]??t[0])};
   const E=(k,...a)=>esc(L(k,...a));
@@ -30449,6 +30487,17 @@ const MNV=(()=>{
     return out;
   }
   const CONF={0:0,1:1,2:2};
+  /* classement : d'abord les manœuvres écrites pour le cas (conditions obligatoires sur le vent, le courant, les voisins ou l'amarrage, au-delà du type de place) */
+  const SPEC=c=>/^(vent|courant|voisins)\.|^place\.amarrage$/.test(c[0]),METEO=c=>/^(vent|courant)\./.test(c[0]);
+  function rang(m,s,f){
+    const met=c=>test(c,f,s);
+    /* par vent de la classe la plus faible, un sens du vent ne rend pas une manœuvre plus adaptée : ces conditions ne comptent pas comme précision */
+    const spec=m.c.o.filter(c=>SPEC(c)&&!(s.vcl===0&&c[0].startsWith('vent.'))&&met(c)).length;
+    const fav=m.c.f.filter(met),def=m.c.d.filter(met);
+    /* une favorable de vent ou de courant non remplie compte contre ; un renseignement inconnu reste neutre */
+    const manq=m.c.f.filter(c=>METEO(c)&&f[c[0]]!==undefined&&!met(c));
+    return{m,spec,score:fav.length-def.length-manq.length,because:m.c.o.filter(c=>c[0]!=='place.type').concat(fav),warn:def,mostly:spec?[]:manq};
+  }
   function evaluate(sit,b){
     b=b||boat();const s=norm(sit),miss=missing(s);
     const res={s,miss,stop:null,list:[],out:[],code:null};
@@ -30462,10 +30511,9 @@ const MNV=(()=>{
       if(res.stop==='R1'&&!(m.r==='coffre'||actOf(m)==='wait'))continue;
       const w=why(m,s,b,f);
       if(w.length){res.out.push({m,w});continue}
-      const n=c=>c.filter(x=>test(x,f,s)).length;
-      res.list.push({m,score:n(m.c.f)-n(m.c.d)});
+      res.list.push(rang(m,s,f));
     }
-    res.list.sort((a,b)=>b.score-a.score||(a.m.rel==='n')-(b.m.rel==='n')||a.m.diff-b.m.diff||CONF[a.m.conf]-CONF[b.m.conf]||a.m.id.localeCompare(b.m.id));
+    res.list.sort((a,b)=>b.spec-a.spec||b.score-a.score||(a.m.rel==='n')-(b.m.rel==='n')||a.m.diff-b.m.diff||CONF[a.m.conf]-CONF[b.m.conf]||a.m.id.localeCompare(b.m.id));
     if(!res.list.length&&!res.code){
       res.code=res.out.length&&res.out.every(o=>o.w.every(x=>x.k==='equipage_min'||x.k==='equipage'))?'R5':res.out.length&&res.out.every(o=>o.w.some(x=>x.k==='hautfond'))?'R6':'R9';
     }
@@ -30672,7 +30720,40 @@ const MNV=(()=>{
   const relTxt=m=>L(m.rel==='a'?'relA':m.rel==='s'?'relS':'relN');
   const badge=m=>`<span class="mnvBadge${m.rel==='n'?' non':''}" data-rel="${m.rel}">${esc(relTxt(m))}</span>`;
   const tags=m=>`<div class="mnvTags"><span>${m.id}</span><span>${E('diff',m.diff)}</span><span>${E('eqmin',m.q)}</span><span>${E('conf'+m.conf)}</span></div>`;
-  const card=(m,head)=>`<button type="button" class="mnvCard" data-a="open" data-v="${m.id}">${head?`<small>${esc(head)}</small>`:''}<b>${esc(S(m.t))}</b><small>${esc(S(m.st2))}</small><span>${badge(m)}</span>${tags(m)}</button>`;
+  /* pourquoi cette proposition est là, dit avec la situation décrite */
+  const ORDRE=['vent.relatif','vent.classe','courant.relatif','courant.classe','place.amarrage','place.longueur_L','place.largeur_L','voisins.exterieur','bateau.taquet_maitre_bau','bateau.propulseur','bateau.pas','bateau.pas_marque','bateau.transmission','bateau.safrans','bateau.marche_arriere','ecluse.remous','equipage'];
+  const DIRV={pousse:'v_pousse',ecarte:'v_ecarte',de_face:'v_face',de_arriere:'v_arr',nul:'v_nul'};
+  function dit(c,s){
+    const k=c[0],trav=s.type==='box_pieux'||(s.type||'').startsWith('culaquai');
+    if(k==='vent.relatif')return L(s.vdir==='ecarte'&&trav?'v_trav':DIRV[s.vdir]);
+    if(k==='vent.classe')return L('b_vent',cls('v',s.vcl));
+    if(k==='courant.relatif')return s.ccl===0?L('c_nul'):L(s.cdir==='pousse'?'cr_p':s.cdir==='ecarte'?'cr_e':s.cdir==='de_face'?'cr_face':'cr_arr');
+    if(k==='courant.classe')return s.ccl===0?L('c_nul'):L('b_cour',cls('c',s.ccl));
+    if(k==='place.amarrage')return L(s.type==='culaquai_pendille'?'am_pend':'am_ancre');
+    if(k==='place.longueur_L')return L('plenr',loaTxt(s.len));
+    if(k==='place.largeur_L')return L('plargr',loaTxt(s.larg));
+    if(k==='voisins.exterieur')return L('extr');
+    if(k==='equipage')return L(s.crew===1?'e1':s.crew===2?'e2':'e3');
+    if(k==='bateau.transmission')return L(boat().trans==='saildrive'?'saildrive':'arbre');
+    return L({'bateau.taquet_maitre_bau':'b_mid','bateau.propulseur':'b_thr','bateau.pas':'b_pasb','bateau.pas_marque':'b_pas','bateau.safrans':'b_saf','bateau.marche_arriere':'b_ast','ecluse.remous':'b_rem'}[k]);
+  }
+  const phrases=(cs,s)=>[...new Set(cs.slice().sort((a,b)=>ORDRE.indexOf(a[0])-ORDRE.indexOf(b[0])).map(c=>dit(c,s)))];
+  /* « convient surtout … » : la condition favorable de la bibliothèque qui n'est pas réunie */
+  function surtout(c){
+    const[k,op,val]=c;
+    if(k==='vent.relatif')return L('s_dir',[].concat(val).map(v=>L(DIRV[v])).join(' '+L('ou')+' '));
+    const set=[0,1,2,3].filter(v=>test(c,{[k]:v},{})).join('');
+    if(k==='vent.classe')return L({'0':'s_v0','01':'s_v01','1':'s_v1','12':'s_v12','2':'s_v2'}[set]||'s_vm');
+    if(k==='courant.classe')return L(set==='0'?'s_c0':set==='1'?'s_c1':'s_c');
+    return'';
+  }
+  function motifs(x,s){
+    let h='';
+    const g=[...new Set(x.mostly.map(surtout))].filter(Boolean);
+    if(g.length)h+=`<small class="mnvSurtout">${E('surtout')} ${esc(g.join(', '))}</small>`;
+    return h;
+  }
+  const card=(m,head,why)=>`<button type="button" class="mnvCard" data-a="open" data-v="${m.id}">${head?`<small>${esc(head)}</small>`:''}<b>${esc(S(m.t))}</b><small>${esc(S(m.st2))}</small>${why||''}<span>${badge(m)}</span>${tags(m)}</button>`;
   const tabs=()=>`<div class="mnvTabs" role="group">${[['q','tabQ'],['sc','tabS'],['boat','tabB'],['cat','tabC']].map(([v,k])=>chip('view',v,L(k),V.view===v)).join('')}</div>`;
   const head=()=>`<div><h2>${E('titre')}</h2>${warn()}</div>`;
   const cls=(k,i)=>{const s=seuils()[k],u=k==='v'?L('nd'):L('nd'),f=v=>v.toLocaleString(LOC());
@@ -30770,7 +30851,7 @@ const MNV=(()=>{
     if(msg)h+=`<div class="mnvStop" data-code="${r.code}" role="alert"><b>${E(r.list.length?'attention':'aucune')}</b><p>${esc(msg)}</p></div>`;
     if(r.code==='R5'){const solo=M.filter(m=>ANIM.has(m.id)&&m.q===1&&actOf(m)===s.act&&r.out.length&&m.r===r.out[0].m.r);
       if(solo.length)h+=`<div class="card"><h3>${E('solo')}</h3><p class="mnvNote">${E('soloN')}</p><div class="mnvRow" style="margin-top:8px">${solo.map(m=>`<button type="button" class="hc" data-a="open" data-v="${m.id}" data-hors="1">${m.id} ${esc(S(m.t))}</button>`).join('')}</div></div>`}
-    if(r.list.length){h+=`<h3>${E(r.list.length>1?'props':'prop',r.list.length)}</h3>`+r.list.map((x,i)=>card(x.m,L('sol',i+1,r.list.length))).join('')}
+    if(r.list.length){h+=`<h3>${E(r.list.length>1?'props':'prop',r.list.length)}</h3>`+r.list.map((x,i)=>card(x.m,L('sol',i+1,r.list.length),motifs(x,s))).join('')}
     else if(!r.stop&&r.out.length===0)h+=`<p>${E('rien')}</p>`;
     if(r.out.length)h+=`<details class="card"${r.list.length?'':' open'}><summary>${E('ecartees',r.out.length)}</summary>${whyList(r.out,s)}</details>`;
     if(s.shoals.length&&r.list.length)h+=`<p class="mnvNote">${E('hautN')}</p>`;
@@ -30786,6 +30867,7 @@ const MNV=(()=>{
     const hors=V.res&&V.from!=='cat'&&!(inRes>=0);
     let h=`<div class="mnvRow"><button type="button" class="b sec" data-a="back">${E(V.from==='cat'?'tabC':'retour')}</button></div>
     <div>${inRes>=0&&inRes!==false&&V.from!=='cat'?`<div class="mnvNote">${E('sol',inRes+1,V.res.list.length)}</div>`:''}<h2>${esc(S(m.t))}</h2><div class="mnvNote">${esc(S(m.st2))}</div>${tags(m)}<div style="margin-top:6px">${badge(m)}</div></div>`;
+    if(inRes>=0&&V.from!=='cat'&&V.res.list[inRes].mostly.length)h+=`<div class="card mnvMotifs">${motifs(V.res.list[inRes],V.res.s)}</div>`;
     if(V.note)h+=`<div class="mnvBan" role="status">${esc(V.note)}</div>`;
     if(hors)h+=`<div class="mnvStop mnvHors">${E('hors')}</div>`;
     if(m.rel==='n')h+=`<div class="mnvBan mnvNonRelue">${E('banN')}</div>`;
