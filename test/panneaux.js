@@ -18,7 +18,12 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
     await c.addInitScript('localStorage.getItem("cfg")||localStorage.setItem("cfg",' + JSON.stringify(JSON.stringify(cfg)) + ');localStorage.setItem("ackResp","1");localStorage.setItem("piInit","1");');
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith(U)) return r.continue(); r.abort() }); await p.goto(U); await pause(1800); return p; };
-  const open = async p => { await p.evaluate(() => { go('energy'); EN.sub = 'pan'; renderEnergy() }); await pause(900) };
+  const open = async p => { await p.evaluate(() => { go('energy'); EN.sub = 'pan'; PNX.UI.det = true; renderEnergy() }); await pause(900) };   // le détail du conseil est ouvert pour pouvoir le lire
+  /* mode « Modifier l'installation », sur la vue voulue */
+  /* tire la poignée d'inclinaison de la vue arrière jusqu'à (dx, dy) de la charnière, en pixels d'écran */
+  const tireAngle = async (P, id, dx, dy) => { await P.locator('#pnxSvg').evaluate(e => e.scrollIntoView({ block: 'center' })); const [h, c] = await P.evaluate(id => { const r = $(`#pnxSvg [data-tilt="${id}"] circle`).getBoundingClientRect(), p = PNX.data().panels.find(x => x.id === id), M = PNX.mapArr(PNX.boat()), q = new DOMPoint(M.X(p.x), M.Y(p.y)).matrixTransform($('#pnxSvg').getScreenCTM()); return [[r.x + r.width / 2, r.y + r.height / 2], [q.x, q.y]] }, id);
+    await P.mouse.move(h[0], h[1]); await P.mouse.down(); await P.mouse.move(c[0] + dx, c[1] + dy, { steps: 5 }); await P.mouse.up(); await pause(500) };
+  const installe = async (p, vue) => { await p.click('[data-pnx=install]'); await pause(300); if (vue) await p.click(`[data-pv="${vue}"]`); await pause(500) };
   const demo = { src: 'demo', lang: 'fr', demoSpeed: 1 }, real = { src: 'signalk', host: '127.0.0.1:9', lang: 'fr' };
   const overflow = p => p.evaluate(() => ({ doc: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('#enBox *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) }).slice(0, 4).map(e => e.tagName + '.' + e.getAttribute('class')) }));
 
@@ -57,6 +62,8 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
 
   console.log('Écran (démo)');
   await open(P);
+  assert.strictEqual(await P.evaluate(() => $('#enBox [data-pv].on').dataset.pv), 'arr'); ok('panneaux sur les filières : la vue « De l’arrière » est proposée d’emblée');
+  await P.evaluate(() => { PNX.UI.ouvert.mes = true; renderEnergy() }); await pause(700);   // « Mesuré et attendu » est replié par défaut
   let t = await P.evaluate(() => $('#enBox').innerText);
   assert(/Panneau 1 · bâbord/.test(t) && /Panneau 2 · tribord/.test(t) && /ne mesure que le total/.test(t) && /estimation/.test(t) && /simulé en démo/.test(t)); ok('deux panneaux de 110 Wc en parallèle ; part par panneau dite « estimation » ; mesure de démo dite simulée');
   assert.deepStrictEqual(await P.evaluate(() => PNX.data().panels.map(p => [p.wc, p.wire, p.kind, p.reg])), [[110, 'par', 'orient', 'SmartSolar MPPT 75/15'], [110, 'par', 'orient', 'SmartSolar MPPT 75/15']]);
@@ -67,17 +74,17 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/À envisager : (mettre|incliner|laisser)/.test(t) && /Gain estimé d’environ \d+ W \(entre \d+ et \d+ W\)/.test(t) && !/chang(e|er) de cap/.test(t)); ok('conseil chiffré avec marge : ' + t.split('\n')[1]);
   await P.click('#pnxAdv [data-pnx=apply]'); await pause(500); assert(await P.evaluate(() => PNX.data().panels.some(p => p.pos === 'b'))); ok('« C’est fait » met à jour les positions');
   assert(await P.evaluate(() => [...document.querySelectorAll('#enBox .pnx button,#enBox .pnx input:not([type=checkbox]),#enBox .pnx select,#enBox .enTabs button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).length === 0)); ok('cibles tactiles hautes (≥ 40 px, soit la taille des onglets existants)');
-  for (const v of ['top', 'side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(400); const o = await overflow(P); assert.deepStrictEqual(o, { doc: 0, out: [] }, v + JSON.stringify(o)); await P.screenshot({ path: path.join(OUT, 'demo-390-' + v + '.png') }); }
-  ok('390 px : aucune des trois vues ne déborde');
+  for (const v of ['top', 'side', 'arr', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(400); const o = await overflow(P); assert.deepStrictEqual(o, { doc: 0, out: [] }, v + JSON.stringify(o)); await P.screenshot({ path: path.join(OUT, 'demo-390-' + v + '.png') }); }
+  ok('390 px : aucune des quatre vues ne déborde');
   // la vue en volume change avec l’heure
   const im = []; for (const h of [8, 13, 20]) { await P.evaluate(h => { const s = $('#pnxHour'); s.value = h; s.dispatchEvent(new Event('input', { bubbles: true })) }, h); await pause(300); im.push(await P.evaluate(() => $('#pnxCv').toDataURL())); await P.screenshot({ path: path.join(OUT, 'volume-' + h + 'h.png') }); }
   assert(new Set(im).size === 3 && im.every(s => s.length > 20000)); ok('vue en volume dessinée et différente à 8 h, 13 h et 20 h');
-  await P.click('[data-pnx=play]'); await pause(900); assert(await P.evaluate(() => PNX.UI.play !== 0 && PNX.UI.hour != null)); await P.click('[data-pnx=play]'); ok('« Voir la journée » anime le curseur');
+  await P.click('[data-pnx=sim]'); await P.click('[data-pnx=play]'); await pause(900); assert(await P.evaluate(() => PNX.UI.play !== 0 && PNX.UI.hour != null)); await P.click('[data-pnx=play]'); ok('« Voir la journée » anime le curseur');
   await P.context().close();
 
   console.log('Glisser à la souris');
-  P = await mk(demo); await open(P);
-  const at = async sel => { const r = await P.locator(sel).first().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2] };
+  P = await mk(demo); await open(P); P.on('dialog', d => d.accept()); await installe(P, 'top');
+  const at = async sel => { let r = null; for (let k = 0; k < 20 && !(r = await P.locator(sel).first().boundingBox()); k++) await pause(100);   /* le dessin peut être en train d’être refait */ return [r.x + r.width / 2, r.y + r.height / 2] };
   const pp = () => P.evaluate(() => { const p = PNX.data().panels.find(x => x.n === 2); return { x: p.x, y: p.y, z: p.z, az: p.az, spot: p.spot, tilt: p.pos === 'b' ? p.tb : p.ta } });
   await P.evaluate(() => { PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(500);
   let id = await P.evaluate(() => PNX.data().panels[1].id), a0 = await pp(), c = await at(`#pnxSvg [data-pan="${id}"] circle`);
@@ -93,13 +100,13 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   await P.context().close();
 
   console.log('Relief : repères et poignées');
-  P = await mk(demo, { vp: { width: 360, height: 780 } }); await open(P);
+  P = await mk(demo, { vp: { width: 360, height: 780 } }); await open(P); P.on('dialog', d => d.accept()); await installe(P, 'top');
   await P.evaluate(() => { PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(600);
   id = await P.evaluate(() => PNX.data().panels[1].id);
   const tailles = () => P.evaluate(() => $$('#pnxSvg circle[fill=transparent],#pnxSvg rect[fill=transparent]').map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
   for (const v of ['top', 'side']) {
     await P.click(`[data-pv="${v}"]`); await pause(500); await P.locator('#pnxSvg').scrollIntoViewIfNeeded();
-    const sz2 = await tailles(); assert(sz2.length >= 5 && Math.min(...sz2) >= 43.9, sz2.join());
+    const sz2 = await tailles(); assert(sz2.length >= (v === 'top' ? 5 : 4) && Math.min(...sz2) >= 43.9, sz2.join());   // de profil, un panneau de filière n’a plus de poignée d’angle (elle est vue de l’arrière)
     // la pastille du numéro n’est recouverte par aucun panneau, et se saisit comme le panneau
     const libre = await P.evaluate(() => $$('#pnxSvg g[data-pan] > rect:not([fill=transparent])').map(r => { const b = r.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return e.closest('g') === r.parentNode }));
     assert(libre.length === 2 && libre.every(Boolean), v + libre.join());
@@ -127,6 +134,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   assert.deepStrictEqual(await st(), [[0, null, 'b', 90, 0], [70, null, 'a', 70, 10]]); ok('réglages d’avant relus tels quels : angle repris de la position enregistrée, rien n’est réécrit');
   assert.deepStrictEqual(await P.evaluate(() => $$('#pnxTiles [data-angv]').map(e => e.textContent)), ['0°', '70°']);
   const watts = () => P.evaluate(() => $$('#pnxTiles [data-ptile] b').map(e => e.textContent).join());
+  await P.evaluate(() => { PNX.UI.hdg = 250; renderEnergy() }); await pause(500);   // cap fixé : la démo qui tourne ne rend plus la comparaison aléatoire
   await P.click('[data-pv="3d"]'); await pause(400); const im0 = await P.evaluate(() => $('#pnxCv').toDataURL()), w0 = await watts();
   // pendant le geste (évènement « input »), le curseur reste le même élément et la puissance suit
   const live = await P.evaluate(() => { const s = $('#pnxTiles [data-pang=old1]'); s.value = 45; s.dispatchEvent(new Event('input', { bubbles: true })); return { same: s === $('#pnxTiles [data-pang=old1]'), v: $('#pnxTiles [data-angv]').textContent, saved: JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang ?? null } });
@@ -138,13 +146,11 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang), 40); ok('− / + par pas de 5°, angle enregistré ; « pos » reste sur la position la plus proche');
   await P.click('#pnxTiles [data-ppos="old2:0"]'); await pause(300); assert.strictEqual((await st())[1][0], 0); await P.click('#pnxTiles [data-ppos="old2:90"]'); await pause(300); assert.strictEqual((await st())[1][0], 90); ok('raccourcis « Pend » (90°) et « À plat » (0°)');
   const sz = await P.evaluate(() => $$('#pnxTiles button,#pnxTiles input').map(e => { const r = e.getBoundingClientRect(); return Math.min(r.height, e.type === 'range' ? r.height : r.width) })); assert(Math.min(...sz) >= 43.9, sz.join()); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] });
-  assert.strictEqual(await P.evaluate(() => new Set($$('#pnxTiles [data-ptile]').map(e => Math.round(e.getBoundingClientRect().top))).size), 1); ok('360 px : deux cartes côte à côte, cibles d’au moins 44 px, pas de débordement');
-  /* le panneau 1 est à bâbord : on le règle vu de bâbord (le profil est alors retourné, la poignée aussi) */
-  await P.click('[data-pv="side"]'); await pause(300); await P.click('[data-bord="b"]'); await pause(300); await P.evaluate(() => { PNX.UI.sel = 'old1'; renderEnergy() }); await pause(500);
-  const hb = await P.locator('#pnxSvg [data-tilt="old1"] circle').last().boundingBox();
-  const c0 = await P.evaluate(() => { const l = $('#pnxSvg [data-tilt="old1"] line'), m = $('#pnxSvg').getScreenCTM(), q = new DOMPoint(+l.getAttribute('x1'), +l.getAttribute('y1')).matrixTransform(m); return [q.x, q.y] });
-  await P.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await P.mouse.down(); await P.mouse.move(c0[0] - 40, c0[1] + 40 * Math.tan(60 * Math.PI / 180), { steps: 5 }); await P.mouse.up(); await pause(500);
-  assert.deepStrictEqual((await st())[0].slice(0, 2), [60, 60]); assert.strictEqual(await P.evaluate(() => $('#pnxTiles [data-angv]').textContent), '60°'); assert.deepStrictEqual((await st())[0].slice(3), [90, 0]); ok('la poignée du profil règle le même angle (60°), sans toucher aux deux positions');
+  assert(await P.evaluate(() => { const r = $$('#pnxTiles [data-ptile]').map(e => e.getBoundingClientRect()); return r.length === 2 && r[1].top >= r[0].bottom && r.every(x => x.height <= 150) })); ok('360 px : une ligne compacte par panneau, cibles d’au moins 44 px, pas de débordement');
+  /* la poignée de la vue arrière règle le même angle ; le panneau 1 est à bâbord : « dehors » est à gauche */
+  await P.click('[data-pv="arr"]'); await pause(300); await P.evaluate(() => { PNX.UI.sel = 'old1'; renderEnergy() }); await pause(500);
+  await tireAngle(P, 'old1', -40, 40 * Math.tan(60 * Math.PI / 180));
+  assert.deepStrictEqual((await st())[0].slice(0, 2), [60, 60]); assert.strictEqual(await P.evaluate(() => $('#pnxTiles [data-angv]').textContent), '60°'); assert.deepStrictEqual((await st())[0].slice(3), [90, 0]); ok('la poignée de la vue arrière règle le même angle (60°), sans toucher aux deux positions');
   // demi-tour : face vers l’intérieur, bornes, course d’un quart de tour
   const inv = await P.evaluate(() => { const p = { ...PNX.data().panels[1] }; PNX.setAngle(p, -90); const q = PNX.quad(p), r = { n: q.n, haut: q.pt(0.5, 1)[1] - p.y, a: p.ang };
     PNX.setAngle(p, -200); r.min = p.ang; PNX.setAngle(p, 200); r.max = p.ang;
@@ -227,10 +233,10 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
 
   {
   console.log('Profil : le bord regardé');
-  P = await mk(demo); await open(P); await P.click('[data-pv="side"]'); await pause(500);
+  P = await mk(demo); await open(P); P.on('dialog', d => d.accept()); await installe(P, 'side');
   const ids = await P.evaluate(() => PNX.data().panels.map(p => p.id));   // [bâbord, tribord]
   const pan = i => P.evaluate(i => { const p = PNX.data().panels[i]; return { x: p.x, y: p.y, z: p.z, az: p.az, spot: p.spot, a: PNX.tiltOf(p) } }, i);
-  const centre = async sel => { await P.locator(sel).first().evaluate(e => e.scrollIntoView({ block: 'center' })); const r = await P.locator(sel).first().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2] };
+  const centre = async sel => { await P.locator(sel).first().evaluate(e => e.scrollIntoView({ block: 'center' })); let r = null; for (let k = 0; k < 20 && !(r = await P.locator(sel).first().boundingBox()); k++) await pause(100); return [r.x + r.width / 2, r.y + r.height / 2] };
   const tire = async (de, dx, dy) => { await P.mouse.move(de[0], de[1]); await P.mouse.down(); await P.mouse.move(de[0] + dx, de[1] + dy, { steps: 5 }); await P.mouse.up(); await pause(500) };
   const txtSvg = () => P.evaluate(() => $('#pnxSvg').textContent);
   for (const [bord, i, sens, vu, autre] of [['t', 1, 1, /Vu de tribord, étrave à droite/, /côté bâbord/], ['b', 0, -1, /Vu de bâbord, étrave à gauche/, /côté tribord/]]) {
@@ -238,18 +244,17 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
     const tx = await txtSvg(); assert(vu.test(tx) && autre.test(tx), tx);
     assert.strictEqual(await P.evaluate(() => $$('#enBox [data-bord].on').map(b => b.dataset.bord).join()), bord);
     assert.deepStrictEqual(await P.evaluate(() => $$('#pnxSvg g[data-pan]').filter(g => g.querySelector('[stroke-dasharray="6 4"]')).map(g => g.dataset.pan)), [ids[1 - i]]);
-    assert.strictEqual(await P.evaluate(() => [...document.querySelectorAll('#pnxSvg [data-tilt]')].map(g => g.dataset.tilt).join()), ids[i]);
+    assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#pnxSvg [data-tilt]').length), 0);   // panneau de filière : son angle ne se lit pas de profil
     const av = await pan(i), autreAv = await pan(1 - i);
     const c0 = await centre(`#pnxSvg [data-pan="${ids[i]}"] circle`); await tire(c0, 20 * sens, -15);   // vers l'avant du bateau et vers le haut
     const ap = await pan(i); assert(ap.z > av.z + 0.3 && ap.y > av.y + 0.2 && ap.x === av.x, JSON.stringify([av, ap])); assert.deepStrictEqual(await pan(1 - i), autreAv);
-    /* la poignée : tirée vers le bas et vers l'étrave à 45° */
-    const h = await centre('#pnxSvg [data-tilt] circle >> nth=1');
-    const o = await P.evaluate(() => { const l = $('#pnxSvg [data-tilt] line'), q = new DOMPoint(+l.getAttribute('x1'), +l.getAttribute('y1')).matrixTransform($('#pnxSvg').getScreenCTM()); return [q.x, q.y] });
-    await tire(h, o[0] + 40 * sens - h[0], o[1] + 40 - h[1]); assert.strictEqual((await pan(i)).a, 45);
-    await P.click('[data-pnx=annul]'); await pause(400); assert.strictEqual((await pan(i)).a, 90);
-    ok('vu de ' + (bord === 't' ? 'tribord' : 'bâbord') + ' : panneau du bord regardé plein avec sa poignée, l’autre en pointillés ; vers l’étrave et vers le haut avancent et montent ; poignée à 45°');
+    /* l'angle se règle vu de l'arrière : poignée tirée vers le bas et vers l'extérieur à 45° */
+    await P.click('[data-pv="arr"]'); await pause(400); await P.evaluate(id => { PNX.UI.sel = id; renderEnergy() }, ids[i]); await pause(500);
+    await tireAngle(P, ids[i], 40 * (i ? 1 : -1), 40); assert.strictEqual((await pan(i)).a, 45);
+    await P.click('[data-pnx=annul]'); await pause(400); assert.strictEqual((await pan(i)).a, 90); await P.click('[data-pv="side"]'); await pause(400);
+    ok('vu de ' + (bord === 't' ? 'tribord' : 'bâbord') + ' : panneau du bord regardé plein, l’autre en pointillés ; vers l’étrave et vers le haut avancent et montent ; angle à 45° vu de l’arrière');
   }
-  await P.reload(); await pause(1800); await open(P); await P.click('[data-pv="side"]'); await pause(400); assert(/Vu de bâbord/.test(await txtSvg())); ok('le bord choisi est mémorisé');
+  await P.reload(); await pause(1800); await open(P); await installe(P, 'side'); assert(/Vu de bâbord/.test(await txtSvg())); ok('le bord choisi est mémorisé');
   await P.evaluate(() => { const p = PNX.data().panels[1]; p.z += 1.5; renderEnergy() }); await pause(500);
   const loin0 = await pan(1); await P.evaluate(() => $('#pnxSvg').scrollIntoView()); await P.click(`#pnxSvg [data-pan="${ids[1]}"] > g`, { force: true }); await pause(500);
   assert(/Vu de tribord/.test(await txtSvg())); assert.deepStrictEqual(await pan(1), loin0); ok('toucher le panneau de l’autre bord passe de son côté, sans le déplacer');
@@ -257,7 +262,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
 
   console.log('En volume : sélection et déplacement par axe');
   P = await mk(demo, { vp: { width: 390, height: 844 } }); let reponse = true; const questions = []; P.on('dialog', d => { questions.push(d.message()); reponse ? d.accept() : d.dismiss() });
-  await open(P); await P.click('[data-pv="3d"]'); await pause(600);
+  await open(P); await installe(P, '3d');
   const boite = async () => { await P.locator('#pnxCv').scrollIntoViewIfNeeded(); return P.locator('#pnxCv').boundingBox() };
   const pan3 = () => P.evaluate(() => { const p = PNX.data().panels[1]; return { x: p.x, y: p.y, z: p.z, az: p.az, spot: p.spot, a: PNX.tiltOf(p) } });
   const axes = () => P.evaluate(() => [...document.querySelectorAll('#pnxMan [data-axe]')].map(g => { const c = g.querySelector('circle'), r = c.getBoundingClientRect(); return { a: g.dataset.axe, x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width } }));
@@ -285,10 +290,16 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   /* pendant le geste : la production suit, le conseil attend le lâcher */
   await P.evaluate(() => { PNX.UI.hour = null; renderEnergy() }); await pause(600); await boite();
   hh = await axes(); const z_ = hh.find(q => q.a === 'z'); v = await vecteur(0); n = Math.hypot(...v);
-  const marque = await P.evaluate(() => { $('#pnxAdv').firstElementChild.dataset.temoin = '1'; return $('#pnxN_long').value });
+  const marque = await P.inputValue('#pnxN_long');
   await P.mouse.move(z_.x, z_.y); await P.mouse.down(); await P.mouse.move(z_.x + v[0] / n * 60, z_.y + v[1] / n * 60, { steps: 5 }); await pause(300);
-  const pendant = await P.evaluate(() => ({ t: !!$('#pnxAdv [data-temoin]'), v: $('#pnxN_long').value })); await P.mouse.up(); await pause(500);
-  assert(pendant.t && pendant.v !== marque && !(await P.$('#pnxAdv [data-temoin]')), JSON.stringify([marque, pendant])); ok('pendant le geste les valeurs suivent, le conseil n’est recalculé qu’au lâcher');
+  const pendant = await P.inputValue('#pnxN_long'); await P.mouse.up(); await pause(500);
+  assert(pendant !== marque, JSON.stringify([marque, pendant])); ok('pendant le geste les valeurs chiffrées suivent le panneau');
+  /* au quotidien : pendant qu'on tire la poignée d'angle, le conseil attend le lâcher */
+  { const Q = await mk(demo); await open(Q); await Q.waitForTimeout(500); const id = await Q.evaluate(() => PNX.data().panels[1].id);
+    await Q.evaluate(() => { $('#pnxAdv').firstElementChild.dataset.temoin = '1' }); const r = await Q.locator(`#pnxSvg [data-tilt="${id}"] circle`).first().boundingBox();
+    await Q.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await Q.mouse.down(); await Q.mouse.move(r.x + r.width / 2 + 20, r.y + r.height / 2 - 30, { steps: 5 }); await pause(300);
+    const t1 = await Q.evaluate(() => [!!$('#pnxAdv [data-temoin]'), PNX.tiltOf(PNX.data().panels[1])]); await Q.mouse.up(); await pause(700);
+    assert(t1[0] && t1[1] !== 90 && !(await Q.$('#pnxAdv [data-temoin]')), JSON.stringify(t1)); ok('pendant qu’on règle l’angle à la poignée, le conseil n’est recalculé qu’au lâcher'); await Q.context().close(); }
   bx = await boite(); av = await pan3(); psi0 = await P.evaluate(() => PNX.UI.psi); await tire([bx.x + 30, bx.y + bx.height - 70], 90, 0);
   assert(await P.evaluate(() => PNX.UI.psi) < psi0 - 20); assert.deepStrictEqual(await pan3(), av); ok('glisser dans le vide tourne la vue, sans rien déplacer');
   { const cdp = await P.context().newCDPSession(P); await boite(); const q = (await axes()).find(a => a.a === 'z'), z0 = await P.evaluate(() => PNX.UI.zoom), pt = (d) => [{ x: q.x, y: q.y, id: 1 }, { x: q.x - 40 - d, y: q.y + 40 + d, id: 2 }];
@@ -321,10 +332,10 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
 
   console.log('Taille du panneau à la poignée');
   for (const vue of ['top', '3d']) {
-    P = await mk(demo); await open(P); await P.click(`[data-pv="${vue}"]`); await pause(400); await P.click('[data-geste="t"]'); await pause(600);
+    P = await mk(demo); await open(P); P.on('dialog', d => d.accept()); await installe(P, vue); await P.click('[data-geste="t"]'); await pause(600);
     const scene = vue === 'top' ? '#pnxSvg' : '#pnxMan';
     const etat = () => P.evaluate(() => { const p = PNX.data().panels.find(q => q.id === PNX.UI.sel), q = PNX.quad(p); return { l: p.l, w: p.w, wc: p.wc, x: p.x, y: p.y, z: p.z, spot: p.spot, coins: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => q.pt(s, t)) } });
-    const prises = () => P.evaluate(sc => [...document.querySelectorAll(sc + ' [data-dim]')].map(g => { const r = g.querySelector('circle[r="26"],circle[r="22"]').getBoundingClientRect(); return { h: g.dataset.dim, x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width } }), scene);
+    const prises = () => P.evaluate(sc => [...document.querySelectorAll(sc + ' [data-dim]')].map(g => { const r = g.querySelector('circle[fill=transparent]').getBoundingClientRect(); return { h: g.dataset.dim, x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width } }), scene);
     const amene = () => P.evaluate(sc => document.querySelector(sc === '#pnxSvg' ? '#pnxSvg' : '#pnxCv').scrollIntoView({ block: 'center' }), scene);
     /* direction à l'écran : on suit la droite qui va de la poignée d'un bout (ou d'un bord) vers l'extérieur */
     const tire = async (h, k) => { await amene(); const q = (await prises()).find(a => a.h === h); assert(q, h);
@@ -340,7 +351,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
     await amene(); let k = await prises(); assert.deepStrictEqual(k.map(q => q.h).sort(), ['0,0.5', '0,1', '0.5,1', '1,0.5', '1,1']);
     for (const a of k) { assert(a.d >= 43.5, JSON.stringify(a)); for (const b of k) if (a !== b) assert(Math.hypot(a.x - b.x, a.y - b.y) >= 40, JSON.stringify([zone, a, b])); }
     ok(vue + ' : panneau sur la filière, cinq poignées de 44 px écartées (aucune sur le côté accroché)');
-    let a = await etat(), b = await tire('1,0.5', 20);
+    let a = await etat(), b = await tire('1,0.5', 12);
     assert(b.l > a.l + 0.05 && b.w === a.w && b.wc === a.wc && b.spot === a.spot && loin(b.coins[0], a.coins[0]) < 0.04, JSON.stringify([a, b])); ok(`${vue} : tirer un bout : longueur ${a.l} → ${b.l} m, l’autre bout reste en place, puissance inchangée`);
     a = b; b = await tire('0.5,1', 20); assert(b.w > a.w + 0.05 && b.l === a.l && b.x === a.x && b.y === a.y && b.z === a.z, JSON.stringify([a, b])); ok(`${vue} : tirer le bord libre : largeur ${a.w} → ${b.w} m, le côté fixé à la filière ne bouge pas`);
     a = b; b = await tire('1,1', -15); assert(b.l < a.l && b.w < a.w && b.wc === a.wc && b.spot === a.spot, JSON.stringify([a, b])); ok(`${vue} : tirer un coin change les deux (${a.l} × ${a.w} → ${b.l} × ${b.w})`);
@@ -374,7 +385,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   console.log('Nouveaux textes : langues et 360 px');
   for (const lg of ['nl', 'en', 'de', 'es']) {
     P = await mk({ ...demo, lang: lg }, { vp: { width: 360, height: 780 } }); await open(P);
-    await P.click('[data-pv="3d"]'); await pause(400); await P.evaluate(() => { PNX.UI.man = true; const p = PNX.data().panels[1]; p.spot = 'libre'; p.y = 0.4; p.x = 0.9; PNX.UI.annul = { id: p.id, v: {} }; renderEnergy() }); await pause(1500);
+    await installe(P, '3d'); await P.evaluate(() => { PNX.UI.man = true; const p = PNX.data().panels[1]; p.spot = 'libre'; p.y = 0.4; p.x = 0.9; PNX.UI.annul = { id: p.id, v: {} }; renderEnergy() }); await pause(1500);
     const txt = () => P.evaluate(() => { const o = []; const w = document.createTreeWalker($('#enBox .pnx-view'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) o.push(n.data.trim()); $$('#enBox .pnx-view [aria-label]').forEach(e => o.push(e.getAttribute('aria-label'))); return o.join(' | ') });
     let all = await txt(); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }, lg);
     await P.screenshot({ path: path.join(OUT, '360-3d-' + lg + '.png') }); await P.click('[data-pv="side"]'); await pause(800); all += await txt(); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }, lg);
@@ -384,8 +395,59 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
 
   }
 
+  console.log('Quotidien et installation');
+  P = await mk(demo); let dit = true; const dem = []; P.on('dialog', d => { dem.push(d.message()); dit ? d.accept() : d.dismiss() }); await open(P);
+  const q2 = () => P.evaluate(() => { const p = PNX.data().panels[1]; return { x: p.x, y: p.y, z: p.z, az: p.az, spot: p.spot, a: PNX.tiltOf(p) } });
+  const bouge = async (vue, dx, dy) => { await P.click(`[data-pv="${vue}"]`); await pause(400); await P.evaluate(() => { PNX.data().bord = 't'; PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(400);
+    const id = await P.evaluate(() => PNX.data().panels[1].id), c = await at(`#pnxSvg [data-pan="${id}"] circle`); await P.mouse.move(c[0], c[1]); await P.mouse.down(); await P.mouse.move(c[0] + dx, c[1] + dy, { steps: 5 }); await P.mouse.up(); await pause(500) };
+  await P.evaluate(() => { const e = $('#pnxStage'); e.scrollIntoView() }); let d0 = await q2();
+  for (const v of ['top', 'side']) await bouge(v, -30, -40); assert.deepStrictEqual(await q2(), d0); assert.strictEqual(dem.length, 0); assert(!(await P.$('#pnxSvg [data-rot]')) && !(await P.$('#pnxNum'))); ok('au quotidien, un glissement en Dessus ou Profil ne déplace rien et ne demande rien');
+  assert.strictEqual(await P.evaluate(() => $$('#enBox .pnx-ecran .b:not(.sec)').filter(e => e.offsetParent).length), 1); ok('un seul bouton principal à l’écran du quotidien (le conseil)');
+  await installe(P, 'top'); assert.strictEqual(await P.evaluate(() => $$('#enBox .pnx-ecran .b:not(.sec)').filter(e => e.offsetParent).map(e => e.dataset.pnx).join()), 'install');
+  assert.deepStrictEqual(await P.evaluate(() => $$('#enBox [data-sec]').map(e => e.dataset.sec + (e.open ? '*' : ''))), ['place*', 'pan', 'bateau', 'bim']);
+  assert(await P.evaluate(() => $$('#enBox [data-sec] summary small').every(e => e.textContent.trim().length > 5))); ok('installation : quatre sections repliables avec leur résumé ; « Terminé » seul bouton principal');
+  dem.length = 0; d0 = await q2(); await bouge('top', 2, -30); let d1 = await q2(); assert(dem.length === 0 && d1.spot === 'at' && d1.z > d0.z + 0.5, JSON.stringify([d0, d1, dem])); ok('dessus : le long du bateau, le panneau reste sur la filière, sans question');
+  d0 = d1; dit = false; await bouge('top', -40, 0); assert.strictEqual(dem.length, 1); assert.deepStrictEqual(await q2(), d0); ok('dessus : en travers au-delà de 15 cm, refus : rien ne change');
+  dit = true; await bouge('side', 0, -25); d1 = await q2(); assert(dem.length === 2 && d1.spot === 'libre' && d1.y > d0.y + 0.15, JSON.stringify([d0, d1])); ok('profil : en hauteur au-delà de 15 cm, confirmation puis placement libre');
+  await P.click('[data-pnx=rail]'); await pause(500); d0 = await q2(); dem.length = 0; await bouge('side', 0, -3); d1 = await q2(); assert(dem.length === 0 && d1.spot === 'at' && Math.abs(d1.y - d0.y) < 0.02, JSON.stringify([d0, d1])); ok('profil : moins de 15 cm, le panneau revient sur la filière');
+  await P.context().close();
+
+  console.log('De l’arrière');
+  P = await mk(demo); await open(P);
+  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#pnxSvg[data-v=arr] [data-tilt]').length), 2);
+  const ids2 = await P.evaluate(() => PNX.data().panels.map(p => p.id));
+  for (const [i, sx] of [[0, -1], [1, 1]]) { await tireAngle(P, ids2[i], sx * 60, 0); assert.strictEqual(await P.evaluate(i => PNX.tiltOf(PNX.data().panels[i]), i), 0);
+    await tireAngle(P, ids2[i], sx * 2, -60); const a = await P.evaluate(i => PNX.tiltOf(PNX.data().panels[i]), i); assert(a <= -85, a);
+    await tireAngle(P, ids2[i], 0, 70); assert.strictEqual(await P.evaluate(i => PNX.tiltOf(PNX.data().panels[i]), i), 90); }
+  ok('une poignée par panneau, sur 180° : à plat, debout vers l’intérieur, pendant');
+  await P.locator(`#pnxSvg [data-pan="${ids2[1]}"] polygon`).first().click({ force: true }); await pause(400); assert.strictEqual(await P.evaluate(() => PNX.UI.sel), ids2[1]); ok('toucher un panneau le choisit');
+  const rond = await P.evaluate(() => [...document.querySelectorAll('#pnxSvg circle[fill=transparent]')].map(c => c.getBoundingClientRect().width)); assert(Math.min(...rond) >= 43.9, rond.join()); ok('poignées de 44 px à l’écran');
+  await P.evaluate(() => { Object.assign(PNX.data().panels[0], { spot: 'por', az: 180, x: 0 }); PNX.UI.sel = PNX.data().panels[0].id; renderEnergy() }); await pause(500);
+  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#pnxSvg [data-tilt]').length), 1); await P.click('[data-pv="side"]'); await pause(400);
+  assert.strictEqual(await P.evaluate(() => [...document.querySelectorAll('#pnxSvg [data-tilt]')].map(g => g.dataset.tilt).join()), ids2[0]); ok('panneau tourné vers l’arrière : pas de poignée vue de l’arrière, poignée en profil');
+
+  await P.focus('[data-pv="top"]'); await P.keyboard.press('Enter'); await pause(500); assert.strictEqual(await P.evaluate(() => document.activeElement.dataset.pv), 'top'); await P.focus('[data-abri="bim:replie"]'); await P.keyboard.press('Space'); await pause(500); assert.strictEqual(await P.evaluate(() => document.activeElement.dataset.abri), 'bim:replie'); ok('clavier : vue et bimini au clavier, le focus reste sur la commande');
+  console.log('Heure et cap sur une ligne');
+  assert(await P.evaluate(() => $('#pnxCtl').hidden)); assert(/Maintenant · cap mesuré \d+°/.test(await P.locator('#pnxHeure').innerText()));
+  await P.click('[data-pnx=sim]'); await pause(300); assert(await P.locator('#pnxHour').isVisible() && await P.locator('#pnxHdg').isVisible()); assert(await P.locator('#pnxCtl [data-pnx=now]').isDisabled());
+  await P.evaluate(() => { const s = $('#pnxHour'); s.value = 9; s.dispatchEvent(new Event('input', { bubbles: true })) }); await pause(300); assert(/^à /.test(await P.locator('#pnxHeure').innerText()));
+  await P.click('#pnxCtl [data-pnx=now]'); await pause(300); assert(/^Maintenant/.test(await P.locator('#pnxHeure').innerText())); ok('la ligne s’ouvre en deux curseurs ; « Maintenant » et « Cap mesuré » sont l’état par défaut');
+  await P.context().close();
+
+  console.log('Sans défilement de page sur grand écran, dessin en vue sur téléphone');
+  for (const [w, hh2] of [[1280, 800], [1280, 720]]) { P = await mk(demo, { vp: { width: w, height: hh2 } }); await open(P);
+    for (const mode of [0, 1]) { if (mode) await installe(P);
+      for (const v of ['top', 'side', 'arr', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(350);
+        const m = await P.evaluate(() => { const b = $('#enBox .enBody'), s = $('#pnxStage').getBoundingClientRect(); return { page: document.documentElement.scrollHeight - innerHeight, corps: b.scrollHeight - b.clientHeight, dessin: s.height, bas: s.bottom - innerHeight } });
+        assert(m.page <= 1 && m.corps <= 1 && m.dessin > 250 && m.bas <= 0, JSON.stringify([w, hh2, mode, v, m])); } }
+    ok(w + ' × ' + hh2 + ' : deux colonnes, aucun défilement de page, quatre vues, les deux modes'); await P.context().close(); }
+  P = await mk(demo); await open(P); const top0 = await P.evaluate(() => $('#pnxStage').getBoundingClientRect().top);
+  await P.locator('#pnxTiles [data-pang]').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await pause(300);
+  const vu2 = await P.evaluate(() => { const s = $('#pnxStage').getBoundingClientRect(), c = $$('#pnxTiles [data-pang]')[0].getBoundingClientRect(); return { top: s.top, h: s.height, c: c.bottom, H: innerHeight } });
+  assert(Math.abs(vu2.top - top0) < 1 && vu2.h >= 180 && vu2.c < vu2.H, JSON.stringify(vu2)); ok('390 px : le dessin reste en place pendant qu’on règle l’angle'); await P.context().close();
+
   console.log('Glisser au doigt');
-  P = await mk(demo, { touch: true }); await open(P);
+  P = await mk(demo, { touch: true }); await open(P); P.on('dialog', d => d.accept()); await installe(P, 'top');
   id = await P.evaluate(() => PNX.data().panels[1].id); const cdp = await P.context().newCDPSession(P);
   const swipe = async (from, dx, dy) => { const pt = (x, y) => [{ x, y, id: 1 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(...from) }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(from[0] + dx * i / 6, from[1] + dy * i / 6) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pause(500) };
   a0 = await pp(); const sc0 = await P.evaluate(() => $('#enBox .enBody').scrollTop); await swipe(await at(`#pnxSvg [data-pan="${id}"] circle`), 10, -70);
@@ -397,7 +459,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   P = await mk(real); await open(P);
   t = await P.evaluate(() => $('#enBox').innerText); assert(/Ajouter un panneau/.test(t) && !/≈/.test(t)); ok('sans panneau décrit : état vide, aucune valeur');
   await P.click('[data-pnx=ex]'); await pause(700); assert(await P.$('#pnxLat')); assert(!(await P.$('#pnxCv'))); ok('position inconnue : elle est demandée, aucun soleil inventé');
-  await P.fill('#pnxLat', '51.6'); await P.fill('#pnxLon', '3.9'); await P.click('[data-pnx=pos]'); await pause(900);
+  await P.evaluate(() => { PNX.UI.ouvert.mes = true }); await P.fill('#pnxLat', '51.6'); await P.fill('#pnxLon', '3.9'); await P.click('[data-pnx=pos]'); await pause(900);
   t = await P.evaluate(() => $('#enBox').innerText); assert(/Aucune mesure du régulateur/.test(t) && /Cap inconnu|Soleil couché/.test(t) && /Panneau 1/.test(t)); ok('position saisie : calcul disponible ; aucune mesure affichée sans régulateur');
   await P.evaluate(async () => { const tick = () => { skValue('electrical.solar.MPPT.panelPower', 90); skValue('electrical.batteries.s.voltage', 13.3); skValue('electrical.batteries.s.capacity.stateOfCharge', 0.7) }; tick(); window._tk = setInterval(tick, 2000); renderEnergy() }); await pause(1200);
   const tot = await P.evaluate(() => [...document.querySelectorAll('#pnxMes .pnx-kv')].map(e => e.innerText.replace(/\s+/g, ' ')));
@@ -414,7 +476,8 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
     await P.evaluate(() => { PNX.data().panels.forEach(p => p.pos = 'a'); document.querySelectorAll; renderEnergy() }); await pause(800);
     await P.evaluate(() => $$('#enBox details').forEach(d => d.open = true)); await pause(300);
     const seen = async () => P.evaluate(() => { const o = []; const w = document.createTreeWalker($('#enBox'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) o.push(n.data.trim()); $$('#enBox [aria-label]').forEach(e => o.push(e.getAttribute('aria-label'))); return o });
-    let all = await seen(); for (const v of ['side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(300); all = all.concat(await seen()) }
+    let all = []; for (const mode of [0, 1]) { if (mode) await installe(P); await P.evaluate(() => $$('#enBox details').forEach(d => d.open = true)); await pause(300);
+      for (const v of ['arr', 'top', 'side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(300); await P.evaluate(() => $$('#enBox details').forEach(d => d.open = true)); all = all.concat(await seen()); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }, lg + ' ' + mode + ' ' + v) } }
     if (lg !== 'fr') { const i = { nl: 1, en: 2, de: 3, es: 4 }[lg];
       const left = KEYS.filter(k => k[0] !== k[i] && !/\{\d\}/.test(k[0]) && all.includes(k[0])).map(k => k[0]);
       const pats = KEYS.filter(k => /\{\d\}/.test(k[0]) && k[0] !== k[i] && k[0].replace(/\{\d\}/g, '').length > 8).filter(k => { const re = new RegExp('^' + k[0].split(/\{\d\}/).map(x => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')).join('.+') + '$'); return all.some(s => re.test(s)) }).map(k => k[0]);
