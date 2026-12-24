@@ -1391,15 +1391,6 @@ svg.ni.big{width:44px;height:44px;stroke-width:1.4;color:var(--mut)}
 :is(#v-notes,#nEditM) .nempty h3{margin:4px 0 0;font:700 21px var(--num)}
 :is(#v-notes,#nEditM) .nempty p{margin:0;max-width:440px;font-size:14px;line-height:1.5}
 :is(#v-notes,#nEditM) .nempty.small{padding:30px 8px}
-:is(#v-notes,#nEditM) .nill{width:min(300px,86%);height:auto}
-:is(#v-notes,#nEditM) .nill .s1{fill:var(--acc);opacity:.16}:is(#v-notes,#nEditM) .nill .s2{fill:var(--acc);opacity:.5}
-:is(#v-notes,#nEditM) .nill .hz{stroke:var(--line);stroke-width:2;stroke-linecap:round}
-:is(#v-notes,#nEditM) .nill .w1,:is(#v-notes,#nEditM) .nill .w2{fill:none;stroke:var(--wind);stroke-width:3;stroke-linecap:round}:is(#v-notes,#nEditM) .nill .w2{opacity:.4}:is(#v-notes,#nEditM) .nill .w1{opacity:.75}
-:is(#v-notes,#nEditM) .nill .hu{fill:var(--acc)}
-:is(#v-notes,#nEditM) .nill .ms{stroke:var(--tx);stroke-width:2.5;stroke-linecap:round}
-:is(#v-notes,#nEditM) .nill .sa{fill:color-mix(in srgb,var(--tx) 88%,transparent)}:is(#v-notes,#nEditM) .nill .sb{fill:color-mix(in srgb,var(--tx) 60%,transparent)}
-:is(#v-notes,#nEditM) .nill .fl{fill:var(--bad)}
-:is(#v-notes,#nEditM) .nill .rt{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}:is(#v-notes,#nEditM) .nill .rd{fill:var(--mut)}
 :is(#v-notes,#nEditM) .nexs{display:flex;flex-direction:column;gap:8px;width:min(440px,100%);margin-top:6px}
 :is(#v-notes,#nEditM) .nex{display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:8px 14px;text-align:left;border:1px dashed var(--line);border-radius:16px;background:var(--surf2);color:var(--tx);font-size:14.5px;cursor:pointer}
 :is(#v-notes,#nEditM) .nex svg.ni{color:var(--acc)}
@@ -1483,6 +1474,42 @@ svg.ni.big{width:44px;height:44px;stroke-width:1.4;color:var(--mut)}
 :is(#v-notes,#nEditM) .mnrn{margin:4px 0 6px;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}
 :is(#v-notes,#nEditM) .mnrm .nchips{margin-top:6px}
 :is(#v-notes,#nEditM) .mnt{padding:12px 0 8px;text-align:right;border-top:1px solid var(--line)}
+/* @@RELIEF-VIS-CSS : illustrations en relief des écrans vides ; une palette par thème */
+.rvi{--rv-h1:#ffffff;--rv-h2:#c6d6e1;--rv-h3:#7b96aa;--rv-d1:#dfe8ee;--rv-d2:#9fb3c2;--rv-b1:#1f4a73;--rv-b2:#071f36;--rv-st:#f27a20;--rv-s1:#f7fbfd;--rv-s2:#a9c0d0;--rv-s3:#7f9bb0;--rv-j1:#ffd373;--rv-j2:#d88a1d;--rv-j3:#a9640c;--rv-w1:#2a78ad;--rv-w2:#0b3455;--rv-fo:#8fd0f5;--rv-sun:#ffd98a;--rv-ink:#000000;--rv-ln:#eaf4fb;--rv-edge:#10202c;--rv-gl:#0c2438;--rv-fl:#ff5a4d;--rv-pap:#eef4f7;--rv-pl:#1a1100;--rv-fb:#14405f;display:block;width:min(340px,100%);height:auto;max-height:clamp(170px,29vh,270px);overflow:hidden;flex:0 0 auto}
+[data-theme=day] .rvi{--rv-h2:#dbe6ee;--rv-h3:#8da6b9;--rv-b1:#24588a;--rv-b2:#0e3355;--rv-s1:#ffffff;--rv-s2:#c3d5e2;--rv-s3:#8fabc0;--rv-j1:#ffc24a;--rv-j2:#e08a12;--rv-w1:#4f9fca;--rv-w2:#8cc3df;--rv-fo:#ffffff;--rv-sun:#f4a62a;--rv-ink:#0d3350;--rv-ln:#2d4a5e;--rv-edge:#47657a;--rv-fb:#3a78a2;--rv-pap:#ffffff}
+[data-theme=red] .rvi{--rv-h1:#d8695a;--rv-h2:#a84236;--rv-h3:#5e1c16;--rv-d1:#8e352c;--rv-d2:#4a1510;--rv-b1:#3c0e0a;--rv-b2:#190403;--rv-st:#ff3b2f;--rv-s1:#c9584a;--rv-s2:#7c2a21;--rv-s3:#58180f;--rv-j1:#ff7a66;--rv-j2:#b32c20;--rv-j3:#741a12;--rv-w1:#3a0d09;--rv-w2:#160303;--rv-fo:#b8483c;--rv-sun:#c2402f;--rv-ink:#000000;--rv-ln:#d9604e;--rv-edge:#1a0505;--rv-gl:#1a0303;--rv-fl:#ff3b2f;--rv-pap:#b0473a;--rv-pl:#1a0000;--rv-fb:#4a120d}
+.rvi path,.rvi ellipse,.rvi circle{stroke-linejoin:round;stroke-linecap:round}
+.rvi .rv-dk,.rvi .rv-tp,.rvi .rv-tr,.rvi .rv-ro,.rvi .rv-rt{stroke:var(--rv-edge);stroke-width:.6;stroke-opacity:.55}
+.rvi .rv-st{fill:var(--rv-st)}.rvi .rv-wn{fill:var(--rv-gl)}
+.rvi .rv-sh{fill:none;stroke:var(--rv-h1);stroke-width:1.3}.rvi .rv-sh2{stroke-opacity:.6}
+.rvi .rv-wl{fill:none;stroke:var(--rv-gl);stroke-width:1.8;stroke-dasharray:4 7;opacity:.75}
+.rvi .rv-wr{fill:none;stroke:var(--rv-ln);stroke-width:.8;opacity:.8}
+.rvi .rv-mast{fill:none;stroke:var(--rv-ln);stroke-width:2.4}.rvi .rv-boom{fill:none;stroke:var(--rv-ln);stroke-width:2}
+.rvi .rv-main,.rvi .rv-jib{stroke:var(--rv-edge);stroke-width:.7;stroke-opacity:.6}
+.rvi .rv-bel{fill:var(--rv-ink);opacity:.09}
+.rvi .rv-seam{fill:none;stroke:var(--rv-edge);stroke-width:.6;opacity:.35}
+.rvi .rv-fl{fill:var(--rv-fl)}
+.rvi .rv-kl{fill:var(--rv-b1);opacity:.4}
+.rvi .rv-hr{fill:var(--rv-h2);opacity:.16}.rvi .rv-sr{fill:var(--rv-s2);opacity:.1}
+.rvi .rv-ring{fill:none;stroke:var(--rv-fo);stroke-width:.8;opacity:.2}
+.rvi .rv-fo{fill:none;stroke:var(--rv-fo);stroke-width:1.8;opacity:.5}
+.rvi .rv-wake{fill:none;stroke:var(--rv-fo);stroke-width:3;opacity:.8}.rvi .rv-w2{stroke-width:2;opacity:.45}
+.rvi .rv-route{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:1 7}
+.rvi .rv-buoy{fill:var(--rv-st)}.rvi .rv-sun{fill:var(--rv-sun)}
+.rvi .rv-fback{fill:var(--rv-fb)}.rvi .rv-pap{fill:var(--rv-pap);stroke:var(--rv-edge);stroke-width:.8}
+.rvi .rv-ink{fill:none;stroke:var(--rv-h3);stroke-width:2.4}
+.rvi .rv-ffront{stroke:var(--rv-edge);stroke-width:.8}.rvi .rv-edge2{fill:none;stroke:var(--rv-h1);stroke-width:1.6;opacity:.9}
+.rvi .rv-badge{fill:var(--rv-st);stroke:var(--rv-h1);stroke-width:2}.rvi .rv-plus{fill:none;stroke:var(--rv-pl);stroke-width:3.4}
+.rvi .rv-bob{animation:rvBob 5.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.rvi .rv-ref{animation:rvRef 2.6s ease-in-out infinite alternate}
+.rvi .rv-wav{animation:rvWav 4.4s ease-in-out infinite alternate}.rvi .rv-wav2{animation-duration:6.1s;animation-direction:alternate-reverse}
+.rvi .rv-wake{animation:rvWake 3s ease-in-out infinite alternate}
+@keyframes rvBob{0%{transform:translateY(-1.6px) rotate(-.9deg)}100%{transform:translateY(1.6px) rotate(1deg)}}
+@keyframes rvRef{0%{transform:translateX(-1.5px);opacity:.75}100%{transform:translateX(1.5px);opacity:1}}
+@keyframes rvWav{0%{transform:translateX(-6px)}100%{transform:translateX(6px)}}
+@keyframes rvWake{0%{opacity:.35}100%{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.rvi *{animation:none!important}}
+/* @@/RELIEF-VIS-CSS */
 /* plan du constructeur (@@PLAN-ENTRETIEN) */
 :is(#v-notes,#nEditM) .plfull{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px}
 :is(#v-notes,#nEditM) .plwrap{max-width:720px;margin:0 auto}
@@ -11871,6 +11898,93 @@ async function fillMapSel(){
   else if(!cur&&trips.length)$('#mapSel').value=trips[0].id;
 }
 
+/* @@RELIEF-VIS : illustrations en relief des écrans vides (journal, documents). Une seule définition de l'eau, de la lumière et du voilier
+   (même coque et même gréement que les animations du site), en SVG écrit sur place : ni image, ni bibliothèque, ni réseau.
+   Les couleurs viennent des variables --rv-* (une palette par thème) ; les mouvements sont en CSS (transform et opacité seulement). */
+let RV_N=0;
+function rvBoat(k){
+  /* mètres : x vers l'étrave, y vers le haut depuis la flottaison, z vers tribord ; vue de trois quarts arrière, légère gîte */
+  const S=-5.1,B=5.1,M=1.35,A=.66,E=.31,H=.13;
+  const ca=Math.cos(A),sa=Math.sin(A),ce=Math.cos(E),se=Math.sin(E),ch=Math.cos(H),sh=Math.sin(H);
+  const P=(x,y,z,m)=>{const Y=y*ch+z*sh,Z=z*ch-y*sh,X=x*ca+Z*sa,D=Z*ca-x*sa,f=60/(60-D*ce-Y*se);return [+(X*f*11).toFixed(1),+(-(m?-1:1)*(Y*ce-D*se)*f*11).toFixed(1)]};
+  const beam=u=>u<.4?1.5+.25*Math.sin(u/.4*Math.PI/2):1.75*Math.max(0,1-Math.pow((u-.4)/.6,2.3));
+  const sheer=u=>1.1+.24*u*u;
+  const hull=(u,y,s)=>{const h=sheer(u),d=.07-.56*Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,u*.86+.06))),.75)-.1*Math.pow(u,6),f=Math.min(1,Math.max(0,(h-y)/(h-d)));
+    return [S+u*(B-S)-f*.2*Math.pow(u,8)+f*.28*Math.pow(1-u,12),y,s*beam(u)*Math.pow(Math.max(0,1-Math.pow(f,3.4)),.44)*(1-.24*f*Math.pow(u,4))]};
+  const U=[0,.08,.18,.3,.42,.54,.66,.76,.85,.92,.97,1];
+  const row=(y,s,m)=>U.map(u=>P(...hull(u,y(u),s),m));
+  const d=(pts,z)=>'M'+pts.map(p=>p.join(' ')).join('L')+(z===0?'':'Z');
+  const band=(a,b,s,m)=>d(row(a,s,m).concat(row(b,s,m).reverse()));
+  const at=y=>()=>y;
+  const path=(c,x,extra)=>`<path class="${c}" d="${x}"${extra||''}/>`;
+  const line=(c,...q)=>path(c,d(q.map(p=>P(...p)),0));
+  const G=n=>` fill="url(#${k}${n})"`;
+  const deck=row(sheer,1).concat(row(sheer,-1).reverse());
+  const transom=[1,-1].map(s=>[sheer(0),.8,.5,.22,.04].map(y=>P(...hull(0,y,s))));
+  /* rouf */
+  const rh=u=>(.5-.2*u)*Math.pow(Math.max(0,1-u*u*u),.8)+.015,rw=u=>1.18-.72*u*u;
+  const roof=(q,lift)=>[0,.2,.4,.6,.8,1].map(u=>{const x=-1.6+u*5;return P(x,sheer((x-S)/(B-S))+lift*rh(u),q*rw(u))});
+  /* voiles : la chute est bombée et la bôme débordée sur bâbord */
+  const mainP=(u,v)=>{const y=2.5+(14.6-2.5)*v,chord=(4.0)*(1-v)+.12+1.05*Math.sin(Math.PI*v)*.9;const x=M-u*chord;return [x,y,-u*chord*.3-Math.sin(Math.PI*u)*.55*(1-v*.6)]};
+  const jibP=(u,v)=>{const l=[4.95+(M+.15-4.95)*v,1.55+(13.4-1.55)*v,0],c=[.35+(M+.15-.35)*v,2.3+(13.4-2.3)*v,-1.45*(1-v)];return [l[0]+(c[0]-l[0])*u,l[1]+(c[1]-l[1])*u,l[2]+(c[2]-l[2])*u-Math.sin(Math.PI*u)*.6*(1-v*.7)]};
+  const V=[0,.14,.28,.42,.56,.7,.84,1];
+  const sail=f=>d(V.map(v=>P(...f(0,v))).concat(V.slice().reverse().map(v=>P(...f(1,v)))));
+  const seam=(f,v)=>d([0,.25,.5,.75,1].map(u=>P(...f(u,v))),0);
+  const belly=f=>d(V.map(v=>P(...f(.55,v))).concat(V.slice().reverse().map(v=>P(...f(1,v)))));
+  return {
+    /* quille et safran, vus à travers l'eau */
+    keel:path('rv-kl',d([[.95,-.4,0],[-.35,-.45,0],[-.25,-1.9,0],[.45,-1.9,0]].map(p=>P(...p))))+path('rv-kl',d([[-3.78,-.3,0],[-4.32,-.25,0],[-4.36,-1.5,0],[-4.05,-1.5,0]].map(p=>P(...p)))),
+    body:path('rv-dk',d(deck),G('d'))
+      +path('rv-tp',band(sheer,at(.36),1),G('h'))+path('rv-st',band(at(.36),at(.17),1))+path('rv-bt',band(at(.17),at(-.08),1),G('b'))
+      +path('rv-tr',d(transom[0].concat(transom[1].slice().reverse())),G('t'))
+      +path('rv-sh',d(row(sheer,1),0))+path('rv-sh rv-sh2',d(row(sheer,-1),0))+path('rv-sh rv-sh2',d([P(...hull(0,sheer(0),1)),P(...hull(0,sheer(0),-1))],0))
+      +path('rv-wl',d([-4.2,-1.9,.4,2.6].map(x=>P(x,.82,beam((x-S)/(B-S))*1.0)),0))
+      +path('rv-ro',d(roof(1,0).concat(roof(.86,1).reverse())),G('r'))+path('rv-rt',d(roof(.86,1).concat(roof(-.86,1).reverse())),G('d'))
+      +path('rv-ro',d([roof(1,0)[0],roof(.86,1)[0],roof(-.86,1)[0],roof(-1,0)[0]]),G('t'))
+      +path('rv-wn',d([[-1.2,.34],[.4,.34],[2.1,.3],[2.0,.7],[.4,.78],[-1.15,.72]].map(([x,m])=>P(x,sheer((x-S)/(B-S))+m*rh((x+1.6)/5),rw((x+1.6)/5)*(1.01-.14*m)))))
+      /* balcons et filières */
+      +[1,-1].map(s=>{const top=[.02,.2,.4,.6,.8,.97].map(u=>{const h=hull(u,sheer(u),s);return [h[0],h[1]+.62,h[2]*.97]});return path('rv-wr'+(s<0?' rv-sh2':''),d(top.map(p=>P(...p)),0))+path('rv-wr'+(s<0?' rv-sh2':''),top.map(p=>d([P(...p),P(p[0],p[1]-.62,p[2]/.97)],0)).join(''))}).join(''),
+    rig:line('rv-wr',[-5,1.2,0],[M,15,0])
+      +path('rv-main',sail(mainP),G('s'))+path('rv-bel',belly(mainP))+[.28,.56].map(v=>path('rv-seam',seam(mainP,v))).join('')
+      +line('rv-mast',[M,sheer(.63),0],[M,15.1,0])+line('rv-boom',[M,2.45,0],mainP(1,0))
+      +path('rv-jib',sail(jibP),G('j'))+path('rv-bel',belly(jibP))+[.3,.58].map(v=>path('rv-seam',seam(jibP,v))).join('')
+      +line('rv-wr',[5,1.5,0],[M+.1,13.9,0])+line('rv-wr',[.95,1.2,1.6],[M-.2,7.4,1],[M,13.6,0])
+      +line('rv-fl',[M,15.1,0],[M-1,14.85,0],[M,14.6,0]),
+    refl:path('rv-hr',d(row(at(0),1).concat(row(at(-.9),1,0).reverse())))+[mainP,jibP].map(f=>path('rv-sr',d(V.map(v=>P(...f(0,v),1)).concat(V.slice().reverse().map(v=>P(...f(1,v),1)))))).join('')
+  };
+}
+function rvDefs(k){
+  const g=(n,a,x2,y2)=>`<linearGradient id="${k}${n}" x1="0" y1="0" x2="${x2}" y2="${y2}">${a.map(([o,c])=>`<stop offset="${o}" style="stop-color:var(--rv-${c})"/>`).join('')}</linearGradient>`;
+  const r=(n,c,o0,o1)=>`<radialGradient id="${k}${n}"><stop offset="${o0}" style="stop-color:var(--rv-${c})"/><stop offset="1" style="stop-color:var(--rv-${o1});stop-opacity:0"/></radialGradient>`;
+  return '<defs>'+g('h',[[0,'h2'],[.4,'h1'],[1,'h3']],1,.25)+g('t',[[0,'h2'],[1,'h3']],.3,1)+g('d',[[0,'d1'],[1,'d2']],1,.6)+g('r',[[0,'h1'],[1,'h3']],0,1)
+    +g('b',[[0,'b1'],[1,'b2']],0,1)+g('s',[[0,'s3'],[.35,'s1'],[1,'s2']],1,0)+g('j',[[0,'j3'],[.55,'j1'],[1,'j2']],1,.15)
+    +g('f',[[0,'h1'],[.45,'h2'],[1,'h3']],1,1)
+    +r('w','w1','0','w2')+r('o','sun','.35','sun')+r('k','ink','.2','ink')+'</defs>';
+}
+/* eau : un disque de mer en perspective, des rides courbes, l'ombre portée */
+function rvWater(k){
+  const w=(x,y,l,c)=>`<path class="${c}" d="M${x} ${y}q${l/4} -3 ${l/2} 0t${l/2} 0"/>`;
+  return `<ellipse cx="160" cy="186" rx="158" ry="46" fill="url(#${k}w)"/><ellipse class="rv-ring" cx="160" cy="186" rx="122" ry="31"/><ellipse class="rv-ring" cx="160" cy="186" rx="86" ry="21"/>`
+    +`<g class="rv-wav">${w(34,176,36,'rv-fo')}${w(238,170,30,'rv-fo')}${w(218,207,44,'rv-fo')}${w(92,214,30,'rv-fo')}</g>`
+    +`<g class="rv-wav rv-wav2">${w(58,196,26,'rv-fo')}${w(250,190,34,'rv-fo')}${w(150,219,34,'rv-fo')}</g>`;
+}
+function rvSun(k){return `<circle cx="258" cy="44" r="36" fill="url(#${k}o)" opacity=".55"/><circle class="rv-sun" cx="258" cy="44" r="13"/>`}
+function rvScene(kind){
+  const k='rv'+(++RV_N),b=rvBoat(k),open=(vb,label)=>`<svg class="rvi rvi-${kind}${kind==='journal'?' nill':''}" viewBox="${vb}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>`+rvDefs(k);
+  const boat=(x,y,s)=>`<ellipse cx="${x}" cy="${y+3*s}" rx="${74*s}" ry="${14*s}" fill="url(#${k}k)"/><g transform="translate(${x} ${y}) scale(${s})"><g transform="scale(1 .42)"><g class="rv-ref">${b.refl}</g></g>${b.keel}<g class="rv-bob">${b.body}${b.rig}</g></g>`;
+  /* sillage et route du journal : de la bouée de départ à la poupe */
+  const wake=(x,y)=>`<path class="rv-wake" d="M${x} ${y}c-18 8-42 12-66 6"/><path class="rv-wake rv-w2" d="M${x+4} ${y+7}c-20 12-44 18-72 16"/>`;
+  if(kind==='docs'){
+    /* porte-documents en volume, posé sur la même eau, le voilier au loin */
+    const sheet=(x,y,a)=>`<g transform="rotate(${a} ${x+28} ${y+40})"><rect class="rv-pap" x="${x}" y="${y}" width="56" height="76" rx="5"/><path class="rv-ink" d="M${x+10} ${y+16}q18 -1 36 0M${x+10} ${y+27}q18 1 36 0M${x+10} ${y+38}q12 -1 24 0"/></g>`;
+    return open('0 -16 320 248')+rvSun(k)+rvWater(k)+`<g opacity=".8">${boat(272,166,.42)}</g><ellipse cx="146" cy="190" rx="92" ry="11" fill="url(#${k}k)" opacity=".6"/>`
+      +`<g class="rv-bob"><path class="rv-fback" d="M68 82q0-9 9-9h38q6 0 9 5l6 8h82q9 0 9 9v80q0 9-9 9H77q-9 0-9-9z"/>${sheet(96,54,-8)}${sheet(148,50,7)}`
+      +`<path fill="url(#${k}f)" class="rv-ffront" d="M60 112q0-9 9-9h158q10 0 9 9l-9 65q-1 8-10 8H79q-9 0-10-8z"/><path class="rv-edge2" d="M66 109q80-3 164 0"/>`
+      +`<circle class="rv-badge" cx="214" cy="160" r="17"/><path class="rv-plus" d="M214 152v16M206 160h16"/></g></svg>`;
+  }
+  return open('0 -16 320 248','Voilier sur la mer')+rvSun(k)+rvWater(k)+wake(118,196)+`<path class="rv-route" d="M24 204q28 16 62 8"/><circle class="rv-buoy" cx="24" cy="204" r="4"/>`+boat(172,183,1.1)+'</svg>';
+}
+/* @@/RELIEF-VIS */
 /* ---------- Notes : journal illustré ---------- */
 /* Stockage (inchangé, champs facultatifs ajoutés) : notes = {id,t,type,text,trip,lat,lon, ctx?:{hdg,cog,sog,tws,twd,aws,awa,depth,baro}, pin?:true, demo?:true, edited?:true}
    photos = {id,entry:<id note>,note:true,t,name,w,h,blob,thumb}. Une donnée absente (ou plus fraîche que 15 s) n'est jamais stockée ni affichée. */
@@ -12011,7 +12125,7 @@ async function renderNotes(){
   /* fil chronologique */
   const L=$('#noteList');
   if(!all.length){
-    L.innerHTML=`<div class="nempty"><svg viewBox="0 0 280 150" role="img" aria-label="Voilier sur la mer" class="nill"><circle cx="212" cy="46" r="30" class="s1"/><circle cx="212" cy="46" r="19" class="s2"/><path d="M20 100h240" class="hz"/><path d="M40 112c14-6 28-6 42 0s28 6 42 0 28-6 42 0 28 6 42 0 28-6 42 0" class="w1"/><path d="M20 126c14-6 28-6 42 0s28 6 42 0 28-6 42 0 28 6 42 0 28-6 42 0 28 6 42 0" class="w2"/><path d="M108 94h74l-11 15h-52z" class="hu"/><path d="M142 90V24" class="ms"/><path d="M146 28v58h32c-2-26-14-46-32-58z" class="sa"/><path d="M138 38v48h-28c2-22 12-38 28-48z" class="sb"/><path d="M142 24l11 4-11 4z" class="fl"/><path d="M30 138q60-26 118-12" class="rt"/><circle cx="30" cy="138" r="3.5" class="rd"/></svg>
+    L.innerHTML=`<div class="nempty">${rvScene('journal')}
       <h3>Ton journal de bord est vide</h3><p class="mut">Note ce qui compte pendant la navigation : l’heure et la position sont ajoutées toutes seules, avec le cap, la vitesse, le vent, la profondeur et le baromètre quand ils sont disponibles.</p>
       <div class="nexs"><button type="button" class="nex" data-ex="1">${ico('cloud')}<span>Ris pris à 14 h, vent 22 nœuds</span></button><button type="button" class="nex" data-ex="4">${ico('anchor')}<span>Mouillé dans la baie, 5 m d’eau, fond de sable</span></button><button type="button" class="nex" data-ex="3">${ico('wrench')}<span>Niveau d’huile contrôlé avant le départ</span></button></div></div>`;
     L.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{nSelType(+b.dataset.ex);const t=$('#nText');t.value=tr(b.querySelector('span').textContent);nComp(true);t.focus()});
@@ -26978,7 +27092,7 @@ nav [data-v=docs].dwarn i.dbdg{display:block}nav [data-v=docs].dbad i.dbdg{displ
 #v-docs .dcb span.m{color:var(--mut);font-size:12px}
 #v-docs .dsum{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #v-docs .dempty{text-align:center;padding:26px 12px;display:grid;gap:10px;justify-items:center}
-#v-docs .dempty svg{width:150px;height:auto}
+#v-docs .dempty .rvi{width:min(280px,100%);max-height:clamp(140px,22vh,230px)}
 #v-docs .dchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 #v-docs .dchips button{min-height:44px;border-radius:99px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--tx);font:inherit;cursor:pointer}
 #v-docs .dlock{display:grid;gap:12px;justify-items:center;padding:40px 12px;text-align:center}
@@ -27251,7 +27365,6 @@ const DOCS=(()=>{
     L.sort((a,b)=>U.sort==='exp'?((a.expires?new Date(a.expires):Infinity)-(b.expires?new Date(b.expires):Infinity))||a.title.localeCompare(b.title):U.sort==='title'?a.title.localeCompare(b.title):(b.created||0)-(a.created||0));return L}
   const origSz=()=>LIST.reduce((n,d)=>n+(d.pages||[]).reduce((m,p)=>m+((p.orig&&p.orig.blob&&p.orig.blob.size)||0),0),0);
   const total=()=>LIST.reduce((n,d)=>n+(d.pages||[]).reduce((m,p)=>m+((p.blob&&p.blob.size)||0)+((p.orig&&p.orig.blob&&p.orig.blob.size)||0),0),0);
-  const emptySvg='<svg viewBox="0 0 200 130" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acc)"><path d="M20 38a8 8 0 0 1 8-8h40l12 12h92a8 8 0 0 1 8 8v66a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8z" opacity=".85"/><rect x="52" y="12" width="52" height="68" rx="5" transform="rotate(-8 78 46)" fill="var(--card)"/><rect x="86" y="8" width="52" height="72" rx="5" transform="rotate(6 112 44)" fill="var(--card)"/><path d="M96 28h30M96 38h30M96 48h20" transform="rotate(6 112 44)"/><circle cx="150" cy="86" r="14" fill="var(--acc)" stroke="none"/><path d="M150 79v14M143 86h14" stroke="var(--on-acc)" stroke-width="3"/></svg>';
   function build(){
     if(root)return;
     root=mbEl(`<section id="v-docs" aria-label="Documents"><div id="dcLock" class="hide"></div><div class="dcx" id="dcMain">
@@ -27274,7 +27387,7 @@ const DOCS=(()=>{
     $('#dcSum').innerHTML=`<b style="font:700 22px var(--num)">${tr('Documents')}</b><span class="mut">${LIST.length} · ${mbBytes(total())}</span>${typeof FORMAL!=='undefined'?`<button type="button" class="b sec mbb" id="dcFormal">${tr('Formalités d’arrivée')}</button>`:''}${w?`<button type="button" class="mbpill ${U.renew?'bad':'warn'}" id="dcRen" style="cursor:pointer;min-height:44px;font-size:13px;background:transparent">${tr('À renouveler')} (${w})</button>`:''}${nb?`<button type="button" class="mbpill warn" id="dcBc" style="cursor:pointer;min-height:44px;font-size:13px;background:transparent">${tr('Balises de sécurité')} (${nb})</button>`:''}`;
     const fb=$('#dcFormal');if(fb)fb.onclick=()=>go('formal');const bb=$('#dcBc');if(bb)bb.onclick=()=>{go('set');const g=$('#identBox');if(g){g.open=true;setTimeout(()=>{const i=$('#id_plb');if(i)i.scrollIntoView({block:'center'})},80)}};const r=$('#dcRen');if(r)r.onclick=()=>{U.renew=!U.renew;paintSum();paintList()}}
   function paintList(){const L=filtered(),g=$('#dcGrid');
-    if(!LIST.length){g.innerHTML=`<div class="dempty" style="grid-column:1/-1">${emptySvg}<b style="font:700 20px var(--num)">${tr('Aucun document pour l’instant')}</b><div class="mut" style="max-width:420px">${tr('Photographie ou importe les documents du bord : ils restent sur cet appareil, hors ligne, avec leurs dates d’échéance.')}</div><button type="button" class="b mbb" id="dcAdd2">${tr('Ajouter un document')}</button><div class="mut">${tr('Suggestions')}</div><div class="dchips">${TPL.slice(0,8).map(t=>`<button type="button" data-tp="${t[0]}">${esc(tr(t[2]).slice(0,38))}</button>`).join('')}</div></div>`;
+    if(!LIST.length){g.innerHTML=`<div class="dempty" style="grid-column:1/-1">${rvScene('docs')}<b style="font:700 20px var(--num)">${tr('Aucun document pour l’instant')}</b><div class="mut" style="max-width:420px">${tr('Photographie ou importe les documents du bord : ils restent sur cet appareil, hors ligne, avec leurs dates d’échéance.')}</div><button type="button" class="b mbb" id="dcAdd2">${tr('Ajouter un document')}</button><div class="mut">${tr('Suggestions')}</div><div class="dchips">${TPL.slice(0,8).map(t=>`<button type="button" data-tp="${t[0]}">${esc(tr(t[2]).slice(0,38))}</button>`).join('')}</div></div>`;
       $('#dcAdd2').onclick=()=>edit();$$('#dcGrid [data-tp]').forEach(b=>b.onclick=()=>edit(null,b.dataset.tp))}
     else if(!L.length)g.innerHTML=`<div class="mut" style="grid-column:1/-1;padding:18px 4px">${tr('Aucun document ne correspond.')}</div>`;
     else{g.innerHTML=L.map(d=>{const s=status(d),p=(d.pages||[])[0],cat=cats().find(c=>c.id===d.cat);return`<button type="button" class="dcard${U.sel===d.id?' on':''}" data-d="${d.id}"><div class="dth${isId(d)&&p&&!U.rev.has(d.id)?' dblur':''}"${isId(d)&&p&&!U.rev.has(d.id)?` data-rv="${esc(tr('Toucher pour voir'))}"`:''}>${p?`<img alt="" src="${p.thumb}">`:ic(cat&&cat.i||'doc')}${(d.pages||[]).length>1?`<span class="pg">${d.pages.length} p.</span>`:''}</div><div class="dcb"><b>${esc(d.title)}</b><span class="m">${esc([cat?catName(cat):'',d.who].filter(Boolean).join(' · '))}</span>${pill(s)}</div></button>`}).join('');
