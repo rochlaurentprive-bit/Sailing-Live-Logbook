@@ -498,6 +498,25 @@
       line([P(chain), P(t1), P(t2), P(HOUND)], 1.2, col); line([P([chain[0] + .12, chain[1], side * 1.56]), P([MAST, SP1 - .06, side * .04])], 1, col);
       line([P([chain[0] - .06, chain[1], side * 1.62]), P([MAST, SP2 - .06, side * .03])], .6, col);
     }
+    /* winter in harbour (js/noel.js): warm lamps up the forestay to the masthead and down the backstay, and a little snow */
+    function garland(t) {
+      var mast = [MAST, HEAD - .05, 0], run = [[TACK, HOUND, 15], [HOUND, mast, 2], [mast, [-3.9, 4.6, 0], 14], [[-3.9, 4.6, 0], [-5.0, 1.45, -1.3], 4]], n = 0, r = max(4.5, .2 * K), on = ramp(t, .6, 2);
+      run.forEach(function (s) {
+        for (var i = 1; i <= s[2]; i++, n++) {
+          var p = P(mix(s[0], s[1], (i - .5) / s[2])), a = on * (REDUCE ? .92 : .74 + .26 * sin(t * 1.25 + n * 2.3));
+          glow('a', p[0], p[1], r * 1.5, a);
+          g.fillStyle = 'rgba(255,236,190,' + a.toFixed(2) + ')'; g.beginPath(); g.arc(p[0], p[1], max(1.1, .035 * K), 0, TAU); g.fill();
+        }
+      });
+    }
+    function snow(t) {
+      var n = lite || port ? 26 : 48;
+      for (var i = 0; i < n; i++) {
+        var fall = (rnd(i + 3100) + t * (.022 + .022 * rnd(i + 3200))) % 1, x = rnd(i + 3000) * W + sin(t * .7 + i) * 12;
+        g.fillStyle = 'rgba(240,248,255,' + (sin(PI * fall) * (.35 + .4 * rnd(i + 3300))).toFixed(2) + ')';
+        g.beginPath(); g.arc(x, fall * H, .7 + 1.5 * rnd(i + 3400), 0, TAU); g.fill();
+      }
+    }
     function rig(t, lit) {
       var wire = 'rgba(214,232,250,' + .72 * lit + ')', far = 'rgba(180,205,232,' + .5 * lit + ')', i;
       var sb = [-3.9, 4.6, 0];
@@ -728,6 +747,7 @@
       rails(1, lit);
       furler(lit);
       lights(t, lit);
+      if (window.NHnoel) garland(t);
 
       /* broken foam on the waterline and spray at the stem (the wave and the wake are in the sea itself) */
       for (i = 0; i < (lite ? 60 : 130); i++) {
@@ -765,6 +785,7 @@
       leaders(t);
       sensors(t);
       values(t);
+      if (window.NHnoel && !REDUCE) snow(t);
       var a1 = P([-3.6, -.05, 1.8]), a2 = P(GW);
       tag('bus', a1[0], a1[1] + .45 * K, ramp(t, 3.4, 4));
       tag('gw', a2[0] - (port ? .2 : .3) * K, a2[1] + (port ? 1.5 : 1.25) * K, ramp(t, 3.8, 4.4));
