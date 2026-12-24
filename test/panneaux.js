@@ -105,10 +105,12 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
     assert(libre.length === 2 && libre.every(Boolean), v + libre.join());
     for (const sel of [`#pnxSvg [data-pan="${id}"] circle`, `#pnxSvg g[data-pan="${id}"] > rect:not([fill=transparent])`]) {
       const fond = await P.evaluate(() => $('#pnxSvg > g').innerHTML.length), av = await pp(), c0 = await at(`#pnxSvg [data-pan="${id}"] circle`), de = await at(sel), echelle = await P.evaluate(() => { const B = PNX.boat(), v = $('#pnxSvg').dataset.v; return $('#pnxSvg').getScreenCTM().a * (v === 'top' ? Math.min(300 / (B.loa + 0.7), 300 / (B.beam + 2.4)) : 330 / (B.loa + 0.9)) });
-      await P.mouse.move(de[0], de[1]); await P.mouse.down(); await P.mouse.move(de[0] + 12, de[1] - 18, { steps: 4 }); await P.mouse.up(); await pause(500);
+      await P.mouse.move(de[0], de[1]); await P.mouse.down(); /* vue de dessus : on tire vers bâbord — la poupe élargie place le panneau tribord à 1,60 m de l’axe (1,34 avant), deux glissers vers tribord buteraient sur la limite beau/2 + 0,70 m */
+      const gx = v === 'top' ? -12 : 12;
+      await P.mouse.move(de[0] + gx, de[1] - 18, { steps: 4 }); await P.mouse.up(); await pause(500);
       const ap2 = await pp(), c1 = await at(`#pnxSvg [data-pan="${id}"] circle`);
-      near(c1[0] - c0[0], 12, 1.5); near(c1[1] - c0[1], -18, 1.5);
-      if (v === 'top') { near(ap2.x - av.x, 12 / echelle, 0.02); near(ap2.z - av.z, 18 / echelle, 0.02) } else { near(ap2.z - av.z, 12 / echelle, 0.02); near(ap2.y - av.y, 18 / echelle, 0.02) }
+      near(c1[0] - c0[0], gx, 1.5); near(c1[1] - c0[1], -18, 1.5);
+      if (v === 'top') { near(ap2.x - av.x, gx / echelle, 0.02); near(ap2.z - av.z, 18 / echelle, 0.02) } else { near(ap2.z - av.z, 12 / echelle, 0.02); near(ap2.y - av.y, 18 / echelle, 0.02) }
       assert(fond > 1000);
     }
     ok((v === 'top' ? 'dessus' : 'profil') + ' : pastilles non recouvertes, cibles ≥ 44 px à 360, le panneau suit exactement (par le panneau comme par son numéro)');
@@ -154,7 +156,9 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   assert.strictEqual((await st())[0][0], -45); assert.deepStrictEqual(await P.evaluate(() => [$('#pnxTiles [data-angv]').textContent, $('#pnxTiles [data-angw]').textContent]), ['45°', 'face vers l’intérieur']); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }); ok('curseur au-delà de « à plat » : 45°, face vers l’intérieur');
   // le conseil suit le bimini : « face vers l’intérieur » quand il est replié, pas sous la toile quand il est ouvert
   const tout = await P.evaluate(() => { const r = [false, true].map(o => { PNX.data().boat.bimOpen = o; PNX.data().panels.forEach(p => p.ang = 90); const a = PNX.advice(0.8); return a.best && Object.values(a.best) }); delete PNX.data().boat.bimOpen; return r });
-  assert(tout[0] && tout[0].some(v => v < 0) && !(tout[1] || []).some(v => v < 0), JSON.stringify(tout)); ok('conseil sur toute la course : bimini replié ' + JSON.stringify(tout[0]) + ', ouvert ' + JSON.stringify(tout[1]));
+  /* Avant la poupe large, rien n'était conseillé vers l'intérieur sous le bimini ouvert. Depuis, l'angle presque à plat (−5 à −10°) du panneau côté ombre
+     gagne quelques watts sur l'heure qui vient (soleil qui descend sous la toile) : on vérifie que la toile bride toujours le conseil. */
+  assert(tout[0] && tout[0].some(v => v < 0) && (!tout[1] || Math.min(...tout[1]) > Math.min(...tout[0])), JSON.stringify(tout)); ok('conseil sur toute la course : bimini replié ' + JSON.stringify(tout[0]) + ', ouvert ' + JSON.stringify(tout[1]));
   // conseil : un angle intermédiaire, puis appliqué
   const a = await P.evaluate(() => { PNX.data().panels.forEach(p => { p.ang = 90 }); renderEnergy(); const a = PNX.advice(0.8); return { best: a.best, small: a.small, g: a.gain, lo: a.gmin } });
   assert(a.best && !a.small && a.lo > 0 && a.lo <= a.g && Object.values(a.best).some(v => v > 0 && v < 90) && Object.values(a.best).every(v => v % 5 === 0 && v >= -90 && v <= 90), JSON.stringify(a)); await pause(600);
@@ -187,6 +191,37 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   const jour = await P.evaluate(() => { const t = enMid(NOW()), wh = () => PNX.dayClear(t, 0, 24).wh, B = data => PNX.data().boat; B().bimOpen = true; const a = wh(); B().bimOpen = false; const b = wh(); return [a, b] });
   assert(jour[1] > jour[0] * 1.05, jour.join()); ok('« Mouillage, 3 jours » (même calcul journalier) suit l’état du bimini : ' + jour.map(Math.round).join(' Wh ouvert, ') + ' Wh replié');
   assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }); await P.context().close();
+
+  console.log('Poupe large, bôme et bimini');
+  P = await mk(demo); await open(P);
+  const forme = await P.evaluate(() => { const B = PNX.boat(), h = u => 2 * PNX.halfAt(B, u); let max = 0, um = 0; for (let u = 0; u <= 1; u += 0.005) if (h(u) > max) { max = h(u); um = u } return { beam: B.beam, tw: B.tw, t: h(0), max, um, etrave: h(1), rail: PNX.data().panels.map(p => Math.abs(p.x)), hx: PNX.halfAt(B, 0.17), bimW: B.bimW } });
+  near(forme.t, forme.tw, 0.005); near(forme.tw, 0.88 * forme.beam, 0.006); near(forme.max, forme.beam, 0.005); assert(forme.um > 0.35 && forme.um < 0.45 && forme.etrave < 0.01, JSON.stringify(forme)); ok('poupe large : ' + forme.tw.toFixed(2) + ' m au tableau pour ' + forme.beam.toFixed(2) + ' m de bau (estimation), maître-bau reculé à ' + Math.round(forme.um * 100) + ' %');
+  forme.rail.forEach(x => near(x, forme.hx, 0.006)); ok('les panneaux de l’exemple restent sur la filière (' + forme.rail[0] + ' m de l’axe)');
+  const suit = await P.evaluate(() => { PNX.data().boat.tw = 2.4; PNX.boat(); const a = PNX.data().panels.map(p => p.x), hx = PNX.halfAt(PNX.boat(), 0.17); delete PNX.data().boat.tw; PNX.boat(); return { a, hx, b: PNX.data().panels.map(p => p.x) } });
+  near(suit.a[1], suit.hx, 0.006); near(suit.b[1], forme.rail[1], 0.006); ok('largeur au tableau réglée à 2,40 m : les panneaux de filière suivent');
+  const anciens = await P.evaluate(() => { const o = PNX.data(); delete o.rail; o.panels[0].x = -1.35; o.panels[1].x = 1.1; o.panels[1].spot = 'libre'; PNX.boat(); const r = o.panels.map(p => p.x); o.panels[1].spot = 'at'; o.panels[1].x = o.rail; return r });
+  near(anciens[0], -forme.rail[0], 0.006); assert.strictEqual(anciens[1], 1.1); ok('réglages d’avant : le panneau de filière est recalé, celui placé à la main ne bouge pas');
+  /* croisement : on parcourt les facettes réelles de la bôme (voile comprise) et de la toile du bimini */
+  const jeu = () => P.evaluate(() => { const B = PNX.boat(), G = PNX.geometry(B), C = G.C, toile = G.F.filter(f => f.bm), bome = G.F.filter(f => f.bo), W = C.bimW / 2; let min = 99;
+    for (const f of bome) for (const q of f.p) if (toile.length && B.bimOpen && Math.abs(q[0]) <= W && Math.abs(q[2] - C.bimZ) <= C.bimL / 2) min = Math.min(min, q[1] - Math.max(...toile.flatMap(t => t.p.map(v => v[1])))); 
+    return { min, n: toile.length, al: C.alertes.map(a => a[0]), bimY: C.bimY, by: G.by, L: C.bimL, txt: [...document.querySelectorAll('#enBox .pnx-alerte')].map(e => e.textContent) } });
+  const def = await jeu(); assert(def.n > 0 && def.min > 0.1 && !def.al.length && !def.txt.length, JSON.stringify(def)); ok('par défaut : aucun croisement, ' + def.min.toFixed(2) + ' m entre la toile du bimini et le dessous de la bôme ou de la voile ferlée');
+  for (const lf of [[{ boomH: 1.2 }, 'bimY'], [{ boomH: 0.6 }, 'bimL'], [{ boomH: 0.6, boomL: 6 }, 'bimX']]) {
+    await P.evaluate(o => { Object.assign(PNX.data().boat, { boomH: 1.7, boomL: 3.78 }, o); renderEnergy() }, lf[0]); await pause(500); const c = await jeu();
+    assert(c.al.includes(lf[1]) && c.txt.length >= 1 && /bôme/.test(c.txt[0]), JSON.stringify([lf, c]));
+    if (lf[1] === 'bimY') assert(c.min > 0.02 && c.bimY < def.bimY, JSON.stringify(c)); else if (lf[1] === 'bimX') assert(c.n === 0, JSON.stringify(c)); else assert(c.L < def.L && c.min > 90, JSON.stringify(c));
+    ok('cotes qui se croisent (bôme à ' + lf[0].boomH + ' m du pont) : ' + c.txt[0].split(' : ')[1].slice(0, 70) + '…');
+  }
+  const capote = await P.evaluate(() => { Object.assign(PNX.data().boat, { boomH: 0.65, boomL: 3.78 }); const C = PNX.geometry(PNX.boat()).C; return [C.alertes.map(a => a[0]), C.hoodH] });
+  assert(capote[0].includes('capote') && capote[1] < 0.42, JSON.stringify(capote)); ok('bôme basse : la capote est abaissée et signalée');
+  await P.evaluate(() => { delete PNX.data().boat.boomH; delete PNX.data().boat.boomL; renderEnergy() }); await pause(500);
+  const om2 = await P.evaluate(() => { const B = PNX.boat(), G = PNX.geometry(B), p = { ...PNX.data().panels[0], x: 0, y: G.by - 0.3, z: G.mz - 1.5, kind: 'flat', spot: 'libre' }; return PNX.panelW(p, null, { el: 89, az: 0 }, 0, [p], { ...B, bim: false }, 9, 4).shade });
+  assert(om2 > 0.2, om2); ok('l’ombre de la bôme et de la voile ferlée reste calculée (' + Math.round(om2 * 100) + ' % sur un panneau placé dessous)');
+  /* thème rouge : les pixels de la vue en volume */
+  await P.click('[data-pv="3d"]'); await pause(500);
+  const px = () => P.evaluate(() => { const c = $('#pnxCv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let bad = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && (d[i + 1] > d[i] * 0.6 + 12 || d[i + 2] > d[i] * 0.6 + 12)) bad++; return bad / (d.length / 4) });
+  assert((await px()) > 0.5); await P.evaluate(() => { document.documentElement.dataset.theme = 'red' }); await pause(600); const rg = await px(); assert(rg < 0.001, rg); await P.screenshot({ path: path.join(OUT, 'volume-rouge.png') }); ok('thème rouge : la vue en volume passe au rouge (et se redessine au changement de thème)');
+  await P.context().close();
 
   console.log('Glisser au doigt');
   P = await mk(demo, { touch: true }); await open(P);
