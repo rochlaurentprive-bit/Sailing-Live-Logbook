@@ -64,7 +64,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   // conseil, puis positions mises à jour
   const adv = await P.evaluate(() => { PNX.data().panels.forEach(p => p.pos = 'a'); const a = PNX.advice(0.8); return { g: a.gain, lo: a.gmin, hi: a.gmax, best: a.best && Object.values(a.best) } });
   assert(adv.best && adv.g > 5 && adv.lo <= adv.g && adv.hi >= adv.g); await P.evaluate(() => renderEnergy()); await pause(600);
-  t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/À envisager : relever/.test(t) && /Gain estimé d’environ \d+ W \(entre \d+ et \d+ W\)/.test(t) && !/chang(e|er) de cap/.test(t)); ok('conseil chiffré avec marge : ' + t.split('\n')[1]);
+  t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/À envisager : (relever|incliner)/.test(t) && /Gain estimé d’environ \d+ W \(entre \d+ et \d+ W\)/.test(t) && !/chang(e|er) de cap/.test(t)); ok('conseil chiffré avec marge : ' + t.split('\n')[1]);
   await P.click('#pnxAdv [data-pnx=apply]'); await pause(500); assert(await P.evaluate(() => PNX.data().panels.some(p => p.pos === 'b'))); ok('« C’est fait » met à jour les positions');
   assert(await P.evaluate(() => [...document.querySelectorAll('#enBox .pnx button,#enBox .pnx input:not([type=checkbox]),#enBox .pnx select,#enBox .enTabs button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).length === 0)); ok('cibles tactiles hautes (≥ 40 px, soit la taille des onglets existants)');
   for (const v of ['top', 'side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(400); const o = await overflow(P); assert.deepStrictEqual(o, { doc: 0, out: [] }, v + JSON.stringify(o)); await P.screenshot({ path: path.join(OUT, 'demo-390-' + v + '.png') }); }
@@ -90,6 +90,37 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   await P.click('[data-pv="side"]'); await pause(400); a0 = await pp(); c = await at(`#pnxSvg [data-pan="${id}"] circle`);
   await P.mouse.move(c[0], c[1]); await P.mouse.down(); await P.mouse.move(c[0] + 30, c[1] - 30, { steps: 6 }); await P.mouse.up(); await pause(500);
   a1 = await pp(); assert(a1.y > a0.y + 0.5 && a1.z > a0.z + 0.5); ok('vue de profil : panneau monté et avancé');
+  await P.context().close();
+
+  console.log('Angle au choix');
+  P = await mk({ ...demo, pnxDemo: { regs: {}, boat: {}, panels: [{ id: 'old1', n: 1, wc: 110, l: 1.08, w: 0.54, x: -1.34, y: 1.63, z: -3.46, az: 270, spot: 'ab', kind: 'orient', ta: 90, tb: 0, pos: 'b', tilt: 30, wire: 'par', reg: 'SmartSolar MPPT 75/15' },
+    { id: 'old2', n: 2, wc: 110, l: 1.08, w: 0.54, x: 1.34, y: 1.63, z: -3.46, az: 90, spot: 'at', kind: 'orient', ta: 70, tb: 10, pos: 'a', tilt: 30, wire: 'par', reg: 'SmartSolar MPPT 75/15' }] } }, { vp: { width: 360, height: 780 } }); await open(P);
+  const st = () => P.evaluate(() => PNX.data().panels.map(p => [PNX.tiltOf(p), p.ang ?? null, p.pos, p.ta, p.tb]));
+  assert.deepStrictEqual(await st(), [[0, null, 'b', 90, 0], [70, null, 'a', 70, 10]]); ok('réglages d’avant relus tels quels : angle repris de la position enregistrée, rien n’est réécrit');
+  assert.deepStrictEqual(await P.evaluate(() => $$('#pnxTiles [data-angv]').map(e => e.textContent)), ['0°', '70°']);
+  const watts = () => P.evaluate(() => $$('#pnxTiles [data-ptile] b').map(e => e.textContent).join());
+  await P.click('[data-pv="3d"]'); await pause(400); const im0 = await P.evaluate(() => $('#pnxCv').toDataURL()), w0 = await watts();
+  // pendant le geste (évènement « input »), le curseur reste le même élément et la puissance suit
+  const live = await P.evaluate(() => { const s = $('#pnxTiles [data-pang=old1]'); s.value = 45; s.dispatchEvent(new Event('input', { bubbles: true })); return { same: s === $('#pnxTiles [data-pang=old1]'), v: $('#pnxTiles [data-angv]').textContent, saved: JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang ?? null } });
+  assert(live.same && live.v === '45°' && live.saved === null); assert.notStrictEqual(await watts(), w0); assert.notStrictEqual(await P.evaluate(() => $('#pnxCv').toDataURL()), im0); ok('curseur à 45° : puissance estimée et vue en volume suivent pendant le réglage');
+  await P.evaluate(() => $('#pnxTiles [data-pang=old1]').dispatchEvent(new Event('change', { bubbles: true }))); await pause(400);
+  assert.deepStrictEqual((await st())[0].slice(0, 2), [45, 45]);
+  await P.click('#pnxTiles [data-pstep="old1:-5"]'); await pause(300); assert.strictEqual((await st())[0][0], 40); assert.strictEqual((await st())[0][2], 'b');
+  assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang), 40); ok('− / + par pas de 5°, angle enregistré ; « pos » reste sur la position la plus proche');
+  await P.click('#pnxTiles [data-ppos="old2:b"]'); await pause(300); assert.strictEqual((await st())[1][0], 10); await P.click('#pnxTiles [data-ppos="old2:a"]'); await pause(300); assert.strictEqual((await st())[1][0], 70); ok('« Pend » et « Relevé » restent des raccourcis vers les deux positions réglées');
+  const sz = await P.evaluate(() => $$('#pnxTiles button,#pnxTiles input').map(e => { const r = e.getBoundingClientRect(); return Math.min(r.height, e.type === 'range' ? r.height : r.width) })); assert(Math.min(...sz) >= 43.9, sz.join()); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] });
+  assert.strictEqual(await P.evaluate(() => new Set($$('#pnxTiles [data-ptile]').map(e => Math.round(e.getBoundingClientRect().top))).size), 1); ok('360 px : deux cartes côte à côte, cibles d’au moins 44 px, pas de débordement');
+  await P.click('[data-pv="side"]'); await pause(300); await P.evaluate(() => { PNX.UI.sel = 'old1'; renderEnergy() }); await pause(500);
+  const hb = await P.locator('#pnxSvg [data-tilt="old1"] circle').last().boundingBox();
+  const c0 = await P.evaluate(() => { const l = $('#pnxSvg [data-tilt="old1"] line'), m = $('#pnxSvg').getScreenCTM(), q = new DOMPoint(+l.getAttribute('x1'), +l.getAttribute('y1')).matrixTransform(m); return [q.x, q.y] });
+  await P.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await P.mouse.down(); await P.mouse.move(c0[0] + 40, c0[1] + 40 * Math.tan(60 * Math.PI / 180), { steps: 5 }); await P.mouse.up(); await pause(500);
+  assert.deepStrictEqual((await st())[0].slice(0, 2), [60, 60]); assert.strictEqual(await P.evaluate(() => $('#pnxTiles [data-angv]').textContent), '60°'); assert.deepStrictEqual((await st())[0].slice(3), [90, 0]); ok('la poignée du profil règle le même angle (60°), sans toucher aux deux positions');
+  // conseil : un angle intermédiaire, puis appliqué
+  const a = await P.evaluate(() => { PNX.data().panels.forEach(p => { p.ang = 90 }); renderEnergy(); const a = PNX.advice(0.8); return { best: a.best, small: a.small, g: a.gain, lo: a.gmin } });
+  assert(a.best && !a.small && a.lo > 0 && a.lo <= a.g && Object.values(a.best).some(v => v > 0 && v < 90) && Object.values(a.best).every(v => v % 5 === 0), JSON.stringify(a)); await pause(600);
+  const tx = await P.evaluate(() => $('#pnxAdv').innerText); assert(/incliner le panneau \d \((bâbord|tribord)\) à \d+°/.test(tx), tx); ok('conseil d’angle : ' + tx.split('\n')[1]);
+  await P.click('#pnxAdv [data-pnx=apply]'); await pause(600); const ap = await st(); assert.deepStrictEqual(ap.map(x => x[0]), ['old1', 'old2'].map(k => a.best[k])); ok('« C’est fait » applique les angles conseillés');
+  const again = await P.evaluate(() => { const a = PNX.advice(0.8); return !a.best || a.small }); assert(again); ok('une fois appliqué, rien de plus n’est proposé (gain sous l’incertitude)');
   await P.context().close();
 
   console.log('Glisser au doigt');

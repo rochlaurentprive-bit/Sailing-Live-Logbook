@@ -57,6 +57,9 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
     WXS.raw = { ts, 'lclouds-surface': ts.map(() => 90), 'mclouds-surface': ts.map(() => 0), 'hclouds-surface': ts.map(() => 0) }; WXS.at = Date.now(); renderEnergy() }); await pause(2000);
   t = await txt(P); assert(/ton historique au mouillage \(14 h\)/.test(t) && /prévision météo du lieu/.test(t) && /tes panneaux \(rendement supposé de 80 %\)/.test(t), t); ok('consommation de l’historique, ciel de la prévision déjà récupérée, panneaux décrits');
   const i = await P.evaluate(async () => { const I = await MOU.inputs(); return [I.soc, I.cons, $$('#enBox [data-mou^="cl:"]').map(e => +e.value)] }); assert.deepStrictEqual(i, [90, 60, [90, 90, 90]]); ok('90 % mesurés, 60 W, 90 % de nuages les trois jours');
+  // l'angle choisi entre dans la prévision
+  const prev = async ang => P.evaluate(async a => { PNX.data().panels.forEach(p => p.ang = a); const I = await MOU.inputs(); await renderEnergy(); return $$('#enBox .mou-bars div').filter((e, i) => i % 2 === 0).map(e => e.title).join() }, ang);
+  const p90 = await prev(90), p40 = await prev(40), p0 = await prev(0); assert(new Set([p90, p40, p0]).size === 3, [p90, p40, p0].join(' | ')); ok('le solaire prévu suit l’angle choisi : 90° → ' + p90 + ' ; 40° → ' + p40);
   await P.context().close();
 
   console.log('Démo, langues, largeurs');

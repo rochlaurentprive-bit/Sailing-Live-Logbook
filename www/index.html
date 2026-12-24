@@ -870,6 +870,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox .pnx-pos{display:flex;gap:4px;margin-top:6px}
 #enBox .pnx-pos button{flex:1 1 0;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 12px system-ui;overflow-wrap:anywhere}
 #enBox .pnx-pos button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#1A1100)}
+#enBox .pnx-ang{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
+#enBox .pnx-ang button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 22px system-ui}
+#enBox .pnx-ang output{flex:1 1 0;min-width:0;text-align:center;font:700 17px var(--num,system-ui)}
+#enBox .pnx-tile input[type=range]{width:100%;min-width:0;min-height:44px;margin:0;padding:0}
 #enBox .pnx-advc{display:flex;flex-direction:column;gap:6px;border-width:1.5px;border-style:solid;font-size:14px;line-height:1.4}
 #enBox .pnx-adv{font-size:19px;line-height:1.25}
 #enBox .pnx-advc .b{min-height:44px}
@@ -5781,7 +5785,11 @@ Soleil couché ou trop bas : rien à régler|Zon onder of te laag: niets te rege
 Aucun panneau orientable : rien à régler|Geen verstelbaar paneel: niets te regelen|No adjustable panel: nothing to adjust|Kein verstellbares Paneel: nichts einzustellen|Ningún panel orientable: nada que ajustar
 relever {1}|{1} opklappen|raise {1}|{1} hochklappen|levantar {1}
 laisser pendre {1}|{1} laten hangen|let {1} hang|{1} hängen lassen|dejar colgando {1}
-mettre {1} à l’autre position|{1} in de andere stand zetten|set {1} to the other position|{1} in die andere Stellung bringen|poner {1} en la otra posición
+incliner {1} à {2}°|{1} op {2}° zetten|tilt {1} to {2}°|{1} auf {2}° neigen|inclinar {1} a {2}°
+Angle du panneau {1}|Hoek van paneel {1}|Angle of panel {1}|Winkel von Paneel {1}|Ángulo del panel {1}
+Angle : 0° = à plat, 90° = pend.|Hoek: 0° = plat, 90° = hangt.|Angle: 0° = flat, 90° = hanging.|Winkel: 0° = flach, 90° = hängt.|Ángulo: 0° = plano, 90° = colgando.
+Panneau {1} : relever de 5°|Paneel {1}: 5° omhoog|Panel {1}: raise by 5°|Paneel {1}: um 5° anheben|Panel {1}: levantar 5°
+Panneau {1} : abaisser de 5°|Paneel {1}: 5° omlaag|Panel {1}: lower by 5°|Paneel {1}: um 5° absenken|Panel {1}: bajar 5°
 À envisager : {1}|Te overwegen: {1}|To consider: {1}|Zu erwägen: {1}|A considerar: {1}
 Gain estimé d’environ {1} W (entre {2} et {3} W) sur l’heure qui vient.|Geschatte winst van ongeveer {1} W (tussen {2} en {3} W) voor het komende uur.|Estimated gain of about {1} W (between {2} and {3} W) over the next hour.|Geschätzter Gewinn von etwa {1} W (zwischen {2} und {3} W) in der nächsten Stunde.|Ganancia estimada de unos {1} W (entre {2} y {3} W) en la próxima hora.
 C’est fait : mettre à jour les positions|Gedaan: standen bijwerken|Done: update the positions|Erledigt: Stellungen aktualisieren|Hecho: actualizar las posiciones
@@ -13008,7 +13016,11 @@ const PNX=(()=>{
     return Object.assign({id:'p'+Date.now().toString(36)+n,n,wc,spot:k,kind:side?'orient':'flat',ta:90,tb:0,pos:'a',tilt:30,wire:'par',reg:'SmartSolar MPPT 75/15'},dims(wc),s);
   }
   function example(){return[newPanel(1,'ab',110),newPanel(2,'at',110)]}   // cas de référence : deux souples de 110 Wc sur les filières arrière, en parallèle
-  const tiltOf=(p,pos)=>p.kind==='flat'?0:p.kind==='fixed'?+p.tilt||0:(pos||p.pos)==='b'?+p.tb:+p.ta;
+  /* angle d'un panneau orientable : « ang » s'il a été choisi, sinon l'une des deux positions enregistrées (réglages d'avant : rien à convertir).
+     v peut être un angle (degrés), 'a' / 'b' (position enregistrée) ou rien (angle actuel). */
+  const tiltOf=(p,v)=>p.kind==='flat'?0:p.kind==='fixed'?+p.tilt||0:typeof v==='number'?v:v==='b'?+p.tb:v==='a'?+p.ta:p.ang!=null&&isFinite(p.ang)?+p.ang:p.pos==='b'?+p.tb:+p.ta;
+  /* « pos » reste tenu sur la position la plus proche : une version plus ancienne de l'appli relit ainsi un réglage cohérent */
+  const setAngle=(p,a)=>{p.ang=clamp(Math.round(a/5)*5,0,90);p.pos=Math.abs(p.ang-p.ta)<=Math.abs(p.ang-p.tb)?'a':'b'};
   const regA=name=>{const r=data().regs[name];if(r&&r.a>0)return+r.a;const m=/(\d+)\s*\/\s*(\d+)/.exec(name||'');return m?+m[2]:null};
 
   /* ---------- géométrie du bateau (triangles, pour le dessin et pour les ombres) ---------- */
@@ -13163,7 +13175,7 @@ const PNX=(()=>{
 
   /* ---------- journées : énergie par ciel clair, rendement appris ---------- */
   const cache=new Map();
-  const posKey=pos=>data().panels.map(p=>(pos&&pos[p.id])||p.pos).join('');
+  const posKey=pos=>data().panels.map(p=>(pos&&pos[p.id])??tiltOf(p)).join();
   /* Wh par ciel clair entre deux heures d'une journée, cap moyenné sur 8 directions (au mouillage le bateau évite) */
   function hourly(day,pos){
     const P=position();if(!P)return Array(24).fill(0);
@@ -13211,15 +13223,26 @@ const PNX=(()=>{
     const t=NOW(),hd=hdgLive(),sp=sunPos(P.lat,P.lon,t),o=list.filter(p=>p.kind==='orient'),out={night:sp.el<=3,sp,hd,list:[]};
     if(!o.length||out.night)return out;
     const h=hd==null?null:hd;
-    const combos=[];for(let m=0;m<(1<<o.length)&&o.length<=4;m++){const pos={};o.forEach((p,i)=>pos[p.id]=(m>>i)&1?'b':'a');combos.push(pos)}
-    const cur={};o.forEach(p=>cur[p.id]=p.pos);
+    const cur={};o.forEach(p=>cur[p.id]=tiltOf(p));
     const val=pos=>{let w=0,lo=0,hi=0,n=0;for(const dt of[0,0.5,1]){const c=calc(t+dt*3600e3,pos,h,{ns:6,nt:3});w+=c.w;lo+=c.lo;hi+=c.hi;n++}return{w:w/n*eff,lo:lo/n*eff,hi:hi/n*eff}};
-    const now=val(cur);let best=null,bv=now;
-    for(const pos of combos){const v=val(pos);if(v.w>bv.w+0.5){bv=v;best=pos}}
-    const tot=list.reduce((a,p)=>a+p.wc,0);
-    out.now=now;out.best=best;
+    const now=val(cur),tot=list.reduce((a,p)=>a+p.wc,0),seuil=Math.max(5,tot*0.03);
+    /* meilleur angle, de 5 en 5°, un panneau après l'autre (deux tours) ; à production presque égale, l'angle le plus proche de l'actuel */
+    const pos=Object.assign({},cur);
+    for(let tour=0;tour<2;tour++)for(const p of o){
+      const essais=[];for(let a=0;a<=90;a+=5)essais.push([a,val({...pos,[p.id]:a}).w]);
+      const max=Math.max(...essais.map(e=>e[1]));
+      pos[p.id]=essais.filter(e=>e[1]>=max-1).sort((x,y)=>Math.abs(x[0]-cur[p.id])-Math.abs(y[0]-cur[p.id]))[0][0];
+    }
+    /* un panneau dont le changement ne rapporte presque rien reste comme il est */
+    let bv=val(pos);
+    for(const p of o){if(pos[p.id]===cur[p.id])continue;const sans=val({...pos,[p.id]:cur[p.id]});if(bv.w-sans.w<Math.max(2,seuil/2)){pos[p.id]=cur[p.id];bv=sans}}
+    const best=o.some(p=>pos[p.id]!==cur[p.id])?pos:null;
+    out.now=now;
     if(best){const g=bv.w-now.w,a=bv.lo-now.lo,b=bv.hi-now.hi;
-      out.gain=g;out.gmin=Math.max(0,Math.min(g*0.6,a*0.8,b*0.8));out.gmax=Math.max(g*1.3,a*1.2,b*1.2);out.small=g<Math.max(5,tot*0.03);}
+      out.gain=g;out.gmin=Math.max(0,Math.min(g*0.6,a*0.8,b*0.8));out.gmax=Math.max(g*1.3,a*1.2,b*1.2);
+      /* on ne propose un changement que si le gain dépasse l'incertitude : au-dessus du seuil ET encore positif dans les deux cas extrêmes d'ombre */
+      out.small=g<seuil||out.gmin<=0;}
+    out.best=best;
     out.pos=best||cur;
     return out;
   }
@@ -13392,7 +13415,7 @@ const PNX=(()=>{
     if(!list.some(p=>p.id===UI.sel))UI.sel=list[0].id;
     return`<div class="pnx"><div class="pnx-l"><div class="seg pnx-seg" role="group" aria-label="Vue">${[['top','Dessus'],['side','Profil'],['3d','En volume']].map(([k,l])=>`<button type="button" data-pv="${k}" class="${UI.view===k?'on':''}" aria-pressed="${UI.view===k}">${l}</button>`).join('')}</div>
       <div class="card pnx-view"><div id="pnxStage"></div><div id="pnxCtl"></div></div>
-      <div id="pnxTiles" class="pnx-tiles"></div><div id="pnxNote" class="mut pnx-small"></div></div>
+      <div id="pnxTiles" class="pnx-tiles"></div><div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div></div>
       <div class="pnx-r"><div id="pnxAdv"></div><div id="pnxMes"></div>${fiche()}${boatForm()}${hypo()}</div></div>`;
   }
   const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`;
@@ -13447,10 +13470,9 @@ const PNX=(()=>{
     if(UI.view==='3d'){let cv=$('#pnxCv');if(!cv){st.innerHTML=`<canvas id="pnxCv" role="img" aria-label="Vue en volume : bateau, panneaux, soleil et ombres"></canvas>`;cv=$('#pnxCv');bind3(cv)}draw3(cv)}
     else st.innerHTML=UI.view==='top'?svgTop(c):svgSide(c);
     if(part==='view')return;
+    if(part==='angle'){tiles(list,c,eff);return}
     const meas=measured(),live=UI.hour==null&&UI.hdg==null,cnow=live?c:calc(NOW(),null,hdgLive()??hdgUse()),sumE=cnow.each.reduce((a,x)=>a+x.w,0);
-    $('#pnxTiles').innerHTML=list.map((p,i)=>{const r=c.each[i],s=panelState(p,r);
-      return`<div class="card pnx-tile" data-ptile="${p.id}" style="border-color:${s[1]}"><span class="mut">${TF('Panneau {1}',p.n)} · ${tr(p.x<-0.3?'bâbord':p.x>0.3?'tribord':'au centre')}</span><b>≈ ${nf(r.w*eff.v)} W</b><span style="color:${s[1]}">${tr(s[0])}</span>
-        ${p.kind==='orient'?`<span class="pnx-pos" role="group" aria-label="${esc(TF('Position du panneau {1}',p.n))}">${['a','b'].map(k=>`<button type="button" data-ppos="${p.id}:${k}" class="${p.pos===k?'on':''}" aria-pressed="${p.pos===k}">${tr(tiltOf(p,k)>=75?'Pend':tiltOf(p,k)<=15?'Relevé':k==='a'?'Position 1':'Position 2')}</button>`).join('')}</span>`:''}</div>`}).join('');
+    tiles(list,c,eff);
     $('#pnxNote').textContent=tr(live?'Calcul par ciel clair, maintenant. La part de chaque panneau est estimée par le calcul.':'Calcul par ciel clair à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.');
     /* mesuré contre attendu */
     const soc=socNow(),exp=cnow.w;
@@ -13477,6 +13499,24 @@ const PNX=(()=>{
     const mx=Math.max(1,...days.map(d=>d.th)),w=320/Math.max(6,days.length);
     return`<svg viewBox="0 0 340 74" width="100%" role="img" aria-label="${esc(tr('Production mesurée et attendue par jour'))}">${days.map((d,i)=>`<rect x="${10+i*w}" y="${60-d.th/mx*56}" width="${w*0.8}" height="${d.th/mx*56}" rx="2" fill="none" stroke="var(--mut)" stroke-width="1"/><rect x="${10+i*w}" y="${60-d.m/mx*56}" width="${w*0.8}" height="${d.m/mx*56}" rx="2" fill="#FFAE45"/>`).join('')}<text x="10" y="72" style="font:10px system-ui;fill:var(--mut)">${esc(tr('plein : mesuré · contour : ciel clair'))}</text></svg>`;
   }
+  const btnLbl=(p,k)=>tr(tiltOf(p,k)>=75?'Pend':tiltOf(p,k)<=15?'Relevé':k==='a'?'Position 1':'Position 2');
+  /* cartes des panneaux : reconstruites seulement si leur structure change, sinon mises à jour sur place (le curseur reste sous le doigt) */
+  function tiles(list,c,eff){
+    const box=$('#pnxTiles');if(!box)return;
+    const sig=I18N.lang+JSON.stringify(list.map(p=>[p.id,p.n,p.kind,p.ta,p.tb,p.x<-0.3?-1:p.x>0.3?1:0]));
+    if(box.dataset.sig!==sig){box.dataset.sig=sig;
+      box.innerHTML=list.map(p=>`<div class="card pnx-tile" data-ptile="${p.id}"><span class="mut">${TF('Panneau {1}',p.n)} · ${tr(p.x<-0.3?'bâbord':p.x>0.3?'tribord':'au centre')}</span><b></b><span data-etat></span>
+        ${p.kind==='orient'?`<span class="pnx-pos" role="group" aria-label="${esc(TF('Position du panneau {1}',p.n))}">${['a','b'].map(k=>`<button type="button" data-ppos="${p.id}:${k}">${btnLbl(p,k)}</button>`).join('')}</span>
+        <span class="pnx-ang"><button type="button" data-pstep="${p.id}:-5" aria-label="${esc(TF('Panneau {1} : relever de 5°',p.n))}">−</button><output data-angv></output><button type="button" data-pstep="${p.id}:5" aria-label="${esc(TF('Panneau {1} : abaisser de 5°',p.n))}">+</button></span>
+        <input type="range" min="0" max="90" step="5" data-pang="${p.id}" aria-label="${esc(TF('Angle du panneau {1}',p.n))}">`:''}</div>`).join('');
+    }
+    list.forEach((p,i)=>{const el=box.querySelector(`[data-ptile="${p.id}"]`);if(!el)return;const r=c.each[i],etat=panelState(p,r),e=el.querySelector('[data-etat]');
+      el.style.borderColor=etat[1];el.querySelector('b').textContent='≈ '+nf(r.w*eff.v)+' W';e.textContent=tr(etat[0]);e.style.color=etat[1];
+      if(p.kind!=='orient')return;const a=tiltOf(p);
+      el.querySelectorAll('[data-ppos]').forEach(bt=>{const on=Math.abs(tiltOf(p,bt.dataset.ppos.split(':')[1])-a)<0.5;bt.classList.toggle('on',on);bt.setAttribute('aria-pressed',on)});
+      el.querySelector('[data-angv]').textContent=Math.round(a)+'°';const sl=el.querySelector('[data-pang]');if(+sl.value!==a)sl.value=a;sl.setAttribute('aria-valuetext',Math.round(a)+'°')});
+    const leg=$('#pnxLeg');if(leg)leg.textContent=list.some(p=>p.kind==='orient')?tr('Angle : 0° = à plat, 90° = pend.'):'';
+  }
   function updAdvice(eff){
     const el=$('#pnxAdv');if(!el)return;const a=advice(eff.v),list=data().panels;if(!a){el.innerHTML='';return}
     let h=`<span class="mut" style="font-size:13px">${tr('Conseil du moment')}</span>`;
@@ -13485,7 +13525,7 @@ const PNX=(()=>{
     if(a.night)h+=`<b class="pnx-adv">Soleil couché ou trop bas : rien à régler</b>`;
     else if(!orient.length)h+=`<b class="pnx-adv">Aucun panneau orientable : rien à régler</b>`;
     else if(a.best&&!a.small){
-      const acts=orient.filter(p=>a.best[p.id]!==p.pos).map(p=>{const tl=tiltOf(p,a.best[p.id]);return TF(tl<=15?'relever {1}':tl>=75?'laisser pendre {1}':'mettre {1} à l’autre position',name(p))});
+      const acts=orient.filter(p=>a.best[p.id]!==tiltOf(p)).map(p=>{const tl=a.best[p.id];return tl<=0?TF('relever {1}',name(p)):tl>=90?TF('laisser pendre {1}',name(p)):TF('incliner {1} à {2}°',name(p),tl)});
       h+=`<b class="pnx-adv">${TF('À envisager : {1}',acts.join(' · '))}</b><span>${TF('Gain estimé d’environ {1} W (entre {2} et {3} W) sur l’heure qui vient.',nf(a.gain),nf(a.gmin),nf(a.gmax))}</span>
         <button type="button" class="b sec" data-pnx="apply">C’est fait : mettre à jour les positions</button>`;
     }else h+=`<b class="pnx-adv">Les positions actuelles conviennent</b><span class="mut">Aucun autre réglage ne rapporterait nettement plus sur l’heure qui vient.</span>`;
@@ -13500,7 +13540,7 @@ const PNX=(()=>{
     el.innerHTML=card(h,'pnx-advc','border-color:var(--acc)');
   }
   async function refreshHist(force){
-    const k=KEY()+JSON.stringify(data().panels.map(p=>[p.id,p.wc,p.pos,p.kind,p.x,p.z,p.az]));
+    const k=KEY()+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az]));
     if(!force&&k===histKey&&Date.now()-histAt<5*60e3)return;histKey=k;histAt=Date.now();
     try{hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
     upd();
@@ -13513,11 +13553,11 @@ const PNX=(()=>{
   function apply(p,key,v){
     const n=parseFloat(v);
     if(key==='spot'){p.spot=v;const s=spot(v);if(s)Object.assign(p,s)}
-    else if(key==='kind'){p.kind=v;p.pos='a'}
+    else if(key==='kind'){p.kind=v;p.pos='a';delete p.ang}
     else if(key==='wire')p.wire=v;
     else if(key==='reg'){p.reg=String(v).trim().slice(0,40)||p.reg}
     else if(key==='rega'){const d=data();if(isFinite(n)&&n>0)d.regs[p.reg]={a:n};else delete d.regs[p.reg]}
-    else if(isFinite(n)){const R={wc:[5,1000],tilt:[0,90],ta:[0,90],tb:[0,90],az:[0,359],l:[0.2,3],w:[0.1,2],y:[0,8]}[key];if(!R)return;p[key]=clamp(n,R[0],R[1]);if(key==='wc')Object.assign(p,dims(p.wc))}
+    else if(isFinite(n)){const R={wc:[5,1000],tilt:[0,90],ta:[0,90],tb:[0,90],az:[0,359],l:[0.2,3],w:[0.1,2],y:[0,8]}[key];if(!R)return;const avant=p[key];p[key]=clamp(n,R[0],R[1]);if((key==='ta'||key==='tb')&&p.ang===avant)p.ang=p[key];if(key==='wc')Object.assign(p,dims(p.wc))}
   }
   let drag=null;
   function svgPt(svg,e){const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]}
@@ -13538,8 +13578,8 @@ const PNX=(()=>{
       else{p.z=r2(clamp(drag.p0.z+dx/M.s,-B.loa/2-0.4,B.loa/2));p.y=r2(clamp(drag.p0.y-dy/M.s,0.1,B.fb+4))}
       p.spot='libre';
     }else if(drag.mode==='rot'){p.az=(Math.round(Math.atan2(q[0]-drag.c[0],drag.c[1]-q[1])/RAD/5)*5+360)%360}
-    else{const a=Math.round(clamp(Math.atan2(q[1]-drag.c[1],q[0]-drag.c[0])/RAD,0,90)/5)*5;if(p.kind==='fixed')p.tilt=a;else if(p.pos==='b')p.tb=a;else p.ta=a}
-    upd('view');
+    else{const a=Math.round(clamp(Math.atan2(q[1]-drag.c[1],q[0]-drag.c[0])/RAD,0,90)/5)*5;if(p.kind==='fixed')p.tilt=a;else setAngle(p,a)}
+    upd('view');if(drag.mode==='tilt')upd('angle');
   }
   function onUp(e){
     if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
@@ -13565,11 +13605,12 @@ const PNX=(()=>{
     $('#pnxCtl').innerHTML=ctl();
   }
   function onClick(e){
-    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos]');if(!b)return;
+    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep]');if(!b)return;
     const d=data();
     if(b.dataset.pv){UI.view=b.dataset.pv;stopPlay();redrawAll();return}
     if(b.dataset.psel){UI.sel=b.dataset.psel;redrawAll();return}
-    if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){p.pos=k;save();upd();refreshHist()}return}
+    if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){p.ang=tiltOf(p,k);p.pos=k;save();upd();refreshHist()}return}
+    if(b.dataset.pstep){const[id,dv]=b.dataset.pstep.split(':'),p=panel(id);if(p){setAngle(p,tiltOf(p)+ +dv);save();upd();refreshHist()}return}
     const a=b.dataset.pnx;
     if(a==='add'){const n=d.panels.reduce((m,p)=>Math.max(m,p.n),0)+1,k=['ab','at','por','bim','rouf','av'].find(s=>!d.panels.some(p=>p.spot===s))||'av',np=newPanel(n,k,d.panels.length?d.panels[d.panels.length-1].wc:110);d.panels.push(np);UI.sel=np.id;save();redrawAll()}
     else if(a==='ex'){d.panels=example();UI.sel=d.panels[0].id;save();redrawAll()}
@@ -13578,16 +13619,18 @@ const PNX=(()=>{
     else if(a==='cap'){UI.hdg=null;$('#pnxCtl').innerHTML=ctl();upd()}
     else if(a==='play')play();
     else if(a==='vue'){vi=(vi+1)%VIEWS.length;[UI.psi,UI.el,UI.near]=VIEWS[vi];UI.zoom=1;soon()}
-    else if(a==='apply'){const ad=advice(effUse().v);if(ad&&ad.best){d.panels.forEach(p=>{if(ad.best[p.id])p.pos=ad.best[p.id]});save();upd();refreshHist()}}
+    else if(a==='apply'){const ad=advice(effUse().v);if(ad&&ad.best&&!ad.small){d.panels.forEach(p=>{if(ad.best[p.id]!=null)setAngle(p,ad.best[p.id])});save();upd();refreshHist()}}
     else if(a==='pos'){const la=parseFloat($('#pnxLat').value),lo=parseFloat($('#pnxLon').value);if(Math.abs(la)<=89&&Math.abs(lo)<=180){d.pos={lat:la,lon:lo,man:true};save();redrawAll()}}
   }
   function onInput(e){
     const t=e.target;if(!t.closest||!t.closest('#enBox .pnx'))return;
+    if(t.dataset.pang){const p=panel(t.dataset.pang);if(p){setAngle(p,+t.value);upd('angle')}return}
     if(t.id==='pnxHour'){stopPlay();UI.hour=+t.value;$('#pnxHL').textContent=hm(UI.hour);$$('#enBox [data-pnx=now]').forEach(b=>b.classList.remove('on'));upd()}
     else if(t.id==='pnxHdg'){UI.hdg=+t.value;$('#pnxCL').textContent=TF('cap {1}°',UI.hdg);$$('#enBox [data-pnx=cap]').forEach(b=>b.classList.remove('on'));upd()}
   }
   function onChange(e){
     const t=e.target;if(!t.closest||!t.closest('#enBox .pnx'))return;
+    if(t.dataset.pang){const p=panel(t.dataset.pang);if(p){setAngle(p,+t.value);save();upd();refreshHist()}return}
     if(t.dataset.pf){const p=panel(UI.sel);if(p){apply(p,t.dataset.pf,t.value);save();redrawAll()}}
     else if(t.dataset.pb){const o=data().boat,k=t.dataset.pb;if(t.type==='checkbox')o[k]=t.checked;else{const n=parseFloat(t.value),R={loa:[5,24],mast:[5,35],boomH:[0.6,3],boomA:[-90,90],bimH:[0.9,2.4]}[k];if(isFinite(n))o[k]=clamp(n,R[0],R[1]);else delete o[k]}
       save();const open=true;renderEnergy().then(()=>{const det=$('#enBox .pnx-boat');if(det)det.open=open})}
@@ -13612,7 +13655,7 @@ const PNX=(()=>{
   window.addEventListener('langchange',()=>{if(EN.sub==='pan'||EN.sub==='pas')if($('#v-energy').classList.contains('on'))setTimeout(renderEnergy,0)});
   window.addEventListener('resize',()=>{if(visible()&&UI.view==='3d')soon()});
 
-  return{view,bind,data,boat,calc,panelW,geometry,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,plateau,UI,nf,hm,tiltOf,DEMO_EFF,PR,stopPlay};
+  return{view,bind,data,boat,calc,panelW,geometry,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,plateau,UI,nf,hm,tiltOf,setAngle,DEMO_EFF,PR,stopPlay};
 })();
 
 /* ====== MOUILLAGE SUR PLUSIEURS JOURS (Énergie › Passage) : charge des batteries sur 3 jours, verdict et conseil de recharge. Tout est estimation. ====== */
@@ -13667,7 +13710,7 @@ const MOU=(()=>{
       return obs!=null?{v:obs,src:'obs'}:{v:50,src:'sup'}});
     const cloudAt=t=>{const d=enMid(t);let i=days.indexOf(d);const k=enDay(d);if(clMan[k]!=null)return clMan[k]/100;if(fc){const c=enCloudAt(t);if(c!=null)return c/100}return clouds[i<0?0:i].v/100};
     const solarFor=raised=>{
-      const sol=[];const posMap={};if(raised)panels.forEach(p=>{if(p.kind==='orient')posMap[p.id]=PNX.tiltOf(p,'a')<PNX.tiltOf(p,'b')?'a':'b'});
+      const sol=[];const posMap={};if(raised)panels.forEach(p=>{if(p.kind==='orient')posMap[p.id]=Math.min(+p.ta,+p.tb)});
       for(let i=0;i<hours;i++){const t=t0+i*3600e3,h=new Date(t).getHours();
         if(usePan)sol.push(PNX.hourly(enMid(t),raised?posMap:null)[h]*eff.v*PNX.cloudK(cloudAt(t)));
         else if(cfg.solWc&&pos){const s=sunPos(pos.lat,pos.lon,t+1800e3);sol.push(cfg.solWc*PNX.clearSky(s.el).ghi/1000*PNX.PR*PNX.cloudK(cloudAt(t)))}
@@ -13714,7 +13757,7 @@ const MOU=(()=>{
       adv+=' '+TF('Autre piste : consommer environ {1} W de moins.',red);
     }
     let raise='';
-    if(usePan&&!noSol&&panels.some(p=>p.kind==='orient'&&PNX.tiltOf(p)>PNX.tiltOf(p,p.pos==='a'?'b':'a'))){
+    if(usePan&&!noSol&&panels.some(p=>p.kind==='orient'&&PNX.tiltOf(p)>Math.min(+p.ta,+p.tb))){
       const s2=solarFor(true),gain=(s2.reduce((a,b)=>a+b,0)-sol.reduce((a,b)=>a+b,0))/hours*24;
       if(gain>20)raise=TF('Panneaux orientables relevés : environ {1} Wh de plus par jour (entre {2} et {3} Wh), si rien ne les gêne.',nf(gain),nf(gain*0.6),nf(gain*1.3));
     }
