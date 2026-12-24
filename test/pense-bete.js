@@ -10,6 +10,19 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   ok(await P.evaluate(() => Object.values(PBT).every(v => v.length === 5) && PB_STAT.every(v => v.length === 5)), 'libellés d’interface en cinq langues');
   const dis = ['canon', 'son', 'etoiles', 'sos', 'mayday', 'nc', 'carre', 'flammes', 'fusee', 'fumee', 'bras', 'asn', 'satellite', 'epirb', 'sart', 'toile', 'colorant'];
   ok(dis.every(k => info.dis.some(f => f.id === 'dis:' + k)), 'annexe IV : les quinze signaux a à o, la toile et le colorant');
+  /* table de référence (AISM R1001 éd. 2.0) : nombre d’éclats brefs, éclat long, période, cadence */
+  const REF = { Q: { p: 1, n: 1, step: 1 }, VQ: { p: .5, n: 1, step: .5 }, Q3: { p: 10, n: 3, step: 1 }, VQ3: { p: 5, n: 3, step: .5 }, Q6: { p: 15, n: 6, step: 1, long: true }, VQ6: { p: 10, n: 6, step: .5, long: true }, Q9: { p: 15, n: 9, step: 1 }, VQ9: { p: 10, n: 9, step: .5 } };
+  const R = await P.evaluate(() => PBR);
+  ok(Object.entries(REF).every(([k, v]) => { const r = R[k], s = r.on.filter(x => x[1] - x[0] < 1), l = r.on.filter(x => x[1] - x[0] >= 2); return r.per === v.p && s.length === v.n && l.length === (v.long ? 1 : 0) && s.every((x, i) => !i || Math.abs(x[0] - s[i - 1][0] - v.step) < 1e-9) && !r.ill; }), 'cardinales : éclats, cadence, éclat long et période conformes à la table');
+  ok(R.FL2.on.length === 2 && R.FL21.on.length === 3 && R.ISO.on[0][1] - R.ISO.on[0][0] === R.ISO.per / 2 && R.WB.per === 3 && R.WB.on[0][1] === 1 && R.WY.on[0][0] === 1.5 && R.WY.on[0][1] === 2.5, 'Fl(2), Fl(2+1), isophase, épave (1 s, 0,5 s d’éclipse)');
+  await P.evaluate(() => openHelp('ref', 'buoy'));
+  const lamps = await P.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pbf[data-id]')].map(a => [a.dataset.id, [...a.querySelectorAll('[data-r]')].map(g => g.dataset.r + ':' + g.querySelector('circle:nth-child(2)').getAttribute('class').slice(-1) + ':' + getComputedStyle(g).animationName)])));
+  const EXP = { 'Cardinale Nord': 'Q:w', 'Cardinale Est': 'Q3:w', 'Cardinale Sud': 'Q6:w', 'Cardinale Ouest': 'Q9:w', 'Latérale bâbord': 'FL1:r', 'Latérale tribord': 'FL1:g', 'Danger isolé': 'FL2:w', 'Eaux saines': 'ISO:w', 'Marque spéciale': 'FLY:y' };
+  ok(Object.entries(EXP).every(([k, v]) => lamps['buoy:' + k][0] === `${v}:pbk-${v.split(':')[0]}`), 'chaque marque clignote au rythme et à la couleur attendus');
+  ok(await P.evaluate(() => [...document.querySelectorAll('.pbf[data-id^="buoy:"]')].filter(a => a.querySelector('[data-r]')).every(a => a.querySelector('.pbrh') && a.querySelector('.pbrh').textContent.length > 8)), 'le rythme est aussi écrit en toutes lettres');
+  await P.emulateMedia({ reducedMotion: 'reduce' });
+  ok(await P.evaluate(() => getComputedStyle(document.querySelector('[data-r]')).animationName === 'none'), 'animations réduites : feu fixe, rythme écrit');
+  await P.emulateMedia({ reducedMotion: 'no-preference' });
   for (const lang of ['fr', 'nl', 'en', 'de', 'es']) for (const theme of ['day', 'night', 'red']) {
     const bad = await P.evaluate(([lang, theme]) => {
       I18N.lang = lang; document.documentElement.dataset.theme = theme; const out = [];

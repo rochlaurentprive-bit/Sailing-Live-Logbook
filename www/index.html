@@ -335,8 +335,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 [data-theme=red] .pbs .pc-r{fill:url(#pbp-r)}[data-theme=red] .pbs .pc-g{fill:url(#pbp-g)}[data-theme=red] .pbs .pc-y{fill:url(#pbp-y)}[data-theme=red] .pbs .pc-o{fill:url(#pbp-o)}[data-theme=red] .pbs .pc-b{fill:url(#pbp-b)}
 [data-theme=red] .pbs .pc-k{fill:#000;stroke:#ff8c75;stroke-width:1}[data-theme=red] .pbs .pc-w{fill:#ffc9bf}
 [data-theme=red] .pbs .pb-dye{fill:#e0634f}[data-theme=red] .pbs .pb-echo{fill:#ff9a85!important}
+[data-theme=red] .pbs .pc-h{fill:#ff9a85}[data-theme=red] .pbs .pb-ys{stroke:#ffb4a6}
 [data-theme=red] .pbs .pbL{display:block}[data-theme=red] .pbred{display:block}
-@media(max-width:999px){.pbf{display:none}.pb.open .pbf.on{display:block;position:fixed;inset:0;z-index:60;overflow:auto;margin:0;border-radius:0;background:var(--card);padding:14px 16px calc(28px + env(safe-area-inset-bottom))}.pbf.hhit{outline:none}}
+@media(max-width:999px){.pbf{display:none}.pb.one .pbl{display:none}.pb.one .pbf.on{display:block}.pb.open .pbf.on{display:block;position:fixed;inset:0;z-index:60;overflow:auto;margin:0;border-radius:0;background:var(--card);padding:14px 16px calc(28px + env(safe-area-inset-bottom))}.pbf.hhit{outline:none}}
 @media(min-width:1000px){
  .pb{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:12px}
  .pbf{display:none}.pbf.on{display:block}.pbx{display:none}.pbdraw svg{max-height:46vh}
@@ -344,6 +345,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #v-help #helpBody>.pb{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
  .lk-relief #v-help .pbl,.lk-relief #v-help .pbd{overflow:auto;min-height:0;scrollbar-width:thin;padding:3px 4px 14px}
 }
+.pbbox{border:2px solid var(--warn);border-radius:10px;padding:8px 10px;font-weight:600}
+.pbrh b{font-variant-numeric:tabular-nums}.pbill{font-size:12.5px!important}
+@media(prefers-reduced-motion:reduce){[class*=pbfl-]{opacity:1!important}}
 /* @@PENSE-BETE-2-CSS-FIN */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -20168,43 +20172,41 @@ const DISTRESS_NOTE=['N\'utilise ces signaux qu\'en cas de danger grave et immé
 /* --- Bouées IALA région A (Europe) --- */
 const YL="#f2c500",BK="#16181c",RD="#d6262c",GN="#1f9d4a",WH="#f4f4f4",BLU='#1f5fbf';
 const cone=(x,y,up,c)=>`<path d="M${x-6} ${up?y+7:y}L${x+6} ${up?y+7:y}L${x} ${up?y:y+7}Z" fill="${c}"/>`;
-const bz=(body,top,extra='')=>`<svg viewBox="0 0 60 96" class="bz">${top||''}<g stroke="#0006" stroke-width=".8">${body}</g>${extra}<path d="M4 84q8-4 14 0t14 0 14 0 10 0" stroke="#4aa3df" stroke-width="2" fill="none"/></svg>`;
-const bands=(cols,x=19,w=22,y0=44,h=38)=>cols.map((c,i)=>`<rect x="${x}" y="${y0+i*h/cols.length}" width="${w}" height="${h/cols.length}" fill="${c}"/>`).join('');
 const BUOYS=[
- [bz(`<rect x="19" y="40" width="22" height="42" fill="${RD}"/>`,`<rect x="24" y="28" width="12" height="12" fill="${RD}" stroke="#0006" stroke-width=".8"/>`),
+ [
   ['Latérale bâbord','Bakboordtonne','Port-hand mark','Backbord-Fass','Marca lateral de babor'],
   ['Rouge, cylindre, feu rouge. Laisse-la à BÂBORD en venant du large (entrée de port).','Rood, cilinder, rood licht. Houd haar aan BAKBOORD bij het binnenkomen vanaf zee.','Red, can, red light. Leave it to PORT when entering from seaward.','Rot, Tonne zylindrisch, rotes Licht. Beim Einlaufen von See an BACKBORD lassen.','Roja, cilíndrica, luz roja. Déjala por BABOR al entrar desde la mar.']],
- [bz(`<path d="M19 82L25 40h10l6 42z" fill="${GN}"/>`,`<path d="M24 38L30 22l6 16z" fill="${GN}" stroke="#0006" stroke-width=".8"/>`),
+ [
   ['Latérale tribord','Stuurboordtonne','Starboard-hand mark','Steuerbord-Spitztonne','Marca lateral de estribor'],
   ['Vert, cône pointe en haut, feu vert. Laisse-la à TRIBORD en venant du large.','Groen, kegel met punt omhoog, groen licht. Houd haar aan STUURBOORD bij het binnenkomen vanaf zee.','Green, conical, green light. Leave it to STARBOARD when entering from seaward.','Grün, Spitztonne, grünes Licht. Beim Einlaufen von See an STEUERBORD lassen.','Verde, cónica, luz verde. Déjala por ESTRIBOR al entrar desde la mar.']],
- [bz(`<rect x="19" y="40" width="22" height="42" fill="${RD}"/><rect x="19" y="54" width="22" height="14" fill="${GN}"/>`,`<rect x="24" y="28" width="12" height="12" fill="${RD}" stroke="#0006" stroke-width=".8"/>`),
+ [
   ['Chenal préféré à tribord (bifurcation)','Voorkeursvaarwater aan stuurboord (splitsing)','Preferred channel to starboard (junction)','Vorzugstonne – Hauptfahrwasser an Steuerbord','Canal preferido a estribor (bifurcación)'],
   ['Rouge, large bande verte, voyant cylindre rouge, feu rouge Fl(2+1). Le chenal principal est à TRIBORD : tu peux passer de chaque côté, mais le chenal préféré (principal) est à tribord de la bouée. Se comporte comme une bâbord pour le chenal principal.','Rood met brede groene band, rode cilinder als topteken, rood licht Fl(2+1). Het hoofdvaarwater ligt aan STUURBOORD: je kunt aan beide zijden passeren, maar het voorkeursvaarwater ligt aan stuurboord van de ton. Gedraagt zich als bakboordtonne voor het hoofdvaarwater.','Red with one broad green band, red can topmark, red light Fl(2+1). The main channel is to STARBOARD: you may pass either side, but the preferred (main) channel lies to starboard of the buoy. It acts as a port-hand mark for the main channel.','Rot mit einem breiten grünen Band, rotes Zylinder-Toppzeichen, rotes Licht Fl(2+1). Das Hauptfahrwasser liegt an STEUERBORD: Passieren ist beidseitig möglich, das bevorzugte Fahrwasser liegt aber steuerbord der Tonne. Wirkt wie eine Backbordtonne für das Hauptfahrwasser.','Roja con una franja verde ancha, marca de tope cilíndrica roja, luz roja Fl(2+1). El canal principal está a ESTRIBOR: puedes pasar por cualquier lado, pero el canal preferido queda a estribor de la boya. Actúa como marca de babor para el canal principal.']],
- [bz(`<rect x="19" y="40" width="22" height="42" fill="${GN}"/><rect x="19" y="54" width="22" height="14" fill="${RD}"/>`,`<path d="M24 38L30 22l6 16z" fill="${GN}" stroke="#0006" stroke-width=".8"/>`),
+ [
   ['Chenal préféré à bâbord (bifurcation)','Voorkeursvaarwater aan bakboord (splitsing)','Preferred channel to port (junction)','Vorzugstonne – Hauptfahrwasser an Backbord','Canal preferido a babor (bifurcación)'],
   ['Vert, large bande rouge, voyant cône pointe en haut, feu vert Fl(2+1). Le chenal principal est à BÂBORD : tu peux passer de chaque côté, mais le chenal préféré (principal) est à bâbord de la bouée. Se comporte comme une tribord pour le chenal principal.','Groen met brede rode band, groene kegel (punt omhoog) als topteken, groen licht Fl(2+1). Het hoofdvaarwater ligt aan BAKBOORD: je kunt aan beide zijden passeren, maar het voorkeursvaarwater ligt aan bakboord van de ton. Gedraagt zich als stuurboordtonne voor het hoofdvaarwater.','Green with one broad red band, green cone (point up) topmark, green light Fl(2+1). The main channel is to PORT: you may pass either side, but the preferred (main) channel lies to port of the buoy. It acts as a starboard-hand mark for the main channel.','Grün mit einem breiten roten Band, grünes Kegel-Toppzeichen (Spitze oben), grünes Licht Fl(2+1). Das Hauptfahrwasser liegt an BACKBORD: Passieren ist beidseitig möglich, das bevorzugte Fahrwasser liegt aber backbord der Tonne. Wirkt wie eine Steuerbordtonne für das Hauptfahrwasser.','Verde con una franja roja ancha, marca de tope cónica verde (punta arriba), luz verde Fl(2+1). El canal principal está a BABOR: puedes pasar por cualquier lado, pero el canal preferido queda a babor de la boya. Actúa como marca de estribor para el canal principal.']],
- [bz(bands([BK,YL]),cone(30,14,1,BK)+cone(30,23,1,BK)),
+ [
   ['Cardinale Nord','Noordtonne','North cardinal','Nordtonne','Cardinal Norte'],
   ['Noir au-dessus, jaune au-dessous ; deux cônes pointes en haut. Danger au sud : passe AU NORD. Feu blanc scintillant continu.','Zwart boven, geel onder; twee kegels punten omhoog. Gevaar ligt ten zuiden: passeer ten NOORDEN. Wit doorlopend flikkerlicht.','Black above, yellow below; two cones pointing up. Danger lies south: pass to the NORTH. White continuous quick light.','Oben schwarz, unten gelb; zwei Kegel Spitzen nach oben. Gefahr liegt südlich: NÖRDLICH passieren. Weißes ununterbrochenes Funkelfeuer.','Negro arriba, amarillo abajo; dos conos con vértices hacia arriba. Peligro al sur: pasa por el NORTE. Luz blanca centelleante continua.']],
- [bz(bands([YL,BK]),cone(30,14,0,BK)+cone(30,23,0,BK)),
+ [
   ['Cardinale Sud','Zuidtonne','South cardinal','Südtonne','Cardinal Sur'],
   ['Jaune au-dessus, noir au-dessous ; deux cônes pointes en bas. Passe AU SUD. Feu blanc scintillant (6) + éclat long.','Geel boven, zwart onder; twee kegels punten omlaag. Passeer ten ZUIDEN. Wit flikkerlicht (6) + lange flits.','Yellow above, black below; two cones pointing down. Pass to the SOUTH. White quick (6) + long flash.','Oben gelb, unten schwarz; zwei Kegel Spitzen nach unten. SÜDLICH passieren. Weißes Funkelfeuer (6) + lange Blinkphase.','Amarillo arriba, negro abajo; dos conos con vértices hacia abajo. Pasa por el SUR. Luz blanca centelleante (6) + destello largo.']],
- [bz(bands([BK,YL,BK]),cone(30,14,1,BK)+cone(30,23,0,BK)),
+ [
   ['Cardinale Est','Oosttonne','East cardinal','Osttonne','Cardinal Este'],
   ['Noir, jaune, noir ; cônes base contre base. Passe À L\'EST. Feu blanc scintillant (3).','Zwart, geel, zwart; kegels basis tegen basis. Passeer ten OOSTEN. Wit flikkerlicht (3).','Black, yellow, black; cones base to base. Pass to the EAST. White quick (3).','Schwarz, gelb, schwarz; Kegel Basis an Basis. ÖSTLICH passieren. Weißes Funkelfeuer (3).','Negro, amarillo, negro; conos base con base. Pasa por el ESTE. Luz blanca centelleante (3).']],
- [bz(bands([YL,BK,YL]),cone(30,14,0,BK)+cone(30,23,1,BK)),
+ [
   ['Cardinale Ouest','Westtonne','West cardinal','Westtonne','Cardinal Oeste'],
   ['Jaune, noir, jaune (sablier) ; cônes pointes contre pointes. Passe À L\'OUEST. Feu blanc scintillant (9).','Geel, zwart, geel (zandloper); kegels punt tegen punt. Passeer ten WESTEN. Wit flikkerlicht (9).','Yellow, black, yellow (hourglass); cones point to point. Pass to the WEST. White quick (9).','Gelb, schwarz, gelb (Sanduhr); Kegel Spitze an Spitze. WESTLICH passieren. Weißes Funkelfeuer (9).','Amarillo, negro, amarillo (reloj de arena); conos vértice con vértice. Pasa por el OESTE. Luz blanca centelleante (9).']],
- [bz(`<rect x="19" y="44" width="22" height="38" fill="${BK}"/><rect x="19" y="58" width="22" height="10" fill="${RD}"/>`,`<circle cx="30" cy="16" r="6" fill="${BK}"/><circle cx="30" cy="30" r="6" fill="${BK}"/>`),
+ [
   ['Danger isolé','Geïsoleerd gevaar','Isolated danger','Einzelgefahrenstelle','Peligro aislado'],
   ['Noir avec bande(s) rouge(s) horizontale(s), deux sphères noires. Danger de petite taille : passe à bonne distance. Feu blanc à 2 éclats.','Zwart met rode horizontale band(en), twee zwarte bollen. Klein gevaar: houd ruim afstand. Wit licht met 2 flitsen.','Black with red horizontal band(s), two black spheres. Small danger: keep well clear. White group flash (2).','Schwarz mit roten Querbändern, zwei schwarze Kugeln. Kleine Gefahr: mit Abstand passieren. Weißes Blinkfeuer (2).','Negro con banda(s) roja(s) horizontal(es), dos esferas negras. Peligro pequeño: pasa con margen. Luz blanca de 2 destellos.']],
- [bz(`<rect x="19" y="40" width="22" height="42" fill="${WH}"/>${[19,24.5,30,35.5].map((x,i)=>i%2==0?`<rect x="${x}" y="40" width="5.5" height="42" fill="${RD}"/>`:'').join('')}`,`<circle cx="30" cy="26" r="7" fill="${RD}" stroke="#0006" stroke-width=".8"/>`),
+ [
   ['Eaux saines','Veilig water','Safe water','Mitte der Fahrrinne','Aguas navegables'],
   ['Bandes verticales rouges et blanches, sphère rouge. Eau navigable tout autour : atterrissage, axe de chenal. Feu blanc isophase ou à occultations.','Rode en witte verticale banen, rode bol. Overal bevaarbaar water: aanloop, midden van het vaarwater. Wit isofaselicht of onderbroken licht.','Red and white vertical stripes, red sphere. Navigable water all round: landfall, mid-channel. White isophase or occulting light.','Rot-weiß senkrecht gestreift, rote Kugel. Ringsum befahrbares Wasser: Ansteuerung, Fahrwassermitte. Weißes Gleichtakt- oder Unterbrochenes Feuer.','Franjas verticales rojas y blancas, esfera roja. Agua navegable alrededor: recalada, eje del canal. Luz blanca isofase u ocultaciones.']],
- [bz(`<rect x="19" y="40" width="22" height="42" fill="${YL}"/>`,`<path d="M24 14l12 14M36 14L24 28" stroke="${YL}" stroke-width="3.5"/>`),
+ [
   ['Marque spéciale','Speciale tonne','Special mark','Sonderzeichen','Marca especial'],
   ['Jaune, croix jaune en tête. Zone particulière : câble, exercices, baignade, parc à huîtres. Lis la carte.','Geel, geel kruis als topteken. Bijzonder gebied: kabel, oefengebied, zwemzone, oesterbank. Raadpleeg de kaart.','Yellow, yellow X topmark. Special area: cable, exercise area, bathing zone, shellfish farm. Check the chart.','Gelb, gelbes Kreuz als Toppzeichen. Besonderes Gebiet: Kabel, Übungsgebiet, Badezone, Muschelzucht. Karte prüfen.','Amarilla, aspa amarilla como marca de tope. Zona especial: cable, ejercicios, baño, vivero. Consulta la carta.']],
- [bz(`<rect x="19" y="40" width="22" height="42" fill="${BLU}"/>${[24.5,35.5].map(x=>`<rect x="${x}" y="40" width="5.5" height="42" fill="${YL}"/>`).join('')}`,`<path d="M30 10v22M20 21h20" stroke="${YL}" stroke-width="3.5"/>`),
+ [
   ['Nouveau danger (épave)','Nieuw gevaar (wrak)','New danger (wreck)','Neue Gefahr (Wrack)','Nuevo peligro (naufragio)'],
   ['Bandes verticales bleues et jaunes, croix jaune verticale, feu alternatif bleu/jaune. Danger récent non porté sur les cartes : reste loin.','Blauwe en gele verticale banen, staand geel kruis, afwisselend blauw/geel licht. Recent gevaar nog niet op de kaarten: blijf ver weg.','Blue and yellow vertical stripes, upright yellow cross, alternating blue/yellow light. Recent danger not yet on charts: stay well clear.','Blau-gelb senkrecht gestreift, stehendes gelbes Kreuz, wechselndes Blau/Gelb-Feuer. Neue Gefahr, noch nicht in Karten: weiträumig meiden.','Franjas verticales azules y amarillas, cruz amarilla vertical, luz alterna azul/amarilla. Peligro reciente aún no en cartas: mantente lejos.']]
 ];
@@ -20338,11 +20340,12 @@ function pbHtml(rub){
   const tile=(f,i)=>`<button type="button" class="pbt${i?'':' sel'}" data-pbo="${esc(f.id)}">${f.svg()}<span>${esc(X(f.t))}</span></button>`;
   const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
   return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button></div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
-function pbShow(el){
+/* depuis la recherche ou les favoris (inline), la fiche reste dans la page : « ← Résultats » reste accessible */
+function pbShow(el,inline){
   const pb=el.closest('.pb');pb.querySelectorAll('.pbf').forEach(a=>a.classList.toggle('on',a===el));
   pb.querySelectorAll('.pbt').forEach(t=>t.classList.toggle('sel',t.dataset.pbo===el.dataset.id));
-  pb.classList.add('open');el.scrollTop=0;const d=el.parentNode;if(d)d.scrollTop=0}
-function pbClose(){document.querySelectorAll('.pb.open').forEach(p=>p.classList.remove('open'))}
+  pb.classList.toggle('open',!inline);pb.classList.toggle('one',!!inline);el.scrollTop=0;const d=el.parentNode;if(d)d.scrollTop=0}
+function pbClose(){document.querySelectorAll('.pb.open,.pb.one').forEach(p=>p.classList.remove('open','one'))}
 let PBQ={ok:0,n:0,last:null};
 function pbQuiz(rub,box){
   const L=PB[rub].filter(f=>f.q!==0),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -20458,6 +20461,91 @@ PB.dis=[
  p:[['Un produit qui colore la mer autour de toi, pour être repéré du ciel. L’annexe ne fixe pas la couleur.','Een middel dat de zee om je heen kleurt, om vanuit de lucht gezien te worden. De bijlage schrijft geen kleur voor.','A dye that colours the sea around you, to be spotted from the air. The annex does not set a colour.','Ein Mittel, das das Wasser um dich färbt, zur Ortung aus der Luft. Die Anlage schreibt keine Farbe vor.','Un producto que tiñe el mar a tu alrededor para ser visto desde el aire. El anexo no fija el color.']],
  src:pbA4('§ 3')}
 ];
+/* --- lot 2 : balisage (AISM / IALA R1001, éd. 2.0) --- */
+/* rythmes : période en secondes, allumages [début, fin]. Q = 60/min, VQ = 120/min, éclat long = 2 s (R1001).
+   ill:1 = période ou durée non fixée par R1001, choisie pour l’animation (la carte fait foi). */
+const pbTr=(n,step,d,t0=0)=>[...Array(n)].map((_,i)=>[t0+i*step,t0+i*step+d]);
+const PBR={
+ Q:{per:1,on:pbTr(1,1,.3)},VQ:{per:.5,on:pbTr(1,.5,.15)},
+ Q3:{per:10,on:pbTr(3,1,.3)},VQ3:{per:5,on:pbTr(3,.5,.15)},
+ Q6:{per:15,on:[...pbTr(6,1,.3),[6,8]]},VQ6:{per:10,on:[...pbTr(6,.5,.15),[3,5]]},
+ Q9:{per:15,on:pbTr(9,1,.3)},VQ9:{per:10,on:pbTr(9,.5,.15)},
+ FL2:{per:5,on:pbTr(2,1.2,.4),ill:1},FL21:{per:9,on:[...pbTr(2,1,.4),[3,3.4]],ill:1},FLY:{per:4,on:[[0,.5]],ill:1},
+ FL1:{per:4,on:[[0,.5]],ill:1},ISO:{per:4,on:[[0,2]],ill:1},
+ WB:{per:3,on:[[0,1]]},WY:{per:3,on:[[1.5,2.5]]}};
+(function(){const pc=(t,p)=>+(t/p*100).toFixed(3)+'%';let css='';
+ for(const[k,r]of Object.entries(PBR)){let f='',end=0;r.on.forEach(([a,b])=>{if(a>end||(!end&&a>0))f+=`${pc(end,r.per)}{opacity:.06}`;f+=`${pc(a,r.per)}{opacity:1}`;end=b});
+  if(end<r.per)f+=`${pc(end,r.per)}{opacity:.06}100%{opacity:.06}`;
+  css+=`@keyframes pbk-${k}{${f}}.pbfl-${k}{animation:pbk-${k} ${r.per}s step-end infinite}`}
+ const s=document.createElement('style');s.id='pbRhythms';s.textContent=css;document.head.appendChild(s)})();
+/* la bouée paramétrée. shape : can, cone, pillar ; h : bandes de haut en bas ; v : bandes verticales ; top : voyant */
+function pbBuoy(x,y,o,s=1){
+ const sh=o.shape||'pillar',H=sh==='pillar'?66:52,W=sh==='pillar'?22:36;
+ const wAt=t=>sh==='cone'?4+(W-4)*t:W,yAt=t=>-H+H*t;
+ const slice=(t0,t1,c)=>`<path ${pbF(c)} d="M${-wAt(t0)/2} ${yAt(t0)}H${wAt(t0)/2}L${wAt(t1)/2} ${yAt(t1)}H${-wAt(t1)/2}Z"/>`;
+ let b='';
+ if(o.v)b=o.v.map((c,i)=>`<rect x="${-W/2+i*W/o.v.length}" y="${-H}" width="${W/o.v.length}" height="${H}" ${pbF(c)}/>`).join('');
+ else{let t=0;const tot=o.h.reduce((a,c)=>a+c[1],0);o.h.forEach(([c,n])=>{b+=slice(t,t+n/tot,c);t+=n/tot})}
+ const shade=`<path fill="#fff" opacity=".25" d="M${-wAt(0)/2} ${-H}l${wAt(0)*.28} 0L${-wAt(1)*.2} 0H${-wAt(1)/2}Z"/><path fill="none" class="pb-edge" d="M${-wAt(0)/2} ${-H}H${wAt(0)/2}L${wAt(1)/2} 0H${-wAt(1)/2}Z"/>`;
+ const t=o.top||[],cn=(cy,up)=>`<path ${pbF('k')} d="M-10 ${cy+(up?7:-7)}H10L0 ${cy+(up?-7:7)}Z"/>`,T=-H-6;
+ const top={can:()=>`<rect x="-8" y="${T-15}" width="16" height="15" ${pbF(t[1])}/>`,
+  cone:()=>`<path ${pbF(t[1])} d="M-10 ${T}H10L0 ${T-18}Z"/>`,
+  ball:()=>`<circle cx="0" cy="${T-10}" r="9" ${pbF(t[1])}/>`,
+  balls:()=>`<circle cx="0" cy="${T-7}" r="7" ${pbF('k')}/><circle cx="0" cy="${T-23}" r="7" ${pbF('k')}/>`,
+  n:()=>cn(T-7,1)+cn(T-23,1),s:()=>cn(T-7,0)+cn(T-23,0),e:()=>cn(T-7,0)+cn(T-23,1),w:()=>cn(T-7,1)+cn(T-23,0),
+  x:()=>`<path d="M-9 ${T-18}L9 ${T}M9 ${T-18}L-9 ${T}" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`,
+  cross:()=>`<path d="M0 ${T-22}V${T}M-10 ${T-11}H10" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`}[t[0]];
+ return`<g transform="translate(${x} ${y}) scale(${s})">${top?`<path class="pb-mast" d="M0 ${-H}V${-H-8}"/>`+top():''}${b}${shade}<ellipse cx="0" cy="1" rx="${W*.75}" ry="5" class="pb-ink"/></g>`}
+const pbLamp=(x,y,c,r)=>`<g class="pbfl-${r}" data-r="${r}"><circle cx="${x}" cy="${y}" r="20" fill="${PBC[c][0]}" opacity=".28" class="pc-h"/><circle cx="${x}" cy="${y}" r="9" ${pbF(c)}/>${pbL(x,y+5,c)}</g>`;
+function pbStrip(r,c,x,y,w,h=9){const R=PBR[r];return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#7d93a8" stroke-width=".7"/>`+R.on.map(([a,b])=>`<rect x="${x+a/R.per*w}" y="${y}" width="${Math.max(2,(b-a)/R.per*w)}" height="${h}" ${pbF(c)}/>`).join('')}
+/* jour à gauche, nuit à droite avec le feu au bon rythme */
+function pbMark(o){
+ const day=pbSea(146,0,160)+pbBuoy(80,146,o)+pbTx(8,16,X(PBT.day),'pbtx','start')+(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(128,100+i*20,c)).join('');
+ const L=o.wreck?pbLamp(226,62,'b','WB')+pbLamp(254,62,'y','WY'):pbLamp(240,62,o.lc,o.r);
+ const strip=o.wreck?pbStrip('WB','b',176,160,110,8)+PBR.WY.on.map(([a,b])=>`<rect x="${176+a/3*110}" y="160" width="${(b-a)/3*110}" height="8" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,176,160,110);
+ return pbSvg(day+pbSea(146,160,160,180,1)+`<g opacity=".28">${pbBuoy(240,146,o)}</g>`+pbTx(168,16,X(PBT.night),'pbtw','start')+L+strip+pbTx(312,169,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end'))}
+const pbRh=(t,r)=>()=>`<p class="pbrh"><b>${esc(t[0])}</b> : ${esc(X(t[1]))}</p>${r&&PBR[r].ill?`<p class="mut pbill">${esc(X(PBT.ill))}</p>`:''}`;
+const pbB=i=>['AISM R1001 éd. 2.0, '+i[0],'IALA R1001 Ed. 2.0, '+i[2],'IALA R1001 Ed. 2.0, '+i[1],'IALA R1001 Ed. 2.0, '+i[3],'IALA R1001 ed. 2.0, '+i[4]];
+const pbSLat=pbB(['marques latérales','lateral marks','laterale markering','Lateralzeichen','marcas laterales']),
+ pbSCar=pbB(['marques cardinales','cardinal marks','kardinale markering','Kardinalzeichen','marcas cardinales']),
+ pbSOth=(f,e,n,d,s)=>pbB([f,e,n,d,s]);
+const pbRegB=['Région B (Amériques, Japon, Corée, Philippines) : couleurs inversées, mêmes formes.','Regio B (Amerika, Japan, Korea, Filipijnen): kleuren omgekeerd, zelfde vormen.','Region B (Americas, Japan, Korea, Philippines): colours reversed, same shapes.','Region B (Amerika, Japan, Korea, Philippinen): Farben vertauscht, gleiche Formen.','Región B (América, Japón, Corea, Filipinas): colores invertidos, mismas formas.'];
+const pbBox=()=>`<p class="pbbox">${esc(X(pbRegB))}</p>`;
+/* les noms et descriptions existants (BUOYS) restent la référence : leurs titres français servent de clés de favoris */
+const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark(o),c:o.col},more);
+const pbLR={bab:{shape:'can',h:[['r',1]],top:['can','r'],lc:'r',r:'FL1',col:'r'},trib:{shape:'cone',h:[['g',1]],top:['cone','g'],lc:'g',r:'FL1',col:'g'},
+ pt:{shape:'can',h:[['r',1],['g',1],['r',1]],top:['can','r'],lc:'r',r:'FL21',col:'rg'},pb:{shape:'cone',h:[['g',1.4],['r',1],['g',1]],top:['cone','g'],lc:'g',r:'FL21',col:'gr'}};
+const pbCd={n:{h:[['k',1],['y',1]],top:['n'],lc:'w',r:'Q',col:'kyw'},e:{h:[['k',1],['y',1],['k',1]],top:['e'],lc:'w',r:'Q3',col:'kyw'},s:{h:[['y',1],['k',1]],top:['s'],lc:'w',r:'Q6',col:'ykw'},w:{h:[['y',1],['k',1],['y',1]],top:['w'],lc:'w',r:'Q9',col:'ykw'}};
+/* vue en plan d’un chenal, en venant du large (du bas vers le haut) */
+function pbChannel(){
+ const side=(x0,l,r,lab)=>`<path class="pb-line" stroke-dasharray="5 6" d="M${x0+l[0]} 20V150M${x0+l[1]} 20V150"/>`+[35,85,135].map(y=>pbBuoy(x0+l[0],y,{shape:r?'cone':'can',h:[[r?'g':'r',1]]},.34)+pbBuoy(x0+l[1],y,{shape:r?'can':'cone',h:[[r?'r':'g',1]]},.34)).join('');
+ return pbSvg(`<rect width="320" height="180" class="pb-sky"/>`+side(0,[55,165],false)+`<path class="pb-hull" d="M110 82C121 96 123 118 118 132H102C97 118 99 96 110 82Z"/><path class="pb-sail" d="M110 90Q94 110 108 128Z"/><path class="pb-line" d="M110 172V140M101 150l9 -11l9 11"/>`+[[55,'r'],[165,'g']].map(([x,c])=>pbL(x+22,90,c)).join('')+`<path class="pb-edge" d="M206 4V176"/>`+side(206,[24,90],true)+pbTx(263,174,'B','pbtx')+pbTx(14,174,'A','pbtx')+pbL(246,90,'g')+pbL(280,90,'r'))}
+function pbCompass(){
+ const at=[['n',160,62,'12'],['e',268,118,'3'],['s',160,176,'6'],['w',52,118,'9']];
+ return pbSvg(`<rect width="320" height="200" class="pb-sky"/><circle cx="160" cy="100" r="24" class="pb-panel"/><path class="pb-line" d="M149 89l22 22M171 89l-22 22"/>`+at.map(([k,x,y])=>pbBuoy(x,y,pbCd[k],.46)).join('')+[['12',126,26],['3',302,96],['6',126,152],['9',18,96]].map(([t,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="13"/>`+pbTx(x,y+5,t)).join('')+pbL(186,40,'y')+pbL(186,60,'k'),'320 200')}
+PB.buoy=[
+{id:'sec:buoy',q:0,t:['Sens du balisage (région A)','Betonningsrichting (regio A)','Direction of buoyage (region A)','Betonnungsrichtung (Region A)','Sentido del balizamiento (región A)'],svg:pbChannel,c:'rg',
+ p:[['En venant du large vers le port : rouge à bâbord (à gauche), vert à tribord (à droite).','Van zee naar de haven: rood aan bakboord (links), groen aan stuurboord (rechts).','Coming from seaward into harbour: red to port (left), green to starboard (right).','Von See in den Hafen: Rot an Backbord (links), Grün an Steuerbord (rechts).','Entrando desde la mar: rojo a babor (izquierda), verde a estribor (derecha).'],
+  ['Le sens conventionnel est celui de l’arrivée du large, ou celui fixé par l’autorité (en principe dans le sens des aiguilles d’une montre autour des terres). Il est indiqué sur les cartes et documents nautiques.','De conventionele richting is die van zee komend, of door de overheid vastgesteld (in principe met de klok mee rond landmassa’s). Ze staat op kaarten en in nautische documenten.','The conventional direction is that of approach from seaward, or set by the authority (in principle clockwise round land masses). It is shown on charts and nautical publications.','Die Richtung ist die von See kommend oder behördlich festgelegt (grundsätzlich im Uhrzeigersinn um Landmassen). Sie steht in Karten und nautischen Unterlagen.','El sentido convencional es el de llegada desde la mar, o el fijado por la autoridad (en principio, en sentido horario alrededor de las tierras). Figura en cartas y publicaciones.'],
+  BUOY_NOTE],html:pbBox,src:pbSLat},
+pbBu(0,pbLR.bab,{html:()=>pbRh(['R',['feu rouge, tout rythme sauf Fl(2+1). Exemple animé : un éclat.','rood licht, elk ritme behalve Fl(2+1). Voorbeeld: één flits.','red light, any rhythm except Fl(2+1). Example shown: single flash.','rotes Licht, jede Kennung außer Fl(2+1). Beispiel: ein Blitz.','luz roja, cualquier ritmo salvo Fl(2+1). Ejemplo: un destello.']],'FL1')()+pbBox(),src:pbSLat}),
+pbBu(1,pbLR.trib,{html:()=>pbRh(['G',['feu vert, tout rythme sauf Fl(2+1). Exemple animé : un éclat.','groen licht, elk ritme behalve Fl(2+1). Voorbeeld: één flits.','green light, any rhythm except Fl(2+1). Example shown: single flash.','grünes Licht, jede Kennung außer Fl(2+1). Beispiel: ein Blitz.','luz verde, cualquier ritmo salvo Fl(2+1). Ejemplo: un destello.']],'FL1')()+pbBox(),src:pbSLat}),
+pbBu(2,pbLR.pt,{html:()=>pbRh(['Fl(2+1) R',['deux éclats rouges puis un.','twee rode flitsen, dan één.','two red flashes, then one.','zwei rote Blitze, dann einer.','dos destellos rojos y luego uno.']],'FL21')()+pbBox(),src:pbSLat}),
+pbBu(3,pbLR.pb,{html:()=>pbRh(['Fl(2+1) G',['deux éclats verts puis un.','twee groene flitsen, dan één.','two green flashes, then one.','zwei grüne Blitze, dann einer.','dos destellos verdes y luego uno.']],'FL21')()+pbBox(),src:pbSLat}),
+{id:'buoy:card',q:0,t:['Les quatre cardinales','De vier kardinalen','The four cardinals','Die vier Kardinalzeichen','Las cuatro cardinales'],svg:pbCompass,c:'yk',
+ p:[['Passe du côté qui porte son nom : au nord de la cardinale Nord, etc.','Vaar aan de kant die de naam zegt: ten noorden van de noordtonne enz.','Pass on the side it is named for: north of the North mark, and so on.','Passiere auf der namengebenden Seite: nördlich der Nordtonne usw.','Pasa por el lado de su nombre: al norte de la cardinal Norte, etc.'],
+  ['Mémo horloge : E = 3 h (3 scintillements), S = 6 h (6 + un long), O = 9 h (9), N = 12 h (sans arrêt).','Klok-ezelsbrug: O = 3 uur (3 flikkeringen), Z = 6 uur (6 + lang), W = 9 uur (9), N = 12 uur (doorlopend).','Clock memory aid: E = 3 o’clock (3 flashes), S = 6 (6 + one long), W = 9 (9), N = 12 (non-stop).','Uhr-Merkhilfe: O = 3 Uhr (3 Funkel), S = 6 Uhr (6 + Blink), W = 9 Uhr (9), N = 12 Uhr (ununterbrochen).','Truco del reloj: E = las 3 (3 centelleos), S = las 6 (6 + uno largo), O = las 9 (9), N = las 12 (sin parar).'],
+  ['Les pointes des cônes montrent où est le noir.','De punten van de kegels wijzen naar het zwart.','The cone points show where the black is.','Die Kegelspitzen zeigen, wo das Schwarz ist.','Las puntas de los conos indican dónde está el negro.']],src:pbSCar},
+pbBu(4,pbCd.n,{html:pbRh(['Q / VQ',['scintillement continu, sans interruption.','doorlopend flikkeren, zonder pauze.','continuous quick flashing, no break.','ununterbrochenes Funkeln.','centelleo continuo, sin pausa.']],'Q'),src:pbSCar}),
+pbBu(6,pbCd.e,{html:pbRh(['Q(3) 10 s / VQ(3) 5 s',['3 scintillements puis noir : 3 h.','3 flikkeringen, dan donker: 3 uur.','3 quick flashes then dark: 3 o’clock.','3 Funkel, dann dunkel: 3 Uhr.','3 centelleos y oscuridad: las 3.']],'Q3'),src:pbSCar}),
+pbBu(5,pbCd.s,{html:pbRh(['Q(6)+LFl 15 s / VQ(6)+LFl 10 s',['6 scintillements puis un éclat long (2 s au moins) : 6 h.','6 flikkeringen en een lange flits (minstens 2 s): 6 uur.','6 quick flashes then a long flash (at least 2 s): 6 o’clock.','6 Funkel und ein Blink (mindestens 2 s): 6 Uhr.','6 centelleos y un destello largo (mínimo 2 s): las 6.']],'Q6'),src:pbSCar}),
+pbBu(7,pbCd.w,{html:pbRh(['Q(9) 15 s / VQ(9) 10 s',['9 scintillements puis noir : 9 h.','9 flikkeringen, dan donker: 9 uur.','9 quick flashes then dark: 9 o’clock.','9 Funkel, dann dunkel: 9 Uhr.','9 centelleos y oscuridad: las 9.']],'Q9'),src:pbSCar}),
+pbBu(8,{h:[['k',1],['r',1],['k',1]],top:['balls'],lc:'w',r:'FL2',col:'krw'},{html:pbRh(['Fl(2)',['groupes de deux éclats blancs : deux sphères, deux éclats.','groepen van twee witte flitsen: twee bollen, twee flitsen.','groups of two white flashes: two balls, two flashes.','Gruppen von zwei weißen Blitzen: zwei Bälle, zwei Blitze.','grupos de dos destellos blancos: dos esferas, dos destellos.']],'FL2'),src:pbSOth('danger isolé','isolated danger marks','geïsoleerd gevaar','Einzelgefahrenzeichen','marcas de peligro aislado')}),
+pbBu(9,{v:['r','w','r','w','r','w'],top:['ball','r'],lc:'w',r:'ISO',col:'rw'},{html:pbRh(['Iso / Oc / LFl 10 s / Mo(A)',['un seul de ces feux blancs : isophase (autant de lumière que de noir, animé), à occultations, un éclat long toutes les 10 s, ou la lettre A en morse (· —).','één van deze witte lichten: isofase (even lang licht als donker, getoond), onderbroken, één lange flits per 10 s, of morse A (· —).','one of these white lights: isophase (equal light and dark, shown), occulting, one long flash every 10 s, or Morse A (· —).','eines dieser weißen Feuer: Gleichtakt (gezeigt), unterbrochen, ein Blink alle 10 s oder Morse-A (· —).','una de estas luces blancas: isofase (igual luz que oscuridad, mostrada), de ocultaciones, un destello largo cada 10 s o la A en morse (· —).']],'ISO'),src:pbSOth('marques d’eaux saines','safe water marks','veilig-watermarkering','Mitte-Fahrwasser-Zeichen','marcas de aguas navegables')}),
+pbBu(10,{h:[['y',1]],top:['x'],lc:'y',r:'FLY',col:'y'},{html:pbRh(['Y',['feu jaune, avec un rythme non réservé aux feux blancs.','geel licht, met een ritme dat niet aan witte lichten is voorbehouden.','yellow light, with a rhythm not reserved for white lights.','gelbes Licht mit einer nicht den weißen Feuern vorbehaltenen Kennung.','luz amarilla, con un ritmo no reservado a las luces blancas.']],'FLY'),src:pbSOth('marques spéciales','special marks','bijzondere markering','Sonderzeichen','marcas especiales')}),
+pbBu(11,{v:['b','y','b','y','b','y'],top:['cross'],wreck:1,col:'by'},{p:[BUOYS[11][1],['Un danger nouveau peut aussi être signalé par une marque latérale, cardinale ou de danger isolé, parfois doublée.','Een nieuw gevaar kan ook met een laterale, kardinale of geïsoleerd-gevaarmarkering worden aangegeven, soms dubbel.','A new danger may also be marked with a lateral, cardinal or isolated danger mark, sometimes duplicated.','Eine neue Gefahr kann auch mit Lateral-, Kardinal- oder Einzelgefahrenzeichen bezeichnet sein, teils doppelt.','Un peligro nuevo también puede señalarse con marca lateral, cardinal o de peligro aislado, a veces duplicada.']],
+  html:pbRh(['Al.Bu Y',['bleu 1 s, noir 0,5 s, jaune 1 s, noir 0,5 s.','blauw 1 s, donker 0,5 s, geel 1 s, donker 0,5 s.','blue 1 s, dark 0.5 s, yellow 1 s, dark 0.5 s.','Blau 1 s, dunkel 0,5 s, Gelb 1 s, dunkel 0,5 s.','azul 1 s, oscuro 0,5 s, amarillo 1 s, oscuro 0,5 s.']]),src:pbSOth('marquage d’urgence des épaves','emergency wreck marking buoy','noodwrakton','Wrack-Notbezeichnungstonne','boya de emergencia para naufragios')})
+];
 /* @@PENSE-BETE-2-FIN */
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
@@ -20479,7 +20567,7 @@ function helpHtml(HT,RT){
   }else if(RT==='dis'){
     h=pbHtml('dis');
   }else if(RT==='buoy'){
-    h=sec2('Bouées et balises (IALA, région A)',BUOYS.map(([svg,n,d])=>`<div class="it">${svg}<div><b>${esc2(X(n))}</b><p>${esc2(X(d))}</p></div></div>`).join('')+`<p class="mut">${esc2(X(BUOY_NOTE))}</p>`);
+    h=pbHtml('buoy');
   }else if(RT==='light'){
     h=sec2('Feux et marques de jour (règles 20 à 31)',LIGHTS.map(([svg,n,d])=>`<div class="it">${svg}<div><b>${esc2(X(n))}</b><p>${esc2(X(d))}</p></div></div>`).join(''));
   }else if(RT==='snd'){
@@ -20526,8 +20614,7 @@ function hsDecorate(root,HT,RT,noStar){
   else if(PB[RT]){const l=all('.pbf[data-id]');set(l,i=>l[i].dataset.id)}
   else if(RT==='snd'){set(all('.card'),i=>'snd:'+(i?'fog':'man'));const p=root.querySelector('p.mut');if(p)p.dataset.fk='snd:legend'}
   else{set(all('.card'),()=>'sec:'+RT);
-    if(RT==='buoy')set(all('.it'),i=>'buoy:'+BUOYS[i][1][0]);
-    else if(RT==='light')set(all('.it'),i=>'light:'+LIGHTS[i][1][0]);
+    if(RT==='light')set(all('.it'),i=>'light:'+LIGHTS[i][1][0]);
     else if(RT==='flag')set(all('.fg'),i=>'flag:'+FLAGS[i][0]);
     else if(RT==='rule')set(all('.rl'),i=>'rule:'+RULES[i][0][0])}
   if(noStar)return;
@@ -20597,7 +20684,7 @@ function hsOpen(k){
   HTAB=u.tab;if(u.sub)RTAB=u.sub;HSOPEN=!!HQ;renderHelp();
   const el=[...$$('#helpBody [data-fk]')].find(e=>e.dataset.fk===k);if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;
-  if(el.classList.contains('pbf'))pbShow(el);
+  if(el.classList.contains('pbf'))pbShow(el,true);
   if(words.length)hsTextNodes(el).forEach(n=>{const p=n.parentElement;if(p.closest('svg,.hfav,.rdw'))return;
     if(el!==p.closest('[data-fk]'))return;
     if(!hsRanges(n.data,words).length)return;
