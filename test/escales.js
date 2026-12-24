@@ -3,14 +3,16 @@
    Hors ligne : toute requête non locale est abandonnée ; source « ydwg » sans réponse, données injectées à la main. */
 process.env.TZ = 'Europe/Brussels';
 const { chromium } = require('playwright'), path = require('path');
-const URL = 'file://' + path.join(__dirname, '..', 'www', 'index.html');
+/* page servie par interception à une adresse locale fictive (pas de file:// : Chrome y perd parfois le localStorage au rechargement) */
+const URL = 'http://norohe.test/index.html', WWW = path.join(__dirname, '..', 'www'), fs = require('fs');
+const serve = r => { const u = new globalThis.URL(r.request().url()), f = path.join(WWW, decodeURIComponent(u.pathname)); return u.hostname === 'norohe.test' && f.startsWith(WWW) && fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort(); };
 let ok = 0, ko = 0;
 const t = (c, m) => { if (c) ok++; else { ko++; console.log('ECHEC : ' + m); } };
 
 async function mk(b, lang, w, h) {
   const c = await b.newContext({ viewport: { width: w || 390, height: h || 844 }, serviceWorkers: 'block', timezoneId: 'Europe/Brussels', acceptDownloads: true });
   await c.addInitScript(l => { if (!localStorage.getItem('cfg')) { localStorage.setItem('cfg', JSON.stringify({ src: 'ydwg', ydHost: '127.0.0.1', ydPort: 9, lang: l })); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); } }, lang || 'fr');
-  await c.route(/^https?:/, r => r.abort());
+  await c.route(/^https?:/, serve);
   const p = await c.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.goto(URL); await p.waitForTimeout(1200);
@@ -84,7 +86,7 @@ const small = p => p.evaluate(() => [...document.querySelectorAll('#escBox butto
     t(ex.x && ex.p && ex.a, 'exports Excel et PDF ' + JSON.stringify(ex));
     await p.evaluate(() => go('set'));
     const dl = p.waitForEvent('download'); await p.evaluate(() => document.querySelector('#bExport').click());
-    const j = JSON.parse(require('fs').readFileSync(await (await dl).path(), 'utf8'));
+    const j = JSON.parse(fs.readFileSync(await (await dl).path(), 'utf8'));
     t(j.escales && j.escales.length === 2 && j.photos.some(x => x.entry === j.escales.find(e => e.type === 'port').id), 'sauvegarde : escales et photos');
     await p.evaluate(async () => { await renderStats(); go('stats'); }); await p.waitForTimeout(400);
     t(await p.locator('#escStats .escCnt [data-c=nights] b').count() === 1, 'compteurs dans les statistiques');
