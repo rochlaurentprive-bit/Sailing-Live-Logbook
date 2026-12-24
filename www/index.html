@@ -2175,6 +2175,13 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 /* @@/SETMENU */
 /* 40.2-q : sur téléphone, les cartes de veille au mouillage gardent toute leur hauteur et toute la largeur (la première était écrasée à un trait) ; l'écran défile */
 @media (max-width:599px){.lk-relief #v-live .dialbox>#ancStLive{max-height:none;min-height:max-content;flex-direction:row!important;flex-wrap:wrap;align-content:flex-start;gap:1px 10px!important;font-size:12.5px!important;line-height:1.3}.lk-relief #v-live .dialbox>#ancAsk:not([hidden]){min-height:max-content}}
+#mbtBox{margin:8px 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+#mbtBox>label:first-child{margin-top:0;color:var(--tx);font-weight:600}
+#mbtBox .b{min-height:44px;margin-top:8px;width:auto}
+.mbtRow{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;overflow-wrap:anywhere}
+.mbtRow .ckrow{display:flex;gap:8px;align-items:center;margin:0;color:var(--tx);min-height:44px}
+.mbtWarn{color:var(--warn);font-size:12px;margin-top:2px}
+#mbtPi .b{display:block;text-align:left;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2571,6 +2578,12 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
   <details class="sg" data-g="map"><summary>Carte</summary><div class="sgb">
     <label>Fond de carte</label>
     <select id="mapBase"><option value="osm">OpenStreetMap</option><option value="none">Aucun fond (hors ligne)</option></select>
+    <div id="mbtBox"><label>Mes cartes (fichiers MBTiles)</label>
+      <div class="mut">L'application ne fournit pas ces cartes : tu télécharges toi-même un fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.</div>
+      <button type="button" class="b sec" id="mbtAdd">Ajouter un fichier</button><input type="file" id="mbtFile" class="hide">
+      <div class="mut" id="mbtMsg" role="status" aria-live="polite"></div>
+      <div id="mbtPi"></div><div id="mbtList"></div>
+      <div id="mbtModeRow" class="hide"><label for="mbtMode">Affichage de mes cartes</label><select id="mbtMode"><option value="over">Par-dessus OpenStreetMap quand il y a Internet</option><option value="replace">À la place d'OpenStreetMap dans la zone couverte</option></select></div></div>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapSea" checked style="width:auto"> Balises et feux marins (OpenSeaMap)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapDepth" style="width:auto"> Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur</label>
     <label>Cartes marines officielles (gratuites, indicatives)</label>
@@ -3713,6 +3726,36 @@ Réduire le panneau météo|Weerpaneel inklappen|Collapse the weather panel|Wett
 Déplier le panneau météo|Weerpaneel uitklappen|Expand the weather panel|Wetterfeld aufklappen|Desplegar el panel del tiempo
 Réduire la relecture|Terugspelen inklappen|Collapse the replay panel|Wiedergabe einklappen|Plegar la reproducción
 Déplier la relecture|Terugspelen uitklappen|Expand the replay panel|Wiedergabe aufklappen|Desplegar la reproducción
+Mes cartes (fichiers MBTiles)|Mijn kaarten (MBTiles-bestanden)|My charts (MBTiles files)|Meine Karten (MBTiles-Dateien)|Mis mapas (archivos MBTiles)
+L'application ne fournit pas ces cartes : tu télécharges toi-même un fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.|De app levert deze kaarten niet: je downloadt zelf een MBTiles-bestand met afbeeldingen (PNG, JPEG of WebP). Een oude kaart is geen bijgewerkte kaart. De afbeeldingen dienen als achtergrond: de routering leest er geen land of diepten uit.|The app does not provide these charts: you download an image MBTiles file yourself (PNG, JPEG or WebP). An old chart is not an up-to-date chart. The images are only a background: routing reads neither land nor depths from them.|Die App liefert diese Karten nicht: Du lädst selbst eine MBTiles-Bilddatei herunter (PNG, JPEG oder WebP). Eine alte Karte ist keine aktuelle Karte. Die Bilder dienen nur als Hintergrund: Das Routing liest daraus weder Land noch Tiefen.|La aplicación no proporciona estos mapas: descargas tú mismo un archivo MBTiles de imágenes (PNG, JPEG o WebP). Un mapa antiguo no es un mapa actualizado. Las imágenes solo sirven de fondo: el cálculo de rutas no lee en ellas ni la tierra ni las profundidades.
+Ajouter un fichier|Bestand toevoegen|Add a file|Datei hinzufügen|Añadir un archivo
+Affichage de mes cartes|Weergave van mijn kaarten|How my charts are shown|Anzeige meiner Karten|Cómo se muestran mis mapas
+Par-dessus OpenStreetMap quand il y a Internet|Over OpenStreetMap wanneer er internet is|On top of OpenStreetMap when online|Über OpenStreetMap, wenn Internet da ist|Sobre OpenStreetMap cuando hay Internet
+À la place d'OpenStreetMap dans la zone couverte|In plaats van OpenStreetMap in het gedekte gebied|Instead of OpenStreetMap in the covered area|Anstelle von OpenStreetMap im abgedeckten Gebiet|En lugar de OpenStreetMap en la zona cubierta
+Aucune carte ajoutée.|Geen kaart toegevoegd.|No chart added.|Keine Karte hinzugefügt.|Ningún mapa añadido.
+Carte ajoutée.|Kaart toegevoegd.|Chart added.|Karte hinzugefügt.|Mapa añadido.
+Lecture du fichier…|Bestand lezen…|Reading the file…|Datei wird gelesen…|Leyendo el archivo…
+Fichier refusé :|Bestand geweigerd:|File refused:|Datei abgelehnt:|Archivo rechazado:
+Afficher sur la carte|Op de kaart tonen|Show on the map|Auf der Karte anzeigen|Mostrar en el mapa
+Voir sur la carte|Bekijk op de kaart|View on the map|Auf der Karte ansehen|Ver en el mapa
+Autoriser à nouveau|Opnieuw toestaan|Allow again|Erneut erlauben|Permitir de nuevo
+zone non indiquée|gebied niet vermeld|area not stated|Gebiet nicht angegeben|zona no indicada
+Retirer cette carte de l’appli ? Le fichier d’origine n’est pas effacé.|Deze kaart uit de app verwijderen? Het originele bestand wordt niet gewist.|Remove this chart from the app? The original file is not deleted.|Diese Karte aus der App entfernen? Die Originaldatei wird nicht gelöscht.|¿Quitar este mapa de la aplicación? El archivo original no se borra.
+Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.|Deze browser bewaart zo'n groot bestand niet: voeg het opnieuw toe.|This browser does not keep such a large file: add it again.|Dieser Browser behält eine so große Datei nicht: Füge sie erneut hinzu.|Este navegador no conserva un archivo tan grande: añádelo de nuevo.
+Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.|Blijft tot je de app sluit: deze browser bewaart zo'n groot bestand niet.|Kept until the app is closed: this browser does not keep such a large file.|Bleibt bis zum Schließen der App: Dieser Browser behält eine so große Datei nicht.|Disponible hasta cerrar la aplicación: este navegador no conserva un archivo tan grande.
+fichier à rouvrir|bestand opnieuw openen|the file must be opened again|Datei erneut öffnen|hay que volver a abrir el archivo
+lecture impossible|kan niet worden gelezen|cannot be read|kann nicht gelesen werden|no se puede leer
+lecture incomplète|onvolledig gelezen|incomplete read|unvollständig gelesen|lectura incompleta
+fichier tronqué ou abîmé|bestand afgebroken of beschadigd|file truncated or damaged|Datei abgeschnitten oder beschädigt|archivo truncado o dañado
+fichier abîmé|bestand beschadigd|file damaged|Datei beschädigt|archivo dañado
+ce fichier n’est pas une base MBTiles (SQLite)|dit bestand is geen MBTiles-database (SQLite)|this file is not an MBTiles database (SQLite)|diese Datei ist keine MBTiles-Datenbank (SQLite)|este archivo no es una base MBTiles (SQLite)
+ce fichier n’est pas une carte MBTiles|dit bestand is geen MBTiles-kaart|this file is not an MBTiles chart|diese Datei ist keine MBTiles-Karte|este archivo no es un mapa MBTiles
+carte vectorielle (pbf) : non prise en charge. Il faut un fichier MBTiles « image » (PNG, JPEG ou WebP)|vectorkaart (pbf): niet ondersteund. Er is een MBTiles-bestand met afbeeldingen nodig (PNG, JPEG of WebP)|vector map (pbf): not supported. An image MBTiles file is needed (PNG, JPEG or WebP)|Vektorkarte (pbf): wird nicht unterstützt. Nötig ist eine MBTiles-Bilddatei (PNG, JPEG oder WebP)|mapa vectorial (pbf): no compatible. Se necesita un archivo MBTiles de imágenes (PNG, JPEG o WebP)
+structure de fichier non reconnue|onbekende bestandsstructuur|unrecognised file structure|unbekannte Dateistruktur|estructura de archivo no reconocida
+fichier sans index utilisable|bestand zonder bruikbare index|file without a usable index|Datei ohne nutzbaren Index|archivo sin índice utilizable
+aucune tuile dans ce fichier|geen tegels in dit bestand|no tiles in this file|keine Kacheln in dieser Datei|no hay teselas en este archivo
+niveaux de zoom inconnus : métadonnées « minzoom » et « maxzoom » absentes|onbekende zoomniveaus: metagegevens "minzoom" en "maxzoom" ontbreken|unknown zoom levels: "minzoom" and "maxzoom" metadata missing|unbekannte Zoomstufen: Metadaten „minzoom“ und „maxzoom“ fehlen|niveles de zoom desconocidos: faltan los metadatos «minzoom» y «maxzoom»
+encodage de texte non pris en charge|niet-ondersteunde tekstcodering|unsupported text encoding|Textkodierung nicht unterstützt|codificación de texto no compatible
 AIS {1} : passage à {2} NM dans {3} min|AIS {1}: passage op {2} NM over {3} min|AIS {1}: passes at {2} NM in {3} min|AIS {1}: Passage in {2} NM in {3} Min.|AIS {1}: paso a {2} NM en {3} min
 AIS {1} à {2} NM|AIS {1} op {2} NM|AIS {1} at {2} NM|AIS {1} in {2} NM|AIS {1} a {2} NM
 AIS {1} : plus de signal depuis {2} min|AIS {1}: al {2} min geen signaal|AIS {1}: no signal for {2} min|AIS {1}: seit {2} Min. kein Signal|AIS {1}: sin señal desde hace {2} min
@@ -9931,6 +9974,289 @@ setInterval(()=>{m3dFrame();if(M3D&&$('#v-map').classList.contains('on'))schedul
 const tileCache={}; let tileErr=0, drawQ=0;
 const wmsT=(b,l,z,x,y)=>{const W=40075016.6856,t=W/Math.pow(2,z),x0=-W/2+x*t,y1=W/2-y*t;return`${b}?service=WMS&version=1.3.0&request=GetMap&layers=${l}&styles=&format=image/png&transparent=true&crs=EPSG:3857&width=256&height=256&bbox=${x0},${y1-t},${x0+t},${y1}`};
 const encL=()=>{const v=($('#mapEnc')||{}).value;return v?'enc_'+v:''};
+/* ---------- Mes cartes : fichiers MBTiles fournis par l'utilisateur ----------
+   Un fichier MBTiles est une base SQLite souvent de plusieurs Go : on ne la charge jamais en mémoire.
+   Un petit lecteur SQLite (lecture seule, arbres B) ne demande que les blocs utiles à une « source »
+   {size, read(position, longueur)} propre à chaque plateforme : fichier du navigateur, plugin Android, Electron, serveur du Pi. */
+const SQLR=(()=>{
+  const BL=65536,td=new TextDecoder(),te=new TextEncoder();
+  const u16=(b,o)=>b[o]<<8|b[o+1],u32=(b,o)=>((b[o]<<24)>>>0)+(b[o+1]<<16|b[o+2]<<8|b[o+3]);
+  const vint=(b,o)=>{let v=0;for(let i=0;i<8;i++){const c=b[o+i];v=v*128+(c&127);if(c<128)return[v,i+1]}return[v*256+b[o+8],9]};
+  const bytesCmp=(a,b)=>{const n=Math.min(a.length,b.length);for(let i=0;i<n;i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length};
+  const rank=v=>v==null?0:typeof v==='number'?1:typeof v==='string'?2:3;
+  const cmp=(a,b)=>{const r=rank(a)-rank(b);if(r)return r;if(a==null)return 0;if(typeof a==='number')return a-b;return bytesCmp(typeof a==='string'?te.encode(a):a,typeof b==='string'?te.encode(b):b)};
+  const cmpKey=(rec,key)=>{for(let i=0;i<key.length;i++){const c=cmp(rec[i],key[i]);if(c)return c}return 0};
+  function record(p,max){   // max : nombre de colonnes voulues
+    let[hs,n]=vint(p,0),o=hs,h=n;const out=[];
+    while(h<hs&&out.length<(max||1e9)){const[t,m]=vint(p,h);h+=m;
+      if(t===0)out.push(null);else if(t===8)out.push(0);else if(t===9)out.push(1);
+      else if(t<=6){const l=[0,1,2,3,4,6,8][t];let v=p[o]>127?-1:0;for(let i=0;i<l;i++)v=v*256+p[o+i];o+=l;out.push(v)}
+      else if(t===7){out.push(new DataView(p.buffer,p.byteOffset+o,8).getFloat64(0));o+=8}
+      else{const l=(t-12-(t&1))/2,s=p.subarray(o,o+l);o+=l;out.push(t&1?td.decode(s):s)}}
+    return out}
+  /* ----- schéma : noms de colonnes d'après le SQL ----- */
+  const unq=s=>s.replace(/^["'`\[]|["'`\]]$/g,'').toLowerCase();
+  const parts=sql=>{const s=String(sql).replace(/--[^\n]*|\/\*[\s\S]*?\*\//g,' '),a=s.indexOf('('),out=[];let d=0,cur='';
+    for(let i=a+1;i<s.length;i++){const c=s[i];if(c==='(')d++;if(c===')'){if(!d)break;d--}if(c===','&&!d){out.push(cur.trim());cur=''}else cur+=c}
+    out.push(cur.trim());return{list:out,tail:s.slice(a)}};
+  const colList=s=>{const m=s.match(/\(([^()]*)\)/);return m?m[1].split(',').map(x=>unq(x.trim().split(/\s+/)[0])):[]};
+  function tableInfo(sql){
+    const{list,tail}=parts(sql),cols=[],keys=[];let rowid=null,pk=null;
+    for(const d of list){
+      if(/^(constraint\s+\S+\s+)?(primary\s+key|unique)\b/i.test(d)){const c=colList(d);keys.push({c,pk:/primary\s+key/i.test(d)});continue}
+      if(/^(constraint|check|foreign)\b/i.test(d))continue;
+      const name=unq(d.split(/[\s(]+/)[0]);cols.push({name,type:(d.split(/\s+/)[1]||'').toUpperCase()});
+      if(/\bprimary\s+key\b/i.test(d))keys.push({c:[name],pk:true});else if(/\bunique\b/i.test(d))keys.push({c:[name],pk:false});
+    }
+    const without=/\)\s*without\s+rowid/i.test(tail);
+    const p=keys.find(k=>k.pk);if(p){pk=p.c;if(!without&&p.c.length===1&&(cols.find(c=>c.name===p.c[0])||{}).type==='INTEGER')rowid=p.c[0]}
+    let names=cols.map(c=>c.name);if(without&&pk)names=pk.concat(names.filter(n=>!pk.includes(n)));
+    const auto=keys.filter(k=>!(without&&k.pk)&&!(k.pk&&rowid)).map(k=>k.c);
+    return{cols:names,rowid,pk,without,auto}}
+
+  async function open(source){
+    const cache=new Map(),stats={reads:0,bytes:0};
+    const block=i=>{let p=cache.get(i);
+      if(p){cache.delete(i);cache.set(i,p);return p}
+      const off=i*BL,len=Math.min(BL,source.size-off);
+      p=Promise.resolve(source.read(off,len)).then(b=>{if(b.length!==len)throw new Error('lecture incomplète');stats.reads++;stats.bytes+=len;return b});
+      p.catch(()=>cache.delete(i));cache.set(i,p);if(cache.size>96)cache.delete(cache.keys().next().value);return p};
+    async function bytes(off,len){
+      if(off<0||off+len>source.size)throw new Error('fichier tronqué ou abîmé');
+      const out=new Uint8Array(len);let n=0;
+      while(n<len){const i=Math.floor((off+n)/BL),b=await block(i),s=off+n-i*BL,l=Math.min(len-n,b.length-s);out.set(b.subarray(s,s+l),n);n+=l}
+      return out}
+    const h=await bytes(0,100);
+    if(td.decode(h.subarray(0,15))!=='SQLite format 3')throw new Error('ce fichier n’est pas une base MBTiles (SQLite)');
+    const PS=u16(h,16)===1?65536:u16(h,16),U=PS-h[20];
+    if(u32(h,56)>1)throw new Error('encodage de texte non pris en charge');
+    const page=async n=>{const d=await bytes((n-1)*PS,PS),base=n===1?100:0,type=d[base],leaf=type===10||type===13,nc=u16(d,base+3);
+      return{d,type,leaf,nc,ptr:i=>u16(d,base+(leaf?8:12)+2*i),right:leaf?0:u32(d,base+8)}};
+    /* charge utile d'une cellule (avec débordement) ; want = nombre d'octets utiles au début */
+    async function payload(d,o,P,isIndex,want){
+      const X=isIndex?Math.floor((U-12)*64/255)-23:U-35;let local=P;
+      if(P>X){const M=Math.floor((U-12)*32/255)-23,K=M+(P-M)%(U-4);local=K<=X?K:M}
+      if(P>source.size)throw new Error('fichier abîmé');
+      if(local===P||(want&&want<=local))return d.subarray(o,o+local);
+      const out=new Uint8Array(P);out.set(d.subarray(o,o+local));let n=local,next=u32(d,o+local),guard=0;
+      while(n<P){if(!next||guard++>100000)throw new Error('fichier abîmé');const l=Math.min(U-4,P-n),pg=await bytes((next-1)*PS,4+l);next=u32(pg,0);out.set(pg.subarray(4),n);n+=l}
+      return out}
+    async function cell(pg,i,max,want){   // cellule i : {child, rowid, rec}
+      const d=pg.d;let o=pg.ptr(i),child=0,rowid=null;
+      if(!pg.leaf){child=u32(d,o);o+=4}
+      if(pg.type===5){rowid=vint(d,o)[0];return{child,rowid}}
+      const[P,n]=vint(d,o);o+=n;
+      if(pg.type===13){const[r,m]=vint(d,o);o+=m;rowid=r}
+      return{child,rowid,rec:max===0?null:record(await payload(d,o,P,pg.type!==13,want),max)}}
+    async function byRowid(root,id){
+      for(let n=root,depth=0;depth<40;depth++){
+        const pg=await page(n);let lo=0,hi=pg.nc;
+        while(lo<hi){const m=(lo+hi)>>1,c=await cell(pg,m,0);if(c.rowid<id)lo=m+1;else hi=m}
+        if(pg.leaf){if(lo>=pg.nc)return null;const c=await cell(pg,lo);return c.rowid===id?c.rec:null}
+        n=lo<pg.nc?(await cell(pg,lo,0)).child:pg.right}
+      return null}
+    async function byKey(root,key){   // index (ou table WITHOUT ROWID) : première entrée dont le début vaut key
+      for(let n=root,depth=0;depth<40;depth++){
+        const pg=await page(n);let lo=0,hi=pg.nc;
+        while(lo<hi){const m=(lo+hi)>>1,c=await cell(pg,m,key.length,600),r=cmpKey(c.rec,key);
+          if(!r)return(await cell(pg,m)).rec;if(r<0)lo=m+1;else hi=m}
+        if(pg.leaf)return null;
+        n=lo<pg.nc?(await cell(pg,lo,0)).child:pg.right}
+      return null}
+    async function scan(root,fn,max,want,depth=0){
+      if(depth>40)throw new Error('fichier abîmé');const pg=await page(root);
+      for(let i=0;i<pg.nc;i++){const c=await cell(pg,i,pg.type===5?0:max,want);
+        if(!pg.leaf)await scan(c.child,fn,max,want,depth+1);
+        if(pg.type!==5)fn(c.rec,c.rowid)}
+      if(!pg.leaf)await scan(pg.right,fn,max,want,depth+1)}
+    async function edge(root,last){   // première ou dernière entrée d'un index
+      for(let n=root,depth=0;depth<40;depth++){const pg=await page(n);if(!pg.nc)return null;
+        if(pg.leaf)return(await cell(pg,last?pg.nc-1:0,3,600)).rec;n=last?pg.right:(await cell(pg,0,0)).child}
+      return null}
+    const master=[];await scan(1,r=>master.push({type:r[0],name:String(r[1]).toLowerCase(),tbl:String(r[2]).toLowerCase(),root:r[3],sql:r[4]}));
+    const table=name=>{const m=master.find(x=>x.type==='table'&&x.name===name);return m?{name,root:m.root,...tableInfo(m.sql)}:null};
+    const colsOf=(t,rec,rowid)=>{const o={};t.cols.forEach((c,i)=>o[c]=c===t.rowid?rowid:rec[i]);return o};
+    /* recherche d'une ligne par ses colonnes clés ; sans index, un seul parcours construit la table des positions */
+    function finder(t,want){
+      const same=c=>c.length>=want.length&&want.every(w=>c.slice(0,want.length).includes(w));
+      if(t.without&&t.pk&&same(t.pk)){const get=async key=>{const r=await byKey(t.root,t.pk.slice(0,want.length).map(c=>key[want.indexOf(c)]));return r&&colsOf(t,r)};return{get,root:t.root,order:t.pk}}
+      const idx=master.filter(x=>x.type==='index'&&x.tbl===t.name).map(x=>{const m=/_(\d+)$/.exec(x.name);
+        return{root:x.root,cols:x.sql?colList(x.sql.slice(x.sql.indexOf('(',x.sql.toLowerCase().indexOf(' on ')))):t.auto[(m?+m[1]:1)-1]||[],partial:/\)\s*where\b/i.test(x.sql||'')}}).find(x=>!x.partial&&same(x.cols));
+      if(idx&&!t.without){const order=idx.cols.slice(0,want.length);
+        return{root:idx.root,order:idx.cols,get:async key=>{const e=await byKey(idx.root,order.map(c=>key[want.indexOf(c)]));if(!e)return null;const id=e[idx.cols.length],r=await byRowid(t.root,id);return r&&colsOf(t,r,id)}}}
+      if(t.without)throw new Error('fichier sans index utilisable');
+      let map=null;const n=Math.max(...want.map(w=>t.cols.indexOf(w)))+1;
+      const early=t.cols.indexOf('tile_data'),head=early<0||early>=n?600:0;   // inutile de lire les images pour repérer les lignes
+      const build=()=>map||(map=(async()=>{const m=new Map();await scan(t.root,(r,id)=>{const o=colsOf(t,r,id);m.set(want.map(w=>o[w]).join('/'),id)},n,head);return m})());
+      return{root:0,order:null,build,get:async key=>{const id=(await build()).get(key.join('/'));if(id==null)return null;const r=await byRowid(t.root,id);return r&&colsOf(t,r,id)}}}
+    return{master,table,finder,scan,edge,colsOf,stats,pageSize:PS}}
+  return{open,tableInfo}
+})();
+
+/* un fichier MBTiles ouvert : métadonnées et tuiles */
+async function mbtOpen(source){
+  const db_=await SQLR.open(source),need=(t,c)=>c.every(x=>t.cols.includes(x));
+  const meta={},mt=db_.table('metadata');
+  if(mt)await db_.scan(mt.root,(r,id)=>{const o=db_.colsOf(mt,r,id);if(o.name!=null)meta[String(o.name).toLowerCase()]=String(o.value??'')});
+  else{const v=db_.master.find(x=>x.name==='metadata');if(!v)throw new Error('ce fichier n’est pas une carte MBTiles')}
+  const vector=()=>new Error('carte vectorielle (pbf) : non prise en charge. Il faut un fichier MBTiles « image » (PNG, JPEG ou WebP)');
+  if(/^(pbf|mvt)$/i.test(meta.format||''))throw vector();
+  const Z=['zoom_level','tile_column','tile_row'];
+  let find,get,first;const t=db_.table('tiles');
+  if(t){if(!need(t,[...Z,'tile_data']))throw new Error('structure de fichier non reconnue');
+    find=db_.finder(t,Z);get=async(z,x,r)=>{const o=await find.get([z,x,r]);return o&&o.tile_data};
+    first=async()=>{let d=null;const pg=async(n,k=0)=>{if(d||k>40)return;try{await db_.scan(n,(rec,id)=>{const o=db_.colsOf(t,rec,id);d=o.tile_data;throw 0})}catch(e){if(e!==0)throw e}};await pg(t.root);return d}}
+  else{const m=db_.table('map'),im=db_.table('images');
+    if(!m||!im||!need(m,[...Z,'tile_id'])||!need(im,['tile_id','tile_data']))throw new Error('structure de fichier non reconnue');
+    find=db_.finder(m,Z);const fi=db_.finder(im,['tile_id']);
+    get=async(z,x,r)=>{const o=await find.get([z,x,r]);if(!o||o.tile_id==null)return null;const i=await fi.get([o.tile_id]);return i&&i.tile_data};
+    first=async()=>{let d=null;try{await db_.scan(im.root,(rec,id)=>{d=db_.colsOf(im,rec,id).tile_data;throw 0})}catch(e){if(e!==0)throw e}return d}}
+  const head=await first();
+  if(!head||!head.length)throw new Error('aucune tuile dans ce fichier');
+  const kind=b=>b[0]===0x89&&b[1]===0x50?'image/png':b[0]===0xff&&b[1]===0xd8?'image/jpeg':b[0]===0x52&&b[1]===0x49&&b[8]===0x57?'image/webp':b[0]===0x47&&b[1]===0x49?'image/gif':null;
+  if(!kind(head))throw vector();
+  let minz=parseInt(meta.minzoom,10),maxz=parseInt(meta.maxzoom,10);
+  if(!Number.isFinite(minz)||!Number.isFinite(maxz)){
+    const zs=[];
+    if(find.order&&find.order[0]==='zoom_level'){const a=await db_.edge(find.root,false),b=await db_.edge(find.root,true);if(a&&b)zs.push(a[0],b[0])}
+    else if(find.build)for(const k of(await find.build()).keys())zs.push(+k.split('/')[0]);
+    if(!zs.length)throw new Error('niveaux de zoom inconnus : métadonnées « minzoom » et « maxzoom » absentes');
+    let lo=99,hi=0;for(const v of zs){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    if(!Number.isFinite(minz))minz=lo;if(!Number.isFinite(maxz))maxz=hi}
+  const b=String(meta.bounds||'').split(',').map(Number),bounds=b.length===4&&b.every(Number.isFinite)&&b[0]<b[2]&&b[1]<b[3]?b:null;
+  const xyz=String(meta.scheme||'').toLowerCase()==='xyz';
+  const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&copy;/gi,'©').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim().slice(0,200);
+  return{name:plain(meta.name),attribution:plain(meta.attribution),bounds,minz,maxz,size:source.size,stats:db_.stats,
+    /* x, y au découpage habituel du web (y vers le sud) ; MBTiles compte les lignes depuis le sud (TMS) */
+    async tile(z,x,y){const d=await get(z,x,xyz?y:2**z-1-y);if(!d||!d.length)return null;const type=kind(d);return type?new Blob([d],{type}):null}}
+}
+
+/* ----- liste des cartes de l'utilisateur, accès au fichier selon la plateforme, dessin ----- */
+const MBT=(()=>{
+  let list=[];try{list=JSON.parse(localStorage.getItem('mbtiles')||'[]')}catch(e){}
+  const open=new Map(),tiles=new Map(),files=new Map(),busy=new Set();
+  const save=()=>{try{localStorage.setItem('mbtiles',JSON.stringify(list))}catch(e){}};
+  const mode=()=>localStorage.getItem('mbtMode')==='replace'?'replace':'over';
+  /* fichiers gardés par le navigateur (poignée Chrome, ou copie si le fichier est petit) : base à part, hors synchro */
+  const COPY_MAX=300*1048576;
+  const idb=(m,f)=>new Promise((ok,ko)=>{const r=indexedDB.open('carnet-mbt',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>ko(r.error);
+    r.onsuccess=()=>{const d=r.result,tx=d.transaction('f',m),q=f(tx.objectStore('f'));tx.oncomplete=()=>{d.close();ok(q&&q.result)};tx.onerror=tx.onabort=()=>{d.close();ko(tx.error)}}});
+  const fileSource=f=>({size:f.size,read:async(o,l)=>new Uint8Array(await f.slice(o,o+l).arrayBuffer())});
+  const bl=()=>{const H=window.Capacitor&&window.Capacitor.PluginHeaders;const h=Array.isArray(H)&&H.find(x=>x.name==='BoatLink');return h&&(h.methods||[]).some(m=>m.name==='mbtRead')?plug('BoatLink'):null};
+  const el=()=>window.carnetMac&&window.carnetMac.mbt;
+  const b64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+  async function sourceOf(e){
+    if(files.has(e.key))return fileSource(files.get(e.key));
+    if(e.kind==='android'){const p=bl();if(!p)return null;const s=await p.mbtStat({id:e.id});return{size:s.size,read:async(o,l)=>b64((await p.mbtRead({id:e.id,offset:o,length:l})).data)}}
+    if(e.kind==='desktop'){const p=el();if(!p)return null;const s=await p.stat(e.id);return{size:s.size,read:async(o,l)=>new Uint8Array(await p.read(e.id,o,l))}}
+    if(e.kind==='pi'){if(!window.PIBOX)return null;const url=PIBOX.base+'/mbtiles/'+encodeURIComponent(e.id);
+      return{size:e.size,read:async(o,l)=>{const r=await fetch(url,{headers:{Range:'bytes='+o+'-'+(o+l-1)},cache:'no-store'});if(r.status!==206)throw new Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}}}
+    if(e.kind==='copy'){const f=await idb('readonly',s=>s.get(e.key));return f?fileSource(f):null}
+    if(e.kind==='handle'){const h=await idb('readonly',s=>s.get(e.key));if(!h||await h.queryPermission({mode:'read'})!=='granted')return null;const f=await h.getFile();files.set(e.key,f);return fileSource(f)}
+    return null}
+  function ready(e){
+    let o=open.get(e.key);if(o)return o;
+    o={map:null,err:'',p:null};open.set(e.key,o);
+    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(s)})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
+    return o}
+  const forget=key=>{open.delete(key);for(const k of tiles.keys())if(k.startsWith(key+'/'))tiles.delete(k)};
+  async function add(source,entry,keep){
+    const map=await mbtOpen(source);   // refus (vectoriel, fichier abîmé…) avant d'enregistrer quoi que ce soit
+    const same=list.find(x=>x.name===(map.name||entry.file)&&x.size===map.size);
+    if(same)await remove(same.key,true,entry.id);
+    const e={key:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...entry,name:map.name||entry.file,size:map.size,bounds:map.bounds,minz:map.minz,maxz:map.maxz,attribution:map.attribution,visible:true};
+    if(keep)await keep(e);
+    list.push(e);save();open.set(e.key,{map,err:'',p:Promise.resolve()});ui();scheduleDraw();return e}
+  async function addFile(f,handle){
+    const s=fileSource(f);
+    return add(s,{kind:'session',file:f.name},async e=>{files.set(e.key,f);
+      try{if(handle){await idb('readwrite',st=>st.put(handle,e.key));e.kind='handle'}else if(f.size<=COPY_MAX){await idb('readwrite',st=>st.put(f,e.key));e.kind='copy'}}catch(x){e.kind='session'}})}
+  async function remove(key,quiet,keepId){
+    const e=list.find(x=>x.key===key);if(!e)return;list=list.filter(x=>x!==e);save();forget(key);files.delete(key);
+    try{await idb('readwrite',s=>s.delete(key))}catch(x){}
+    if(e.id!==keepId&&!list.some(x=>x.id===e.id)){try{if(e.kind==='android')await bl()?.mbtRelease({id:e.id});if(e.kind==='desktop')await el()?.release(e.id)}catch(x){}}
+    if(!quiet){ui();scheduleDraw()}}
+  /* choix d'un fichier avec le sélecteur du système */
+  async function pick(){
+    try{
+      const a=bl(),d=el();
+      if(a){const r=await a.mbtPick();if(!r||!r.id)return;const s=await sourceOf({key:'',kind:'android',id:r.id});msg('Lecture du fichier…');await add(s,{kind:'android',id:r.id,file:r.name}).catch(async x=>{if(!list.some(y=>y.id===r.id))await a.mbtRelease({id:r.id});throw x})}
+      else if(d){const r=await d.pick();if(!r||!r.id)return;const s=await sourceOf({key:'',kind:'desktop',id:r.id});msg('Lecture du fichier…');await add(s,{kind:'desktop',id:r.id,file:r.name}).catch(async x=>{if(!list.some(y=>y.id===r.id))await d.release(r.id);throw x})}
+      else if(window.showOpenFilePicker&&!navigator.userAgentData?.mobile){const[h]=await window.showOpenFilePicker({types:[{description:'MBTiles',accept:{'application/octet-stream':['.mbtiles']}}]});msg('Lecture du fichier…');await addFile(await h.getFile(),h)}
+      else{$('#mbtFile').click();return}
+      msg('Carte ajoutée.')
+    }catch(x){if(x&&x.name==='AbortError')return;fail(x)}}
+  const msg=(t,bad)=>{const m=$('#mbtMsg');if(m){m.textContent=t;m.style.color=bad?'var(--bad)':''}};
+  const fail=x=>msg(tr('Fichier refusé :')+' '+tr(x&&x.message||String(x)),true);
+  /* ----- dessin ----- */
+  const act=()=>list.filter(e=>e.visible);
+  const inside=(e,w,s,x,n)=>!!e.bounds&&w>=e.bounds[0]&&x<=e.bounds[2]&&s>=e.bounds[1]&&n<=e.bounds[3];
+  const meets=(e,w,s,x,n)=>!e.bounds||!(x<e.bounds[0]||w>e.bounds[2]||n<e.bounds[1]||s>e.bounds[3]);
+  /* « à la place d'OpenStreetMap » : inutile de demander une tuile OSM entièrement couverte */
+  function covers(z,x,y){
+    if(mode()!=='replace')return false;const w=unx(x*256,z),e_=unx((x+1)*256,z),n=uny(y*256,z),s=uny((y+1)*256,z);
+    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&z>=e.minz&&inside(e,w,s,e_,n)})}
+  function tileOf(e,o,z,x,y){
+    const k=e.key+'/'+z+'/'+x+'/'+y;let t=tiles.get(k);
+    if(t){tiles.delete(k);tiles.set(k,t);return t}
+    if(busy.size>=12)return null;
+    t={img:null,ok:false};tiles.set(k,t);busy.add(k);
+    if(tiles.size>300){const old=tiles.keys().next().value;tiles.delete(old)}
+    const done=()=>{busy.delete(k);scheduleDraw()};
+    o.map.tile(z,x,y).then(b=>{if(!b)return done();const u=URL.createObjectURL(b),img=new Image();
+      img.onload=()=>{t.img=img;t.ok=true;URL.revokeObjectURL(u);done()};img.onerror=()=>{URL.revokeObjectURL(u);done()};img.src=u})
+      .catch(x_=>{tiles.delete(k);busy.delete(k);o.err=x_&&x_.message||'lecture impossible';o.map=null;ui();scheduleDraw()});
+    return t}
+  /* dessine les cartes visibles ; renvoie celles qui couvrent la vue (pour les crédits) */
+  const level=(e,z)=>{let zz=Math.min(Math.floor(z+1e-9),e.maxz);if(zz<e.minz){if(e.minz-zz>2)return null;zz=e.minz}return Math.max(0,zz)};   // sur-zoom au-delà du maximum ; en deçà du minimum, deux niveaux au plus
+  function inView(z,ox,oy,W,H){
+    const w=unx(ox,z),e_=unx(ox+W,z),n=uny(oy,z),s=uny(oy+H,z);
+    return act().filter(e=>meets(e,w,s,e_,n)&&level(e,z)!=null&&ready(e).map)}
+  function draw(g,shown,z,ox,oy,W,H){
+    for(const e of shown){
+      const o=open.get(e.key),zz=level(e,z);if(!o||!o.map)continue;
+      const s2=2**(z-zz),nn=2**zz,x0=Math.floor(ox/s2/256),x1=Math.floor((ox+W)/s2/256),y0=Math.max(0,Math.floor(oy/s2/256)),y1=Math.min(nn-1,Math.floor((oy+H)/s2/256));
+      for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
+        if(!meets(e,unx(tx*256,zz),uny((ty+1)*256,zz),unx((tx+1)*256,zz),uny(ty*256,zz)))continue;
+        const t=tileOf(e,o,zz,((tx%nn)+nn)%nn,ty),dx=tx*256*s2-ox,dy=ty*256*s2-oy,d=256*s2;
+        if(t&&t.ok){g.drawImage(t.img,dx,dy,d+.5,d+.5);continue}
+        for(let k=1;k<=4&&zz-k>=e.minz;k++){const m=2**k,p=tiles.get(e.key+'/'+(zz-k)+'/'+Math.floor((((tx%nn)+nn)%nn)/m)+'/'+Math.floor(ty/m));   // en attendant : morceau d'une tuile parente déjà lue
+          if(p&&p.ok){const sz=256/m;g.drawImage(p.img,((((tx%nn)+nn)%nn)%m)*sz,(ty%m)*sz,sz,sz,dx,dy,d+.5,d+.5);break}}
+      }
+    }
+  }
+  const credits=shown=>shown.map(e=>esc(e.attribution||e.name));
+  /* ----- liste dans les réglages ----- */
+  const sizeTxt=n=>{const fr=I18N.lang==='fr',[v,u]=n>=1073741824?[(n/1073741824).toFixed(1),fr?'Go':'GB']:n>=1048576?[(n/1048576).toFixed(n<10485760?1:0),fr?'Mo':'MB']:[Math.max(1,Math.round(n/1024)),fr?'Ko':'KB'];return v+' '+u};
+  const zone=b=>b?fmtPos((b[1]+b[3])/2,(b[0]+b[2])/2).split('  ').join(' ')+' · '+Math.abs(b[2]-b[0]).toFixed(1)+'° × '+Math.abs(b[3]-b[1]).toFixed(1)+'°':tr('zone non indiquée');
+  function ui(){
+    const L=$('#mbtList');if(!L)return;
+    L.innerHTML=list.map(e=>{const o=open.get(e.key),err=o&&!o.map&&o.err;
+      return `<div class="mbtRow" data-k="${e.key}"><label class="ckrow"><input type="checkbox" class="mbtVis"${e.visible?' checked':''} style="width:auto" aria-label="${esc(tr('Afficher sur la carte'))}"> <b data-notr>${esc(e.name)}</b></label>
+      <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${e.minz}–${e.maxz} · ${sizeTxt(e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(e.key)?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
+      <div class="row">${err&&e.kind==='handle'?`<button type="button" class="b sec mbtAgain">${esc(tr('Autoriser à nouveau'))}</button>`:''}<button type="button" class="b sec mbtGo">${esc(tr('Voir sur la carte'))}</button><button type="button" class="b sec mbtDel">${esc(tr('Supprimer'))}</button></div></div>`}).join('')||`<div class="mut">${esc(tr('Aucune carte ajoutée.'))}</div>`;
+    $('#mbtModeRow').classList.toggle('hide',!list.length)}
+  function init(){
+    const L=$('#mbtList');if(!L)return;
+    $('#mbtAdd').onclick=pick;
+    $('#mbtFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;msg('Lecture du fichier…');try{await addFile(f);msg('Carte ajoutée.')}catch(x){fail(x)}};
+    $('#mbtMode').value=mode();$('#mbtMode').onchange=ev=>{localStorage.setItem('mbtMode',ev.target.value);scheduleDraw()};
+    L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;e.visible=ev.target.checked;save();if(e.visible){forget(e.key);ready(e)}scheduleDraw()});
+    L.addEventListener('click',async ev=>{const b=ev.target.closest('button'),r=b&&b.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;
+      if(b.classList.contains('mbtDel')){if(confirm(tr('Retirer cette carte de l’appli ? Le fichier d’origine n’est pas effacé.')))await remove(e.key)}
+      else if(b.classList.contains('mbtAgain')){const h=await idb('readonly',s=>s.get(e.key));if(h&&await h.requestPermission({mode:'read'})==='granted'){forget(e.key);ready(e)}}
+      else{e.visible=true;save();go('map');const c=e.bounds?[(e.bounds[1]+e.bounds[3])/2,(e.bounds[0]+e.bounds[2])/2]:[MV.lat,MV.lon];MV.auto=false;MV.lat=c[0];MV.lon=c[1];MV.z=Math.max(e.minz,Math.min(e.maxz,11));ui();scheduleDraw()}});
+    $('[data-g="map"]')?.addEventListener('toggle',()=>{act().forEach(ready);ui()});
+    ui();piList()}
+  /* version Raspberry Pi : les fichiers posés sur le Pi sont proposés sans rien copier */
+  async function piList(){
+    const box=$('#mbtPi');if(!box||!window.PIBOX)return;
+    try{const r=await fetch(PIBOX.base+'/mbtiles',{cache:'no-store'});if(!r.ok)return;const l=(await r.json()).files||[];
+      box.innerHTML=l.map(f=>`<button type="button" class="b sec" data-f="${esc(f.name)}" data-s="${+f.size}" data-notr>＋ ${esc(f.name)} · ${sizeTxt(+f.size)}</button>`).join('');
+      box.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const e={kind:'pi',id:b.dataset.f,size:+b.dataset.s,key:''};msg('Lecture du fichier…');
+        try{await add(await sourceOf(e),{kind:'pi',id:e.id,file:e.id});msg('Carte ajoutée.')}catch(x){fail(x)}}}catch(e){}}
+  return{init,inView,draw,covers,credits,addFile,remove,ui,get list(){return list},state:k=>open.get(k)}
+})();
 const MAPSRC={
   osm:{u:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,max:19},
   depth:{u:(z,x,y)=>`https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/${z}/${x}/${y}.png`,max:12,alpha:.55},
@@ -9980,9 +10306,9 @@ function fitView(W,H){
 }
 const OSM_CR='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
 const MAPCR={osm:[OSM_CR],depth:['EMODnet Bathymetry'],iso:['EMODnet Bathymetry'],enc_nl:['© Rijkswaterstaat'],enc_be:['© Agentschap MDK (Afdeling Kust)'],enc_de:['© WSV'],sea:['© OpenSeaMap',OSM_CR]};
-function mapAttr(layers,H){   // suit les couches actives ; renvoie la hauteur prise en bas de la carte
+function mapAttr(layers,H,own){   // suit les couches actives ; renvoie la hauteur prise en bas de la carte
   const a=$('#mapAttr');if(!a)return 0;
-  const html=[...new Set(layers.flatMap(l=>MAPCR[l]||[]))].join(' · ');
+  const html=[...new Set(layers.flatMap(l=>MAPCR[l]||[]).concat(own||[]))].join(' · ');
   if(a._h!==html){a._h=html;a.innerHTML=html}
   const h=a.offsetHeight,st=$('#mapStage');
   a.style.top=Math.max(0,Math.min(st.clientHeight,H)-h-3)+'px';st.style.setProperty('--attrh',h+'px');
@@ -10007,8 +10333,10 @@ function renderMap(){
   for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}
   // fonds de carte
   const base=$('#mapBase').value,layers=[];if(base!=='none')layers.push(base);if($('#mapDepth').checked)layers.push('depth');if(encL())layers.push(encL());if($('#mapIso').checked&&(ISO.span>2.5||!ISO.segs))layers.push('iso');if($('#mapSea').checked)layers.push('sea');
-  const crH=mapAttr(layers,H);
+  const mine=MBT.inView(z,ox,oy,W,H);   // cartes MBTiles de l'utilisateur présentes dans la vue
+  const crH=mapAttr(layers,H,MBT.credits(mine));
   const tz=Math.min(z,Math.max(...layers.map(l=>MAPSRC[l].max),0)),sc=2**(z-tz),n=2**tz;
+  if(base==='none')MBT.draw(g,mine,z,ox,oy,W,H);
   for(const layer of layers){
     if(window.ANCMAP&&ANCMAP.skip(layer,z))continue;
     const zz=Math.min(Math.floor(z+1e-9),MAPSRC[layer].max),s2=2**(z-zz),nn=2**zz;
@@ -10016,10 +10344,12 @@ function renderMap(){
     for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
       if(ty<0||ty>=nn)continue;
       const bb=MAPSRC[layer].bb;if(bb){const a=unx(tx*256,zz),b=unx((tx+1)*256,zz),c2=uny((ty+1)*256,zz),d=uny(ty*256,zz);if(b<bb[0]||a>bb[2]||d<bb[1]||c2>bb[3])continue}
+      if(layer==='osm'&&MBT.covers(zz,((tx%nn)+nn)%nn,ty))continue;
       const im=tileImg(layer,zz,((tx%nn)+nn)%nn,ty);
       if(im){if(MAPSRC[layer].alpha)g.globalAlpha=MAPSRC[layer].alpha;g.drawImage(im,tx*256*s2-ox,ty*256*s2-oy,256*s2,256*s2);g.globalAlpha=1}
       else if(window.ANCMAP)ANCMAP.fb(g,layer,zz,tx,ty,s2,ox,oy);
     }
+    if(layer==='osm')MBT.draw(g,mine,z,ox,oy,W,H);
   }
   const line=(arr,col,dash)=>{if(arr.length<2)return;g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=3;g.lineJoin='round';g.beginPath();arr.forEach((p,i)=>{const[x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
   const dot=(p,col)=>{const[x,y]=P(p);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke()};
@@ -10064,7 +10394,7 @@ function renderMap(){
   if(window.ANCMAP&&ANCMAP.post)ANCMAP.post(g,W,H);   // vue 3D du mouillage : repeint tout le canevas en perspective
   const msg=[];
   if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
-  if(layers.length&&tileErr>0)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
+  if(layers.length&&tileErr>0&&!mine.length)msg.push(tr('⚠️ Fond de carte indisponible (hors ligne ou bloqué) : essaie un autre fond ou « Aucun fond ».'));
   msg.push(tr('Glisser pour déplacer, +/− ou pincer pour zoomer.'));
   try{fxBarUp()}catch(e){}
   if(mapLean())msg.splice(0,msg.length,...msg.filter(m=>m.startsWith('⚠')));   // panneau replié : plus de ligne d'aide, seule l'alerte de fond de carte reste
@@ -10123,6 +10453,7 @@ function renderMap(){
   const onLayer=()=>{localStorage.setItem('mapBase',$('#mapBase').value);localStorage.setItem('mapSea',$('#mapSea').checked?'1':'0');localStorage.setItem('mapDepth',$('#mapDepth').checked?'1':'0');localStorage.setItem('mapIso',$('#mapIso').checked?'1':'0');localStorage.setItem('mapEnc',$('#mapEnc').value);tileErr=0;for(const k in tileCache)if(!tileCache[k].ok)delete tileCache[k];scheduleDraw()};
   $('#mapBase').onchange=onLayer;$('#mapSea').onchange=onLayer;$('#mapDepth').onchange=onLayer;$('#mapIso').onchange=onLayer;$('#mapEnc').onchange=onLayer;
   addEventListener('resize',scheduleDraw);
+  MBT.init();
 })();
 /* ---------- Météo animée sur la carte ---------- */
 /* ---------- Couche météo de la carte : dessinée par l'appli (aucun service payant) ----------

@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const { Collector } = require('./collector');
 const { Store } = require('./store');
@@ -105,6 +106,24 @@ module.exports = function (app) {
     const tripsAll = () => { const l = store.all('trips'); return rec.cur ? l.concat([rec.cur]) : l; };
 
     router.get('/ping', wrap((req, res) => res.json({ ok: true, app: 'carnet-de-bord', version: pkg.version, time: Date.now(), open: rec.summary() })));
+
+    /* cartes MBTiles posées dans le dossier « mbtiles » des données du plugin : lues par morceaux par le navigateur */
+    const mbtDir = () => path.join(app.getDataDirPath ? app.getDataDirPath() : '.', 'mbtiles');
+    router.get('/mbtiles', wrap((req, res) => {
+      let names = [];
+      try { names = fs.readdirSync(mbtDir()).filter(n => /\.mbtiles$/i.test(n)); } catch (e) {}
+      res.json({ dir: mbtDir(), files: names.map(n => ({ name: n, size: fs.statSync(path.join(mbtDir(), n)).size })) });
+    }));
+    router.get('/mbtiles/:name', wrap((req, res) => {
+      const n = path.basename(String(req.params.name)), f = path.join(mbtDir(), n);
+      if (!/\.mbtiles$/i.test(n) || !fs.existsSync(f)) return res.status(404).json({ error: 'carte introuvable' });
+      const size = fs.statSync(f).size, m = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || '');
+      const a = m ? +m[1] : -1, b = m ? Math.min(+m[2], size - 1) : -1;
+      if (!m || a > b || b - a >= 1048576) return res.status(416).json({ error: 'morceau demandé invalide' });
+      const buf = Buffer.alloc(b - a + 1), fd = fs.openSync(f, 'r');
+      try { fs.readSync(fd, buf, 0, buf.length, a); } finally { fs.closeSync(fd); }
+      res.status(206); res.set('Content-Type', 'application/octet-stream'); res.set('Content-Range', 'bytes ' + a + '-' + b + '/' + size); res.end(buf);
+    }));
 
     router.get('/kv', wrap((req, res) => res.json(store.kvAll())));
     router.put('/kv/:key', wrap(async (req, res) => { store.kvSet(req.params.key, await text(req)); res.json({ ok: true }); }));

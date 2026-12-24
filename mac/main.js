@@ -65,6 +65,12 @@ ipcMain.handle('boat:connect', (e, o) => {
 const allowTx = raw.createLimiter(raw.RATE);
 ipcMain.handle('boat:send', (e, text) => raw.sendRaw(sock, text, allowTx));   // émission RAW vers la passerelle (lignes validées, 20 trames/s au plus)
 ipcMain.handle('boat:disconnect', () => { running = false; clearTimeout(retry); try { sock && sock.destroy(); } catch (x) {} status('disconnected', 'arrêté'); });
+let mbt = null;   // cartes MBTiles de l'utilisateur
+const mbtiles = () => mbt || (mbt = require('./mbtiles')(app.getPath('userData'), o => require('electron').dialog.showOpenDialog(win, o)));
+ipcMain.handle('mbt:pick', () => mbtiles().pick());
+ipcMain.handle('mbt:stat', (e, id) => mbtiles().stat(id));
+ipcMain.handle('mbt:read', (e, id, o, l) => mbtiles().read(id, o, l));
+ipcMain.handle('mbt:release', (e, id) => mbtiles().release(id));
 ipcMain.handle('boat:awake', (e, on) => {
   if (on && blocker == null) blocker = powerSaveBlocker.start('prevent-display-sleep');
   if (!on && blocker != null) { powerSaveBlocker.stop(blocker); blocker = null; }

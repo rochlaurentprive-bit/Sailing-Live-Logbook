@@ -27,6 +27,8 @@ import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +61,101 @@ public class BoatLinkPlugin extends Plugin {
     private int port = 1456;
 
     /** Vibration directe (usage « alarme » : fonctionne même si le retour tactile système est coupé). */
+    /* ----- cartes MBTiles de l'utilisateur : accès gardé au fichier d'origine (pas de recopie), lu par morceaux ----- */
+    private final ExecutorService mbtIo = Executors.newSingleThreadExecutor();
+    private final java.util.HashMap<String, android.os.ParcelFileDescriptor> mbtOpen = new java.util.HashMap<>();   // utilisé seulement sur mbtIo
+
+    @PluginMethod
+    public void mbtPick(PluginCall call) {
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(call, i, "mbtPicked");
+    }
+
+    @ActivityCallback
+    private void mbtPicked(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        android.content.Intent data = result.getData();
+        android.net.Uri uri = data == null ? null : data.getData();
+        if (result.getResultCode() != android.app.Activity.RESULT_OK || uri == null) { call.resolve(new JSObject()); return; }
+        try {
+            getContext().getContentResolver().takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            // fournisseur sans accès durable : la carte devra être ajoutée à nouveau après un redémarrage
+        }
+        String name = uri.getLastPathSegment();
+        try (android.database.Cursor c = getContext().getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+        } catch (Exception e) {
+            // nom indisponible : on garde la fin de l'adresse
+        }
+        JSObject o = new JSObject();
+        o.put("id", uri.toString());
+        o.put("name", name);
+        call.resolve(o);
+    }
+
+    private java.nio.channels.FileChannel mbtChannel(String id) throws Exception {
+        android.os.ParcelFileDescriptor p = mbtOpen.get(id);
+        if (p == null) {
+            p = getContext().getContentResolver().openFileDescriptor(android.net.Uri.parse(id), "r");
+            if (p == null) throw new java.io.FileNotFoundException("fichier introuvable");
+            mbtOpen.put(id, p);
+        }
+        return new java.io.FileInputStream(p.getFileDescriptor()).getChannel();   // lecture à position donnée : rien à refermer ici
+    }
+
+    @PluginMethod
+    public void mbtStat(final PluginCall call) {
+        final String id = call.getString("id", "");
+        mbtIo.execute(() -> {
+            try {
+                JSObject o = new JSObject();
+                o.put("size", mbtChannel(id).size());
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("fichier à rouvrir");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void mbtRead(final PluginCall call) {
+        final String id = call.getString("id", "");
+        final long offset = call.getData().optLong("offset", -1);   // optLong : au-delà de 2 Go aussi
+        final int length = call.getData().optInt("length", -1);
+        if (offset < 0 || length < 0 || length > 1048576) { call.reject("lecture refusée"); return; }
+        mbtIo.execute(() -> {
+            try {
+                java.nio.channels.FileChannel ch = mbtChannel(id);
+                java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocate(length);
+                while (buf.hasRemaining()) if (ch.read(buf, offset + buf.position()) < 0) break;
+                JSObject o = new JSObject();
+                o.put("data", android.util.Base64.encodeToString(buf.array(), 0, buf.position(), android.util.Base64.NO_WRAP));
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("lecture impossible");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void mbtRelease(final PluginCall call) {
+        final String id = call.getString("id", "");
+        mbtIo.execute(() -> {
+            try {
+                android.os.ParcelFileDescriptor p = mbtOpen.remove(id);
+                if (p != null) p.close();
+                getContext().getContentResolver().releasePersistableUriPermission(android.net.Uri.parse(id), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception e) {
+                // accès déjà retiré
+            }
+            call.resolve();
+        });
+    }
+
     @PluginMethod
     public void vibrate(PluginCall call) {
         try {
