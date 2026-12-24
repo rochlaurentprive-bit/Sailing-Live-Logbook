@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var BASE = '/plugins/carnet-de-bord';
-  var SYNC = ['wp', 'plan', 'polar', 'mob', 'chk', 'maint', 'aisFavD'];   // réglages partagés ; le reste (thème, langue, source…) reste propre à l'appareil
+  var SYNC = ['wp', 'plan', 'polar', 'mob', 'chk', 'maint', 'maintPlan', 'aisFavD'];   // réglages partagés ; le reste (thème, langue, source…) reste propre à l'appareil
   var STORES = { trips: 1, notes: 1, photos: 1, audit: 1 };               // les « grib » restent sur l'appareil (cache)
   function xhr(method, url, body) {
     var r = new XMLHttpRequest(); r.open(method, url, false);
