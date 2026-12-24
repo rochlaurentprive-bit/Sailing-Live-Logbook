@@ -284,6 +284,85 @@ const search = () => {
       t(!errs.length, lang + ' motifs erreurs : ' + errs.join(' | '));
       await c.close();
     } }
+  /* manette des gaz et pare-battages */
+  { const { c, p, errs } = await mk(b, 'fr', 360, 780);
+    t(await p.evaluate(() => { const x = MNV.boat(); return [x.cmd, x.fcyl, x.boule, x.fetr, x.planche].every(v => v === null); }), 'commande et défenses : non renseignées par défaut');
+    /* levier présent et cohérent avec « moteur » à chaque étape des 45 */
+    const lev = await p.evaluate(() => {
+      const bad = []; let n = 0, texte = [];
+      for (const m of MNV.M) {
+        MNV.open(m.id);
+        const steps = [...document.querySelectorAll('#v-mnv .mnvSteps li')];
+        for (let k = 1; k <= steps.length; k++) {
+          MNV.seek(k); n++;
+          const li = steps[k - 1], mot = li.querySelector('.mnvMot').textContent.replace(/^Moteur : /, '').split(', ')[0];
+          const attendu = mot === 'à-coups' ? null : mot === 'point mort' ? '0' : mot === 'avant puis arrière' ? '-1' : mot.startsWith('avant') ? '1' : mot.startsWith('arrière') ? '-1' : 'inconnu';
+          const box = document.querySelector('#v-mnv .mnvLevs'), on = [...box.querySelectorAll('[data-z].on')].map(z => z.dataset.z).join();
+          const cmd = document.querySelector('#v-mnv .mnvCmdT').textContent, vig = li.querySelector('.mnvVig [data-z].on');
+          if (attendu === null) { texte.push(m.id + '.' + k); if (!box.hidden || vig || !cmd.includes(mot)) bad.push(m.id + '.' + k + ' sans position'); continue; }
+          const ang = parseFloat((box.querySelector('.bras').style.transform.match(/-?[\d.]+/) || [0])[0]);
+          if (box.hidden || on !== attendu || Math.sign(ang) !== +attendu || !cmd.includes(mot) || !cmd.includes('Étape ' + k) || !/Barre/.test(cmd) || !vig || vig.dataset.z !== attendu || !box.getAttribute('aria-label').includes(mot)) bad.push(m.id + '.' + k + ' ' + mot + ' ' + on + ' ' + ang);
+        }
+      }
+      return { bad: bad.slice(0, 6), n, texte };
+    });
+    t(!lev.bad.length && lev.texte.join() === 'F03.2', 'levier sur ' + lev.n + ' étapes : ' + JSON.stringify(lev));
+    /* en lecture : le levier revient au point mort après un coup bref */
+    const bref = await p.evaluate(() => { const on = () => document.querySelector('#v-mnv .mnvLevs [data-z].on').dataset.z; MNV.open('A06'); return [1.05, 1.4, 1.9, 2].map(x => { MNV.seek(x); return on(); }); });
+    t(bref.join() === '0,-1,0,-1', 'coup bref : ' + bref);
+    /* pare-battages : statut partout, et du bon bord dans les deux cas */
+    const pb = await p.evaluate(() => {
+      const bad = [], zone = document.createElement('div'); let cartes = 0, sans = 0;
+      for (const m of MNV.M) {
+        MNV.open(m.id);
+        const st = document.querySelector('#v-mnv [data-pbrel]');
+        if (st && st.dataset.pbrel === 'n' && /pas encore relu/.test(st.textContent)) cartes++;
+        const nb = document.querySelectorAll('#v-mnv svg.mnvSvg [data-pbg] .mnvPb').length;
+        if (!m.pb.length) { sans++; if (nb) bad.push(m.id + ' dessin sans donnée'); } else if (!nb || !document.querySelector('#v-mnv .mnvLeg li') || document.querySelectorAll('#v-mnv .mnvPbL li').length !== m.pb.length) bad.push(m.id + ' incomplet');
+      }
+      /* bord : la défense « côté quai » est, à l'écran, du côté du quai (ou du catway) */
+      document.querySelector('#v-mnv .mnvW').appendChild(zone); zone.style.width = '340px';
+      for (const m of MNV.M.filter(m => m.pb.some(x => x[1] === 'quai'))) for (const bord of ['babord', 'tribord']) {
+        const catway = m.r === 'place', arrive = !(m.id[0] === 'B' || ['C05', 'E02', 'E03'].includes(m.id));
+        const seul = Object.assign({}, m, { pb: m.pb.filter(x => x[1] === 'quai') });
+        const sc = MNV.scene(seul, { bord, type: catway ? 'catway' : 'quai', vdir: null }); zone.innerHTML = sc.svg; sc.place(zone, arrive ? sc.n : 0);
+        const svg = zone.querySelector('svg'), me = svg.querySelector('[data-me]'), mat = me.transform.baseVal.consolidate().matrix;
+        for (const f of me.querySelectorAll('[data-pbg] .mnvPb')) {
+          const bb = f.getBBox(), x = bb.x + bb.width / 2, y = bb.y + bb.height / 2, dx = mat.a * x + mat.c * y, dy = mat.b * x + mat.d * y;
+          const versCatway = svg.dataset.mx === '1' ? 1 : -1;
+          if (catway ? Math.sign(dx) !== versCatway : dy >= 0) { bad.push(m.id + ' ' + bord + ' mauvais côté'); break; }
+          if (Math.sign(y) !== (bord === 'babord' ? -1 : 1)) { bad.push(m.id + ' ' + bord + ' pas ' + bord); break; }
+        }
+      }
+      zone.remove();
+      return { bad: bad.slice(0, 8), cartes, sans };
+    });
+    t(!pb.bad.length, 'pare-battages : ' + pb.bad);
+    t(pb.cartes === 45 && pb.sans === 6, 'statut « pas encore relu » sur les 45 : ' + JSON.stringify(pb));
+    /* le bord suit la situation décrite, jusque dans la légende */
+    for (const bord of ['babord', 'tribord']) {
+      await p.evaluate(() => MNV.show('q'));
+      for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['bord', bord], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+      await p.evaluate(() => MNV.setBoat('mid', true)); await tap(p, 'analyse', 'q'); await p.click(Q + '.mnvCard >> nth=0');
+      const l = await p.locator(Q + '.mnvLeg').innerText();
+      t(l.toLowerCase().includes(bord === 'babord' ? 'bâbord' : 'tribord'), 'légende ' + bord + ' : ' + l);
+    }
+    let o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 manœuvre avec défenses ' + JSON.stringify(o));
+    /* ce que l'utilisateur a à bord */
+    await p.evaluate(() => MNV.show('boat'));
+    await tap(p, 'boat', 'cmd:bi'); await tap(p, 'boat', 'fetr:false'); await tap(p, 'boat', 'boule:true'); await tap(p, 'boat', 'planche:false');
+    await p.fill(Q + '[data-n=fcyl]', '0'); await p.locator(Q + '[data-n=fcyl]').dispatchEvent('change');
+    o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 fiche ' + JSON.stringify(o));
+    t(!(await small(p)).length, '360 cibles fiche : ' + await small(p));
+    await p.evaluate(() => MNV.open('A09'));
+    t(await p.locator(Q + '.mnvLv').count() === 2 && await p.locator(Q + '.mnvManque').count() === 1, 'deux leviers, et attention cylindriques (boule déclarée : pas d’alerte d’étrave)');
+    o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 deux leviers ' + JSON.stringify(o));
+    const ex = await p.evaluate(() => { const sit = { type: 'quai', act: 'in', vdir: 'de_face', vcl: 1, ccl: 0, crew: 2, len: 1.5 }; const a = MNV.evaluate(sit, { fetr: false, boule: true }).list.map(x => x.m.id), b = MNV.evaluate(sit, { fetr: false, boule: false }), c = MNV.evaluate(sit, {}).list.map(x => x.m.id); return { a: a.includes('A09'), b: b.list.some(x => x.m.id === 'A09'), br: b.out.some(x => x.m.id === 'A09' && x.w.some(w => w.k === 'def_etrave')), c: c.includes('A09') }; });
+    t(ex.a && !ex.b && ex.br && ex.c, 'prérequis de la bibliothèque : ' + JSON.stringify(ex));
+    const sv = await p.evaluate(() => { const j = JSON.parse(JSON.stringify(MNV.exportBackup())); localStorage.removeItem('mnv'); ['cmd', 'fcyl', 'fetr'].forEach(k => MNV.setBoat(k, null)); MNV.importBackup(j); const x = MNV.boat(); return [x.cmd, x.fcyl, x.fetr, x.planche]; });
+    t(JSON.stringify(sv) === '["bi",0,false,false]', 'sauvegarde : ' + JSON.stringify(sv));
+    t(!errs.length, 'commandes et défenses, erreurs : ' + errs.join(' | '));
+    await c.close(); }
   /* trois thèmes */
   { const { c, p, errs } = await mk(b, 'fr');
     const col = [];
@@ -298,6 +377,7 @@ const search = () => {
   { const { c, p, errs } = await mk(b, 'fr', 390, 844, { reducedMotion: 'reduce' });
     await p.evaluate(() => MNV.open('A01'));
     t(await p.locator(Q + '[data-a=play]').count() === 0, 'animations réduites : pas de lecture');
+    t(await p.evaluate(() => getComputedStyle(document.querySelector('#v-mnv .mnvLevs .bras')).transitionDuration === '0s'), 'animations réduites : levier sans mouvement');
     const pos = () => p.locator(Q + '[data-me]').getAttribute('transform');
     const a = await pos(); await tap(p, 'next'); const bb = await pos(); await p.waitForTimeout(400);
     t(a !== bb && bb === await pos(), 'étape suivante sans mouvement');
