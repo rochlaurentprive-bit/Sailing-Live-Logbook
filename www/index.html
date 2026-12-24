@@ -29313,8 +29313,13 @@ html[data-theme=red] #v-mnv{--mw1:#160404;--mw2:#0A0101;--mq1:#4A1410;--mq2:#2A0
  #v-mnv .mnvStick{position:sticky;top:calc(var(--l2top,60px) + 8px)}
 }
 @media(max-width:999px){#v-mnv .mnv2,#v-mnv .mnv2>.mnvCol{display:flex;flex-direction:column;gap:12px}}
-html.lk-relief nav [data-v=mnv]{display:none}
-@media(min-width:1000px){.lk-relief nav [data-v=mnv]{display:flex;order:13}}
+html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:none}
+@media(min-width:1000px){html.lk-relief nav [data-v=mnv]{display:flex;order:13}}
+/* éditeur : la zone garde les proportions de la scène (le doigt vise juste) sans dépasser l'écran */
+#v-mnv .mnvEd .mnvStage{width:100%;max-width:max(360px,70vh);margin:0 auto}#v-mnv .mnvEd svg.mnvSvg{max-height:none}
+
+/* apparence classique : ni menu « Plus » ni place dans la barre, l'entrée est en tête des Réglages */
+.lk-relief #mnvSet{display:none}#mnvSet{width:100%;min-height:48px;margin:0 0 10px}
 </style>
 <script id="mnv-js">
 /* @@MNV : aide aux manœuvres de port. Aide à la décision hors ligne : ni IA ni réseau.
@@ -29325,7 +29330,7 @@ html.lk-relief nav [data-v=mnv]{display:none}
 const MNV=(()=>{
   const LG={fr:0,nl:1,en:2,de:3,es:4},li=()=>LG[I18N.lang]??0;
   /* ---------- données (générées depuis bibliotheque.json) ---------- */
-  const ANIM_FAM='ABC';   // familles dont les schémas animés sont faits
+  const ANIM_FAM='ABCDEFGH';   // familles dont les schémas animés sont faits
   const DATA={s:[
 ["Accoster par vent faible","Aanleggen bij weinig wind","Berthing in light wind","Anlegen bei wenig Wind","Atracar con poco viento"],
 ["Accoster (quai ou ponton)","Aanleggen (kade of steiger)","Berthing (quay or pontoon)","Anlegen (Kai oder Steg)","Atracar (muelle o pantalán)"],
@@ -30471,7 +30476,7 @@ const MNV=(()=>{
       const n=m.st.length,q=at(fr,Math.min(p,n-0.0001)),k=Math.min(n,Math.max(0,Math.ceil(p-1e-6))),me=root.querySelector('[data-me]');
       me.setAttribute('transform',`translate(${n1(q[0]*U)} ${n1(q[1]*U)}) rotate(${n1(q[2])})`);
       /* erre : chevron devant ou derrière selon le sens du déplacement de l'étape en cours */
-      const i=Math.min(n-1,Math.floor(p)),a=fr[i],b=fr[i+1],av=(b[0]-a[0])*Math.cos(q[2]*R2)+(b[1]-a[1])*Math.sin(q[2]*R2),moving=p>i+0.02&&p<i+0.98&&Math.hypot(b[0]-a[0],b[1]-a[1])>0.03;
+      const i=Math.max(0,Math.min(n-1,Math.floor(p))),a=fr[i],b=fr[i+1],av=(b[0]-a[0])*Math.cos(q[2]*R2)+(b[1]-a[1])*Math.sin(q[2]*R2),moving=p>i+0.02&&p<i+0.98&&Math.hypot(b[0]-a[0],b[1]-a[1])>0.03;
       me.querySelector('[data-erre]').setAttribute('d',moving?(av>=0?'M68 0L57 -8L60 0L57 8Z':'M-68 0L-57 -8L-60 0L-57 8Z'):'');
       let e=null;if(ext){e=at(EXT,Math.min(p,EXT.length-1.0001));if(mr.x)e=[-e[0],e[1],180-e[2]];root.querySelector('[data-ext]').setAttribute('transform',`translate(${n1(e[0]*U)} ${n1(e[1]*U)}) rotate(${n1(e[2])})`)}
       const on=k?m.st[k-1][3]:[],before=k>1?m.st[k-2][3]:[],t=k?p-(k-1):1;
@@ -30506,7 +30511,7 @@ const MNV=(()=>{
   function tick(now){
     if(!PL||!PL.playing)return;
     if(!PL.root.isConnected){stopPlay();return}
-    const dt=Math.min(0.1,(now-PL.last)/1000);PL.last=now;
+    const dt=Math.max(0,Math.min(0.1,(now-PL.last)/1000));PL.last=now;   // l'horodatage de l'image peut précéder le clic
     if(PL.hold>0)PL.hold-=dt;
     else{
       const next=Math.floor(PL.p+1e-6)+1;PL.p=Math.min(next,PL.p+dt/1.8);
@@ -30768,7 +30773,7 @@ const MNV=(()=>{
     const turn=`rotate(${n1(x.a)})`,hit=Math.max(h,0.6)*U,hw=Math.max(w,0.6)*U;
     let t='';
     if(['quai','ponton','bajoyer'].includes(k))t=`<text x="${-1.55*U}" y="4">${esc(label(k))}</text>`;
-    else if(['vent','courant','duc','hautfond','pendille','ancre','bouee'].includes(k))t=`<text y="${k==='hautfond'?4:30}" text-anchor="middle">${esc(label(k))}</text>`;
+    else if(['vent','courant','duc','hautfond','pendille','ancre','bouee'].includes(k))t=`<text y="${k==='hautfond'?4:k==='vent'||k==='courant'?44:30}" text-anchor="middle">${esc(label(k))}</text>`;
     return`<g data-o="${i}" tabindex="0" role="button" aria-label="${esc(label(k))}" aria-pressed="${sel}" transform="translate(${n1(x.x*U)} ${n1(x.y*U)})"><g transform="${turn}"><rect x="${n1(-hw/2)}" y="${n1(-hit/2)}" width="${n1(hw)}" height="${n1(hit)}" rx="8" fill="transparent" data-hit/>${g}${sel?`<rect x="${n1(-hw/2)}" y="${n1(-hit/2)}" width="${n1(hw)}" height="${n1(hit)}" rx="8" fill="none" style="stroke:var(--msel)" stroke-width="2.5" stroke-dasharray="7 5"/>`:''}</g>${t}</g>`;
   }
   function edSvg(){
@@ -30992,18 +30997,20 @@ const MNV=(()=>{
     const nav=document.querySelector('nav');
     if(nav){const b=mbEl(`<button type="button" data-v="mnv" data-notr>${SVG}<span>${esc(lab())}</span></button>`);b.onclick=open;nav.insertBefore(b,document.getElementById('navMore'))}
     LOOK_MORE.push('mnv');
+    const vs=document.getElementById('v-set');
+    if(vs){const b=mbEl(`<button type="button" class="b sec" id="mnvSet" data-notr>${esc(L('titre'))}</button>`);b.onclick=open;vs.insertBefore(b,vs.firstChild)}
     GOX.push(v=>{if(v==='mnv'){if(V.view!=='man'&&V.view!=='res')render();moreMark(v)}else stopPlay()});
-    window.addEventListener('langchange',()=>{document.querySelectorAll('[data-go=mnv] span,[data-v=mnv] span').forEach(e=>e.textContent=lab());render(true)});
+    window.addEventListener('langchange',()=>{document.querySelectorAll('[data-go=mnv] span,[data-v=mnv] span').forEach(e=>e.textContent=lab());const bs=document.getElementById('mnvSet');if(bs)bs.textContent=L('titre');render(true)});
     const od=download;download=async function(name,txt,type){if(name==='carnet-sauvegarde.json'){try{const j=JSON.parse(txt);j.mnv=exportBackup();txt=JSON.stringify(j)}catch(e){}}return od.call(this,name,txt,type)};
     $('#bImport').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.mnv)importBackup(j.mnv)}catch(e){}});
     matchMedia('(prefers-reduced-motion:reduce)').addEventListener?.('change',()=>{if(V.view==='man')render(true)});
     render();
     try{HELP.push([["Aide aux manœuvres de port","Hulp bij havenmanoeuvres","Harbour manoeuvre assistant","Hafenmanöver-Hilfe","Ayuda a las maniobras de puerto"],[[
-      "Menu « Plus » › Manœuvres : décris la situation par quelques questions ou en dessinant la scène, puis choisis une manœuvre. Chacune est animée, avec ses étapes, ses points d’attention et « Et si ça rate ? ».",
-      "Menu “Meer” › Manoeuvres: beschrijf de situatie met enkele vragen of door ze te tekenen, en kies een manoeuvre. Elk is geanimeerd, met stappen, aandachtspunten en “En als het misgaat?”.",
-      "“More” menu › Manoeuvres: describe the situation with a few questions or by drawing the scene, then pick a manoeuvre. Each one is animated, with its steps, warnings and “What if it goes wrong?”.",
-      "Menü „Mehr“ › Manöver: Lage mit ein paar Fragen oder als Skizze beschreiben, dann ein Manöver wählen. Jedes ist animiert, mit Schritten, Hinweisen und „Und wenn es schiefgeht?“.",
-      "Menú « Más » › Maniobras: describe la situación con unas preguntas o dibujando la escena y elige una maniobra. Todas están animadas, con pasos, avisos y « ¿Y si sale mal? »."],[
+      "Menu « Plus » › Manœuvres (apparence classique : en tête des Réglages) : décris la situation par quelques questions ou en dessinant la scène, puis choisis une manœuvre. Chacune est animée, avec ses étapes, ses points d’attention et « Et si ça rate ? ».",
+      "Menu “Meer” › Manoeuvres (klassieke weergave: bovenaan de Instellingen): beschrijf de situatie met enkele vragen of door ze te tekenen, en kies een manoeuvre. Elk is geanimeerd, met stappen, aandachtspunten en “En als het misgaat?”.",
+      "“More” menu › Manoeuvres (classic look: at the top of Settings): describe the situation with a few questions or by drawing the scene, then pick a manoeuvre. Each one is animated, with its steps, warnings and “What if it goes wrong?”.",
+      "Menü „Mehr“ › Manöver (klassisches Aussehen: oben in den Einstellungen): Lage mit ein paar Fragen oder als Skizze beschreiben, dann ein Manöver wählen. Jedes ist animiert, mit Schritten, Hinweisen und „Und wenn es schiefgeht?“.",
+      "Menú « Más » › Maniobras (apariencia clásica: al principio de Ajustes): describe la situación con unas preguntas o dibujando la escena y elige una maniobra. Todas están animadas, con pasos, avisos y « ¿Y si sale mal? »."],[
       "Ce sont des aides à la décision, pas des consignes : chaque bateau réagit à sa façon. Les schémas sont dessinés à la main et chaque manœuvre affiche son statut de relecture. Tout reste sur l’appareil et dans la sauvegarde.",
       "Dit zijn beslissingshulpen, geen voorschriften: elke boot reageert anders. De schema’s zijn met de hand getekend en elke manoeuvre toont haar controlestatus. Alles blijft op het toestel en in de back-up.",
       "These are decision aids, not instructions: every boat behaves differently. Diagrams are drawn by hand and each manoeuvre shows its review status. Everything stays on the device and in the backup.",

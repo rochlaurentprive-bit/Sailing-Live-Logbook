@@ -1,0 +1,229 @@
+'use strict';
+/* Test de l'aide aux manœuvres de port — Playwright. Usage : NODE_PATH=$(npm root -g) node test/manoeuvres.js
+   Hors ligne : toute requête non locale est abandonnée. */
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+const URL = 'http://norohe.test/index.html', WWW = path.join(__dirname, '..', 'www');
+const serve = r => { const u = new globalThis.URL(r.request().url()), f = path.join(WWW, decodeURIComponent(u.pathname)); return u.hostname === 'norohe.test' && f.startsWith(WWW) && fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort(); };
+let ok = 0, ko = 0;
+const t = (c, m) => { if (c) ok++; else { ko++; console.log('ECHEC : ' + m); } };
+
+async function mk(b, lang, w, h, opt) {
+  const c = await b.newContext(Object.assign({ viewport: { width: w || 390, height: h || 844 }, serviceWorkers: 'block', acceptDownloads: true }, opt || {}));
+  await c.addInitScript(l => { if (!localStorage.getItem('cfg')) { localStorage.setItem('cfg', JSON.stringify({ src: 'ydwg', ydHost: '127.0.0.1', ydPort: 9, lang: l })); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); } }, lang || 'fr');
+  const out = [];
+  await c.route(/^https?:/, serve);
+  const p = await c.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+  await p.goto(URL); await p.waitForTimeout(1200);
+  return { c, p, errs, out };
+}
+const Q = '#v-mnv ';
+const tap = (p, a, v) => p.click(Q + `[data-a=${a}]` + (v != null ? `[data-v="${v}"]` : ''));
+const overflow = p => p.evaluate(() => { const bad = []; document.querySelectorAll('#v-mnv *').forEach(e => { if (e.closest('svg')) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1)) bad.push(e.tagName + '.' + e.className); }); return { doc: document.documentElement.scrollWidth - innerWidth, bad: bad.slice(0, 4) }; });
+const small = p => p.evaluate(() => [...document.querySelectorAll('#v-mnv button, #v-mnv input, #v-mnv summary')].filter(e => e.offsetWidth && (e.offsetHeight < 44 || e.offsetWidth < 44)).map(e => (e.dataset.a || e.tagName) + ' ' + e.offsetWidth + 'x' + e.offsetHeight));
+
+/* dans la page : cherche, pour chaque manœuvre et chaque refus, une situation qui l'atteint */
+const search = () => {
+  const boats = [], B = { loa: 10, draft: 1.8, mid: true, thr: true, pas: 'droit', trans: 'saildrive', saf: 1, astern: true };
+  for (const pas of ['droit', 'gauche', 'peu']) for (const mid of [true, false]) for (const thr of [true, false]) boats.push(Object.assign({}, B, { pas, mid, thr }));
+  const got = {}, codes = {};
+  const types = ['quai', 'ponton', 'catway', 'box_pieux', 'ducs_albe', 'couple', 'culaquai_pendille', 'culaquai_ancre', 'coffre', 'chenal', 'ecluse', 'ponton_attente'];
+  const acts = { quai: ['in', 'out'], ponton: ['in', 'out'], catway: ['in', 'out'], box_pieux: ['in', 'out'], ducs_albe: ['in'], couple: ['in', 'out'], culaquai_pendille: ['in', 'out'], culaquai_ancre: ['in'], coffre: ['in', 'out'], chenal: ['turn', 'wait'], ecluse: ['in'], ponton_attente: ['wait'] };
+  const see = (s, b) => { const r = MNV.evaluate(s, b); if (r.code && !codes[r.code]) codes[r.code] = { s, list: r.list.map(x => x.m.id) }; for (const x of r.list) got[x.m.id] = got[x.m.id] || s.type; return r; };
+  for (const type of types) for (const act of acts[type]) for (const vdir of ['nul', 'pousse', 'ecarte', 'de_face', 'de_arriere']) for (const vcl of [0, 1, 2, 3]) for (const [cdir, ccl] of [[null, 0], ['de_face', 1], ['de_face', 2], ['de_face', 3], ['pousse', 2]]) for (const crew of [1, 2, 3]) for (const [len, larg] of [[null, null], [1.35, 1.6], [2, 2.5]]) for (const ext of [false, true]) {
+    if (ext && type !== 'couple') continue;
+    for (const bord of ['babord', 'tribord']) { const b = boats[(vcl + crew) % boats.length]; see({ type, act, vdir, vcl, cdir, ccl, crew, len, larg, bord, vois: { ext } }, b); }
+  }
+  /* bateaux différents pour les manœuvres qui dépendent de la fiche */
+  for (const b of boats) for (const type of types) for (const act of acts[type]) for (const vdir of ['nul', 'pousse', 'ecarte', 'de_face', 'de_arriere']) for (const vcl of [0, 1, 2]) for (const bord of ['babord', 'tribord']) see({ type, act, vdir, vcl, ccl: 0, crew: 3, len: type === 'chenal' ? null : 2, larg: 2.5, bord, vois: { ext: type === 'couple' && act === 'out' && vcl === 1 } }, b);
+  see({ type: 'quai', act: 'in', vdir: 'ecarte', vcl: 1, ccl: 0, crew: 2, len: 1.1 }, B);
+  see({ type: 'quai', act: 'in', vdir: 'ecarte', vcl: 1, ccl: 0, crew: 2, depth: 1.2 }, B);
+  see({ type: 'quai', act: 'in', vcl: null, crew: 2 }, B);
+  see({ type: 'couple', act: 'in', vdir: 'de_face', vcl: 1, ccl: 0, crew: 1 }, B);
+  return { got, codes, missing: MNV.M.filter(m => !got[m.id]).map(m => m.id), total: MNV.M.length };
+};
+
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  { const { c, p, errs } = await mk(b, 'fr');
+    /* la bibliothèque : 45 manœuvres, statut, animation */
+    const lib = await p.evaluate(() => ({ n: MNV.M.length, anim: MNV.M.filter(m => MNV.ANIM.has(m.id)).length, a: MNV.M.filter(m => m.rel === 'a').map(m => m.id).join(' '), non: MNV.M.filter(m => m.rel === 'n').length, st: MNV.M.every(m => ['a', 's', 'n'].includes(m.rel)) }));
+    t(lib.n === 45 && lib.anim === 45, '45 manœuvres animées : ' + JSON.stringify(lib));
+    t(lib.st && lib.non === 19, 'statut sur chaque manœuvre, 19 non relues');
+    t(lib.a === 'A01 A02 A04 A06 A08 A09 A11 B01 B02 B03 B05 B06 C01 C02 C03 C05 C06 C07 D03 E01 F01 F02 F03 G01 G02 G03', 'liste validée : ' + lib.a);
+    const s = await p.evaluate(search);
+    t(!s.missing.length, 'manœuvres jamais proposées : ' + s.missing);
+    for (const k of ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R9']) t(!!s.codes[k], 'refus atteint : ' + k);
+    for (const k of ['R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R9']) if (s.codes[k]) t(!s.codes[k].list.length, k + ' : rien n’est proposé ' + s.codes[k].list);
+    /* règles précises */
+    const r = await p.evaluate(() => {
+      const bt = { loa: 10, draft: 1.8 }, ids = x => x.list.map(y => y.m.id);
+      const base = { type: 'quai', act: 'in', vdir: 'ecarte', vcl: 1, ccl: 0, crew: 2 };
+      return {
+        calm: MNV.evaluate(Object.assign({}, base, { vcl: null }), bt),
+        unknownBoat: ids(MNV.evaluate(base, {})),
+        mid: ids(MNV.evaluate(base, { mid: true })),
+        r1: MNV.evaluate({ type: 'coffre', act: 'in', vcl: 3, ccl: 0, crew: 2 }, bt),
+        r1q: MNV.evaluate(Object.assign({}, base, { vcl: 3 }), bt),
+        shoal: MNV.evaluate(Object.assign({ shoals: [{ x: -0.2, y: 0.3, r: 1.5 }] }, base), bt).code,
+        order: MNV.evaluate({ type: 'quai', act: 'in', vdir: 'pousse', vcl: 1, ccl: 0, crew: 2 }, {}).list.map(x => [x.m.id, x.score, x.m.rel])
+      };
+    });
+    t(r.calm.miss.includes('vforce') && !r.calm.list.length, 'vent inconnu : demandé, rien de proposé');
+    t(!r.unknownBoat.includes('A02') && !r.unknownBoat.includes('A11') && r.mid.includes('A02'), 'un renseignement absent ne remplit aucune condition');
+    t(r.r1q.code === 'R1' && !r.r1q.list.length && r.r1.list.length > 0 && r.r1.list.every(x => x.m.r === 'coffre'), 'vent fort : aucune place, le coffre reste');
+    t(r.shoal === 'R6', 'haut-fond sur la trajectoire : ' + r.shoal);
+    t(r.order.every((x, i) => !i || r.order[i - 1][1] > x[1] || r.order[i - 1][1] === x[1] && !(r.order[i - 1][2] === 'n' && x[2] !== 'n')), 'classement : validées d’abord à pertinence égale ' + JSON.stringify(r.order));
+
+    /* parcours par les questions */
+    await p.evaluate(() => MNV.show('q'));
+    await tap(p, 'analyse', 'q');
+    t(await p.locator(Q + '.mnvStop[data-code=R7]').count() === 1, 'sans réponse : l’appli demande');
+    await tap(p, 'view', 'q');
+    for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+    let o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '390 questions ' + JSON.stringify(o));
+    t(!(await small(p)).length, 'cibles questions : ' + await small(p));
+    await tap(p, 'analyse', 'q');
+    const quick = await p.evaluate(() => MNV.result().list.map(x => x.m.id).join());
+    t(quick.length > 0, 'des propositions par les questions');
+    await p.click(Q + '.mnvCard >> nth=0');
+    t(await p.locator(Q + '.mnvWarn').count() >= 1 && await p.locator(Q + '.mnvBadge[data-rel]').count() === 1, 'avertissement et statut sur la manœuvre');
+    await tap(p, 'rate'); t(await p.locator(Q + '.mnvRate').isVisible(), '« Et si ça rate ? »');
+    const before = await p.locator(Q + 'h2').innerText();
+    await tap(p, 'autre');
+    t(await p.locator(Q + 'h2').innerText() !== before || await p.locator(Q + '[role=status]').count() === 1, '« Une autre solution »');
+    const pos = () => p.locator(Q + '[data-me]').getAttribute('transform');
+    const p0 = await pos(); await tap(p, 'play'); await p.waitForTimeout(1500); const p1 = await pos();
+    t(p0 !== p1, 'lecture : le bateau bouge');
+    const v = await p.evaluate(() => MNV.player().p); t(v > 0.4 && v < 1.01, 'cadence de lecture : ' + v + ' étape après 1,5 s');
+    await tap(p, 'play'); const p2 = await pos(); await p.waitForTimeout(500); t(p2 === await pos(), 'pause');
+    const k2 = await p.evaluate(() => MNV.player().p);
+    await tap(p, 'next'); await p.waitForTimeout(3000);
+    const k3 = await p.evaluate(() => MNV.player().p); t(k3 === Math.floor(k2 + 1e-6) + 1, 'étape suivante : ' + k2 + ' -> ' + k3);
+    t(!(await small(p)).length, 'cibles manœuvre : ' + await small(p));
+    o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '390 manœuvre ' + JSON.stringify(o));
+
+    /* éditeur de scène : même résultat que les questions */
+    await p.evaluate(() => MNV.show('sc'));
+    await tap(p, 'type', 'quai');
+    await tap(p, 'edadd', 'vent');   // la flèche posée pointe vers le large : le vent écarte du quai
+    for (const [a, v] of [['act', 'in'], ['vcl', 1], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+    await tap(p, 'analyse', 'sc');
+    const scene = await p.evaluate(() => MNV.result().list.map(x => x.m.id).join());
+    t(scene === quick, 'scène et questions concordent : ' + scene + ' / ' + quick);
+    await tap(p, 'view', 'sc');
+    const boat = p.locator(Q + '.mnvEd [data-o]').filter({ has: p.locator('[fill="url(#mnvH)"]') });
+    await boat.scrollIntoViewIfNeeded();
+    await p.evaluate(() => document.querySelector('#v-mnv .mnvEd .mnvStage').scrollIntoView({ block: 'center' }));
+    const xy = () => p.evaluate(() => { const o = MNV.editor().sc.objs.find(q => q.k === 'bateau'); return [o.x, o.y, o.a]; });
+    const a0 = await xy(), bb = await boat.boundingBox();
+    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width / 2 + 60, bb.y + bb.height / 2 + 20, { steps: 5 }); await p.mouse.up();
+    const a1 = await xy(); t(a1[0] > a0[0], 'glisser le bateau ' + a0 + ' -> ' + a1);
+    await tap(p, 'edr'); t((await xy())[2] === 15, 'tourner');
+    await tap(p, 'edundo'); t((await xy())[2] === 0, 'annuler');
+    for (const k of ['quai', 'ponton', 'catway', 'taquet', 'pieu', 'duc', 'bouee', 'pendille', 'ancre', 'hautfond', 'voisin', 'bajoyer', 'vent', 'courant']) await tap(p, 'edadd', k);
+    t(await p.evaluate(() => new Set(MNV.editor().sc.objs.map(q => q.k)).size >= 14), 'tous les objets se posent');
+    const types = await p.evaluate(() => [...document.querySelectorAll('#v-mnv [data-a=type]')].map(e => e.dataset.v));
+    t(types.length === 12, 'tous les types de place');
+    for (const k of types) { await tap(p, 'type', k); t(await p.evaluate(k => MNV.sceneSit().type === k, k), 'scène de départ : ' + k); }
+    await p.setViewportSize({ width: 360, height: 780 });
+    o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 éditeur ' + JSON.stringify(o));
+    t(!(await small(p)).length, '360 cibles éditeur : ' + await small(p));
+    const hit = await p.evaluate(() => [...document.querySelectorAll('#v-mnv .mnvEd [data-hit]')].map(e => { const r = e.getBoundingClientRect(); return Math.round(Math.max(r.width, r.height)) + 'x' + Math.round(Math.min(r.width, r.height)); }).filter(s => s.split('x').some(n => +n < 39)));
+    t(!hit.length, '360 objets de la scène : ' + hit);
+    await tap(p, 'type', 'catway'); await p.click(Q + 'details summary'); await p.fill(Q + '[data-en]', 'Ma place <b>'); await tap(p, 'edsave');
+    t(await p.evaluate(() => MNV.scenes().length === 1 && MNV.scenes()[0].name === 'Ma place <b>'), 'place enregistrée, sans injection');
+
+    /* fiche du bateau */
+    await p.evaluate(() => { MNV.show('boat'); });
+    await p.fill(Q + '[data-n=loa]', '10.7'); await p.locator(Q + '[data-n=loa]').dispatchEvent('change');
+    await tap(p, 'boat', 'mid:true'); await tap(p, 'boat', 'pas:gauche');
+    t(await p.evaluate(() => { const b = MNV.boat(); return b.loa === 10.7 && b.mid === true && b.pas === 'gauche' && b.thr === null && b.draft === null; }), 'fiche : saisies gardées, rien de supposé');
+    o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 fiche ' + JSON.stringify(o));
+    t(!(await small(p)).length, '360 cibles fiche : ' + await small(p));
+
+    /* sauvegarde et restauration */
+    await p.evaluate(() => go('set'));
+    const dl = p.waitForEvent('download'); await p.evaluate(() => document.querySelector('#bExport').click());
+    const file = await (await dl).path(), j = JSON.parse(fs.readFileSync(file, 'utf8'));
+    t(j.mnv && j.mnv.scenes.length === 1 && j.mnv.boat.mid === true && j.mnv.loa === 10.7, 'dans la sauvegarde : ' + JSON.stringify(j.mnv && j.mnv.boat));
+    await p.evaluate(() => { localStorage.removeItem('mnv'); }); await p.reload(); await p.waitForTimeout(1200);
+    t(await p.evaluate(() => MNV.scenes().length === 0), 'vidé avant restauration');
+    await p.setInputFiles('#bImport', { name: 'carnet-sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(j)) });
+    await p.waitForTimeout(1500);
+    t(await p.evaluate(() => MNV.scenes().length === 1 && MNV.boat().mid === true && MNV.boat().loa === 10.7), 'restauré');
+
+    /* entrée par le menu « Plus » */
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.evaluate(() => { go('dash'); document.getElementById('navMore').click(); });
+    await p.waitForTimeout(500);
+    await p.click('#moreSheet [data-go=mnv]');
+    t(await p.locator('#v-mnv').isVisible(), 'entrée par « Plus »');
+    t(!errs.length, 'erreurs : ' + errs.join(' | '));
+    await c.close(); }
+
+  /* ordinateur : entrée dans la colonne de gauche, éditeur aux bonnes proportions et dans l'écran */
+  { const { c, p, errs } = await mk(b, 'fr', 1280, 800);
+    t(await p.locator('nav [data-v=mnv]').isVisible(), '1280 : entrée dans la colonne de gauche');
+    await p.click('nav [data-v=mnv]'); await tap(p, 'view', 'sc');
+    const r = await p.evaluate(() => { const r = document.querySelector('#v-mnv .mnvEd svg.mnvSvg').getBoundingClientRect(); return [r.width, r.height]; });
+    t(r[1] < 800 && Math.abs(r[0] / r[1] - 4 / 3.6) < 0.02, '1280 éditeur : ' + r);
+    const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '1280 sans débordement ' + JSON.stringify(o));
+    t(!errs.length, '1280 erreurs : ' + errs.join(' | '));
+    await c.close(); }
+
+  /* apparence classique : pas de bouton de plus dans la barre, entrée en tête des Réglages */
+  { const { c, p, errs } = await mk(b, 'fr');
+    await p.evaluate(() => { cfg.look = 'classic'; saveCfg(); }); await p.reload(); await p.waitForTimeout(1200);
+    t(!(await p.locator('nav [data-v=mnv]').isVisible()), 'classique : barre inchangée');
+    await p.evaluate(() => go('set'));
+    t((await p.locator('#mnvSet').boundingBox()).height >= 44, 'classique : bouton dans les Réglages');
+    await p.click('#mnvSet'); t(await p.locator('#v-mnv').isVisible(), 'classique : l’aide s’ouvre');
+    const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, 'classique 390 sans débordement ' + JSON.stringify(o));
+    t(!errs.length, 'classique erreurs : ' + errs.join(' | '));
+    await c.close(); }
+
+  /* cinq langues : textes présents, aucun manquant, pas de débordement */
+  let fr = null;
+  for (const lang of ['fr', 'nl', 'en', 'de', 'es']) {
+    const { c, p, errs } = await mk(b, lang, 360, 780);
+    const txt = {};
+    for (const id of await p.evaluate(() => MNV.M.map(m => m.id))) {
+      await p.evaluate(id => MNV.open(id), id);
+      txt[id] = await p.evaluate(() => ({ t: document.querySelector('#v-mnv h2').innerText, steps: [...document.querySelectorAll('#v-mnv .mnvSteps li > div')].map(e => e.firstChild.textContent.trim()), all: document.querySelector('#v-mnv').textContent, svg: document.querySelectorAll('#v-mnv svg.mnvSvg [data-me]').length, badge: document.querySelectorAll('#v-mnv .mnvBadge[data-rel]').length, ban: document.querySelectorAll('#v-mnv .mnvNonRelue').length }));
+      const o = await overflow(p); if (o.doc > 0 || o.bad.length) t(false, lang + ' 360 ' + id + ' ' + JSON.stringify(o));
+    }
+    if (!fr) fr = txt;
+    const bad = Object.keys(txt).filter(id => { const x = txt[id]; return !x.t || !x.steps.length || x.steps.some(s => !s) || x.svg !== 1 || x.badge !== 1 || /undefined|\bNaN\b|\{\d\}/.test(x.all); });
+    t(!bad.length, lang + ' : manœuvres incomplètes ' + bad);
+    if (lang !== 'fr') { const same = Object.keys(txt).filter(id => txt[id].steps.some((s, i) => s === fr[id].steps[i])); t(!same.length, lang + ' : étapes restées en français ' + same.slice(0, 5)); }
+    t(Object.values(txt).filter(x => x.ban).length === 19, lang + ' : bandeau sur les 19 non relues');
+    for (const v of ['q', 'sc', 'boat', 'cat']) {
+      await p.evaluate(v => MNV.show(v), v);
+      const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, lang + ' 360 ' + v + ' ' + JSON.stringify(o));
+    }
+    t(!errs.length, lang + ' erreurs : ' + errs.join(' | '));
+    await c.close();
+  }
+  /* trois thèmes */
+  { const { c, p, errs } = await mk(b, 'fr');
+    const col = [];
+    for (const th of ['day', 'night', 'red']) {
+      await p.evaluate(th => { document.documentElement.dataset.theme = th; MNV.open('C07'); }, th);
+      col.push(await p.evaluate(() => getComputedStyle(document.querySelector('#v-mnv svg.mnvSvg stop')).stopColor));
+    }
+    t(new Set(col).size === 3, 'trois thèmes distincts : ' + col);
+    t(!errs.length, 'thèmes erreurs : ' + errs.join(' | '));
+    await c.close(); }
+  /* animations réduites */
+  { const { c, p, errs } = await mk(b, 'fr', 390, 844, { reducedMotion: 'reduce' });
+    await p.evaluate(() => MNV.open('A01'));
+    t(await p.locator(Q + '[data-a=play]').count() === 0, 'animations réduites : pas de lecture');
+    const pos = () => p.locator(Q + '[data-me]').getAttribute('transform');
+    const a = await pos(); await tap(p, 'next'); const bb = await pos(); await p.waitForTimeout(400);
+    t(a !== bb && bb === await pos(), 'étape suivante sans mouvement');
+    t(!errs.length, 'réduit erreurs : ' + errs.join(' | '));
+    await c.close(); }
+  await b.close();
+  console.log(`${ok} réussis, ${ko} échoués`); process.exit(ko ? 1 : 0);
+})();
