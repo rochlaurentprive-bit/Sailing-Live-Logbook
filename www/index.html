@@ -5761,7 +5761,7 @@ Le bimini fait de l’ombre au panneau {1}.|De bimini werpt schaduw op paneel {1
 Bimini : longueur (m)|Bimini: lengte (m)|Bimini: length (m)|Bimini: Länge (m)|Bimini: longitud (m)
 Bimini : largeur (m)|Bimini: breedte (m)|Bimini: width (m)|Bimini: Breite (m)|Bimini: anchura (m)
 Bimini : distance de la poupe à son milieu (m)|Bimini: afstand van het achterschip tot het midden (m)|Bimini: distance from the stern to its middle (m)|Bimini: Abstand vom Heck bis zu seiner Mitte (m)|Bimini: distancia de la popa a su centro (m)
-Au départ, le bimini couvre tout le cockpit, avec la toile à 1,90 m au-dessus de son plancher. Ce sont des estimations : ajuste-les à ton bimini.|In het begin bedekt de bimini de hele kuip, met het doek 1,90 m boven de kuipvloer. Dit zijn schattingen: pas ze aan je eigen bimini aan.|At the start, the bimini covers the whole cockpit, with the canvas 1.90 m above its floor. These are estimates: adjust them to your bimini.|Anfangs deckt das Bimini das ganze Cockpit ab, das Tuch 1,90 m über dem Cockpitboden. Das sind Schätzungen: Passe sie an dein Bimini an.|Al principio, el bimini cubre toda la bañera, con la lona a 1,90 m sobre su suelo. Son estimaciones: ajústalas a tu bimini.
+Au départ, le bimini va d’une filière à l’autre et couvre tout le cockpit, avec la toile à 1,90 m au-dessus de son plancher. Ce sont des estimations : ajuste-les à ton bimini.|In het begin loopt de bimini van reling tot reling en bedekt hij de hele kuip, met het doek 1,90 m boven de kuipvloer. Dit zijn schattingen: pas ze aan je eigen bimini aan.|At the start, the bimini spans from guardrail to guardrail and covers the whole cockpit, with the canvas 1.90 m above its floor. These are estimates: adjust them to your bimini.|Anfangs reicht das Bimini von Reling zu Reling und deckt das ganze Cockpit ab, das Tuch 1,90 m über dem Cockpitboden. Das sind Schätzungen: Passe sie an dein Bimini an.|Al principio, el bimini va de guardamancebos a guardamancebos y cubre toda la bañera, con la lona a 1,90 m sobre su suelo. Son estimaciones: ajústalas a tu bimini.
 Longueur de 10,5 m supposée : saisis la tienne.|Lengte van 10,5 m aangenomen: vul de jouwe in.|A length of 10.5 m is assumed: enter yours.|Länge 10,5 m angenommen: Gib deine ein.|Se supone una eslora de 10,5 m: introduce la tuya.
 Hypothèses du calcul et limites|Aannames en grenzen van de berekening|Calculation assumptions and limits|Annahmen und Grenzen der Rechnung|Hipótesis y límites del cálculo
 Position du soleil calculée sur l’appareil d’après la date, l’heure et la position.|Zonnestand op het toestel berekend uit datum, uur en positie.|Sun position calculated on the device from date, time and position.|Sonnenstand auf dem Gerät aus Datum, Uhrzeit und Position berechnet.|Posición del sol calculada en el dispositivo a partir de la fecha, la hora y la posición.
@@ -13008,7 +13008,7 @@ const PNX=(()=>{
     o.panels=o.panels||[];o.regs=o.regs||{};o.boat=o.boat||{};return o;
   }
   const save=()=>{data();saveCfg();cache.clear()};
-  const COCKPIT=[0.035,0.32],LARG=0.27,CREUX=0.38;   // cockpit : de la poupe à la descente (parts de la longueur), demi-largeur (part du bau), profondeur sous le pont (m)
+  const COCKPIT=[0.035,0.32],LARG=0.27,CREUX=0.38,RAIL=0.98;   // cockpit : de la poupe à la descente (parts de la longueur), demi-largeur (part du bau), profondeur sous le pont (m)
   function boat(){
     const b=Object.assign({},BOAT_DEF,data().boat);
     b.loaSup=!(b.loa>0)&&!(cfg.loa>0);b.loa=clamp(+b.loa||+cfg.loa||10.5,5,24);
@@ -13018,7 +13018,8 @@ const PNX=(()=>{
        Ce sont des valeurs de départ estimées, pas des cotes relevées. Un ancien réglage « au-dessus du pont » (bimH) est repris. */
     const r=v=>Math.round(v*100)/100;
     b.bimS=+b.bimS>0?+b.bimS:+b.bimH>0?r(+b.bimH+CREUX):1.9;
-    b.bimL=+b.bimL>0?+b.bimL:r(b.loa*(COCKPIT[1]-COCKPIT[0]));b.bimW=+b.bimW>0?+b.bimW:r(b.beam*LARG*2);b.bimP=+b.bimP>0?+b.bimP:r(b.loa*(COCKPIT[0]+COCKPIT[1])/2);return b;
+    b.bimL=+b.bimL>0?+b.bimL:r(b.loa*(COCKPIT[1]-COCKPIT[0]));b.bimP=+b.bimP>0?+b.bimP:r(b.loa*(COCKPIT[0]+COCKPIT[1])/2);
+    b.bimW=+b.bimW>0?+b.bimW:r(halfAt(b,clamp(b.bimP/b.loa,0,1))*RAIL*2);return b;   // de filière à filière : les arceaux s'appuient au livet
   }
   const shape=u=>u<0.55?0.62+0.38*Math.sin(u/0.55*Math.PI/2):Math.pow(Math.max(0,Math.cos((u-0.55)/0.45*Math.PI/2)),0.85);
   const zAt=(B,u)=>-B.loa/2+B.loa*u,uAt=(B,z)=>clamp(z/B.loa+0.5,0,1),halfAt=(B,u)=>B.beam/2*shape(u),deckY=(B,u)=>B.fb*(1+0.35*u*u);
@@ -13094,10 +13095,10 @@ const PNX=(()=>{
       for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=-hw+2*hw*i/4,x2=-hw+2*hw*(i+1)/4;face('toile',[pt(x,1-j/4),pt(x2,1-j/4),pt(x2,1-(j+1)/4),pt(x,1-(j+1)/4)],{two:true})}}
     /* bimini replié : la toile roulée sur l'arceau arrière, avec ses deux montants */
     if(B.bim&&!B.bimOpen){const w=C.bimW/2,z=C.bimZ-C.bimL/2,y=C.bimY-0.2;rouleau(y,z,w,0.09);
-      for(const s of[1,-1])lines.push({k:'inox',a:[s*w,y,z],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*0.93,C.y,C.bimZ-0.1],w:2})}
+      for(const s of[1,-1])lines.push({k:'inox',a:[s*w,y,z],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*RAIL,C.y,C.bimZ-0.1],w:2})}
     if(B.bim&&B.bimOpen){const w=C.bimW/2,l=C.bimL/2,pt=(i,j)=>{const x=-w+2*w*i/4,z=C.bimZ-l+2*l*j/4,d=1-0.5*((x/w)**2)-0.25*(((z-C.bimZ)/l)**2);return[x,C.bimY-0.12+0.12*d,z]};
       for(let i=0;i<4;i++)for(let j=0;j<4;j++)face('toile',[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],{two:true});
-      for(const s of[1,-1]){lines.push({k:'inox',a:[s*w,C.bimY-0.12,C.bimZ-l],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*0.93,C.y,C.bimZ-0.1],w:2},{k:'inox',a:[s*w,C.bimY-0.12,C.bimZ+l],b:[s*halfAt(B,uAt(B,C.bimZ+0.1))*0.93,C.y,C.bimZ+0.1],w:2})}}
+      for(const s of[1,-1]){lines.push({k:'inox',a:[s*w,C.bimY-0.12,C.bimZ-l],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*RAIL,C.y,C.bimZ-0.1],w:2},{k:'inox',a:[s*w,C.bimY-0.12,C.bimZ+l],b:[s*halfAt(B,uAt(B,C.bimZ+0.1))*RAIL,C.y,C.bimZ+0.1],w:2})}}
     // mât et bôme (prismes à 6 pans, pour une ombre de largeur réaliste) ; voile ferlée sur la bôme
     const mz=zAt(B,0.56),my=ry+rh,prism=(k,a,b,r,r2)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1,n=d.map(v=>v/l),h=Math.abs(n[1])>0.9?[1,0,0]:[0,1,0],
       e=[n[1]*h[2]-n[2]*h[1],n[2]*h[0]-n[0]*h[2],n[0]*h[1]-n[1]*h[0]],el=Math.hypot(...e),e1=e.map(v=>v/el),e2=[n[1]*e1[2]-n[2]*e1[1],n[2]*e1[0]-n[0]*e1[2],n[0]*e1[1]-n[1]*e1[0]],
@@ -13344,7 +13345,7 @@ const PNX=(()=>{
     const fin=Math.abs(tiltOf(p))>55&&axe===1;
     h+=`<polygon points="${pts(front)}" fill="${actif?'url(#pnxCell)':K('#8796A2')}" stroke="${etat}" stroke-width="${fin?(sel?8:6):sel?3.5:2.5}" stroke-linejoin="round" ${extra||''}/>`;
     if(actif&&!fin){let d='';const l=(a,b)=>{const u=pr(a),v=pr(b);d+='M'+u[0].toFixed(1)+' '+u[1].toFixed(1)+'L'+v[0].toFixed(1)+' '+v[1].toFixed(1)};
-      for(let i=1;i<6;i++)l(q.pt(i/6,0.06),q.pt(i/6,0.94));for(let j=1;j<3;j++)l(q.pt(0.04,j/3),q.pt(0.96,j/3));
+      for(let i=1;i<9;i++)l(q.pt(i/9,0.06),q.pt(i/9,0.94));for(let j=1;j<4;j++)l(q.pt(0.04,j/4),q.pt(0.96,j/4));
       h+=`<path d="${d}" fill="none" stroke="${K('#8FC4F0')}" stroke-width=".8" opacity=".8" pointer-events="none"/>`}
     return h;
   }
@@ -13624,7 +13625,7 @@ const PNX=(()=>{
     const B=boat(),o=data().boat;
     return`<details class="card pnx-boat"><summary>Silhouette du voilier</summary><div class="mut pnx-small">Un voilier générique réglé à tes cotes : il sert à calculer les ombres.</div>
       <div class="pnx-f">${[['loa','Longueur hors tout (m)',B.loa,0.1],['mast','Mât : hauteur au-dessus du pont (m)',B.mast,0.1],['boomH','Bôme : hauteur au-dessus du pont (m)',B.boomH,0.05],['boomA','Bôme : écart de l’axe (°, + vers tribord)',B.boomA,5],['bimS','Bimini : toile au-dessus du plancher du cockpit (m)',B.bimS,0.05],['bimL','Bimini : longueur (m)',B.bimL,0.05],['bimW','Bimini : largeur (m)',B.bimW,0.05],['bimP','Bimini : distance de la poupe à son milieu (m)',B.bimP,0.05]].map(([k,l,v,s])=>`<label>${l}<input data-pb="${k}" type="number" inputmode="decimal" step="${s}" value="${v}"></label>`).join('')}</div>
-      <div class="mut pnx-small">Au départ, le bimini couvre tout le cockpit, avec la toile à 1,90 m au-dessus de son plancher. Ce sont des estimations : ajuste-les à ton bimini.</div>
+      <div class="mut pnx-small">Au départ, le bimini va d’une filière à l’autre et couvre tout le cockpit, avec la toile à 1,90 m au-dessus de son plancher. Ce sont des estimations : ajuste-les à ton bimini.</div>
       ${B.loaSup&&!(o.loa>0)?'<div class="mut pnx-small">Longueur de 10,5 m supposée : saisis la tienne.</div>':''}</details>`;
   }
   function hypo(){
