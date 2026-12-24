@@ -29833,19 +29833,13 @@ html[data-theme=red] #v-mnv{--mfd:#FFC2B4;--mw1:#160404;--mw2:#0A0101;--mq1:#4A1
 #v-mnv .mnvPal .hc{padding:4px 10px;font-size:13px;border-radius:12px}
 #v-mnv .mnvEd svg.mnvSvg{touch-action:none;max-height:none}
 #v-mnv .mnvEd [data-o]{cursor:grab}
-#v-mnv .mnvSel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-@media(min-width:620px){#v-mnv .mnvSel{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1000px){
- #v-mnv .mnvW{max-width:1180px}
- #v-mnv .mnv2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
- #v-mnv .mnv2>.mnvCol{display:flex;flex-direction:column;gap:12px;min-width:0}
- #v-mnv .mnvStick{position:sticky;top:calc(var(--l2top,60px) + 8px)}
+ #v-mnv .mnvW{max-width:1180px;margin:0 auto}
 }
-@media(max-width:999px){#v-mnv .mnv2,#v-mnv .mnv2>.mnvCol{display:flex;flex-direction:column;gap:12px}}
 html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:none}
 @media(min-width:1000px){html.lk-relief nav [data-v=mnv]{display:flex;order:13}}
 /* éditeur : la zone garde les proportions de la scène (le doigt vise juste) sans dépasser l'écran */
-#v-mnv .mnvEd .mnvStage{width:100%;max-width:max(360px,70vh);margin:0 auto}#v-mnv .mnvEd svg.mnvSvg{max-height:none}
+#v-mnv .mnvEd svg.mnvSvg{max-height:none}
 
 /* apparence classique : ni menu « Plus » ni place dans la barre, l'entrée est en tête des Réglages */
 .lk-relief #mnvSet{display:none}#mnvSet{width:100%;min-height:48px;margin:0 0 10px}
@@ -29881,7 +29875,7 @@ html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:no
 #v-mnv .mnvR:last-child{border-bottom:0}#v-mnv .mnvR.bloc{grid-template-columns:minmax(0,1fr)}
 #v-mnv .mnvRl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-width:0;font-size:14px;line-height:1.3}#v-mnv .mnvRl span{overflow-wrap:anywhere;min-width:0}
 #v-mnv .mnvRc{min-width:0;display:flex;flex-direction:column;gap:4px}#v-mnv .mnvR:not(.bloc) .mnvRc{align-items:flex-end}#v-mnv .mnvR:not(.bloc) .mnvRc>.seg{align-self:stretch}
-#v-mnv .mnvClr{all:unset;box-sizing:border-box;flex:none;min-width:44px;min-height:44px;margin:-6px 0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--mut);text-decoration:underline;cursor:pointer}
+#v-mnv .mnvClr{all:unset;box-sizing:border-box;flex:none;min-width:44px;min-height:44px;margin:-12px 0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--mut);text-decoration:underline;cursor:pointer}
 #v-mnv .mnvNum{display:flex;gap:6px;align-items:center;justify-content:flex-end;width:100%}#v-mnv .mnvNum .b{flex:none;width:44px;padding:0;font-size:20px}#v-mnv .mnvNum .b:disabled{visibility:hidden}
 #v-mnv .mnvR:not(.bloc):has(.mnvNum){grid-template-columns:minmax(0,1fr) auto}
 #v-mnv .mnvNum input{width:4.8em;flex:none;padding-left:6px;padding-right:8px;text-align:right;font-size:16px;-moz-appearance:textfield;appearance:textfield}#v-mnv .mnvNum input::-webkit-inner-spin-button{-webkit-appearance:none}#v-mnv .mnvNum i{flex:none;min-width:1.4em;font-style:normal;font-size:13px;color:var(--mut)}
@@ -29908,8 +29902,14 @@ html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:no
 #v-mnv .mnvDir span{max-width:100%;overflow-wrap:anywhere;hyphens:auto}#v-mnv .mnvDir svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mwd);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #v-mnv .mnvDir.rh{grid-area:h}#v-mnv .mnvDir.rg{grid-area:g}#v-mnv .mnvDir.rd{grid-area:d}#v-mnv .mnvDir.rb{grid-area:b}
 /* barre d'action : toujours à portée du pouce, au-dessus de la navigation */
-#v-mnv .mnvBarA{display:flex;gap:8px;position:sticky;bottom:calc(var(--navr,84px) + var(--sab,0px));z-index:3;padding:6px;border-radius:18px;background:var(--dock);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line)}
+#v-mnv .mnvBarA{display:flex;gap:8px;flex:none;padding:4px;border-radius:18px;background:var(--dock);border:1px solid var(--line)}
 #v-mnv .mnvBarA>.b{flex:1 1 0;min-width:0;min-height:48px}#v-mnv .mnvBarA>.mnvBig{flex:2 1 0;width:auto}#v-mnv .mnvBarA>[data-a=prece]{flex:1 1 0}
+#v-mnv .mnvPane{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+#v-mnv .mnvZone{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0}#v-mnv .mnvZone>*{flex:none}
+/* écran tenu sous l'en-tête : la zone défile, la barre reste dessous, à côté */
+#v-mnv.on.fix{position:fixed;left:0;right:0;top:var(--hh,60px);bottom:var(--mnvB,90px);max-width:none;margin:0;padding-top:8px!important;padding-bottom:0!important;overflow:hidden;display:flex;flex-direction:column}
+#v-mnv.fix .mnvW{flex:1;min-height:0;width:100%;padding-bottom:0}
+#v-mnv.fix .mnvW>.mnvPane{flex:1}#v-mnv.fix .mnvZone{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #v-mnv .mnvCat{align-self:center}
 /* sections repliables */
 #v-mnv .mnvSec{padding-top:4px;padding-bottom:4px}#v-mnv .mnvSec>summary{gap:8px;flex-wrap:wrap;justify-content:space-between}#v-mnv .mnvSec>summary b{font-weight:500;color:var(--mut);margin-left:auto}
@@ -29919,36 +29919,47 @@ html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:no
 #v-mnv .mnvScr{display:flex;flex-direction:column;gap:12px;min-width:0}
 #v-mnv .mnvRate{scroll-margin:80px 0 200px}
 #v-mnv .mnvPal .hc{min-height:44px}
-#v-mnv .mnvSel .b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:11.5px;min-height:52px}#v-mnv .mnvSel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #v-mnv .mnvVide{color:var(--mut);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center}
 #v-mnv button:focus-visible,#v-mnv summary:focus-visible,#v-mnv input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* écran large : la page ne défile pas, chaque colonne défile dans son cadre */
 @media(min-width:1000px){
  html.lk-relief #v-mnv.on{height:calc(100vh - var(--l2top) - 28px);overflow:hidden;padding-top:12px;padding-bottom:0}
- html.lk-relief #v-mnv .mnvW{height:100%;min-height:0;padding-bottom:10px;gap:10px}
- html.lk-relief #v-mnv .mnvW>*{flex:none}
- html.lk-relief #v-mnv .mnvW>.mnvSplit,html.lk-relief #v-mnv .mnvW>.mnv2,html.lk-relief #v-mnv .mnvW>.mnvScr,html.lk-relief #v-mnv .mnvW>.mnvSecs{flex:1 1 0;min-height:0}
- html.lk-relief #v-mnv .mnvSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:14px}
- html.lk-relief #v-mnv .mnvSplit>.mnvCol{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;scrollbar-width:thin;padding:2px}
- html.lk-relief #v-mnv .mnvCol>*,html.lk-relief #v-mnv .mnvScr>*,html.lk-relief #v-mnv .mnvSecs>*{flex:none}
- html.lk-relief #v-mnv .mnvBarA{bottom:0}
- html.lk-relief #v-mnv .mnvW>.mnvScr{overflow:auto}
- html.lk-relief #v-mnv .mnvSecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;align-items:start;overflow:auto}
- html.lk-relief #v-mnv .mnv2{align-items:stretch;grid-template-rows:minmax(0,1fr)}
- html.lk-relief #v-mnv .mnv2>.mnvCol{min-height:0;gap:8px}
- html.lk-relief #v-mnv .mnv2>.mnvCol:first-child{overflow:auto;scrollbar-width:thin}
- html.lk-relief #v-mnv .mnvStick{position:static}
- html.lk-relief #v-mnv .mnv2 .mnvScr{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
- html.lk-relief #v-mnv .mnv2 svg.mnvSvg{max-height:max(200px,calc(100vh - var(--l2top) - 390px))}
- html.lk-relief #v-mnv .mnvMH{flex-direction:row;gap:14px}html.lk-relief #v-mnv .mnvMH .mnvTags{display:inline-flex;margin:4px 10px 0 0}html.lk-relief #v-mnv .mnvMH .mnvTags+div{display:inline-block}
- html.lk-relief #v-mnv .mnvEd{display:flex;flex-direction:column}html.lk-relief #v-mnv .mnvEd>.mnvNote{order:9;margin-top:6px}html.lk-relief #v-mnv .mnvEd>.mnvPal{margin-top:0!important}
- html.lk-relief #v-mnv .mnvEd .mnvStage{flex:none;max-width:max(240px,calc(1.11 * (100vh - var(--l2top) - 418px)))}
+ #v-mnv .mnvW{height:100%;min-height:0;padding-bottom:10px;gap:10px}
+ #v-mnv .mnvW>*{flex:none}
+ #v-mnv .mnvW>.mnvSplit,#v-mnv .mnvW>.mnv2,#v-mnv .mnvW>.mnvScr,#v-mnv .mnvW>.mnvSecs{flex:1 1 0;min-height:0}
+ #v-mnv .mnvSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:14px}
+ #v-mnv .mnvCol{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+ #v-mnv .mnvColR,#v-mnv .mnv2>.mnvCol:first-child{overflow:auto;scrollbar-width:thin;padding:2px}
+ #v-mnv .mnvCol>*,#v-mnv .mnvScr>*,#v-mnv .mnvSecs>*{flex:none}
+ #v-mnv .mnvCol>.mnvZone,#v-mnv .mnvZone{flex:1 1 0;overflow:auto;scrollbar-width:thin}
+ #v-mnv .mnvW>.mnvScr{overflow:auto}
+ #v-mnv .mnvSecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;align-items:start;overflow:auto}
+ #v-mnv .mnv2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+ #v-mnv .mnvStick{position:static}
+ #v-mnv .mnv2 svg.mnvSvg{max-height:max(200px,calc(100vh - var(--l2top,var(--hh,60px)) - 390px))}
+ #v-mnv.fix .mnv2 svg.mnvSvg{max-height:max(180px,calc(100vh - var(--hh,60px) - var(--mnvB,90px) - 320px))}
+ #v-mnv .mnvMH{flex-direction:row;gap:14px}#v-mnv .mnvMH .mnvTags{display:inline-flex;margin:4px 10px 0 0}#v-mnv .mnvMH .mnvTags+div{display:inline-block}
 }
-@media(max-width:999px){#v-mnv .mnv2>.mnvCol+.mnvCol{display:contents}}
-@media(max-width:999px){#v-mnv .mnvW{gap:9px}#v-mnv h2{font-size:20px}}
 /* libellés longs (allemand, néerlandais) : la commande passe sous son libellé au lieu de couper les mots */
-@media(max-width:999px){#v-mnv .mnvR:has(>.mnvRc>.seg.long){grid-template-columns:minmax(0,1fr)}#v-mnv .seg.n3 button{font-size:13px;padding:4px 2px}#v-mnv .mnvEd .mnvStage{max-width:max(340px,52vh)}}
-@media(min-width:1000px) and (max-height:760px){html.lk-relief #v-mnv .mnvType{min-height:46px;padding:2px}html.lk-relief #v-mnv .mnvIc{width:28px;height:18px}html.lk-relief #v-mnv .mnvR{min-height:44px;padding:0}html.lk-relief #v-mnv .mnvStepC{padding:6px 10px}}
+@media(max-width:999px){#v-mnv .mnvR:has(>.mnvRc>.seg.long){grid-template-columns:minmax(0,1fr)}#v-mnv .seg.n3 button{font-size:13px;padding:4px 2px}}
+@media(min-width:1000px) and (max-height:760px){#v-mnv .mnvType{min-height:46px;padding:2px}#v-mnv .mnvIc{width:28px;height:18px}#v-mnv .mnvR{min-height:44px;padding:0}#v-mnv .mnvStepC{padding:6px 10px}}
+/* plan du vent compact : flèche et texte côte à côte */
+#v-mnv .mnvRose{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);gap:3px}#v-mnv .mnvPlan{width:56px;height:56px;justify-self:center}
+#v-mnv .mnvDir{flex-direction:row;min-height:44px;gap:4px;padding:3px 6px}#v-mnv .mnvDir svg{width:16px;height:16px}#v-mnv .mnvDir.rh,#v-mnv .mnvDir.rb{width:max-content;max-width:100%;justify-self:center;grid-column:1/-1;min-width:150px}
+#v-mnv .seg.n4 button{white-space:nowrap;min-width:0}
+#v-mnv .mnvMes{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+/* scène : la palette sur une ligne, les outils à côté du dessin */
+#v-mnv .mnvEd>.mnvPal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 6px;align-items:start}
+#v-mnv .mnvEd .mnvPal .hc{padding:2px 4px;font-size:12px;border-radius:12px;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+#v-mnv .mnvEd details{min-width:0}#v-mnv .mnvEd details[open]{grid-column:1/-1}#v-mnv .mnvEd details>summary{justify-content:center;text-align:center;font-size:12px;font-weight:600;line-height:1.15;border:1px dashed var(--line);border-radius:12px;padding:2px 4px;min-width:0;overflow-wrap:anywhere;hyphens:auto;list-style:none}
+#v-mnv .mnvSel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#v-mnv .mnvEd details>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}
+#v-mnv .mnvEdRow{display:flex;gap:6px;align-items:flex-start;justify-content:center}
+#v-mnv .mnvEdRow .mnvStage{flex:none;max-width:none;margin:0}
+#v-mnv .mnvSel{display:flex;flex-direction:column;gap:4px;margin:0;flex:none;width:44px}
+#v-mnv .mnvSel .b{display:flex;align-items:center;width:44px;min-height:44px;height:44px;padding:0;justify-content:center}
+@media(max-width:999px){#v-mnv .mnvStepC{padding:6px 10px}#v-mnv .mnvZone{gap:7px}#v-mnv .mnvStepC .mnvR{padding:2px 0}}
+#v-mnv .mnvEd details:not([open])>div{display:none}
 </style>
 <script id="mnv-js">
 /* @@MNV : aide aux manœuvres de port. Aide à la décision hors ligne : ni IA ni réseau.
@@ -30979,7 +30990,7 @@ const MNV=(()=>{
     termine:["Terminé","Klaar","Done","Fertig","Hecho"],
     reprise:["Reprendre la dernière place","Laatste plek overnemen","Use the last berth","Letzten Liegeplatz übernehmen","Recuperar la última plaza"],
     facon:["Façon de décrire la situation","Manier van beschrijven","How to describe the situation","Art der Beschreibung","Forma de describir la situación"],
-    plusobj:["Autres objets du décor","Andere voorwerpen","More objects","Weitere Objekte","Más objetos"],
+    plusobj:["Autres objets","Andere voorwerpen","More objects","Weitere Objekte","Más objetos"],
     moins:["Diminuer","Verlagen","Decrease","Verringern","Reducir"],
     plus1:["Augmenter","Verhogen","Increase","Erhöhen","Aumentar"],
     propsIci:["Les propositions s’afficheront ici.","De voorstellen verschijnen hier.","Suggestions will appear here.","Die Vorschläge erscheinen hier.","Las propuestas aparecerán aquí."],
@@ -31322,7 +31333,8 @@ const MNV=(()=>{
   let root=null;
   const V={view:'q',mode:'q',step:1,man:null,from:null,res:null,q:newSit(),qm:{len:'',larg:'',depth:''},rate:false,note:''};
   const chip=(act,val,label,on,extra)=>`<button type="button" class="hc${on?' on':''}" data-a="${act}" data-v="${val}" aria-pressed="${on?'true':'false'}"${extra||''}>${esc(label)}</button>`;
-  const wide=()=>innerWidth>=1000&&document.documentElement.classList.contains('lk-relief');
+  const wide=()=>innerWidth>=1000;
+  const relief=()=>document.documentElement.classList.contains('lk-relief');
   /* une ligne : libellé à gauche, commande à droite ; « effacer » seulement quand une réponse est donnée */
   const row=(label,ctl,o={})=>`<div class="mnvR${o.bloc?' bloc':''}"><div class="mnvRl"><span>${esc(label)}</span>${o.clr?`<button type="button" class="mnvClr" data-a="${o.clr[0]}" data-v="${o.clr[1]}" aria-label="${E('vider')} : ${esc(label)}">${E('vider')}</button>`:''}</div><div class="mnvRc">${ctl}</div></div>`;
   /* choix exclusifs : la commande segmentée de l'appli ; sans réponse, rien n'est sélectionné */
@@ -31381,10 +31393,11 @@ const MNV=(()=>{
     return i===0?'< '+f(s[0])+' '+u:i===3?(k==='v'?'≥ ':'> ')+f(s[2])+' '+u:f(s[i-1])+' – '+f(k==='v'&&Number.isInteger(s[i])?s[i]-1:s[i])+' '+u};
   /* le vent vrai mesuré est proposé comme point de départ, jamais appliqué d'office */
   const meas=()=>typeof fresh==='function'&&fresh('tws')?Math.round(D.tws):null;
-  const measHtml=()=>{const k=meas();return k==null?'':`<div class="mnvMes"><span>${E(cfg.src==='demo'?'mesDemo':'mes',k)}</span><button type="button" class="b sec" data-a="meas" data-v="${k}">${E('reprendre')}</button></div>`};
+  const measHtml=()=>{const k=meas();return k==null?'':`<button type="button" class="mnvMes" data-a="meas" data-v="${k}">${E(cfg.src==='demo'?'mesDemo':'mes',k)} · <u>${E('reprendre')}</u></button>`};
+  const court=(k,i)=>cls(k,i).replace(' '+L('nd'),'').replace(' – ','–');
   const clr=(s,k)=>s[k]!=null?{bloc:true,clr:['clear',k]}:{bloc:true};
-  const qForce=s=>row(L('vforce'),seg('vcl',[0,1,2,3].map(i=>[i,cls('v',i)]),s.vcl,L('vforce'),'n4'),clr(s,'vcl'));
-  const qCur=s=>row(L('cforce'),seg('ccl',[0,1,2,3].map(i=>[i,i?cls('c',i):L('aucun')]),s.ccl,L('cforce'),'n4'),clr(s,'ccl'));
+  const qForce=s=>{const l=L('vforce')+' ('+L('nd')+')';return row(l,seg('vcl',[0,1,2,3].map(i=>[i,court('v',i)]),s.vcl,l,'n4'),clr(s,'vcl'))};
+  const qCur=s=>{const l=L('cforce')+' ('+L('nd')+')';return row(l,seg('ccl',[0,1,2,3].map(i=>[i,i?court('c',i):L('aucun')]),s.ccl,l,'n4'),clr(s,'ccl'))};
   const qCrew=s=>row(L('equipage'),seg('crew',[[1,L('e1')],[2,L('e2')],[3,L('e3')]],s.crew,L('equipage')),clr(s,'crew'));
   const qAct=s=>s.type&&ACTS[s.type].length>1?row(L('jeveux'),seg('act',ACTS[s.type].map(a=>[a,L('a_'+a)]),s.act,L('jeveux'))):'';
   const qRemous=s=>row(L('remous'),seg('remous',[['faibles',L('faibles')],['forts',L('forts')]],s.remous,L('remous')),clr(s,'remous'));
@@ -31435,8 +31448,7 @@ const MNV=(()=>{
       if((t==='chenal'||s.act==='in')&&!boat().loa)h+=`<p class="mnvNote">${E('needloa')}</p>`;
     }
     const prog=`<div class="mnvProg" role="group" aria-label="${E('etapesQ')}">${[1,2,3].map(i=>`<button type="button" data-a="etape" data-v="${i}"${i===n?' class="on" aria-current="step"':''}><i>${i}</i><span>${E('et'+i)}</span></button>`).join('')}</div>`;
-    return prog+`<div class="card mnvStepC"><h3 class="mnvStepT" tabindex="-1">${n}. ${E('et'+n)}</h3>${h}</div>`+
-      `<div class="mnvBarA">${n>1?`<button type="button" class="b sec" data-a="prece" data-v="">${E('prece')}</button>`:''}${n<3?`<button type="button" class="b mnvBig" data-a="suivant" data-v="">${E('suivant')}</button>`:`<button type="button" class="b mnvBig" data-a="analyse" data-v="q">${E('voir')}</button>`}</div>`;
+    return{body:prog+`<div class="card mnvStepC"><h3 class="mnvStepT" tabindex="-1">${n}. ${E('et'+n)}</h3>${h}</div>`,bar:`<div class="mnvBarA">${n>1?`<button type="button" class="b sec" data-a="prece" data-v="">${E('prece')}</button>`:''}${n<3?`<button type="button" class="b mnvBig" data-a="suivant" data-v="">${E('suivant')}</button>`:`<button type="button" class="b mnvBig" data-a="analyse" data-v="q">${E('voir')}</button>`}</div>`};
   }
   const incident=()=>`<details class="card" data-k="inc"><summary>${E('inc')}</summary><p>${E('incT')}</p><div class="mnvRow" style="margin-top:8px"><button type="button" class="b sec" data-a="vhf">VHF</button><button type="button" class="b sec" data-a="aide">${E('fiches')}</button></div></details>`;
   /* situation issue des questions : les mètres deviennent des longueurs du bateau */
@@ -31500,7 +31512,7 @@ const MNV=(()=>{
     if(r.code==='R5'){const solo=M.filter(m=>ANIM.has(m.id)&&m.q===1&&actOf(m)===s.act&&r.out.length&&m.r===r.out[0].m.r);
       if(solo.length)h+=`<div class="card"><h3>${E('solo')}</h3><p class="mnvNote">${E('soloN')}</p><div class="mnvRow" style="margin-top:8px">${solo.map(m=>`<button type="button" class="hc" data-a="open" data-v="${m.id}" data-hors="1">${m.id} ${esc(S(m.t))}</button>`).join('')}</div></div>`}
     if(r.list.length&&(s.type==='quai'||s.type==='ponton')&&s.len!=null&&s.len<1.6)h+=`<p class="mnvBan mnvCourte">${E('courte')}</p>`;
-    if(r.list.length){h+=`<h3>${E(r.list.length>1?'props':'prop',r.list.length)}</h3>`+r.list.map((x,i)=>card(x.m,L('sol',i+1,r.list.length),motifs(x,s))).join('')}
+    if(r.list.length){h+=`<h3 class="mnvPropT" tabindex="-1">${E(r.list.length>1?'props':'prop',r.list.length)}</h3>`+r.list.map((x,i)=>card(x.m,L('sol',i+1,r.list.length),motifs(x,s))).join('')}
     else if(!r.stop&&r.out.length===0)h+=`<p>${E('rien')}</p>`;
     if(r.out.length)h+=`<details class="card"${r.list.length?'':' open'}><summary>${E('ecartees',r.out.length)}</summary>${whyList(r.out,s)}</details>`;
     if(s.shoals.length&&r.list.length)h+=`<p class="mnvNote">${E('hautN')}</p>`;
@@ -31658,11 +31670,10 @@ const MNV=(()=>{
     if(hors)h+=`<div class="mnvStop mnvHors">${E('hors')}</div>`;
     if(m.rel==='n')h+=`<div class="mnvBan mnvNonRelue">${E('banN')}</div>`;
     if(m.conf===2)h+=`<div class="mnvBan">${E('averif')}</div>`;
-    h+=`<div class="mnv2"><div class="mnvCol"><div class="mnvStick">
+    const gauche=`<div class="mnvStick">
       <div class="card" style="padding:8px"><div class="mnvStage">${sc.svg}</div>${legendePb(m,cp)}${panneau()}
       <div class="mnvCtl"><button type="button" class="b sec" data-a="prev" data-v="" aria-label="${E('prec')}" title="${E('prec')}">${ICO.prev}</button>${reduced()?'':`<button type="button" class="b" data-a="play" data-v=""></button>`}<button type="button" class="b sec" data-a="next" data-v="" aria-label="${E('suiv')}" title="${E('suiv')}">${ICO.next}</button><div class="mnvBar"><i></i></div><output aria-live="polite"></output></div>
-      <p class="mnvNote" style="margin-top:6px">${E('dessin')}${reduced()?' '+E('reduit'):''}</p></div></div></div>
-    <div class="mnvCol"><div class="mnvScr">
+      <p class="mnvNote" style="margin-top:6px">${E('dessin')}${reduced()?' '+E('reduit'):''}</p></div></div>`,texte=`
       <div class="card mnvRate"${V.rate?'':' hidden'}><h3>${E('rate')}</h3><p>${esc(G(m.rate))}</p></div>
       <div class="card"><h3>${E('etapes')}</h3><ol class="mnvSteps">${m.st.map((e,i)=>`<li><button type="button" data-a="step" data-v="${i+1}">${i+1}</button><div>${esc(G(e[7]))}<div class="mnvTags">${vignette(m,i)}<span class="mnvMot">${esc(cmdTxt(m,i))}</span><span class="mnvBarre">${esc(geste(m,i))}</span><span>${esc(S(e[6]))}</span></div></div></li>`).join('')}</ol><p class="mnvNote mnvBarreN">${E(boat().helm==='franche'?'barreF':boat().helm==='roue'?'barreR':'barreN')}</p></div>
       ${inRes>=0&&V.from!=='cat'?`<div class="card mnvMotifs">${motifs(V.res.list[inRes],V.res.s)}</div>`:''}
@@ -31670,10 +31681,9 @@ const MNV=(()=>{
       ${sec('f-am',L('amarres'),Object.keys(sc.am).length?`<ul class="mnvL">${Object.values(sc.am).map(a=>`<li>${esc(S(a.n))}</li>`).join('')}</ul>`:'')}
       ${sec('f-pq',L('pourquoi'),`<p>${esc(S(m.why))}</p>`)}
       ${sec('f-err',L('erreurs'),sous('attention2',m.att)+sous('erreurs',m.err))}
-      ${warn()}</div>
-      <div class="mnvBarA"><button type="button" class="b sec" data-a="autre" data-v="">${E('autre')}</button><button type="button" class="b sec" data-a="rate" data-v="" aria-expanded="${V.rate}">${E('rate')}</button></div>
-    </div></div>`;
-    return h;
+      ${warn()}`,barre=`<div class="mnvBarA"><button type="button" class="b sec" data-a="autre" data-v="">${E('autre')}</button><button type="button" class="b sec" data-a="rate" data-v="" aria-expanded="${V.rate}">${E('rate')}</button></div>`;
+    if(wide())return h+`<div class="mnv2"><div class="mnvCol">${gauche}</div><div class="mnvCol mnvPane"><div class="mnvZone">${texte}</div>${barre}</div></div>`;
+    return pane(h+gauche+texte,barre);
   }
   /* toutes les manœuvres : consultation, pas une proposition */
   function vCat(){
@@ -31807,11 +31817,10 @@ const MNV=(()=>{
     const add=k=>`<button type="button" class="hc" data-a="edadd" data-v="${k}">+ ${esc(label(k))}</button>`;
     return{
     type:`<details class="card mnvSec" data-k="sctype"${s.type?'':' open'}><summary><span>${E('typep')}</span><b>${sc.type?E('t_'+sc.type):''}</b></summary><div>${qType(sc)}</div></details>`,
-    draw:`<div class="card mnvEd" style="padding:8px"><p class="mnvNote">${E('edI')}</p><div class="mnvPal" style="margin:8px 0">${OBJF.map(add).join('')}</div>
-      <details data-k="obj"><summary>${E('plusobj')}</summary><div class="mnvPal" style="margin-bottom:8px">${OBJ.filter(k=>k!=='bateau'&&!OBJF.includes(k)).map(add).join('')}</div></details>
-      <div class="mnvStage">${edSvg()}</div>
-      <div class="mnvSel">${[['edl','tourg',dis],['edr','tourd',dis],['eddel','retirer',dis],['edundo','annuler',ED.undo.length?'':' disabled']].map(([a,k,d])=>`<button type="button" class="b sec" data-a="${a}" data-v=""${d}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICT[a]}"/></svg><span>${E(k)}</span></button>`).join('')}</div>
-      <div class="mnvTags mnvRead" aria-live="polite">${read()}</div></div>`,
+    draw:`<div class="card mnvEd" style="padding:6px"><div class="mnvPal">${OBJF.map(add).join('')}<details data-k="obj"><summary>${E('plusobj')}</summary><div class="mnvPal">${OBJ.filter(k=>k!=='bateau'&&!OBJF.includes(k)).map(add).join('')}</div></details></div>
+      <div class="mnvEdRow"><div class="mnvStage">${edSvg()}</div>
+      <div class="mnvSel">${[['edl','tourg',dis],['edr','tourd',dis],['eddel','retirer',dis],['edundo','annuler',ED.undo.length?'':' disabled']].map(([a,k,d])=>`<button type="button" class="b sec" data-a="${a}" data-v="" aria-label="${E(k)}" title="${E(k)}"${d}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICT[a]}"/></svg></button>`).join('')}</div></div>
+      <div class="mnvTags mnvRead" aria-live="polite">${read()}</div><p class="mnvNote" style="margin-top:6px">${E('edI')}</p></div>`,
     cond:`<div class="card mnvStepC">${qAct(s)}${measHtml()}${qForce(sc)}<p class="mnvNote">${E('edVent')}</p>${qCur(sc)}${qCrew(sc)}${s.type==='ecluse'?qRemous(sc):''}${num('depth',L('prof'),sc.depth)}</div>`,
     bar:`<div class="mnvBarA"><button type="button" class="b mnvBig" data-a="analyse" data-v="sc">${E('voir')}</button></div>`,
     places:`<details class="card" data-k="places"${ST.scenes.length?' open':''}><summary>${E('places',ST.scenes.length)}</summary><p class="mnvNote">${E('placesI')}</p>
@@ -31906,27 +31915,48 @@ const MNV=(()=>{
   }
   const mode=m=>seg('view',[['q',L('tabQ')],['sc',L('tabS')]],m,L('facon'),'mnvMode');
   const foot=()=>`<button type="button" class="b sec mnvCat" data-a="view" data-v="cat">${E('tabC')}</button>`;
+  /* un volet : ce qui défile, puis la barre d'action hors de la zone qui défile — rien ne peut rester dessous */
+  const pane=(body,bar,cl)=>`<div class="mnvPane${cl?' '+cl:''}"><div class="mnvZone">${body}</div>${bar}</div>`;
   function page(){
     const v=V.view,w=wide();
     if(v==='man')return vMan();
     if(v==='boat')return vBoat();
     if(v==='cat')return`<div class="mnvHd">${head()}<button type="button" class="b sec" data-a="view" data-v="${V.mode}">${E('prece')}</button></div><div class="mnvScr">${vCat()}</div>`;
     if(v==='res'&&!w)return head()+vRes();
-    const m=v==='res'?V.from:v,sc=m==='sc'?vScene():null;
-    if(!w)return top()+mode(m)+(sc?sc.type+sc.draw+sc.cond+sc.bar+sc.places:vQuick())+foot()+incident();
-    return top()+`<div class="mnvSplit"><div class="mnvCol">${mode(m)}${sc?sc.type+sc.cond+sc.bar:vQuick()}</div><div class="mnvCol mnvColR">${v==='res'?vRes():sc?sc.draw+sc.places:`<p class="mnvVide">${E('propsIci')}</p>`+incident()}</div></div>`;
+    const m=v==='res'?V.from:v,sc=m==='sc'?vScene():null,q=sc?null:vQuick(),bar=sc?sc.bar:q.bar;
+    if(!w){
+      if(!sc)return pane((V.step===1?top()+mode(m):warn())+q.body+foot()+incident(),bar);
+      /* petit écran : le dessin d'abord, le titre et le type de place dessous */
+      return pane(innerHeight<760?mode(m)+sc.draw+sc.type+sc.cond+top()+sc.places+foot()+incident():top()+mode(m)+sc.type+sc.draw+sc.cond+sc.places+foot()+incident(),bar);
+    }
+    return top()+`<div class="mnvSplit">${pane(mode(m)+(sc?sc.type+sc.cond:q.body),bar,'mnvCol')}<div class="mnvCol mnvColR">${v==='res'?vRes():sc?sc.draw+sc.places:`<p class="mnvVide">${E('propsIci')}</p>`+incident()}</div></div>`;
+  }
+  /* hauteur utile : sous l'en-tête, au-dessus de la barre de navigation ; le dessin prend la place qui reste */
+  function fit(){
+    if(!root||!root.classList.contains('on'))return;
+    const nav=document.querySelector('nav'),hd=document.querySelector('header'),w=wide();
+    const low=nav.offsetHeight+(parseFloat(getComputedStyle(nav).bottom)||0)+6;
+    const fix=w?!relief():['q','sc','man'].includes(V.view)&&innerHeight-hd.offsetHeight-low>=300;
+    root.style.setProperty('--mnvB',low+'px');root.classList.toggle('fix',fix);
+    const st=root.querySelector('.mnvEd .mnvStage');if(!st)return;
+    /* mesuré palette repliée : déplier les autres objets ne rétrécit pas le dessin */
+    const z=st.closest('.mnvZone,.mnvColR'),plus=root.querySelector('.mnvEd details[open]>div'),haut=st.getBoundingClientRect().top-z.getBoundingClientRect().top+z.scrollTop-(plus?plus.offsetHeight+4:0);
+    const h=fix||w?z.clientHeight-haut-8:innerHeight*.6,l=st.parentNode.clientWidth-50;
+    st.style.width=Math.floor(Math.max(Math.min(260,l),Math.min(l,h*4/3.6)))+'px';
   }
   function render(keep){
     if(!root)return;
     stopPlay();
     const y=window.scrollY,W=root.querySelector('.mnvW'),af=document.activeElement;
     const open={};let k=0;for(const d of W.querySelectorAll('details'))open[d.dataset.k||'#'+k++]=d.open;
-    const scr=[...W.querySelectorAll('.mnvCol,.mnvScr,.mnvSecs')].map(e=>e.scrollTop);
+    const scr=[...W.querySelectorAll('.mnvZone,.mnvCol,.mnvScr,.mnvSecs')].map(e=>e.scrollTop);
     const foc=keep&&af&&W.contains(af)&&af.dataset?{a:af.dataset.a,v:af.dataset.v,n:af.dataset.n}:null;
     root.dataset.view=V.view;
     W.innerHTML=page();
     if(keep){k=0;for(const d of W.querySelectorAll('details')){const id=d.dataset.k||'#'+k++;if(id in open)d.open=open[id]}
-      W.querySelectorAll('.mnvCol,.mnvScr,.mnvSecs').forEach((e,i)=>{e.scrollTop=scr[i]||0});window.scrollTo(0,y)}
+      fit();W.querySelectorAll('.mnvZone,.mnvCol,.mnvScr,.mnvSecs').forEach((e,i)=>{e.scrollTop=scr[i]||0});window.scrollTo(0,y)}
+    else fit();
+    const ob=W.querySelector('details[data-k=obj]');if(ob)ob.ontoggle=fit;
     if(foc){   // le clavier garde sa place après le redessin
       const q=s=>s==null?'':String(s).replace(/["\\]/g,'\\$&');
       const n=foc.n?W.querySelector(`[data-n="${q(foc.n)}"]`):foc.a&&(W.querySelector(`[data-a="${q(foc.a)}"][data-v="${q(foc.v)}"]`)||W.querySelector(`[data-a="${q(foc.a)}"]`));
@@ -31935,11 +31965,13 @@ const MNV=(()=>{
     if(V.view==='man'){PL={sc:V.sc,root:W,p:keep&&PL&&PL.id===V.man?Math.min(PL.p,V.sc.n):0,playing:false,id:V.man};paintPlayer()}
     else PL=null;
     if(V.view==='sc'||(V.view==='res'&&V.from==='sc'&&wide()))edBind();
+    fit();
   }
+  const viser=s=>{const e=root.querySelector(s);if(e){e.tabIndex=-1;e.focus({preventScroll:true})}};
   const show=(v,keep)=>{V.view=v;render(keep);if(!keep)window.scrollTo(0,0)};
   function openMan(id,hors){
     if(V.view==='cat')V.from='cat';else if(V.view==='res'&&V.from==='cat')V.from=V.resFrom;
-    V.man=id;V.rate=false;V.note='';show('man');
+    V.man=id;V.rate=false;V.note='';show('man');viser('h2');
   }
   function autre(){
     const m=BY[V.man],r=V.from!=='cat'&&V.res&&!V.res.miss.length?V.res:null,alt=BY[m.alt];
@@ -31958,13 +31990,16 @@ const MNV=(()=>{
     /* la dernière place décrite est mémorisée ; le vent, le courant et l'équipage se redemandent */
     if(from==='q'&&s.type){ST.last={type:s.type,act:s.act,bord:s.bord,len:V.qm.len,larg:V.qm.larg,depth:V.qm.depth};save()}
     V.res=evaluate(s,boat());const w=wide();show('res',w);if(w){const c=root.querySelector('.mnvColR');if(c)c.scrollTop=0}
+    viser('.mnvPropT');
   }
   function click(e){
     const b=e.target.closest('button[data-a]');if(!b||!root.contains(b))return;
     const a=b.dataset.a,v=b.dataset.v;
     if(a==='view'){if(v==='q'||v==='sc'){V.res=null;V.mode=v}if(v==='cat'){V.res=null;V.from='cat'}if(v==='boat'&&!ST.seen){ST.seen=1;save()}show(v);return}
     if(a==='plustard'){ST.seen=1;save();render(true);return}
-    if(a==='etape'||a==='suivant'||a==='prece'){V.step=a==='etape'?+v:Math.max(1,Math.min(3,V.step+(a==='suivant'?1:-1)));if(V.view==='res'){V.view='q';V.res=null}render(true);if(wide()){const c=root.querySelector('.mnvSplit>.mnvCol');if(c)c.scrollTop=0}else{const g=root.querySelector('.mnvProg'),hd=document.querySelector('header');if(g)window.scrollBy(0,g.getBoundingClientRect().top-(hd?hd.getBoundingClientRect().bottom:0)-8)}return}
+    if(a==='etape'||a==='suivant'||a==='prece'){V.step=a==='etape'?+v:Math.max(1,Math.min(3,V.step+(a==='suivant'?1:-1)));if(V.view==='res'){V.view='q';V.res=null}render(true);const z=root.querySelector('.mnvZone');if(z)z.scrollTop=0;window.scrollTo(0,0);
+      /* le clavier repart du haut de la nouvelle étape */
+      const t=root.querySelector('.mnvStepT');if(t)t.focus({preventScroll:true});return}
     if(a==='reprise'){const d=ST.last;V.q=Object.assign(newSit(),{type:d.type,act:d.act,bord:d.bord});V.qm={len:d.len||'',larg:d.larg||'',depth:d.depth||''};V.step=2;render(true);return}
     if(a==='pas'){const[k,d]=v.split(':'),i=root.querySelector(`[data-n="${k}"]`),step=PAS[k]||(k[1]==='v'?1:.1),x=parseFloat(String(i.value).replace(',','.'));
       i.value=String(Math.max(0,Math.round(((isNaN(x)?(+d>0?-step:0):x)+ +d*step)*100)/100));change({target:i});render(true);return}
@@ -32041,12 +32076,14 @@ const MNV=(()=>{
     LOOK_MORE.push('mnv');
     const vs=document.getElementById('v-set');
     if(vs){const b=mbEl(`<button type="button" class="b sec" id="mnvSet" data-notr>${esc(L('titre'))}</button>`);b.onclick=open;vs.insertBefore(b,vs.firstChild)}
-    GOX.push(v=>{if(v==='mnv'){if(V.view!=='man'&&V.view!=='res')render();moreMark(v)}else stopPlay()});
+    GOX.push(v=>{if(v==='mnv'){if(V.view!=='man'&&V.view!=='res')render();else fit();requestAnimationFrame(fit);moreMark(v)}else stopPlay()});
     window.addEventListener('langchange',()=>{document.querySelectorAll('[data-go=mnv] span,[data-v=mnv] span').forEach(e=>e.textContent=lab());const bs=document.getElementById('mnvSet');if(bs)bs.textContent=L('titre');render(true)});
     const od=download;download=async function(name,txt,type){if(name==='carnet-sauvegarde.json'){try{const j=JSON.parse(txt);j.mnv=exportBackup();txt=JSON.stringify(j)}catch(e){}}return od.call(this,name,txt,type)};
     $('#bImport').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.mnv)importBackup(j.mnv)}catch(e){}});
     matchMedia('(prefers-reduced-motion:reduce)').addEventListener?.('change',()=>{if(V.view==='man')render(true)});
     matchMedia('(min-width:1000px)').addEventListener?.('change',()=>render(true));
+    window.addEventListener('resize',()=>requestAnimationFrame(fit));
+    new ResizeObserver(()=>requestAnimationFrame(fit)).observe(document.querySelector('header'));
     render();
     try{HELP.push([["Aide aux manœuvres de port","Hulp bij havenmanoeuvres","Harbour manoeuvre assistant","Hafenmanöver-Hilfe","Ayuda a las maniobras de puerto"],[[
       "Menu « Plus » › Manœuvres (apparence classique : en tête des Réglages) : décris la situation par quelques questions ou en dessinant la scène, puis choisis une manœuvre. Chacune est animée, avec ses étapes, ses points d’attention et « Et si ça rate ? ».",

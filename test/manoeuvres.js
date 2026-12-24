@@ -264,8 +264,83 @@ const search = () => {
     t(!errs.length, 'parcours erreurs : ' + errs.join(' | '));
     await c.close(); }
 
+  /* rien d'utile sous la barre d'action : manette, dessin, dernier bouton ; la scène tient sans défiler */
+  for (const [w, h, look] of [[360, 640], [390, 844], [412, 915], [390, 844, 'classic']]) {
+    const { c, p, errs } = await mk(b, 'fr', w, h), nom = w + 'x' + h + (look ? ' ' + look : '');
+    if (look) { await p.evaluate(l => { cfg.look = l; saveCfg(); }, look); await p.reload(); await p.waitForTimeout(1200); }
+    await p.evaluate(() => { MNV.setBoat('mid', true); MNV.show('q'); });
+    /* un élément amené à l'écran n'est ni sous la barre d'action ni sous la navigation */
+    const libre = (sel, dernier) => p.evaluate(([sel, dernier]) => {
+      const all = [...document.querySelectorAll(sel)].filter(e => e.checkVisibility() && e.getClientRects().length), e = dernier ? all[all.length - 1] : all[0];
+      if (!e) return 'absent';
+      e.scrollIntoView({ block: dernier ? 'end' : 'nearest' });
+      const r = e.getBoundingClientRect(), bar = document.querySelector('#v-mnv .mnvBarA'), br = bar && bar.getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect();
+      if (br && r.bottom > br.top + 1 && r.top < br.bottom - 1 && r.right > br.left && r.left < br.right) return 'sous la barre ' + Math.round(r.bottom) + ' > ' + Math.round(br.top);
+      if (br && br.bottom > nav.top + 1) return 'barre sous la navigation';
+      if (r.bottom > nav.top + 1) return 'sous la navigation ' + Math.round(r.bottom) + ' > ' + Math.round(nav.top);
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return t && (e === t || e.contains(t) || t.contains(e)) ? '' : 'recouvert par ' + (t && t.tagName + '.' + t.getAttribute('class'));
+    }, [sel, dernier]);
+    const dit = async (quoi, sel, dernier) => { const x = await libre(sel, dernier); t(!x, nom + ' ' + quoi + ' : ' + x); };
+    await dit('étape 1, dernier bouton', '#v-mnv .mnvZone button', true);
+    await decrire(p, [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 2]]);
+    await tap(p, 'etape', 2);
+    const z = await p.evaluate(() => { const z = document.querySelector('#v-mnv .mnvZone'), c = document.querySelector('#v-mnv .mnvStepC'); z.scrollTop = 0; return [z.clientHeight, Math.round(c.getBoundingClientRect().bottom - z.getBoundingClientRect().top), document.documentElement.scrollHeight - innerHeight]; });
+    if (h >= 800 && !look) t(z[1] <= z[0] + 1, nom + ' étape 2 entière sans défiler : ' + z);
+    else t(z[1] <= 2 * z[0], nom + ' étape 2 en un seul petit défilement : ' + z);
+    t(z[2] <= 0, nom + ' : la page ne défile pas ' + z);
+    await dit('étape 2, dernière commande', '#v-mnv .mnvStepC button', true);
+    await p.evaluate(() => MNV.show('sc'));
+    const sc = await p.evaluate(() => {
+      const z = document.querySelector('#v-mnv .mnvZone'); z.scrollTop = 0;
+      const zr = z.getBoundingClientRect(), br = document.querySelector('#v-mnv .mnvBarA').getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect();
+      const bad = ['.mnvEd .mnvStage', '.mnvEd .mnvSel', '.mnvEd>.mnvPal'].filter(s => { const r = document.querySelector('#v-mnv ' + s).getBoundingClientRect(); return r.top < zr.top - 1 || r.bottom > Math.min(zr.bottom, br.top) + 1; });
+      const st = document.querySelector('#v-mnv .mnvEd svg.mnvSvg').getBoundingClientRect();
+      return { bad, w: Math.round(st.width), r: st.width / st.height, nav: br.bottom <= nav.top + 1 };
+    });
+    t(!sc.bad.length && sc.nav && sc.w >= 200 && Math.abs(sc.r - 4 / 3.6) < .03, nom + ' scène entière entre les outils et la barre : ' + JSON.stringify(sc));
+    await dit('dessin de la scène', '#v-mnv .mnvEd svg.mnvSvg');
+    await dit('scène, dernier bouton', '#v-mnv .mnvZone button, #v-mnv .mnvZone summary', true);
+    await p.evaluate(() => MNV.open('A02'));
+    await dit('manette', '#v-mnv .mnvCmd');
+    await dit('dessin de la fiche', '#v-mnv .mnvStage svg.mnvSvg');
+    await dit('fiche, dernier élément', '#v-mnv .mnvZone summary, #v-mnv .mnvZone button', true);
+    const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, nom + ' débordement ' + JSON.stringify(o));
+    t(!errs.length, nom + ' erreurs : ' + errs.join(' | '));
+    await c.close();
+  }
+
+  /* au clavier seul, de l'ouverture du module à une proposition puis à sa fiche */
+  for (const [w, h] of [[390, 844], [1280, 800]]) {
+    const { c, p, errs } = await mk(b, 'fr', w, h);
+    await p.evaluate(() => { MNV.setBoat('mid', true); MNV.show('q'); });
+    const trace = [], soucis = [];
+    const aller = async (a, v, touche) => {
+      for (let i = 0; i < 80; i++) {
+        await p.keyboard.press('Tab');
+        const f = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { m: !!e.closest('#v-mnv'), a: e.dataset.a || '', v: e.dataset.v || '', vu: !!t && (e === t || e.contains(t) || t.contains(e)), contour: getComputedStyle(e).outlineStyle !== 'none', nom: e.tagName + ' ' + (e.dataset.a || '') + ' ' + (e.dataset.v || '') }; });
+        if (f.m && (!f.vu || !f.contour)) soucis.push(f.nom + (f.vu ? ' sans contour' : ' caché'));
+        if (f.m && f.a === a && (v == null || f.v === String(v))) { trace.push(i + 1); await p.keyboard.press(touche || 'Enter'); await p.waitForTimeout(150); return true; }
+      }
+      t(false, w + ' clavier : ' + a + ' ' + v + ' inatteignable'); return false;
+    };
+    for (const [a, v, k] of [['type', 'quai'], ['act', 'in', 'Space'], ['suivant'], ['vdir', 'ecarte'], ['vcl', 1], ['ccl', 0], ['suivant'], ['crew', 2], ['analyse', 'q'], ['open']]) if (!await aller(a, v, k)) break;
+    t(await p.evaluate(() => MNV.state().view === 'man' && document.activeElement.tagName === 'H2'), w + ' clavier : fiche ouverte, focus sur le titre');
+    t(trace.length === 10 && Math.max(...trace) <= 40, w + ' clavier : tabulations par choix ' + trace);
+    t(!soucis.length, w + ' clavier : focus ' + [...new Set(soucis)].slice(0, 6));
+    /* l'ordre de tabulation suit l'écran dans l'étape 1 */
+    await p.evaluate(() => { MNV.show('q'); }); await tap(p, 'etape', 1);
+    const ordre = [];
+    for (let i = 0; i < 16; i++) { await p.keyboard.press('Tab'); ordre.push(await p.evaluate(() => document.activeElement.dataset.a || '')); }
+    t(ordre.join().startsWith('type,type,type,type,type,type,type,type,type,type,type,type,act,act,bord,bord'), w + ' clavier : ordre étape 1 ' + ordre);
+    t(!errs.length, w + ' clavier erreurs : ' + errs.join(' | '));
+    await c.close();
+  }
+
   /* écran large : la page ne défile pas ; un seul bouton principal par écran */
-  for (const h of [800, 720]) { const { c, p, errs } = await mk(b, 'de', 1280, h);
+  for (const [h, look] of [[800], [720], [800, 'classic'], [720, 'classic']]) { const { c, p, errs } = await mk(b, 'de', 1280, h);
+    if (look) { await p.evaluate(l => { cfg.look = l; saveCfg(); }, look); await p.reload(); await p.waitForTimeout(1200); }
     await p.evaluate(() => { MNV.setBoat('mid', true); });
     const voir = async nom => {
       const r = await p.evaluate(() => ({ s: document.documentElement.scrollHeight - innerHeight, pr: [...document.querySelectorAll('#v-mnv button.b:not(.sec)')].filter(e => e.offsetWidth).map(e => e.dataset.a) }));
