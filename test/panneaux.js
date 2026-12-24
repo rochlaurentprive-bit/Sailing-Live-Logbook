@@ -1,0 +1,138 @@
+'use strict';
+/* Panneaux solaires (Énergie › Panneaux) : position du soleil sur des cas connus, géométrie des ombres, répartition parallèle / série, mesure au régulateur,
+   plafond du régulateur, position inconnue, glisser à la souris et au doigt, 5 langues, 390 et 360 px, bureau, aucune requête extérieure, aucune erreur JavaScript.
+   Captures dans $SHOTS (défaut /tmp/panneaux/shots). */
+const { chromium } = require('playwright'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
+const WWW = path.join(__dirname, '..', 'www'), OUT = process.env.SHOTS || '/tmp/panneaux/shots'; fs.mkdirSync(OUT, { recursive: true });
+const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m => { n++; console.log('  ✓ ' + m); };
+const near = (a, b, e, m) => assert(Math.abs(a - b) <= e, (m || '') + ' ' + a + ' ≠ ' + b);
+const RAW = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('@@PANNEAUX-RAW-END')).trim().split('\n').map(l => l.split('|'));
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(WWW, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream'); r.end(fs.readFileSync(f)) });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const U = 'http://127.0.0.1:' + srv.address().port + '/';
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const errs = [];
+  const mk = async (cfg, o) => { o = o || {}; const c = await b.newContext({ viewport: o.vp || { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: !!o.touch, isMobile: !!o.touch });
+    await c.clock.install({ time: new Date('2026-06-18T13:10:00Z') }); await c.clock.resume();
+    await c.addInitScript('localStorage.getItem("cfg")||localStorage.setItem("cfg",' + JSON.stringify(JSON.stringify(cfg)) + ');localStorage.setItem("ackResp","1");localStorage.setItem("piInit","1");');
+    const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith(U)) return r.continue(); r.abort() }); await p.goto(U); await pause(1800); return p; };
+  const open = async p => { await p.evaluate(() => { go('energy'); EN.sub = 'pan'; renderEnergy() }); await pause(900) };
+  const demo = { src: 'demo', lang: 'fr', demoSpeed: 1 }, real = { src: 'signalk', host: '127.0.0.1:9', lang: 'fr' };
+  const overflow = p => p.evaluate(() => ({ doc: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('#enBox *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) }).slice(0, 4).map(e => e.tagName + '.' + e.getAttribute('class')) }));
+
+  console.log('Position du soleil (calcul embarqué)');
+  let P = await mk(demo);
+  const sun = await P.evaluate(() => { const noon = (lat, lon, day) => { let best = null; for (let m = 0; m < 1440; m++) { const t = Date.parse(day + 'T00:00:00Z') + m * 60000 + (lon > 90 ? -12 * 3600e3 : 0), s = sunPos(lat, lon, t); if (!best || s.el > best.el) best = { el: s.el, az: s.az, min: (t - Date.parse(day + 'T00:00:00Z')) / 60000 } } return best };
+    return { gw: noon(51.4769, 0, '2026-06-21'), bx: noon(50.85, 4.35, '2026-12-21'), sy: noon(-33.87, 151.21, '2026-12-21'), eq: noon(0, 0, '2026-03-20'), lever: sunPos(0, 0, Date.parse('2026-03-20T06:30:00Z')), nord: sunPos(78.22, 15.65, Date.parse('2026-06-21T23:00:00Z')) } });
+  near(sun.gw.el, 90 - 51.4769 + 23.437, 0.1, 'Greenwich'); near(sun.gw.az, 180, 1); near(sun.gw.min, 722, 4); ok('Greenwich, solstice d’été : ' + sun.gw.el.toFixed(2) + '° plein sud à midi solaire');
+  near(sun.bx.el, 90 - 50.85 - 23.437, 0.1, 'Bruxelles'); near(sun.bx.min, 700, 4); ok('Bruxelles, solstice d’hiver : ' + sun.bx.el.toFixed(2) + '°');
+  near(sun.sy.el, 90 - (33.87 - 23.437), 0.1, 'Sydney'); assert(sun.sy.az < 3 || sun.sy.az > 357); ok('Sydney, décembre : ' + sun.sy.el.toFixed(2) + '° au nord');
+  assert(sun.eq.el > 89); near(sun.lever.az, 90, 0.5); assert(sun.lever.el > 3 && sun.lever.el < 8); assert(sun.nord.el > 10); ok('équateur à l’équinoxe (zénith, lever à l’est) et soleil de minuit au Spitzberg');
+
+  console.log('Géométrie des ombres');
+  const g = await P.evaluate(() => { const B = PNX.boat(), G = PNX.geometry(B), tri = PNX.tri, sq = (x0, x1, y) => [tri([x0, y, -1], [x1, y, -1], [x1, y, 1]), tri([x0, y, -1], [x1, y, 1], [x0, y, 1])];
+    const T = sq(0, 1, 2), up = [0, 1, 0];
+    const p = { n: 1, id: 'z', wc: 100, l: 1, w: 0.5, x: 20, y: 1, z: 0, az: 180, kind: 'flat', wire: 'par', reg: 'r' };   // à l’écart du bateau, à plat, longueur selon x
+    const f = o => PNX.shadeOf(p, null, o, G, up, 10, 4).f;
+    const half = f(sq(20, 25, 2)), all = f(sq(15, 25, 2)), none = f(sq(30, 31, 2)), under = f(sq(15, 25, 0.5));
+    const q = PNX.quad({ ...p, kind: 'orient', ta: 90, tb: 0, pos: 'a', az: 90 }), qb = PNX.quad({ ...p, kind: 'orient', ta: 90, tb: 0, pos: 'b', az: 90 });
+    // mât : un panneau posé sur le rouf, soleil bas venant de l’autre côté du mât
+    const m = { ...p, x: -0.6, y: G.ry + 0.02, z: G.mz, w: 0.6, l: 0.8, az: 270 }, el = 20 * Math.PI / 180, masque = PNX.shadeOf(m, null, [], G, [Math.cos(el), Math.sin(el), 0], 16, 16).f, libre = PNX.shadeOf(m, null, [], G, [-Math.cos(el), Math.sin(el), 0], 16, 16).f;
+    return { hit: [PNX.hit(T, [0.5, 0, 0], up), PNX.hit(T, [1.5, 0, 0], up), PNX.hit(T, [0.5, 3, 0], up)], half, all, none, under, na: q.n, nb: qb.n, bas: q.pt(0.5, 1), rel: qb.pt(0.5, 1), masque, libre } });
+  assert.deepStrictEqual(g.hit, [true, false, false]); ok('rayon / triangle : touché, à côté, derrière');
+  near(g.half, 0.5, 0.01); near(g.all, 1, 0); near(g.none, 0, 0); near(g.under, 0, 0); ok('écran à mi-largeur : 50 % d’ombre ; entier : 100 % ; à côté ou dessous : 0 %');
+  near(g.na[0], 1, 1e-9); near(g.nb[1], 1, 1e-9); near(g.bas[1], 0.5, 1e-9); near(g.rel[0], 20.5, 1e-9); near(g.rel[1], 1, 1e-9); ok('panneau tribord : pendant il regarde dehors, relevé il est à plat vers l’extérieur');
+  assert(g.masque > 0 && g.libre === 0, g.masque + ' ' + g.libre); ok('le mât et la voile ferlée portent ombre du côté opposé au soleil (' + Math.round(g.masque * 100) + ' %), rien de l’autre');
+
+  console.log('Parallèle et série');
+  const w = await P.evaluate(() => { const L = [{ wc: 110, wire: 'par', reg: 'r' }, { wc: 110, wire: 'par', reg: 'r' }], S = L.map(p => ({ ...p, wire: 'ser' }));
+    const a = [10, 80], c = [10, 80]; const par = PNX.totalW(L, a), ser = PNX.totalW(S, c);
+    const list = PNX.data().panels, sp = { el: 45, az: 90 }, B = PNX.boat(), each = list.map(p => PNX.panelW(p, null, sp, 0, list, B)); return { par, a, ser, c, each, sky: [PNX.clearSky(90), PNX.clearSky(0), PNX.cloudK(0), PNX.cloudK(1)] } });
+  assert.strictEqual(w.par, 90); assert.deepStrictEqual(w.a, [10, 80]); ok('parallèle : les productions s’ajoutent, le panneau à l’ombre ne bride pas l’autre');
+  assert.strictEqual(w.ser, 20); ok('série : le plus faible bride la chaîne');
+  assert(w.each[1].w > 3 * w.each[0].w && w.each[0].cos < 0 && w.each[1].cos > 0.5); ok('soleil à tribord : le panneau tribord produit ' + w.each[1].w.toFixed(0) + ' W, le bâbord ' + w.each[0].w.toFixed(0) + ' W (diffus seul)');
+  near(w.sky[0].ghi, 1040, 30); assert.strictEqual(w.sky[1].ghi, 0); assert.strictEqual(w.sky[2], 1); near(w.sky[3], 0.25, 1e-9); ok('ciel clair au zénith ≈ 1040 W/m², rien au coucher ; ciel couvert × 0,25');
+
+  console.log('Écran (démo)');
+  await open(P);
+  let t = await P.evaluate(() => $('#enBox').innerText);
+  assert(/Panneau 1 · bâbord/.test(t) && /Panneau 2 · tribord/.test(t) && /ne mesure que le total/.test(t) && /estimation/.test(t) && /simulé en démo/.test(t)); ok('deux panneaux de 110 Wc en parallèle ; part par panneau dite « estimation » ; mesure de démo dite simulée');
+  assert.deepStrictEqual(await P.evaluate(() => PNX.data().panels.map(p => [p.wc, p.wire, p.kind, p.reg])), [[110, 'par', 'orient', 'SmartSolar MPPT 75/15'], [110, 'par', 'orient', 'SmartSolar MPPT 75/15']]);
+  assert(!/plafonne|limite du régulateur/.test(t)); ok('aucun plafond affirmé sans mesure');
+  // conseil, puis positions mises à jour
+  const adv = await P.evaluate(() => { PNX.data().panels.forEach(p => p.pos = 'a'); const a = PNX.advice(0.8); return { g: a.gain, lo: a.gmin, hi: a.gmax, best: a.best && Object.values(a.best) } });
+  assert(adv.best && adv.g > 5 && adv.lo <= adv.g && adv.hi >= adv.g); await P.evaluate(() => renderEnergy()); await pause(600);
+  t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/À envisager : relever/.test(t) && /Gain estimé d’environ \d+ W \(entre \d+ et \d+ W\)/.test(t) && !/chang(e|er) de cap/.test(t)); ok('conseil chiffré avec marge : ' + t.split('\n')[1]);
+  await P.click('#pnxAdv [data-pnx=apply]'); await pause(500); assert(await P.evaluate(() => PNX.data().panels.some(p => p.pos === 'b'))); ok('« C’est fait » met à jour les positions');
+  assert(await P.evaluate(() => [...document.querySelectorAll('#enBox .pnx button,#enBox .pnx input:not([type=checkbox]),#enBox .pnx select,#enBox .enTabs button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).length === 0)); ok('cibles tactiles hautes (≥ 40 px, soit la taille des onglets existants)');
+  for (const v of ['top', 'side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(400); const o = await overflow(P); assert.deepStrictEqual(o, { doc: 0, out: [] }, v + JSON.stringify(o)); await P.screenshot({ path: path.join(OUT, 'demo-390-' + v + '.png') }); }
+  ok('390 px : aucune des trois vues ne déborde');
+  // la vue en volume change avec l’heure
+  const im = []; for (const h of [8, 13, 20]) { await P.evaluate(h => { const s = $('#pnxHour'); s.value = h; s.dispatchEvent(new Event('input', { bubbles: true })) }, h); await pause(300); im.push(await P.evaluate(() => $('#pnxCv').toDataURL())); await P.screenshot({ path: path.join(OUT, 'volume-' + h + 'h.png') }); }
+  assert(new Set(im).size === 3 && im.every(s => s.length > 20000)); ok('vue en volume dessinée et différente à 8 h, 13 h et 20 h');
+  await P.click('[data-pnx=play]'); await pause(900); assert(await P.evaluate(() => PNX.UI.play !== 0 && PNX.UI.hour != null)); await P.click('[data-pnx=play]'); ok('« Voir la journée » anime le curseur');
+  await P.context().close();
+
+  console.log('Glisser à la souris');
+  P = await mk(demo); await open(P);
+  const at = async sel => { const r = await P.locator(sel).first().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2] };
+  const pp = () => P.evaluate(() => { const p = PNX.data().panels.find(x => x.n === 2); return { x: p.x, y: p.y, z: p.z, az: p.az, spot: p.spot, tilt: p.pos === 'b' ? p.tb : p.ta } });
+  await P.evaluate(() => { PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(500);
+  let id = await P.evaluate(() => PNX.data().panels[1].id), a0 = await pp(), c = await at(`#pnxSvg [data-pan="${id}"] circle`);
+  await P.mouse.move(c[0], c[1]); await P.mouse.down(); await P.mouse.move(c[0] - 20, c[1] - 60, { steps: 6 }); await P.mouse.up(); await pause(500);
+  let a1 = await pp(); assert(a1.x < a0.x - 0.3 && a1.z > a0.z + 1 && a1.spot === 'libre', JSON.stringify([a0, a1])); ok('vue de dessus : panneau déplacé vers bâbord et vers l’étrave');
+  const h = await at(`#pnxSvg [data-rot="${id}"] circle`), cc = await at(`#pnxSvg [data-pan="${id}"] circle`);
+  await P.mouse.move(h[0], h[1]); await P.mouse.down(); await P.mouse.move(cc[0], cc[1] + 70, { steps: 6 }); await P.mouse.up(); await pause(500);
+  assert.strictEqual((await pp()).az, 180); ok('poignée : panneau tourné vers l’arrière (180°)');
+  assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[1].az), 180); ok('position enregistrée');
+  await P.click('[data-pv="side"]'); await pause(400); a0 = await pp(); c = await at(`#pnxSvg [data-pan="${id}"] circle`);
+  await P.mouse.move(c[0], c[1]); await P.mouse.down(); await P.mouse.move(c[0] + 30, c[1] - 30, { steps: 6 }); await P.mouse.up(); await pause(500);
+  a1 = await pp(); assert(a1.y > a0.y + 0.5 && a1.z > a0.z + 0.5); ok('vue de profil : panneau monté et avancé');
+  await P.context().close();
+
+  console.log('Glisser au doigt');
+  P = await mk(demo, { touch: true }); await open(P);
+  id = await P.evaluate(() => PNX.data().panels[1].id); const cdp = await P.context().newCDPSession(P);
+  const swipe = async (from, dx, dy) => { const pt = (x, y) => [{ x, y, id: 1 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(...from) }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(from[0] + dx * i / 6, from[1] + dy * i / 6) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pause(500) };
+  a0 = await pp(); const sc0 = await P.evaluate(() => $('#enBox .enBody').scrollTop); await swipe(await at(`#pnxSvg [data-pan="${id}"] circle`), 10, -70);
+  a1 = await pp(); assert(a1.z > a0.z + 1, JSON.stringify([a0, a1])); assert.strictEqual(await P.evaluate(() => $('#enBox .enBody').scrollTop), sc0); assert(await P.evaluate(() => $('#v-energy').classList.contains('on') && EN.sub === 'pan')); ok('le panneau suit le doigt ; la page ne défile pas et l’onglet ne change pas');
+  await P.click('[data-pv="3d"]'); await pause(500); const psi = await P.evaluate(() => PNX.UI.psi); await swipe(await at('#pnxCv'), 90, 0); assert(await P.evaluate(() => PNX.UI.psi) < psi - 20); ok('vue en volume : le doigt tourne la vue');
+  await P.context().close();
+
+  console.log('Mode réel : rien d’inventé');
+  P = await mk(real); await open(P);
+  t = await P.evaluate(() => $('#enBox').innerText); assert(/Ajouter un panneau/.test(t) && !/≈/.test(t)); ok('sans panneau décrit : état vide, aucune valeur');
+  await P.click('[data-pnx=ex]'); await pause(700); assert(await P.$('#pnxLat')); assert(!(await P.$('#pnxCv'))); ok('position inconnue : elle est demandée, aucun soleil inventé');
+  await P.fill('#pnxLat', '51.6'); await P.fill('#pnxLon', '3.9'); await P.click('[data-pnx=pos]'); await pause(900);
+  t = await P.evaluate(() => $('#enBox').innerText); assert(/Aucune mesure du régulateur/.test(t) && /Cap inconnu|Soleil couché/.test(t) && /Panneau 1/.test(t)); ok('position saisie : calcul disponible ; aucune mesure affichée sans régulateur');
+  await P.evaluate(async () => { const tick = () => { skValue('electrical.solar.MPPT.panelPower', 90); skValue('electrical.batteries.s.voltage', 13.3); skValue('electrical.batteries.s.capacity.stateOfCharge', 0.7) }; tick(); window._tk = setInterval(tick, 2000); renderEnergy() }); await pause(1200);
+  const tot = await P.evaluate(() => [...document.querySelectorAll('#pnxMes .pnx-kv')].map(e => e.innerText.replace(/\s+/g, ' ')));
+  assert(tot.some(s => /total 90 W/.test(s)), tot); const parts = tot.filter(s => /\(estimation\)/.test(s)).map(s => +/≈ (\d+) W/.exec(s)[1]); assert(parts.length === 2 && Math.abs(parts[0] + parts[1] - 90) <= 1, tot); ok('90 W mesurés répartis en ' + parts.join(' + ') + ' W, marqués « estimation »');
+  assert(!(await P.evaluate(() => /limite du régulateur/.test($('#pnxAdv').innerText)))); 
+  await P.evaluate(async () => { clearInterval(window._tk); const d = enMid(NOW()) - 2 * 864e5, h = Array(24).fill(null); for (let i = 10; i < 15; i++) h[i] = { dt: 3600, n: 360, sol: 198, cons: 50, alt: 0, shore: 0, ahIn: 0, ahOut: 0, socMin: 60, socMax: 70, socS: 0, vS: 0, mot: 0, nav: 0, cl: 0, clN: 0, tw: 0, twN: 0 };
+    await db.put('energy', { id: enDay(d), day: d, h }); skValue('electrical.batteries.s.voltage', 13.3); skValue('electrical.batteries.s.current', 2); PNX.data().panels[0].az = 265; renderEnergy() }); await pause(1500);
+  t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/a touché la limite du régulateur \(≈ 200 W\) pendant 5 heures/.test(t), t); ok('plafond signalé seulement quand l’historique le montre (15 A × 13,3 V)');
+  await P.context().close();
+
+  console.log('Langues, 360 px, bureau');
+  for (const lg of ['fr', 'nl', 'en', 'de', 'es']) {
+    P = await mk({ ...demo, lang: lg }, { vp: { width: 360, height: 780 } }); await open(P);
+    await P.evaluate(() => { PNX.data().panels.forEach(p => p.pos = 'a'); document.querySelectorAll; renderEnergy() }); await pause(800);
+    await P.evaluate(() => $$('#enBox details').forEach(d => d.open = true)); await pause(300);
+    const seen = async () => P.evaluate(() => { const o = []; const w = document.createTreeWalker($('#enBox'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) o.push(n.data.trim()); $$('#enBox [aria-label]').forEach(e => o.push(e.getAttribute('aria-label'))); return o });
+    let all = await seen(); for (const v of ['side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(300); all = all.concat(await seen()) }
+    if (lg !== 'fr') { const i = { nl: 1, en: 2, de: 3, es: 4 }[lg];
+      const left = KEYS.filter(k => k[0] !== k[i] && !/\{\d\}/.test(k[0]) && all.includes(k[0])).map(k => k[0]);
+      const pats = KEYS.filter(k => /\{\d\}/.test(k[0]) && k[0] !== k[i] && k[0].replace(/\{\d\}/g, '').length > 8).filter(k => { const re = new RegExp('^' + k[0].split(/\{\d\}/).map(x => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')).join('.+') + '$'); return all.some(s => re.test(s)) }).map(k => k[0]);
+      assert.deepStrictEqual(left.concat(pats), [], lg + ' : resté en français'); }
+    const o = await overflow(P); assert.deepStrictEqual(o, { doc: 0, out: [] }, lg + JSON.stringify(o));
+    await P.screenshot({ path: path.join(OUT, '360-' + lg + '.png') }); await P.context().close(); ok(lg + ' : traduit, sans débordement à 360 px (tous les volets ouverts)');
+  }
+  P = await mk(demo, { vp: { width: 1280, height: 800 } }); await open(P); await P.click('[data-pv="3d"]'); await pause(600);
+  assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }); await P.screenshot({ path: path.join(OUT, 'bureau.png') }); ok('1280 × 800 sans débordement'); await P.context().close();
+
+  assert.deepStrictEqual(errs, []); ok('aucune erreur JavaScript');
+  console.log(n + ' vérifications réussies'); await b.close(); srv.close();
+})().catch(e => { console.error(e); process.exit(1) });
