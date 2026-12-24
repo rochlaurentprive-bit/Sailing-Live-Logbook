@@ -395,6 +395,56 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
 
   }
 
+  console.log('Quotidien et installation');
+  P = await mk(demo); let dit = true; const dem = []; P.on('dialog', d => { dem.push(d.message()); dit ? d.accept() : d.dismiss() }); await open(P);
+  const q2 = () => P.evaluate(() => { const p = PNX.data().panels[1]; return { x: p.x, y: p.y, z: p.z, az: p.az, spot: p.spot, a: PNX.tiltOf(p) } });
+  const bouge = async (vue, dx, dy) => { await P.click(`[data-pv="${vue}"]`); await pause(400); await P.evaluate(() => { PNX.data().bord = 't'; PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(400);
+    const id = await P.evaluate(() => PNX.data().panels[1].id), c = await at(`#pnxSvg [data-pan="${id}"] circle`); await P.mouse.move(c[0], c[1]); await P.mouse.down(); await P.mouse.move(c[0] + dx, c[1] + dy, { steps: 5 }); await P.mouse.up(); await pause(500) };
+  await P.evaluate(() => { const e = $('#pnxStage'); e.scrollIntoView() }); let d0 = await q2();
+  for (const v of ['top', 'side']) await bouge(v, -30, -40); assert.deepStrictEqual(await q2(), d0); assert.strictEqual(dem.length, 0); assert(!(await P.$('#pnxSvg [data-rot]')) && !(await P.$('#pnxNum'))); ok('au quotidien, un glissement en Dessus ou Profil ne déplace rien et ne demande rien');
+  assert.strictEqual(await P.evaluate(() => $$('#enBox .pnx-ecran .b:not(.sec)').filter(e => e.offsetParent).length), 1); ok('un seul bouton principal à l’écran du quotidien (le conseil)');
+  await installe(P, 'top'); assert.strictEqual(await P.evaluate(() => $$('#enBox .pnx-ecran .b:not(.sec)').filter(e => e.offsetParent).map(e => e.dataset.pnx).join()), 'install');
+  assert.deepStrictEqual(await P.evaluate(() => $$('#enBox [data-sec]').map(e => e.dataset.sec + (e.open ? '*' : ''))), ['place*', 'pan', 'bateau', 'bim']);
+  assert(await P.evaluate(() => $$('#enBox [data-sec] summary small').every(e => e.textContent.trim().length > 5))); ok('installation : quatre sections repliables avec leur résumé ; « Terminé » seul bouton principal');
+  dem.length = 0; d0 = await q2(); await bouge('top', 2, -30); let d1 = await q2(); assert(dem.length === 0 && d1.spot === 'at' && d1.z > d0.z + 0.5, JSON.stringify([d0, d1, dem])); ok('dessus : le long du bateau, le panneau reste sur la filière, sans question');
+  d0 = d1; dit = false; await bouge('top', -40, 0); assert.strictEqual(dem.length, 1); assert.deepStrictEqual(await q2(), d0); ok('dessus : en travers au-delà de 15 cm, refus : rien ne change');
+  dit = true; await bouge('side', 0, -25); d1 = await q2(); assert(dem.length === 2 && d1.spot === 'libre' && d1.y > d0.y + 0.15, JSON.stringify([d0, d1])); ok('profil : en hauteur au-delà de 15 cm, confirmation puis placement libre');
+  await P.click('[data-pnx=rail]'); await pause(500); d0 = await q2(); dem.length = 0; await bouge('side', 0, -3); d1 = await q2(); assert(dem.length === 0 && d1.spot === 'at' && Math.abs(d1.y - d0.y) < 0.02, JSON.stringify([d0, d1])); ok('profil : moins de 15 cm, le panneau revient sur la filière');
+  await P.context().close();
+
+  console.log('De l’arrière');
+  P = await mk(demo); await open(P);
+  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#pnxSvg[data-v=arr] [data-tilt]').length), 2);
+  const ids2 = await P.evaluate(() => PNX.data().panels.map(p => p.id));
+  for (const [i, sx] of [[0, -1], [1, 1]]) { await tireAngle(P, ids2[i], sx * 60, 0); assert.strictEqual(await P.evaluate(i => PNX.tiltOf(PNX.data().panels[i]), i), 0);
+    await tireAngle(P, ids2[i], sx * 2, -60); const a = await P.evaluate(i => PNX.tiltOf(PNX.data().panels[i]), i); assert(a <= -85, a);
+    await tireAngle(P, ids2[i], 0, 70); assert.strictEqual(await P.evaluate(i => PNX.tiltOf(PNX.data().panels[i]), i), 90); }
+  ok('une poignée par panneau, sur 180° : à plat, debout vers l’intérieur, pendant');
+  await P.locator(`#pnxSvg [data-pan="${ids2[1]}"] polygon`).first().click({ force: true }); await pause(400); assert.strictEqual(await P.evaluate(() => PNX.UI.sel), ids2[1]); ok('toucher un panneau le choisit');
+  const rond = await P.evaluate(() => [...document.querySelectorAll('#pnxSvg circle[fill=transparent]')].map(c => c.getBoundingClientRect().width)); assert(Math.min(...rond) >= 43.9, rond.join()); ok('poignées de 44 px à l’écran');
+  await P.evaluate(() => { Object.assign(PNX.data().panels[0], { spot: 'por', az: 180, x: 0 }); PNX.UI.sel = PNX.data().panels[0].id; renderEnergy() }); await pause(500);
+  assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#pnxSvg [data-tilt]').length), 1); await P.click('[data-pv="side"]'); await pause(400);
+  assert.strictEqual(await P.evaluate(() => [...document.querySelectorAll('#pnxSvg [data-tilt]')].map(g => g.dataset.tilt).join()), ids2[0]); ok('panneau tourné vers l’arrière : pas de poignée vue de l’arrière, poignée en profil');
+
+  console.log('Heure et cap sur une ligne');
+  assert(await P.evaluate(() => $('#pnxCtl').hidden)); assert(/Maintenant · cap mesuré \d+°/.test(await P.locator('#pnxHeure').innerText()));
+  await P.click('[data-pnx=sim]'); await pause(300); assert(await P.locator('#pnxHour').isVisible() && await P.locator('#pnxHdg').isVisible()); assert(await P.locator('#pnxCtl [data-pnx=now]').isDisabled());
+  await P.evaluate(() => { const s = $('#pnxHour'); s.value = 9; s.dispatchEvent(new Event('input', { bubbles: true })) }); await pause(300); assert(/^à /.test(await P.locator('#pnxHeure').innerText()));
+  await P.click('#pnxCtl [data-pnx=now]'); await pause(300); assert(/^Maintenant/.test(await P.locator('#pnxHeure').innerText())); ok('la ligne s’ouvre en deux curseurs ; « Maintenant » et « Cap mesuré » sont l’état par défaut');
+  await P.context().close();
+
+  console.log('Sans défilement de page sur grand écran, dessin en vue sur téléphone');
+  for (const [w, hh2] of [[1280, 800], [1280, 720]]) { P = await mk(demo, { vp: { width: w, height: hh2 } }); await open(P);
+    for (const mode of [0, 1]) { if (mode) await installe(P);
+      for (const v of ['top', 'side', 'arr', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(350);
+        const m = await P.evaluate(() => { const b = $('#enBox .enBody'), s = $('#pnxStage').getBoundingClientRect(); return { page: document.documentElement.scrollHeight - innerHeight, corps: b.scrollHeight - b.clientHeight, dessin: s.height, bas: s.bottom - innerHeight } });
+        assert(m.page <= 1 && m.corps <= 1 && m.dessin > 250 && m.bas <= 0, JSON.stringify([w, hh2, mode, v, m])); } }
+    ok(w + ' × ' + hh2 + ' : deux colonnes, aucun défilement de page, quatre vues, les deux modes'); await P.context().close(); }
+  P = await mk(demo); await open(P); const top0 = await P.evaluate(() => $('#pnxStage').getBoundingClientRect().top);
+  await P.locator('#pnxTiles [data-pang]').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await pause(300);
+  const vu2 = await P.evaluate(() => { const s = $('#pnxStage').getBoundingClientRect(), c = $$('#pnxTiles [data-pang]')[0].getBoundingClientRect(); return { top: s.top, h: s.height, c: c.bottom, H: innerHeight } });
+  assert(Math.abs(vu2.top - top0) < 1 && vu2.h >= 180 && vu2.c < vu2.H, JSON.stringify(vu2)); ok('390 px : le dessin reste en place pendant qu’on règle l’angle'); await P.context().close();
+
   console.log('Glisser au doigt');
   P = await mk(demo, { touch: true }); await open(P); P.on('dialog', d => d.accept()); await installe(P, 'top');
   id = await P.evaluate(() => PNX.data().panels[1].id); const cdp = await P.context().newCDPSession(P);
