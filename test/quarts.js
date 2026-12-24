@@ -2,13 +2,15 @@
 /* Test du tableau de quarts — Playwright. Usage : NODE_PATH=$(npm root -g) node test/quarts.js
    Hors ligne : toute requête non locale est abandonnée. */
 const { chromium } = require('playwright'), path = require('path');
-const URL = 'file://' + path.join(__dirname, '..', 'www', 'index.html');
+/* page servie par interception à une adresse locale fictive (pas de file:// : Chrome y perd parfois le localStorage au rechargement) */
+const URL = 'http://norohe.test/index.html', WWW = path.join(__dirname, '..', 'www'), fs = require('fs');
+const serve = r => { const u = new globalThis.URL(r.request().url()), f = path.join(WWW, decodeURIComponent(u.pathname)); return u.hostname === 'norohe.test' && f.startsWith(WWW) && fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort(); };
 let ok = 0, ko = 0;
 const t = (c, m) => { if (c) ok++; else { ko++; console.log('ECHEC : ' + m); } };
 async function mk(b, lang, w, h) {
   const c = await b.newContext({ viewport: { width: w || 390, height: h || 844 }, serviceWorkers: 'block', timezoneId: 'Europe/Brussels' });
   await c.addInitScript(l => { if (!localStorage.getItem('cfg')) { localStorage.setItem('cfg', JSON.stringify({ src: 'ydwg', ydHost: '127.0.0.1', ydPort: 9, lang: l })); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); } }, lang || 'fr');
-  await c.route(/^https?:/, r => r.abort());
+  await c.route(/^https?:/, serve);
   const p = await c.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.goto(URL); await p.waitForTimeout(1200);
@@ -60,8 +62,8 @@ const clock = (p, iso) => p.evaluate(iso => { CLK.v = new Date(iso).getTime(); C
     t(/Début dans[\s\S]*1 h 00/.test(await p.locator('#qtNowBox').innerText()), 'début dans 1 h');
     await p.click('#qtDlg [data-a=close]'); await p.evaluate(() => document.querySelector('#depDlg').remove());
     /* pendant la navigation : journal + sonnerie */
-    await clock(p, '2026-07-10T18:00:30+02:00');
-    await p.evaluate(() => { startTrip(false); alCheck(); });
+    await clock(p, '2026-07-10T17:59:50+02:00'); await p.evaluate(() => startTrip(false));
+    await clock(p, '2026-07-10T18:00:30+02:00'); await p.evaluate(() => alCheck());
     const log = () => p.evaluate(() => cur.log.filter(e => e.ev === 'watch').map(e => e.note));
     t((await log()).length === 1 && /18:00.*Alex, Camille/.test((await log())[0]), 'premier quart inscrit ' + await log());
     t(/Alex, Camille[\s\S]*3 h 00|Alex, Camille[\s\S]*2 h 5/.test(await p.evaluate(() => { const s = QUARTS.status(NOW()); return s.who + ' ' + s.left; })), 'de quart maintenant');
@@ -84,6 +86,7 @@ const clock = (p, iso) => p.evaluate(iso => { CLK.v = new Date(iso).getTime(); C
     t(ex.n === 1 && ex.png > 2000 && ex.pdf === '%PDF-', 'image et PDF ' + JSON.stringify(ex));
     const bk = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k !== 'quarts' && /Lou/.test(localStorage.getItem(k)))));
     t(bk === '[]', 'noms stockés seulement dans « quarts » : ' + bk);
+    const av = await p.evaluate(() => !!localStorage.getItem('quarts') && !!QUARTS.get()); t(av, 'tableau présent avant rechargement');
     await p.reload(); await p.waitForTimeout(1200);
     const rl = await p.evaluate(() => (localStorage.getItem('quarts') || 'absent').slice(0, 80) + ' | ' + (window.QUARTS && QUARTS.get() ? QUARTS.get().crew.length : 'aucun'));
     t(/ 4$/.test(rl), 'conservé après rechargement : ' + rl);
