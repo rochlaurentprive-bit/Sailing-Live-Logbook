@@ -85,6 +85,24 @@ const search = () => {
     t(k.c0[0] === 'A01' && k.c0d[0] === 'A01', 'vent classe 0 : A01 en tête ' + k.c0 + ' / ' + k.c0d);
     t(!k.sans.includes('A02') && k.sans[0] === 'A03', 'sans taquet au maître-bau : A03 ' + k.sans);
 
+    /* solution de repli (A03 quand le bateau a un taquet) et ligne « place courte » */
+    for (const mid of [true, false]) {
+      await p.evaluate(m => { MNV.setBoat('mid', m); MNV.open('A03'); }, mid);
+      const d = await p.locator(Q + '.mnvW').innerText();
+      t(/Solution de repli : si tu ne peux pas utiliser le taquet au maître-bau/.test(d) === mid && /pas de taquet au maître-bau/.test(d) !== mid, 'A03, taquet ' + mid + ' : sous-titre');
+    }
+    const rp = await p.evaluate(() => [true, false].map(mid => [1, 2].map(vcl => MNV.evaluate({ type: 'quai', act: 'in', vdir: 'ecarte', vcl, ccl: 0, crew: 2 }, { mid, thr: true }).list.map(x => [x.m.id, x.repli]))));
+    t(rp[0].every(l => l[l.length - 1][0] === 'A03' && l[l.length - 1][1] === 1 && l.filter(x => x[1]).length === 1), 'avec taquet : A03 proposée en dernier ' + JSON.stringify(rp[0]));
+    t(rp[1].every(l => l.some(x => x[0] === 'A03') && l.every(x => !x[1])), 'sans taquet : pas de repli ' + JSON.stringify(rp[1]));
+    for (const [len, attendu] of [['15', 1], ['17', 0]]) {
+      await p.evaluate(() => { MNV.setBoat('mid', true); MNV.setBoat('loa', 10); MNV.show('q'); });
+      for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+      await p.fill(Q + '[data-n=len]', len); await tap(p, 'analyse', 'q');
+      t(await p.locator(Q + '.mnvCourte').count() === attendu, 'place de ' + len + ' m pour 10 m : ligne place courte ' + attendu);
+    }
+    await p.evaluate(() => { localStorage.removeItem('mnv'); MNV.setBoat('loa', ''); });
+    await p.reload(); await p.waitForTimeout(1200);
+
     /* parcours par les questions */
     await p.evaluate(() => MNV.show('q'));
     await tap(p, 'analyse', 'q');
