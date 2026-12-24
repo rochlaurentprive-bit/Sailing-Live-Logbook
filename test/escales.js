@@ -21,7 +21,7 @@ async function mk(b, lang, w, h) {
 const at = (p, lat, lon, sog) => p.evaluate(([lat, lon, sog]) => { for (const [k, v] of Object.entries({ lat, lon, sog, cog: 90 })) { D[k] = v; T[k] = NOW(); } }, [lat, lon, sog]);
 const fill = (p, o) => p.evaluate(o => { for (const [k, v] of Object.entries(o)) document.querySelector('#esc_' + k).value = v; }, o);
 const overflow = p => p.evaluate(() => { const bad = []; document.querySelectorAll('#escBox *, #escM [role=dialog] *, #escAsk *, #escSeg *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1)) bad.push(e.tagName + '.' + e.className); }); return { doc: document.documentElement.scrollWidth - innerWidth, bad: bad.slice(0, 4) }; });
-const small = p => p.evaluate(() => [...document.querySelectorAll('#escBox button, #escM button, #escAsk button, #escSeg button, #escM select')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(e => e.textContent.trim() || e.tagName));
+const small = p => p.evaluate(() => [...document.querySelectorAll('#escBox button, #escM button, #escAsk button, #escSeg button, #escM select')].filter(e => { return e.offsetWidth && e.offsetHeight < 44; })   /* taille de mise en page : l'animation d'appui (scale .94, 340 ms) ne la change pas */.map(e => e.textContent.trim() || e.tagName));
 
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -104,6 +104,7 @@ const small = p => p.evaluate(() => [...document.querySelectorAll('#escBox butto
     t(txt.includes('Mouillage'), lang + ' : le nom saisi n’est pas traduit');
     await p.evaluate(() => ESCALES.edit('a'));
     o = await overflow(p); t(o.doc <= 0 && !o.bad.length, lang + ' 360 fiche ' + JSON.stringify(o));
+    t((await small(p)).length === 0, lang + ' 360 cibles : ' + await small(p));
     t(!errs.length, lang + ' erreurs : ' + errs.join(' | '));
     await c.close();
   }

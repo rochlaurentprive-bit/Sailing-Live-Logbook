@@ -17,7 +17,7 @@ async function mk(b, lang, w, h) {
   return { c, p, errs };
 }
 const overflow = p => p.evaluate(() => { const bad = []; document.querySelectorAll('#qtDlg [role=dialog] *, #qtRow *').forEach(e => { if (e.closest('.qtScr') && !e.classList.contains('qtScr')) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1)) bad.push(e.tagName + '.' + e.className); }); return { doc: document.documentElement.scrollWidth - innerWidth, bad: bad.slice(0, 4) }; });
-const small = p => p.evaluate(() => [...document.querySelectorAll('#qtDlg button, #qtDlg input, #qtDlg select, #qtRow button, #depQt')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(e => e.textContent.trim() || e.id || e.tagName));
+const small = p => p.evaluate(() => [...document.querySelectorAll('#qtDlg button, #qtDlg input, #qtDlg select, #qtRow button, #depQt')].filter(e => { return e.offsetWidth && e.offsetHeight < 44; })   /* taille de mise en page : l'animation d'appui (scale .94, 340 ms) ne la change pas */.map(e => e.textContent.trim() || e.id || e.tagName));
 /* horloge de l'appli fixée à une date donnée (CLK) */
 const clock = (p, iso) => p.evaluate(iso => { CLK.v = new Date(iso).getTime(); CLK.base = Date.now(); CLK.k = 1; }, iso);
 
