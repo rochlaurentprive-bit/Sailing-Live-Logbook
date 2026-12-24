@@ -283,6 +283,22 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .flags .fg{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}.fg span{display:block;font-size:13px;color:var(--mut)}
 .fl{width:60px;height:40px;flex:none;border:1px solid var(--line)}.nofl{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--mut)}
 .rl{padding:8px 0;border-bottom:1px solid var(--line)}
+/* @@AIDE-RECHERCHE-CSS : recherche et favoris de l'aide */
+#helpHead #helpQ{flex:1 1 190px;width:auto;min-width:0;min-height:44px;margin:0;box-sizing:border-box}
+.hfav{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);font:24px/1 system-ui;cursor:pointer}
+.hfav[aria-pressed=true]{color:var(--acc)}
+.hcard>.hfav,.rl>.hfav{float:right;margin:-8px -8px 0 6px}
+.hcard>.hfav~.it,.hcard>.hfav~.flags,.hcard>.hfav~.rl{clear:right}
+.it>.hfav,.fg>.hfav{margin-left:auto;align-self:flex-start}.fg>.hfav{align-self:center}
+.hacc>summary>.hfav{order:2;margin-left:auto}.hacc>summary::after{order:3}.hacc>summary>.hfav~b{margin-right:auto}
+.hacc>summary:has(>.hfav)::after{margin-left:0}
+.hres{display:block;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;font-size:14px;line-height:1.4;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.hres b{display:block;font-size:15px}.hres span{color:var(--mut)}
+.hfrow{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line)}.hfrow .hres{flex:1;min-width:0;border:0}
+#helpBody mark{background:color-mix(in srgb,var(--warn) 40%,transparent);color:inherit;border-radius:3px}
+.hhit{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px;scroll-margin-top:8px}
+@media(max-width:999px){.hhit{scroll-margin-top:150px}#v-help.hsq #helpTabs{display:none}}
+/* @@AIDE-RECHERCHE-CSS-FIN */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
 .b.danger{background:var(--bad);color:#fff}
@@ -2316,7 +2332,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 </section>
 
 <section id="v-help">
-  <div class="row" style="align-items:center;gap:10px;margin-bottom:8px"><button class="b sec" id="helpBack" style="width:auto">← Retour</button><b>Aide</b></div>
+  <div class="row" id="helpHead" style="align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap"><button class="b sec" id="helpBack" style="width:auto">← Retour</button><b>Aide</b><input type="search" id="helpQ" data-notr autocomplete="off" enterkeyhint="search"></div>
   <div id="helpTabs"></div><div id="helpSubs"></div><div id="helpBody" data-notr></div>
 </section>
 
@@ -17604,40 +17620,159 @@ const OTAN_N=['Zero','Un (Wun)','Deux (Too)','Trois (Tree)','Quatre (Fower)','Ci
 let HTAB='help',RTAB='vhf';
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
-function renderHelp(){
-  const tabs=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
-  $('#helpTabs').innerHTML=tabs.map(([k,l])=>`<button class="hc${HTAB===k?' on':''}" data-ht="${k}">${tr(l)}</button>`).join('');
-  const subs=[['vhf','VHF'],['dis','Détresse'],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route']];
-  $('#helpSubs').innerHTML=HTAB==='ref'?subs.map(([k,l])=>`<button class="hc${RTAB===k?' on':''}" data-rt="${k}">${tr(l)}</button>`).join(''):'';
+const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
+const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route']];
+function helpHtml(HT,RT){
   let h='';
-  if(HTAB==='help'){
+  if(HT==='help'){
     const hd=(HELP_ACC=>HELP_ACC.map(([t,ps],i)=>`<details class="card hcard hacc"${i===0?' style="grid-column:1/-1"':''}${i===0||WIDE_HELP()?' open':''}><summary><b>${esc2(X(t))}</b></summary>${ps.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</details>`))(HELP);
     h=hd[0]+'<div class="mut" style="margin:10px 4px 4px">'+tr('En détail')+'</div>'+hd.slice(1).join('')+'<div class="mut" style="margin:10px 4px 4px">'+X(['Schémas annotés','Geannoteerde schema\'s','Annotated diagrams','Kommentierte Schemata','Esquemas anotados'])+'</div>'+visHelp();
-  }else if(HTAB==='resp'){
+  }else if(HT==='resp'){
     h=`<div class="card hcard warn"><b>${tr('Navigation responsable')}</b>${RESP.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</div>`;
-  }else if(RTAB==='vhf'){
+  }else if(RT==='vhf'){
     h=sec2('Appel de détresse VHF (MAYDAY)',`<ol>${VHF_STEPS.map(s=>`<li>${esc2(X(s))}</li>`).join('')}</ol>`)
      +VHF_OTHER.map(([t,p])=>`<div class="card hcard"><b>${esc2(X(t))}</b><p>${esc2(X(p))}</p></div>`).join('')
      +sec2('Canaux VHF',`<table class="rt">${VHF_CH.map(r=>`<tr><td class="k">${esc2(r[0])}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table>`)
      +sec2('Numéros utiles',`<table class="rt">${VHF_NUM.map(r=>`<tr><td>${esc2(X(r.slice(0,5)))}</td><td class="k">${esc2(r[5])}</td></tr>`).join('')}</table><p class="mut">${esc2(X(VHF_NOTE))}</p>`)
      +sec2('Alphabet phonétique',`<div class="otan">${OTAN.map((w,i)=>`<span><b>${w[0]}</b> ${w}</span>`).join('')}</div><div class="otan">${OTAN_N.map((w,i)=>`<span><b>${i}</b> ${w}</span>`).join('')}</div>`);
-  }else if(RTAB==='dis'){
+  }else if(RT==='dis'){
     h=sec2('Signaux de détresse (RIPAM, annexe IV)',`<ul>${DISTRESS.map(s=>`<li>${esc2(X(s))}</li>`).join('')}</ul><p class="mut">${esc2(X(DISTRESS_NOTE))}</p>`);
-  }else if(RTAB==='buoy'){
+  }else if(RT==='buoy'){
     h=sec2('Bouées et balises (IALA, région A)',BUOYS.map(([svg,n,d])=>`<div class="it">${svg}<div><b>${esc2(X(n))}</b><p>${esc2(X(d))}</p></div></div>`).join('')+`<p class="mut">${esc2(X(BUOY_NOTE))}</p>`);
-  }else if(RTAB==='light'){
+  }else if(RT==='light'){
     h=sec2('Feux et marques de jour (règles 20 à 31)',LIGHTS.map(([svg,n,d])=>`<div class="it">${svg}<div><b>${esc2(X(n))}</b><p>${esc2(X(d))}</p></div></div>`).join(''));
-  }else if(RTAB==='snd'){
+  }else if(RT==='snd'){
     h=`<p class="mut" style="margin:6px 4px">${esc2(X(SND_LEGEND))}</p>`
      +sec2('Manœuvres et dépassement (règle 34)',`<table class="rt">${SND_MAN.map(r=>`<tr><td class="k snd">${r[0]}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table>`)
      +sec2('Visibilité réduite (règle 35)',`<table class="rt">${SND_FOG.map(r=>`<tr><td class="k snd">${r[0]}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table><p class="mut">${esc2(X(SND_NOTE))}</p>`);
-  }else if(RTAB==='flag'){
+  }else if(RT==='flag'){
     h=sec2('Pavillons du code international',`<div class="flags">${FLAGS.map(([L,n,svg,m])=>`<div class="fg">${svg||`<div class="fl nofl">${L}</div>`}<div><b>${L}</b> ${n}<span>${esc2(X(m))}</span></div></div>`).join('')}</div><p class="mut">${esc2(X(FLAG_NOTE))}</p>`);
   }else{
     h=sec2('Règles de route (RIPAM / COLREG)',RULES.map(([t,p])=>`<div class="rl"><b>${esc2(X(t))}</b>${(RDG[t[0].split(' ·')[0]]||[]).map(g=>`<div class="rdw">${g}</div>`).join('')}<p>${esc2(X(p))}</p></div>`).join(''));
   }
-  $('#helpBody').innerHTML=h;
+  return h;
 }
+function renderHelp(){
+  const q=hsActive();
+  $('#v-help').classList.toggle('hsq',q);
+  $('#helpQ').placeholder=X(HSTX.ph);$('#helpQ').setAttribute('aria-label',X(HSTX.ph));
+  const chip=(k,l)=>`<button class="hc${!q&&HTAB===k?' on':''}" data-ht="${k}">${l}</button>`;
+  $('#helpTabs').innerHTML=(HQ&&!q?`<button class="hc" data-hsback>← ${X(HSTX.res)}</button>`:'')+chip('fav','★ '+X(HSTX.fav))+HELP_TABS.map(([k,l])=>chip(k,tr(l))).join('');
+  $('#helpSubs').innerHTML=!q&&HTAB==='ref'?HELP_SUBS.map(([k,l])=>`<button class="hc${RTAB===k?' on':''}" data-rt="${k}">${tr(l)}</button>`).join(''):'';
+  if(q)$('#helpBody').innerHTML=hsResults();
+  else if(HTAB==='fav')$('#helpBody').innerHTML=hsFavView();
+  else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB);hsDecorate($('#helpBody'),HTAB,RTAB)}
+}
+/* @@AIDE-RECHERCHE : recherche et favoris. L'index est tiré du rendu lui-même (langue courante) : aucun contenu recopié, aucun réseau. */
+const HSTX={ /* [fr,nl,en,de,es] */
+  ph:['Chercher dans l’aide','Zoeken in de hulp','Search the help','Hilfe durchsuchen','Buscar en la ayuda'],
+  fav:['Mes favoris','Mijn favorieten','My favourites','Meine Favoriten','Mis favoritos'],
+  res:['Résultats','Resultaten','Results','Ergebnisse','Resultados'],
+  none:['Aucun résultat. Essaie un mot plus court ou un autre mot.','Geen resultaten. Probeer een korter of ander woord.','No results. Try a shorter word or another word.','Keine Treffer. Versuche ein kürzeres oder anderes Wort.','Sin resultados. Prueba con una palabra más corta u otra palabra.'],
+  nofav:['Aucun favori. Touche l’étoile ☆ d’une rubrique ou d’une fiche pour la retrouver ici.','Nog geen favorieten. Tik op de ster ☆ van een rubriek of fiche om ze hier terug te vinden.','No favourites yet. Tap the star ☆ on a section or card to find it here.','Noch keine Favoriten. Tippe auf den Stern ☆ eines Abschnitts oder einer Karte, um ihn hier wiederzufinden.','Aún no hay favoritos. Toca la estrella ☆ de una sección o ficha para encontrarla aquí.'],
+  add:['Ajouter aux favoris','Aan favorieten toevoegen','Add to favourites','Zu Favoriten hinzufügen','Añadir a favoritos'],
+  del:['Retirer des favoris','Uit favorieten verwijderen','Remove from favourites','Aus Favoriten entfernen','Quitar de favoritos']};
+let HQ='',HSOPEN=false,HSI=null,HSIL='';
+const hsActive=()=>!!HQ.trim()&&!HSOPEN;
+const hsFavs=()=>Array.isArray(cfg.helpFav)?cfg.helpFav:[];
+/* clés stables, indépendantes de la langue : tirées des titres français des sources */
+function hsDecorate(root,HT,RT,noStar){
+  const all=s=>[...root.querySelectorAll(s)];
+  const set=(els,f)=>els.forEach((e,i)=>e.dataset.fk=f(i));
+  if(HT==='help')set(all('details.hacc'),i=>i<HELP.length?'h:'+HELP[i][0][0]:'v:'+VIS[i-HELP.length][0][0]);
+  else if(HT==='resp')set(all('.card'),()=>'resp');
+  else if(RT==='vhf'){const k=['steps',...VHF_OTHER.map(o=>o[0][0]),'ch','num','alpha'];set(all('.card'),i=>'vhf:'+k[i])}
+  else if(RT==='dis')set(all('.card'),()=>'dis');
+  else if(RT==='snd'){set(all('.card'),i=>'snd:'+(i?'fog':'man'));const p=root.querySelector('p.mut');if(p)p.dataset.fk='snd:legend'}
+  else{set(all('.card'),()=>'sec:'+RT);
+    if(RT==='buoy')set(all('.it'),i=>'buoy:'+BUOYS[i][1][0]);
+    else if(RT==='light')set(all('.it'),i=>'light:'+LIGHTS[i][1][0]);
+    else if(RT==='flag')set(all('.fg'),i=>'flag:'+FLAGS[i][0]);
+    else if(RT==='rule')set(all('.rl'),i=>'rule:'+RULES[i][0][0])}
+  if(noStar)return;
+  all('[data-fk]').forEach(e=>{if(e.dataset.fk==='snd:legend')return;
+    const b=hsStar(e.dataset.fk);
+    if(e.tagName==='DETAILS')e.querySelector('summary').prepend(b);
+    else if(e.matches('.it,.fg'))e.append(b);
+    else e.prepend(b)});
+}
+function hsStar(k){
+  const on=hsFavs().includes(k),b=document.createElement('button');
+  b.type='button';b.className='hfav';b.dataset.fav=k;b.textContent=on?'★':'☆';
+  b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',X(on?HSTX.del:HSTX.add));
+  return b}
+function hsNorm(s){
+  let n='';const map=[];
+  for(let i=0;i<s.length;){const c=String.fromCodePoint(s.codePointAt(i));
+    const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[’‘]/g,"'").replace(/\s/g,' ');
+    for(const d of f){n+=d;map.push(i)}i+=c.length}
+  map.push(s.length);return{n,map}}
+const hsWords=()=>hsNorm(HQ).n.split(' ').filter(Boolean);
+/* intervalles [début,fin[ (dans le texte d'origine) à surligner */
+function hsRanges(s,words){
+  const{n,map}=hsNorm(s),r=[];
+  words.forEach(w=>{for(let i=n.indexOf(w);i>=0;i=n.indexOf(w,i+w.length))r.push([map[i],map[i+w.length-1]+1])});
+  r.sort((a,b)=>a[0]-b[0]);const o=[];r.forEach(x=>{const l=o[o.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else o.push(x)});return o}
+function hsMark(s,words,from,to){
+  from=from||0;to=to==null?s.length:to;let h='',p=from;
+  hsRanges(s,words).forEach(([a,b])=>{if(b<=from||a>=to)return;a=Math.max(a,from);b=Math.min(b,to);h+=esc(s.slice(p,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';p=b});
+  return h+esc(s.slice(p,to))}
+const hsTextNodes=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);return a};
+function hsIndex(){
+  if(HSI&&HSIL===I18N.lang)return HSI;
+  HSI=[];HSIL=I18N.lang;
+  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Pense-bête')+' · '+tr(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
+  pages.forEach(([tab,sub,label])=>{
+    const t=document.createElement('template');t.innerHTML=helpHtml(tab,sub);const root=t.content;
+    hsDecorate(root,tab,sub,true);
+    root.querySelectorAll('[data-fk]').forEach(e=>{
+      const c=e.cloneNode(true);
+      /* les schémas des règles (.rdw) ne sont écrits qu'en français : indexés en français seulement */
+      c.querySelectorAll('[data-fk],svg'+(HSIL==='fr'?'':',.rdw')).forEach(x=>x.remove());
+      let h=c.querySelector('b'),title=h?h.textContent:label;
+      if(e.matches('.fg')){const d=h.parentNode.cloneNode(true);d.querySelectorAll('span').forEach(x=>x.remove());title=d.textContent;h=h.parentNode;[...h.childNodes].forEach(x=>{if(x.nodeName!=='SPAN')x.remove()})}
+      else if(h)h.remove();
+      const text=hsTextNodes(c).map(n=>n.data).join(' ').replace(/\s+/g,' ').trim();
+      HSI.push({k:e.dataset.fk,tab,sub,label,title:title.trim(),text})})});
+  return HSI}
+function hsSnippet(u,words){
+  const r=hsRanges(u.text,words);let a=r.length?Math.max(0,r[0][0]-50):0,b=Math.min(u.text.length,a+150);
+  if(a>0){const i=u.text.indexOf(' ',a);if(i>0&&i<r[0][0])a=i+1}
+  return(a>0?'… ':'')+hsMark(u.text,words,a,b)+(b<u.text.length?' …':'')}
+function hsGroups(list){const g=new Map();list.forEach(u=>{if(!g.has(u.label))g.set(u.label,[]);g.get(u.label).push(u)});return[...g]}
+function hsResults(){
+  const words=hsWords();
+  const hit=hsIndex().filter(u=>{const n=hsNorm(u.label+' '+u.title+' '+u.text).n;return words.every(w=>n.includes(w))});
+  if(!hit.length)return`<div class="card hcard" id="hsNone"><p>${esc(X(HSTX.none))}</p></div>`;
+  const inTitle=u=>words.some(w=>hsNorm(u.title).n.includes(w));
+  return hsGroups(hit).sort((a,b)=>b[1].some(inTitle)-a[1].some(inTitle)).map(([label,l])=>`<div class="card hcard hsg"><b>${esc(label)}</b>${l.map(u=>`<button type="button" class="hres" data-hk="${esc(u.k)}"><b>${hsMark(u.title,words)}</b><span>${hsSnippet(u,words)}</span></button>`).join('')}</div>`).join('')}
+function hsFavView(){
+  const F=hsFavs(),list=hsIndex().filter(u=>F.includes(u.k));
+  if(!list.length)return`<div class="card hcard" id="hsNoFav"><p>${esc(X(HSTX.nofav))}</p></div>`;
+  return hsGroups(list).map(([label,l])=>`<div class="card hcard hsg"><b>${esc(label)}</b>${l.map(u=>`<div class="hfrow"><button type="button" class="hres" data-hk="${esc(u.k)}"><b>${esc(u.title)}</b></button>${hsStar(u.k).outerHTML}</div>`).join('')}</div>`).join('')}
+function hsOpen(k){
+  const u=hsIndex().find(x=>x.k===k);if(!u)return;
+  const words=hsActive()?hsWords():[];
+  HTAB=u.tab;if(u.sub)RTAB=u.sub;HSOPEN=!!HQ;renderHelp();
+  const el=[...$$('#helpBody [data-fk]')].find(e=>e.dataset.fk===k);if(!el)return;
+  if(el.tagName==='DETAILS')el.open=true;
+  if(words.length)hsTextNodes(el).forEach(n=>{const p=n.parentElement;if(p.closest('svg,.hfav,.rdw'))return;
+    if(el!==p.closest('[data-fk]'))return;
+    if(!hsRanges(n.data,words).length)return;
+    const s=document.createElement('span');s.innerHTML=hsMark(n.data,words);n.replaceWith(...s.childNodes)});
+  el.classList.add('hhit');el.scrollIntoView({block:'start'})}
+function hsReset(){HQ='';HSOPEN=false;const i=$('#helpQ');if(i)i.value=''}
+$('#helpQ').addEventListener('input',e=>{HQ=e.target.value;HSOPEN=false;renderHelp()});
+$('#helpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#v-help').addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]');
+  if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fav,F=hsFavs();
+    cfg.helpFav=F.includes(k)?F.filter(x=>x!==k):[...F,k];saveCfg();
+    if(HTAB==='fav'&&!hsActive())renderHelp();else f.replaceWith(hsStar(k));return}
+  const r=e.target.closest('[data-hk]');if(r){hsOpen(r.dataset.hk);return}
+  if(e.target.closest('[data-hsback]')){HSOPEN=false;renderHelp();window.scrollTo(0,0)}
+});
+/* @@AIDE-RECHERCHE-FIN */
 /* --- Schémas des règles de route --- */
 const RDc={give:'var(--bad)',stand:'var(--ok)',n:'var(--mut)'};
 const rdBoat=(x,y,rot,col,sail,tack)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 -15C7 -7 7 8 4.5 14L-4.5 14C-7 8 -7 -7 0 -15Z" fill="${col}" stroke="var(--tx)" stroke-width="1"/>${sail?`<path d="M0 -9Q${tack>0?-9:9} 0 0 10Z" fill="var(--card)" stroke="var(--tx)" stroke-width=".9"/>`:`<rect x="-3" y="-3" width="6" height="7" rx="1" fill="var(--card)" opacity=".8"/>`}</g>`;
@@ -17661,9 +17796,9 @@ RDG['Règle 18']=[`<div class="rdl">${RD18.map(([t,i],k)=>`<div class="rdr" styl
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-ht],[data-rt]');if(!t)return;
   if(t.dataset.ht){HTAB=t.dataset.ht}else{HTAB='ref';RTAB=t.dataset.rt}
-  renderHelp();window.scrollTo(0,0);
+  hsReset();renderHelp();window.scrollTo(0,0);
 });
-function openHelp(tab,sub){if(tab)HTAB=tab;if(sub)RTAB=sub;go('help')}
+function openHelp(tab,sub){hsReset();if(tab)HTAB=tab;if(sub)RTAB=sub;go('help')}
 window.addEventListener('langchange',()=>{if($('#v-help').classList.contains('on'))renderHelp()});
 $('#helpBtn').onclick=()=>openHelp();
 $('#helpBack').onclick=()=>go('live');
