@@ -879,11 +879,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox .pnx-row,#enBox .pnx-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #enBox .pnx-row .b,#enBox .pnx-btns .b{flex:1 1 140px;min-height:44px}
 #enBox .pnx-tiles{display:flex;flex-direction:column;gap:8px}
-#enBox .pnx-tile{display:flex;flex-direction:column;gap:4px;padding:10px!important;border-width:1.5px;border-style:solid;font-size:12.5px}
+#enBox .pnx-tile{display:flex;flex-direction:column;gap:4px;padding:8px!important;border-width:1.5px;border-style:solid;font-size:12.5px}
 #enBox .pnx-tile b{font-size:17px;white-space:nowrap}
 #enBox .pnx-l1,#enBox .pnx-l2{display:flex;align-items:center;gap:8px;min-width:0}
 #enBox .pnx-nom{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;border:0;background:none;color:var(--tx);font:600 13px system-ui;padding:0}
 #enBox .pnx-nom small{color:var(--mut);font-size:11.5px;line-height:1.25}
+#enBox .pnx-angw{font-size:11.5px;line-height:1.25;text-align:right}
 #enBox .pnx-seg.pnx-mini{margin:0;width:auto}
 #enBox .pnx-l2 .pnx-mini{flex:none}
 #enBox .pnx-seg.pnx-mini button{font-size:12.5px;padding:2px 8px;min-width:52px;white-space:nowrap}
@@ -13781,8 +13782,8 @@ const PNX=(()=>{
       const b=a+(Math.sin(a)>0?-45:45)*RAD;badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx+Math.sin(b)*40,cy-Math.cos(b)*40],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
       if(sel&&UI.taille){badges[i]=null;
         const m=quad(p).pt(.5,.5),o=[Math.sin(a),0,Math.cos(a)],{A,W}=axesT(q,P,m,f=>f(o)),gel=drag&&drag.mode==='dim'&&drag.id===p.id;
-        const k=gel?drag.k:ecarte(placeT(p,[cx,cy],A,W,78),[cx,cy],M.W,M.H,62,54,27);
-        poignees=dessinT(k,h=>P(q.pt(...h)),26,h=>`data-dim="${h}" data-dp="${p.id}"`)+bulleT(p,180,44);
+        const rc=Math.max(26,22.2/echelle()),oc=[clamp(cx,rc*4,M.W-rc*4),clamp(cy,rc*3+40,M.H-rc*3-4)],k=gel?drag.k:ecarte(placeT(p,oc,A,W,rc*3),oc,M.W,M.H,rc*2.4,rc*2.08,rc+1);
+        poignees=dessinT(k,h=>P(q.pt(...h)),rc,h=>`data-dim="${h}" data-dp="${p.id}"`)+bulleT(p,180,44);
         cadre={k,A,W}}
       else if(sel&&UI.install){const hx=cx+Math.sin(a)*46,hy=cy-Math.cos(a)*46;poignees=`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`}}
     h+=pan+pastilles(badges)+poignees;
@@ -13842,17 +13843,22 @@ const PNX=(()=>{
     const soleilTxt=sp?sp.el>0?TF('soleil à {1}° de haut',Math.round(sp.el)):tr('soleil couché'):'';
     return`<defs>${degrade('pnxArr',[[0,'#3F7FD0'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}</defs>`+h+pan+pastilles(badges)+poignees+texte(10,18,'Vu de l’arrière')+texte(350,18,soleilTxt,'end',11)+texte(10,332,'Bâbord')+texte(350,332,'Tribord','end');
   }
+  /* le dessin peut être réduit (téléphone, commandes dessous) : les cibles gardent 44 px à l'écran */
+  const echelle=()=>{const s=$('#pnxSvg'),m=s&&s.getScreenCTM();return m&&m.a>0?m.a:1};
+  function cibles(svg){const d=44.2/echelle();
+    svg.querySelectorAll('circle[fill=transparent]').forEach(c=>{if(+c.getAttribute('r')<d/2)c.setAttribute('r',(d/2).toFixed(1))});
+    svg.querySelectorAll('rect[fill=transparent]').forEach(r=>{for(const[t,p]of[['width','x'],['height','y']]){const v=+r.getAttribute(t);if(v<d){r.setAttribute(p,+r.getAttribute(p)-(d-v)/2);r.setAttribute(t,d)}}})}
   /* dessine la vue demandée ; pendant un glissement, seule la partie mobile est refaite */
   const fonds={};
   function dessine2D(stage,c){
     if(UI.view==='arr'){let svg=stage.querySelector('#pnxSvg[data-v=arr]');if(!svg){stage.innerHTML=`<svg id="pnxSvg" data-v="arr" viewBox="0 0 360 340" role="group" aria-label="${esc(tr('Bateau vu de l’arrière avec les panneaux'))}"><g id="pnxDyn"></g></svg>`;svg=stage.firstChild}
-      svg.querySelector('#pnxDyn').innerHTML=dessusArr(c);return}
+      svg.querySelector('#pnxDyn').innerHTML=dessusArr(c);cibles(svg);return}
     const{B,G}=S2(),top=UI.view==='top',M=top?mapTop(B):mapSide(B),L=lumiere(c,hdgUse()),v=top?'top':'side',
       key=[v,top?0:sens2(),theme(),L.map(x=>Math.round(x*16)).join(),B.tw,B.boomL,B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join('|');
     if(!fonds[v]||fonds[v].k!==key){const d=sens2();fonds[v]={k:key,h:top?fondTop(B,G,M,L):d>0?fondSide(B,G,M,L,1):`<g transform="translate(360 0) scale(-1 1)">${fondSide(B,G,mapSide(B,1),[-L[0],L[1],L[2]],-1)}</g>`}}
     let svg=stage.querySelector('#pnxSvg');
     if(!svg||svg.dataset.k!==key){stage.innerHTML=`<svg id="pnxSvg" data-v="${v}" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr(top?'Bateau vu de dessus avec les panneaux':'Bateau vu de profil avec les panneaux'))}"><g>${fonds[v].h}</g><g id="pnxDyn"></g></svg>`;svg=stage.querySelector('#pnxSvg');svg.dataset.k=key}
-    svg.querySelector('#pnxDyn').innerHTML=top?dessusTop(c,L):dessusSide(c);
+    svg.querySelector('#pnxDyn').innerHTML=top?dessusTop(c,L):dessusSide(c);cibles(svg);
   }
 
   /* ================== vue en volume (canevas, projection maison) ================== */
@@ -14150,9 +14156,9 @@ const PNX=(()=>{
     const box=$('#pnxTiles');if(!box)return;
     const sig=I18N.lang+JSON.stringify(list.map(p=>[p.id,p.n,p.kind,p.course,p.x<-0.3?-1:p.x>0.3?1:0]));
     if(box.dataset.sig!==sig){box.dataset.sig=sig;
-      box.innerHTML=list.map(p=>{const o=p.kind==='orient';return`<div class="card pnx-tile" data-ptile="${p.id}"><div class="pnx-l1"><button type="button" class="pnx-nom" data-psel="${p.id}"><span>${TF('Panneau {1}',p.n)} · ${tr(p.x<-0.3?'bâbord':p.x>0.3?'tribord':'au centre')} <b></b></span><small><span data-etat></span>${o?' · <span class="pnx-angw" data-angw></span>':''}</small></button>
+      box.innerHTML=list.map(p=>{const o=p.kind==='orient';return`<div class="card pnx-tile" data-ptile="${p.id}"><div class="pnx-l1"><button type="button" class="pnx-nom" data-psel="${p.id}"><span>${TF('Panneau {1}',p.n)} · ${tr(p.x<-0.3?'bâbord':p.x>0.3?'tribord':'au centre')} <b></b></span><small data-etat></small></button>
         ${o?`<span class="pnx-ang"><button type="button" data-pstep="${p.id}:5" aria-label="${esc(TF('Panneau {1} : 5° vers l’extérieur',p.n))}">−</button><output data-angv></output><button type="button" data-pstep="${p.id}:-5" aria-label="${esc(TF('Panneau {1} : 5° vers l’intérieur',p.n))}">+</button></span></div>
-        <div class="pnx-l2"><span class="seg pnx-seg pnx-mini pnx-pos" role="group" aria-label="${esc(TF('Position du panneau {1}',p.n))}">${[[90,'Pend'],[0,'À plat']].filter(([a])=>a>=amin(p)).map(([a,l])=>`<button type="button" data-ppos="${p.id}:${a}">${tr(l)}</button>`).join('')}</span><input type="range" min="0" max="${course(p)}" step="5" data-pang="${p.id}" aria-label="${esc(TF('Angle du panneau {1}',p.n))}"></div>`:'</div>'}</div>`}).join('');
+        <div class="pnx-l2"><span class="seg pnx-seg pnx-mini pnx-pos" role="group" aria-label="${esc(TF('Position du panneau {1}',p.n))}">${[[90,'Pend'],[0,'À plat']].filter(([a])=>a>=amin(p)).map(([a,l])=>`<button type="button" data-ppos="${p.id}:${a}">${tr(l)}</button>`).join('')}</span><input type="range" min="0" max="${course(p)}" step="5" data-pang="${p.id}" aria-label="${esc(TF('Angle du panneau {1}',p.n))}"></div><small class="pnx-angw mut" data-angw></small>`:'</div>'}</div>`}).join('');
     }
     list.forEach((p,i)=>{const el=box.querySelector(`[data-ptile="${p.id}"]`);if(!el)return;const r=c.each[i],etat=panelState(p,r),e=el.querySelector('[data-etat]');
       el.style.borderColor=etat[1];el.querySelector('b').textContent='≈ '+nf(r.w*eff.v)+' W';e.textContent=tr(etat[0]);e.style.color=etat[1];
@@ -14389,7 +14395,7 @@ const PNX=(()=>{
     const c=ecran.centre,dy=theme();
     if(UI.taille){
       const q=quad(p),m=q.pt(.5,.5),gel=UI.glisse3&&UI.glisse3.k;
-      const k=gel||ecarte(placeT(p,c,ecran.A,ecran.W,80),c,w,h-28,64,48,24);   // le bas du cadre garde ses repères
+      const o=[clamp(c[0],96,w-96),clamp(c[1],80,h-28-80)],k=gel||ecarte(placeT(p,o,ecran.A,ecran.W,80),o,w,h-28,64,48,24);   // la couronne de poignées reste dans le cadre   // le bas du cadre garde ses repères
       ecran.poignees=k;
       svg.innerHTML=dessinT(k,hh=>ecran.proj(q.pt(...hh)),22,hh=>`data-axe="d" data-dim="${hh}"`)+bulleT(p,w/2,54);return;
     }
@@ -14479,7 +14485,7 @@ const PNX=(()=>{
     if(b.dataset.abri){const[k,v]=b.dataset.abri.split(':'),o=d.boat;
       if(k==='bim'){o.bim=v!=='aucun';if(o.bim)o.bimOpen=v==='ouvert'}else{o.hood=v!=='aucune';if(o.hood)o.hoodUp=v==='levee'}
       save();redrawAll();return}
-    if(b.dataset.pv){UI.view=b.dataset.pv;UI.man=UI.install;stopPlay();redrawAll();return}
+    if(b.dataset.pv){UI.view=b.dataset.pv;UI.man=UI.taille;stopPlay();redrawAll();return}
     if(b.dataset.bord){d.bord=b.dataset.bord;const cur=panel(UI.sel);if(!cur||loinP(cur)){const v=d.panels.find(p=>!loinP(p));if(v)UI.sel=v.id}save();redrawAll();return}
     if(b.dataset.geste){UI.taille=b.dataset.geste==='t';if(!panel(UI.sel)&&d.panels[0])UI.sel=d.panels[0].id;UI.man=true;redrawAll();return}
     if(b.dataset.num){const[k,sg]=b.dataset.num.split(':'),p=panel(UI.sel),n=NUM.find(x=>x[0]===k);if(p&&regle(p,k,r2(n[3](p,boat())+ +sg*n[2]))){save();upd();refreshHist()}return}
@@ -14487,7 +14493,7 @@ const PNX=(()=>{
     if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){setAngle(p,+k);save();upd();refreshHist()}return}
     if(b.dataset.pstep){const[id,dv]=b.dataset.pstep.split(':'),p=panel(id);if(p){setAngle(p,tiltOf(p)+ +dv);save();upd();refreshHist()}return}
     const a=b.dataset.pnx;
-    if(a==='install'){UI.install=!UI.install;UI.man=UI.install;UI.taille=false;stopPlay();redrawAll().then(()=>{const f=$('#enBox [data-pnx=install]');if(f)f.focus()});return}
+    if(a==='install'){UI.install=!UI.install;UI.man=false;UI.taille=false;stopPlay();redrawAll().then(()=>{const f=$('#enBox [data-pnx=install]');if(f)f.focus()});return}
     if(a==='sim'){UI.sim=!UI.sim;const c=$('#pnxCtl');c.hidden=!UI.sim;$('#enBox .pnx-line').innerHTML=ligneHtml();$('#enBox [data-pnx=sim]').focus();upd('view');return}
     if(a==='add'){if(!d.panels.length)UI.install=true;const n=d.panels.reduce((m,p)=>Math.max(m,p.n),0)+1,k=['ab','at','por','bim','rouf','av'].find(s=>!d.panels.some(p=>p.spot===s))||'av',np=newPanel(n,k,d.panels.length?d.panels[d.panels.length-1].wc:110);d.panels.push(np);UI.sel=np.id;save();redrawAll()}
     else if(a==='ex'){d.panels=example();UI.sel=d.panels[0].id;save();redrawAll()}
@@ -14531,6 +14537,7 @@ const PNX=(()=>{
         if(regle(p,champ,r2(n[3](p,boat())+(long?long*(side?sens2():1):trav)*0.1))){save();upd('view')}const f=$(`#pnxSvg [data-pan="${p.id}"]`);if(f)f.focus();return}
       UI.annul=photo(p);
       if(side){p.z=Math.round((p.z+k[0]*sens2()*0.1)*100)/100;p.y=Math.round((p.y+k[1]*0.1)*100)/100}else{p.x=Math.round((p.x+k[0]*0.1)*100)/100;p.z=Math.round((p.z+k[1]*0.1)*100)/100}p.spot='libre';save();upd('view');const n=$(`#pnxSvg [data-pan="${p.id}"]`);if(n)n.focus()});
+    const st=$('#pnxStage');if(st&&window.ResizeObserver){let prem=true;new ResizeObserver(()=>{if(prem){prem=false;return}const s=$('#pnxSvg');if(s&&!drag)cibles(s)}).observe(st)}
     const cv=$('#pnxStage');if(cv){$('#pnxCtl').innerHTML=ctl();upd();refreshHist()}
   }
   /* changement de thème : le dessin suit */
@@ -14543,7 +14550,7 @@ const PNX=(()=>{
   window.addEventListener('langchange',()=>{if(EN.sub==='pan'||EN.sub==='pas')if($('#v-energy').classList.contains('on'))setTimeout(renderEnergy,0)});
   window.addEventListener('resize',()=>{if(visible()&&UI.view==='3d')soon()});
 
-  return{get ecran(){return ecran},view,bind,data,boat,exportBackup,importBackup,chocs,calc,panelW,geometry,cockpit,halfAt,bome,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay};
+  return{get ecran(){return ecran},view,bind,data,boat,mapArr,exportBackup,importBackup,chocs,calc,panelW,geometry,cockpit,halfAt,bome,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay};
 })();
 
 /* ====== MOUILLAGE SUR PLUSIEURS JOURS (Énergie › Passage) : charge des batteries sur 3 jours, verdict et conseil de recharge. Tout est estimation. ====== */
