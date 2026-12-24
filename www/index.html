@@ -30748,7 +30748,9 @@ const MNV=(()=>{
     return'';
   }
   function motifs(x,s){
-    let h='';
+    const b=phrases(x.because,s),w=phrases(x.warn,s);
+    let h=`<small class="mnvPq">${E('parce')} ${esc(b.length?b.join(', '):L('t_'+s.type))}</small>`;
+    if(w.length)h+=`<small class="mnvAtt">${E('att')} ${esc(w.join(', '))}</small>`;
     const g=[...new Set(x.mostly.map(surtout))].filter(Boolean);
     if(g.length)h+=`<small class="mnvSurtout">${E('surtout')} ${esc(g.join(', '))}</small>`;
     return h;
@@ -30867,7 +30869,7 @@ const MNV=(()=>{
     const hors=V.res&&V.from!=='cat'&&!(inRes>=0);
     let h=`<div class="mnvRow"><button type="button" class="b sec" data-a="back">${E(V.from==='cat'?'tabC':'retour')}</button></div>
     <div>${inRes>=0&&inRes!==false&&V.from!=='cat'?`<div class="mnvNote">${E('sol',inRes+1,V.res.list.length)}</div>`:''}<h2>${esc(S(m.t))}</h2><div class="mnvNote">${esc(S(m.st2))}</div>${tags(m)}<div style="margin-top:6px">${badge(m)}</div></div>`;
-    if(inRes>=0&&V.from!=='cat'&&V.res.list[inRes].mostly.length)h+=`<div class="card mnvMotifs">${motifs(V.res.list[inRes],V.res.s)}</div>`;
+    if(inRes>=0&&V.from!=='cat')h+=`<div class="card mnvMotifs">${motifs(V.res.list[inRes],V.res.s)}</div>`;
     if(V.note)h+=`<div class="mnvBan" role="status">${esc(V.note)}</div>`;
     if(hors)h+=`<div class="mnvStop mnvHors">${E('hors')}</div>`;
     if(m.rel==='n')h+=`<div class="mnvBan mnvNonRelue">${E('banN')}</div>`;

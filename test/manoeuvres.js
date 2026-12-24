@@ -97,9 +97,13 @@ const search = () => {
     await tap(p, 'analyse', 'q');
     const quick = await p.evaluate(() => MNV.result().list.map(x => x.m.id).join());
     t(quick.length > 0, 'des propositions par les questions');
+    const card = n => p.locator(Q + '.mnvCard >> nth=' + n);
+    const txt0 = await card(0).innerText();
+    t(/A02/.test(txt0) && /Parce que : vent qui écarte, vent 8 – 14 nœuds/.test(txt0), 'première proposition et son pourquoi : ' + txt0 + ' | ' + await p.locator(Q + '.mnvCard').allInnerTexts());
     const a01 = await p.locator(Q + '.mnvCard[data-v=A01]').innerText();
-    t(/Convient surtout par vent faible/.test(a01), 'générique : mention ' + a01);
-    await p.click(Q + '.mnvCard >> nth=0');
+    t(/Convient surtout par vent faible/.test(a01) && /Parce que : /.test(a01), 'générique : mention ' + a01);
+    await card(0).click();
+    t(await p.locator(Q + '.mnvMotifs .mnvPq').count() === 1, 'le pourquoi est repris sur la manœuvre');
     t(await p.locator(Q + '.mnvWarn').count() >= 1 && await p.locator(Q + '.mnvBadge[data-rel]').count() === 1, 'avertissement et statut sur la manœuvre');
     await tap(p, 'rate'); t(await p.locator(Q + '.mnvRate').isVisible(), '« Et si ça rate ? »');
     const before = await p.locator(Q + 'h2').innerText();
@@ -218,6 +222,20 @@ const search = () => {
     t(!errs.length, lang + ' erreurs : ' + errs.join(' | '));
     await c.close();
   }
+  /* « Parce que » et « Attention » dans les cinq langues */
+  { const debut = { fr: ['Parce que :', 'Attention :'], nl: ['Omdat:', 'Let op:'], en: ['Because:', 'Watch out:'], de: ['Weil:', 'Achtung:'], es: ['Porque:', 'Atención:'] };
+    for (const lang of Object.keys(debut)) {
+      const { c, p, errs } = await mk(b, lang, 360, 780);
+      await p.evaluate(() => MNV.show('q'));
+      for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 2], ['vdir', 'de_arriere'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+      await p.evaluate(() => MNV.setBoat('mid', true));
+      await tap(p, 'analyse', 'q');
+      const x = (await p.locator(Q + '.mnvCard').allInnerTexts()).join('\n');
+      t(x.includes(debut[lang][0]) && x.includes(debut[lang][1]) && !/undefined|\{\d\}|\b[vbs]_[a-z0-9]+\b/.test(x), lang + ' : motifs ' + x.slice(0, 300));
+      const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, lang + ' 360 propositions ' + JSON.stringify(o));
+      t(!errs.length, lang + ' motifs erreurs : ' + errs.join(' | '));
+      await c.close();
+    } }
   /* trois thèmes */
   { const { c, p, errs } = await mk(b, 'fr');
     const col = [];
