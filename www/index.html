@@ -24421,6 +24421,27 @@ try{HELP.push([["Chiffrement des documents et de l’équipage", "Versleuteling 
 #vhfRead .vdot{display:flex;gap:6px;flex:none;justify-content:center;padding:6px}
 #vhfRead .vdot i{width:12px;height:12px;border-radius:50%;background:var(--line)}#vhfRead .vdot i.on{background:var(--acc)}
 #vhfRead .mbhole{pointer-events:none}
+/* @@VHF-ARBRE : « Décris ta situation », raccourcis, bandeau, deux langues en mode lecture */
+.vgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.vgo .b,#vhfTree .vq .b{width:100%;margin:0;min-height:56px}
+.vgo #vTreeBtn{grid-column:1/-1;font-size:18px}
+.vmemo{font-size:12px;padding:6px 10px;margin-bottom:10px}
+#vWhy{margin-bottom:10px}#vWhy:empty{display:none}
+#vhfTree{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);box-sizing:border-box}
+.lk-relief #vhfTree{background:var(--rl-bg)}
+#vhfTree>*{width:100%;max-width:760px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+#vhfTree .vrh{display:flex;align-items:center;gap:8px;flex:none}
+#vhfTree .vrh b{flex:1;font:700 clamp(16px,2.4vw,24px) var(--num)}
+#vhfTree .vrb{flex:1;min-height:0;overflow:auto;padding:8px 2px}
+#vhfTree h2{margin:6px 0 12px;font:700 clamp(20px,3vw,30px)/1.25 var(--num)}
+#vhfTree .vq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#vhfTree .vq.q1{grid-template-columns:1fr}
+#vhfTree .vq.q1 .b{min-height:72px;font-size:22px}
+#vhfTree .vqh{margin:16px 0 8px}
+#vhfRead .vbi{font:400 clamp(14px,2vw,22px)/1.3 system-ui;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+#vhfRead .vwhy{margin-bottom:8px}
+@media(min-width:900px){#vhfRead .vln.bi{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:24px;align-items:start}#vhfRead .vln.bi>.vs{grid-column:1}#vhfRead .vln.bi>.vbi{grid-column:2;grid-row:1/span 2;margin-top:0}}
+/* @@VHF-ARBRE-FIN */
 @media(min-width:1000px){
  .lk-relief #v-vhf.on{height:max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px);margin-bottom:-30px;padding-top:8px!important;padding-bottom:0!important;overflow:hidden;max-width:none!important}
  #v-vhf .vhx{grid-template-columns:minmax(250px,22%) minmax(0,1fr) minmax(260px,26%);height:100%;align-items:stretch}
@@ -24504,7 +24525,7 @@ const VHF=(()=>{
   const gear=l=>{const g=[];if(+val('raft')>0)g.push(x('raft',l).replace('{n}',val('raft')));[['epirb','epirb'],['plb','plb'],['aismob','aismob']].forEach(([k,w])=>{const n=IDENT.bcCount(k);if(n>1)g.push(x(w+'N',l).replace('{n}',n));else if(n===1)g.push(x(w,l))});if(val('flares'))g.push(val('flares').toUpperCase());return g};
   /* ---------- composition ---------- */
   function compose(type,o){
-    type=type||ST.type;const l=ML(),S=[];o=o||{};
+    type=type||ST.type;o=o||{};const l=o.lang||ML(),S=[];
     const asn=(items,title)=>({k:'asn',title:title||'Alerte ASN d’abord',items});
     const M=mobOn();
     const sig=(w,n)=>({c:'sig',p:[Array(n).fill(w).join(' ')]});
@@ -24602,8 +24623,8 @@ const VHF=(()=>{
   function build(){
     if(root)return;
     root=mbEl(`<section id="v-vhf" aria-label="VHF"><div class="vhx">
-      <div><div class="mut" style="margin:0 0 6px">Choisis le message à émettre</div><div class="vcards" id="vCards"></div></div>
-      <div><div id="vMob"></div><div class="mbt"><div class="row" style="justify-content:space-between"><b id="vTitle" style="font:700 22px var(--num)"></b><button type="button" class="b mbb" id="vRead">Mode lecture</button></div>
+      <div><div id="vGo" data-notr></div><div class="mut" style="margin:0 0 6px">Choisis le message à émettre</div><div class="vcards" id="vCards"></div></div>
+      <div><div id="vMob"></div><div id="vWhy" data-notr></div><div class="mbt"><div class="row" style="justify-content:space-between"><b id="vTitle" style="font:700 22px var(--num)"></b><button type="button" class="b mbb" id="vRead">Mode lecture</button></div>
         <div class="vfs" id="vOpts"></div>
         <label class="tg" style="margin-top:10px"><span>Épellation phonétique sous le nom et l’indicatif</span><input type="checkbox" id="vSp"></label></div>
         <div id="vSteps" style="margin-top:8px"></div>
@@ -24613,12 +24634,13 @@ const VHF=(()=>{
     </div></section>`);
     document.body.insertBefore(root,document.querySelector('nav'));
     root.addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){e.preventDefault();fill(f.dataset.fill)}});
-    $('#vCards').addEventListener('click',e=>{const b=e.target.closest('.vcard');if(b){ST.type=b.dataset.t;save();render()}});
+    $('#vCards').addEventListener('click',e=>{const b=e.target.closest('.vcard');if(b){why=false;ST.type=b.dataset.t;save();render()}});
+    $('#vGo').addEventListener('click',e=>{const b=e.target.closest('[data-go-t]');if(b)treeOpen(b.dataset.goT)});
     $('#vSp').checked=ST.spell!==false;$('#vSp').onchange=e=>{ST.spell=e.target.checked;save();render()};
     $('#vRead').onclick=()=>readOpen();$('#vIdent').onclick=()=>fill('name');
     $('#vRef').onclick=()=>openHelp('ref','vhf');
     root.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.vf;if(!k)return;ST[k]=e.target.value;save();if(e.target.tagName==='INPUT')steps()});
-    root.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.vf;if(!k)return;ST[k]=e.target.value;save();render()});
+    root.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.vf;if(!k)return;if(k==='nature'||k==='assist')why=false;ST[k]=e.target.value;save();render()});
   }
   function fill(k){
     if(k==='crew'){IDENT.crewOpen();return}
@@ -24635,7 +24657,67 @@ const VHF=(()=>{
     $('#vCards').innerHTML=TYPES.map(([id,t,s,ic])=>`<button type="button" class="vcard" data-t="${id}">${TI[ic]}<b>${t==='Annulation'||t==='Appel de routine'||t==='Essai radio'?tr(t):t}</b><small>${tr(s)}</small></button>`).join('');
     $$('#vCards .vcard').forEach(b=>b.classList.toggle('on',b.dataset.t===ST.type));
     const T0=TYPES.find(t=>t[0]===ST.type);$('#vTitle').textContent=T0[1]==='Annulation'||T0[1]==='Appel de routine'||T0[1]==='Essai radio'?tr(T0[1]):T0[1];
+    $('#vGo').innerHTML=goBar();$('#vWhy').innerHTML=whyHtml();
     $('#vOpts').innerHTML=opts();steps()}
+  /* ---------- @@VHF-ARBRE : « Décris ta situation » : ne fait que router vers les messages existants ---------- */
+  const TX={ /* [fr,nl,en,de,es] */
+    go:['Décris ta situation','Beschrijf je situatie','Describe your situation','Beschreibe deine Lage','Describe tu situación'],
+    memo:['Aide-mémoire : ne remplace pas la formation radio.','Geheugensteun: vervangt de radio-opleiding niet.','Memory aid: does not replace radio training.','Gedächtnisstütze: ersetzt keine Funkausbildung.','Recordatorio: no sustituye la formación de radio.'],
+    medc:['Consultation médicale','Medisch advies','Medical consultation','Medizinische Beratung','Consulta médica'],
+    towc:['Demande de remorquage','Sleepverzoek','Towing request','Schleppanfrage','Solicitud de remolque'],
+    q1:['Une vie ou le bateau sont-ils en danger grave et immédiat ?','Is een leven of de boot in ernstig en onmiddellijk gevaar?','Is a life or the boat in grave and imminent danger?','Sind ein Leben oder das Boot in ernster und unmittelbarer Gefahr?','¿Hay una vida o el barco en peligro grave e inminente?'],
+    q2:['Que se passe-t-il ?','Wat is er aan de hand?','What is happening?','Was ist passiert?','¿Qué está pasando?'],
+    q3:['De quoi as-tu besoin ?','Wat heb je nodig?','What do you need?','Was brauchst du?','¿Qué necesitas?'],
+    yes:['Oui','Ja','Yes','Ja','Sí'],no:['Non','Nee','No','Nein','No'],dk:['Je ne sais pas','Ik weet het niet','I don’t know','Ich weiß es nicht','No lo sé'],
+    oth:['Un danger pour la navigation des autres','Een gevaar voor de scheepvaart van anderen','A danger to other vessels’ navigation','Eine Gefahr für die Schifffahrt anderer','Un peligro para la navegación de otros'],
+    back:['Précédent','Vorige','Back','Zurück','Anterior'],close:['Fermer','Sluiten','Close','Schließen','Cerrar'],
+    why:['Tu as répondu « Je ne sais pas » : par prudence, l’appli prépare le MAYDAY (détresse). S’il n’y a pas de danger grave et immédiat, choisis PAN PAN.','Je antwoordde “Ik weet het niet”: uit voorzichtigheid bereidt de app het MAYDAY-bericht (nood) voor. Is er geen ernstig en onmiddellijk gevaar, kies dan PAN PAN.','You answered “I don’t know”: to be on the safe side, the app prepares the MAYDAY (distress) message. If there is no grave and imminent danger, choose PAN PAN.','Du hast „Ich weiß es nicht“ geantwortet: vorsichtshalber bereitet die App die MAYDAY-Meldung (Seenot) vor. Besteht keine ernste und unmittelbare Gefahr, wähle PAN PAN.','Has respondido «No lo sé»: por prudencia, la app prepara el MAYDAY (socorro). Si no hay peligro grave e inminente, elige PAN PAN.']};
+  const HZL={haz1:'Objet à la dérive',haz2:'Bouée ou feu éteint',haz3:'Autre danger'};
+  const lab=o=>I18N.lang==='de'?o[LI.de]:cap(o[UL()]);   // l'allemand garde ses majuscules
+  let why=false,TREE=null;
+  const whyHtml=c=>why&&ST.type==='mayday'?`<div class="mbwarn ${c||''}">${esc(X(TX.why))}</div>`:'';
+  const goBar=()=>`<div class="vgo"><button type="button" class="b" id="vTreeBtn" data-go-t="">${esc(X(TX.go))}</button><button type="button" class="b sec" data-go-t="med">${esc(X(TX.medc))}<br><small>PAN PAN</small></button><button type="button" class="b sec" data-go-t="tow">${esc(X(TX.towc))}<br><small>PAN PAN</small></button></div><div class="mbwarn vmemo">${esc(X(TX.memo))}</div>`;
+  function treeClose(){if(TREE){TREE.el.remove();document.removeEventListener('keydown',TREE.kd);TREE=null}}
+  /* ouvre le message choisi (écran + mode lecture) */
+  function treeDone(set,unsure){
+    treeClose();Object.assign(ST,set);save();why=!!unsure;render();readOpen()}
+  /* short : '' = les trois questions ; 'med' et 'tow' = raccourcis PAN PAN (formules existantes « avis médical » et « remorquage ») */
+  function treeOpen(short){
+    treeClose();
+    if(short==='med'){treeDone({type:'panpan',nature:'med',assist:'adv'});return}
+    const A={danger:short==='tow'?'no':null,nat:null},hist=[];let q=short==='tow'?2:1;
+    const el=mbEl(`<div id="vhfTree" role="dialog" aria-modal="true" data-notr="1"><div class="vrh"><b></b><button type="button" class="mbi" data-x aria-label="${esc(X(TX.close))}">${MBI.close}</button></div><div class="vrb"></div><div class="vmemo mbwarn">${esc(X(TX.memo))}</div><button type="button" class="b sec" data-back>${esc(X(TX.back))}</button></div>`);
+    document.body.appendChild(el);
+    const kd=e=>{if(e.key==='Escape')treeClose()};document.addEventListener('keydown',kd);TREE={el,kd};
+    const btn=(a,v,t,cls)=>`<button type="button" class="b ${cls||'sec'}" data-${a}="${v}">${esc(t)}</button>`;
+    const paint=()=>{
+      el.querySelector('.vrh b').textContent=short==='tow'?X(TX.towc):X(TX.go)+'  ·  '+q+' / 3';
+      let h='<h2>'+esc(X(TX['q'+q]))+'</h2>';
+      if(q===1)h+='<div class="vq q1">'+btn('d','yes',X(TX.yes))+btn('d','no',X(TX.no))+btn('d','dk',X(TX.dk))+'</div>';
+      else if(q===2){h+='<div class="vq">'+NAT.map(k=>btn('n',k,lab(V.nat[k]))).join('')+'</div>';
+        if(A.danger==='no'&&short!=='tow')h+='<div class="mut vqh">'+esc(X(TX.oth))+'</div><div class="vq">'+Object.keys(HZL).map(k=>btn('h',k,tr(HZL[k]))).join('')+'</div>'}
+      else h+='<div class="vq">'+ASS.map(k=>btn('a',k,lab(V.as[k]))).join('')+'</div>';
+      el.querySelector('.vrb').innerHTML=h;el.querySelector('.vrb').scrollTop=0;
+      el.querySelector('[data-back]').style.visibility=hist.length?'visible':'hidden'};
+    const next=n=>{hist.push(q);q=n;paint()};
+    el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+      if('x' in d)treeClose();
+      else if('back' in d){if(hist.length){q=hist.pop();paint()}}
+      else if(d.d){A.danger=d.d;next(2)}
+      else if(d.h)treeDone({type:'securite',hz:d.h,hzx:''});
+      else if(d.n){A.nat=d.n;if(short==='tow')treeDone({type:'panpan',nature:d.n,assist:'tow'});else next(3)}
+      else if(d.a)treeDone({type:A.danger==='no'?'panpan':'mayday',nature:A.nat,assist:d.a},A.danger==='dk')});
+    paint()}
+  /* mode lecture : sous (ou à côté de) chaque ligne à dire, le même texte dans la langue de l'interface, quand il diffère */
+  function biHtml(s,i,sp){
+    const ui=LG.includes(I18N.lang)?I18N.lang:'fr',T2=compose(null,{lang:ui})[i];
+    return s.lines.map((ln,j)=>{
+      let t=T2&&T2.lines&&T2.lines[j]?lineTxt(T2.lines[j]):'';
+      /* seule formule anglaise du message qui a déjà sa traduction dans l'appli : l'annulation */
+      if(ui!=='en'&&lineTxt(ln).startsWith('PLEASE CANCEL MY DISTRESS ALERT OF ')){const h=lineTxt(ln).slice(35),c=V.cancel[LI[ui]];t=c.includes('…')?c.replace('…',h):c+' '+h}
+      const html=lnHtml(ln,sp);
+      if(!t||t===lineTxt(ln))return html;
+      return html.replace('class="vln ','class="vln bi ').replace(/<\/div>$/,`<div class="vbi" lang="${ui}">${esc(t)}</div></div>`)}).join('')}
   /* ---------- mode lecture ---------- */
   let RD=null,ri=0;
   function readOpen(){
@@ -24644,14 +24726,14 @@ const VHF=(()=>{
     document.body.appendChild(RD);$('#vrSp').checked=ST.spell!==false;
     const paint=()=>{const S=compose();ri=Math.max(0,Math.min(S.length-1,ri));const s=S[ri],sp=$('#vrSp').checked;
       RD.querySelector('.vrh b').textContent=(TYPES.find(t=>t[0]===ST.type)||[0,''])[1].replace(/^Annulation$/,tr('Annulation'))+'  ·  '+(ri+1)+' / '+S.length;
-      $('#vrB').innerHTML=s.k==='asn'?`<div class="vasn"><div class="vh" style="color:var(--warn)">${esc(tr(s.title))}</div>${s.plain?'<ul>':'<ol>'}${s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')}${s.plain?'</ul>':'</ol>'}</div>`:s.lines.map(l=>lnHtml(l,sp)).join('');
+      $('#vrB').innerHTML=(ri===0?whyHtml('vwhy'):'')+(s.k==='asn'?`<div class="vasn"><div class="vh" style="color:var(--warn)">${esc(tr(s.title))}</div>${s.plain?'<ul>':'<ol>'}${s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')}${s.plain?'</ul>':'</ol>'}</div>`:biHtml(s,ri,sp));
       $('#vrD').innerHTML=S.map((q,i)=>`<i class="${i===ri?'on':''}"></i>`).join('');$('#vrN').textContent=ri===S.length-1?tr('Terminer'):tr('Suivant');$('#vrP').disabled=ri===0;$('#vrB').scrollTop=0};
     $('#vrN').onclick=()=>{if(ri>=compose().length-1)close();else{ri++;paint()}};$('#vrP').onclick=()=>{ri--;paint()};$('#vrSp').onchange=paint;
     const close=()=>{if(RD){RD.remove();RD=null;document.removeEventListener('keydown',kd)}};
     const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'||e.key===' ')$('#vrN').click();else if(e.key==='ArrowLeft')$('#vrP').click()};
     document.addEventListener('keydown',kd);$('#vrX').onclick=close;paint()}
-  function open(type,o){o=o||{};build();if(type)ST.type=type;else if(mobOn()){ST.type='mayday';o.mob=true}if(o.mob||mobOn()&&(type==='mayday')){ST.nature='mob';ST.assist='sar'}save();go('vhf')}
-  GOX.push(v=>{if(v==='vhf')render();if(v!=='vhf'&&RD){RD.remove();RD=null}});
+  function open(type,o){o=o||{};why=false;build();if(type)ST.type=type;else if(mobOn()){ST.type='mayday';o.mob=true}if(o.mob||mobOn()&&(type==='mayday')){ST.nature='mob';ST.assist='sar'}save();go('vhf')}
+  GOX.push(v=>{if(v==='vhf')render();if(v!=='vhf'&&RD){RD.remove();RD=null}if(v!=='vhf')treeClose()});
   setInterval(()=>{if(document.getElementById('v-vhf')&&$('#v-vhf').classList.contains('on')&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))try{steps()}catch(e){}},5000);
   window.addEventListener('langchange',()=>{if(root&&$('#v-vhf').classList.contains('on'))render()});
   /* entrées : bouton d'en-tête, feuille « Plus », MOB */
@@ -24660,7 +24742,7 @@ const VHF=(()=>{
    const mm=$('#mobMayday');if(mm){mm.textContent='📻 '+tr('Messages VHF prêts à lire (Mayday)');mm.onclick=()=>{mobHide();open('mayday',{mob:true})}}
    try{LOOK_MORE.push('vhf')}catch(e){}try{KIND.vhf='VHF'}catch(e){}}
   try{build()}catch(e){logErr('vhf '+e.message)}
-  return{compose,text,missing,spell,digits,posTxt,posSp,set:o=>{Object.assign(ST,o);save();if(root)render()},get:()=>ST,open,render,refresh:()=>{if(root&&$('#v-vhf').classList.contains('on'))render()},readOpen,V,NAT,ASS,ML};
+  return{compose,text,missing,spell,digits,posTxt,posSp,set:o=>{Object.assign(ST,o);save();if(root)render()},get:()=>ST,open,render,refresh:()=>{if(root&&$('#v-vhf').classList.contains('on'))render()},readOpen,treeOpen,V,NAT,ASS,ML};
 })();
 /* @@HELP-vhf */
 try{HELP.push([["Messages VHF personnalisés (Mayday, Pan Pan, Sécurité…)", "Persoonlijke VHF-berichten (Mayday, Pan Pan, Sécurité…)", "Personalised VHF messages (Mayday, Pan Pan, Sécurité…)", "Persönliche UKW-Nachrichten (Mayday, Pan Pan, Sécurité…)", "Mensajes VHF personalizados (Mayday, Pan Pan, Sécurité…)"], [["L’écran VHF (icône radio de l’en-tête, feuille « Plus », ou bouton « Messages VHF prêts à lire » du MOB) prépare le texte à lire pour : Mayday, Pan Pan, Sécurité, Mayday Relay, annulation d’une fausse alerte, appel de routine (port, écluse, pont, autre navire) et essai radio. Le texte est rempli avec l’identité du bateau, la position actuelle lue en direct, le nombre de personnes à bord et la nature de la détresse. Un champ vide apparaît comme un blanc explicite [indicatif] avec un lien pour le compléter : rien n’est inventé.", "Het VHF-scherm (radiopictogram in de kop, blad “Meer” of de knop “VHF-berichten klaar om voor te lezen” bij MOB) bereidt de voor te lezen tekst voor: Mayday, Pan Pan, Sécurité, Mayday Relay, annulering van een valse oproep, routineoproep (haven, sluis, brug, ander schip) en radiotest. De tekst wordt ingevuld met de bootidentiteit, de actuele positie, het aantal personen aan boord en de aard van de nood. Een leeg veld verschijnt als expliciete blanco [roepletters] met een link om het aan te vullen: er wordt niets verzonnen.", "The VHF screen (radio icon in the header, “More” sheet, or the “Ready-to-read VHF messages” button of the MOB panel) prepares the text to read for: Mayday, Pan Pan, Sécurité, Mayday Relay, cancelling a false alert, a routine call (port, lock, bridge, other vessel) and a radio check. The text is filled with the boat identity, the current position read live, the number of people on board and the nature of the distress. An empty field appears as an explicit blank [call sign] with a link to complete it: nothing is invented.", "Der UKW-Bildschirm (Funk-Symbol in der Kopfzeile, Blatt „Mehr“ oder Taste „Fertige UKW-Nachrichten zum Vorlesen“ im MOB-Fenster) bereitet den Text zum Vorlesen vor: Mayday, Pan Pan, Sécurité, Mayday Relay, Aufhebung eines Fehlalarms, Routineruf (Hafen, Schleuse, Brücke, anderes Schiff) und Funkcheck. Der Text wird mit der Bootsidentität, der aktuellen Position live, der Personenzahl an Bord und der Art des Notfalls gefüllt. Ein leeres Feld erscheint als ausdrückliche Lücke [Rufzeichen] mit Link zum Ausfüllen: nichts wird erfunden.", "La pantalla VHF (icono de radio en la cabecera, hoja «Más» o botón «Mensajes VHF listos para leer» del MOB) prepara el texto que hay que leer para: Mayday, Pan Pan, Sécurité, Mayday Relay, anulación de una falsa alerta, llamada de rutina (puerto, esclusa, puente, otro barco) y prueba de radio. El texto se rellena con la identidad del barco, la posición actual leída en directo, el número de personas a bordo y la naturaleza de la emergencia. Un campo vacío aparece como un hueco explícito [indicativo] con un enlace para completarlo: no se inventa nada."], ["Position : lue en direct (degrés et minutes décimales, heure UTC du point). Si le GPS n’est pas frais, le texte indique « position inconnue » et propose un relèvement et une distance depuis un point connu : une ancienne position n’est jamais présentée comme actuelle. Avec un MOB actif, le message « homme à la mer » est présélectionné et la position du MOB est distinguée de la position actuelle. Le mode lecture affiche le texte en très grandes lettres, étape par étape, avec l’épellation phonétique en option ; il reste lisible en thème rouge.", "Positie: live gelezen (graden en decimale minuten, UTC-tijd van het punt). Is de GPS niet vers, dan staat er “positie onbekend” met een peiling en afstand vanaf een bekend punt: een oude positie wordt nooit als actueel voorgesteld. Bij een actieve MOB is het bericht “man over boord” vooraf gekozen en wordt de MOB-positie onderscheiden van de huidige positie. De leesmodus toont de tekst in zeer grote letters, stap voor stap, optioneel met fonetische spelling; hij blijft leesbaar in het rode thema.", "Position: read live (degrees and decimal minutes, UTC time of the fix). If the GPS is not fresh, the text says “position unknown” and suggests a bearing and distance from a known point: an old position is never presented as current. With an active MOB, the “man overboard” message is preselected and the MOB position is kept distinct from the current one. Reading mode shows the text in very large letters, step by step, with optional phonetic spelling; it stays readable in the red theme.", "Position: live gelesen (Grad und Dezimalminuten, UTC-Zeit des Fixes). Ist das GPS nicht frisch, steht „Position unbekannt“ mit Peilung und Entfernung von einem bekannten Punkt: eine alte Position wird nie als aktuell dargestellt. Bei aktivem MOB ist die Nachricht „Mann über Bord“ vorgewählt und die MOB-Position von der aktuellen getrennt. Der Lesemodus zeigt den Text in sehr großen Buchstaben, Schritt für Schritt, optional mit Buchstabiertafel; er bleibt im roten Thema lesbar.", "Posición: leída en directo (grados y minutos decimales, hora UTC del punto). Si el GPS no es reciente, el texto dice «posición desconocida» y propone una demora y una distancia desde un punto conocido: una posición antigua nunca se presenta como actual. Con un MOB activo, el mensaje «hombre al agua» está preseleccionado y la posición del MOB se distingue de la actual. El modo lectura muestra el texto en letras muy grandes, paso a paso, con deletreo fonético opcional; sigue siendo legible en el tema rojo."], ["Structure suivie (voix, canal 16) : MAYDAY ×3, THIS IS, nom du bateau ×3, indicatif, MMSI ; puis MAYDAY, nom, indicatif, MMSI, position, nature de la détresse, assistance demandée, personnes à bord, autres informations, OVER (UIT, Règlement des radiocommunications, art. 32 ; gov.uk, GMDSS VHF DSC pour petits bateaux ; RYA). Pan Pan et Sécurité : PAN PAN ou SECURITE ×3, ALL STATIONS ×3, THIS IS, nom ×3, indicatif, MMSI, message, OVER (art. 33). Mayday Relay et annulation (« PLEASE CANCEL MY DISTRESS ALERT OF … UTC ») : art. 32. Appel de routine : Rec. UIT-R M.1171. Les formules internationales ne sont jamais traduites ; seul le contenu l’est (FR, EN, NL, DE, ES).", "Gevolgde structuur (spraak, kanaal 16): MAYDAY ×3, THIS IS, scheepsnaam ×3, roepletters, MMSI; daarna MAYDAY, naam, roepletters, MMSI, positie, aard van de nood, gevraagde hulp, personen aan boord, overige informatie, OVER (ITU Radioreglement, art. 32; gov.uk GMDSS VHF DSC voor kleine schepen; RYA). Pan Pan en Sécurité: PAN PAN of SECURITE ×3, ALL STATIONS ×3, THIS IS, naam ×3, roepletters, MMSI, bericht, OVER (art. 33). Mayday Relay en annulering (“PLEASE CANCEL MY DISTRESS ALERT OF … UTC”): art. 32. Routineoproep: Aanb. ITU-R M.1171. De internationale formules worden nooit vertaald; alleen de inhoud wel (FR, EN, NL, DE, ES).", "Structure followed (voice, channel 16): MAYDAY ×3, THIS IS, vessel name ×3, call sign, MMSI; then MAYDAY, name, call sign, MMSI, position, nature of distress, assistance required, persons on board, other information, OVER (ITU Radio Regulations, art. 32; gov.uk GMDSS VHF DSC for small boats; RYA). Pan Pan and Sécurité: PAN PAN or SECURITE ×3, ALL STATIONS ×3, THIS IS, name ×3, call sign, MMSI, message, OVER (art. 33). Mayday Relay and cancellation (“PLEASE CANCEL MY DISTRESS ALERT OF … UTC”): art. 32. Routine call: Rec. ITU-R M.1171. The international formulas are never translated; only the content is (FR, EN, NL, DE, ES).", "Befolgte Struktur (Sprache, Kanal 16): MAYDAY ×3, THIS IS, Schiffsname ×3, Rufzeichen, MMSI; dann MAYDAY, Name, Rufzeichen, MMSI, Position, Art des Notfalls, gewünschte Hilfe, Personen an Bord, weitere Angaben, OVER (ITU-Vollzugsordnung für den Funkdienst, Art. 32; gov.uk GMDSS VHF DSC für kleine Boote; RYA). Pan Pan und Sécurité: PAN PAN bzw. SECURITE ×3, ALL STATIONS ×3, THIS IS, Name ×3, Rufzeichen, MMSI, Meldung, OVER (Art. 33). Mayday Relay und Aufhebung („PLEASE CANCEL MY DISTRESS ALERT OF … UTC“): Art. 32. Routineruf: Empf. ITU-R M.1171. Die internationalen Formeln werden nie übersetzt; nur der Inhalt ist es (FR, EN, NL, DE, ES).", "Estructura seguida (voz, canal 16): MAYDAY ×3, THIS IS, nombre del barco ×3, indicativo, MMSI; después MAYDAY, nombre, indicativo, MMSI, posición, naturaleza de la emergencia, asistencia requerida, personas a bordo, otra información, OVER (UIT, Reglamento de Radiocomunicaciones, art. 32; gov.uk GMDSS VHF DSC para barcos pequeños; RYA). Pan Pan y Sécurité: PAN PAN o SECURITE ×3, ALL STATIONS ×3, THIS IS, nombre ×3, indicativo, MMSI, mensaje, OVER (art. 33). Mayday Relay y anulación («PLEASE CANCEL MY DISTRESS ALERT OF … UTC»): art. 32. Llamada de rutina: Rec. UIT-R M.1171. Las fórmulas internacionales nunca se traducen; solo el contenido (FR, EN, NL, DE, ES)."], ["Limites : aide à la formulation, elle ne remplace ni la formation, ni le certificat d’opérateur, ni la procédure du bord ; l’appli n’émet rien. Les sources divergent légèrement : l’UIT (art. 32) ne met pas « THIS IS » dans le message de détresse, l’appli suit l’UIT. Dans une détresse, le premier geste reste l’alerte ASN (capot rouge, touche DISTRESS maintenue, environ 5 s selon la radio), puis la voix sur le canal 16. Les canaux de ports ne sont pas inventés : tu les saisis toi-même. Équivalents nationaux (« ICI », « A VOUS ») non confirmés par les sources consultées : non utilisés.", "Beperkingen: hulp bij de formulering; ze vervangt noch de opleiding, noch het operatorcertificaat, noch de procedure aan boord; de app zendt niets uit. De bronnen verschillen licht: ITU (art. 32) zet geen “THIS IS” in het noodbericht, de app volgt ITU. Bij nood blijft het eerste gebaar het DSC-alarm (rood klepje, DISTRESS ingedrukt houden, ongeveer 5 s afhankelijk van de radio), daarna spraak op kanaal 16. Havenkanalen worden niet verzonnen: je voert ze zelf in. Nationale equivalenten (“ICI”, “A VOUS”) zijn niet bevestigd door de geraadpleegde bronnen: niet gebruikt.", "Limits: a wording aid; it replaces neither training, nor the operator’s certificate, nor the vessel’s procedure; the app transmits nothing. Sources differ slightly: the ITU (art. 32) puts no “THIS IS” in the distress message, the app follows the ITU. In a distress, the first action remains the DSC alert (red cover, DISTRESS held, about 5 s depending on the radio), then voice on channel 16. Harbour channels are not invented: you enter them yourself. National equivalents (“ICI”, “A VOUS”) are not confirmed by the sources consulted: not used.", "Grenzen: eine Formulierungshilfe; sie ersetzt weder Ausbildung noch Funkzeugnis noch Bordprozedur; die App sendet nichts. Die Quellen weichen leicht ab: die ITU (Art. 32) setzt kein „THIS IS“ in die Notmeldung, die App folgt der ITU. In Seenot bleibt der erste Schritt der DSC-Alarm (rote Abdeckung, DISTRESS gedrückt halten, etwa 5 s je nach Gerät), dann Sprache auf Kanal 16. Hafenkanäle werden nicht erfunden: du trägst sie selbst ein. Nationale Entsprechungen („ICI“, „A VOUS“) sind in den eingesehenen Quellen nicht bestätigt: nicht verwendet.", "Límites: ayuda para redactar; no sustituye la formación, el certificado de operador ni el procedimiento de a bordo; la app no emite nada. Las fuentes difieren ligeramente: la UIT (art. 32) no pone «THIS IS» en el mensaje de socorro, la app sigue a la UIT. En un socorro, el primer gesto sigue siendo la alerta ASN (tapa roja, DISTRESS mantenido, unos 5 s según la radio), luego la voz en el canal 16. Los canales de puertos no se inventan: los introduces tú. Los equivalentes nacionales («ICI», «A VOUS») no están confirmados por las fuentes consultadas: no se usan."]]])}catch(e){}
