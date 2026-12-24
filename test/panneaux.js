@@ -319,6 +319,51 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   const vifs = await P.evaluate(() => [...new Set(($('#pnxMan').innerHTML.match(/#[0-9a-f]{6}/gi) || []).filter(h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return g > r * 0.6 + 8 || b > r * 0.6 + 8 }))]); assert.deepStrictEqual(vifs, []); ok('thème rouge : le manipulateur est rouge');
   await P.context().close();
 
+  console.log('Taille du panneau à la poignée');
+  for (const vue of ['top', '3d']) {
+    P = await mk(demo); await open(P); await P.click(`[data-pv="${vue}"]`); await pause(400); await P.click('[data-geste="t"]'); await pause(600);
+    const scene = vue === 'top' ? '#pnxSvg' : '#pnxMan';
+    const etat = () => P.evaluate(() => { const p = PNX.data().panels.find(q => q.id === PNX.UI.sel), q = PNX.quad(p); return { l: p.l, w: p.w, wc: p.wc, x: p.x, y: p.y, z: p.z, spot: p.spot, coins: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => q.pt(s, t)) } });
+    const prises = () => P.evaluate(sc => [...document.querySelectorAll(sc + ' [data-dim]')].map(g => { const r = g.querySelector('circle[r="26"],circle[r="22"]').getBoundingClientRect(); return { h: g.dataset.dim, x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width } }), scene);
+    const amene = () => P.evaluate(sc => document.querySelector(sc === '#pnxSvg' ? '#pnxSvg' : '#pnxCv').scrollIntoView({ block: 'center' }), scene);
+    /* direction à l'écran : on suit la droite qui va de la poignée d'un bout (ou d'un bord) vers l'extérieur */
+    const tire = async (h, k) => { await amene(); const q = (await prises()).find(a => a.h === h); assert(q, h);
+      const v = await P.evaluate(([h, vue]) => { const [s, t] = h.split(',').map(Number), p = PNX.data().panels.find(q => q.id === PNX.UI.sel), qd = PNX.quad(p), m = qd.pt(.5, .5);
+        const f = a => { if (vue === 'top') return [a[0], -a[2]]; const c = PNX.ecran.proj(m), d = PNX.ecran.proj(m.map((x, i) => x + a[i] * 0.4)); return [d[0] - c[0], d[1] - c[1]] };
+        const uni = a => { const n = Math.hypot(...a) || 1; return [a[0] / n, a[1] / n] }, vu = a => Math.hypot(...f(a)) > 0.35 * Math.max(...[[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(e => Math.hypot(...f(e))));
+        const L = uni(f(qd.along)), W = uni(vu(qd.d) ? f(qd.d) : vue === 'top' ? f(qd.o) : [0, 1]), a = s === .5 ? 0 : s ? 1 : -1, b = t === .5 ? 0 : t ? 1 : -1;
+        return [L[0] * a + W[0] * b, L[1] * a + W[1] * b] }, [h, vue]);
+      await P.mouse.move(q.x, q.y); await P.mouse.down(); await P.mouse.move(q.x + v[0] * k, q.y + v[1] * k, { steps: 5 }); await pause(250);
+      const cote = await P.evaluate(() => $('#pnxCote').textContent); await P.mouse.up(); await pause(600); const e = await etat(); assert.strictEqual(cote, Math.round(e.l * 100) + ' × ' + Math.round(e.w * 100) + ' cm'); return e };
+    const loin = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+    const zone = await P.evaluate(sc => { const r = document.querySelector(sc === '#pnxSvg' ? '#pnxSvg' : '#pnxCv').getBoundingClientRect(); return [r.width, r.height] }, scene);
+    await amene(); let k = await prises(); assert.deepStrictEqual(k.map(q => q.h).sort(), ['0,0.5', '0,1', '0.5,1', '1,0.5', '1,1']);
+    for (const a of k) { assert(a.d >= 43.5, JSON.stringify(a)); for (const b of k) if (a !== b) assert(Math.hypot(a.x - b.x, a.y - b.y) >= 40, JSON.stringify([zone, a, b])); }
+    ok(vue + ' : panneau sur la filière, cinq poignées de 44 px écartées (aucune sur le côté accroché)');
+    let a = await etat(), b = await tire('1,0.5', 20);
+    assert(b.l > a.l + 0.05 && b.w === a.w && b.wc === a.wc && b.spot === a.spot && loin(b.coins[0], a.coins[0]) < 0.04, JSON.stringify([a, b])); ok(`${vue} : tirer un bout : longueur ${a.l} → ${b.l} m, l’autre bout reste en place, puissance inchangée`);
+    a = b; b = await tire('0.5,1', 20); assert(b.w > a.w + 0.05 && b.l === a.l && b.x === a.x && b.y === a.y && b.z === a.z, JSON.stringify([a, b])); ok(`${vue} : tirer le bord libre : largeur ${a.w} → ${b.w} m, le côté fixé à la filière ne bouge pas`);
+    a = b; b = await tire('1,1', -15); assert(b.l < a.l && b.w < a.w && b.wc === a.wc && b.spot === a.spot, JSON.stringify([a, b])); ok(`${vue} : tirer un coin change les deux (${a.l} × ${a.w} → ${b.l} × ${b.w})`);
+    await P.click('[data-pnx=annul]'); await pause(500); const r = await etat(); assert(r.l === a.l && r.w === a.w && r.z === a.z); ok(vue + ' : « Annuler » rend la taille d’avant');
+    b = await tire('0.5,1', 900); assert.strictEqual(b.w, 2.5); b = await tire('0.5,1', -900); assert.strictEqual(b.w, 0.2);
+    b = await tire('1,0.5', 900); assert.strictEqual(b.l, 2.5); b = await tire('1,0.5', -900); assert.strictEqual(b.l, 0.2); assert.strictEqual(b.wc, a.wc); ok(vue + ' : bornes de 20 cm à 2,5 m dans les deux sens');
+    assert(await P.$('#pnxColl [data-dens]')); ok(vue + ' : puissance incohérente avec la taille : ligne de repère, sans rien modifier');
+    /* champs */
+    const saisit = async (c, v) => { await P.fill('#pnxN_' + c, v); await P.locator('#pnxN_' + c).press('Tab'); await pause(400) };
+    await saisit('l', '1.08'); await saisit('w', '0.54'); b = await etat(); assert(b.l === 1.08 && b.w === 0.54 && b.wc === a.wc); assert(!(await P.$('#pnxColl [data-dens]')));
+    await P.click('[data-num="l:1"]'); await pause(300); await P.click('[data-num="w:-1"]'); await pause(300); b = await etat(); assert.deepStrictEqual([b.l, b.w, await P.inputValue('#pnxN_l'), await P.inputValue('#pnxN_w')], [1.09, 0.53, '1.09', '0.53']); ok(vue + ' : champs longueur et largeur au clavier et par − / + de 1 cm ; repère retiré quand la taille redevient courante');
+    if (vue === 'top') {
+      /* panneau libre : huit poignées, le bord opposé reste en place */
+      await P.evaluate(() => { const p = PNX.newPanel(3, 'rouf', 110); PNX.data().panels.push(p); PNX.UI.sel = p.id; renderEnergy() }); await pause(600); await amene();
+      assert.strictEqual((await prises()).length, 8); a = await etat(); b = await tire('0,0.5', 25); assert(b.l > a.l && loin(b.coins[1], a.coins[1]) < 0.02 && loin(b.coins[2], a.coins[2]) < 0.02, JSON.stringify([a, b]));
+      a = b; b = await tire('0.5,0', 25); assert(b.w > a.w && loin(b.coins[2], a.coins[2]) < 0.02 && loin(b.coins[3], a.coins[3]) < 0.02, JSON.stringify([a, b])); ok('panneau libre : huit poignées ; le côté opposé à celui qu’on tire reste en place');
+      const id = b; await P.evaluate(() => { const s = $('[data-pf=wc]'); s.value = 200; s.dispatchEvent(new Event('change', { bubbles: true })) }); await pause(600); b = await etat(); assert(b.wc === 200 && b.l === id.l && b.w === id.w, JSON.stringify([id, b])); ok('changer la puissance ne remplace pas une taille choisie');
+      const sv = await P.evaluate(() => { PNX.importBackup(PNX.exportBackup() || { panels: PNX.data().panels, boat: {} }); return 1 }); assert(sv);
+      await P.reload(); await pause(1800); await open(P); assert.deepStrictEqual(await P.evaluate(() => { const p = PNX.data().panels.at(-1); return [p.l, p.w, p.wc] }), [b.l, b.w, 200]); ok('taille enregistrée et relue après rechargement');
+    }
+    await P.context().close();
+  }
+
   console.log('Sauvegarde JSON');
   P = await mk({ ...real, pnx: { panels: [{ id: 'a1', n: 1, wc: 110, l: 1.08, w: 0.54, x: 1.6, y: 1.63, z: -3.46, az: 90, spot: 'at', kind: 'orient', ta: 90, tb: 0, pos: 'a', ang: 35, tilt: 30, wire: 'par', reg: 'MPPT' }], regs: {}, boat: { tw: 3 }, bord: 'b' } });
   const sv = await P.evaluate(() => { const o = PNX.exportBackup(); delete cfg.pnx; saveCfg(); PNX.importBackup(o); const r = JSON.parse(localStorage.getItem('cfg')).pnx; PNX.importBackup({ panels: [{ id: '"><img src=x>', n: 1 }, { id: 'ok1', x: 'abc', spot: 'zzz', reg: 5 }], boat: { tw: 'x' }, pos: { lat: 'a' } }); return [o, r, cfg.pnx] });

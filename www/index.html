@@ -5915,11 +5915,19 @@ Détacher le panneau {1} de la filière ? Il passera en placement libre. « Reme
 Le panneau {1} traverse la coque ou le rouf : déplace-le.|Paneel {1} gaat door de romp of de opbouw: verplaats het.|Panel {1} goes through the hull or coachroof: move it.|Paneel {1} ragt durch Rumpf oder Aufbau: verschiebe es.|El panel {1} atraviesa el casco o la caseta: muévelo.
 Le panneau {1} traverse la toile du bimini : déplace-le ou replie le bimini.|Paneel {1} gaat door het biminidoek: verplaats het of klap de bimini in.|Panel {1} goes through the bimini canvas: move it or fold the bimini.|Paneel {1} ragt durch das Biminituch: verschiebe es oder klappe das Bimini ein.|El panel {1} atraviesa la lona del bimini: muévelo o pliega el bimini.
 Le panneau {1} traverse la bôme ou la voile ferlée : déplace-le.|Paneel {1} gaat door de giek of het opgedoekte zeil: verplaats het.|Panel {1} goes through the boom or furled sail: move it.|Paneel {1} ragt durch Baum oder geborgenes Segel: verschiebe es.|El panel {1} atraviesa la botavara o la vela aferrada: muévelo.
-Panneau {1} : position et angles|Paneel {1}: positie en hoeken|Panel {1}: position and angles|Paneel {1}: Position und Winkel|Panel {1}: posición y ángulos
 Position depuis la poupe (m)|Positie vanaf de spiegel (m)|Position from the stern (m)|Position ab Heck (m)|Posición desde popa (m)
 Écart à l’axe (m, + vers tribord)|Afstand tot de hartlijn (m, + naar stuurboord)|Offset from centreline (m, + to starboard)|Abstand zur Mittellinie (m, + nach Steuerbord)|Distancia al eje (m, + a estribor)
 Inclinaison (°)|Helling (°)|Tilt (°)|Neigung (°)|Inclinación (°)
 Orientation (°, 0 = étrave)|Richting (°, 0 = boeg)|Heading (°, 0 = bow)|Richtung (°, 0 = Bug)|Orientación (°, 0 = proa)
+Déplacer|Verplaatsen|Move|Verschieben|Mover
+Geste sur le panneau|Gebaar op het paneel|Gesture on the panel|Geste am Paneel|Gesto sobre el panel
+Panneau {1} : position, angles et taille|Paneel {1}: positie, hoeken en grootte|Panel {1}: position, angles and size|Paneel {1}: Position, Winkel und Größe|Panel {1}: posición, ángulos y tamaño
+Panneau {1} : taille|Paneel {1}: grootte|Panel {1}: size|Paneel {1}: Größe|Panel {1}: tamaño
+Tirer le coin : longueur et largeur|Trek aan de hoek: lengte en breedte|Drag the corner: length and width|Ecke ziehen: Länge und Breite|Tirar de la esquina: longitud y anchura
+Tirer le bout : longueur|Trek aan het uiteinde: lengte|Drag the end: length|Ende ziehen: Länge|Tirar del extremo: longitud
+Tirer le bord : largeur|Trek aan de rand: breedte|Drag the edge: width|Kante ziehen: Breite|Tirar del borde: anchura
+Tire une poignée pour changer la taille ; la cote s’affiche.|Trek aan een greep om de grootte te wijzigen; de maat verschijnt.|Drag a handle to change the size; the dimensions are shown.|Ziehe an einem Griff, um die Größe zu ändern; das Maß wird angezeigt.|Tira de un tirador para cambiar el tamaño; se muestra la medida.
+Repère : un panneau courant donne environ 100 à 250 Wc par m². Panneau {1} : {2} Wc pour {3}, vérifie la puissance saisie (elle n’est pas modifiée).|Ter vergelijking: een gangbaar paneel levert ongeveer 100 tot 250 Wp per m². Paneel {1}: {2} Wp voor {3}, controleer het ingevoerde vermogen (het wordt niet aangepast).|For reference: a common panel gives about 100 to 250 Wp per m². Panel {1}: {2} Wp for {3}, check the power entered (it is not changed).|Zur Orientierung: Ein gängiges Paneel liefert etwa 100 bis 250 Wp pro m². Paneel {1}: {2} Wp bei {3}, prüfe die eingegebene Leistung (sie wird nicht geändert).|Como referencia: un panel corriente da unos 100 a 250 Wp por m². Panel {1}: {2} Wp para {3}, comprueba la potencia introducida (no se modifica).
 @@PANNEAUX-RAW-END
 Numéros utiles|Nuttige nummers|Useful numbers|Nützliche Nummern|Números útiles
 Alphabet phonétique|Spellingalfabet|Phonetic alphabet|Buchstabiertafel|Alfabeto fonético
@@ -13305,7 +13313,7 @@ const PNX=(()=>{
     const o=data();if(o.pos&&isFinite(o.pos.lat)&&isFinite(o.pos.lon))return{...o.pos,src:o.pos.man?'man':'last'};
     return null;
   }
-  const UI={view:'top',sel:null,hour:null,hdg:null,psi:-32,el:21,zoom:1,near:false,play:0,man:false,glisse3:null,annul:null};
+  const UI={view:'top',sel:null,hour:null,hdg:null,psi:-32,el:21,zoom:1,near:false,play:0,man:false,glisse3:null,annul:null,taille:false};
   /* bord regardé dans la vue Profil (mémorisé) : 1 = vu de tribord, −1 = vu de bâbord */
   const sens2=()=>data().bord==='b'?-1:1,loinP=p=>p.x*sens2()<-0.1;
   const hdgLive=()=>{const h=hdgNow();return h==null||!isFinite(h)?null:(h+360)%360};
@@ -13570,16 +13578,22 @@ const PNX=(()=>{
     return h;
   }
   /* ce qui bouge : ombres et panneaux, numéros, poignées, soleil, légendes */
+  let cadre=null;   // poignées de taille posées par le dernier dessin de la vue de dessus
   function dessusTop(c,L){
     const{B}=S2(),M=mapTop(B),list=data().panels,hd=hdgUse(),P=v=>[M.X(v[0]),M.Y(v[2])],yp=deckY(B,0.3),sp=c?c.sp:null;
-    let h='',pan='',poignees='';const badges=[];
+    let h='',pan='',poignees='';const badges=[];cadre=null;
     for(const[p,i]of ordre(list)){const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',a=p.az*RAD;
       if(sp&&sp.el>3&&!(r&&r.plie))h+=`<path d="${chemin([[0,0],[1,0],[1,1],[0,1]].map(([s,t])=>{const v=q.pt(s,t),k=Math.max(0,v[1]-yp)/Math.max(L[1],0.25);return P([v[0]-L[0]*k,yp,v[2]-L[2]*k])}))}" fill="#000" opacity=".3" pointer-events="none"/>`;
       let port='';if(p.spot==='por')for(const s of[-0.4,0.4]){const[x2,y2]=P([p.x+s,0,zAt(B,0.03)]);port+=`<line x1="${M.X(p.x+s)}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`}
       pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}${panneau2D(p,P,1,col,sel)}</g>`;
       /* la pastille part à 45° de la direction du panneau, du côté qui ne gêne pas la poignée */
       const b=a+(Math.sin(a)>0?-45:45)*RAD;badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx+Math.sin(b)*40,cy-Math.cos(b)*40],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
-      if(sel){const hx=cx+Math.sin(a)*46,hy=cy-Math.cos(a)*46;poignees=`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`}}
+      if(sel&&UI.taille){badges[i]=null;
+        const m=quad(p).pt(.5,.5),o=[Math.sin(a),0,Math.cos(a)],{A,W}=axesT(q,P,m,f=>f(o)),gel=drag&&drag.mode==='dim'&&drag.id===p.id;
+        const k=gel?drag.k:ecarte(placeT(p,[cx,cy],A,W,78),[cx,cy],M.W,M.H,62,54,27);
+        poignees=dessinT(k,h=>P(q.pt(...h)),26,h=>`data-dim="${h}" data-dp="${p.id}"`)+bulleT(p,180,44);
+        cadre={k,A,W}}
+      else if(sel){const hx=cx+Math.sin(a)*46,hy=cy-Math.cos(a)*46;poignees=`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`}}
     h+=pan+pastilles(badges)+poignees;
     if(sp&&sp.el>0){const r=(sp.az-hd)*RAD,sx=180+Math.sin(r)*152,sy=170-Math.cos(r)*148;h+=`<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${180+Math.sin(r)*112}" y2="${170-Math.cos(r)*108}" stroke="${K('#FFB35C')}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${sx}" cy="${sy}" r="17" fill="${K('#FFB35C')}" opacity=".25"/><circle cx="${sx}" cy="${sy}" r="11" fill="${K('#FFC978')}"/></g>`}
     return h+texte(10,18,'Étrave en haut')+texte(10,330,'Bâbord')+texte(350,330,'Tribord','end');
@@ -13759,6 +13773,8 @@ const PNX=(()=>{
     ecran={w:W/dpr,h:H/dpr,pan:vus};
     const sp_=panel(UI.sel);
     if(sp_){const m=quad(sp_).pt(.5,.5),c0=proj(m);ecran.centre=[c0[0]/dpr,c0[1]/dpr];ecran.pxm=F/c0[2]/dpr;
+      ecran.proj=v=>{const q=proj(v);return[q[0]/dpr,q[1]/dpr]};
+      Object.assign(ecran,axesT(quad(sp_),ecran.proj,m,()=>[0,(quad(sp_).d[1]>0.5?-1:1)*ecran.pxm]));
       ecran.axes=AXES.map(a=>{const q=proj(m.map((v,i)=>v+a[3][i]*0.4));return[(q[0]-c0[0])/dpr/0.4,(q[1]-c0[1])/dpr/0.4]})}
     manip();
   }
@@ -13775,7 +13791,7 @@ const PNX=(()=>{
       <div class="pnx-btns"><button type="button" class="b" data-pnx="add">Ajouter un panneau</button><button type="button" class="b sec" data-pnx="ex">Exemple : deux panneaux de 110 Wc sur les filières arrière</button></div>`)}</div>`;
     if(!list.some(p=>p.id===UI.sel))UI.sel=list[0].id;
     return`<div class="pnx"><div class="pnx-l"><div class="seg pnx-seg" role="group" aria-label="Vue">${[['top','Dessus'],['side','Profil'],['3d','En volume']].map(([k,l])=>`<button type="button" data-pv="${k}" class="${UI.view===k?'on':''}" aria-pressed="${UI.view===k}">${l}</button>`).join('')}</div>
-      <div class="card pnx-view">${UI.view==='side'?`<div class="seg pnx-seg pnx-bord" role="group" aria-label="${esc(tr('Bord regardé'))}">${[['b','Vu de bâbord'],['t','Vu de tribord']].map(([k,l])=>`<button type="button" data-bord="${k}" class="${(sens2()<0?'b':'t')===k?'on':''}" aria-pressed="${(sens2()<0?'b':'t')===k}">${l}</button>`).join('')}</div>`:''}<div id="pnxStage"></div><div id="pnxColl"></div><div id="pnxOutils" class="pnx-row"></div><div id="pnxNum"${UI.view==='3d'?'':' hidden'}></div><div id="pnxCtl"></div></div>
+      <div class="card pnx-view">${UI.view==='side'?`<div class="seg pnx-seg pnx-bord" role="group" aria-label="${esc(tr('Bord regardé'))}">${[['b','Vu de bâbord'],['t','Vu de tribord']].map(([k,l])=>`<button type="button" data-bord="${k}" class="${(sens2()<0?'b':'t')===k?'on':''}" aria-pressed="${(sens2()<0?'b':'t')===k}">${l}</button>`).join('')}</div>`:''}${UI.view!=='side'?`<div class="seg pnx-seg pnx-bord" role="group" aria-label="${esc(tr('Geste sur le panneau'))}">${[['m','Déplacer'],['t','Taille']].map(([k,l])=>`<button type="button" data-geste="${k}" class="${(UI.taille?'t':'m')===k?'on':''}" aria-pressed="${(UI.taille?'t':'m')===k}">${l}</button>`).join('')}</div>`:''}<div id="pnxStage"></div><div id="pnxColl"></div><div id="pnxOutils" class="pnx-row"></div><div id="pnxNum"${UI.view==='3d'||UI.view==='top'&&UI.taille?'':' hidden'}></div><div id="pnxCtl"></div></div>
       <div id="pnxTiles" class="pnx-tiles"></div>${abri()}<div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div></div>
       <div class="pnx-r"><div id="pnxAdv"></div><div id="pnxMes"></div>${fiche()}${boatForm()}${hypo()}</div></div>`;
   }
@@ -13798,7 +13814,7 @@ const PNX=(()=>{
       <label>Branchement<select data-pf="wire">${opt('par','En parallèle',p.wire)}${opt('ser','En série',p.wire)}</select></label>
       <label class="pnx-w">Régulateur<input data-pf="reg" list="pnxRegs" value="${esc(p.reg)}" maxlength="40"></label><datalist id="pnxRegs">${regs.map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
       ${num_('rega','Courant maxi du régulateur (A)',regA(p.reg),1,'min="1" max="200"')}
-      ${num_('l','Longueur du panneau (m)',p.l,0.05,'min="0.2" max="3"')}${num_('w','Largeur du panneau (m)',p.w,0.05,'min="0.1" max="2"')}${num_('y','Hauteur au-dessus de l’eau (m)',p.y,0.05,'min="0" max="6"')}</div>
+      ${num_('l','Longueur du panneau (m)',p.l,0.01,'min="0.2" max="2.5"')}${num_('w','Largeur du panneau (m)',p.w,0.01,'min="0.2" max="2.5"')}${num_('y','Hauteur au-dessus de l’eau (m)',p.y,0.05,'min="0" max="6"')}</div>
       <div class="mut pnx-small">La taille proposée est déduite de la puissance : corrige-la avec celle de ton panneau.</div>
       <div class="pnx-btns"><button type="button" class="b" data-pnx="add">Ajouter un panneau</button><button type="button" class="b sec" data-pnx="del">Retirer ce panneau</button></div>`,'pnx-fiche');
   }
@@ -13820,8 +13836,8 @@ const PNX=(()=>{
       <li>Une batterie presque pleine fait brider le régulateur : la mesure est alors plus basse que ce que les panneaux pourraient donner.</li></ul></details>`;
   }
   function ctl(){
-    if(UI.view!=='3d')return`<div class="mut pnx-small">${UI.view==='top'?tr('Glisse un panneau pour le placer ; la poignée orange le tourne.'):tr('Glisse un panneau pour régler sa hauteur ; la poignée orange l’incline.')}</div>`+hourRow();
-    return hourRow()+`<div class="pnx-row"><button type="button" class="b sec" data-pnx="play">${UI.play?'❚❚ Pause':'▶ Voir la journée'}</button><button type="button" class="b sec" data-pnx="vue">Changer de vue</button></div><div class="mut pnx-small">${esc(tr('Touche un panneau pour le déplacer avec les flèches. Glisse ailleurs pour tourner, pince ou molette pour zoomer.'))}</div>`;
+    if(UI.view!=='3d')return`<div class="mut pnx-small">${UI.view==='top'&&UI.taille?tr('Tire une poignée pour changer la taille ; la cote s’affiche.'):UI.view==='top'?tr('Glisse un panneau pour le placer ; la poignée orange le tourne.'):tr('Glisse un panneau pour régler sa hauteur ; la poignée orange l’incline.')}</div>`+hourRow();
+    return hourRow()+`<div class="pnx-row"><button type="button" class="b sec" data-pnx="play">${UI.play?'❚❚ Pause':'▶ Voir la journée'}</button><button type="button" class="b sec" data-pnx="vue">Changer de vue</button></div><div class="mut pnx-small">${esc(tr(UI.taille?'Tire une poignée pour changer la taille ; la cote s’affiche.':'Touche un panneau pour le déplacer avec les flèches. Glisse ailleurs pour tourner, pince ou molette pour zoomer.'))}</div>`;
   }
   function hourRow(){
     const h=UI.hour==null?hourNow():UI.hour,hd=hdgLive();
@@ -13913,14 +13929,14 @@ const PNX=(()=>{
     el.innerHTML=card(h,'pnx-advc','border-color:var(--acc)');
   }
   async function refreshHist(force){
-    const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az]));
+    const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az,p.l,p.w]));
     if(!force&&k===histKey&&Date.now()-histAt<5*60e3)return;histKey=k;histAt=Date.now();
     try{hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
     upd();
   }
 
   /* ---------- placement d'un panneau : filière, bornes, chocs, annulation ---------- */
-  const r2=v=>Math.round(v*100)/100,CHAMPS=['x','y','z','az','spot','ang','pos','tilt'];
+  const r2=v=>Math.round(v*100)/100,CHAMPS=['x','y','z','az','spot','ang','pos','tilt','l','w','taille'];
   const photo=p=>({id:p.id,v:Object.fromEntries(CHAMPS.map(k=>[k,p[k]]))});
   function annuler(){const a=UI.annul;UI.annul=null;const p=a&&panel(a.id);if(!p)return;for(const k of CHAMPS)if(a.v[k]===undefined)delete p[k];else p[k]=a.v[k];UI.sel=p.id;save();redrawAll();refreshHist()}
   const surFiliere=p=>p.spot==='ab'||p.spot==='at';
@@ -13947,12 +13963,62 @@ const PNX=(()=>{
   const CHOC={coque:'Le panneau {1} traverse la coque ou le rouf : déplace-le.',bimini:'Le panneau {1} traverse la toile du bimini : déplace-le ou replie le bimini.',bome:'Le panneau {1} traverse la bôme ou la voile ferlée : déplace-le.'};
   const chocsHtml=()=>data().panels.filter(p=>!replie(p,boat())).flatMap(p=>chocs(p).map(k=>`<div class="pnx-alerte pnx-small" role="alert">${esc(TF(CHOC[k],p.n))}</div>`)).join('');
   /* les champs chiffrés du panneau choisi (vue en volume) : [clé, libellé, pas, lecture] */
-  const NUM=[['long','Position depuis la poupe (m)',0.05,(p,B)=>r2(p.z+B.loa/2)],['x','Écart à l’axe (m, + vers tribord)',0.05,p=>p.x],['y','Hauteur au-dessus de l’eau (m)',0.05,p=>p.y],['incl','Inclinaison (°)',5,p=>tiltOf(p)],['az','Orientation (°, 0 = étrave)',5,p=>p.az]];
+  /* ---------- taille d'un panneau (longueur, largeur) ---------- */
+  const TMIN=0.2,TMAX=2.5,DENS=[100,250];   // bornes en mètres ; repère de puissance par surface, en Wc par m² (ordre de grandeur des panneaux courants)
+  const coteT=p=>Math.round(p.l*100)+' × '+Math.round(p.w*100)+' cm';
+  const borneT=(v,av)=>r2(clamp(v,Math.min(TMIN,av),Math.max(TMAX,av)));
+  /* nouvelle taille à partir de l'état « av ». as : extrémité tirée dans la longueur (±1), at : bord tiré dans la largeur (±1), 0 = sans bord tiré.
+     Le bord opposé reste en place ; sur la filière, la charnière ne quitte jamais la filière. La puissance n'est pas touchée. */
+  function redim(p,av,l,w,as,at){
+    Object.assign(p,{x:av.x,y:av.y,z:av.z,az:av.az,spot:av.spot});
+    p.l=borneT(l,av.l);p.w=borneT(w,av.w);p.taille=1;
+    const q=quad(p),c=p.kind==='orient'?0:0.5,rail=surFiliere(p),sl=as*(p.l-av.l)/2,sw=rail?0:at>0?c*(p.w-av.w):at<0?-(1-c)*(p.w-av.w):0;
+    if(!sl&&!sw)return;
+    const v=[0,1,2].map(i=>Math.round(([av.x,av.y,av.z][i]+q.along[i]*sl+q.d[i]*sw)*1000)/1000);
+    if(rail)Object.assign(p,railEn(boat(),av.x<0?-1:1,v[2]));else Object.assign(p,{x:v[0],y:v[1],z:v[2],spot:'libre'});
+  }
+  /* poignées [s,t] : bouts (s = 0 ou 1), bords (t = 0 ou 1) et coins ; sur la filière, le côté accroché (t = 0) n'en a pas */
+  const prisesT=p=>[[0,.5],[1,.5],[.5,1],[0,1],[1,1]].concat(surFiliere(p)?[]:[[.5,0],[0,0],[1,0]]);
+  /* un axe du panneau vu (presque) en bout ne se tire pas : on prend alors la direction de repli */
+  const axesT=(q,proj,m,repli)=>{const f=v=>{const a=proj(m),b=proj(m.map((x,i)=>x+v[i]*0.4));return[(b[0]-a[0])/0.4,(b[1]-a[1])/0.4]};
+    const ech=Math.max(...[[1,0,0],[0,1,0],[0,0,1]].map(v=>Math.hypot(...f(v)))),vu=v=>Math.hypot(...v)>0.35*ech;
+    const A=f(q.along),W=f(q.d);return{A:vu(A)?A:[ech,0],W:vu(W)?W:repli(f,ech)}};
+  /* le glisser d'une poignée, en mètres de longueur et de largeur */
+  function glisseT(h,A,W,dx,dy){
+    const as=h[0]===0?-1:h[0]===1?1:0,at=h[1]===0?-1:h[1]===1?1:0,U=[A[0]*as,A[1]*as],V=[W[0]*at,W[1]*at],seul=v=>(dx*v[0]+dy*v[1])/(v[0]**2+v[1]**2);
+    let a=0,b=0;const det=U[0]*V[1]-U[1]*V[0];
+    if(as&&at&&Math.abs(det)>0.3*Math.hypot(...U)*Math.hypot(...V)){a=(dx*V[1]-dy*V[0])/det;b=(U[0]*dy-U[1]*dx)/det}else{if(as)a=seul(U);if(at)b=seul(V)}
+    return{a,b,as,at};
+  }
+  /* des poignées écartées les unes des autres et dans le cadre : k = [{x,y}], c = centre */
+  function ecarte(k,c,w,h,rmin,pas,marge){
+    for(let n=0;n<80;n++){
+      for(let i=0;i<k.length;i++){const a=k[i];
+        for(let j=i+1;j<k.length;j++){const b=k[j],dx=b.x-a.x||0.5,dv=b.y-a.y,l=Math.hypot(dx,dv);if(l<pas){const m=(pas-l)/2/l;a.x-=dx*m;a.y-=dv*m;b.x+=dx*m;b.y+=dv*m}}
+        const dx=a.x-c[0]||0.5,dv=a.y-c[1],l=Math.hypot(dx,dv);if(l<rmin){a.x=c[0]+dx*rmin/l;a.y=c[1]+dv*rmin/l}
+        a.x=clamp(a.x,marge,w-marge);a.y=clamp(a.y,marge,h-marge)}
+    }
+    return k;
+  }
+  const placeT=(p,c,A,W,R)=>prisesT(p).map(h=>{const u=Math.hypot(...A),v=Math.hypot(...W),d=[(h[0]-.5)*2*A[0]/u+(h[1]-.5)*2*W[0]/v,(h[0]-.5)*2*A[1]/u+(h[1]-.5)*2*W[1]/v],n=Math.hypot(...d)||1;return{h,x:c[0]+d[0]/n*R,y:c[1]+d[1]/n*R}});
+  const nomT=h=>h[0]!==.5&&h[1]!==.5?'Tirer le coin : longueur et largeur':h[1]===.5?'Tirer le bout : longueur':'Tirer le bord : largeur';
+  /* dessin des poignées : bouts et bords en rond, coins en carré ; « pt » donne le point du panneau relié à la poignée */
+  function dessinT(k,pt,r,attr){
+    const or=K('#FFB35C'),fond=K('#06151F');let out='';
+    for(const q of k){const[x,y]=pt(q.h),coin=q.h[0]!==.5&&q.h[1]!==.5;
+      out+=`<g ${attr(q.h)} class="pnx-axe pnx-g" role="button" aria-label="${esc(tr(nomT(q.h)))}"><line x1="${x}" y1="${y}" x2="${q.x}" y2="${q.y}" stroke="${or}" stroke-width="1.5" pointer-events="none"/><circle cx="${x}" cy="${y}" r="3" fill="${or}" pointer-events="none"/><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="transparent"/>${coin?`<rect x="${q.x-9}" y="${q.y-9}" width="18" height="18" rx="3" fill="${or}" stroke="${fond}" stroke-width="2"/>`:`<circle cx="${q.x}" cy="${q.y}" r="10" fill="${fond}" stroke="${or}" stroke-width="3"/>`}</g>`}
+    return out;
+  }
+  const bulleT=(p,x,y)=>`<g pointer-events="none"><rect x="${x-58}" y="${y-13}" width="116" height="26" rx="13" fill="${K('#06151F')}" stroke="${K('#FFB35C')}" stroke-width="1.5"/><text id="pnxCote" x="${x}" y="${y+5}" text-anchor="middle" style="font:800 14px system-ui;fill:${K('#FFFFFF')}">${coteT(p)}</text></g>`;
+  const densHtml=p=>{if(!p||!(p.l*p.w>0))return'';const d=p.wc/(p.l*p.w);return d>=DENS[0]&&d<=DENS[1]?'':`<div class="mut pnx-small" data-dens>${esc(TF('Repère : un panneau courant donne environ 100 à 250 Wc par m². Panneau {1} : {2} Wc pour {3}, vérifie la puissance saisie (elle n’est pas modifiée).',p.n,p.wc,coteT(p)))}</div>`};
+
+  const NUM=[['long','Position depuis la poupe (m)',0.05,(p,B)=>r2(p.z+B.loa/2)],['x','Écart à l’axe (m, + vers tribord)',0.05,p=>p.x],['y','Hauteur au-dessus de l’eau (m)',0.05,p=>p.y],['incl','Inclinaison (°)',5,p=>tiltOf(p)],['az','Orientation (°, 0 = étrave)',5,p=>p.az],['l','Longueur du panneau (m)',0.01,p=>p.l],['w','Largeur du panneau (m)',0.01,p=>p.w]];
   /* écrit une valeur chiffrée ; rend faux si l'utilisateur garde le panneau sur la filière */
   function regle(p,k,val){
     const B=boat(),lim=bornes(B);if(!isFinite(val))return false;
     const av=photo(p);
-    if(k==='incl'){if(p.kind==='flat')return false;if(p.kind==='fixed')p.tilt=clamp(Math.round(val),0,90);else setAngle(p,val)}
+    if(k==='l'||k==='w'){const v=borneT(val,p[k]);if(v===p[k])return false;redim(p,av.v,k==='l'?v:p.l,k==='w'?v:p.w,0,0)}
+    else if(k==='incl'){if(p.kind==='flat')return false;if(p.kind==='fixed')p.tilt=clamp(Math.round(val),0,90);else setAngle(p,val)}
     else{const v=k==='long'?r2(clamp(val-B.loa/2,...lim.z)):k==='az'?(Math.round(val)%360+360)%360:r2(clamp(val,...lim[k])),champ=k==='long'?'z':k;
       if(v===p[champ])return false;
       if(k==='long'&&surFiliere(p))Object.assign(p,railEn(B,p.x<0?-1:1,v));
@@ -13960,17 +14026,18 @@ const PNX=(()=>{
     UI.annul=av;return true;
   }
   function champsNum(){
-    const box=$('#pnxNum');if(!box||UI.view!=='3d')return;
+    const box=$('#pnxNum');if(!box)return;const liste=UI.view==='3d'?NUM:UI.view==='top'&&UI.taille?NUM.filter(n=>n[0]==='l'||n[0]==='w'):null;
+    if(!liste){box.innerHTML='';box.dataset.sig='';return}
     const p=panel(UI.sel)||data().panels[0];if(!p){box.innerHTML='';return}
-    const B=boat(),sig=I18N.lang+p.id+p.kind;
+    const B=boat(),sig=I18N.lang+p.id+p.kind+UI.view;
     if(box.dataset.sig!==sig){box.dataset.sig=sig;
-      box.innerHTML=`<b>${esc(TF('Panneau {1} : position et angles',p.n))}</b>`+NUM.map(([k,l,pas])=>`<div class="pnx-num"><label for="pnxN_${k}">${esc(tr(l))}</label><span><button type="button" data-num="${k}:-1" aria-label="${esc(tr(l)+' −')}"${k==='incl'&&p.kind==='flat'?' disabled':''}>−</button><input id="pnxN_${k}" data-nv="${k}" type="number" inputmode="decimal" step="${pas}"${k==='incl'&&p.kind==='flat'?' disabled':''}><button type="button" data-num="${k}:1" aria-label="${esc(tr(l)+' +')}"${k==='incl'&&p.kind==='flat'?' disabled':''}>+</button></span></div>`).join('')}
-    for(const[k,,,lit]of NUM){const i=$('#pnxN_'+k);if(i&&document.activeElement!==i)i.value=lit(p,B)}
+      box.innerHTML=`<b>${esc(TF(UI.view==='3d'?'Panneau {1} : position, angles et taille':'Panneau {1} : taille',p.n))}</b>`+liste.map(([k,l,pas])=>`<div class="pnx-num"><label for="pnxN_${k}">${esc(tr(l))}</label><span><button type="button" data-num="${k}:-1" aria-label="${esc(tr(l)+' −')}"${k==='incl'&&p.kind==='flat'?' disabled':''}>−</button><input id="pnxN_${k}" data-nv="${k}" type="number" inputmode="decimal" step="${pas}"${k==='incl'&&p.kind==='flat'?' disabled':''}><button type="button" data-num="${k}:1" aria-label="${esc(tr(l)+' +')}"${k==='incl'&&p.kind==='flat'?' disabled':''}>+</button></span></div>`).join('')}
+    for(const[k,,,lit]of liste){const i=$('#pnxN_'+k);if(i&&document.activeElement!==i)i.value=lit(p,B)}
   }
   function outils(){
     const box=$('#pnxOutils');if(box){const p=panel(UI.sel),sig=I18N.lang+[!!UI.annul,p&&surFiliere(p),p&&p.id].join();
       if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`${UI.annul?`<button type="button" class="b sec" data-pnx="annul">${esc(tr('Annuler le dernier déplacement'))}</button>`:''}${p&&!surFiliere(p)?`<button type="button" class="b sec" data-pnx="rail">${esc(tr('Remettre sur la filière'))}</button>`:''}`}}
-    const c=$('#pnxColl');if(c){const h=chocsHtml();if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
+    const c=$('#pnxColl');if(c){const h=chocsHtml()+densHtml(panel(UI.sel)||data().panels[0]);if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
     champsNum();
   }
   /* sauvegarde JSON : les panneaux et la silhouette (jamais ceux de la démo) ; à la restauration, seules des valeurs attendues sont reprises */
@@ -13981,7 +14048,7 @@ const PNX=(()=>{
     const panels=o.panels.slice(0,40).filter(p=>p&&/^[\w-]{1,40}$/.test(p.id)).map((p,i)=>{const r={id:p.id,n:Math.round(num(p.n,1,99,i+1)),wc:num(p.wc,5,1000,100),spot:SPOTS.some(s=>s[0]===p.spot)?p.spot:'libre',
       kind:['flat','fixed','orient'].includes(p.kind)?p.kind:'flat',ta:num(p.ta,-90,90,90),tb:num(p.tb,-90,90,0),pos:p.pos==='b'?'b':'a',tilt:num(p.tilt,0,90,30),wire:p.wire==='ser'?'ser':'par',reg:txt(p.reg),
       l:num(p.l,0.2,3,1),w:num(p.w,0.1,2,0.5),x:num(p.x,-15,15,0),y:num(p.y,0,10,2),z:num(p.z,-15,15,0),az:num(p.az,0,359,0)};
-      if(p.ang!=null)r.ang=num(p.ang,-90,90,0);if(p.course!=null)r.course=num(p.course,5,180,180);return r});
+      if(p.taille)r.taille=1;if(p.ang!=null)r.ang=num(p.ang,-90,90,0);if(p.course!=null)r.course=num(p.course,5,180,180);return r});
     const boatO={};for(const k of Object.keys(BOAT_DEF).concat('bimH')){const v=(o.boat||{})[k];if(typeof v==='boolean')boatO[k]=v;else if(typeof v==='number'&&isFinite(v))boatO[k]=v}
     const regs={};for(const[k,v]of Object.entries(o.regs||{}).slice(0,40))if(v&&v.a>0&&k!=='__proto__')regs[txt(k)]={a:+v.a};
     const n={panels,boat:boatO,regs,bord:o.bord==='b'?'b':'t'};
@@ -14001,17 +14068,18 @@ const PNX=(()=>{
     else if(key==='wire')p.wire=v;
     else if(key==='reg'){p.reg=String(v).trim().slice(0,40)||p.reg}
     else if(key==='rega'){const d=data();if(isFinite(n)&&n>0)d.regs[p.reg]={a:n};else delete d.regs[p.reg]}
-    else if(isFinite(n)){const R={wc:[5,1000],tilt:[0,90],course:[5,180],az:[0,359],l:[0.2,3],w:[0.1,2],y:[0,8]}[key];if(!R)return;p[key]=clamp(n,R[0],R[1]);if(key==='course'){p.course=course(p);if(p.ang!=null)p.ang=clamp(p.ang,amin(p),90)}if(key==='wc')Object.assign(p,dims(p.wc))}
+    else if(isFinite(n)){const R={wc:[5,1000],tilt:[0,90],course:[5,180],az:[0,359],l:[0.2,2.5],w:[0.2,2.5],y:[0,8]}[key];if(!R)return;p[key]=clamp(n,R[0],R[1]);if(key==='course'){p.course=course(p);if(p.ang!=null)p.ang=clamp(p.ang,amin(p),90)}if(key==='wc'&&!p.taille)Object.assign(p,dims(p.wc));if(key==='l'||key==='w')p.taille=1}
   }
   let drag=null;
   function svgPt(svg,e){const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]}
   function onDown(e){
-    const g=e.target.closest&&e.target.closest('[data-pan],[data-rot],[data-tilt]'),svg=g&&g.closest('#pnxSvg');if(!svg)return;
-    const id=g.dataset.pan||g.dataset.rot||g.dataset.tilt,p=panel(id);if(!p)return;e.preventDefault();e.stopPropagation();
+    const g=e.target.closest&&e.target.closest('[data-pan],[data-rot],[data-tilt],[data-dim]'),svg=g&&g.closest('#pnxSvg');if(!svg)return;
+    const id=g.dataset.pan||g.dataset.rot||g.dataset.tilt||g.dataset.dp,p=panel(id);if(!p)return;e.preventDefault();e.stopPropagation();
     /* profil : toucher le panneau de l'autre bord passe de son côté, sans le déplacer */
     if(svg.dataset.v==='side'&&loinP(p)){data().bord=p.x<0?'b':'t';UI.sel=id;save();redrawAll();return}
     const B=boat(),top=svg.dataset.v==='top',M=top?mapTop(B):mapSide(B),q=svgPt(svg,e),mid=quad(p).pt(.5,.5);
-    drag={id,mode:g.dataset.pan?'move':g.dataset.rot?'rot':'tilt',top,M,q0:q,p0:{x:p.x,y:p.y,z:p.z},av:photo(p),c:top?[M.X(mid[0]),M.Y(mid[2])]:[M.Z(mid[2]),M.Y(mid[1])],moved:false,pid:e.pointerId,was:UI.sel};
+    drag={id,mode:g.dataset.pan?'move':g.dataset.rot?'rot':g.dataset.dim?'dim':'tilt',top,M,q0:q,p0:{x:p.x,y:p.y,z:p.z},av:photo(p),c:top?[M.X(mid[0]),M.Y(mid[2])]:[M.Z(mid[2]),M.Y(mid[1])],moved:false,pid:e.pointerId,was:UI.sel};
+    if(g.dataset.dim)Object.assign(drag,{h:g.dataset.dim.split(',').map(Number),k:cadre.k,A:cadre.A,W:cadre.W});
     const root=$('#enBox .pnx');try{root.setPointerCapture(e.pointerId)}catch(_){}   // le dessin est refait pendant le geste : c'est le cadre, lui, qui garde le doigt
     UI.sel=id;   // pas de redessin ici : l'élément touché doit rester le temps que le doigt soit pris en compte
   }
@@ -14023,6 +14091,7 @@ const PNX=(()=>{
       if(drag.top){p.x=r2(clamp(drag.p0.x+dx/M.s,-B.beam/2-0.7,B.beam/2+0.7));p.z=r2(clamp(drag.p0.z-dy/M.s,-B.loa/2-0.4,B.loa/2))}
       else{p.z=r2(clamp(drag.p0.z+M.d*dx/M.s,-B.loa/2-0.4,B.loa/2));p.y=r2(clamp(drag.p0.y-dy/M.s,0.1,B.fb+4))}
       p.spot='libre';
+    }else if(drag.mode==='dim'){const v=drag.av.v,t=glisseT(drag.h,drag.A,drag.W,dx,dy);redim(p,v,v.l+t.a,v.w+t.b,t.as,t.at)
     }else if(drag.mode==='rot'){p.az=(Math.round(Math.atan2(q[0]-drag.c[0],drag.c[1]-q[1])/RAD/5)*5+360)%360}
     else{const g=Math.atan2(q[1]-drag.c[1],Math.max(0,(M.d||1)*(q[0]-drag.c[0])))/RAD;if(p.kind==='fixed')p.tilt=Math.round(clamp(g,0,90)/5)*5;else setAngle(p,SENS*g)}
     upd('view');if(drag.mode==='tilt')upd('angle');
@@ -14041,17 +14110,18 @@ const PNX=(()=>{
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
     if(!UI.man||!p||!ecran.axes){svg.innerHTML='';return}
     const c=ecran.centre,dy=theme();
+    if(UI.taille){
+      const q=quad(p),m=q.pt(.5,.5),gel=UI.glisse3&&UI.glisse3.k;
+      const k=gel||ecarte(placeT(p,c,ecran.A,ecran.W,80),c,w,h,64,48,24);
+      ecran.poignees=k;
+      svg.innerHTML=dessinT(k,hh=>ecran.proj(q.pt(...hh)),22,hh=>`data-axe="d" data-dim="${hh}"`)+bulleT(p,w/2,54);return;
+    }
     let k=UI.glisse3&&UI.glisse3.poignees;
     if(!k){
       k=AXES.map(([ax,titre,mot],i)=>{const v=ecran.axes[i],n=Math.hypot(...v),u=n>6?[v[0]/n,v[1]/n]:[[0.7,0.7],[1,0],[0,-1]][i];return{ax,titre,mot,x:c[0]+u[0]*74,y:c[1]+u[1]*74}});
       if(p.kind!=='flat')k.push({ax:'incl',titre:'Incliner',mot:'Inclinaison',x:c[0]-66,y:c[1]-52,sym:'↕'});
       k.push({ax:'az',titre:'Orienter',mot:'Orientation',x:c[0]-66,y:c[1]+52,sym:'⟳'});
-      for(let n=0;n<60;n++){
-        for(let i=0;i<k.length;i++){const a=k[i];
-          for(let j=i+1;j<k.length;j++){const b=k[j],dx=b.x-a.x||0.5,dv=b.y-a.y,l=Math.hypot(dx,dv);if(l<50){const m=(50-l)/2/l;a.x-=dx*m;a.y-=dv*m;b.x+=dx*m;b.y+=dv*m}}
-          const dx=a.x-c[0]||0.5,dv=a.y-c[1],l=Math.hypot(dx,dv);if(l<52){a.x=c[0]+dx*52/l;a.y=c[1]+dv*52/l}
-          a.x=clamp(a.x,24,w-24);a.y=clamp(a.y,24,h-24)}
-      }
+      ecarte(k,c,w,h,52,50,24);
     }
     ecran.poignees=k;
     const or=K('#FFB35C'),fond=K('#06151F'),blanc=K('#FFFFFF');
@@ -14069,15 +14139,17 @@ const PNX=(()=>{
   const panneauSous=pt=>{const t=ecran.pan.filter(q=>dedans(pt,q.poly)||Math.hypot(pt[0]-q.c[0],pt[1]-q.c[1])<22);t.sort((a,b)=>Math.hypot(pt[0]-a.c[0],pt[1]-a.c[1])-Math.hypot(pt[0]-b.c[0],pt[1]-b.c[1]));return t[0]&&t[0].id};
   /* pendant le geste : le dessin, les cartes et les signalements suivent à chaque image ; le conseil, la mesure et les ombres du pont au lâcher */
   let raf3=0;const suivre=()=>{if(!raf3)raf3=requestAnimationFrame(()=>{raf3=0;if(UI.glisse3)upd('angle3')})};
-  function debut3(axe,pt){
+  function debut3(axe,pt,dim){
     const p=panel(UI.sel);if(!p)return;const i=AXES.findIndex(a=>a[0]===axe);
     UI.glisse3={id:p.id,axe,q0:pt,av:photo(p),p0:{x:p.x,y:p.y,z:p.z,az:p.az,incl:tiltOf(p)},v:i>=0?ecran.axes[i]:null,pxm:ecran.pxm,c:ecran.centre,a0:Math.atan2(pt[1]-ecran.centre[1],pt[0]-ecran.centre[0]),poignees:ecran.poignees,filiere:surFiliere(p),bouge:false};
+    if(dim)Object.assign(UI.glisse3,{h:dim.split(',').map(Number),k:ecran.poignees,A:ecran.A,W:ecran.W});
   }
   function mouvement3(pt){
     const g=UI.glisse3,p=g&&panel(g.id);if(!p)return;const dx=pt[0]-g.q0[0],dy=pt[1]-g.q0[1];
     if(!g.bouge&&Math.hypot(dx,dy)<3)return;g.bouge=true;
     const B=boat(),lim=bornes(B);
-    if(g.v){const n2=g.v[0]**2+g.v[1]**2,m=n2>144?(dx*g.v[0]+dy*g.v[1])/n2:-dy/g.pxm;   // axe vu presque en bout : on glisse de haut en bas
+    if(g.h){const v=g.av.v,t=glisseT(g.h,g.A,g.W,dx,dy);redim(p,v,v.l+t.a,v.w+t.b,t.as,t.at)}
+    else if(g.v){const n2=g.v[0]**2+g.v[1]**2,m=n2>144?(dx*g.v[0]+dy*g.v[1])/n2:-dy/g.pxm;   // axe vu presque en bout : on glisse de haut en bas
       p[g.axe]=r2(clamp(g.p0[g.axe]+m,...lim[g.axe]));
       if(g.filiere&&g.axe==='z')Object.assign(p,railEn(B,g.p0.x<0?-1:1,p.z))}
     else if(g.axe==='incl'){const a=g.p0.incl+dy*0.8;if(p.kind==='fixed')p.tilt=Math.round(clamp(a,0,90)/5)*5;else setAngle(p,a)}
@@ -14092,7 +14164,7 @@ const PNX=(()=>{
       const loin=g.axe==='az'?ecartAz(p.az,g.p0.az)>=SEUIL_AZ:Math.abs(p[g.axe]-g.p0[g.axe])>SEUIL+1e-9;
       if(!loin||!demandeDetacher(p)){rendre();upd();return}
       p.spot='libre';
-    }else if(!g.filiere&&g.axe!=='incl')p.spot='libre';
+    }else if(!g.filiere&&!g.h&&g.axe!=='incl')p.spot='libre';
     UI.annul=g.av;save();upd();refreshHist();
   }
   function bind3(box){
@@ -14100,7 +14172,7 @@ const PNX=(()=>{
     const ici=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     box.addEventListener('pointerdown',e=>{e.stopPropagation();const axe=e.target.closest&&e.target.closest('[data-axe]'),pt=ici(e);try{box.setPointerCapture(e.pointerId)}catch(_){}
       ptr.set(e.pointerId,[e.clientX,e.clientY]);
-      if(ptr.size===1){pinc=false;if(axe){e.preventDefault();tape=null;debut3(axe.dataset.axe,pt)}else tape={id:e.pointerId,pt}}
+      if(ptr.size===1){pinc=false;if(axe){e.preventDefault();tape=null;debut3(axe.dataset.axe,pt,axe.dataset.dim)}else tape={id:e.pointerId,pt}}
       else if(ptr.size===2){if(UI.glisse3)fin3(true);tape=null;pinc=true;const a=[...ptr.values()];d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1;z0=UI.zoom}});
     box.addEventListener('pointermove',e=>{const q=ptr.get(e.pointerId);if(!q)return;e.stopPropagation();const dx=e.clientX-q[0],dy=e.clientY-q[1];q[0]=e.clientX;q[1]=e.clientY;
       if(UI.glisse3){mouvement3(ici(e));return}
@@ -14124,13 +14196,14 @@ const PNX=(()=>{
     $('#pnxCtl').innerHTML=ctl();
   }
   function onClick(e){
-    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep],#enBox .pnx [data-abri],#enBox .pnx [data-bord],#enBox .pnx [data-num]');if(!b)return;
+    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep],#enBox .pnx [data-abri],#enBox .pnx [data-bord],#enBox .pnx [data-num],#enBox .pnx [data-geste]');if(!b)return;
     const d=data();
     if(b.dataset.abri){const[k,v]=b.dataset.abri.split(':'),o=d.boat;
       if(k==='bim'){o.bim=v!=='aucun';if(o.bim)o.bimOpen=v==='ouvert'}else{o.hood=v!=='aucune';if(o.hood)o.hoodUp=v==='levee'}
       save();redrawAll();return}
-    if(b.dataset.pv){UI.view=b.dataset.pv;UI.man=false;stopPlay();redrawAll();return}
+    if(b.dataset.pv){UI.view=b.dataset.pv;UI.man=UI.taille;stopPlay();redrawAll();return}
     if(b.dataset.bord){d.bord=b.dataset.bord;const cur=panel(UI.sel);if(!cur||loinP(cur)){const v=d.panels.find(p=>!loinP(p));if(v)UI.sel=v.id}save();redrawAll();return}
+    if(b.dataset.geste){UI.taille=b.dataset.geste==='t';if(!panel(UI.sel)&&d.panels[0])UI.sel=d.panels[0].id;UI.man=true;redrawAll();return}
     if(b.dataset.num){const[k,sg]=b.dataset.num.split(':'),p=panel(UI.sel),n=NUM.find(x=>x[0]===k);if(p&&regle(p,k,r2(n[3](p,boat())+ +sg*n[2]))){save();upd();refreshHist()}return}
     if(b.dataset.psel){UI.sel=b.dataset.psel;const p=panel(UI.sel);if(p&&UI.view==='side'&&loinP(p)){d.bord=p.x<0?'b':'t';save()}redrawAll();return}
     if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){setAngle(p,+k);save();upd();refreshHist()}return}
@@ -14167,7 +14240,7 @@ const PNX=(()=>{
   function bind(){
     const root=$('#enBox .pnx');if(!root){stopPlay();return}
     root.addEventListener('pointerdown',onDown);root.addEventListener('pointermove',onMove);root.addEventListener('pointerup',onUp);root.addEventListener('pointercancel',onUp);
-    root.addEventListener('touchstart',e=>{if(e.target.closest('[data-pan],[data-rot],[data-tilt],#pnxCv,#pnxMan')){e.preventDefault();e.stopPropagation();
+    root.addEventListener('touchstart',e=>{if(e.target.closest('[data-pan],[data-rot],[data-tilt],[data-dim],#pnxCv,#pnxMan')){e.preventDefault();e.stopPropagation();
       // le dessin est refait pendant le geste : on bloque le défilement sur l'élément touché lui-même, qui reçoit la suite du geste même retiré de la page
       const bloque=ev=>{ev.preventDefault();ev.stopPropagation()};e.target.addEventListener('touchmove',bloque,{passive:false})}},{passive:false});
     ['touchmove','touchend'].forEach(n=>root.addEventListener(n,e=>{if(e.target.closest('#pnxSvg,#pnxCv,#pnxMan,input[type=range]'))e.stopPropagation()}));
