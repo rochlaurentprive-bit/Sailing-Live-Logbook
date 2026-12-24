@@ -1,14 +1,22 @@
 /* Season's greetings band (js/noel.js). */
-.noel{position:relative;z-index:2;padding:.5rem .6rem;background:var(--deep)}
-.noel-card{display:flex;align-items:center;gap:.7rem;width:fit-content;max-width:100%;margin:0 auto;padding:.2rem .25rem .2rem .95rem;border-radius:16px;background:linear-gradient(170deg,#16395a,#0a2036);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 22px -14px #000}
-.noel p{margin:0;font:400 .93rem/1.4 var(--sans);color:var(--light)}
-.noel strong{color:#ffd58a;font-weight:700}
-.noel em{font-style:normal;font-weight:700;font-size:.74rem;letter-spacing:.14em;color:var(--mut);white-space:nowrap;margin-left:.35rem}
-.noel-lamps{display:flex;gap:5px;flex:none}
-.noel-lamps i{width:6px;height:6px;border-radius:50%;background:#ffc864;box-shadow:0 0 7px 2px rgba(255,180,70,.55);animation:noel-lamp 3.6s ease-in-out infinite}
-.noel-lamps i:nth-child(2){animation-delay:-1.2s}.noel-lamps i:nth-child(3){animation-delay:-2.4s}
-.noel-x{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--mut);font:400 1.45rem/1 var(--sans);cursor:pointer}
-.noel-x:hover{color:#fff;background:rgba(255,255,255,.08)}
-@keyframes noel-lamp{50%{opacity:.5}}
-@media (max-width:480px){.noel-lamps{display:none}.noel p{font-size:.86rem}}
-@media (prefers-reduced-motion:reduce){.noel-lamps i{animation:none}}
+.noel{position:relative;z-index:2;padding:.9rem .6rem .5rem;background:var(--deep)}
+.noel-card{position:relative;width:min(100%,900px);margin:0 auto;padding:2.35rem 3.4rem 1.05rem;overflow:hidden;text-align:center;border:1px solid rgba(242,177,52,.75);border-radius:20px;background:radial-gradient(70% 120% at 50% 0,rgba(242,177,52,.26),rgba(232,116,42,.08) 55%,transparent 80%),linear-gradient(180deg,#1b3c5c,#0e2842);box-shadow:inset 0 1px 0 rgba(255,236,190,.22),0 14px 30px -18px #000}
+.noel-string{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;height:30px;overflow:hidden;pointer-events:none}
+.noel-string svg{flex:none;overflow:visible}
+.noel p{margin:0;font:400 1.08rem/1.45 var(--sans);color:var(--light)}
+.noel strong{display:block;margin-bottom:.2rem;color:#F2B134;font-weight:800;font-size:1.8rem;line-height:1.2;letter-spacing:-.01em}
+.noel em{display:inline-block;margin-left:.55rem;font-style:normal;font-weight:700;font-size:.78rem;letter-spacing:.16em;color:#c3d5e2;white-space:nowrap}
+.noel-x{position:absolute;right:6px;bottom:50%;transform:translateY(calc(50% + 12px));width:44px;height:44px;border:0;border-radius:12px;background:none;color:#c3d5e2;font:400 1.6rem/1 var(--sans);cursor:pointer}
+.noel-x:hover{color:#fff;background:rgba(255,255,255,.1)}
+.noel-string .l0,.noel-string .l1,.noel-string .l2,.noel-string .l3{animation:noel-lamp 3.8s ease-in-out infinite}
+.noel-string .l1{animation-duration:4.6s;animation-delay:-1.1s}.noel-string .l2{animation-duration:3.3s;animation-delay:-2s}.noel-string .l3{animation-duration:5.2s;animation-delay:-3.4s}
+@keyframes noel-lamp{50%{opacity:.55}}
+@media (max-width:600px){
+  .noel-card{padding:2.2rem .8rem .9rem}
+  .noel strong{font-size:1.32rem}
+  .noel p{font-size:.98rem}
+  .noel em{display:block;margin:.3rem 0 0}
+  .noel-x{right:2px;bottom:2px;transform:none}
+  .noel p{padding:0 1.9rem;text-wrap:balance}
+}
+@media (prefers-reduced-motion:reduce){.noel-string g{animation:none!important}}

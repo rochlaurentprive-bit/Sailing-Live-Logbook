@@ -22,8 +22,21 @@
   p.appendChild(hello); p.appendChild(document.createTextNode(' ')); p.appendChild(el('span', '', t[2])); p.appendChild(document.createTextNode(' ')); p.appendChild(el('em', '', 'NOROHE'));
   close.type = 'button'; close.setAttribute('aria-label', t[3]);
   close.addEventListener('click', function () { band.remove(); try { sessionStorage.setItem('norohe.noel', 'off'); } catch (e) {} });
-  var deco = el('span', 'noel-lamps'); deco.setAttribute('aria-hidden', 'true');
-  for (var i = 0; i < 3; i++) deco.appendChild(el('i'));
+  /* the string of lamps along the top edge, as on the boat: swags of a fixed width, the band cuts off the last ones */
+  function svg(tag, a) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  var deco = el('span', 'noel-string'); deco.setAttribute('aria-hidden', 'true');
+  for (var i = 0; i < 11; i++) {
+    var s = svg('svg', { width: 90, height: 30, viewBox: '0 0 90 30', focusable: 'false' });
+    s.appendChild(svg('path', { d: 'M0 4Q45 22 90 4', fill: 'none', stroke: '#7d93a6', 'stroke-width': 1.2 }));
+    [[0, 4], [30, 11.8], [60, 11.8]].forEach(function (b, n) {
+      var lamp = svg('g', { 'class': 'l' + ((i * 3 + n) % 4) }), x = b[0], y = b[1] + 4;
+      lamp.appendChild(svg('circle', { cx: x, cy: y, r: 9, fill: '#ffb446', opacity: .16 }));
+      lamp.appendChild(svg('circle', { cx: x, cy: y, r: 5.6, fill: '#ffbe55', opacity: .34 }));
+      lamp.appendChild(svg('circle', { cx: x, cy: y, r: 3.1, fill: '#ffdc8c' }));
+      s.appendChild(lamp);
+    });
+    deco.appendChild(s);
+  }
   card.appendChild(deco); card.appendChild(p); card.appendChild(close); band.appendChild(card);
   /* written where the script tag stands, before the page is painted below it: nothing moves afterwards */
   me.parentNode.insertBefore(band, me);
