@@ -156,6 +156,28 @@ public class BoatLinkPlugin extends Plugin {
         });
     }
 
+    /** Barres du système : fond de la fenêtre (visible derrière elles avec Capacitor 7) et icônes sombres sur thème clair. */
+    @PluginMethod
+    public void systemBars(PluginCall call) {
+        final String color = call.getString("color", "#0A1316");
+        final boolean light = call.getBoolean("light", false);
+        getActivity().runOnUiThread(() -> {
+            try {
+                int c = android.graphics.Color.parseColor(color);
+                android.view.Window w = getActivity().getWindow();
+                w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c));
+                androidx.core.view.WindowInsetsControllerCompat bars = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                bars.setAppearanceLightStatusBars(light);
+                bars.setAppearanceLightNavigationBars(light);
+                w.setStatusBarColor(c);   // sans effet à partir d'Android 15
+                if (Build.VERSION.SDK_INT >= 26) w.setNavigationBarColor(c);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("systemBars : " + e.getMessage());
+            }
+        });
+    }
+
     @PluginMethod
     public void vibrate(PluginCall call) {
         try {
