@@ -14,6 +14,14 @@ on:
         description: 'Branche à compiler'
         default: 'feature/ios-boatlink'
         required: true
+      machine:
+        description: 'Machine GitHub (changer si la compilation reste en file d''attente)'
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-15-intel
       revision:
         description: 'Révision 0 à 9 (à augmenter pour renvoyer le même build)'
         default: '0'
@@ -27,7 +35,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: ${{ inputs.machine || 'macos-15' }}
     timeout-minutes: 60
     env:
       IOS_REVISION: ${{ inputs.revision }}

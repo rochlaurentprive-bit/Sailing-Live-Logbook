@@ -9,10 +9,18 @@ on:
         description: 'Branche à compiler'
         default: 'feature/ios-boatlink'
         required: true
+      machine:
+        description: 'Machine GitHub (changer si la compilation reste en file d''attente)'
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-15-intel
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.machine || 'macos-15' }}
     steps:
       # Lanceur placé sur main : la version iOS vit encore sur sa branche, on compile la branche demandée.
       - uses: actions/checkout@v4
