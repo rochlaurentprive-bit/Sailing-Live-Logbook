@@ -873,6 +873,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox .pnx-ang{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
 #enBox .pnx-ang button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 22px system-ui}
 #enBox .pnx-ang output{flex:1 1 0;min-width:0;text-align:center;font:700 17px var(--num,system-ui)}
+#enBox .pnx-abri{display:flex;flex-direction:column;gap:8px;padding:10px!important;font-size:12.5px}
+#enBox .pnx-abri .pnx-pos{margin-top:4px}
 #enBox .pnx-angw{text-align:center;color:var(--mut);font-size:11.5px;line-height:1.25;min-height:2.5em}
 #enBox .pnx-tile input[type=range]{width:100%;min-width:0;min-height:44px;margin:0;padding:0}
 #enBox .pnx-advc{display:flex;flex-direction:column;gap:6px;border-width:1.5px;border-style:solid;font-size:14px;line-height:1.4}
@@ -5747,7 +5749,19 @@ Mât : hauteur au-dessus du pont (m)|Mast: hoogte boven het dek (m)|Mast: height
 Bôme : hauteur au-dessus du pont (m)|Giek: hoogte boven het dek (m)|Boom: height above deck (m)|Baum: Höhe über Deck (m)|Botavara: altura sobre cubierta (m)
 Bôme : écart de l’axe (°, + vers tribord)|Giek: hoek met de middellijn (°, + naar stuurboord)|Boom: angle off centreline (°, + to starboard)|Baum: Abweichung von der Mittellinie (°, + nach Steuerbord)|Botavara: ángulo respecto a crujía (°, + a estribor)
 Bimini : hauteur au-dessus du pont (m)|Bimini: hoogte boven het dek (m)|Bimini: height above deck (m)|Bimini: Höhe über Deck (m)|Bimini: altura sobre cubierta (m)
-Capote de descente|Buiskap|Sprayhood|Sprayhood|Capota antirrociones
+Capote|Buiskap|Sprayhood|Sprayhood|Capota
+Ouvert|Open|Open|Offen|Abierto
+Replié|Ingeklapt|Folded|Eingeklappt|Plegado
+Pas de bimini|Geen bimini|No bimini|Kein Bimini|Sin bimini
+Levée|Opgezet|Up|Aufgestellt|Levantada
+Baissée|Neergeklapt|Down|Umgelegt|Bajada
+Pas de capote|Geen buiskap|No sprayhood|Keine Sprayhood|Sin capota
+replié avec le bimini|met de bimini ingeklapt|folded with the bimini|mit dem Bimini eingeklappt|plegado con el bimini
+Le bimini fait de l’ombre au panneau {1}.|De bimini werpt schaduw op paneel {1}.|The bimini is shading panel {1}.|Das Bimini beschattet Paneel {1}.|El bimini da sombra al panel {1}.
+Bimini : longueur (m)|Bimini: lengte (m)|Bimini: length (m)|Bimini: Länge (m)|Bimini: longitud (m)
+Bimini : largeur (m)|Bimini: breedte (m)|Bimini: width (m)|Bimini: Breite (m)|Bimini: anchura (m)
+Bimini : distance de la poupe à son milieu (m)|Bimini: afstand van het achterschip tot het midden (m)|Bimini: distance from the stern to its middle (m)|Bimini: Abstand vom Heck bis zu seiner Mitte (m)|Bimini: distancia de la popa a su centro (m)
+Les cotes du bimini proposées au départ sont déduites de la longueur du bateau : ajuste-les aux tiennes.|De voorgestelde maten van de bimini zijn afgeleid van de lengte van de boot: pas ze aan de jouwe aan.|The starting bimini dimensions are derived from the boat’s length: adjust them to yours.|Die vorgeschlagenen Bimini-Maße sind aus der Bootslänge abgeleitet: Passe sie an deine an.|Las medidas iniciales del bimini se deducen de la eslora: ajústalas a las tuyas.
 Longueur de 10,5 m supposée : saisis la tienne.|Lengte van 10,5 m aangenomen: vul de jouwe in.|A length of 10.5 m is assumed: enter yours.|Länge 10,5 m angenommen: Gib deine ein.|Se supone una eslora de 10,5 m: introduce la tuya.
 Hypothèses du calcul et limites|Aannames en grenzen van de berekening|Calculation assumptions and limits|Annahmen und Grenzen der Rechnung|Hipótesis y límites del cálculo
 Position du soleil calculée sur l’appareil d’après la date, l’heure et la position.|Zonnestand op het toestel berekend uit datum, uur en positie.|Sun position calculated on the device from date, time and position.|Sonnenstand auf dem Gerät aus Datum, Uhrzeit und Position berechnet.|Posición del sol calculada en el dispositivo a partir de la fecha, la hora y la posición.
@@ -12983,7 +12997,7 @@ document.addEventListener('visibilitychange',()=>{const f=$('#enFl');if(f)f.clas
 const PNX=(()=>{
   const RAD=Math.PI/180,PR=0.8,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const demo=()=>cfg.src==='demo',KEY=()=>demo()?'pnxDemo':'pnx';
-  const BOAT_DEF={loa:null,mast:null,boomH:1.3,boomA:0,bim:true,bimH:1.55,hood:true};
+  const BOAT_DEF={loa:null,mast:null,boomH:1.3,boomA:0,bim:true,bimOpen:true,bimH:1.55,bimL:null,bimW:null,bimP:null,hood:true,hoodUp:true};
   const nf=(v,d=0)=>v==null||!isFinite(v)?'--':Number(v).toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
   const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60)%24,M=m%60,L=I18N.lang;return L==='en'||L==='es'?String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'):H+(L==='de'?':':L==='nl'?'.':' h ')+String(M).padStart(2,'0')+(L==='de'?' Uhr':L==='nl'?' u':'')};
 
@@ -12998,7 +13012,9 @@ const PNX=(()=>{
     const b=Object.assign({},BOAT_DEF,data().boat);
     b.loaSup=!(b.loa>0)&&!(cfg.loa>0);b.loa=clamp(+b.loa||+cfg.loa||10.5,5,24);
     b.mast=+b.mast>0?+b.mast:Math.round(b.loa*12.5)/10;
-    b.beam=b.loa*0.32;b.fb=b.loa*0.095;return b;
+    b.beam=b.loa*0.32;b.fb=b.loa*0.095;
+    /* bimini : valeurs de départ déduites de la longueur, à ajuster (ce ne sont pas des cotes relevées) */
+    const r=v=>Math.round(v*100)/100;b.bimL=+b.bimL>0?+b.bimL:r(b.loa*0.17);b.bimW=+b.bimW>0?+b.bimW:r(b.beam*0.66);b.bimP=+b.bimP>0?+b.bimP:r(b.loa*0.17);return b;
   }
   const shape=u=>u<0.55?0.62+0.38*Math.sin(u/0.55*Math.PI/2):Math.pow(Math.max(0,Math.cos((u-0.55)/0.45*Math.PI/2)),0.85);
   const zAt=(B,u)=>-B.loa/2+B.loa*u,uAt=(B,z)=>clamp(z/B.loa+0.5,0,1),halfAt=(B,u)=>B.beam/2*shape(u),deckY=(B,u)=>B.fb*(1+0.35*u*u);
@@ -13036,11 +13052,11 @@ const PNX=(()=>{
   /* ---------- géométrie du bateau (triangles, pour le dessin et pour les ombres) ---------- */
   function cockpit(B){
     const z0=zAt(B,0.035),z1=zAt(B,0.32),y=deckY(B,0.15);
-    return{z0,z1,y,bimZ:zAt(B,0.17),bimY:y+clamp(+B.bimH||1.55,0.9,2.4),bimL:B.loa*0.17,bimW:B.beam*0.66};
+    return{z0,z1,y,bimZ:-B.loa/2+clamp(B.bimP,0,B.loa),bimY:y+clamp(+B.bimH||1.55,0.9,2.4),bimL:B.bimL,bimW:B.bimW};
   }
   const geoC=new Map();
   function geometry(B){
-    const key=[B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimH,B.hood].join();let G=geoC.get(key);if(G)return G;
+    const key=[B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimH,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join();let G=geoC.get(key);if(G)return G;
     const F=[];   // faces : {p:[points],k:matière,occ:fait de l'ombre,two:visible des deux côtés}
     const face=(k,p,o)=>F.push(Object.assign({k,p,occ:true},o||{}));
     const N=18,prof=u=>{const w=halfAt(B,u),yd=deckY(B,u);return[[w,yd],[w*0.98,yd*0.62],[w*0.95,yd*0.45],[w*0.86,0.02]]};
@@ -13068,9 +13084,14 @@ const PNX=(()=>{
     for(const s of[1,-1]){const P=(t,h)=>{const a=s>0?Bs[1]:Bs[0],b=s>0?Bs[2]:Bs[3],c=s>0?T[1]:T[0],d=s>0?T[2]:T[3],lo=[0,1,2].map(i=>a[i]+(b[i]-a[i])*t),hi=[0,1,2].map(i=>c[i]+(d[i]-c[i])*t);const r=[0,1,2].map(i=>lo[i]+(hi[i]-lo[i])*h);r[0]+=s*0.012;return r};face('glass',[P(0.15,0.3),P(0.72,0.35),P(0.66,0.72),P(0.17,0.72)],{occ:false,n:[s,0.3,0]})}
     // capote et bimini (toile bleu marine sur arceaux)
     const lines=[];
-    if(B.hood){const hz=C.z1+0.05,hw=w0*0.95,y0=ry+rh,pt=(x,t)=>[x*(1-0.12*t),y0+0.42*Math.sin(t*Math.PI*0.62),hz-0.55+t*0.95];
+    const rouleau=(y,z,w,r)=>{const e=[[0,r],[r,0],[0,-r],[-r,0]];for(let i=0;i<4;i++){const a=e[i],b=e[(i+1)%4];face('toile',[[-w,y+a[1],z+a[0]],[-w,y+b[1],z+b[0]],[w,y+b[1],z+b[0]],[w,y+a[1],z+a[0]]],{two:true})}};
+    if(B.hood&&!B.hoodUp)rouleau(ry+rh+0.06,C.z1-0.45,w0*0.9,0.07);
+    if(B.hood&&B.hoodUp){const hz=C.z1+0.05,hw=w0*0.95,y0=ry+rh,pt=(x,t)=>[x*(1-0.12*t),y0+0.42*Math.sin(t*Math.PI*0.62),hz-0.55+t*0.95];
       for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=-hw+2*hw*i/4,x2=-hw+2*hw*(i+1)/4;face('toile',[pt(x,1-j/4),pt(x2,1-j/4),pt(x2,1-(j+1)/4),pt(x,1-(j+1)/4)],{two:true})}}
-    if(B.bim){const w=C.bimW/2,l=C.bimL/2,pt=(i,j)=>{const x=-w+2*w*i/4,z=C.bimZ-l+2*l*j/4,d=1-0.5*((x/w)**2)-0.25*(((z-C.bimZ)/l)**2);return[x,C.bimY-0.12+0.12*d,z]};
+    /* bimini replié : la toile roulée sur l'arceau arrière, avec ses deux montants */
+    if(B.bim&&!B.bimOpen){const w=C.bimW/2,z=C.bimZ-C.bimL/2,y=C.bimY-0.2;rouleau(y,z,w,0.09);
+      for(const s of[1,-1])lines.push({k:'inox',a:[s*w,y,z],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*0.93,C.y,C.bimZ-0.1],w:2})}
+    if(B.bim&&B.bimOpen){const w=C.bimW/2,l=C.bimL/2,pt=(i,j)=>{const x=-w+2*w*i/4,z=C.bimZ-l+2*l*j/4,d=1-0.5*((x/w)**2)-0.25*(((z-C.bimZ)/l)**2);return[x,C.bimY-0.12+0.12*d,z]};
       for(let i=0;i<4;i++)for(let j=0;j<4;j++)face('toile',[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],{two:true});
       for(const s of[1,-1]){lines.push({k:'inox',a:[s*w,C.bimY-0.12,C.bimZ-l],b:[s*halfAt(B,uAt(B,C.bimZ-0.1))*0.93,C.y,C.bimZ-0.1],w:2},{k:'inox',a:[s*w,C.bimY-0.12,C.bimZ+l],b:[s*halfAt(B,uAt(B,C.bimZ+0.1))*0.93,C.y,C.bimZ+0.1],w:2})}}
     // mât et bôme (prismes à 6 pans, pour une ombre de largeur réaliste) ; voile ferlée sur la bôme
@@ -13129,10 +13150,12 @@ const PNX=(()=>{
     return{f:k/(ns*nt),cells,q};
   }
   /* puissance crête → watts par ciel clair, pour un panneau (sans le rendement) ; lo/hi : bornes du modèle d'ombre */
+  const replie=(p,B)=>p.spot==='bim'&&B.bim&&!B.bimOpen;   // un panneau posé sur le bimini se replie avec lui
   function panelW(p,pos,sp,hdg,list,B,ns,nt){
+    if(replie(p,B))return{w:0,lo:0,hi:0,cos:0,shade:0,night:sp.el<=0.5,plie:true};
     if(sp.el<=0.5)return{w:0,lo:0,hi:0,cos:0,shade:0,night:true};
     const G=geometry(B),sv=sunVec(sp,hdg),S=clearSky(sp.el),others=[];
-    for(const o of list)if(o!==p)others.push(...quadTris(quad(o)));
+    for(const o of list)if(o!==p&&!replie(o,B))others.push(...quadTris(quad(o)));
     const q=quad(p,pos),cos=q.n[0]*sv[0]+q.n[1]*sv[1]+q.n[2]*sv[2],b=tiltOf(p,pos)*RAD;
     const f=cos>0?shadeOf(p,pos,others,G,sv,ns||9,nt||4).f:0;
     const iam=cos>0.05?clamp(1-0.05*(1/cos-1),0,1):0,dir=S.dni*Math.max(0,cos)*iam,dif=S.dhi*(1+Math.cos(b))/2+S.ghi*0.06*(1-Math.cos(b))/2,k=p.wc/1000;
@@ -13256,6 +13279,13 @@ const PNX=(()=>{
     out.pos=best||cur;
     return out;
   }
+  /* panneaux que le bimini ouvert met à l'ombre en ce moment (au cap actuel) : une information, jamais un conseil de le replier */
+  function bimShade(){
+    const list=data().panels,P=position(),hd=hdgLive(),B=boat();if(!P||hd==null||!B.bim||!B.bimOpen)return[];
+    const sp=sunPos(P.lat,P.lon,NOW());if(sp.el<=3)return[];
+    const sans=Object.assign({},B,{bim:false});
+    return list.filter(p=>p.spot!=='bim'&&(()=>{const a=panelW(p,null,sp,hd,list,B,9,4),b=panelW(p,null,sp,hd,list,sans,9,4);return a.cos>0.15&&a.shade-b.shade>=0.1})());
+  }
   /* créneaux d'ombre probables pour le reste de la journée, au cap actuel */
   function shadeAhead(){
     const list=data().panels,P=position(),hd=hdgLive();if(!P||hd==null)return null;
@@ -13272,6 +13302,7 @@ const PNX=(()=>{
   const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   function panelState(p,r){
     if(r.night)return['nuit','var(--mut)'];
+    if(r.plie)return['replié avec le bimini','var(--mut)'];
     if(r.cos<=0.02)return['soleil derrière le panneau','var(--bad)'];
     if(r.shade>=0.5)return['à l’ombre','var(--bad)'];
     if(r.shade>=0.08)return['ombre partielle','var(--warn)'];
@@ -13293,7 +13324,8 @@ const PNX=(()=>{
         const q=[a,b,cc].map(p=>{const k=Math.max(0,p[1]-y0)/sv[1];return[M.X(p[0]-sv[0]*k),M.Y(p[2]-sv[2]*k)]});
         if((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0)q.reverse();d+='M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z'}
       h+=`<clipPath id="pnxDeck"><polygon points="${pts(outline)}"/></clipPath><path d="${d}" clip-path="url(#pnxDeck)" fill="#0A1D2E" opacity=".34"/>`}
-    if(B.bim)h+=`<rect x="${M.X(-C.bimW/2)}" y="${M.Y(C.bimZ+C.bimL/2)}" width="${C.bimW*M.s}" height="${C.bimL*M.s}" rx="8" fill="#14233F" fill-opacity=".45" stroke="#5B79B8" stroke-dasharray="5 4"/>`;
+    if(B.bim&&!B.bimOpen)h+=`<rect x="${M.X(-C.bimW/2)}" y="${M.Y(C.bimZ-C.bimL/2)-4}" width="${C.bimW*M.s}" height="8" rx="4" fill="#14233F" stroke="#5B79B8"/>`;
+    if(B.bim&&B.bimOpen)h+=`<rect x="${M.X(-C.bimW/2)}" y="${M.Y(C.bimZ+C.bimL/2)}" width="${C.bimW*M.s}" height="${C.bimL*M.s}" rx="8" fill="#14233F" fill-opacity=".45" stroke="#5B79B8" stroke-dasharray="5 4"/>`;
     h+=`<line x1="${M.X(0)}" y1="${M.Y(G.mz)}" x2="${M.X(G.bend[0])}" y2="${M.Y(G.bend[2])}" stroke="#3A4D59" stroke-width="${Math.max(4,0.24*M.s)}" stroke-linecap="round"/><circle cx="${M.X(0)}" cy="${M.Y(G.mz)}" r="6" fill="#1B2A33"/>`;
     h+=ordre(list).map(([p,i])=>{const q=quad(p),co=[q.pt(0,0),q.pt(1,0),q.pt(1,1),q.pt(0,1)].map(v=>[M.X(v[0]),M.Y(v[2])]),mid=q.pt(.5,.5),cx=M.X(mid[0]),cy=M.Y(mid[2]),sel=UI.sel===p.id,
         r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',hx=cx+Math.sin(p.az*RAD)*44,hy=cy-Math.cos(p.az*RAD)*44;
@@ -13311,8 +13343,10 @@ const PNX=(()=>{
     h+=G.F.filter(f=>f.k==='cabin'&&!f.two&&f.n[0]===1).map(f=>`<polygon points="${pts(f.p.map(p=>[M.Z(p[2]),M.Y(p[1])]))}" fill="#C3D0D7"/>`).join('');
     h+=G.lines.filter(l=>(l.k==='rig'||l.a[0]>0)).map(l=>line(l.a,l.b,l.k==='rig'?'#6F8CA0':'#C9D5DB',1)).join('');
     h+=line([0,G.ry-0.1,G.mz],[0,G.top,G.mz],'#D5DEE3',4)+line([0,G.by,G.mz],[0,G.by,G.bend[2]],'#D5DEE3',4)+line([0,G.by+0.15,G.mz-0.15],[0,G.by+0.12,G.bend[2]+0.1],'#2A4374',Math.max(5,0.3*M.s));
-    if(B.hood)h+=`<path d="M${M.Z(C.z1-0.5)} ${M.Y(G.ry)}Q${M.Z(C.z1-0.1)} ${M.Y(G.ry+0.6)} ${M.Z(C.z1+0.45)} ${M.Y(G.ry)}Z" fill="#2A4374"/>`;
-    if(B.bim)h+=line([0,C.bimY-0.08,C.bimZ-C.bimL/2],[0,C.bimY-0.08,C.bimZ+C.bimL/2],'#4563A0',7);
+    if(B.hood&&!B.hoodUp)h+=`<ellipse cx="${M.Z(C.z1-0.45)}" cy="${M.Y(G.ry+0.06)}" rx="7" ry="3.5" fill="#2A4374"/>`;
+    if(B.hood&&B.hoodUp)h+=`<path d="M${M.Z(C.z1-0.5)} ${M.Y(G.ry)}Q${M.Z(C.z1-0.1)} ${M.Y(G.ry+0.6)} ${M.Z(C.z1+0.45)} ${M.Y(G.ry)}Z" fill="#2A4374"/>`;
+    if(B.bim&&!B.bimOpen)h+=line([0,C.bimY-0.2,C.bimZ-C.bimL/2],[0,C.y,C.bimZ-0.1],'#C9D5DB',2)+`<circle cx="${M.Z(C.bimZ-C.bimL/2)}" cy="${M.Y(C.bimY-0.2)}" r="6" fill="#2A4374" stroke="#5B79B8"/>`;
+    if(B.bim&&B.bimOpen)h+=line([0,C.bimY-0.08,C.bimZ-C.bimL/2],[0,C.bimY-0.08,C.bimZ+C.bimL/2],'#4563A0',7);
     h+=ordre(list).map(([p,i])=>{const q=quad(p),co=[q.pt(0,0),q.pt(1,0),q.pt(1,1),q.pt(0,1)].map(v=>[M.Z(v[2]),M.Y(v[1])]),mid=q.pt(.5,.5),cx=M.Z(mid[2]),cy=M.Y(mid[1]),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',
         a=SENS*tiltOf(p)*RAD,hx=cx+Math.cos(a)*44,hy=cy+Math.sin(a)*44;
       return`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="24" fill="transparent"/><polygon points="${pts(co)}" fill="#1E4E9A" fill-opacity="${p.x<-0.1?.55:.95}" stroke="${col}" stroke-width="${sel?4:2.5}" stroke-linejoin="round" ${p.x<-0.1?'stroke-dasharray="6 4"':''}/><text x="${cx+(p.x<-0.1?-10:p.x>0.1?10:0)}" y="${cy+5}" text-anchor="middle" style="font:700 14px system-ui;fill:#fff;stroke:#0A1D2E;stroke-width:3px;paint-order:stroke">${p.n}</text></g>`
@@ -13425,8 +13459,13 @@ const PNX=(()=>{
     if(!list.some(p=>p.id===UI.sel))UI.sel=list[0].id;
     return`<div class="pnx"><div class="pnx-l"><div class="seg pnx-seg" role="group" aria-label="Vue">${[['top','Dessus'],['side','Profil'],['3d','En volume']].map(([k,l])=>`<button type="button" data-pv="${k}" class="${UI.view===k?'on':''}" aria-pressed="${UI.view===k}">${l}</button>`).join('')}</div>
       <div class="card pnx-view"><div id="pnxStage"></div><div id="pnxCtl"></div></div>
-      <div id="pnxTiles" class="pnx-tiles"></div><div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div></div>
+      <div id="pnxTiles" class="pnx-tiles"></div>${abri()}<div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div></div>
       <div class="pnx-r"><div id="pnxAdv"></div><div id="pnxMes"></div>${fiche()}${boatForm()}${hypo()}</div></div>`;
+  }
+  /* bimini et capote : l'état du moment, d'un geste */
+  function abri(){
+    const B=boat(),g=(k,titre,choix,cur)=>`<div class="pnx-abri-g"><span>${titre}</span><div class="pnx-pos" role="group" aria-label="${esc(tr(titre))}">${choix.map(([v,l])=>`<button type="button" data-abri="${k}:${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div></div>`;
+    return`<div class="card pnx-abri">${g('bim','Bimini',[['ouvert','Ouvert'],['replie','Replié'],['aucun','Pas de bimini']],!B.bim?'aucun':B.bimOpen?'ouvert':'replie')}${g('hood','Capote',[['levee','Levée'],['baissee','Baissée'],['aucune','Pas de capote']],!B.hood?'aucune':B.hoodUp?'levee':'baissee')}</div>`;
   }
   const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`;
   const num_=(id,l,v,step,attr)=>`<label>${l}<input data-pf="${id}" type="number" inputmode="decimal" step="${step||1}" value="${v??''}" ${attr||''}></label>`;
@@ -13449,8 +13488,8 @@ const PNX=(()=>{
   function boatForm(){
     const B=boat(),o=data().boat;
     return`<details class="card pnx-boat"><summary>Silhouette du voilier</summary><div class="mut pnx-small">Un voilier générique réglé à tes cotes : il sert à calculer les ombres.</div>
-      <div class="pnx-f">${[['loa','Longueur hors tout (m)',B.loa,0.1],['mast','Mât : hauteur au-dessus du pont (m)',B.mast,0.1],['boomH','Bôme : hauteur au-dessus du pont (m)',B.boomH,0.05],['boomA','Bôme : écart de l’axe (°, + vers tribord)',B.boomA,5],['bimH','Bimini : hauteur au-dessus du pont (m)',B.bimH,0.05]].map(([k,l,v,s])=>`<label>${l}<input data-pb="${k}" type="number" inputmode="decimal" step="${s}" value="${v}"></label>`).join('')}</div>
-      <label class="tg"><span>Bimini</span><input type="checkbox" data-pb="bim"${B.bim?' checked':''}></label><label class="tg"><span>Capote de descente</span><input type="checkbox" data-pb="hood"${B.hood?' checked':''}></label>
+      <div class="pnx-f">${[['loa','Longueur hors tout (m)',B.loa,0.1],['mast','Mât : hauteur au-dessus du pont (m)',B.mast,0.1],['boomH','Bôme : hauteur au-dessus du pont (m)',B.boomH,0.05],['boomA','Bôme : écart de l’axe (°, + vers tribord)',B.boomA,5],['bimH','Bimini : hauteur au-dessus du pont (m)',B.bimH,0.05],['bimL','Bimini : longueur (m)',B.bimL,0.05],['bimW','Bimini : largeur (m)',B.bimW,0.05],['bimP','Bimini : distance de la poupe à son milieu (m)',B.bimP,0.05]].map(([k,l,v,s])=>`<label>${l}<input data-pb="${k}" type="number" inputmode="decimal" step="${s}" value="${v}"></label>`).join('')}</div>
+      <div class="mut pnx-small">Les cotes du bimini proposées au départ sont déduites de la longueur du bateau : ajuste-les aux tiennes.</div>
       ${B.loaSup&&!(o.loa>0)?'<div class="mut pnx-small">Longueur de 10,5 m supposée : saisis la tienne.</div>':''}</details>`;
   }
   function hypo(){
@@ -13544,6 +13583,7 @@ const PNX=(()=>{
     if(!a.night){
       h+=`<span class="mut pnx-small">${a.hd==null?tr('Cap inconnu : calcul moyenné sur toutes les directions.'):underWay()?TF('Calculé au cap actuel ({1}°).',Math.round(a.hd)):TF('Calculé au cap actuel ({1}°). Au mouillage le bateau évite avec le vent : revois ce conseil si le cap change.',Math.round(a.hd))}</span>`;
       if(a.best&&!a.small)h+=`<span class="mut pnx-small">Avant de changer l’angle d’un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent, passage à bord.</span>`;
+      bimShade().forEach(p=>{h+=`<span class="pnx-shade">${TF('Le bimini fait de l’ombre au panneau {1}.',p.n)}</span>`});
       const sh=shadeAhead();
       if(sh)list.forEach((p,i)=>{const s=sh[i].slice(0,2);if(s.length)h+=`<span class="pnx-shade">${TF('Ombre probable sur le panneau {1} : {2}.',p.n,s.map(([x,y])=>hm(x)+' – '+hm(y+0.25)).join(', '))}</span>`});
       if(list.some(p=>p.wire==='par')&&list.length>1)h+=`<span class="mut pnx-small">En parallèle, un panneau à l’ombre ne bride pas les autres.</span>`;
@@ -13552,7 +13592,7 @@ const PNX=(()=>{
     el.innerHTML=card(h,'pnx-advc','border-color:var(--acc)');
   }
   async function refreshHist(force){
-    const k=KEY()+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az]));
+    const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az]));
     if(!force&&k===histKey&&Date.now()-histAt<5*60e3)return;histKey=k;histAt=Date.now();
     try{hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
     upd();
@@ -13617,8 +13657,11 @@ const PNX=(()=>{
     $('#pnxCtl').innerHTML=ctl();
   }
   function onClick(e){
-    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep]');if(!b)return;
+    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep],#enBox .pnx [data-abri]');if(!b)return;
     const d=data();
+    if(b.dataset.abri){const[k,v]=b.dataset.abri.split(':'),o=d.boat;
+      if(k==='bim'){o.bim=v!=='aucun';if(o.bim)o.bimOpen=v==='ouvert'}else{o.hood=v!=='aucune';if(o.hood)o.hoodUp=v==='levee'}
+      save();redrawAll();return}
     if(b.dataset.pv){UI.view=b.dataset.pv;stopPlay();redrawAll();return}
     if(b.dataset.psel){UI.sel=b.dataset.psel;redrawAll();return}
     if(b.dataset.ppos){const[id,k]=b.dataset.ppos.split(':'),p=panel(id);if(p){setAngle(p,+k);save();upd();refreshHist()}return}
@@ -13644,7 +13687,8 @@ const PNX=(()=>{
     const t=e.target;if(!t.closest||!t.closest('#enBox .pnx'))return;
     if(t.dataset.pang){const p=panel(t.dataset.pang);if(p){setAngle(p,90-t.value);save();upd();refreshHist()}return}
     if(t.dataset.pf){const p=panel(UI.sel);if(p){apply(p,t.dataset.pf,t.value);save();redrawAll()}}
-    else if(t.dataset.pb){const o=data().boat,k=t.dataset.pb;if(t.type==='checkbox')o[k]=t.checked;else{const n=parseFloat(t.value),R={loa:[5,24],mast:[5,35],boomH:[0.6,3],boomA:[-90,90],bimH:[0.9,2.4]}[k];if(isFinite(n))o[k]=clamp(n,R[0],R[1]);else delete o[k]}
+    else if(t.dataset.pb){const o=data().boat,k=t.dataset.pb;if(t.type==='checkbox')o[k]=t.checked;else{const n=parseFloat(t.value),R={loa:[5,24],mast:[5,35],boomH:[0.6,3],boomA:[-90,90],bimH:[0.9,2.4],bimL:[0.5,5],bimW:[0.5,5],bimP:[0,24]}[k];if(isFinite(n))o[k]=clamp(n,R[0],R[1]);else delete o[k]}
+      data().panels.forEach(p=>{if(p.spot==='bim')Object.assign(p,spot('bim'))});   // un panneau posé sur le bimini le suit
       save();const open=true;renderEnergy().then(()=>{const det=$('#enBox .pnx-boat');if(det)det.open=open})}
   }
   function bind(){
@@ -13667,7 +13711,7 @@ const PNX=(()=>{
   window.addEventListener('langchange',()=>{if(EN.sub==='pan'||EN.sub==='pas')if($('#v-energy').classList.contains('on'))setTimeout(renderEnergy,0)});
   window.addEventListener('resize',()=>{if(visible()&&UI.view==='3d')soon()});
 
-  return{view,bind,data,boat,calc,panelW,geometry,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay};
+  return{view,bind,data,boat,calc,panelW,geometry,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay};
 })();
 
 /* ====== MOUILLAGE SUR PLUSIEURS JOURS (Énergie › Passage) : charge des batteries sur 3 jours, verdict et conseil de recharge. Tout est estimation. ====== */

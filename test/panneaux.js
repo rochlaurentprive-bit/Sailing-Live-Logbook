@@ -133,9 +133,27 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   const a = await P.evaluate(() => { PNX.data().panels.forEach(p => { p.ang = 90 }); renderEnergy(); const a = PNX.advice(0.8); return { best: a.best, small: a.small, g: a.gain, lo: a.gmin } });
   assert(a.best && !a.small && a.lo > 0 && a.lo <= a.g && Object.values(a.best).some(v => v > 0 && v < 90) && Object.values(a.best).every(v => v % 5 === 0 && v >= -90 && v <= 90), JSON.stringify(a)); await pause(600);
   const tx = await P.evaluate(() => $('#pnxAdv').innerText); assert(/(incliner|mettre) le panneau \d \((bâbord|tribord)\) (à \d+°|à plat)/.test(tx), tx); ok('conseil d’angle : ' + tx.split('\n')[1]);
-  await P.click('#pnxAdv [data-pnx=apply]'); await pause(600); const ap = await st(); assert.deepStrictEqual(ap.map(x => x[0]), ['old1', 'old2'].map(k => a.best[k])); ok('« C’est fait » applique les angles conseillés');
+  const vise = await P.evaluate(() => { const b = PNX.advice(PNX.DEMO_EFF).best; $('#pnxAdv [data-pnx=apply]').click(); return b }); await pause(600); const ap = await st(); assert.deepStrictEqual(ap.map(x => x[0]), ['old1', 'old2'].map(k => vise[k])); ok('« C’est fait » applique les angles conseillés');
   const again = await P.evaluate(() => { const a = PNX.advice(0.8); return !a.best || a.small }); assert(again); ok('une fois appliqué, rien de plus n’est proposé (gain sous l’incertitude)');
   await P.context().close();
+
+  console.log('Bimini et capote');
+  P = await mk(demo); await open(P);
+  const G = () => P.evaluate(() => PNX.geometry(PNX.boat()).F.filter(f => f.k === 'toile').length);
+  const omb = () => P.evaluate(() => { const B = PNX.boat(), C = PNX.geometry(B).C, p = { ...PNX.data().panels[1], x: 0, y: C.bimY - 0.5, z: C.bimZ, kind: 'flat', spot: 'libre' }; return PNX.panelW(p, null, { el: 80, az: 180 }, 0, [p], B, 9, 4).shade });
+  assert((await omb()) > 0.9); const n0 = await G(); const pressed = () => P.evaluate(() => $$('#enBox [data-abri].on').map(b => b.dataset.abri));
+  assert.deepStrictEqual(await pressed(), ['bim:ouvert', 'hood:levee']); ok('par défaut : bimini ouvert, capote levée ; le bimini masque un panneau placé dessous');
+  await P.click('[data-abri="bim:replie"]'); await pause(500); assert((await omb()) < 0.1); assert((await G()) < n0); assert.deepStrictEqual(await pressed(), ['bim:replie', 'hood:levee']);
+  assert.strictEqual(await P.evaluate(() => JSON.parse(localStorage.getItem('cfg')).pnxDemo.boat.bimOpen), false); ok('bimini replié : plus d’ombre, toile roulée, état mémorisé');
+  await P.reload(); await pause(1800); await open(P); assert.deepStrictEqual(await pressed(), ['bim:replie', 'hood:levee']); ok('état relu après rechargement');
+  await P.click('[data-abri="bim:aucun"]'); await pause(400); assert((await omb()) === 0); await P.click('[data-abri="bim:ouvert"]'); await pause(400); assert((await omb()) > 0.9); await P.click('[data-abri="hood:baissee"]'); await pause(400); assert.deepStrictEqual(await pressed(), ['bim:ouvert', 'hood:baissee']); ok('pas de bimini, rouvert, capote baissée');
+  const posee = await P.evaluate(() => { const p = PNX.newPanel(3, 'bim', 100); PNX.data().panels.push(p); const B = PNX.boat(), sp = { el: 50, az: 180 }; const a = PNX.panelW(p, null, sp, 0, PNX.data().panels, B).w; B.bimOpen = false; const b = PNX.panelW(p, null, sp, 0, PNX.data().panels, B); PNX.data().panels.pop(); return [a, b.w, b.plie] });
+  assert(posee[0] > 20 && posee[1] === 0 && posee[2]); ok('un panneau posé sur le bimini est compté replié avec lui');
+  const info = await P.evaluate(() => { const B = PNX.boat(), C = PNX.geometry(B).C, p = PNX.data().panels[1]; Object.assign(p, { x: 0, y: C.bimY - 0.5, z: C.bimZ, kind: 'flat', spot: 'libre' }); renderEnergy(); return PNX.bimShade().map(x => x.n) });
+  await pause(700); const ta = await P.evaluate(() => $('#pnxAdv').innerText); assert.deepStrictEqual(info, [2]); assert(/Le bimini fait de l’ombre au panneau 2\./.test(ta) && !/repli/i.test(ta), ta); ok('conseil : le bimini est signalé comme cause d’ombre, sans dire de le replier');
+  const jour = await P.evaluate(() => { const t = enMid(NOW()), wh = () => PNX.dayClear(t, 0, 24).wh, B = data => PNX.data().boat; B().bimOpen = true; const a = wh(); B().bimOpen = false; const b = wh(); return [a, b] });
+  assert(jour[1] > jour[0] * 1.05, jour.join()); ok('« Mouillage, 3 jours » (même calcul journalier) suit l’état du bimini : ' + jour.map(Math.round).join(' Wh ouvert, ') + ' Wh replié');
+  assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }); await P.context().close();
 
   console.log('Glisser au doigt');
   P = await mk(demo, { touch: true }); await open(P);
