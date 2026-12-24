@@ -26604,6 +26604,8 @@ try{HELP.push([["Chiffrement des documents et de l’équipage", "Versleuteling 
 #vhfRead .vbi{font:400 clamp(14px,2vw,22px)/1.3 system-ui;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
 #vhfRead .vwhy{margin-bottom:8px}
 @media(min-width:900px){#vhfRead .vln.bi{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:24px;align-items:start}#vhfRead .vln.bi>.vs{grid-column:1}#vhfRead .vln.bi>.vbi{grid-column:2;grid-row:1/span 2;margin-top:0}}
+.vlang{display:flex;align-items:center;gap:10px;flex:none;padding-top:6px;font-size:13px}
+.vlang .seg{flex:1;margin:0;max-width:340px}.vlang .seg button{min-height:44px;min-width:44px;padding:0 4px}
 /* @@VHF-ARBRE-FIN */
 @media(min-width:1000px){
  .lk-relief #v-vhf.on{height:max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px);margin-bottom:-30px;padding-top:8px!important;padding-bottom:0!important;overflow:hidden;max-width:none!important}
@@ -26619,8 +26621,12 @@ try{HELP.push([["Chiffrement des documents et de l’équipage", "Versleuteling 
 const VHF=(()=>{
   const LG=['fr','en','nl','de','es'],LI={fr:0,en:1,nl:2,de:3,es:4};
   const SK='vhfSet';
-  let ST={lang:'',spell:true,nature:'flood',assist:'imm',type:'mayday',hz:'haz1',hzx:'',req:'berth',stn:'',chan:'',eta:'',nights:'1',intent:'',wch:'',aT:'',rName:'',rPos:'',rNat:'',rAs:'',rT:'',rf:'',rb:'',rd:'',reg:''};
-  try{Object.assign(ST,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+  let ST={lang:'',spell:true,nature:'',assist:'',type:'mayday',hz:'',hzx:'',req:'berth',stn:'',chan:'',eta:'',nights:'',intent:'',wch:'',aT:'',rName:'',rPos:'',rNat:'',rAs:'',rT:'',rf:'',rb:'',rd:'',reg:''};
+  try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o){
+    /* réglages enregistrés avant la version 2 : les valeurs d'office (voie d'eau, assistance immédiate, objet à la dérive, 1 nuitée) n'avaient pas été choisies */
+    if(o.v!==2){if(o.nature==='flood'&&o.assist==='imm'){o.nature='';o.assist=''}if(o.hz==='haz1')o.hz='';if(o.nights==='1')o.nights=''}
+    Object.assign(ST,o)}}catch(e){}
+  ST.v=2;
   const save=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
   const ML=()=>LG.includes(ST.lang)?ST.lang:(LG.includes(I18N.lang)?I18N.lang:'fr');
   /* alphabet d'épellation UIT et chiffres */
@@ -26650,13 +26656,23 @@ const VHF=(()=>{
    int:['JE VOUDRAIS','I INTEND TO','IK WIL','ICH BEABSICHTIGE','TENGO LA INTENCIÓN DE'],
    rel1:['JE NE SUIS PAS EN DÉTRESSE','I AM NOT IN DISTRESS','IK VERKEER NIET IN NOOD','ICH BIN NICHT IN NOT','NO ESTOY EN PELIGRO'],rel2:['NOUS AVONS REÇU LE MESSAGE DE DÉTRESSE SUIVANT À','WE RECEIVED THE FOLLOWING DISTRESS MESSAGE AT','WIJ ONTVINGEN HET VOLGENDE NOODBERICHT OM','WIR HABEN FOLGENDEN NOTRUF EMPFANGEN UM','HEMOS RECIBIDO EL SIGUIENTE MENSAJE DE SOCORRO A LAS'],ch16:['SUR LE CANAL 16','ON CHANNEL 16','OP KANAAL 16','AUF KANAL 16','EN EL CANAL 16'],
    cancel:['VEUILLEZ ANNULER MON ALERTE DE DÉTRESSE DE','PLEASE CANCEL MY DISTRESS ALERT OF','GELIEVE MIJN NOODOPROEP VAN … TE ANNULEREN','BITTE MEINEN NOTALARM VON … AUFHEBEN','ANULEN MI ALERTA DE SOCORRO DE'],
-   chk:['ESSAI RADIO','RADIO CHECK','RADIOCHECK','FUNKCHECK','PRUEBA DE RADIO']};
+   chk:['ESSAI RADIO','RADIO CHECK','RADIOCHECK','FUNKCHECK','PRUEBA DE RADIO'],
+   /* @@VHF-ETIQUETTES : blancs à remplir, dans la langue du message */
+   h:{name:['nom du bateau','vessel name','naam van het schip','Schiffsname','nombre del barco'],call:['indicatif','call sign','roepnaam','Rufzeichen','indicativo'],mmsi:['MMSI','MMSI','MMSI','MMSI','MMSI'],
+    n:['nombre de personnes','number of persons','aantal personen','Anzahl Personen','número de personas'],d:['description du bateau','vessel description','beschrijving van het schip','Schiffsbeschreibung','descripción del barco'],type:['type de bateau','type of vessel','type schip','Schiffstyp','tipo de barco'],
+    nat:['nature de la détresse','nature of distress','aard van de nood','Art des Notfalls','naturaleza del peligro'],as:['assistance demandée','assistance required','gevraagde hulp','gewünschte Hilfe','asistencia requerida'],
+    hz:['type de danger','type of hazard','soort gevaar','Art der Gefahr','tipo de peligro'],hzx:['description du danger','description of the hazard','beschrijving van het gevaar','Beschreibung der Gefahr','descripción del peligro'],
+    rb:['relèvement','bearing','peiling','Peilung','demora'],rd:['distance','distance','afstand','Entfernung','distancia'],rf:['point connu','known point','bekend punt','bekannter Punkt','punto conocido'],
+    rT:['hh:mm','hh:mm','uu:mm','hh:mm','hh:mm'],aT:['hh:mm UTC','hh:mm UTC','uu:mm UTC','hh:mm UTC','hh:mm UTC'],
+    rName:['nom du navire en détresse','name of the vessel in distress','naam van het schip in nood','Name des Schiffes in Not','nombre del barco en peligro'],rPos:['position reçue','position received','ontvangen positie','empfangene Position','posición recibida'],
+    rNat:['nature de la détresse','nature of distress','aard van de nood','Art des Notfalls','naturaleza del peligro'],rAs:['assistance demandée','assistance required','gevraagde hulp','gewünschte Hilfe','asistencia requerida'],
+    stn:['station appelée','station called','opgeroepen station','gerufene Station','estación llamada'],chan:['canal','channel','kanaal','Kanal','canal'],eta:['heure','time','tijd','Uhrzeit','hora'],nights:['nombre','number','aantal','Anzahl','número'],intent:['votre demande','your request','uw verzoek','Ihr Anliegen','su solicitud']}};
   const x=(k,l,sub)=>{const o=sub?V[k][sub]:V[k];return o[LI[l||ML()]]};
   const NAT=Object.keys(V.nat),ASS=Object.keys(V.as);
   const TYPES=[['mayday','MAYDAY','Détresse : danger grave et imminent','radio'],['panpan','PAN PAN','Urgence : problème sérieux, pas de danger immédiat','alert'],['securite','SÉCURITÉ','Message de sécurité : danger pour la navigation','shield'],['relay','MAYDAY RELAY','Relais d’une détresse entendue','relay'],['cancel','Annulation','Annuler une fausse alerte de détresse','cancel'],['routine','Appel de routine','Port, marina, écluse, pont, autre navire','call'],['check','Essai radio','Vérifier la portée et la réception','check']];
   const TI={radio:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.2v.3"/></svg>',alert:'<svg viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.2"/></svg>',shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg>',relay:'<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/><path d="M8 12h8M13.5 9l3 3-3 3M3 6.5a10 10 0 0 1 4-2.4M21 6.5a10 10 0 0 0-4-2.4"/></svg>',cancel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>',call:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 3 12 2.4-9 1.6 3H20"/></svg>'};
   /* ---------- données du bord et position ---------- */
-  const H=(k,lab)=>({h:k,l:lab});
+  const H=(k,l)=>({h:k,l:V.h[k][LI[l||ML()]]});
   const val=k=>IDENT.val(k);
   const pad=(n,w)=>String(n).padStart(w,'0');
   function ddm(v,isLat){let a=Math.abs(v),d=Math.floor(a),m=Math.round((a-d)*6000)/100;if(m>=60){d++;m=0}
@@ -26670,41 +26686,52 @@ const VHF=(()=>{
     const L=[];
     if(posFresh()){L.push({c:'lab',p:[label||x('pos',l)]});L.push({c:'big',p:[posTxt(D.lat,D.lon)],sp:posSp(D.lat,D.lon,l)});L.push({c:'txt',p:['UTC '+utc(T.lat)],sp:'UTC '+digits(utc(T.lat).replace(':',''),l)})}
     else{L.push({c:'lab',p:[label||x('pos',l)]});L.push({c:'big',p:[x('posUnk',l)]});
-      L.push({c:'txt',p:[x('brg',l)+' ',ST.rb?ST.rb+'°':H('rb','relèvement'),' · ',x('dst',l)+' ',ST.rd?ST.rd+' '+x('mi',l):H('rd','distance'),' · ',x('frm',l)+' ',ST.rf?ST.rf.toUpperCase():H('rf','point connu')]})}
+      L.push({c:'txt',p:[x('brg',l)+' ',ST.rb?ST.rb+'°':H('rb',l),' · ',x('dst',l)+' ',ST.rd?ST.rd+' '+x('mi',l):H('rd',l),' · ',x('frm',l)+' ',ST.rf?ST.rf.toUpperCase():H('rf',l)]})}
     return L}
-  const holeName=()=>val('name')?val('name').toLocaleUpperCase():H('name','nom du bateau');
-  const callTok=()=>val('call')?val('call').toUpperCase():H('call','indicatif');
+  const holeName=l=>val('name')?val('name').toLocaleUpperCase():H('name',l);
+  const callTok=l=>val('call')?val('call').toUpperCase():H('call',l);
   const mmsiTxt=()=>{const m=val('mmsi');return m.length===9?m.slice(0,3)+' '+m.slice(3,6)+' '+m.slice(6):m};
-  const mmsiTok=()=>val('mmsi')?mmsiTxt():H('mmsi','MMSI');
-  const nameN=(n)=>{const a=[];for(let i=0;i<n;i++){if(i)a.push(' ');a.push(holeName())}return a};
+  const mmsiTok=l=>val('mmsi')?mmsiTxt():H('mmsi',l);
+  const nameN=(n,l)=>{const a=[];for(let i=0;i<n;i++){if(i)a.push(' ');a.push(holeName(l))}return a};
   const spN=()=>val('name')?spell(val('name')):null;
-  const ownId=(opt)=>{const L=[];
-    L.push({c:'big',p:nameN(3),sp:spN()});
-    L.push({c:'txt',p:[callTok()],sp:val('call')?spell(val('call')):null});
-    if(!opt||opt.mmsi!==false)L.push({c:'txt',p:['MMSI ',mmsiTok()],sp:val('mmsi')?digits(val('mmsi')):null});return L};
+  const ownId=(l)=>{const L=[];
+    L.push({c:'big',p:nameN(3,l),sp:spN()});
+    L.push({c:'txt',p:[callTok(l)],sp:val('call')?spell(val('call')):null});
+    L.push({c:'txt',p:['MMSI ',mmsiTok(l)],sp:val('mmsi')?digits(val('mmsi')):null});return L};
   const persons=()=>{const a=IDENT.aboard();return a.n>0?a.n:null};
-  const desc=l=>{const t=val('type'),p=[];p.push(t==='motor'?x('motor',l):t==='sail'?x('sail',l):x('vsl',l));
-    if(val('loa'))p.push(val('loa').replace('.',',')+' '+x('m',l));if(val('hull'))p.push(x('hull',l)+' '+val('hull').toUpperCase());if(val('deck'))p.push(x('deck',l)+' '+val('deck').toUpperCase());if(val('marks'))p.push(val('marks').toUpperCase());return p.join(', ')};
+  const dec=(v,l)=>l==='en'?v.replace(',','.'):v.replace('.',',');
+  /* morceaux d'une ligne : valeurs connues, sinon étiquettes à remplir */
+  const desc=l=>{const t=val('type'),d=[];
+    if(val('loa'))d.push(dec(val('loa'),l)+' '+x('m',l));if(val('hull'))d.push(x('hull',l)+' '+val('hull').toUpperCase());if(val('deck'))d.push(x('deck',l)+' '+val('deck').toUpperCase());if(val('marks'))d.push(val('marks').toUpperCase());
+    if(t!=='motor'&&t!=='sail'&&!d.length)return[H('d',l)];
+    const p=[t==='motor'?x('motor',l):t==='sail'?x('sail',l):H('type',l)];d.forEach(v=>p.push(', ',v));return p};
   const gear=l=>{const g=[];if(+val('raft')>0)g.push(x('raft',l).replace('{n}',val('raft')));[['epirb','epirb'],['plb','plb'],['aismob','aismob']].forEach(([k,w])=>{const n=IDENT.bcCount(k);if(n>1)g.push(x(w+'N',l).replace('{n}',n));else if(n===1)g.push(x(w,l))});if(val('flares'))g.push(val('flares').toUpperCase());return g};
+  /* @@VHF-RETOURS : textes d'aide [fr,nl,en,de,es] (langue de l'appli) et choix de la langue du message */
+  const TXPICK=['— à choisir —','— nog te kiezen —','— to choose —','— noch wählen —','— por elegir —'];
+  const TXNIGHTS=['Nombre de nuits','Aantal nachten','Number of nights','Anzahl Nächte','Número de noches'];
+  const TXLANG=['Langue du message','Taal van het bericht','Message language','Sprache der Meldung','Idioma del mensaje'];
+  const TXCH=['Passe sur le canal {n} et donne ton message (position, nature, assistance demandée, personnes à bord).','Ga naar kanaal {n} en geef je bericht (positie, aard, gevraagde hulp, personen aan boord).','Go to channel {n} and give your message (position, nature, assistance required, persons on board).','Wechsle auf Kanal {n} und gib deine Meldung durch (Position, Art, gewünschte Hilfe, Personen an Bord).','Pasa al canal {n} y da tu mensaje (posición, naturaleza, asistencia requerida, personas a bordo).'];
+  const langBar=()=>`<div class="vlang" data-notr="1"><span class="mut">${esc(X(TXLANG))}</span><div class="seg">${LG.map(c=>`<button type="button" data-ml="${c}" class="${ML()===c?'on':''}" aria-pressed="${ML()===c}" aria-label="${I18N.NAMES[c]}">${c.toUpperCase()}</button>`).join('')}</div></div>`;
+  function setML(c,box){ST.lang=c;save();render();box.querySelectorAll('[data-ml]').forEach(b=>{const on=b.dataset.ml===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
   /* ---------- composition ---------- */
   function compose(type,o){
     type=type||ST.type;o=o||{};const l=o.lang||ML(),S=[];
     const asn=(items,title)=>({k:'asn',title:title||'Alerte ASN d’abord',items});
     const M=mobOn();
     const sig=(w,n)=>({c:'sig',p:[Array(n).fill(w).join(' ')]});
-    const callL=(w,to)=>{const L=[sig(w,3)];if(to)L.push({c:'sig',p:[to+' '+to+' '+to]});L.push({c:'sig',p:['THIS IS']});return L.concat(ownId())};
-    const nat=ST.nature==='mob'?'mob':ST.nature,natTxt=()=>x('nat',l,nat);
+    const callL=(w,to)=>{const L=[sig(w,3)];if(to)L.push({c:'sig',p:[to+' '+to+' '+to]});L.push({c:'sig',p:['THIS IS']});return L.concat(ownId(l))};
+    const natTxt=()=>V.nat[ST.nature]?x('nat',l,ST.nature):H('nat',l),asTxt=()=>V.as[ST.assist]?x('as',l,ST.assist):H('as',l);
     if(type==='mayday'){
       S.push(asn(['Soulève le capot rouge et maintiens la touche DISTRESS enfoncée jusqu’à l’envoi (environ 5 secondes sur la plupart des radios : voir le mode d’emploi) ; la radio passe sur le canal 70.','Attends l’accusé de réception ASN, ou environ 15 secondes.','Puis, sans attendre davantage, passe à la voix sur le canal 16 : étapes suivantes.']));
       S.push({k:'step',title:'Appel de détresse (canal 16)',lines:callL('MAYDAY')});
-      const L=[{c:'sig',p:['MAYDAY ',...nameN(1)],sp:spN()},{c:'txt',p:[callTok()],sp:val('call')?spell(val('call')):null},{c:'txt',p:['MMSI ',mmsiTok()],sp:val('mmsi')?digits(val('mmsi')):null}];
+      const L=[{c:'sig',p:['MAYDAY ',...nameN(1,l)],sp:spN()},{c:'txt',p:[callTok(l)],sp:val('call')?spell(val('call')):null},{c:'txt',p:['MMSI ',mmsiTok(l)],sp:val('mmsi')?digits(val('mmsi')):null}];
       if(M&&MOB.lat!=null){L.push({c:'lab',p:[x('mobp',l)+' · '+utc(MOB.t)+' UTC']},{c:'big',p:[posTxt(MOB.lat,MOB.lon)],sp:posSp(MOB.lat,MOB.lon,l)});
         L.push(...posLines(l,x('now',l)))}
       else L.push(...posLines(l));
       L.push({c:'lab',p:['']},{c:'sig',p:[natTxt()]});
-      L.push({c:'sig',p:[(x('as',l,ST.assist)||'')]});
-      const n=persons();L.push({c:'txt',p:[x('pob',l)+' ',n?String(n):H('n','nombre de personnes')],sp:n?digits(String(n),l):null});
-      const d=desc(l);L.push({c:'txt',p:[d||H('d','description du bateau')]});
+      L.push({c:'sig',p:[asTxt()]});
+      const n=persons();L.push({c:'txt',p:[x('pob',l)+' ',n?String(n):H('n',l)],sp:n?digits(String(n),l):null});
+      L.push({c:'txt',p:desc(l)});
       const g=gear(l);if(g.length)L.push({c:'txt',p:[g.join(' · ')]});
       L.push({c:'sig',p:['OVER']});
       S.push({k:'step',title:'Message de détresse',lines:L});
@@ -26712,44 +26739,44 @@ const VHF=(()=>{
     }else if(type==='panpan'){
       S.push(asn(['Envoie un appel ASN d’urgence « à tous les navires » depuis le menu de la radio (pas la touche rouge DISTRESS) ; si la radio te le demande, indique un canal de travail.','Puis passe à la voix sur le canal 16.'],'Alerte ASN d’urgence d’abord'));
       const med=ST.nature==='med'||ST.assist==='adv'||ST.assist==='med';
-      const L=[sig('PAN PAN',3),{c:'sig',p:['ALL STATIONS ALL STATIONS ALL STATIONS']},{c:'sig',p:['THIS IS']},...ownId()];
+      const L=[sig('PAN PAN',3),{c:'sig',p:['ALL STATIONS ALL STATIONS ALL STATIONS']},{c:'sig',p:['THIS IS']},...ownId(l)];
       if(ST.wch)L.push({c:'sig',p:['PLEASE GO TO CHANNEL '+ST.wch]});
-      L.push(...posLines(l));L.push({c:'lab',p:['']},{c:'sig',p:[natTxt()]},{c:'sig',p:[x('as',l,ST.assist)]});
-      const n=persons();L.push({c:'txt',p:[x('pob',l)+' ',n?String(n):H('n','nombre de personnes')],sp:n?digits(String(n),l):null});
-      L.push({c:'txt',p:[desc(l)||H('d','description du bateau')]});L.push({c:'sig',p:[ST.wch?'OUT':'OVER']});
+      L.push(...posLines(l));L.push({c:'lab',p:['']},{c:'sig',p:[natTxt()]},{c:'sig',p:[asTxt()]});
+      const n=persons();L.push({c:'txt',p:[x('pob',l)+' ',n?String(n):H('n',l)],sp:n?digits(String(n),l):null});
+      L.push({c:'txt',p:desc(l)});L.push({c:'sig',p:[ST.wch?'OUT':'OVER']});
       S.push({k:'step',title:ST.wch?'Appel d’urgence puis canal de travail':'Message d’urgence (canal 16)',lines:L});
-      if(ST.wch)S.push({k:'asn',title:'Ensuite',items:['Passe sur le canal '+ST.wch+' et donne ton message (position, nature, assistance demandée, personnes à bord).'],plain:1});
+      if(ST.wch)S.push({k:'asn',title:'Ensuite',items:[X(TXCH).replace('{n}',ST.wch)],plain:1});
     }else if(type==='securite'){
       S.push(asn(['Facultatif : appel ASN de sécurité « à tous les navires » depuis le menu de la radio (jamais la touche DISTRESS).','Puis la voix sur le canal 16.'],'Appel ASN de sécurité (facultatif)'));
-      const L=[sig('SECURITE',3),{c:'sig',p:['ALL STATIONS ALL STATIONS ALL STATIONS']},{c:'sig',p:['THIS IS']},...ownId()];
-      L.push(...posLines(l));L.push({c:'lab',p:['']},{c:'sig',p:[ST.hz==='haz3'&&ST.hzx?ST.hzx.toUpperCase():x('hz',l,ST.hz)]});if(ST.hz!=='haz3'&&ST.hzx)L.push({c:'txt',p:[ST.hzx]});
+      const L=[sig('SECURITE',3),{c:'sig',p:['ALL STATIONS ALL STATIONS ALL STATIONS']},{c:'sig',p:['THIS IS']},...ownId(l)];
+      L.push(...posLines(l));L.push({c:'lab',p:['']},{c:'sig',p:!V.hz[ST.hz]?[H('hz',l)]:ST.hz!=='haz3'?[x('hz',l,ST.hz)]:ST.hzx?[ST.hzx.toUpperCase()]:[x('hz',l,ST.hz)+' : ',H('hzx',l)]});if(ST.hz!=='haz3'&&ST.hzx)L.push({c:'txt',p:[ST.hzx]});
       L.push({c:'sig',p:['OVER']});S.push({k:'step',title:'Message de sécurité (canal 16)',lines:L});
     }else if(type==='relay'){
       S.push({k:'asn',title:'Avant de relayer',items:['Relaie seulement une détresse que tu as ENTENDUE et qui n’a reçu aucune réponse, ou si le navire en détresse ne peut pas émettre.','Note le nom, la position, la nature et l’heure UTC de ce que tu as entendu : complète les champs ci-dessous.'],plain:1});
-      const L=[sig('MAYDAY RELAY',3),{c:'sig',p:['ALL STATIONS ALL STATIONS ALL STATIONS']},{c:'sig',p:['THIS IS']},...ownId(),{c:'sig',p:[x('rel1',l)]},
-        {c:'txt',p:[x('rel2',l)+' ',ST.rT?ST.rT+' UTC':H('rT','hh:mm'),' '+x('ch16',l)]},{c:'lab',p:['']},
-        {c:'sig',p:['MAYDAY ',ST.rName?ST.rName.toUpperCase():H('rName','nom du navire en détresse')]},{c:'txt',p:[x('pos',l)+' ',ST.rPos?ST.rPos:H('rPos','position reçue')]},
-        {c:'txt',p:[ST.rNat?ST.rNat.toUpperCase():H('rNat','nature de la détresse')]},{c:'txt',p:[ST.rAs?ST.rAs.toUpperCase():H('rAs','assistance demandée')]},{c:'sig',p:['OVER']}];
+      const L=[sig('MAYDAY RELAY',3),{c:'sig',p:['ALL STATIONS ALL STATIONS ALL STATIONS']},{c:'sig',p:['THIS IS']},...ownId(l),{c:'sig',p:[x('rel1',l)]},
+        {c:'txt',p:[x('rel2',l)+' ',ST.rT?ST.rT+' UTC':H('rT',l),' '+x('ch16',l)]},{c:'lab',p:['']},
+        {c:'sig',p:['MAYDAY ',ST.rName?ST.rName.toUpperCase():H('rName',l)]},{c:'txt',p:[x('pos',l)+' ',ST.rPos?ST.rPos:H('rPos',l)]},
+        {c:'txt',p:[ST.rNat?ST.rNat.toUpperCase():H('rNat',l)]},{c:'txt',p:[ST.rAs?ST.rAs.toUpperCase():H('rAs',l)]},{c:'sig',p:['OVER']}];
       S.push({k:'step',title:'Relais de détresse (canal 16)',lines:L});
     }else if(type==='cancel'){
       S.push(asn(['Si ta radio le permet, annule l’alerte ASN par ASN (voir son mode d’emploi). Dans tous les cas, annule aussi par la voix.','Écoute le canal 16 ensuite : réponds aux appels concernant cette alerte.'],'Annuler l’alerte ASN'));
-      const L=[sig('ALL STATIONS',3),{c:'sig',p:['THIS IS']},...ownId(),{c:'sig',p:['PLEASE CANCEL MY DISTRESS ALERT OF ',ST.aT?ST.aT+' UTC':H('aT','hh:mm UTC')]},{c:'sig',p:['OVER']}];
+      const L=[sig('ALL STATIONS',3),{c:'sig',p:['THIS IS']},...ownId(l),{c:'sig',p:['PLEASE CANCEL MY DISTRESS ALERT OF ',ST.aT?ST.aT+' UTC':H('aT',l)]},{c:'sig',p:['OVER']}];
       S.push({k:'step',title:'Annulation (canal 16)',lines:L});
       {const bl=IDENT.bcLines();if(bl.length)S.push({k:'asn',title:'Identifiants de tes balises (à garder sous la main, non lus à voix haute)',items:bl,plain:1})}
     }else if(type==='routine'||type==='check'){
-      const st=ST.stn?ST.stn.toUpperCase():H('stn','station appelée');
-      const L=[{c:'sig',p:[st,' ',st]},{c:'sig',p:['THIS IS']},{c:'big',p:[holeName(),' ',holeName()],sp:spN()}];
-      if(type==='routine'){L.push({c:'txt',p:[ST.chan?'CHANNEL '+ST.chan:H('chan','canal')]});L.push({c:'sig',p:['OVER']});S.push({k:'step',title:'Appel',lines:L});
-        const R=[];R.push({c:'sig',p:[st]},{c:'sig',p:['THIS IS ',holeName()]});
+      const st=ST.stn?ST.stn.toUpperCase():H('stn',l);
+      const L=[{c:'sig',p:[st,' ',st]},{c:'sig',p:['THIS IS']},{c:'big',p:[holeName(l),' ',holeName(l)],sp:spN()}];
+      if(type==='routine'){L.push({c:'txt',p:[ST.chan?'CHANNEL '+ST.chan:H('chan',l)]});L.push({c:'sig',p:['OVER']});S.push({k:'step',title:'Appel',lines:L});
+        const R=[];R.push({c:'sig',p:[st]},{c:'sig',p:['THIS IS ',holeName(l)]});
         if(ST.req==='berth'||ST.req==='lock'||ST.req==='bridge'){R.push({c:'sig',p:[x('rq',l,ST.req)]});
-          const d=[];d.push(desc(l)||H('d','description du bateau'));if(val('draft'))d.push(x('draft',l)+' '+val('draft').replace('.',',')+' '+x('m',l));if(ST.req==='bridge'&&val('air'))d.push(x('air',l)+' '+val('air').replace('.',',')+' '+x('m',l));
-          const n=persons();const pp=[d.join(', ')];if(ST.req==='berth'){pp.push(', '+x('pob',l)+' ',n?String(n):H('n','nombre de personnes'))}
+          const pp=desc(l);if(val('draft'))pp.push(', ',x('draft',l)+' '+dec(val('draft'),l)+' '+x('m',l));if(ST.req==='bridge'&&val('air'))pp.push(', ',x('air',l)+' '+dec(val('air'),l)+' '+x('m',l));
+          const n=persons();if(ST.req==='berth'){pp.push(', '+x('pob',l)+' ',n?String(n):H('n',l))}
           R.push({c:'txt',p:pp});
-          if(ST.req==='berth'){R.push({c:'txt',p:[x('eta',l)+' ',ST.eta?ST.eta:H('eta','heure'),', ',ST.nights,' '+x('nts',l)]})}}
-        else R.push({c:'txt',p:[x('int',l)+' ',ST.intent?ST.intent:H('intent','votre demande')]});
+          if(ST.req==='berth'){R.push({c:'txt',p:[x('eta',l)+' ',ST.eta?ST.eta:H('eta',l),', ',ST.nights||H('nights',l),' '+x('nts',l)]})}}
+        else R.push({c:'txt',p:[x('int',l)+' ',ST.intent?ST.intent:H('intent',l)]});
         R.push({c:'sig',p:['OVER']});S.push({k:'step',title:'Après la réponse (souvent sur un autre canal)',lines:R});
         S.push({k:'asn',title:'Rappel',items:['Appelle d’abord sur le canal indiqué pour le lieu (capitainerie, écluse, pont) ou sur le 16 s’il n’y en a pas : tu seras renvoyé sur un canal de travail.','Après trois appels sans réponse à deux minutes d’intervalle, arrête et réessaie plus tard (Rec. UIT-R M.1171).'],plain:1})}
-      else{L.length=0;L.push({c:'sig',p:[st]},{c:'sig',p:['THIS IS']},{c:'big',p:[holeName(),' ',holeName()],sp:spN()},{c:'sig',p:['RADIO CHECK']},{c:'sig',p:['OVER']});
+      else{L.length=0;L.push({c:'sig',p:[st]},{c:'sig',p:['THIS IS']},{c:'big',p:[holeName(l),' ',holeName(l)],sp:spN()},{c:'sig',p:['RADIO CHECK']},{c:'sig',p:['OVER']});
         S.push({k:'step',title:'Essai radio',lines:L});
         S.push({k:'asn',title:'À savoir',items:['Évite le canal 16 pour un essai : utilise un canal convenu avec un autre bateau, ou le canal d’une marina ou d’une capitainerie (source : presse nautique, pas une règle).','Ne te sers jamais de la touche DISTRESS pour tester.'],plain:1})}
     }
@@ -26758,22 +26785,23 @@ const VHF=(()=>{
   const text=(type,o)=>compose(type,o).map(s=>s.k==='asn'?'':(s.title+'\n'+s.lines.filter(l=>l.c!=='lab'||lineTxt(l)).map(lineTxt).join('\n'))).filter(Boolean).join('\n\n');
   const missing=(type)=>{const m=new Set();compose(type).forEach(s=>(s.lines||[]).forEach(l=>l.p.forEach(q=>{if(q&&q.h)m.add(q.h)})));return[...m]};
   /* ---------- rendu ---------- */
-  const lnHtml=(ln,sp)=>`<div class="vln ${ln.c||''}"><div class="vt">${ln.p.map(q=>typeof q==='string'?esc(q):`<a class="mbhole" href="#" data-fill="${q.h}">[${esc(tr(q.l))}]</a>`).join('')}</div>${sp&&ln.sp?`<div class="vs">${esc(ln.sp)}</div>`:''}</div>`;
+  const lnHtml=(ln,sp)=>`<div class="vln ${ln.c||''}"><div class="vt">${ln.p.map(q=>typeof q==='string'?esc(q):`<a class="mbhole" href="#" data-fill="${q.h}">[${esc(q.l)}]</a>`).join('')}</div>${sp&&ln.sp?`<div class="vs">${esc(ln.sp)}</div>`:''}</div>`;
   const stepHtml=(s,i,sp)=>s.k==='asn'?`<div class="vstep"><div class="vasn"><div class="vh" style="color:var(--warn)">${esc(tr(s.title))}</div>${s.plain?'<ul style="margin:6px 0 0;padding-left:18px">'+s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')+'</ul>':'<ol>'+s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')+'</ol>'}</div></div>`
     :`<div class="vstep"><div class="vh"><i>${i}</i>${esc(tr(s.title))}</div><div data-notr="1">${s.lines.map(l=>lnHtml(l,sp)).join('')}</div></div>`;
   const cap=t=>t.charAt(0)+t.slice(1).toLocaleLowerCase();
   const UL=()=>LI[I18N.lang]||0;
-  const NATOPT=()=>NAT.map(k=>`<option value="${k}"${ST.nature===k?' selected':''}>${esc(cap(V.nat[k][UL()]))}</option>`).join('');
-  const ASOPT=()=>ASS.map(k=>`<option value="${k}"${ST.assist===k?' selected':''}>${esc(cap(V.as[k][UL()]))}</option>`).join('');
+  const NONE=k=>k?'':`<option value="" selected disabled>${esc(X(TXPICK))}</option>`;
+  const NATOPT=()=>NONE(ST.nature)+NAT.map(k=>`<option value="${k}"${ST.nature===k?' selected':''}>${esc(cap(V.nat[k][UL()]))}</option>`).join('');
+  const ASOPT=()=>NONE(ST.assist)+ASS.map(k=>`<option value="${k}"${ST.assist===k?' selected':''}>${esc(cap(V.as[k][UL()]))}</option>`).join('');
   const fld=(k,lab,ph,w)=>`<div${w?' style="grid-column:1/-1"':''}><label for="vf_${k}">${tr(lab)}</label><input id="vf_${k}" data-vf="${k}" autocomplete="off" placeholder="${esc(tr(ph||''))}" value="${esc(ST[k]||'')}"></div>`;
   const opts=()=>{const t=ST.type,o=[];
     o.push(`<div><label for="vf_lang">${tr('Langue du message')}</label><select id="vf_lang" data-vf="lang">${LG.map(c=>`<option value="${c}"${ML()===c?' selected':''}>${I18N.NAMES[c]}</option>`).join('')}</select></div>`);
     if(t==='mayday'||t==='panpan')o.push(`<div><label for="vf_nature">${tr('Nature de la détresse')}</label><select id="vf_nature" data-vf="nature">${NATOPT()}</select></div><div style="grid-column:1/-1"><label for="vf_assist">${tr('Assistance demandée')}</label><select id="vf_assist" data-vf="assist">${ASOPT()}</select></div>`);
     if(t==='panpan')o.push(fld('wch','Canal de travail (facultatif)','ex. 67'));
-    if(t==='securite')o.push(`<div><label for="vf_hz">${tr('Type de danger')}</label><select id="vf_hz" data-vf="hz"><option value="haz1"${ST.hz==='haz1'?' selected':''}>${tr('Objet à la dérive')}</option><option value="haz2"${ST.hz==='haz2'?' selected':''}>${tr('Bouée ou feu éteint')}</option><option value="haz3"${ST.hz==='haz3'?' selected':''}>${tr('Autre danger')}</option></select></div>`,fld('hzx','Précisions (facultatif)','',1));
+    if(t==='securite')o.push(`<div><label for="vf_hz">${tr('Type de danger')}</label><select id="vf_hz" data-vf="hz">${NONE(ST.hz)}<option value="haz1"${ST.hz==='haz1'?' selected':''}>${tr('Objet à la dérive')}</option><option value="haz2"${ST.hz==='haz2'?' selected':''}>${tr('Bouée ou feu éteint')}</option><option value="haz3"${ST.hz==='haz3'?' selected':''}>${tr('Autre danger')}</option></select></div>`,fld('hzx','Précisions (facultatif)','',1));
     if(t==='relay')o.push(fld('rName','Navire en détresse','nom'),fld('rPos','Position reçue','ex. 51° 14′ N 002° 55′ E'),fld('rNat','Nature','ex. incendie'),fld('rAs','Assistance demandée','ex. assistance immédiate'),fld('rT','Heure UTC de la réception','hh:mm'));
     if(t==='cancel')o.push(fld('aT','Heure UTC de l’alerte à annuler','hh:mm'));
-    if(t==='routine')o.push(fld('stn','Station appelée','ex. nom du port'),fld('chan','Canal','ex. 9'),`<div><label for="vf_req">${tr('Objet de l’appel')}</label><select id="vf_req" data-vf="req"><option value="berth"${ST.req==='berth'?' selected':''}>${tr('Place au port')}</option><option value="lock"${ST.req==='lock'?' selected':''}>${tr('Écluse')}</option><option value="bridge"${ST.req==='bridge'?' selected':''}>${tr('Pont')}</option><option value="ship"${ST.req==='ship'?' selected':''}>${tr('Autre navire ou autre demande')}</option></select></div>`,fld('eta','Heure d’arrivée estimée','hh:mm'),fld('intent','Demande (texte libre)','',1));
+    if(t==='routine')o.push(fld('stn','Station appelée','ex. nom du port'),fld('chan','Canal','ex. 9'),`<div><label for="vf_req">${tr('Objet de l’appel')}</label><select id="vf_req" data-vf="req"><option value="berth"${ST.req==='berth'?' selected':''}>${tr('Place au port')}</option><option value="lock"${ST.req==='lock'?' selected':''}>${tr('Écluse')}</option><option value="bridge"${ST.req==='bridge'?' selected':''}>${tr('Pont')}</option><option value="ship"${ST.req==='ship'?' selected':''}>${tr('Autre navire ou autre demande')}</option></select></div>`,fld('eta','Heure d’arrivée estimée','hh:mm'),fld('nights',X(TXNIGHTS),'2'),fld('intent','Demande (texte libre)','',1));
     if(t==='check')o.push(fld('stn','Station appelée','ex. un autre bateau'));
     if(!posFresh())o.push(fld('rf','Point connu (si GPS absent)','ex. phare de …'),fld('rb','Relèvement (°)','ex. 270'),fld('rd','Distance (milles)','ex. 3'));
     return o.join('')};
@@ -26807,7 +26835,8 @@ const VHF=(()=>{
   }
   function fill(k){
     if(k==='crew'){IDENT.crewOpen();return}
-    if(['rb','rd','rf','aT','rT','rName','rPos','rNat','rAs','stn','chan','eta','intent','n','d'].includes(k)){
+    const sel={nat:'nature',as:'assist',hz:'hz'}[k];if(sel)k=sel;
+    if(['rb','rd','rf','aT','rT','rName','rPos','rNat','rAs','stn','chan','eta','intent','n','d','nature','assist','hz','hzx','nights'].includes(k)){
       if(k==='n'){IDENT.crewOpen();return}
       const i=document.querySelector('#v-vhf [data-vf="'+k+'"]');if(i){i.scrollIntoView({block:'center'});i.focus()}else if(k==='d'){fill('type')}return}
     go('set');const g=$('#identBox');if(g){g.open=true;const i=$('#id_'+k);if(i)setTimeout(()=>{i.scrollIntoView({block:'center'});i.focus()},80)}}
@@ -26849,7 +26878,7 @@ const VHF=(()=>{
     treeClose();
     if(short==='med'){treeDone({type:'panpan',nature:'med',assist:'adv'});return}
     const A={danger:short==='tow'?'no':null,nat:null},hist=[];let q=short==='tow'?2:1;
-    const el=mbEl(`<div id="vhfTree" role="dialog" aria-modal="true" data-notr="1"><div class="vrh"><b></b><button type="button" class="mbi" data-x aria-label="${esc(X(TX.close))}">${MBI.close}</button></div><div class="vrb"></div><div class="vmemo mbwarn">${esc(X(TX.memo))}</div><button type="button" class="b sec" data-back>${esc(X(TX.back))}</button></div>`);
+    const el=mbEl(`<div id="vhfTree" role="dialog" aria-modal="true" data-notr="1"><div class="vrh"><b></b><button type="button" class="mbi" data-x aria-label="${esc(X(TX.close))}">${MBI.close}</button></div>${langBar()}<div class="vrb"></div><div class="vmemo mbwarn">${esc(X(TX.memo))}</div><button type="button" class="b sec" data-back>${esc(X(TX.back))}</button></div>`);
     document.body.appendChild(el);
     const kd=e=>{if(e.key==='Escape')treeClose()};document.addEventListener('keydown',kd);TREE={el,kd};
     const btn=(a,v,t,cls)=>`<button type="button" class="b ${cls||'sec'}" data-${a}="${v}">${esc(t)}</button>`;
@@ -26864,7 +26893,8 @@ const VHF=(()=>{
       el.querySelector('[data-back]').style.visibility=hist.length?'visible':'hidden'};
     const next=n=>{hist.push(q);q=n;paint()};
     el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-      if('x' in d)treeClose();
+      if(d.ml)setML(d.ml,el);
+      else if('x' in d)treeClose();
       else if('back' in d){if(hist.length){q=hist.pop();paint()}}
       else if(d.d){A.danger=d.d;next(2)}
       else if(d.h)treeDone({type:'securite',hz:d.h,hzx:''});
@@ -26885,12 +26915,13 @@ const VHF=(()=>{
   let RD=null,ri=0;
   function readOpen(){
     const S=compose();if(!S.length)return;ri=0;
-    RD=mbEl(`<div id="vhfRead" role="dialog" aria-modal="true" aria-label="VHF"><div class="vrh"><b></b><label class="tg" style="margin:0;gap:8px"><span class="mut">${tr('Épellation')}</span><input type="checkbox" id="vrSp" style="width:26px;height:26px"></label><button type="button" class="mbi" id="vrX" aria-label="Fermer">${MBI.close}</button></div><div class="vrb" data-notr="1" id="vrB"></div><div class="vdot" id="vrD"></div><div class="vrf"><button type="button" class="b sec" id="vrP">${tr('Précédent')}</button><button type="button" class="b" id="vrN">${tr('Suivant')}</button></div></div>`);
+    RD=mbEl(`<div id="vhfRead" role="dialog" aria-modal="true" aria-label="VHF"><div class="vrh"><b></b><label class="tg" style="margin:0;gap:8px"><span class="mut">${tr('Épellation')}</span><input type="checkbox" id="vrSp" style="width:26px;height:26px"></label><button type="button" class="mbi" id="vrX" aria-label="Fermer">${MBI.close}</button></div>${langBar()}<div class="vrb" data-notr="1" id="vrB"></div><div class="vdot" id="vrD"></div><div class="vrf"><button type="button" class="b sec" id="vrP">${tr('Précédent')}</button><button type="button" class="b" id="vrN">${tr('Suivant')}</button></div></div>`);
     document.body.appendChild(RD);$('#vrSp').checked=ST.spell!==false;
     const paint=()=>{const S=compose();ri=Math.max(0,Math.min(S.length-1,ri));const s=S[ri],sp=$('#vrSp').checked;
       RD.querySelector('.vrh b').textContent=(TYPES.find(t=>t[0]===ST.type)||[0,''])[1].replace(/^Annulation$/,tr('Annulation'))+'  ·  '+(ri+1)+' / '+S.length;
       $('#vrB').innerHTML=(ri===0?whyHtml('vwhy'):'')+(s.k==='asn'?`<div class="vasn"><div class="vh" style="color:var(--warn)">${esc(tr(s.title))}</div>${s.plain?'<ul>':'<ol>'}${s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')}${s.plain?'</ul>':'</ol>'}</div>`:biHtml(s,ri,sp));
       $('#vrD').innerHTML=S.map((q,i)=>`<i class="${i===ri?'on':''}"></i>`).join('');$('#vrN').textContent=ri===S.length-1?tr('Terminer'):tr('Suivant');$('#vrP').disabled=ri===0;$('#vrB').scrollTop=0};
+    RD.querySelector('.vlang').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){const y=$('#vrB').scrollTop;setML(b.dataset.ml,RD);paint();$('#vrB').scrollTop=y}};
     $('#vrN').onclick=()=>{if(ri>=compose().length-1)close();else{ri++;paint()}};$('#vrP').onclick=()=>{ri--;paint()};$('#vrSp').onchange=paint;
     const close=()=>{if(RD){RD.remove();RD=null;document.removeEventListener('keydown',kd)}};
     const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'||e.key===' ')$('#vrN').click();else if(e.key==='ArrowLeft')$('#vrP').click()};
@@ -26905,7 +26936,7 @@ const VHF=(()=>{
    const mm=$('#mobMayday');if(mm){mm.textContent='📻 '+tr('Messages VHF prêts à lire (Mayday)');mm.onclick=()=>{mobHide();open('mayday',{mob:true})}}
    try{LOOK_MORE.push('vhf')}catch(e){}try{KIND.vhf='VHF'}catch(e){}}
   try{build()}catch(e){logErr('vhf '+e.message)}
-  return{compose,text,missing,spell,digits,posTxt,posSp,set:o=>{Object.assign(ST,o);save();if(root)render()},get:()=>ST,open,render,refresh:()=>{if(root&&$('#v-vhf').classList.contains('on'))render()},readOpen,treeOpen,V,NAT,ASS,ML};
+  return{compose,text,missing,spell,digits,DG,DEC,posTxt,posSp,set:o=>{Object.assign(ST,o);save();if(root)render()},get:()=>ST,open,render,refresh:()=>{if(root&&$('#v-vhf').classList.contains('on'))render()},readOpen,treeOpen,V,NAT,ASS,ML};
 })();
 /* @@HELP-vhf */
 try{HELP.push([["Messages VHF personnalisés (Mayday, Pan Pan, Sécurité…)", "Persoonlijke VHF-berichten (Mayday, Pan Pan, Sécurité…)", "Personalised VHF messages (Mayday, Pan Pan, Sécurité…)", "Persönliche UKW-Nachrichten (Mayday, Pan Pan, Sécurité…)", "Mensajes VHF personalizados (Mayday, Pan Pan, Sécurité…)"], [["L’écran VHF (icône radio de l’en-tête, feuille « Plus », ou bouton « Messages VHF prêts à lire » du MOB) prépare le texte à lire pour : Mayday, Pan Pan, Sécurité, Mayday Relay, annulation d’une fausse alerte, appel de routine (port, écluse, pont, autre navire) et essai radio. Le texte est rempli avec l’identité du bateau, la position actuelle lue en direct, le nombre de personnes à bord et la nature de la détresse. Un champ vide apparaît comme un blanc explicite [indicatif] avec un lien pour le compléter : rien n’est inventé.", "Het VHF-scherm (radiopictogram in de kop, blad “Meer” of de knop “VHF-berichten klaar om voor te lezen” bij MOB) bereidt de voor te lezen tekst voor: Mayday, Pan Pan, Sécurité, Mayday Relay, annulering van een valse oproep, routineoproep (haven, sluis, brug, ander schip) en radiotest. De tekst wordt ingevuld met de bootidentiteit, de actuele positie, het aantal personen aan boord en de aard van de nood. Een leeg veld verschijnt als expliciete blanco [roepletters] met een link om het aan te vullen: er wordt niets verzonnen.", "The VHF screen (radio icon in the header, “More” sheet, or the “Ready-to-read VHF messages” button of the MOB panel) prepares the text to read for: Mayday, Pan Pan, Sécurité, Mayday Relay, cancelling a false alert, a routine call (port, lock, bridge, other vessel) and a radio check. The text is filled with the boat identity, the current position read live, the number of people on board and the nature of the distress. An empty field appears as an explicit blank [call sign] with a link to complete it: nothing is invented.", "Der UKW-Bildschirm (Funk-Symbol in der Kopfzeile, Blatt „Mehr“ oder Taste „Fertige UKW-Nachrichten zum Vorlesen“ im MOB-Fenster) bereitet den Text zum Vorlesen vor: Mayday, Pan Pan, Sécurité, Mayday Relay, Aufhebung eines Fehlalarms, Routineruf (Hafen, Schleuse, Brücke, anderes Schiff) und Funkcheck. Der Text wird mit der Bootsidentität, der aktuellen Position live, der Personenzahl an Bord und der Art des Notfalls gefüllt. Ein leeres Feld erscheint als ausdrückliche Lücke [Rufzeichen] mit Link zum Ausfüllen: nichts wird erfunden.", "La pantalla VHF (icono de radio en la cabecera, hoja «Más» o botón «Mensajes VHF listos para leer» del MOB) prepara el texto que hay que leer para: Mayday, Pan Pan, Sécurité, Mayday Relay, anulación de una falsa alerta, llamada de rutina (puerto, esclusa, puente, otro barco) y prueba de radio. El texto se rellena con la identidad del barco, la posición actual leída en directo, el número de personas a bordo y la naturaleza de la emergencia. Un campo vacío aparece como un hueco explícito [indicativo] con un enlace para completarlo: no se inventa nada."], ["Position : lue en direct (degrés et minutes décimales, heure UTC du point). Si le GPS n’est pas frais, le texte indique « position inconnue » et propose un relèvement et une distance depuis un point connu : une ancienne position n’est jamais présentée comme actuelle. Avec un MOB actif, le message « homme à la mer » est présélectionné et la position du MOB est distinguée de la position actuelle. Le mode lecture affiche le texte en très grandes lettres, étape par étape, avec l’épellation phonétique en option ; il reste lisible en thème rouge.", "Positie: live gelezen (graden en decimale minuten, UTC-tijd van het punt). Is de GPS niet vers, dan staat er “positie onbekend” met een peiling en afstand vanaf een bekend punt: een oude positie wordt nooit als actueel voorgesteld. Bij een actieve MOB is het bericht “man over boord” vooraf gekozen en wordt de MOB-positie onderscheiden van de huidige positie. De leesmodus toont de tekst in zeer grote letters, stap voor stap, optioneel met fonetische spelling; hij blijft leesbaar in het rode thema.", "Position: read live (degrees and decimal minutes, UTC time of the fix). If the GPS is not fresh, the text says “position unknown” and suggests a bearing and distance from a known point: an old position is never presented as current. With an active MOB, the “man overboard” message is preselected and the MOB position is kept distinct from the current one. Reading mode shows the text in very large letters, step by step, with optional phonetic spelling; it stays readable in the red theme.", "Position: live gelesen (Grad und Dezimalminuten, UTC-Zeit des Fixes). Ist das GPS nicht frisch, steht „Position unbekannt“ mit Peilung und Entfernung von einem bekannten Punkt: eine alte Position wird nie als aktuell dargestellt. Bei aktivem MOB ist die Nachricht „Mann über Bord“ vorgewählt und die MOB-Position von der aktuellen getrennt. Der Lesemodus zeigt den Text in sehr großen Buchstaben, Schritt für Schritt, optional mit Buchstabiertafel; er bleibt im roten Thema lesbar.", "Posición: leída en directo (grados y minutos decimales, hora UTC del punto). Si el GPS no es reciente, el texto dice «posición desconocida» y propone una demora y una distancia desde un punto conocido: una posición antigua nunca se presenta como actual. Con un MOB activo, el mensaje «hombre al agua» está preseleccionado y la posición del MOB se distingue de la actual. El modo lectura muestra el texto en letras muy grandes, paso a paso, con deletreo fonético opcional; sigue siendo legible en el tema rojo."], ["Structure suivie (voix, canal 16) : MAYDAY ×3, THIS IS, nom du bateau ×3, indicatif, MMSI ; puis MAYDAY, nom, indicatif, MMSI, position, nature de la détresse, assistance demandée, personnes à bord, autres informations, OVER (UIT, Règlement des radiocommunications, art. 32 ; gov.uk, GMDSS VHF DSC pour petits bateaux ; RYA). Pan Pan et Sécurité : PAN PAN ou SECURITE ×3, ALL STATIONS ×3, THIS IS, nom ×3, indicatif, MMSI, message, OVER (art. 33). Mayday Relay et annulation (« PLEASE CANCEL MY DISTRESS ALERT OF … UTC ») : art. 32. Appel de routine : Rec. UIT-R M.1171. Les formules internationales ne sont jamais traduites ; seul le contenu l’est (FR, EN, NL, DE, ES).", "Gevolgde structuur (spraak, kanaal 16): MAYDAY ×3, THIS IS, scheepsnaam ×3, roepletters, MMSI; daarna MAYDAY, naam, roepletters, MMSI, positie, aard van de nood, gevraagde hulp, personen aan boord, overige informatie, OVER (ITU Radioreglement, art. 32; gov.uk GMDSS VHF DSC voor kleine schepen; RYA). Pan Pan en Sécurité: PAN PAN of SECURITE ×3, ALL STATIONS ×3, THIS IS, naam ×3, roepletters, MMSI, bericht, OVER (art. 33). Mayday Relay en annulering (“PLEASE CANCEL MY DISTRESS ALERT OF … UTC”): art. 32. Routineoproep: Aanb. ITU-R M.1171. De internationale formules worden nooit vertaald; alleen de inhoud wel (FR, EN, NL, DE, ES).", "Structure followed (voice, channel 16): MAYDAY ×3, THIS IS, vessel name ×3, call sign, MMSI; then MAYDAY, name, call sign, MMSI, position, nature of distress, assistance required, persons on board, other information, OVER (ITU Radio Regulations, art. 32; gov.uk GMDSS VHF DSC for small boats; RYA). Pan Pan and Sécurité: PAN PAN or SECURITE ×3, ALL STATIONS ×3, THIS IS, name ×3, call sign, MMSI, message, OVER (art. 33). Mayday Relay and cancellation (“PLEASE CANCEL MY DISTRESS ALERT OF … UTC”): art. 32. Routine call: Rec. ITU-R M.1171. The international formulas are never translated; only the content is (FR, EN, NL, DE, ES).", "Befolgte Struktur (Sprache, Kanal 16): MAYDAY ×3, THIS IS, Schiffsname ×3, Rufzeichen, MMSI; dann MAYDAY, Name, Rufzeichen, MMSI, Position, Art des Notfalls, gewünschte Hilfe, Personen an Bord, weitere Angaben, OVER (ITU-Vollzugsordnung für den Funkdienst, Art. 32; gov.uk GMDSS VHF DSC für kleine Boote; RYA). Pan Pan und Sécurité: PAN PAN bzw. SECURITE ×3, ALL STATIONS ×3, THIS IS, Name ×3, Rufzeichen, MMSI, Meldung, OVER (Art. 33). Mayday Relay und Aufhebung („PLEASE CANCEL MY DISTRESS ALERT OF … UTC“): Art. 32. Routineruf: Empf. ITU-R M.1171. Die internationalen Formeln werden nie übersetzt; nur der Inhalt ist es (FR, EN, NL, DE, ES).", "Estructura seguida (voz, canal 16): MAYDAY ×3, THIS IS, nombre del barco ×3, indicativo, MMSI; después MAYDAY, nombre, indicativo, MMSI, posición, naturaleza de la emergencia, asistencia requerida, personas a bordo, otra información, OVER (UIT, Reglamento de Radiocomunicaciones, art. 32; gov.uk GMDSS VHF DSC para barcos pequeños; RYA). Pan Pan y Sécurité: PAN PAN o SECURITE ×3, ALL STATIONS ×3, THIS IS, nombre ×3, indicativo, MMSI, mensaje, OVER (art. 33). Mayday Relay y anulación («PLEASE CANCEL MY DISTRESS ALERT OF … UTC»): art. 32. Llamada de rutina: Rec. UIT-R M.1171. Las fórmulas internacionales nunca se traducen; solo el contenido (FR, EN, NL, DE, ES)."], ["Limites : aide à la formulation, elle ne remplace ni la formation, ni le certificat d’opérateur, ni la procédure du bord ; l’appli n’émet rien. Les sources divergent légèrement : l’UIT (art. 32) ne met pas « THIS IS » dans le message de détresse, l’appli suit l’UIT. Dans une détresse, le premier geste reste l’alerte ASN (capot rouge, touche DISTRESS maintenue, environ 5 s selon la radio), puis la voix sur le canal 16. Les canaux de ports ne sont pas inventés : tu les saisis toi-même. Équivalents nationaux (« ICI », « A VOUS ») non confirmés par les sources consultées : non utilisés.", "Beperkingen: hulp bij de formulering; ze vervangt noch de opleiding, noch het operatorcertificaat, noch de procedure aan boord; de app zendt niets uit. De bronnen verschillen licht: ITU (art. 32) zet geen “THIS IS” in het noodbericht, de app volgt ITU. Bij nood blijft het eerste gebaar het DSC-alarm (rood klepje, DISTRESS ingedrukt houden, ongeveer 5 s afhankelijk van de radio), daarna spraak op kanaal 16. Havenkanalen worden niet verzonnen: je voert ze zelf in. Nationale equivalenten (“ICI”, “A VOUS”) zijn niet bevestigd door de geraadpleegde bronnen: niet gebruikt.", "Limits: a wording aid; it replaces neither training, nor the operator’s certificate, nor the vessel’s procedure; the app transmits nothing. Sources differ slightly: the ITU (art. 32) puts no “THIS IS” in the distress message, the app follows the ITU. In a distress, the first action remains the DSC alert (red cover, DISTRESS held, about 5 s depending on the radio), then voice on channel 16. Harbour channels are not invented: you enter them yourself. National equivalents (“ICI”, “A VOUS”) are not confirmed by the sources consulted: not used.", "Grenzen: eine Formulierungshilfe; sie ersetzt weder Ausbildung noch Funkzeugnis noch Bordprozedur; die App sendet nichts. Die Quellen weichen leicht ab: die ITU (Art. 32) setzt kein „THIS IS“ in die Notmeldung, die App folgt der ITU. In Seenot bleibt der erste Schritt der DSC-Alarm (rote Abdeckung, DISTRESS gedrückt halten, etwa 5 s je nach Gerät), dann Sprache auf Kanal 16. Hafenkanäle werden nicht erfunden: du trägst sie selbst ein. Nationale Entsprechungen („ICI“, „A VOUS“) sind in den eingesehenen Quellen nicht bestätigt: nicht verwendet.", "Límites: ayuda para redactar; no sustituye la formación, el certificado de operador ni el procedimiento de a bordo; la app no emite nada. Las fuentes difieren ligeramente: la UIT (art. 32) no pone «THIS IS» en el mensaje de socorro, la app sigue a la UIT. En un socorro, el primer gesto sigue siendo la alerta ASN (tapa roja, DISTRESS mantenido, unos 5 s según la radio), luego la voz en el canal 16. Los canales de puertos no se inventan: los introduces tú. Los equivalentes nacionales («ICI», «A VOUS») no están confirmados por las fuentes consultadas: no se usan."]]])}catch(e){}

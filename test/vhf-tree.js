@@ -16,7 +16,7 @@ const { start, ok, count } = require('./_dh');
   await click('[data-n=fire]'); ok(await P.evaluate(() => document.querySelectorAll('#vhfTree [data-a]').length === VHF.ASS.length), 'question 3 : les assistances existantes');
   await click('[data-back]'); ok(await P.evaluate(() => !!document.querySelector('#vhfTree [data-n]')), 'retour à la question précédente');
   await click('[data-n=flood]'); await click('[data-a=pump]');
-  ok(await st() === 'mayday flood pump haz1' && await P.evaluate(() => !!document.getElementById('vhfRead') && !document.getElementById('vhfTree') && !document.querySelector('#vhfRead .vwhy')), 'Oui : MAYDAY prérempli, ouvert en mode lecture');
+  ok(await st() === 'mayday flood pump ' && await P.evaluate(() => !!document.getElementById('vhfRead') && !document.getElementById('vhfTree') && !document.querySelector('#vhfRead .vwhy')), 'Oui : MAYDAY prérempli, ouvert en mode lecture');
   await click('#vrN');
   const bi = await P.evaluate(() => [...document.querySelectorAll('#vrB .vln')].map(l => ({ s: l.querySelector('.vt').textContent, t: (l.querySelector('.vbi') || {}).textContent || '', a: l.querySelector('.vt').getBoundingClientRect(), b: l.querySelector('.vbi') && l.querySelector('.vbi').getBoundingClientRect(), fs: parseFloat(getComputedStyle(l.querySelector('.vt')).fontSize), fs2: l.querySelector('.vbi') ? parseFloat(getComputedStyle(l.querySelector('.vbi')).fontSize) : 0 })));
   await click('#vrN'); const bi2 = await P.evaluate(() => [...document.querySelectorAll('#vrB .vln')].map(l => [l.querySelector('.vt').textContent, (l.querySelector('.vbi') || {}).textContent || '']));
@@ -31,7 +31,7 @@ const { start, ok, count } = require('./_dh');
   ok(await P.evaluate(() => /VEUILLEZ ANNULER MON ALERTE DE DÉTRESSE DE 12:00 UTC/.test(document.getElementById('vrB').textContent)), 'annulation : traduction déjà présente dans l’appli'); await closeRead();
   /* Non → PAN PAN ; danger pour les autres → SÉCURITÉ ; Je ne sais pas → MAYDAY expliqué */
   await click('#vTreeBtn'); await click('[data-d=no]'); await click('[data-n=engine]'); await click('[data-a=tow]');
-  ok(await st() === 'panpan engine tow haz1', 'Non : PAN PAN'); await closeRead();
+  ok(await st() === 'panpan engine tow ', 'Non : PAN PAN'); await closeRead();
   await P.evaluate(() => VHF.set({ hzx: 'ancienne précision' }));
   await click('#vTreeBtn'); await click('[data-d=no]'); await click('[data-h=haz2]');
   ok((await st()).startsWith('securite') && (await st()).endsWith('haz2') && await P.evaluate(() => VHF.get().hzx === '' && !!document.getElementById('vhfRead')), 'danger pour les autres : SÉCURITÉ, sans ancienne précision'); await closeRead();
@@ -44,6 +44,19 @@ const { start, ok, count } = require('./_dh');
   ok(/URGENCE|MEDICAL EMERGENCY/.test(await P.evaluate(() => VHF.text())) && /REQUIRE MEDICAL ADVICE/.test(await P.evaluate(() => VHF.text())), 'formules existantes reprises');
   await click('[data-go-t=tow]'); ok(await P.evaluate(() => !document.querySelector('#vhfTree [data-h]') && !!document.querySelector('#vhfTree [data-n]')), 'Remorquage : demande ce qui se passe (nature non devinée)');
   await click('[data-n=steer]'); ok((await st()).startsWith('panpan steer tow'), 'Demande de remorquage : PAN PAN'); await closeRead();
+  /* langue du message depuis l'assistant */
+  await click('#vTreeBtn'); await click('[data-d=no]');
+  ok(await P.evaluate(() => { const b = [...document.querySelectorAll('#vhfTree [data-ml]')]; return b.length === 5 && b.every(x => x.getBoundingClientRect().height >= 44 && x.getBoundingClientRect().width >= 44); }), 'arbre : choix des 5 langues du message (≥ 44 px)');
+  await click('#vhfTree [data-ml=nl]');
+  ok(await P.evaluate(() => VHF.get().lang === 'nl' && !!document.querySelector('#vhfTree [data-n]') && document.querySelector('#vhfTree [data-ml=nl]').classList.contains('on')), 'langue changée sans repartir du début');
+  await click('[data-n=dismast]'); await click('[data-a=imm]');
+  ok(await P.evaluate(() => !!document.querySelector('#vhfRead [data-ml=nl].on')), 'message proposé : même sélecteur');
+  await click('#vrN');
+  ok(await P.evaluate(() => /ONTMAST/.test(document.getElementById('vrB').textContent)), 'message en néerlandais');
+  await click('#vhfRead [data-ml=de]');
+  ok(await P.evaluate(() => /MASTBRUCH/.test(document.getElementById('vrB').textContent) && /2 \/ 2/.test(document.querySelector('#vhfRead .vrh b').textContent) && document.getElementById('vf_lang').value === 'de'), 'changement immédiat, même étape, même réglage que les messages classiques'); await closeRead();
+  await P.reload(); await T.pause(2500); ok(await P.evaluate(() => VHF.get().lang === 'de'), 'langue du message mémorisée');
+  await P.evaluate(() => { VHF.set({ lang: 'en' }); VHF.open(); }); await T.pause(400);
   /* 5 langues, sans débordement */
   for (const l of ['nl', 'en', 'de', 'es']) {
     await P.evaluate(l => { I18N.setLang(l); }, l); await T.pause(300); await click('#vTreeBtn'); await click('[data-d=no]');
