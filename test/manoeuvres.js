@@ -19,6 +19,11 @@ async function mk(b, lang, w, h, opt) {
 }
 const Q = '#v-mnv ';
 const tap = (p, a, v) => p.click(Q + `[data-a=${a}]` + (v != null ? `[data-v="${v}"]` : ''));
+/* parcours en trois étapes : on va à l'étape de la question avant de répondre */
+const ETAPE = { type: 1, act: 1, bord: 1, vcl: 2, vdir: 2, ccl: 2, cdir: 2, crew: 3, ext: 3, remous: 3 };
+async function decrire(p, reps) { for (const [a, v] of reps) { await tap(p, 'etape', ETAPE[a]); await tap(p, a, v); } }
+/* sections repliables : on ouvre celle dont on a besoin, comme au doigt */
+async function ouvrir(p, ...ks) { for (const k of ks) { const d = p.locator(Q + `details[data-k="${k}"]`); if (!await d.evaluate(e => e.open)) await d.locator('summary').first().click(); } }
 const overflow = p => p.evaluate(() => { const bad = []; document.querySelectorAll('#v-mnv *').forEach(e => { if (e.closest('svg')) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1)) bad.push(e.tagName + '.' + e.className); }); return { doc: document.documentElement.scrollWidth - innerWidth, bad: bad.slice(0, 4) }; });
 const small = p => p.evaluate(() => [...document.querySelectorAll('#v-mnv button, #v-mnv input, #v-mnv summary')].filter(e => e.offsetWidth && (e.offsetHeight < 44 || e.offsetWidth < 44)).map(e => (e.dataset.a || e.tagName) + ' ' + e.offsetWidth + 'x' + e.offsetHeight));
 
@@ -96,7 +101,7 @@ const search = () => {
     t(rp[1].every(l => l.some(x => x[0] === 'A03') && l.every(x => !x[1])), 'sans taquet : pas de repli ' + JSON.stringify(rp[1]));
     for (const [len, attendu] of [['15', 1], ['17', 0]]) {
       await p.evaluate(() => { MNV.setBoat('mid', true); MNV.setBoat('loa', 10); MNV.show('q'); });
-      for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+      await decrire(p, [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]);
       await p.fill(Q + '[data-n=len]', len); await tap(p, 'analyse', 'q');
       t(await p.locator(Q + '.mnvCourte').count() === attendu, 'place de ' + len + ' m pour 10 m : ligne place courte ' + attendu);
     }
@@ -112,10 +117,10 @@ const search = () => {
     t(await p.evaluate(() => MNV.boat().helm === null), 'barre : non renseignée par défaut');
     const n0 = await lire('A03');
     t(n0.tags.includes('Barre : vers le quai') && /Avec une barre franche, le geste est inversé/.test(n0.note), 'sans type : formulation actuelle ' + n0.tags);
-    await p.evaluate(() => MNV.show('boat')); await tap(p, 'boat', 'helm:roue');
+    await p.evaluate(() => MNV.show('boat')); await ouvrir(p, 'b2'); await tap(p, 'boat', 'helm:roue');
     const r0 = await lire('A03');
     t(r0.tags.includes('Roue : vers le quai') && /barre à roue/.test(r0.note), 'roue ' + r0.tags);
-    await p.evaluate(() => MNV.show('boat')); await tap(p, 'boat', 'helm:franche');
+    await p.evaluate(() => MNV.show('boat')); await ouvrir(p, 'b2'); await tap(p, 'boat', 'helm:franche');
     const f0 = await lire('A03');
     t(f0.tags.includes('Barre franche : vers le large') && /barre franche vers le large : l’avant|barre franche vers le large : l'avant/.test(f0.tout) && !/barre vers le quai/.test(f0.tout), 'franche, A03 ' + f0.tags);
     /* toutes les étapes : chaque consigne avec un côté est convertie, les phrases ne gardent aucun « barre vers » */
@@ -130,12 +135,16 @@ const search = () => {
 
     /* parcours par les questions */
     await p.evaluate(() => MNV.show('q'));
-    await tap(p, 'analyse', 'q');
+    await tap(p, 'etape', 3); await tap(p, 'analyse', 'q');
     t(await p.locator(Q + '.mnvStop[data-code=R7]').count() === 1, 'sans réponse : l’appli demande');
     await tap(p, 'view', 'q');
-    for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
-    let o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '390 questions ' + JSON.stringify(o));
-    t(!(await small(p)).length, 'cibles questions : ' + await small(p));
+    await decrire(p, [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]);
+    let o;
+    for (const e of [1, 2, 3]) {
+      await tap(p, 'etape', e);
+      o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '390 questions étape ' + e + ' ' + JSON.stringify(o));
+      t(!(await small(p)).length, 'cibles questions étape ' + e + ' : ' + await small(p));
+    }
     await p.evaluate(() => MNV.setBoat('mid', true));
     await tap(p, 'analyse', 'q');
     const quick = await p.evaluate(() => MNV.result().list.map(x => x.m.id).join());
@@ -165,7 +174,7 @@ const search = () => {
 
     /* éditeur de scène : même résultat que les questions */
     await p.evaluate(() => MNV.show('sc'));
-    await tap(p, 'type', 'quai');
+    await ouvrir(p, 'sctype'); await tap(p, 'type', 'quai');
     await tap(p, 'edadd', 'vent');   // la flèche posée pointe vers le large : le vent écarte du quai
     for (const [a, v] of [['act', 'in'], ['vcl', 1], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
     await tap(p, 'analyse', 'sc');
@@ -181,6 +190,7 @@ const search = () => {
     const a1 = await xy(); t(a1[0] > a0[0], 'glisser le bateau ' + a0 + ' -> ' + a1);
     await tap(p, 'edr'); t((await xy())[2] === 15, 'tourner');
     await tap(p, 'edundo'); t((await xy())[2] === 0, 'annuler');
+    await ouvrir(p, 'obj', 'sctype');
     for (const k of ['quai', 'ponton', 'catway', 'taquet', 'pieu', 'duc', 'bouee', 'pendille', 'ancre', 'hautfond', 'voisin', 'bajoyer', 'vent', 'courant']) await tap(p, 'edadd', k);
     t(await p.evaluate(() => new Set(MNV.editor().sc.objs.map(q => q.k)).size >= 14), 'tous les objets se posent');
     const types = await p.evaluate(() => [...document.querySelectorAll('#v-mnv [data-a=type]')].map(e => e.dataset.v));
@@ -191,11 +201,11 @@ const search = () => {
     t(!(await small(p)).length, '360 cibles éditeur : ' + await small(p));
     const hit = await p.evaluate(() => [...document.querySelectorAll('#v-mnv .mnvEd [data-hit]')].map(e => { const r = e.getBoundingClientRect(); return Math.round(Math.max(r.width, r.height)) + 'x' + Math.round(Math.min(r.width, r.height)); }).filter(s => s.split('x').some(n => +n < 39)));
     t(!hit.length, '360 objets de la scène : ' + hit);
-    await tap(p, 'type', 'catway'); await p.click(Q + 'details summary'); await p.fill(Q + '[data-en]', 'Ma place <b>'); await tap(p, 'edsave');
+    await tap(p, 'type', 'catway'); await ouvrir(p, 'places'); await p.fill(Q + '[data-en]', 'Ma place <b>'); await tap(p, 'edsave');
     t(await p.evaluate(() => MNV.scenes().length === 1 && MNV.scenes()[0].name === 'Ma place <b>'), 'place enregistrée, sans injection');
 
     /* fiche du bateau */
-    await p.evaluate(() => { MNV.show('boat'); });
+    await p.evaluate(() => { MNV.show('boat'); }); await ouvrir(p, 'b1', 'b2', 'b3', 'b4');
     await p.fill(Q + '[data-n=loa]', '10.7'); await p.locator(Q + '[data-n=loa]').dispatchEvent('change');
     await tap(p, 'boat', 'mid:true'); await tap(p, 'boat', 'pas:gauche');
     t(await p.evaluate(() => { const b = MNV.boat(); return b.loa === 10.7 && b.mid === true && b.pas === 'gauche' && b.thr === null && b.draft === null; }), 'fiche : saisies gardées, rien de supposé');
@@ -220,6 +230,57 @@ const search = () => {
     await p.click('#moreSheet [data-go=mnv]');
     t(await p.locator('#v-mnv').isVisible(), 'entrée par « Plus »');
     t(!errs.length, 'erreurs : ' + errs.join(' | '));
+    await c.close(); }
+
+  /* nouveau parcours : première visite, ligne du bateau, effacer, pas-à-pas, dernière place, clavier */
+  { const { c, p, errs } = await mk(b, 'fr');
+    await p.evaluate(() => MNV.show('q'));
+    t(await p.locator(Q + '.mnvNeufB').count() === 1 && await p.locator(Q + '.mnvBoatL').count() === 0, 'première visite : la fiche est proposée');
+    await tap(p, 'plustard'); t(await p.locator(Q + '.mnvNeufB').count() === 0 && /rien de renseigné/.test(await p.locator(Q + '.mnvBoatL').innerText()), 'plus tard : ligne du bateau');
+    await p.reload(); await p.waitForTimeout(1200); await p.evaluate(() => MNV.show('q'));
+    t(await p.locator(Q + '.mnvNeufB').count() === 0, 'ne s’impose plus après rechargement');
+    await p.evaluate(() => { MNV.setBoat('loa', 10.5); MNV.setBoat('trans', 'saildrive'); MNV.setBoat('helm', 'roue'); MNV.setBoat('mid', true); MNV.show('q'); });
+    const l = await p.locator(Q + '.mnvBoatL').innerText(); t(/10,5 m · Saildrive · Barre à roue · Taquet au maître-bau/.test(l), 'résumé du bateau : ' + l);
+    t(await p.locator(Q + '.mnvBoatL [data-a=view][data-v=boat]').count() === 1, 'un seul bouton Modifier');
+    t(await p.locator(Q + '.mnvRep').count() === 0, 'rien à reprendre au départ');
+    await decrire(p, [['type', 'quai'], ['act', 'in'], ['bord', 'tribord'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]);
+    await tap(p, 'etape', 2); await p.click(Q + '[data-a=clear][data-v=vcl]');
+    t(await p.evaluate(() => MNV.state().q.vcl === null) && await p.locator(Q + '[data-a=clear][data-v=vcl]').count() === 0 && await p.locator(Q + '[data-a=vcl].on').count() === 0, 'effacer : plus de sélection');
+    await tap(p, 'vcl', 1); await tap(p, 'etape', 3);
+    const depth = Q + '[data-n=depth]';
+    t(await p.locator(Q + '[data-a=pas][data-v="depth:1"]').isDisabled(), 'pas-à-pas : une mesure vide ne part pas d’un nombre inventé');
+    await p.fill(depth, '3'); await p.locator(depth).dispatchEvent('change'); await tap(p, 'etape', 3); await tap(p, 'pas', 'depth:1');
+    t(await p.inputValue(depth) === '3.1' && await p.evaluate(() => MNV.quickSit().depth === 3.1), 'pas-à-pas');
+    await tap(p, 'analyse', 'q');
+    await p.reload(); await p.waitForTimeout(1200); await p.evaluate(() => MNV.show('q'));
+    await tap(p, 'reprise');
+    const rq = await p.evaluate(() => { const q = MNV.state().q; return [q.type, q.act, q.bord, q.vcl, q.ccl, q.crew, MNV.state().step]; });
+    t(JSON.stringify(rq) === '["quai","in","tribord",null,null,null,2]', 'dernière place reprise, temps et équipage redemandés : ' + JSON.stringify(rq));
+    /* clavier : le focus reste sur la commande après le redessin */
+    await p.focus(Q + '[data-a=vcl][data-v="2"]'); await p.keyboard.press('Enter');
+    t(await p.evaluate(() => { const a = document.activeElement; return a.dataset.a === 'vcl' && a.dataset.v === '2' && a.getAttribute('aria-pressed') === 'true'; }), 'clavier : focus conservé');
+    const sansNom = await p.evaluate(() => [...document.querySelectorAll('#v-mnv button, #v-mnv input, #v-mnv summary')].filter(e => e.offsetWidth && !(e.getAttribute('aria-label') || e.textContent.trim() || e.placeholder)).length);
+    t(!sansNom, 'commandes sans nom : ' + sansNom);
+    t(!errs.length, 'parcours erreurs : ' + errs.join(' | '));
+    await c.close(); }
+
+  /* écran large : la page ne défile pas ; un seul bouton principal par écran */
+  for (const h of [800, 720]) { const { c, p, errs } = await mk(b, 'de', 1280, h);
+    await p.evaluate(() => { MNV.setBoat('mid', true); });
+    const voir = async nom => {
+      const r = await p.evaluate(() => ({ s: document.documentElement.scrollHeight - innerHeight, pr: [...document.querySelectorAll('#v-mnv button.b:not(.sec)')].filter(e => e.offsetWidth).map(e => e.dataset.a) }));
+      t(r.s <= 0, '1280x' + h + ' ' + nom + ' : la page défile de ' + r.s); t(r.pr.length <= 1, '1280x' + h + ' ' + nom + ' : boutons principaux ' + r.pr);
+      const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '1280x' + h + ' ' + nom + ' ' + JSON.stringify(o));
+    };
+    await p.evaluate(() => MNV.show('q')); await voir('questions');
+    await decrire(p, [['type', 'quai'], ['act', 'in'], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 2], ['crew', 2]]);
+    for (const e of [1, 2, 3]) { await tap(p, 'etape', e); await voir('étape ' + e); t(await p.locator(Q + '.mnvBarA').isVisible(), '1280x' + h + ' barre d’action ' + e); }
+    await tap(p, 'analyse', 'q'); await voir('propositions');
+    t(await p.locator(Q + '.mnvSplit .mnvCard').count() > 0 && await p.locator(Q + '.mnvStepC').count() === 1, 'large : situation à gauche, propositions à droite');
+    await p.click(Q + '.mnvCard >> nth=0'); await voir('fiche');
+    t(await p.locator(Q + '.mnvBarA [data-a=autre]').isVisible(), '1280x' + h + ' barre de la fiche');
+    for (const v of ['sc', 'boat', 'cat']) { await p.evaluate(v => MNV.show(v), v); await voir(v); }
+    t(!errs.length, 'large erreurs : ' + errs.join(' | '));
     await c.close(); }
 
   /* ordinateur : entrée dans la colonne de gauche, éditeur aux bonnes proportions et dans l'écran */
@@ -265,7 +326,12 @@ const search = () => {
     await p.evaluate(() => MNV.setBoat('helm', null));
     for (const v of ['q', 'sc', 'boat', 'cat']) {
       await p.evaluate(v => MNV.show(v), v);
-      const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, lang + ' 360 ' + v + ' ' + JSON.stringify(o));
+      if (v === 'boat') await ouvrir(p, 'b1', 'b2', 'b3', 'b4');
+      for (const e of v === 'q' ? [1, 2, 3] : [0]) {
+        if (e) await tap(p, 'etape', e);
+        const o = await overflow(p); t(o.doc <= 0 && !o.bad.length, lang + ' 360 ' + v + e + ' ' + JSON.stringify(o));
+        t(!(await small(p)).length, lang + ' 360 cibles ' + v + e + ' : ' + await small(p));
+      }
     }
     t(!errs.length, lang + ' erreurs : ' + errs.join(' | '));
     await c.close();
@@ -275,7 +341,7 @@ const search = () => {
     for (const lang of Object.keys(debut)) {
       const { c, p, errs } = await mk(b, lang, 360, 780);
       await p.evaluate(() => MNV.show('q'));
-      for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['vcl', 2], ['vdir', 'de_arriere'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+      await decrire(p, [['type', 'quai'], ['act', 'in'], ['vcl', 2], ['vdir', 'de_arriere'], ['ccl', 0], ['crew', 2]]);
       await p.evaluate(() => MNV.setBoat('mid', true));
       await tap(p, 'analyse', 'q');
       const x = (await p.locator(Q + '.mnvCard').allInnerTexts()).join('\n');
@@ -342,14 +408,14 @@ const search = () => {
     /* le bord suit la situation décrite, jusque dans la légende */
     for (const bord of ['babord', 'tribord']) {
       await p.evaluate(() => MNV.show('q'));
-      for (const [a, v] of [['type', 'quai'], ['act', 'in'], ['bord', bord], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]) await tap(p, a, v);
+      await decrire(p, [['type', 'quai'], ['act', 'in'], ['bord', bord], ['vcl', 1], ['vdir', 'ecarte'], ['ccl', 0], ['crew', 2]]);
       await p.evaluate(() => MNV.setBoat('mid', true)); await tap(p, 'analyse', 'q'); await p.click(Q + '.mnvCard >> nth=0');
       const l = await p.locator(Q + '.mnvLeg').innerText();
       t(l.toLowerCase().includes(bord === 'babord' ? 'bâbord' : 'tribord'), 'légende ' + bord + ' : ' + l);
     }
     let o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 manœuvre avec défenses ' + JSON.stringify(o));
     /* ce que l'utilisateur a à bord */
-    await p.evaluate(() => MNV.show('boat'));
+    await p.evaluate(() => MNV.show('boat')); await ouvrir(p, 'b1', 'b2', 'b3');
     await tap(p, 'boat', 'cmd:bi'); await tap(p, 'boat', 'fetr:false'); await tap(p, 'boat', 'boule:true'); await tap(p, 'boat', 'planche:false');
     await p.fill(Q + '[data-n=fcyl]', '0'); await p.locator(Q + '[data-n=fcyl]').dispatchEvent('change');
     o = await overflow(p); t(o.doc <= 0 && !o.bad.length, '360 fiche ' + JSON.stringify(o));
