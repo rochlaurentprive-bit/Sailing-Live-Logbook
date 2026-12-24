@@ -92,6 +92,32 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   a1 = await pp(); assert(a1.y > a0.y + 0.5 && a1.z > a0.z + 0.5); ok('vue de profil : panneau monté et avancé');
   await P.context().close();
 
+  console.log('Relief : repères et poignées');
+  P = await mk(demo, { vp: { width: 360, height: 780 } }); await open(P);
+  await P.evaluate(() => { PNX.UI.sel = PNX.data().panels[1].id; renderEnergy() }); await pause(600);
+  id = await P.evaluate(() => PNX.data().panels[1].id);
+  const tailles = () => P.evaluate(() => $$('#pnxSvg circle[fill=transparent],#pnxSvg rect[fill=transparent]').map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
+  for (const v of ['top', 'side']) {
+    await P.click(`[data-pv="${v}"]`); await pause(500); await P.locator('#pnxSvg').scrollIntoViewIfNeeded();
+    const sz2 = await tailles(); assert(sz2.length >= 5 && Math.min(...sz2) >= 43.9, sz2.join());
+    // la pastille du numéro n’est recouverte par aucun panneau, et se saisit comme le panneau
+    const libre = await P.evaluate(() => $$('#pnxSvg g[data-pan] > rect:not([fill=transparent])').map(r => { const b = r.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return e.closest('g') === r.parentNode }));
+    assert(libre.length === 2 && libre.every(Boolean), v + libre.join());
+    for (const sel of [`#pnxSvg [data-pan="${id}"] circle`, `#pnxSvg g[data-pan="${id}"] > rect:not([fill=transparent])`]) {
+      const fond = await P.evaluate(() => $('#pnxSvg > g').innerHTML.length), av = await pp(), c0 = await at(`#pnxSvg [data-pan="${id}"] circle`), de = await at(sel), echelle = await P.evaluate(() => { const B = PNX.boat(), v = $('#pnxSvg').dataset.v; return $('#pnxSvg').getScreenCTM().a * (v === 'top' ? Math.min(300 / (B.loa + 0.7), 300 / (B.beam + 2.4)) : 330 / (B.loa + 0.9)) });
+      await P.mouse.move(de[0], de[1]); await P.mouse.down(); await P.mouse.move(de[0] + 12, de[1] - 18, { steps: 4 }); await P.mouse.up(); await pause(500);
+      const ap2 = await pp(), c1 = await at(`#pnxSvg [data-pan="${id}"] circle`);
+      near(c1[0] - c0[0], 12, 1.5); near(c1[1] - c0[1], -18, 1.5);
+      if (v === 'top') { near(ap2.x - av.x, 12 / echelle, 0.02); near(ap2.z - av.z, 18 / echelle, 0.02) } else { near(ap2.z - av.z, 12 / echelle, 0.02); near(ap2.y - av.y, 18 / echelle, 0.02) }
+      assert(fond > 1000);
+    }
+    ok((v === 'top' ? 'dessus' : 'profil') + ' : pastilles non recouvertes, cibles ≥ 44 px à 360, le panneau suit exactement (par le panneau comme par son numéro)');
+  }
+  const rouge = await P.evaluate(async () => { document.documentElement.dataset.theme = 'red'; await new Promise(r => setTimeout(r, 300)); const bad = ($('#pnxSvg').innerHTML.match(/#[0-9a-f]{6}/gi) || []).filter(h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return h !== '#1A0B00' && h.toUpperCase() !== '#1A0B00' && (g > r * 0.6 + 8 || b > r * 0.6 + 8) }); document.documentElement.dataset.theme = 'day'; return [...new Set(bad)] });
+  assert.deepStrictEqual(rouge, []); ok('thème rouge : le dessin n’emploie que du rouge');
+  assert(!(await P.evaluate(() => /<filter|filter=/.test($('#pnxSvg').outerHTML)))); ok('aucun filtre SVG');
+  await P.context().close();
+
   console.log('Angle au choix');
   P = await mk({ ...demo, pnxDemo: { regs: {}, boat: {}, panels: [{ id: 'old1', n: 1, wc: 110, l: 1.08, w: 0.54, x: -1.34, y: 1.63, z: -3.46, az: 270, spot: 'ab', kind: 'orient', ta: 90, tb: 0, pos: 'b', tilt: 30, wire: 'par', reg: 'SmartSolar MPPT 75/15' },
     { id: 'old2', n: 2, wc: 110, l: 1.08, w: 0.54, x: 1.34, y: 1.63, z: -3.46, az: 90, spot: 'at', kind: 'orient', ta: 70, tb: 10, pos: 'a', tilt: 30, wire: 'par', reg: 'SmartSolar MPPT 75/15' }] } }, { vp: { width: 360, height: 780 } }); await open(P);

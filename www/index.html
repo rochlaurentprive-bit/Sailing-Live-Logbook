@@ -13315,48 +13315,152 @@ const PNX=(()=>{
     return['soleil rasant','var(--warn)'];
   }
   const ordre=list=>list.map((p,i)=>[p,i]).sort((a,b)=>(a[0].id===UI.sel)-(b[0].id===UI.sel));
-  function svgTop(c){
-    const{B,G}=S2(),M=mapTop(B),C=G.C,list=data().panels,sp=c?c.sp:null,hd=hdgUse();
-    const outline=[];for(let i=0;i<=30;i++){const u=i/30;outline.push([M.X(halfAt(B,u)),M.Y(zAt(B,u))])}for(let i=30;i>=0;i--){const u=i/30;outline.push([M.X(-halfAt(B,u)),M.Y(zAt(B,u))])}
-    const poly=(f,attr)=>`<polygon points="${pts(f.map(p=>[M.X(p[0]),M.Y(p[2])]))}" ${attr}/>`;
-    let h=`<rect width="${M.W}" height="${M.H}" rx="14" fill="#061523"/><polygon points="${pts(outline)}" fill="#DDE6EA" stroke="#8FA6B3" stroke-width="2"/>`;
-    h+=`<rect x="${M.X(-B.beam*0.27)}" y="${M.Y(C.z1)}" width="${B.beam*0.54*M.s}" height="${(C.z1-C.z0)*M.s}" rx="6" fill="#B58E5E"/>`;
-    h+=G.F.filter(f=>f.k==='cabin'&&!f.two&&f.n[1]===1).map(f=>poly(f.p,'fill="#C3D0D7" stroke="#8FA6B3"')).join('');
-    // ombres projetées sur le plan du pont
-    if(sp&&sp.el>2){const sv=sunVec(sp,hd),y0=deckY(B,0.3);let d='';
-      for(const t of G.tris){const a=t.a,b=[0,1,2].map(i=>a[i]+t.e1[i]),cc=[0,1,2].map(i=>a[i]+t.e2[i]);if(Math.max(a[1],b[1],cc[1])<y0+0.25)continue;
-        const q=[a,b,cc].map(p=>{const k=Math.max(0,p[1]-y0)/sv[1];return[M.X(p[0]-sv[0]*k),M.Y(p[2]-sv[2]*k)]});
-        if((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0)q.reverse();d+='M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z'}
-      h+=`<clipPath id="pnxDeck"><polygon points="${pts(outline)}"/></clipPath><path d="${d}" clip-path="url(#pnxDeck)" fill="#0A1D2E" opacity=".34"/>`}
-    if(B.bim&&!B.bimOpen)h+=`<rect x="${M.X(-C.bimW/2)}" y="${M.Y(C.bimZ-C.bimL/2)-4}" width="${C.bimW*M.s}" height="8" rx="4" fill="#14233F" stroke="#5B79B8"/>`;
-    if(B.bim&&B.bimOpen)h+=`<rect x="${M.X(-C.bimW/2)}" y="${M.Y(C.bimZ+C.bimL/2)}" width="${C.bimW*M.s}" height="${C.bimL*M.s}" rx="8" fill="#14233F" fill-opacity=".45" stroke="#5B79B8" stroke-dasharray="5 4"/>`;
-    h+=`<line x1="${M.X(0)}" y1="${M.Y(G.mz)}" x2="${M.X(G.bend[0])}" y2="${M.Y(G.bend[2])}" stroke="#3A4D59" stroke-width="${Math.max(4,0.24*M.s)}" stroke-linecap="round"/><circle cx="${M.X(0)}" cy="${M.Y(G.mz)}" r="6" fill="#1B2A33"/>`;
-    h+=ordre(list).map(([p,i])=>{const q=quad(p),co=[q.pt(0,0),q.pt(1,0),q.pt(1,1),q.pt(0,1)].map(v=>[M.X(v[0]),M.Y(v[2])]),mid=q.pt(.5,.5),cx=M.X(mid[0]),cy=M.Y(mid[2]),sel=UI.sel===p.id,
-        r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',hx=cx+Math.sin(p.az*RAD)*44,hy=cy-Math.cos(p.az*RAD)*44;
-      return`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="24" fill="transparent"/><polygon points="${pts(co)}" fill="#1E4E9A" stroke="${col}" stroke-width="${Math.abs(tiltOf(p))>55?(sel?10:8):sel?4:2.5}" stroke-linejoin="round"/><text x="${cx}" y="${cy+5}" text-anchor="middle" style="font:700 14px system-ui;fill:#fff;stroke:#0A1D2E;stroke-width:3px;paint-order:stroke">${p.n}</text></g>`
-       +(sel?`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#FFB35C" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="22" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="#FFB35C"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`:'')}).join('');
-    if(sp&&sp.el>0){const r=(sp.az-hd)*RAD,sx=180+Math.sin(r)*152,sy=170-Math.cos(r)*148;h+=`<line x1="${sx}" y1="${sy}" x2="${180+Math.sin(r)*112}" y2="${170-Math.cos(r)*108}" stroke="#FFB35C" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${sx}" cy="${sy}" r="12" fill="#FFB35C"/>`}
-    h+=`<text x="10" y="18" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Étrave en haut'))}</text><text x="10" y="330" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Bâbord'))}</text><text x="350" y="330" text-anchor="end" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Tribord'))}</text>`;
-    return`<svg id="pnxSvg" data-v="top" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr('Bateau vu de dessus avec les panneaux'))}">${h}</svg>`;
+  /* --- relief --- couleurs selon le thème (en rouge : seulement du rouge), et une seule lumière pour les deux vues : le soleil choisi, sinon une lumière fixe */
+  const theme=()=>document.documentElement.dataset.theme||'day';
+  function teinte(r,g,b){const t=theme();if(t==='red'){const l=0.3*r+0.59*g+0.11*b;r=l*0.9+6;g=l*0.2;b=l*0.15}else if(t==='night'){r*=0.74;g*=0.78;b*=0.86}
+    return'#'+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('')}
+  const K=h=>teinte(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));
+  function lumiere(c,hd){const v=c&&c.sp&&c.sp.el>3?sunVec(c.sp,hd):[0.45,0.8,-0.4],n=Math.hypot(...v)||1;return v.map(x=>x/n)}
+  const degrade=(id,stops,vec)=>`<linearGradient id="${id}" ${vec||'x1="0" y1="0" x2="0" y2="1"'}>${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${K(c)}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+  const chemin=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+  /* faces du bateau (les mêmes que pour les ombres et la vue en volume), en projection droite, éclairées une à une, de la plus loin à la plus proche.
+     axe : 1 = vu de dessus, 0 = vu de tribord. */
+  function facesVues(G,axe,pr,L,garde){
+    const out=[];
+    for(const f of G.F){if(!garde(f))continue;const p=f.p,e=[0,1,2].map(i=>p[2][i]-p[0][i]),g=[0,1,2].map(i=>p[3%p.length][i]-p[1][i]);
+      let n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];const l=Math.hypot(...n);if(l<1e-9)continue;n=n.map(v=>v/l);
+      if(f.n?n[0]*f.n[0]+n[1]*f.n[1]+n[2]*f.n[2]<0:n[axe]<0)n=n.map(v=>-v);
+      if(n[axe]<=0.02){if(!f.two)continue;n=n.map(v=>-v)}
+      const k=0.56+0.5*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]),col=teinte(...MAT[f.k].map(v=>v*k));
+      out.push([p.reduce((a,v)=>a+v[axe],0)/p.length+(f.k==='glass'?0.02:0),`<path d="${chemin(p.map(pr))}" fill="${col}" stroke="${col}" stroke-width=".6" stroke-linejoin="round"/>`]);
+    }
+    return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
   }
-  function svgSide(c){
-    const{B,G}=S2(),M=mapSide(B),C=G.C,list=data().panels;
-    const line=(a,b,col,w,extra)=>`<line x1="${M.Z(a[2])}" y1="${M.Y(a[1])}" x2="${M.Z(b[2])}" y2="${M.Y(b[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra||''}/>`;
-    const hull=[];for(let i=0;i<=20;i++){const u=i/20;hull.push([M.Z(zAt(B,u)),M.Y(deckY(B,u))])}hull.push([M.Z(zAt(B,0.9)),M.Y(0)],[M.Z(zAt(B,0.02)),M.Y(0)]);
-    let h=`<rect width="${M.W}" height="${M.H}" rx="14" fill="#061523"/><rect y="${M.Y(0)}" width="${M.W}" height="${M.H-M.Y(0)}" fill="#0E3A5E"/><polygon points="${pts(hull)}" fill="#E9EEF0" stroke="#8FA6B3" stroke-width="1.5"/>`;
-    h+=G.F.filter(f=>f.k==='cabin'&&!f.two&&f.n[0]===1).map(f=>`<polygon points="${pts(f.p.map(p=>[M.Z(p[2]),M.Y(p[1])]))}" fill="#C3D0D7"/>`).join('');
-    h+=G.lines.filter(l=>(l.k==='rig'||l.a[0]>0)).map(l=>line(l.a,l.b,l.k==='rig'?'#6F8CA0':'#C9D5DB',1)).join('');
-    h+=line([0,G.ry-0.1,G.mz],[0,G.top,G.mz],'#D5DEE3',4)+line([0,G.by,G.mz],[0,G.by,G.bend[2]],'#D5DEE3',4)+line([0,G.by+0.15,G.mz-0.15],[0,G.by+0.12,G.bend[2]+0.1],'#2A4374',Math.max(5,0.3*M.s));
-    if(B.hood&&!B.hoodUp)h+=`<ellipse cx="${M.Z(C.z1-0.45)}" cy="${M.Y(G.ry+0.06)}" rx="7" ry="3.5" fill="#2A4374"/>`;
-    if(B.hood&&B.hoodUp)h+=`<path d="M${M.Z(C.z1-0.5)} ${M.Y(G.ry)}Q${M.Z(C.z1-0.1)} ${M.Y(G.ry+0.6)} ${M.Z(C.z1+0.45)} ${M.Y(G.ry)}Z" fill="#2A4374"/>`;
-    if(B.bim&&!B.bimOpen)h+=line([0,C.bimY-0.2,C.bimZ-C.bimL/2],[0,C.y,C.bimZ-0.1],'#C9D5DB',2)+`<circle cx="${M.Z(C.bimZ-C.bimL/2)}" cy="${M.Y(C.bimY-0.2)}" r="6" fill="#2A4374" stroke="#5B79B8"/>`;
-    if(B.bim&&B.bimOpen)h+=line([0,C.bimY-0.08,C.bimZ-C.bimL/2],[0,C.bimY-0.08,C.bimZ+C.bimL/2],'#4563A0',7);
-    h+=ordre(list).map(([p,i])=>{const q=quad(p),co=[q.pt(0,0),q.pt(1,0),q.pt(1,1),q.pt(0,1)].map(v=>[M.Z(v[2]),M.Y(v[1])]),mid=q.pt(.5,.5),cx=M.Z(mid[2]),cy=M.Y(mid[1]),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',
-        a=SENS*tiltOf(p)*RAD,hx=cx+Math.cos(a)*44,hy=cy+Math.sin(a)*44;
-      return`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="24" fill="transparent"/><polygon points="${pts(co)}" fill="#1E4E9A" fill-opacity="${p.x<-0.1?.55:.95}" stroke="${col}" stroke-width="${sel?4:2.5}" stroke-linejoin="round" ${p.x<-0.1?'stroke-dasharray="6 4"':''}/><text x="${cx+(p.x<-0.1?-10:p.x>0.1?10:0)}" y="${cy+5}" text-anchor="middle" style="font:700 14px system-ui;fill:#fff;stroke:#0A1D2E;stroke-width:3px;paint-order:stroke">${p.n}</text></g>`
-       +(sel&&p.kind!=='flat'?`<g data-tilt="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#FFB35C" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="22" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="#FFB35C"/><text x="${hx}" y="${hy-15}" text-anchor="middle" style="font:700 12px system-ui;fill:#FFB35C">${Math.round(Math.abs(tiltOf(p)))}°</text></g>`:'')}).join('');
-    h+=`<text x="10" y="18" style="font:600 12px system-ui;fill:#A9C2D4">${esc(tr('Vu de tribord, étrave à droite'))}</text><text x="10" y="332" style="font:600 11px system-ui;fill:#A9C2D4">${esc(tr('En pointillés : panneau côté bâbord'))}</text>`;
-    return`<svg id="pnxSvg" data-v="side" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr('Bateau vu de profil avec les panneaux'))}">${h}</svg>`;
+  /* un panneau : son épaisseur, sa face active (cellules) quand on la voit, son dos sinon */
+  function panneau2D(p,pr,axe,etat,sel,extra){
+    const q=quad(p),c=[[0,0],[1,0],[1,1],[0,1]].map(([s,t])=>q.pt(s,t)),front=c.map(pr),back=c.map(v=>pr(v.map((x,i)=>x-q.n[i]*0.07))),actif=q.n[axe]>-0.02;
+    let h=`<path d="${chemin(back)}" fill="${K('#6D7C88')}" stroke="${K('#2B3A46')}" stroke-width="1"/>`;
+    for(let i=0;i<4;i++)h+=`<path d="${chemin([front[i],front[(i+1)%4],back[(i+1)%4],back[i]])}" fill="${K(i%2?'#A9B8C3':'#D3DEE5')}"/>`;
+    const fin=Math.abs(tiltOf(p))>55&&axe===1;
+    h+=`<polygon points="${pts(front)}" fill="${actif?'url(#pnxCell)':K('#8796A2')}" stroke="${etat}" stroke-width="${fin?(sel?8:6):sel?3.5:2.5}" stroke-linejoin="round" ${extra||''}/>`;
+    if(actif&&!fin){let d='';const l=(a,b)=>{const u=pr(a),v=pr(b);d+='M'+u[0].toFixed(1)+' '+u[1].toFixed(1)+'L'+v[0].toFixed(1)+' '+v[1].toFixed(1)};
+      for(let i=1;i<6;i++)l(q.pt(i/6,0.06),q.pt(i/6,0.94));for(let j=1;j<3;j++)l(q.pt(0.04,j/3),q.pt(0.96,j/3));
+      h+=`<path d="${d}" fill="none" stroke="${K('#8FC4F0')}" stroke-width=".8" opacity=".8" pointer-events="none"/>`}
+    return h;
+  }
+  /* numéros : des pastilles à côté des panneaux, reliées par un trait, posées après tous les panneaux (jamais recouvertes) et saisissables comme eux */
+  function pastilles(liste){
+    const mis=[];let h='';
+    for(const b of liste){if(!b)continue;let[x,y]=b.at;const w=b.ang==null?24:56;x=clamp(x,w/2+3,357-w/2);y=clamp(y,30,312);
+      for(let k=0;k<8&&mis.some(m=>Math.abs(m[0]-x)<(m[2]+w)/2+3&&Math.abs(m[1]-y)<25);k++)y+=y>170?-26:26;
+      mis.push([x,y,w]);
+      h+=`<g data-pan="${b.id}" class="pnx-g"><line x1="${b.c[0]}" y1="${b.c[1]}" x2="${x}" y2="${y}" stroke="${K('#FFFFFF')}" stroke-width="1" opacity=".75" pointer-events="none"/><rect x="${x-Math.max(52,w)/2}" y="${y-26}" width="${Math.max(52,w)}" height="52" fill="transparent"/>
+        <rect x="${x-w/2}" y="${y-12}" width="${w}" height="24" rx="12" fill="${K('#06151F')}" stroke="${b.col}" stroke-width="${b.sel?3:1.8}"/><text x="${b.ang==null?x:x-17}" y="${y+5}" text-anchor="middle" style="font:800 14px system-ui;fill:${K('#FFFFFF')}">${b.n}</text>${b.ang==null?'':`<text x="${x+9}" y="${y+4}" text-anchor="middle" style="font:600 11px system-ui;fill:${K('#BFD4E4')}">${b.ang}°</text>`}</g>`}
+    return h;
+  }
+  const texte=(x,y,t,al,taille)=>`<text x="${x}" y="${y}"${al?` text-anchor="${al}"`:''} style="font:600 ${taille||12}px system-ui;fill:${K('#C2D8E8')}">${esc(tr(t))}</text>`;
+  const houle=(y0,pas,n)=>{let h='';for(let i=0;i<n;i++)h+=`<path d="M0 ${y0+i*pas}q22.5 ${(i%2?1:-1)*(3+i%3)} 45 0${'t45 0'.repeat(7)}" fill="none" stroke="${K('#8CC4EA')}" stroke-width="1.2" opacity="${(0.07+0.025*(i%3)).toFixed(3)}"/>`;return h};
+
+  /* la partie fixe : eau et bateau (refaite seulement quand le bateau, la lumière ou le thème changent) */
+  function fondTop(B,G,M,L){
+    const C=G.C,P=v=>[M.X(v[0]),M.Y(v[2])],bord=k=>{const o=[];for(let i=0;i<=30;i++){const u=i/30;o.push([M.X(halfAt(B,u)*k),M.Y(zAt(B,u)*(k<1?0.985:1))])}for(let i=30;i>=0;i--){const u=i/30;o.push([M.X(-halfAt(B,u)*k),M.Y(zAt(B,u)*(k<1?0.985:1))])}return o},
+      outline=bord(1),lx=L[0],lz=L[2],dx=-lx*9,dy=lz*9,sens=lx>=0?'x1="1" y1="0" x2="0" y2="0"':'x1="0" y1="0" x2="1" y2="0"',cw=B.beam*LARG;
+    let h=`<defs>${degrade('pnxSea',[[0,'#0B2C48'],[0.55,'#0A2238'],[1,'#051422']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxPont',[[0,'#F4F6F4'],[0.45,'#DDE3E2'],[1,'#A9B7BD']],sens)}${degrade('pnxTeck',[[0,'#6E5131'],[0.35,'#A97F50'],[1,'#C79C6A']])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}</defs>`;
+    h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSea)"/>${houle(34,46,7)}`;
+    h+=`<path d="${chemin(outline)}" transform="translate(${(dx*1.8).toFixed(1)} ${(dy*1.8).toFixed(1)})" fill="${K('#DDE6EA')}" opacity=".08"/><path d="${chemin(outline)}" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})" fill="#000" opacity=".38"/>`;
+    /* coque (liston), puis le pont en retrait */
+    h+=`<path d="${chemin(outline)}" fill="${K('#7E94A2')}" stroke="${K('#EAF1F4')}" stroke-width="1.2"/><path d="${chemin(bord(0.955))}" fill="url(#pnxPont)"/><path d="${chemin(bord(0.9))}" fill="none" stroke="${K('#7F929D')}" stroke-width=".8" opacity=".8"/>`;
+    /* cockpit en creux : fond en teck, hiloires en relief */
+    const x0=M.X(-cw),x1=M.X(cw),y0=M.Y(C.z1),y1=M.Y(C.z0),ep=Math.max(4,0.16*M.s);
+    h+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="6" fill="url(#pnxTeck)" stroke="${K('#4A3826')}" stroke-width="1.5"/>`;
+    for(let i=1;i<6;i++){const x=x0+(x1-x0)*i/6;h+=`<line x1="${x}" y1="${y0+4}" x2="${x+0.6}" y2="${y1-4}" stroke="${K('#5C452C')}" stroke-width=".8" opacity=".6"/>`}
+    for(const s of[1,-1]){const x=s>0?x1:x0-ep,clair=s*lx<=0;h+=`<rect x="${x}" y="${y0-2}" width="${ep}" height="${y1-y0+2}" rx="${ep/2}" fill="${K(clair?'#F7F9F8':'#B4C1C7')}"/><rect x="${s>0?x-2:x+ep}" y="${y0}" width="2" height="${y1-y0}" fill="#000" opacity="${clair?.12:.3}"/>`}
+    h+=`<circle cx="${M.X(0)}" cy="${M.Y(C.z0+(C.z1-C.z0)*0.3)}" r="${(cw*0.55*M.s).toFixed(1)}" fill="none" stroke="${K('#DCE6EC')}" stroke-width="2"/>`;
+    /* ombres du rouf, des toiles et du gréement : celles que donne le soleil */
+    if(L[1]>0.05){const y=deckY(B,0.3);let d='';
+      for(const t of G.tris){const a=t.a,b=[0,1,2].map(i=>a[i]+t.e1[i]),c=[0,1,2].map(i=>a[i]+t.e2[i]);if(Math.max(a[1],b[1],c[1])<y+0.25)continue;
+        const q=[a,b,c].map(p=>{const k=Math.max(0,p[1]-y)/Math.max(L[1],0.25);return[M.X(p[0]-L[0]*k),M.Y(p[2]-L[2]*k)]});
+        if((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0)q.reverse();d+=chemin(q)}
+      h+=`<clipPath id="pnxDeck"><path d="${chemin(outline)}"/></clipPath><path d="${d}" clip-path="url(#pnxDeck)" fill="${K('#0A1D2E')}" opacity=".3"/>`}
+    /* rouf, hublots, capote, bimini, bôme et mât : mêmes faces que la vue en volume */
+    h+=facesVues(G,1,P,L,f=>f.k==='cabin'&&!f.two||f.k==='glass');
+    h+=G.lines.filter(l=>l.k==='inox').map(l=>{const a=P(l.a),b=P(l.b);return Math.hypot(b[0]-a[0],b[1]-a[1])<1?`<circle cx="${a[0]}" cy="${a[1]}" r="2" fill="${K('#F4F9FB')}"/>`:`<line x1="${a[0]+1.5}" y1="${a[1]+1.5}" x2="${b[0]+1.5}" y2="${b[1]+1.5}" stroke="#000" stroke-width="1.6" opacity=".25"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#D5E1E8')}" stroke-width="1.2" stroke-linecap="round"/>`}).join('');
+    const capote=f=>f.k==='toile'&&f.two&&f.p[0][2]>C.z1-0.7,bim=f=>f.k==='toile'&&f.two&&f.p[0][2]<=C.z1-0.7;
+    if(B.hood)h+=facesVues(G,1,P,L,capote);
+    if(B.bim){const toile=facesVues(G,1,P,L,bim),r=(dx_,dy_,extra)=>`<rect x="${M.X(-C.bimW/2)+dx_}" y="${M.Y(C.bimZ+C.bimL/2)+dy_}" width="${C.bimW*M.s}" height="${C.bimL*M.s}" rx="8" ${extra}/>`;
+      /* le bimini couvre le cockpit et les panneaux se règlent sous ou à côté : toile translucide pour garder le cockpit lisible */
+      h+=B.bimOpen?r(-lx*7,lz*7,'fill="#000" opacity=".2"')+`<g opacity=".55">${toile}</g>`+r(0,0,`fill="none" stroke="${K('#8FABE0')}" stroke-width="1.8"`):toile}
+    h+=facesVues(G,1,P,L,f=>f.k==='mat'||f.k==='toile'&&!f.two);
+    h+=G.lines.filter(l=>l.k==='rig').map(l=>{const a=P(l.a),b=P(l.b);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#B9CCD9')}" stroke-width=".8" opacity=".7"/>`}).join('');
+    h+=`<circle cx="${M.X(0)}" cy="${M.Y(G.mz)}" r="5.5" fill="${K('#8E9DA8')}" stroke="${K('#1B2A33')}" stroke-width="1.5"/><circle cx="${M.X(0)+lx*1.8}" cy="${M.Y(G.mz)-lz*1.8}" r="2.2" fill="${K('#F4F8FA')}"/>`;
+    return h;
+  }
+  function fondSide(B,G,M,L){
+    const C=G.C,P=v=>[M.Z(v[2]),M.Y(v[1])],w=M.Y(0),
+      hull=[];for(let i=0;i<=24;i++){const u=i/24;hull.push([M.Z(zAt(B,u)),M.Y(deckY(B,u))])}hull.push([M.Z(zAt(B,0.9)),w],[M.Z(zAt(B,0.02)),w]);
+    let h=`<defs>${degrade('pnxSky',[[0,'#04101D'],[1,'#133452']])}${degrade('pnxSea',[[0,'#17547C'],[0.3,'#0D3557'],[1,'#061A2D']])}${degrade('pnxGalbe',[[0,'#FFFFFF',0.3],[0.35,'#FFFFFF',0],[1,'#0A1D2E',0.45]])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxToile',[[0,'#5576B8'],[1,'#1B2D55']])}</defs>`;
+    h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSky)"/><rect y="${w}" width="${M.W}" height="${M.H-w}" fill="url(#pnxSea)"/>`;
+    /* reflet de la coque et du mât */
+    h+=`<path d="${chemin(hull.map(p=>[p[0]+(w-p[1])*0.08,w+(w-p[1])*0.55]))}" fill="${K('#C8DAE6')}" opacity=".16"/><path d="M${M.Z(G.mz)} ${w+22}q3 8 -1 16t1 18" fill="none" stroke="${K('#C8DAE6')}" stroke-width="2.5" opacity=".14"/>`;
+    const fil=(l,op)=>{const a=P(l.a),b=P(l.b);return l.k==='rig'?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#8AA5B9')}" stroke-width="1" opacity="${op}"/>`:`<line x1="${a[0]+.8}" y1="${a[1]+.8}" x2="${b[0]+.8}" y2="${b[1]+.8}" stroke="${K('#31485A')}" stroke-width="2" opacity="${op}"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#E3EDF2')}" stroke-width="1" opacity="${op}" stroke-linecap="round"/>`};
+    /* filières du côté opposé, derrière ; mât et bôme en volume, voile ferlée */
+    h+=G.lines.filter(l=>l.k==='inox'&&l.a[0]<0&&l.b[0]<0).map(l=>fil(l,0.35)).join('');
+    h+=facesVues(G,0,P,L,f=>f.k==='mat'||f.k==='toile'&&!f.two);
+    h+=G.lines.filter(l=>l.k==='rig').map(l=>fil(l,0.85)).join('');
+    /* coque : galbe (chaque bordé éclairé), liston, ligne de flottaison */
+    h+=facesVues(G,0,P,L,f=>f.k==='hull'||f.k==='stripe');
+    h+=`<path d="${chemin(hull)}" fill="url(#pnxGalbe)" stroke="${K('#9DB3C0')}" stroke-width="1"/>`;
+    h+=`<polyline points="${pts(hull.slice(0,25))}" fill="none" stroke="${K('#A77B4B')}" stroke-width="2.5"/>`;
+    h+=`<path d="M${M.Z(zAt(B,0.015))} ${w-2.5}Q${M.Z(0)} ${w-1.5} ${M.Z(zAt(B,0.91))} ${w-3}L${M.Z(zAt(B,0.9))} ${w+1}Q${M.Z(0)} ${w+2.5} ${M.Z(zAt(B,0.02))} ${w+1}Z" fill="${K('#8E3B33')}"/>`;
+    h+=houle(w+9,13,4);
+    /* rouf et ses hublots, posés sur le pont */
+    h+=facesVues(G,0,P,L,f=>(f.k==='cabin'&&!f.two||f.k==='glass')&&f.p.some(v=>v[1]>=deckY(B,uAt(B,v[2]))-0.05));
+    const zr=C.z1,zr1=zAt(B,0.7);h+=`<path d="M${M.Z(zr)} ${M.Y(G.ry)}Q${M.Z((zr+zr1)/2)} ${M.Y(G.ry)-2} ${M.Z(zr1-0.4)} ${M.Y(deckY(B,0.45)+0.34)}" fill="none" stroke="${K('#FFFFFF')}" stroke-width="1.5" opacity=".8"/>`;
+    /* capote et bimini : de l'épaisseur, des arceaux */
+    if(B.hood&&!B.hoodUp)h+=`<ellipse cx="${M.Z(C.z1-0.45)}" cy="${M.Y(G.ry+0.06)}" rx="7" ry="3.5" fill="url(#pnxToile)"/>`;
+    if(B.hood&&B.hoodUp)h+=`<path d="M${M.Z(C.z1-0.5)} ${M.Y(G.ry)}Q${M.Z(C.z1-0.3)} ${M.Y(G.ry+0.55)} ${M.Z(C.z1+0.05)} ${M.Y(G.ry+0.4)}Q${M.Z(C.z1+0.35)} ${M.Y(G.ry+0.25)} ${M.Z(C.z1+0.45)} ${M.Y(G.ry)}Z" fill="url(#pnxToile)" stroke="${K('#7C97CC')}" stroke-width="1"/>`;
+    h+=G.lines.filter(l=>l.k==='inox'&&l.a[0]>0).map(l=>fil(l,1)).join('');
+    if(B.bim&&!B.bimOpen)h+=`<circle cx="${M.Z(C.bimZ-C.bimL/2)}" cy="${M.Y(C.bimY-0.2)}" r="6" fill="url(#pnxToile)" stroke="${K('#7C97CC')}"/>`;
+    if(B.bim&&B.bimOpen){const a=M.Z(C.bimZ-C.bimL/2),b=M.Z(C.bimZ+C.bimL/2),y=M.Y(C.bimY);
+      h+=`<path d="M${a} ${y+3}Q${(a+b)/2} ${y-6} ${b} ${y+3}L${b} ${y+7}Q${(a+b)/2} ${y+1} ${a} ${y+7}Z" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width="1"/>`}
+    return h;
+  }
+  /* ce qui bouge : ombres et panneaux, numéros, poignées, soleil, légendes */
+  function dessusTop(c,L){
+    const{B}=S2(),M=mapTop(B),list=data().panels,hd=hdgUse(),P=v=>[M.X(v[0]),M.Y(v[2])],yp=deckY(B,0.3),sp=c?c.sp:null;
+    let h='',pan='',poignees='';const badges=[];
+    for(const[p,i]of ordre(list)){const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',a=p.az*RAD;
+      if(sp&&sp.el>3&&!(r&&r.plie))h+=`<path d="${chemin([[0,0],[1,0],[1,1],[0,1]].map(([s,t])=>{const v=q.pt(s,t),k=Math.max(0,v[1]-yp)/Math.max(L[1],0.25);return P([v[0]-L[0]*k,yp,v[2]-L[2]*k])}))}" fill="#000" opacity=".3" pointer-events="none"/>`;
+      let port='';if(p.spot==='por')for(const s of[-0.4,0.4]){const[x2,y2]=P([p.x+s,0,zAt(B,0.03)]);port+=`<line x1="${M.X(p.x+s)}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`}
+      pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}${panneau2D(p,P,1,col,sel)}</g>`;
+      /* la pastille part à 45° de la direction du panneau, du côté qui ne gêne pas la poignée */
+      const b=a+(Math.sin(a)>0?-45:45)*RAD;badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx+Math.sin(b)*40,cy-Math.cos(b)*40],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
+      if(sel){const hx=cx+Math.sin(a)*46,hy=cy-Math.cos(a)*46;poignees=`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`}}
+    h+=pan+pastilles(badges)+poignees;
+    if(sp&&sp.el>0){const r=(sp.az-hd)*RAD,sx=180+Math.sin(r)*152,sy=170-Math.cos(r)*148;h+=`<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${180+Math.sin(r)*112}" y2="${170-Math.cos(r)*108}" stroke="${K('#FFB35C')}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${sx}" cy="${sy}" r="17" fill="${K('#FFB35C')}" opacity=".25"/><circle cx="${sx}" cy="${sy}" r="11" fill="${K('#FFC978')}"/></g>`}
+    return h+texte(10,18,'Étrave en haut')+texte(10,330,'Bâbord')+texte(350,330,'Tribord','end');
+  }
+  function dessusSide(c){
+    const{B}=S2(),M=mapSide(B),list=data().panels,P=v=>[M.Z(v[2]),M.Y(v[1])];
+    let pan='',poignees='';const badges=[];
+    for(const[p,i]of ordre(list)){const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',loin=p.x<-0.1;
+      let port='';if(p.spot==='por')for(const s of[-0.25,0.25])port+=`<line x1="${M.Z(p.z+s)}" y1="${cy}" x2="${M.Z(p.z+s*0.6)}" y2="${M.Y(deckY(B,0.02))}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`;
+      pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}<g opacity="${loin?.65:1}">${panneau2D(p,P,0,col,sel,loin?'stroke-dasharray="6 4"':'')}</g></g>`;
+      /* à gauche du panneau : la poignée d'inclinaison occupe toujours la droite */
+      badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx-44,cy+(loin?26:-30)],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
+      if(sel&&p.kind!=='flat'){const a=SENS*tiltOf(p)*RAD,hx=cx+Math.cos(a)*46,hy=cy+Math.sin(a)*46;
+        poignees=`<g data-tilt="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><text x="${hx+17}" y="${hy+4}" style="font:700 12px system-ui;fill:${K('#FFB35C')};stroke:${K('#04101D')};stroke-width:3px;paint-order:stroke">${Math.round(Math.abs(tiltOf(p)))}°</text></g>`}}
+    return pan+pastilles(badges)+poignees+texte(10,18,'Vu de tribord, étrave à droite')+texte(10,332,'En pointillés : panneau côté bâbord',null,11);
+  }
+  /* dessine la vue demandée ; pendant un glissement, seule la partie mobile est refaite */
+  const fonds={};
+  function dessine2D(stage,c){
+    const{B,G}=S2(),top=UI.view==='top',M=top?mapTop(B):mapSide(B),L=lumiere(c,hdgUse()),v=top?'top':'side',
+      key=[v,theme(),L.map(x=>Math.round(x*16)).join(),B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join('|');
+    if(!fonds[v]||fonds[v].k!==key)fonds[v]={k:key,h:(top?fondTop:fondSide)(B,G,M,L)};
+    let svg=stage.querySelector('#pnxSvg');
+    if(!svg||svg.dataset.k!==key){stage.innerHTML=`<svg id="pnxSvg" data-v="${v}" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr(top?'Bateau vu de dessus avec les panneaux':'Bateau vu de profil avec les panneaux'))}"><g>${fonds[v].h}</g><g id="pnxDyn"></g></svg>`;svg=stage.querySelector('#pnxSvg');svg.dataset.k=key}
+    svg.querySelector('#pnxDyn').innerHTML=top?dessusTop(c,L):dessusSide(c);
   }
 
   /* ================== vue en volume (canevas, projection maison) ================== */
@@ -13521,7 +13625,7 @@ const PNX=(()=>{
     if(!P){if(!$('#pnxLat'))root.querySelector('#pnxAdv').innerHTML=posForm();$('#pnxStage').innerHTML='';return}
     const list=data().panels,t=timeUse(),c=calc(t,null,hdgUse()),eff=effUse(),st=$('#pnxStage');
     if(UI.view==='3d'){let cv=$('#pnxCv');if(!cv){st.innerHTML=`<canvas id="pnxCv" role="img" aria-label="Vue en volume : bateau, panneaux, soleil et ombres"></canvas>`;cv=$('#pnxCv');bind3(cv)}draw3(cv)}
-    else st.innerHTML=UI.view==='top'?svgTop(c):svgSide(c);
+    else dessine2D(st,c);
     if(part==='view')return;
     if(part==='angle'){tiles(list,c,eff);return}
     const meas=measured(),live=UI.hour==null&&UI.hdg==null,cnow=live?c:calc(NOW(),null,hdgLive()??hdgUse()),sumE=cnow.each.reduce((a,x)=>a+x.w,0);
@@ -13707,6 +13811,8 @@ const PNX=(()=>{
       if(side){p.z=Math.round((p.z+k[0]*0.1)*100)/100;p.y=Math.round((p.y+k[1]*0.1)*100)/100}else{p.x=Math.round((p.x+k[0]*0.1)*100)/100;p.z=Math.round((p.z+k[1]*0.1)*100)/100}p.spot='libre';save();upd('view');const n=$(`#pnxSvg [data-pan="${p.id}"]`);if(n)n.focus()});
     const cv=$('#pnxStage');if(cv){$('#pnxCtl').innerHTML=ctl();upd();refreshHist()}
   }
+  /* changement de thème : le dessin suit */
+  new MutationObserver(()=>{if(visible()&&UI.view!=='3d')upd('view')}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   /* mesures vivantes : toutes les 5 s, sans toucher aux commandes */
   setInterval(()=>{try{if(document.hidden||drag||UI.play||!visible())return;const a=document.activeElement;if(a&&a.closest&&a.closest('#pnxCtl,.pnx-f'))return;
     if(UI.hour==null){const s=$('#pnxHour'),l=$('#pnxHL');if(s){s.value=Math.round(hourNow()*4)/4;l.textContent=hm(hourNow())}}
