@@ -13977,8 +13977,8 @@ const PNX=(()=>{
   const fonds={};
   function dessine2D(stage,c){
     if(UI.view==='arr'){let svg=stage.querySelector('#pnxSvg[data-v=arr]');if(!svg){stage.innerHTML=`<svg id="pnxSvg" data-v="arr" viewBox="0 0 360 220" role="group" aria-label="${esc(tr('Bateau vu de l’arrière avec les panneaux'))}"><g id="pnxDyn"></g></svg>`;svg=stage.firstChild}
-      const r=svg.getBoundingClientRect(),ar=r.width>0&&r.height>0?r.width/r.height:360/220,w=Math.round(Math.max(360,220*ar)),h=Math.round(Math.max(220,360/ar)),box=[Math.round((360-w)/2),Math.round((220-h)*0.6),w,h];
-      svg.setAttribute('viewBox',box.join(' '));svg.querySelector('#pnxDyn').innerHTML=dessusArr(c,box);cibles(svg);return}
+      if(!svg.dataset.box||!drag){const r=svg.getBoundingClientRect(),ar=r.width>0&&r.height>0?r.width/r.height:360/220,w=Math.round(Math.max(360,220*ar)),h=Math.round(Math.max(220,360/ar));svg.dataset.box=[Math.round((360-w)/2),Math.round((220-h)*0.6),w,h].join(' ');svg.setAttribute('viewBox',svg.dataset.box)}
+      const box=svg.dataset.box.split(' ').map(Number);svg.querySelector('#pnxDyn').innerHTML=dessusArr(c,box);cibles(svg);return}
     const{B,G}=S2(),top=UI.view==='top',M=top?mapTop(B):mapSide(B),L=lumiere(c,hdgUse()),v=top?'top':'side',
       key=[v,top?0:sens2(),theme(),L.map(x=>Math.round(x*16)).join(),B.tw,B.boomL,B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join('|');
     if(!fonds[v]||fonds[v].k!==key){const d=sens2();fonds[v]={k:key,h:top?fondTop(B,G,M,L):d>0?fondSide(B,G,M,L,1):`<g transform="translate(360 0) scale(-1 1)">${fondSide(B,G,mapSide(B,1),[-L[0],L[1],L[2]],-1)}</g>`}}
@@ -14496,7 +14496,7 @@ const PNX=(()=>{
     }else if(drag.mode==='dim'){const v=drag.av.v,t=glisseT(drag.h,drag.A,drag.W,dx,dy);redim(p,v,v.l+t.a,v.w+t.b,t.as,t.at)
     }else if(drag.mode==='rot'){p.az=(Math.round(Math.atan2(q[0]-drag.c[0],drag.c[1]-q[1])/RAD/5)*5+360)%360}
     else{const g=Math.atan2(q[1]-drag.c[1],Math.max(0,(M.d||1)*(q[0]-drag.c[0])))/RAD;if(p.kind==='fixed')p.tilt=Math.round(clamp(g,0,90)/5)*5;else setAngle(p,SENS*g)}
-    upd('view');if(drag.mode==='tilt')upd('angle');
+    upd(drag.mode==='tilt'?'angle':'view');   // « angle » redessine aussi : une seule passe par mouvement
   }
   function onUp(e){
     if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
