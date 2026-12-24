@@ -426,6 +426,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   assert.strictEqual(await P.evaluate(() => document.querySelectorAll('#pnxSvg [data-tilt]').length), 1); await P.click('[data-pv="side"]'); await pause(400);
   assert.strictEqual(await P.evaluate(() => [...document.querySelectorAll('#pnxSvg [data-tilt]')].map(g => g.dataset.tilt).join()), ids2[0]); ok('panneau tourné vers l’arrière : pas de poignée vue de l’arrière, poignée en profil');
 
+  await P.focus('[data-pv="top"]'); await P.keyboard.press('Enter'); await pause(500); assert.strictEqual(await P.evaluate(() => document.activeElement.dataset.pv), 'top'); await P.focus('[data-abri="bim:replie"]'); await P.keyboard.press('Space'); await pause(500); assert.strictEqual(await P.evaluate(() => document.activeElement.dataset.abri), 'bim:replie'); ok('clavier : vue et bimini au clavier, le focus reste sur la commande');
   console.log('Heure et cap sur une ligne');
   assert(await P.evaluate(() => $('#pnxCtl').hidden)); assert(/Maintenant · cap mesuré \d+°/.test(await P.locator('#pnxHeure').innerText()));
   await P.click('[data-pnx=sim]'); await pause(300); assert(await P.locator('#pnxHour').isVisible() && await P.locator('#pnxHdg').isVisible()); assert(await P.locator('#pnxCtl [data-pnx=now]').isDisabled());

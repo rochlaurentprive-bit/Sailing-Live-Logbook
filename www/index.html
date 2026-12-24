@@ -887,6 +887,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox .pnx-angw{font-size:11.5px;line-height:1.25;text-align:right}
 #enBox .pnx-seg.pnx-mini{margin:0;width:auto}
 #enBox .pnx-l2 .pnx-mini{flex:none}
+#enBox .pnx-l2 .pnx-seg.pnx-mini button{flex:0 0 auto}
 #enBox .pnx-seg.pnx-mini button{font-size:12.5px;padding:2px 8px;min-width:52px;white-space:nowrap}
 #enBox .pnx-ecran summary{gap:8px}
 #enBox .pnx-sec>summary>span{display:flex;flex-direction:column;min-width:0}
@@ -904,6 +905,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox #pnxCtl[hidden]{display:none}
 #enBox .pnx-lig{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:44px}
 #enBox .pnx-sl .spb:disabled{opacity:.45}
+#enBox .pnx-sl .spb{min-width:56px}
+#enBox .pnx-abri .pnx-lig>span{flex:none;min-width:52px}
+#enBox .pnx-abri .pnx-lig .pnx-seg.pnx-mini{flex:1 1 0!important;min-width:0}
+#enBox .pnx-abri .pnx-seg.pnx-mini button{min-width:0;padding:2px;font-size:12px;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
 #enBox .pnx-ang{flex:none;display:flex;align-items:center;gap:2px}
 #enBox .pnx-ang button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 22px system-ui}
 #enBox .pnx-ang output{min-width:44px;text-align:center;font:700 17px var(--num,system-ui)}
@@ -924,8 +929,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 #enBox .pnx-f label{font-size:13px;line-height:1.25}
 #enBox .pnx-f .pnx-lig>span{flex:1 1 0;min-width:0}
 #enBox .pnx-f .pnx-lig>input,#enBox .pnx-f .pnx-lig>select{flex:none;width:96px;min-height:44px;margin:0;box-sizing:border-box;text-align:right}
-#enBox .pnx-f .pnx-lig>select{width:min(56%,230px);text-align:left}
-#enBox .pnx-f .pnx-lig>input[data-pf=reg]{width:min(56%,230px);text-align:left}
+#enBox .pnx-f .pnx-large{flex-wrap:wrap;gap:4px 8px}
+#enBox .pnx-f .pnx-large>span{flex:1 1 100%}
+#enBox .pnx-f .pnx-large>select,#enBox .pnx-f .pnx-large>input{flex:1 1 0;width:auto;min-width:0;text-align:left}
+#enBox .pnx-f .pnx-large>i{display:none}
 #enBox .pnx-f .pnx-lig>i{flex:none;width:24px;font-style:normal;color:var(--mut)}
 #enBox .pnx summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 @media(max-width:999px){
@@ -934,11 +941,13 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #enBox .pnx-ecran .pnx-l{flex:none;gap:6px}
  .lk-relief #enBox .pnx-ecran .pnx-r{flex:1 1 0;min-height:150px;overflow-y:auto;overflow-x:hidden;padding-bottom:10px}
  .lk-relief #enBox .pnx-r>*{flex:none}
- .lk-relief #enBox .pnx-r>#pnxTiles{order:-1}   /* sur téléphone, les angles d’abord : ils se règlent en gardant le dessin sous les yeux */
+ .lk-relief #enBox .pnx-r>#pnxTiles{order:-2}
+ .lk-relief #enBox .pnx-r>.pnx-abri{order:-1}   /* sur téléphone, les angles d’abord : ils se règlent en gardant le dessin sous les yeux */
  .lk-relief #enBox .pnx-ecran #pnxStage svg,.lk-relief #enBox .pnx-ecran #pnxCv{height:clamp(190px,30vh,320px);max-height:none;aspect-ratio:auto}
  .lk-relief #enBox .pnx-ecran .pnx-seg{margin:0}
  .lk-relief #enBox .pnx-ecran .pnx-bord{margin-bottom:6px}
 }
+@media(min-width:700px) and (max-width:999px){.lk-relief #enBox .pnx-ecran #pnxStage svg,.lk-relief #enBox .pnx-ecran #pnxCv{height:clamp(300px,40vh,520px)}}
 @media(min-width:1000px){
  .lk-relief #enBox .enBody.en-pan{display:flex;flex-direction:column;overflow:hidden}
  .lk-relief #enBox .pnx-ecran{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:14px}
@@ -14061,7 +14070,7 @@ const PNX=(()=>{
   const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`;
   /* « Libellé (m) » : l'unité passe à droite du champ, le reste de la parenthèse reste dans le libellé (vaut dans les cinq langues) */
   const unite=l=>{const t=tr(l),m=/^(.*?)\s*\((m|Wc|Wp|A|°)(?:, (.*))?\)$/.exec(t);return m?[m[3]?m[1]+' ('+m[3]+')':m[1],m[2]]:[t,'']};
-  const ligne=(l,champ)=>{const[t,u]=unite(l);return`<label class="pnx-lig"><span>${esc(t)}</span>${champ}<i>${u}</i></label>`};
+  const ligne=(l,champ)=>{const[t,u]=unite(l);return`<label class="pnx-lig${/^<select|data-pf="reg"/.test(champ)?' pnx-large':''}"><span>${esc(t)}</span>${champ}<i>${u}</i></label>`};
   const num_=(id,l,v,step,attr)=>ligne(l,`<input data-pf="${id}" type="number" inputmode="decimal" step="${step||1}" value="${v??''}" ${attr||''}>`);
   function fiche(){
     const list=data().panels,p=list.find(x=>x.id===UI.sel)||list[0];if(!p)return'';
@@ -14328,7 +14337,8 @@ const PNX=(()=>{
   const panel=id=>data().panels.find(p=>p.id===id);
   function redrawAll(){return garde(renderEnergy)}
   /* le redessin ne fait pas remonter la colonne des réglages */
-  const garde=async f=>{const r=$('#enBox .pnx-r'),y=r?r.scrollTop:0;await f();const n=$('#enBox .pnx-r');if(n&&y)n.scrollTop=y};
+  const garde=async f=>{const r=$('#enBox .pnx-r'),y=r?r.scrollTop:0,a=document.activeElement,cle=a&&a.closest&&a.closest('#enBox .pnx')?['pv','bord','geste','abri','psel','pnx'].map(k=>a.dataset[k]?`#enBox [data-${k}="${a.dataset[k]}"]`:'').find(x=>x):'';
+    await f();const n=$('#enBox .pnx-r');if(n&&y)n.scrollTop=y;if(cle){const e=$(cle);if(e)e.focus({preventScroll:true})}};   // le clavier ne perd pas sa place
   function apply(p,key,v){
     const n=parseFloat(v);
     if(key==='spot'){p.spot=v;const s=spot(v);if(s)Object.assign(p,s)}
