@@ -13793,7 +13793,7 @@ const PNX=(()=>{
     if(part==='glisse')return;
     /* mesuré contre attendu */
     const soc=socNow(),exp=cnow.w;
-    let m=`<b>Mesuré et attendu</b>`;
+    let m=`<b>${tr('Mesuré et attendu')}</b>`;
     if(meas){
       m+=`<div class="pnx-kv"><span>${tr(meas.demo?'Mesuré au régulateur (simulé en démo)':'Mesuré au régulateur, total')}</span><b id="pnxMw">${nf(meas.w)} W</b></div><div class="pnx-kv"><span>${tr('Attendu par ciel clair')}</span><b>${nf(exp)} W</b></div>`;
       if(exp>10)m+=`<div class="pnx-kv"><span>${tr('Mesuré / attendu maintenant')}</span><b>${nf(meas.w/exp*100)} %</b></div>`;
@@ -13846,15 +13846,15 @@ const PNX=(()=>{
     else if(a.best&&!a.small){
       const acts=orient.filter(p=>a.best[p.id]!==tiltOf(p)).map(p=>{const tl=a.best[p.id];return tl===0?TF('mettre {1} à plat',name(p)):tl>=90?TF('laisser pendre {1}',name(p)):TF(tl>0?'incliner {1} à {2}°, face vers l’extérieur':'incliner {1} à {2}°, face vers l’intérieur',name(p),Math.abs(tl))});
       h+=`<b class="pnx-adv">${TF('À envisager : {1}',acts.join(' · '))}</b><span>${TF('Gain estimé d’environ {1} W (entre {2} et {3} W) sur l’heure qui vient.',nf(a.gain),nf(a.gmin),nf(a.gmax))}</span>
-        <button type="button" class="b sec" data-pnx="apply">C’est fait : mettre à jour les positions</button>`;
+        <button type="button" class="b sec" data-pnx="apply">${tr('C’est fait : mettre à jour les positions')}</button>`;
     }else h+=`<b class="pnx-adv">Les positions actuelles conviennent</b><span class="mut">Aucun autre réglage ne rapporterait nettement plus sur l’heure qui vient.</span>`;
     if(!a.night){
       h+=`<span class="mut pnx-small">${a.hd==null?tr('Cap inconnu : calcul moyenné sur toutes les directions.'):underWay()?TF('Calculé au cap actuel ({1}°).',Math.round(a.hd)):TF('Calculé au cap actuel ({1}°). Au mouillage le bateau évite avec le vent : revois ce conseil si le cap change.',Math.round(a.hd))}</span>`;
-      if(a.best&&!a.small)h+=`<span class="mut pnx-small">Avant de changer l’angle d’un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent, passage à bord.</span>`;
+      if(a.best&&!a.small)h+=`<span class="mut pnx-small">${tr('Avant de changer l’angle d’un panneau, vérifie qu’il ne gêne pas : ponton, annexe, vagues, vent, passage à bord.')}</span>`;
       bimShade().forEach(p=>{h+=`<span class="pnx-shade">${TF('Le bimini fait de l’ombre au panneau {1}.',p.n)}</span>`});
       const sh=shadeAhead();
       if(sh)list.forEach((p,i)=>{const s=sh[i].slice(0,2);if(s.length)h+=`<span class="pnx-shade">${TF('Ombre probable sur le panneau {1} : {2}.',p.n,s.map(([x,y])=>hm(x)+' – '+hm(y+0.25)).join(', '))}</span>`});
-      if(list.some(p=>p.wire==='par')&&list.length>1)h+=`<span class="mut pnx-small">En parallèle, un panneau à l’ombre ne bride pas les autres.</span>`;
+      if(list.some(p=>p.wire==='par')&&list.length>1)h+=`<span class="mut pnx-small">${tr('En parallèle, un panneau à l’ombre ne bride pas les autres.')}</span>`;
     }
     if(plat&&!plat.no)h+=`<span class="pnx-shade">${TF(plat.live?'La production mesurée plafonne près de la limite du régulateur (≈ {1} W) depuis plusieurs minutes.':'La production mesurée a touché la limite du régulateur (≈ {1} W) pendant {2} heures sur 30 jours.',nf(plat.lim),plat.hrs||'')}</span>`;
     el.innerHTML=card(h,'pnx-advc','border-color:var(--acc)');

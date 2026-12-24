@@ -130,7 +130,8 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   await P.click('[data-pv="3d"]'); await pause(400); const im0 = await P.evaluate(() => $('#pnxCv').toDataURL()), w0 = await watts();
   // pendant le geste (évènement « input »), le curseur reste le même élément et la puissance suit
   const live = await P.evaluate(() => { const s = $('#pnxTiles [data-pang=old1]'); s.value = 45; s.dispatchEvent(new Event('input', { bubbles: true })); return { same: s === $('#pnxTiles [data-pang=old1]'), v: $('#pnxTiles [data-angv]').textContent, saved: JSON.parse(localStorage.getItem('cfg')).pnxDemo.panels[0].ang ?? null } });
-  assert(live.same && live.v === '45°' && live.saved === null); assert.notStrictEqual(await watts(), w0); assert.notStrictEqual(await P.evaluate(() => $('#pnxCv').toDataURL()), im0); ok('curseur à 45° : puissance estimée et vue en volume suivent pendant le réglage');
+  assert(live.same && live.v === '45°' && live.saved === null); for (let k = 0; k < 20 && (await watts()) === w0; k++) await pause(50);   // le redessin suit à l'image suivante : on lui laisse jusqu'à une seconde
+  assert.notStrictEqual(await watts(), w0); assert.notStrictEqual(await P.evaluate(() => $('#pnxCv').toDataURL()), im0); ok('curseur à 45° : puissance estimée et vue en volume suivent pendant le réglage');
   await P.evaluate(() => $('#pnxTiles [data-pang=old1]').dispatchEvent(new Event('change', { bubbles: true }))); await pause(400);
   assert.deepStrictEqual((await st())[0].slice(0, 2), [45, 45]);
   await P.click('#pnxTiles [data-pstep="old1:-5"]'); await pause(300); assert.strictEqual((await st())[0][0], 40); assert.strictEqual((await st())[0][2], 'b');
