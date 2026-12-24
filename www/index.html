@@ -18223,7 +18223,7 @@ function buildXlsx(t){
   const tk=['lat','lon','sog','cog','tws','twa','aws','awa','depth','rpm'];
   const trr=[th,...t.points.map(p=>[{d:p.t},...tk.map(k=>p[k]==null?null:+(+p[k]).toFixed(5))])];
   const dr=depRows(t.dep),sheets=[[tr('Résumé'),xSheet(sum,[26,36],false)],...(dr.length?[[tr('Fiche de départ'),xSheet([[tr('Champ'),tr('Valeur'),tr('Fondement')],...dr.map(r=>[r.l,r.v,r.b])],[34,60,44],true)]]:[]),[tr('Journal'),xSheet(jr,[17,22,40,...EDITF.map(()=>14),22,10,12],true)],[tr('Trace'),xSheet(trr,[17,12,12,10,10,10,10,10,10,12,14],true)]];
-  return xlsxPack(sheets);
+  return xlsxPack(window.ESCALES?sheets.concat(ESCALES.tripSheets(t)):sheets);
 }
 function xlsxPack(sheets){
   const enc=new TextEncoder();
@@ -18278,6 +18278,7 @@ function buildPdf(t){
     num(s.dist)+' NM   ·   '+fmtDur(s.dur)+'   ·   '+tr('moy.')+' '+num(s.avg)+' / max '+num(s.maxS)+' '+tr('nds')+(s.maxW?'   ·   '+tr('Vent max (nds)')+' '+num(s.maxW,0):'')+(s.eng>0?'   ·   '+tr('Au moteur')+' '+fmtDur(s.eng):'')];
   {const fc=fuelCalc(t);if(fc.engS!=null||fc.L!=null)info.push(fuLine(fc)+(fuLineMeta(fc)?'   ·   '+fuLineMeta(fc):''))}
   if(t.crew)info.push(tr('Équipage / remarques')+' : '+t.crew);
+  if(window.ESCALES)info.push(...ESCALES.tripLines(t));   // @@ESCALES
   info.forEach(l=>{text(M,y-9,l,9,false,'0.3 g');y-=13});y-=8;
   {const rows=depRows(t.dep);if(rows.length){text(M,y-11,tr('Fiche de départ'),11,true);y-=19;
     rows.forEach(r=>{const ls=pdfWrap(r.v,PW-2*M-200,8,false),h=Math.max(1,ls.length)*10+2;if(y-h<BOT)newPage();text(M,y-8,r.l,8,true);ls.forEach((l,k)=>text(M+190,y-8-k*10,l,8));y-=h});y-=8}}
@@ -26246,6 +26247,329 @@ html:not(.lk-relief) nav [data-v=sugg],.lk-relief nav [data-v=sugg]{display:none
   GOX.push(v=>{if(v==='sugg'){said='';paint();moreMark(v)}});
   paint();
 })();
+</script>
+<style id="escales-css">
+/* @@ESCALES : carnet d'escales (onglet Logbook) */
+#escSeg{flex:none}
+.lk-relief #v-trips>#escSeg{margin:0 0 8px}
+#v-trips.escOn>#depBarLb,#v-trips.escOn>#wlLogRow,#v-trips.escOn>#tripList,#v-trips.escOn>#tripDetail{display:none!important}
+#escBox{display:none}
+#v-trips.escOn>#escBox{display:block}
+.lk-relief #v-trips.escOn>#escBox{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 14px}
+.escCnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.escCnt .card{margin:0;padding:12px}.escCnt b{display:block;font:700 24px var(--num,system-ui)}.escCnt span{font-size:12px;color:var(--mut)}
+.escHd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.escHd b{font-size:18px;overflow-wrap:anywhere;min-width:0}
+.escKv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px;margin-top:10px;overflow-wrap:anywhere}.escKv i{font-style:normal;color:var(--mut)}
+.escTxt{font-size:14px;line-height:1.4;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.escPh{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.escPh img{width:100px;height:75px;object-fit:cover;border-radius:10px;cursor:pointer}
+.escRow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--tx);font:400 15px system-ui;text-align:left;padding:6px 0;cursor:pointer}
+.escRow:last-child{border-bottom:0}.escRow span:first-child{min-width:0;overflow-wrap:anywhere}.escRow span:last-child{color:var(--mut);white-space:nowrap}
+#escBox .b,#escAsk .b,#escM .b{min-height:44px}
+#escBox select,#escBox input[type=number]{min-height:44px}
+.escBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.escBtns .b{flex:1 1 140px}
+.escSet summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#escM .escV{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+#escM .escV>*{min-width:0}#escM .escV input{width:100%;box-sizing:border-box}
+#escAsk{position:fixed;left:10px;right:10px;bottom:calc(var(--navr,70px) + var(--sab,0px) + 6px);max-width:520px;margin:0 auto;z-index:30;padding:10px 12px}
+#escAsk .escHd b{font-size:15px}#escAsk .escBtns{margin-top:8px}#escAsk .escBtns .b{flex:1 1 100px}
+#escAsk .escX{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+</style>
+<script id="escales-js">
+/* @@ESCALES : une fiche par port ou mouillage. Tout est saisi par l'utilisateur ; aucune base de ports, aucun appel réseau.
+   Stockage : localStorage « escales » = [{id,name,type,lat,lon,vhf,price,access,fuel,water,power,notes,visits:[{id,a,d,trip,demo?}],_m}]
+   « escProp » : proposition en attente ; « escIn » : escales dans le rayon desquelles se trouve le bateau (pour ne proposer qu'au retour).
+   Photos : magasin « photos » existant, champ entry = id de l'escale. Réglages : cfg.escStop (min, 0 = non), cfg.escR (NM), cfg.escMap. */
+const ESCALES=(()=>{
+  const TX={
+    trips:['Trajets','Tochten','Trips','Törns','Travesías'],esc:['Escales','Aanlegplaatsen','Stopovers','Häfen','Escalas'],
+    port:['Port','Haven','Harbour','Hafen','Puerto'],mouillage:['Mouillage forain','Vrij ankeren','Anchorage','Ankerplatz','Fondeo'],bouee:['Bouée','Boei','Mooring buoy','Boje','Boya'],quai:['Quai public','Openbare kade','Public quay','Öffentlicher Kai','Muelle público'],
+    ports:['ports cette saison','havens dit seizoen','ports this season','Häfen diese Saison','puertos esta temporada'],nights:['nuits à bord','nachten aan boord','nights aboard','Nächte an Bord','noches a bordo'],moor:['mouillages et bouées','ankerplaatsen en boeien','anchorages and buoys','Ankerplätze und Bojen','fondeos y boyas'],
+    n1:['1 nuit','1 nacht','1 night','1 Nacht','1 noche'],nn:['{1} nuits','{1} nachten','{1} nights','{1} Nächte','{1} noches'],n0:['sans nuit','geen nacht','no night','ohne Nacht','sin noche'],
+    v1:['1 visite','1 bezoek','1 visit','1 Besuch','1 visita'],vn:['{1} visites','{1} bezoeken','{1} visits','{1} Besuche','{1} visitas'],
+    ongoing:['en cours','bezig','ongoing','läuft','en curso'],vhf:['VHF','VHF','VHF','UKW','VHF'],ch:['canal','kanaal','channel','Kanal','canal'],night:['Nuit','Nacht','Night','Nacht','Noche'],price:['Prix de la nuit','Prijs per nacht','Price per night','Preis pro Nacht','Precio por noche'],
+    access:['Accès et seuil','Toegang en drempel','Access and sill','Zufahrt und Schwelle','Acceso y umbral'],fuel:['Gasoil','Diesel','Diesel','Diesel','Gasóleo'],water:['Eau','Water','Water','Wasser','Agua'],power:['Électricité','Elektriciteit','Electricity','Strom','Electricidad'],notes:['Notes','Notities','Notes','Notizen','Notas'],
+    prev:['Escales précédentes','Eerdere aanlegplaatsen','Previous stopovers','Frühere Häfen','Escalas anteriores'],sort:['Trier par','Sorteren op','Sort by','Sortieren nach','Ordenar por'],sDate:['Date','Datum','Date','Datum','Fecha'],sName:['Nom','Naam','Name','Name','Nombre'],sNights:['Nuits','Nachten','Nights','Nächte','Noches'],sVis:['Visites','Bezoeken','Visits','Besuche','Visitas'],
+    empty:['Aucune escale. Elle te sera proposée à l’arrêt d’un trajet, ou crée-la à la main.','Nog geen aanlegplaats. Ze wordt voorgesteld na een tocht, of maak ze zelf aan.','No stopover yet. One will be suggested when a trip ends, or create it yourself.','Noch kein Hafen. Er wird am Ende eines Törns vorgeschlagen, oder lege ihn selbst an.','Aún no hay escalas. Se propondrá al terminar una travesía, o créala a mano.'],
+    add:['Nouvelle escale','Nieuwe aanlegplaats','New stopover','Neuer Hafen','Nueva escala'],allMap:['Voir toutes les escales sur la carte','Alle aanlegplaatsen op de kaart','Show all stopovers on the chart','Alle Häfen auf der Karte','Ver todas las escalas en la carta'],
+    onMap:['Voir sur la carte','Op de kaart tonen','Show on chart','Auf der Karte zeigen','Ver en la carta'],open:['Ouvrir la fiche','Fiche openen','Open sheet','Blatt öffnen','Abrir ficha'],
+    xls:['Excel','Excel','Excel','Excel','Excel'],pdf:['PDF','PDF','PDF','PDF','PDF'],
+    local:['Tes notes restent sur l’appareil et reviennent quand tu approches du même endroit. Elles sont dans la sauvegarde.','Je notities blijven op het toestel en komen terug als je weer in de buurt bent. Ze zitten in de back-up.','Your notes stay on the device and come back when you return nearby. They are part of the backup.','Deine Notizen bleiben auf dem Gerät und erscheinen wieder, wenn du in die Nähe kommst. Sie sind in der Sicherung.','Tus notas se quedan en el dispositivo y vuelven al acercarte. Van en la copia de seguridad.'],
+    set:['Réglages des escales','Instellingen aanlegplaatsen','Stopover settings','Einstellungen Häfen','Ajustes de escalas'],
+    sStop:['Proposer une escale après un arrêt de (minutes, 0 = jamais)','Aanlegplaats voorstellen na een stop van (minuten, 0 = nooit)','Suggest a stopover after a stop of (minutes, 0 = never)','Hafen vorschlagen nach einem Halt von (Minuten, 0 = nie)','Proponer escala tras una parada de (minutos, 0 = nunca)'],
+    sRad:['Rayon de reconnaissance d’une escale (milles)','Herkenningsstraal van een aanlegplaats (mijl)','Recognition radius of a stopover (NM)','Erkennungsradius eines Hafens (sm)','Radio de reconocimiento de una escala (millas)'],
+    sMap:['Afficher les escales sur la carte','Aanlegplaatsen op de kaart tonen','Show stopovers on the chart','Häfen auf der Karte anzeigen','Mostrar escalas en la carta'],
+    ask:['Enregistrer l’escale ?','Aanlegplaats opslaan?','Save this stopover?','Hafen speichern?','¿Guardar la escala?'],again:['De retour à {1} ?','Terug in {1}?','Back at {1}?','Zurück in {1}?','¿De vuelta en {1}?'],near:['Tu approches de {1}','Je nadert {1}','You are approaching {1}','Du näherst dich {1}','Te acercas a {1}'],
+    save:['Enregistrer','Opslaan','Save','Speichern','Guardar'],addV:['Ajouter la visite','Bezoek toevoegen','Add visit','Besuch hinzufügen','Añadir visita'],later:['Pas maintenant','Niet nu','Not now','Nicht jetzt','Ahora no'],close:['Fermer','Sluiten','Close','Schließen','Cerrar'],
+    name:['Nom (port ou mouillage)','Naam (haven of ankerplaats)','Name (harbour or anchorage)','Name (Hafen oder Ankerplatz)','Nombre (puerto o fondeadero)'],type:['Type','Type','Type','Art','Tipo'],choose:['Choisir','Kiezen','Choose','Wählen','Elegir'],need:['Saisis un nom et choisis un type.','Vul een naam in en kies een type.','Enter a name and choose a type.','Gib einen Namen ein und wähle eine Art.','Escribe un nombre y elige un tipo.'],
+    visits:['Dates des visites','Data van de bezoeken','Visit dates','Besuchsdaten','Fechas de las visitas'],arr:['Arrivée','Aankomst','Arrival','Ankunft','Llegada'],dep:['Départ (vide = en cours)','Vertrek (leeg = bezig)','Departure (empty = ongoing)','Abfahrt (leer = läuft)','Salida (vacío = en curso)'],addD:['Ajouter une date','Datum toevoegen','Add a date','Datum hinzufügen','Añadir fecha'],delD:['Retirer','Verwijderen','Remove','Entfernen','Quitar'],
+    pos:['Position','Positie','Position','Position','Posición'],noPos:['aucune','geen','none','keine','ninguna'],usePos:['Position actuelle du bateau','Huidige positie van de boot','Current boat position','Aktuelle Bootsposition','Posición actual del barco'],
+    photos:['Photos','Foto’s','Photos','Fotos','Fotos'],cam:['Prendre une photo','Foto nemen','Take a photo','Foto aufnehmen','Hacer foto'],gal:['Galerie','Galerij','Gallery','Galerie','Galería'],
+    del:['Supprimer l’escale','Aanlegplaats verwijderen','Delete stopover','Hafen löschen','Eliminar escala'],delQ:['Supprimer cette escale et ses photos ?','Deze aanlegplaats en haar foto’s verwijderen?','Delete this stopover and its photos?','Diesen Hafen und seine Fotos löschen?','¿Eliminar esta escala y sus fotos?'],
+    here:['Le bateau est ici','De boot ligt hier','The boat is here','Das Boot liegt hier','El barco está aquí'],last:['Dernière escale','Laatste aanlegplaats','Last stopover','Letzter Hafen','Última escala'],
+    stCard:['Escales de la période','Aanlegplaatsen in de periode','Stopovers in the period','Häfen im Zeitraum','Escalas del periodo'],noteT:['Escale : {1}, {2}','Aanlegplaats: {1}, {2}','Stopover: {1}, {2}','Hafen: {1}, {2}','Escala: {1}, {2}']
+  };
+  const IX={fr:0,nl:1,en:2,de:3,es:4};
+  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),TX[k][IX[I18N.lang]||0]);
+  const TYPES=['port','mouillage','bouee','quai'],DEFSTOP=60,DEFR=0.2;
+  const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  const jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){try{logErr('escales : '+e.message)}catch(_){}}};
+  let E=jget('escales',[]),PROP=jget('escProp',null),NEAR=null,SEL=null,stopT0=0,stopDone=false;
+  const IN=new Set(jget('escIn',[]));
+  const save=()=>jset('escales',E);
+  const byId=id=>E.find(e=>e.id===id);
+  const rad=()=>cfg.escR>0?+cfg.escR:DEFR;
+  const stopMin=()=>cfg.escStop!=null?+cfg.escStop:DEFSTOP;
+  const hasPos=e=>typeof e.lat==='number'&&typeof e.lon==='number';
+  const dayOf=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+  /* nuits = nombre de changements de date entre l'arrivée et le départ (l'arrondi absorbe les jours de 23 ou 25 h du changement d'heure) */
+  const nights=v=>Math.max(0,Math.round((dayOf(v.d!=null?v.d:Math.max(v.a,NOW()))-dayOf(v.a))/864e5));
+  const nTxt=n=>n===0?L('n0'):n===1?L('n1'):L('nn',n);
+  const vTxt=n=>n===1?L('v1'):L('vn',n);
+  const lastA=e=>e.visits.reduce((m,v)=>Math.max(m,v.a),0);
+  const sumN=e=>e.visits.reduce((s,v)=>s+nights(v),0);
+  const openV=e=>e.visits.find(v=>v.d==null);
+  const dShort=t=>t?new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short',...(new Date(t).getFullYear()!==new Date(NOW()).getFullYear()?{year:'numeric'}:{})}):'';
+  function nearest(p){let best=null,bd=Infinity;for(const e of E){if(!hasPos(e))continue;const d=hav(p,e);if(d<bd){bd=d;best=e}}return best&&bd<=rad()?best:null}
+  const boatPos=()=>fresh('lat')&&fresh('lon')?{lat:D.lat,lon:D.lon}:null;
+
+  /* ---------- compteurs ---------- */
+  function counts(a,b){
+    const demo=cfg.src==='demo',ports=new Set(),moor=new Set(),all=new Set();let n=0;
+    for(const e of E)for(const v of e.visits){if(v.a<a||v.a>b||(v.demo&&!demo))continue;all.add(e.id);n+=nights(v);(e.type==='port'||e.type==='quai'?ports:moor).add(e.id)}
+    return{ports:ports.size,nights:n,moor:moor.size,all:all.size};
+  }
+  const cntHtml=c=>`<div class="escCnt">${[['ports',c.ports],['nights',c.nights],['moor',c.moor]].map(([k,v])=>`<div class="card" data-c="${k}"><b>${v}</b><span>${esc(L(k))}</span></div>`).join('')}</div>`;
+
+  /* ---------- proposition (fin de trajet, arrêt prolongé, retour sur place) ---------- */
+  function setProp(p){PROP=p;jset('escProp',p);askUi()}
+  function propose(pos,a,trip,demo){
+    if(!pos)return;const e=nearest(pos);
+    if(e&&openV(e))return;                               // visite déjà notée
+    setProp({lat:pos.lat,lon:pos.lon,a,trip:trip||null,id:e?e.id:null,demo:!!demo});
+  }
+  function addVisit(e,p){e.visits.push({id:uid(),a:p.a,d:null,trip:p.trip,...(p.demo?{demo:true}:{})});e._m=Date.now();IN.add(e.id);jset('escIn',[...IN]);save()}
+  function askUi(){
+    let el=$('#escAsk');const near=NEAR&&byId(NEAR),p=PROP,known=p&&p.id&&byId(p.id);
+    if(!p&&!near){if(el)el.remove();return}
+    if(!el){el=document.createElement('div');el.id='escAsk';el.className='card noprint';el.setAttribute('role','status');el.dataset.notr='';document.body.appendChild(el)}
+    const title=p?(known?L('again',known.name):L('ask')):L('near',near.name);
+    el.innerHTML=`<div class="escHd" style="align-items:center"><b>${esc(title)}</b><button type="button" class="escX" data-a="no" aria-label="${esc(L('close'))}">✕</button></div>
+      <div class="escBtns">${p?`<button type="button" class="b" data-a="yes">${esc(L(known?'addV':'save'))}</button><button type="button" class="b sec" data-a="no">${esc(L('later'))}</button>`:`<button type="button" class="b" data-a="open">${esc(L('open'))}</button>`}</div>`;
+    el.onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+      if(a==='no'){if(p)setProp(null);else{NEAR=null;askUi()}}
+      else if(a==='open'){const id=NEAR;NEAR=null;askUi();edit(id)}
+      else if(known){addVisit(known,p);setProp(null);renderAll();edit(known.id)}
+      else edit(null,p)};
+  }
+  /* appelée par la boucle d'alarmes (toutes les 1 à 4 s) */
+  function tick(){
+    const now=NOW(),pos=boatPos(),sog=fresh('sog')?D.sog:null,moving=sog!=null&&sog>=cfg.startKn;
+    if(moving){stopT0=0;stopDone=false;if(PROP&&pos&&hav(pos,PROP)>rad()*2)setProp(null)}
+    if(pos){
+      for(const e of E){if(!hasPos(e))continue;const d=hav(pos,e),v=openV(e);
+        if(d<=rad()){if(!IN.has(e.id)){IN.add(e.id);jset('escIn',[...IN]);if(!v){NEAR=e.id;askUi()}}}
+        else if(d>rad()*2){if(IN.has(e.id)){IN.delete(e.id);jset('escIn',[...IN]);if(NEAR===e.id){NEAR=null;askUi()}}
+          if(v){v.d=Math.max(v.a,cur&&cur.start>v.a?cur.start:now);e._m=Date.now();save();renderAll()}}}
+      if(sog!=null&&sog<cfg.stopKn&&stopMin()>0){
+        if(!stopT0)stopT0=now;
+        else if(!stopDone&&now-stopT0>=stopMin()*60000){stopDone=true;if(!PROP)propose(pos,stopT0,cur?cur.id:null,cfg.src==='demo')}}
+    }
+  }
+  function tripEnded(t){
+    const pts=(t&&t.points)||[];if(pts.length<2)return;
+    let last=null,arr=null;for(let i=pts.length-1;i>=0;i--){const q=pts[i];if(q.lat==null)continue;if(!last)last=q;if((q.sog||0)>=cfg.stopKn){arr=q.t;break}}
+    if(!last)return;stopDone=true;propose({lat:last.lat,lon:last.lon},arr||t.end||NOW(),t.id,t.demo);
+  }
+
+  /* ---------- écran ---------- */
+  function sorted(){const k=jget('escSort','date');return E.slice().sort(k==='name'?(a,b)=>a.name.localeCompare(b.name,LOC()):k==='nights'?(a,b)=>sumN(b)-sumN(a):k==='visits'?(a,b)=>b.visits.length-a.visits.length:(a,b)=>lastA(b)-lastA(a))}
+  const kv=(l,v)=>v?`<span><i>${esc(l)} </i>${esc(v)}</span>`:'';
+  function sheet(e,label){
+    return`<div class="card escCard" data-id="${e.id}" style="border-color:var(--acc)"><div class="mut" style="font-size:12px">${esc(label)} · ${esc(L(e.type))}</div>
+      <div class="escHd"><b>${esc(e.name)}</b><span class="mut">${esc(vTxt(e.visits.length))}</span></div>
+      <div class="escKv">${kv(L('vhf'),e.vhf?L('ch')+' '+e.vhf:'')}${kv(L('night'),e.price)}${kv(L('access'),e.access)}${kv(L('fuel'),e.fuel)}${kv(L('water'),e.water)}${kv(L('power'),e.power)}</div>
+      ${e.notes?`<div class="escTxt">${esc(e.notes)}</div>`:''}<div class="escPh" data-ph="${e.id}"></div>
+      <div class="escBtns"><button type="button" class="b sec" data-open="${e.id}">${esc(L('open'))}</button>${hasPos(e)?`<button type="button" class="b sec" data-map="${e.id}">${esc(L('onMap'))}</button>`:''}</div></div>`;
+  }
+  async function photos(id){return(await db.all('photos')).filter(p=>p.entry===id).sort((a,b)=>a.t-b.t)}
+  async function fillPh(host,id,after){
+    const ph=await photos(id);
+    host.innerHTML=ph.map(p=>`<img class="ph" data-v="${p.id}" src="${p.thumb}" alt="${esc(L('photos'))}">`).join('');
+    host.querySelectorAll('[data-v]').forEach(im=>im.onclick=()=>{const ids=ph.map(p=>p.id);viewPhotos(ids,ids.indexOf(im.dataset.v),{_note:true},{id},after)});
+  }
+  function render(){
+    const box=$('#escBox');if(!box||!$('#v-trips').classList.contains('escOn'))return;
+    const r=seasonRange(seasonCurrent()),list=sorted(),pos=boatPos(),here=pos&&nearest(pos);
+    const main=(SEL&&byId(SEL))||here||E.slice().sort((a,b)=>lastA(b)-lastA(a))[0];
+    const sk=jget('escSort','date');
+    box.innerHTML=`<div class="mut" style="font-size:13px;margin:0 2px 6px">${esc(tr(seasonLabel(seasonCurrent())))}</div>`+cntHtml(counts(r.a,r.b))+
+      (main?sheet(main,here&&here.id===main.id?L('here'):L('last')):`<div class="card mut">${esc(L('empty'))}</div>`)+
+      (list.length?`<div class="card"><div class="escHd" style="align-items:center"><b style="font-size:16px">${esc(L('prev'))}</b><label style="display:flex;gap:6px;align-items:center;margin:0"><span class="mut">${esc(L('sort'))}</span><select id="escSort" style="width:auto">${[['date','sDate'],['name','sName'],['nights','sNights'],['visits','sVis']].map(([v,k])=>`<option value="${v}"${sk===v?' selected':''}>${esc(L(k))}</option>`).join('')}</select></label></div>
+        ${list.map(e=>{const a=lastA(e),v=e.visits.find(x=>x.a===a);return`<button type="button" class="escRow" data-open="${e.id}"><span>${esc(e.name)} · ${esc(v?nTxt(nights(v)):vTxt(0))}</span><span>${esc(v&&v.d==null?L('ongoing'):dShort(a))}</span></button>`}).join('')}</div>`:'')+
+      `<div class="escBtns" style="margin:0 0 10px"><button type="button" class="b" data-new>${esc(L('add'))}</button>${E.some(hasPos)?`<button type="button" class="b sec" data-allmap>${esc(L('allMap'))}</button>`:''}</div>
+      ${E.length?`<div class="escBtns" style="margin:0 0 10px"><button type="button" class="b sec" data-x="xls">${esc(L('xls'))}</button><button type="button" class="b sec" data-x="pdf">${esc(L('pdf'))}</button></div>`:''}
+      <details class="card escSet"><summary>${esc(L('set'))}</summary><label for="escStop">${esc(L('sStop'))}</label><input id="escStop" type="number" min="0" step="5" value="${stopMin()}">
+        <label for="escRad">${esc(L('sRad'))}</label><input id="escRad" type="number" min="0.05" max="2" step="0.05" value="${rad()}">
+        <label class="row" style="flex-wrap:nowrap;min-height:44px;align-items:center;margin-top:8px"><input type="checkbox" id="escMapOn" style="width:auto" ${cfg.escMap!==false?'checked':''}><span>${esc(L('sMap'))}</span></label></details>
+      <p class="mut" style="font-size:13px;text-align:center">${esc(L('local'))}</p>`;
+    box.querySelectorAll('[data-ph]').forEach(h=>fillPh(h,h.dataset.ph,render).catch(()=>{}));
+    const s=$('#escSort');if(s)s.onchange=()=>{jset('escSort',s.value);render()};
+    $('#escStop').onchange=ev=>{cfg.escStop=Math.max(0,+ev.target.value||0);saveCfg();stopDone=false};
+    $('#escRad').onchange=ev=>{cfg.escR=Math.min(2,Math.max(.05,+ev.target.value||DEFR));saveCfg();render()};
+    $('#escMapOn').onchange=ev=>{cfg.escMap=ev.target.checked;saveCfg();scheduleDraw()};
+  }
+  function show(on){
+    const sec=$('#v-trips');sec.classList.toggle('escOn',on);
+    $$('#escSeg button').forEach(b=>{const s=(b.dataset.s==='esc')===on;b.classList.toggle('on',s);b.setAttribute('aria-selected',s)});
+    if(on)render();
+  }
+  const segTxt=()=>{const b=$$('#escSeg button');b[0].textContent=L('trips');b[1].textContent=L('esc')};
+  function renderAll(){render();askUi();try{scheduleDraw()}catch(e){}}
+
+  /* ---------- carte ---------- */
+  function onMap(list){
+    const P=list.filter(hasPos);if(!P.length)return;
+    go('map');
+    const la=P.map(e=>e.lat),lo=P.map(e=>e.lon),span=Math.max(Math.max(...lo)-Math.min(...lo),(Math.max(...la)-Math.min(...la))*1.6,0);
+    cfg.escMap=true;saveCfg();
+    const f={lat:(Math.min(...la)+Math.max(...la))/2,lon:(Math.min(...lo)+Math.max(...lo))/2,z:span>0?Math.max(3,Math.min(14,Math.floor(Math.log2(360/(span*1.6))))):14};
+    /* go('map') recadre sur le bateau de façon asynchrone : on tient le cadrage quelques secondes (même mécanisme que la couche Photos) */
+    PHM.focus={...f,until:Date.now()+6000};MV.auto=false;MV.lat=f.lat;MV.lon=f.lon;MV.z=f.z;
+    setTimeout(scheduleDraw,80);
+  }
+  function draw(g,P,W,H){
+    if(cfg.escMap===false)return;
+    for(const e of E){if(!hasPos(e))continue;const[x,y]=P(e);if(x<-20||y<-20||x>W+20||y>H+20)continue;
+      g.save();g.fillStyle=e.type==='port'||e.type==='quai'?'#2f9bdc':'#1faf7e';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,5,0,6.2832);g.fill();g.stroke();
+      if(MV.z>=12){g.font='600 11px system-ui';g.textAlign='center';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='rgba(10,29,46,.85)';g.strokeText(e.name,x,y+17);g.fillStyle='#fff';g.fillText(e.name+'\u200b',x,y+17)}   /* \u200b : un nom saisi n'est jamais traduit par fillText */
+      g.restore()}
+  }
+
+  /* ---------- fiche (saisie) ---------- */
+  function edit(id,prop){
+    const old=id&&byId(id),isNew=!old;
+    const e=old?JSON.parse(JSON.stringify(old)):{id:uid(),name:'',type:'',lat:prop?prop.lat:null,lon:prop?prop.lon:null,vhf:'',price:'',access:'',fuel:'',water:'',power:'',notes:'',visits:prop?[{id:uid(),a:prop.a,d:null,trip:prop.trip,...(prop.demo?{demo:true}:{})}]:[]};
+    $('#escM')&&$('#escM').remove();
+    const m=document.createElement('div');m.className='modal';m.id='escM';m.dataset.notr='';
+    const inp=(k,l)=>`<label for="esc_${k}">${esc(L(l))}</label><input id="esc_${k}" data-k="${k}" value="${esc(e[k])}" autocomplete="off">`;
+    m.innerHTML=`<div role="dialog" aria-label="${esc(e.name||L('add'))}"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 20px var(--num);overflow-wrap:anywhere">${esc(e.name||L('add'))}</b><button type="button" class="b sec" data-a="close">${esc(L('close'))}</button></div>
+      ${inp('name','name')}<label for="esc_type">${esc(L('type'))}</label><select id="esc_type" data-k="type"><option value="">${esc(L('choose'))}</option>${TYPES.map(t=>`<option value="${t}"${e.type===t?' selected':''}>${esc(L(t))}</option>`).join('')}</select>
+      ${inp('vhf','vhf')}${inp('price','price')}${inp('access','access')}${inp('fuel','fuel')}${inp('water','water')}${inp('power','power')}
+      <label for="esc_notes">${esc(L('notes'))}</label><textarea id="esc_notes" data-k="notes" rows="4">${esc(e.notes)}</textarea>
+      <label>${esc(L('visits'))}</label><div id="escVs"></div><button type="button" class="b sec" data-a="addD">${esc(L('addD'))}</button>
+      <label>${esc(L('pos'))}</label><div class="mut" id="escPos"></div><button type="button" class="b sec" data-a="pos"${boatPos()?'':' disabled'}>${esc(L('usePos'))}</button>
+      <label>${esc(L('photos'))}</label><div class="escPh" id="escMPh"></div>
+      <div class="escBtns"><label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;text-align:center">${esc(L('cam'))}<input type="file" id="escCam" accept="image/*" capture="environment" class="hide"></label><label class="b sec" style="margin:0;color:var(--tx);cursor:pointer;text-align:center">${esc(L('gal'))}<input type="file" id="escGal" accept="image/*" multiple class="hide"></label></div>
+      <div class="mut" id="escErr" role="alert"></div>
+      <div class="escBtns"><button type="button" class="b" data-a="ok">${esc(L('save'))}</button>${isNew?'':`<button type="button" class="b red" data-a="del">${esc(L('del'))}</button>`}</div></div>`;
+    document.body.appendChild(m);
+    const q=s=>m.querySelector(s),added=[];
+    const posTxt=()=>{q('#escPos').textContent=hasPos(e)?fmtPos(e.lat,e.lon):L('noPos')};
+    const drawV=()=>{q('#escVs').innerHTML=e.visits.map((v,i)=>`<div class="escV" data-i="${i}"><label style="margin:0">${esc(L('arr'))}<input type="datetime-local" data-f="a" value="${toLocalInput(v.a)}"></label><label style="margin:0">${esc(L('dep'))}<input type="datetime-local" data-f="d" value="${v.d!=null?toLocalInput(v.d):''}"></label><span data-n>${esc(nTxt(nights(v)))}</span><button type="button" class="b sec" data-a="delD">${esc(L('delD'))}</button></div>`).join('')};
+    q('#escVs').onchange=ev=>{const i=ev.target.closest('[data-i]'),f=ev.target.dataset.f;if(!i||!f)return;const v=e.visits[+i.dataset.i],t=new Date(ev.target.value).getTime();
+      if(f==='a'){if(!isNaN(t))v.a=t}else v.d=isNaN(t)?null:t;if(v.d!=null&&v.d<v.a)v.d=v.a;drawV()};
+    posTxt();drawV();fillPh(q('#escMPh'),e.id,()=>fillPh(q('#escMPh'),e.id)).catch(()=>{});
+    const files=async ev=>{const po=phOpts(ev.target),fs=[...ev.target.files];ev.target.value='';
+      for(const f of fs){try{const rec={id:uid(),trip:null,entry:e.id,note:false,esc:true,t:Date.now(),name:f.name||'photo.jpg'};await phStamp(rec,f,po);const r=await shrinkImage(f);Object.assign(rec,{w:r.w,h:r.h,blob:r.blob,thumb:r.thumb});await db.put('photos',rec);added.push(rec.id)}
+        catch(err){q('#escErr').textContent=String(err.message||err)}}
+      await fillPh(q('#escMPh'),e.id,()=>fillPh(q('#escMPh'),e.id))};
+    q('#escCam').onchange=files;q('#escGal').onchange=files;
+    const close=async keep=>{m.remove();if(!keep&&isNew)for(const i of added)await db.del('photos',i);render()};
+    m.onclick=async ev=>{
+      if(ev.target===m)return;   // un toucher à côté ne doit pas perdre la saisie
+      const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+      if(a==='close')close(false);
+      else if(a==='pos'){const p=boatPos();if(p){e.lat=p.lat;e.lon=p.lon;posTxt()}}
+      else if(a==='addD'){e.visits.push({id:uid(),a:NOW(),d:NOW(),trip:null});drawV()}
+      else if(a==='delD'){e.visits.splice(+b.closest('[data-i]').dataset.i,1);drawV()}
+      else if(a==='del'){if(!confirm(L('delQ')))return;E=E.filter(x=>x.id!==e.id);save();for(const p of await photos(e.id))await db.del('photos',p.id);if(SEL===e.id)SEL=null;if(NEAR===e.id)NEAR=null;m.remove();renderAll()}
+      else{m.querySelectorAll('[data-k]').forEach(i=>e[i.dataset.k]=i.value.trim());
+        if(!e.name||!e.type){q('#escErr').textContent=L('need');return}
+        e._m=Date.now();const k=E.findIndex(x=>x.id===e.id);if(k<0)E.push(e);else E[k]=e;save();SEL=e.id;
+        if(prop){IN.add(e.id);jset('escIn',[...IN]);PROP=null;jset('escProp',null)}
+        else if(hasPos(e)){const p=boatPos();if(p&&hav(p,e)<=rad()){IN.add(e.id);jset('escIn',[...IN])}}   // créée sur place : ne pas proposer tout de suite
+        close(true);renderAll()}
+    };
+  }
+
+  /* ---------- exports ---------- */
+  const COLS=()=>[L('name'),L('type'),'Lat','Lon',L('vhf'),L('price'),L('access'),L('fuel'),L('water'),L('power'),L('notes')];
+  const rowE=e=>[e.name,L(e.type),hasPos(e)?+e.lat.toFixed(5):null,hasPos(e)?+e.lon.toFixed(5):null,e.vhf,e.price,e.access,e.fuel,e.water,e.power,e.notes];
+  function sheets(list,vf){
+    const v=[[L('name'),L('type'),L('arr'),L('dep'),L('sNights')]];
+    list.forEach(e=>e.visits.filter(vf||(()=>true)).sort((a,b)=>a.a-b.a).forEach(x=>v.push([e.name,L(e.type),{d:x.a},x.d!=null?{d:x.d}:L('ongoing'),nights(x)])));
+    return[[L('esc'),xSheet([COLS(),...list.map(rowE)],[28,18,11,11,10,14,24,20,20,20,50],true)],[L('visits'),xSheet(v,[28,18,18,18,10],true)]];
+  }
+  const ofTrip=t=>E.filter(e=>e.visits.some(v=>v.trip===t.id));
+  const tripSheets=t=>{const l=ofTrip(t);return l.length?sheets(l,v=>v.trip===t.id):[]};
+  const tripLines=t=>ofTrip(t).map(e=>L('noteT',e.name,L(e.type))+(e.vhf?' · VHF '+e.vhf:''));
+  function pdf(){
+    const PW=595,PH=842,M=36,pages=[];let cs,y;
+    const np=()=>{cs=[];pages.push(cs);y=PH-M};
+    const line=(s,sz,bold)=>{for(const l of pdfWrap(s,PW-2*M,sz,bold)){if(y-sz-4<M)np();y-=sz+4;const b=pdfBytes(l).map(c=>c===40||c===41||c===92?'\\'+String.fromCharCode(c):c<128?String.fromCharCode(c):'\\'+c.toString(8).padStart(3,'0')).join('');cs.push(`BT /${bold?'F2':'F1'} ${sz} Tf ${M} ${y} Td (${b}) Tj ET`)}};
+    np();line(L('esc'),18,true);y-=8;
+    E.slice().sort((a,b)=>lastA(b)-lastA(a)).forEach(e=>{
+      y-=8;line(e.name+' · '+L(e.type),12,true);
+      if(hasPos(e))line(fmtPos(e.lat,e.lon),9);
+      [['vhf',e.vhf],['price',e.price],['access',e.access],['fuel',e.fuel],['water',e.water],['power',e.power],['notes',e.notes]].forEach(([k,v])=>{if(v)line(L(k)+' : '+v,9)});
+      e.visits.slice().sort((a,b)=>b.a-a.a).forEach(v=>line(fmtDT(v.a)+' > '+(v.d!=null?fmtDT(v.d):L('ongoing'))+' · '+nTxt(nights(v)),9));
+    });
+    const objs=[],add=s=>{objs.push(s);return objs.length};
+    add('<< /Type /Catalog /Pages 2 0 R >>');add(null);
+    const f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids=pages.map(c=>{const body=c.join('\n'),ci=add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${ci} 0 R >>`)+' 0 R'});
+    objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+    let out='%PDF-1.4\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+    const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    return Uint8Array.from(out,c=>c.charCodeAt(0)&255);
+  }
+
+  /* ---------- sauvegarde ---------- */
+  const exportBackup=()=>E;
+  function importBackup(a){if(!Array.isArray(a))return;a.forEach(x=>{if(!x||!x.id||!x.name||!Array.isArray(x.visits))return;if(!TYPES.includes(x.type))return;const k=E.findIndex(e=>e.id===x.id);if(k<0)E.push(x);else if((x._m||0)>=(E[k]._m||0))E[k]=x});save();renderAll()}
+
+  /* ---------- branchements ---------- */
+  (()=>{
+    const sec=$('#v-trips'),seg=document.createElement('div');seg.id='escSeg';seg.className='seg noprint';seg.setAttribute('role','tablist');seg.dataset.notr='';
+    seg.innerHTML='<button type="button" role="tab" class="on" data-s="trips"></button><button type="button" role="tab" data-s="esc"></button>';
+    sec.insertBefore(seg,sec.firstChild);segTxt();
+    seg.onclick=ev=>{const b=ev.target.closest('[data-s]');if(b){SEL=null;show(b.dataset.s==='esc')}};
+    const box=document.createElement('div');box.id='escBox';box.dataset.notr='';sec.appendChild(box);
+    box.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+      if(d.open)edit(d.open);else if(d.map)onMap([byId(d.map)]);else if('new'in d)edit(null)
+      else if('allmap'in d)onMap(E);
+      else if(d.x==='xls')downloadBin('escales.xlsx',xlsxPack(sheets(sorted())),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      else if(d.x==='pdf')downloadBin('escales.pdf',pdf(),'application/pdf')};
+    /* un trajet ouvert d'ailleurs (statistiques, carburant) ramène sur la liste des trajets */
+    new MutationObserver(()=>{if(!$('#tripDetail').classList.contains('hide'))show(false)}).observe($('#tripDetail'),{attributes:true,attributeFilter:['class']});
+    GOX.push(v=>{if(v==='trips')render()});
+    AL.extra.push(()=>{try{tick()}catch(e){try{logErr('escales : '+e.message)}catch(_){}}});
+    MAPX.push((g,P,W,H)=>{try{draw(g,P,W,H)}catch(e){}});
+    const eo=endTrip;endTrip=async function(){const t=cur,r=await eo.apply(this,arguments);if(t)try{tripEnded(t)}catch(e){}return r};
+    const so=startTrip;startTrip=function(){const was=!!cur,r=so.apply(this,arguments);if(!was)stopDone=false;return r};
+    /* statistiques : les compteurs de la période affichée, sous ceux des trajets */
+    const rs=renderStats;renderStats=async function(){await rs.apply(this,arguments);const box=$('#statsBox');if(!box||!E.length)return;const p=statPeriod(STAT.mode||'season',0),c=counts(p.a,p.b);$('#escStats')&&$('#escStats').remove();
+      const d=document.createElement('div');d.id='escStats';d.dataset.notr='';d.innerHTML=`<div class="card" style="margin-bottom:8px"><b>${esc(L('stCard'))}</b></div>`+cntHtml(c);box.appendChild(d)};
+    /* sauvegarde JSON : ajoutée au fichier au moment du téléchargement ; restauration à l'import */
+    const od=download;download=async function(name,txt,type){if(name==='carnet-sauvegarde.json'){try{const j=JSON.parse(txt);j.escales=exportBackup();txt=JSON.stringify(j)}catch(e){}}return od.call(this,name,txt,type)};
+    $('#bImport').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.escales)importBackup(j.escales)}catch(e){}});
+    window.addEventListener('langchange',()=>{segTxt();renderAll()});
+    askUi();
+    try{HELP.push([["Carnet d’escales","Logboek van aanlegplaatsen","Stopover book","Hafenbuch","Cuaderno de escalas"],[[
+      "Logbook › Escales : une fiche par port ou mouillage (nom, type, canal VHF, prix, accès et seuil, gasoil, eau, électricité, notes, photos, dates et nuits). Tout est saisi par toi ; l’appli n’a aucune base de ports.",
+      "Logboek › Aanlegplaatsen: een fiche per haven of ankerplaats (naam, type, VHF-kanaal, prijs, toegang en drempel, diesel, water, elektriciteit, notities, foto’s, data en nachten). Jij vult alles in; de app heeft geen havendatabase.",
+      "Logbook › Stopovers: one sheet per harbour or anchorage (name, type, VHF channel, price, access and sill, diesel, water, electricity, notes, photos, dates and nights). You enter everything; the app has no port database.",
+      "Logbuch › Häfen: ein Blatt je Hafen oder Ankerplatz (Name, Art, UKW-Kanal, Preis, Zufahrt und Schwelle, Diesel, Wasser, Strom, Notizen, Fotos, Daten und Nächte). Du gibst alles selbst ein; die App hat keine Hafendatenbank.",
+      "Logbook › Escalas: una ficha por puerto o fondeadero (nombre, tipo, canal VHF, precio, acceso y umbral, gasóleo, agua, electricidad, notas, fotos, fechas y noches). Todo lo escribes tú; la app no tiene base de puertos."],[
+      "La fiche t’est proposée à la fin d’un trajet ou après un arrêt prolongé (durée réglable), et revient quand le bateau repasse à proximité. Elles sont dans la sauvegarde, et s’exportent en Excel ou PDF.",
+      "De fiche wordt voorgesteld na een tocht of na een lange stop (instelbaar) en komt terug als de boot weer in de buurt is. Ze zitten in de back-up en kunnen naar Excel of PDF.",
+      "The sheet is suggested when a trip ends or after a long stop (adjustable), and comes back when the boat returns nearby. Sheets are part of the backup and can be exported to Excel or PDF.",
+      "Das Blatt wird am Ende eines Törns oder nach längerem Halt (einstellbar) vorgeschlagen und erscheint wieder, wenn das Boot in die Nähe kommt. Es ist in der Sicherung und lässt sich als Excel oder PDF exportieren.",
+      "La ficha se propone al terminar una travesía o tras una parada larga (ajustable) y vuelve cuando el barco regresa cerca. Van en la copia de seguridad y se exportan a Excel o PDF."]]])}catch(e){}
+  })();
+  return{list:()=>E,counts,nights,edit,show,render,tick,tripEnded,prop:()=>PROP,near:()=>NEAR,exportBackup,importBackup,tripSheets,tripLines,pdf,draw,L};
+})();
+window.ESCALES=ESCALES;
 </script>
 <script>
 /* Démo du site : seule liaison avec la page qui l'affiche (norohe.com). Inactif partout ailleurs.
