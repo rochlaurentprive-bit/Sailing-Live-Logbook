@@ -13395,34 +13395,61 @@ const PNX=(()=>{
     h+=`<circle cx="${M.X(0)}" cy="${M.Y(G.mz)}" r="5.5" fill="${K('#8E9DA8')}" stroke="${K('#1B2A33')}" stroke-width="1.5"/><circle cx="${M.X(0)+lx*1.8}" cy="${M.Y(G.mz)-lz*1.8}" r="2.2" fill="${K('#F4F8FA')}"/>`;
     return h;
   }
+  /* profil : la silhouette d'un voilier de croisière (étrave élancée, tonture, tableau incliné, exactement celle des repères), mise en volume par des dégradés */
   function fondSide(B,G,M,L){
-    const C=G.C,P=v=>[M.Z(v[2]),M.Y(v[1])],w=M.Y(0),
-      hull=[];for(let i=0;i<=24;i++){const u=i/24;hull.push([M.Z(zAt(B,u)),M.Y(deckY(B,u))])}hull.push([M.Z(zAt(B,0.9)),w],[M.Z(zAt(B,0.02)),w]);
-    let h=`<defs>${degrade('pnxSky',[[0,'#04101D'],[1,'#133452']])}${degrade('pnxSea',[[0,'#17547C'],[0.3,'#0D3557'],[1,'#061A2D']])}${degrade('pnxGalbe',[[0,'#FFFFFF',0.3],[0.35,'#FFFFFF',0],[1,'#0A1D2E',0.45]])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxToile',[[0,'#5576B8'],[1,'#1B2D55']])}</defs>`;
+    const C=G.C,w=M.Y(0),X=u=>M.Z(zAt(B,u)),D_=u=>M.Y(deckY(B,u)),f=n=>n.toFixed(1),P=v=>[M.Z(v[2]),M.Y(v[1])];
+    const tonture=[];for(let i=0;i<=24;i++)tonture.push([X(i/24),D_(i/24)]);
+    const hull=tonture.concat([[X(0.9),w],[X(0.02),w]]),coque=chemin(hull),
+      eclat=0.86+0.14*Math.max(0,L[0]),H=h=>teinte(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)*eclat));   // le bordé tribord s'éclaire quand le soleil est de ce côté
+    const grad=(id,stops,vec)=>`<linearGradient id="${id}" ${vec||'x1="0" y1="0" x2="0" y2="1"'}>${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+    const ligne=(x1,y1,x2,y2,col,ep,op)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="${ep}" stroke-linecap="round"${op!=null?` opacity="${op}"`:''}/>`;
+    let h=`<defs>${degrade('pnxSky',[[0,'#04101D'],[1,'#16395A']])}${degrade('pnxSea',[[0,'#17547C'],[0.3,'#0D3557'],[1,'#061A2D']])}${grad('pnxBord',[[0,H('#FFFFFF')],[0.45,H('#EDF2F5')],[0.8,H('#B7C7D2')],[0.92,H('#A3BACA')],[1,H('#BBD6E8')]])}${grad('pnxBouts',[[0,'#000',0.22],[0.16,'#000',0],[0.72,'#000',0],[1,'#000',0.2]],'x1="0" y1="0" x2="1" y2="0"')}${degrade('pnxRouf',[[0,'#FFFFFF'],[1,'#B9C8D2']])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxToile',[[0,'#6485C4'],[0.45,'#34529A'],[1,'#1A2A52']])}${degrade('pnxMat',[[0,'#8FA1AE'],[0.4,'#F4F8FA'],[1,'#9DAEBA']],'x1="0" y1="0" x2="1" y2="0"')}${degrade('pnxBome',[[0,'#F4F8FA'],[1,'#8FA1AE']])}${degrade('pnxFond',[[0,'#8E3B33',0.85],[1,'#8E3B33',0]])}</defs>`;
     h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSky)"/><rect y="${w}" width="${M.W}" height="${M.H-w}" fill="url(#pnxSea)"/>`;
-    /* reflet de la coque et du mât */
-    h+=`<path d="${chemin(hull.map(p=>[p[0]+(w-p[1])*0.08,w+(w-p[1])*0.55]))}" fill="${K('#C8DAE6')}" opacity=".16"/><path d="M${M.Z(G.mz)} ${w+22}q3 8 -1 16t1 18" fill="none" stroke="${K('#C8DAE6')}" stroke-width="2.5" opacity=".14"/>`;
-    const fil=(l,op)=>{const a=P(l.a),b=P(l.b);return l.k==='rig'?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#8AA5B9')}" stroke-width="1" opacity="${op}"/>`:`<line x1="${a[0]+.8}" y1="${a[1]+.8}" x2="${b[0]+.8}" y2="${b[1]+.8}" stroke="${K('#31485A')}" stroke-width="2" opacity="${op}"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${K('#E3EDF2')}" stroke-width="1" opacity="${op}" stroke-linecap="round"/>`};
-    /* filières du côté opposé, derrière ; mât et bôme en volume, voile ferlée */
-    h+=G.lines.filter(l=>l.k==='inox'&&l.a[0]<0&&l.b[0]<0).map(l=>fil(l,0.35)).join('');
-    h+=facesVues(G,0,P,L,f=>f.k==='mat'||f.k==='toile'&&!f.two);
-    h+=G.lines.filter(l=>l.k==='rig').map(l=>fil(l,0.85)).join('');
-    /* coque : galbe (chaque bordé éclairé), liston, ligne de flottaison */
-    h+=facesVues(G,0,P,L,f=>f.k==='hull'||f.k==='stripe');
-    h+=`<path d="${chemin(hull)}" fill="url(#pnxGalbe)" stroke="${K('#9DB3C0')}" stroke-width="1"/>`;
-    h+=`<polyline points="${pts(hull.slice(0,25))}" fill="none" stroke="${K('#A77B4B')}" stroke-width="2.5"/>`;
-    h+=`<path d="M${M.Z(zAt(B,0.015))} ${w-2.5}Q${M.Z(0)} ${w-1.5} ${M.Z(zAt(B,0.91))} ${w-3}L${M.Z(zAt(B,0.9))} ${w+1}Q${M.Z(0)} ${w+2.5} ${M.Z(zAt(B,0.02))} ${w+1}Z" fill="${K('#8E3B33')}"/>`;
-    h+=houle(w+9,13,4);
-    /* rouf et ses hublots, posés sur le pont */
-    h+=facesVues(G,0,P,L,f=>(f.k==='cabin'&&!f.two||f.k==='glass')&&f.p.some(v=>v[1]>=deckY(B,uAt(B,v[2]))-0.05));
-    const zr=C.z1,zr1=zAt(B,0.7);h+=`<path d="M${M.Z(zr)} ${M.Y(G.ry)}Q${M.Z((zr+zr1)/2)} ${M.Y(G.ry)-2} ${M.Z(zr1-0.4)} ${M.Y(deckY(B,0.45)+0.34)}" fill="none" stroke="${K('#FFFFFF')}" stroke-width="1.5" opacity=".8"/>`;
-    /* capote et bimini : de l'épaisseur, des arceaux */
-    if(B.hood&&!B.hoodUp)h+=`<ellipse cx="${M.Z(C.z1-0.45)}" cy="${M.Y(G.ry+0.06)}" rx="7" ry="3.5" fill="url(#pnxToile)"/>`;
-    if(B.hood&&B.hoodUp)h+=`<path d="M${M.Z(C.z1-0.5)} ${M.Y(G.ry)}Q${M.Z(C.z1-0.3)} ${M.Y(G.ry+0.55)} ${M.Z(C.z1+0.05)} ${M.Y(G.ry+0.4)}Q${M.Z(C.z1+0.35)} ${M.Y(G.ry+0.25)} ${M.Z(C.z1+0.45)} ${M.Y(G.ry)}Z" fill="url(#pnxToile)" stroke="${K('#7C97CC')}" stroke-width="1"/>`;
-    h+=G.lines.filter(l=>l.k==='inox'&&l.a[0]>0).map(l=>fil(l,1)).join('');
-    if(B.bim&&!B.bimOpen)h+=`<circle cx="${M.Z(C.bimZ-C.bimL/2)}" cy="${M.Y(C.bimY-0.2)}" r="6" fill="url(#pnxToile)" stroke="${K('#7C97CC')}"/>`;
-    if(B.bim&&B.bimOpen){const a=M.Z(C.bimZ-C.bimL/2),b=M.Z(C.bimZ+C.bimL/2),y=M.Y(C.bimY);
-      h+=`<path d="M${a} ${y+3}Q${(a+b)/2} ${y-6} ${b} ${y+3}L${b} ${y+7}Q${(a+b)/2} ${y+1} ${a} ${y+7}Z" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width="1"/>`}
+    /* sous l'eau, à peine visibles : carène, quille et safran ; puis le reflet de la même silhouette */
+    h+=`<g opacity=".55"><path d="M${f(X(0.02))} ${w}Q${f(X(0.2))} ${w+9} ${f(X(0.45))} ${w+13}Q${f(X(0.72))} ${w+13} ${f(X(0.9))} ${w}Z" fill="url(#pnxFond)"/><path d="M${f(X(0.42))} ${w+11}L${f(X(0.6))} ${w+11}L${f(X(0.52))} ${w+38}L${f(X(0.44))} ${w+38}Z" fill="url(#pnxFond)"/><path d="M${f(X(0.06))} ${w+4}L${f(X(0.12))} ${w+7}L${f(X(0.1))} ${w+29}L${f(X(0.07))} ${w+29}Z" fill="url(#pnxFond)"/></g>`;
+    h+=`<path d="${chemin(hull.map(p=>[p[0],w+(w-p[1])*0.62]))}" fill="${K('#C8DAE6')}" opacity=".13"/><path d="M${f(M.Z(G.mz))} ${w+27}q3 8 -1 16t1 18" fill="none" stroke="${K('#C8DAE6')}" stroke-width="2" opacity=".16"/>`;
+    /* côté opposé, derrière : filière bâbord */
+    const inox=G.lines.filter(l=>l.k==='inox'&&!(l.w===2&&Math.abs(l.a[1]-l.b[1])>0.05)),trait=(l,col,ep,op)=>{const a=P(l.a),b=P(l.b);return ligne(a[0],a[1],b[0],b[1],col,ep,op)};
+    h+=inox.filter(l=>l.a[0]<0&&l.b[0]<0).map(l=>trait(l,K('#9FB6C6'),0.8,0.3)).join('');
+    /* gréement dormant (étai, pataras, haubans), mât, bôme et voile ferlée */
+    h+=G.lines.filter(l=>l.k==='rig').map(l=>trait(l,K('#86A2B8'),1,0.9)).join('');
+    const mx=M.Z(G.mz),by=M.Y(G.by),bx=M.Z(G.bend[2]),bh=Math.max(7,0.32*M.s);
+    h+=`<path d="M${f(mx-2.6)} ${f(M.Y(G.ry-0.1))}L${f(mx-1.7)} ${f(M.Y(G.top))}L${f(mx+1.7)} ${f(M.Y(G.top))}L${f(mx+2.6)} ${f(M.Y(G.ry-0.1))}Z" fill="url(#pnxMat)"/>`;
+    h+=`<rect x="${f(bx)}" y="${f(by-1.8)}" width="${f(mx-bx)}" height="3.6" rx="1.8" fill="url(#pnxBome)"/>`;
+    h+=`<path d="M${f(bx+3)} ${f(by-2)}Q${f(bx+6)} ${f(by-bh*0.8)} ${f(bx+20)} ${f(by-bh*0.85)}L${f(mx-10)} ${f(by-bh*1.1)}Q${f(mx-1)} ${f(by-bh*1.5)} ${f(mx-1)} ${f(by-2)}Z" fill="url(#pnxToile)"/>`;
+    /* rouf : volume posé sur le pont, face éclairée, toit, hublots */
+    const rz0=C.z1,rz1=zAt(B,0.72),u1=0.72,y0=M.Y(G.ry),y1=M.Y(deckY(B,0.45)+0.46*0.72),a0=M.Z(rz0),a1=M.Z(rz1-0.4),a2=M.Z(rz1);
+    h+=`<path d="M${f(a0-2)} ${f(D_(uAt(B,rz0))+1)}L${f(a0+2)} ${f(y0)}Q${f((a0+a1)/2)} ${f((y0+y1)/2-4)} ${f(a1)} ${f(y1)}L${f(a2+3)} ${f(D_(u1)+1)}Z" fill="url(#pnxRouf)" stroke="${K('#8CA3B1')}" stroke-width=".8"/>`;
+    h+=`<path d="M${f(a0+3)} ${f(y0+1.5)}Q${f((a0+a1)/2)} ${f((y0+y1)/2-2.5)} ${f(a1-1)} ${f(y1+1.5)}" fill="none" stroke="#fff" stroke-width="1.6" opacity="${(0.55*eclat).toFixed(2)}"/>`;
+    const hub=(t0,t1)=>{const q=(t,k)=>{const x=a0+(a2-a0)*t,yb=D_(uAt(B,rz0+(rz1-rz0)*t)),yt=y0+(y1-y0)*t;return`${f(x)} ${f(yb+(yt-yb)*k)}`};return`<path d="M${q(t0,0.36)}L${q(t1,0.4)}L${q(t1-0.05,0.74)}L${q(t0+0.02,0.76)}Z" fill="${K('#152B49')}" stroke="${K('#8CA3B1')}" stroke-width=".7" stroke-linejoin="round"/>`};
+    h+=hub(0.1,0.42)+hub(0.47,0.68);
+    /* hiloire de cockpit */
+    h+=`<path d="M${f(M.Z(C.z0+0.25))} ${f(D_(uAt(B,C.z0+0.25))+0.5)}L${f(M.Z(C.z0+0.4))} ${f(D_(0.1)-4.5)}L${f(M.Z(C.z1))} ${f(D_(uAt(B,C.z1))-5)}L${f(M.Z(C.z1))} ${f(D_(uAt(B,C.z1))+0.5)}Z" fill="url(#pnxRouf)" stroke="${K('#8CA3B1')}" stroke-width=".7"/>`;
+    /* capote : toile ombrée sur ses arceaux */
+    if(B.hood&&!B.hoodUp)h+=`<ellipse cx="${f(M.Z(C.z1-0.4))}" cy="${f(M.Y(G.ry+0.05))}" rx="7" ry="3" fill="url(#pnxToile)"/>`;
+    if(B.hood&&B.hoodUp){const x0=M.Z(C.z1-0.55),x1=M.Z(C.z1+0.55),yb=y0+1,ht=M.Y(G.ry+0.5),xm=M.Z(C.z1-0.3);
+      h+=`<path d="M${f(x0)} ${f(yb)}Q${f(x0+1)} ${f(ht+1)} ${f(xm+2)} ${f(ht)}Q${f(x1-5)} ${f(ht+1)} ${f(x1)} ${f(yb)}Z" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width=".9"/>`+
+        ligne(x0+1,yb,xm+2,ht+1,K('#C9D8F4'),0.8,0.7)+ligne(xm+2,ht+1,(xm+x1)/2+3,yb,K('#C9D8F4'),0.8,0.5)}
+    /* coque : un franc-bord d'un seul tenant */
+    h+=`<path d="${coque}" fill="url(#pnxBord)"/><path d="${coque}" fill="url(#pnxBouts)"/>`;
+    /* tableau arrière, incliné */
+    h+=`<path d="M${f(X(0))} ${f(D_(0))}L${f(X(0.028))} ${f(D_(0.028))}L${f(X(0.043))} ${w}L${f(X(0.02))} ${w}Z" fill="${K('#7F97A8')}" opacity=".55"/>`;
+    /* liseré fin sous le liston, puis liston */
+    h+=`<polyline points="${pts(tonture.slice(1,23).map(([x,y])=>[x,y+(w-y)*0.3]))}" fill="none" stroke="${K('#2E5488')}" stroke-width="1.8" stroke-linecap="round"/>`;
+    h+=`<polyline points="${pts(tonture)}" fill="none" stroke="${K('#A77B4B')}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    /* flottaison : l'antifouling suit l'étrave et le tableau, et s'enfonce dans l'eau */
+    const hf=4,xa=y=>X(0.02)+(X(0)-X(0.02))*(w-y)/(w-D_(0)),xf=y=>X(0.9)+(X(1)-X(0.9))*(w-y)/(w-D_(1));
+    h+=`<path d="M${f(xa(w-hf))} ${f(w-hf+0.6)}Q${f(X(0.45))} ${f(w-hf+2)} ${f(xf(w-hf-1))} ${f(w-hf-1)}L${f(X(0.9))} ${w}L${f(X(0.02))} ${w}Z" fill="${K('#8E3B33')}"/>`+ligne(X(0.02),w+0.6,X(0.9),w+0.6,K('#D6EEFF'),1.1,0.7);
+    h+=houle(w+10,14,4);
+    /* par-dessus : bimini et ses arceaux, puis filières et balcons */
+    const za=C.bimZ-C.bimL/2,zb=C.bimZ+C.bimL/2,zm=C.bimZ,pied=M.Y(C.y),arc=(x0,y0_,x1)=>ligne(x0,y0_,x1,pied,K('#C3D3DE'),1.1,0.95);
+    if(B.bim&&B.bimOpen){const a=M.Z(za),b=M.Z(zb),c=M.Z(zm),y=M.Y(C.bimY);
+      h+=arc(a+1,y+6,c-4)+arc(b-1,y+6,c+4)+arc(c,y+1,c);
+      h+=`<path d="M${f(a)} ${f(y+3)}Q${f(c)} ${f(y-7)} ${f(b)} ${f(y+3)}Q${f(b+1)} ${f(y+7)} ${f(b-2)} ${f(y+8)}Q${f(c)} ${f(y+1)} ${f(a+2)} ${f(y+8)}Q${f(a-1)} ${f(y+7)} ${f(a)} ${f(y+3)}Z" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width=".9"/>`}
+    if(B.bim&&!B.bimOpen){const x=M.Z(za),y=M.Y(C.bimY-0.2);h+=arc(x,y,M.Z(zm))+arc(x+3,y,M.Z(zm)+4)+`<ellipse cx="${f(x+1)}" cy="${f(y)}" rx="5" ry="6.5" fill="url(#pnxToile)" stroke="${K('#8FABE0')}" stroke-width=".9"/>`}
+    h+=inox.filter(l=>l.a[0]>0&&l.b[0]>0).map(l=>{const montant=Math.abs(l.a[2]-l.b[2])<0.01;return trait(l,K('#E3EDF2'),montant?1.2:0.7,montant?0.95:0.75)}).join('');
+    for(const[u,v]of[[0.015,0.09],[0.985,0.9]]){const yh=D_(u)-LIFE*M.s,yv=D_(v)-LIFE*M.s;
+      h+=`<path d="M${f(X(v))} ${f(D_(v))}L${f(X(v))} ${f(yv)}L${f(X(u))} ${f(yh-1.5)}L${f(X(u+(u<0.5?0.006:-0.012)))} ${f(D_(u))}" fill="none" stroke="${K('#F2F7FA')}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`}
     return h;
   }
   /* ce qui bouge : ombres et panneaux, numéros, poignées, soleil, légendes */
