@@ -14112,7 +14112,7 @@ const PNX=(()=>{
     const c=ecran.centre,dy=theme();
     if(UI.taille){
       const q=quad(p),m=q.pt(.5,.5),gel=UI.glisse3&&UI.glisse3.k;
-      const k=gel||ecarte(placeT(p,c,ecran.A,ecran.W,80),c,w,h,64,48,24);
+      const k=gel||ecarte(placeT(p,c,ecran.A,ecran.W,80),c,w,h-28,64,48,24);   // le bas du cadre garde ses repères
       ecran.poignees=k;
       svg.innerHTML=dessinT(k,hh=>ecran.proj(q.pt(...hh)),22,hh=>`data-axe="d" data-dim="${hh}"`)+bulleT(p,w/2,54);return;
     }
@@ -14130,7 +14130,7 @@ const PNX=(()=>{
       const rot=!!q.sym,ang=Math.atan2(q.y-c[1],q.x-c[0])/RAD;
       out+=`<line x1="${c[0]}" y1="${c[1]}" x2="${q.x}" y2="${q.y}" stroke="${rot?blanc:or}" stroke-width="${rot?1.2:2.5}"${rot?' stroke-dasharray="3 4" opacity=".7"':''}/>
         <g data-axe="${q.ax}" class="pnx-axe" role="button" aria-label="${esc(tr(q.titre))}"><circle cx="${q.x}" cy="${q.y}" r="22" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="15" fill="${rot?fond:or}" stroke="${rot?or:fond}" stroke-width="2"/>${rot?`<text x="${q.x}" y="${q.y+5}" text-anchor="middle" style="font:700 16px system-ui;fill:${or}">${q.sym}</text>`:`<path d="M-6 -6L7 0L-6 6Z" transform="translate(${q.x} ${q.y}) rotate(${ang.toFixed(1)})" fill="${fond}"/>`}</g>
-        <text x="${q.x}" y="${q.y>h-52?q.y-21:q.y+28}" text-anchor="middle" style="font:700 11px system-ui;fill:${blanc};stroke:${K('#04101D')};stroke-width:3px;paint-order:stroke;pointer-events:none">${esc(tr(q.mot))}</text>`;
+        <text x="${clamp(q.x,38,w-38)}" y="${q.y>h-52?q.y-21:q.y+28}" text-anchor="middle" style="font:700 11px system-ui;fill:${blanc};stroke:${K('#04101D')};stroke-width:3px;paint-order:stroke;pointer-events:none">${esc(tr(q.mot))}</text>`;
     }
     svg.innerHTML=out;
   }
@@ -14165,7 +14165,7 @@ const PNX=(()=>{
       if(!loin||!demandeDetacher(p)){rendre();upd();return}
       p.spot='libre';
     }else if(!g.filiere&&!g.h&&g.axe!=='incl')p.spot='libre';
-    UI.annul=g.av;save();upd();refreshHist();
+    UI.annul=g.av;save();upd('angle3');refreshHist(true);   // un seul calcul complet au lâcher
   }
   function bind3(box){
     const ptr=new Map();let d0=0,z0=1,tape=null,pinc=false;box.style.touchAction='none';
