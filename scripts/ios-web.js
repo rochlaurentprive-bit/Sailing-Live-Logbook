@@ -3,6 +3,9 @@
 // - PLAY_BUILD=true : sans lien de soutien (paiement hors App Store) ni carte Windy (code chargé d'un autre site)
 // - quelques textes qui nommaient Android (Apple refuse les noms d'autres plateformes mobiles, règle 2.3.10)
 // - boutons « Imprimer » masqués : window.print() ne fait rien dans l'appli iOS (le PDF passe par la feuille de partage)
+// - chiffrement : iOS fournit toujours crypto.subtle ; l'AES écrit en JavaScript (repli des pages servies en http, comme sur le
+//   Raspberry Pi) est retiré, pour que l'appli iOS n'embarque aucun algorithme de chiffrement en plus de ceux du système Apple
+//   (réponse à la question d'Apple sur l'exportation de chiffrement)
 const fs = require('fs');
 const path = require('path');
 
@@ -39,6 +42,24 @@ html = html.split('\n').map((line) => {
 // le diagnostic des réglages affiche la plateforme
 html = html.replace("${NATIVE?'Android':MAC?'Mac':", "${NATIVE?'iOS':MAC?'Mac':");
 for (const m of MARKS) if (!found.has(m)) console.log('avertissement : texte introuvable (changé dans le noyau ?) :', m);
+
+// Chiffrement : retirer l'AES en JavaScript pur (FIPS-197) et tout ce qui s'en sert. Il reste crypto.subtle, fourni par iOS.
+{
+  const debut = html.indexOf('/* ---- AES-128 en JavaScript pur');
+  const finTxt = 'const aesJs=(key,blk)=>encBlock(expandKey(key),blk);';
+  const fin = html.indexOf(finTxt);
+  if (debut < 0 || fin < debut) fail('bloc AES en JavaScript introuvable (changé dans le noyau ?)');
+  html = html.slice(0, debut) + 'const aesJs=null;' + html.slice(fin + finTxt.length);
+  const repli = "AES.used='js';return aesJs(key,blk)}";
+  if (!html.includes(repli)) fail('repli AES de keystream introuvable');
+  html = html.replace(repli, "throw new Error('crypto.subtle indisponible')}");
+  const reJs = /function decryptJs\(key,nonce,data\)\{[\s\S]*?\n {2}return out\}/;
+  if (!reJs.test(html)) fail('decryptJs introuvable');
+  html = html.replace(reJs, 'const decryptJs=null;');
+  for (const reste of ['expandKey', 'encBlock', 'FIPS-197', 'SubBytes', '0x11b'])
+    if (html.includes(reste)) fail('il reste du code AES en JavaScript : ' + reste);
+  console.log('AES en JavaScript retiré : le chiffrement passe uniquement par crypto.subtle (système iOS)');
+}
 
 if (!html.includes('</head>')) fail('</head> introuvable');
 html = html.replace('</head>', '<style>/* iOS */#tPrint,#fmPrint{display:none!important}</style></head>');
