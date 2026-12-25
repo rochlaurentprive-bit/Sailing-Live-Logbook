@@ -32321,9 +32321,9 @@ window.ESCALES=ESCALES;
 .pbt .pbs.nc{--nc-fine:hidden}
 /* tracés au crayon, instruments */
 .nc .nc-pl{fill:none;stroke:var(--nc-pen);stroke-width:1.5;stroke-linecap:round}.nc .nc-pl.th{stroke-width:.9}.nc .nc-pl.da{stroke-dasharray:5 3.5}
-.nc .nc-hlr{fill:none;stroke:var(--nc-hl);stroke-width:1.6}.nc .nc-hlf{fill:var(--nc-hl);opacity:.22;stroke:var(--nc-hl);stroke-width:1.2}
+.nc .nc-hlr{fill:none;stroke:var(--nc-hl);stroke-width:1.6}.nc .nc-hlf{fill:var(--nc-hl);fill-opacity:.22;stroke:var(--nc-hl);stroke-width:1.2}
 .nc .nc-fixc{fill:none;stroke:var(--nc-pen);stroke-width:1.5}.nc .nc-fixd{fill:var(--nc-pen)}
-.nc .nc-est{fill:none;stroke:var(--nc-est);stroke-width:1.5}.nc .nc-estf{fill:var(--nc-est);opacity:.16;stroke:var(--nc-est);stroke-width:1;stroke-dasharray:3 2.5}
+.nc .nc-est{fill:none;stroke:var(--nc-est);stroke-width:1.5}.nc .nc-estf{fill:var(--nc-est);fill-opacity:.16;stroke:var(--nc-est);stroke-width:1.2;stroke-dasharray:4 3}
 .nc .nc-gl{fill:var(--nc-gl);fill-opacity:.36;stroke:var(--nc-gle);stroke-width:.9;stroke-linejoin:round}.nc .nc-gl2{fill:none;stroke:var(--nc-glh);stroke-width:1.1;opacity:.85;stroke-linecap:round}
 .nc .nc-gls{fill:var(--nc-glh);opacity:.2}.nc .nc-pr1{fill:none;stroke:var(--nc-pr1);stroke-width:.5}.nc .nc-pr2{fill:none;stroke:var(--nc-pr2);stroke-width:.5}
 .nc .nc-prt1{font:600 5.2px system-ui;fill:var(--nc-pr1);text-anchor:middle}.nc .nc-prt2{font:600 5.2px system-ui;fill:var(--nc-pr2);text-anchor:middle}
@@ -32378,7 +32378,7 @@ window.ESCALES=ESCALES;
 .ncs-k1{stop-color:#f0c4a0}.ncs-k2{stop-color:#c08a64}.ncs-r1{stop-color:#ffe36a}.ncs-r2{stop-color:#e9b521}.ncs-r3{stop-color:#9a7410}
 [data-theme=night] .ncs-k1{stop-color:#b9977c}[data-theme=night] .ncs-k2{stop-color:#7d5a41}[data-theme=night] .ncs-r1{stop-color:#c9b24f}[data-theme=night] .ncs-r2{stop-color:#a07c14}[data-theme=night] .ncs-r3{stop-color:#5e470a}
 [data-theme=red] .ncs-k1{stop-color:#8e352c}[data-theme=red] .ncs-k2{stop-color:#4a100b}[data-theme=red] .ncs-r1{stop-color:#c25648}[data-theme=red] .ncs-r2{stop-color:#7a2a20}[data-theme=red] .ncs-r3{stop-color:#3a0b07}
-.nc .nc-ol2{stroke:#000;stroke-opacity:.45;stroke-width:.8;stroke-linejoin:round}.nc .nc-rubh{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.5}
+.nc .nc-fing{fill:none;stroke:#000;stroke-opacity:.28;stroke-width:1.1;stroke-linecap:round}.nc .nc-ol2{stroke:#000;stroke-opacity:.45;stroke-width:.8;stroke-linejoin:round}.nc .nc-rubh{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.5}
 .nc .nc-hbw{fill:#0f1a1f;stroke:#000;stroke-width:1}.nc .nc-hbk{fill:none;stroke:#bff3d0;stroke-width:1}.nc .nc-hbt{font:700 9px system-ui;fill:#bff3d0;text-anchor:middle}.nc .nc-hbl{fill:none;stroke:#ff5d4a;stroke-width:1.6}
 [data-theme=red] .nc .nc-hbw{fill:#120302;stroke:#ff8c75}[data-theme=red] .nc :is(.nc-hbk){stroke:#ffa593}[data-theme=red] .nc .nc-hbt{fill:#ffa593}[data-theme=red] .nc .nc-hbl{stroke:#ffd0c8}
 .nc .nc-insf{fill:none;stroke:#1d2b38;stroke-width:1.6}[data-theme=night] .nc .nc-insf{stroke:#a9c3dd}[data-theme=red] .nc .nc-insf{stroke:#ff8c75}
@@ -32521,7 +32521,7 @@ function chartSvg(){
   /* amers et feu principal */
   b+=church(PL.clocher[0],PL.clocher[1])+`<text class="nc-lb" x="${PL.clocher[0]+7}" y="${PL.clocher[1]+2}">${esc(X(TXC.cl))}</text>`;
   b+=wtower(PL.eau[0],PL.eau[1])+`<text class="nc-lb" x="${PL.eau[0]+8}" y="${PL.eau[1]-3}">${esc(X(TXC.eau))}</text>`;
-  b+=tower(PL.tour[0],PL.tour[1])+`<text class="nc-lb" x="${PL.tour[0]-4}" y="${PL.tour[1]-11}" text-anchor="middle">${esc(X(TXC.tr))}</text>`+flare(PL.tour[0],PL.tour[1]-8,200,13)+`<text class="nc-lt" style="font-size:6.5px" x="${PL.tour[0]+9}" y="${PL.tour[1]-4}">Fl.5s9m10M</text>`;
+  b+=tower(PL.tour[0],PL.tour[1])+`<text class="nc-lb" x="${PL.tour[0]-5}" y="${PL.tour[1]-3}" text-anchor="end">${esc(X(TXC.tr))}</text>`+flare(PL.tour[0]+1,PL.tour[1]-7,-28,13)+`<text class="nc-lt" style="font-size:6.5px" x="${PL.tour[0]+14}" y="${PL.tour[1]-13}">Fl.5s9m10M</text>`;
   b+=light(PL.phare[0],PL.phare[1],128)+`<text class="nc-lt" x="${PL.phare[0]-66}" y="${PL.phare[1]+25}">Fl(3) 15s 20m 12M</text>`;
   b+=anchor(PL.mouil[0],PL.mouil[1]);
   /* noms */
@@ -32604,7 +32604,7 @@ function pencil(V,p,az=118,el=52){
    +rod(at(L-17),at(L-8.5),w*1.04,w*1.04,'t')+poly(band(at(L-8.5),at(L),w,w*.94),'nc-pr')+poly(band(at(0),at(L),.3,w),'nc-ol')}
 /* le compas à pointes sèches, une pointe sur chaque point */
 function dividers(V,p1,p2,lean=.2){
-  const k=IS*V.s,L=124*IS,h=min(hyp(p2[0]-p1[0],p2[1]-p1[1])/2,L*.97),z=Math.sqrt(L*L-h*h),m=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];
+  const sp=hyp(p2[0]-p1[0],p2[1]-p1[1]),k=IS*V.s,L=max(104*IS,sp*.64),h=min(sp/2,L*.97),z=Math.sqrt(L*L-h*h),m=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];
   const dx=p2[0]-p1[0],dy=p2[1]-p1[1],l=hyp(dx,dy)||1,hm=[m[0]+dy/l*z*lean*(dy<0?1:-1)*0+z*lean*.6,m[1]+z*lean*.5],Hs=V.P(hm,z),S=V.P(shp(hm,z)),top=V.P(hm,z+19*IS),top2=V.P(hm,z+31*IS);
   let b='';for(const p of[p1,p2]){const A=V.P(p);b+=poly(band(A,S,.6*k,3.6*k),'nc-cast')}
   const legs=[p1,p2].map(p=>({A:V.P(p),p})).sort((a,c)=>a.A[1]-c.A[1]);
@@ -32676,7 +32676,7 @@ const fmtLon=l=>{const d=Math.floor(abs(l)),m=(abs(l)-d)*60;return d+'°'+pbNum(
 const KN=['nd','kn','kn','kn','kn'],NM=['M','M','M','sm','M'];
 
 /* ---------- A. lire une position, mesurer une distance ---------- */
-M.pos={V:()=>view(100,338,1.2,-4,200,.52),
+M.pos={V:()=>view(104,330,1.14,-4,200,.6),
  steps:[
   [['Latitude : une pointe du compas sur le point (ici la tourelle), l’autre sur le parallèle le plus proche.','Breedte: één punt van de passer op de plek (hier het baken), het andere op de dichtstbijzijnde parallel.','Latitude: one point of the dividers on the spot (here the beacon tower), the other on the nearest parallel.','Breite: eine Zirkelspitze auf den Ort (hier die Bake), die andere auf den nächsten Breitenparallel.','Latitud: una punta del compás sobre el punto (aquí la torre), la otra sobre el paralelo más cercano.'],2400],
   [['Sans changer l’ouverture, porte le compas sur l’échelle des latitudes, sur le côté de la carte, depuis le même parallèle : 47°25,8′ N.','Zet de passer ongewijzigd op de breedteschaal aan de zijkant, vanaf dezelfde parallel: 47°25,8′ N.','Without changing the opening, move the dividers to the latitude scale at the side, from the same parallel: 47°25.8′ N.','Zirkel unverändert an die Breitenskala am Kartenrand setzen, vom selben Parallel aus: 47°25,8′ N.','Sin cambiar la abertura, lleva el compás a la escala de latitudes del margen, desde el mismo paralelo: 47°25,8′ N.'],2800],
@@ -32704,7 +32704,7 @@ function tour(id,home,stops){
     stops.forEach((q,i)=>{const o=s>=n?1:i===Math.floor(s)?ph(s,i,.4,.7):0;if(o<=0)return;ins+=ring(V,q.p,q.r||10,o);if(s>=n){const P=V.P(q.p);hud+=badge([P[0]+(q.bx||0),P[1]-13+(q.by||0)],i+1)}else if(q.tag)hud+=labo(V,q.p,q.tx||0,q.ty||-22,X(q.tag),o,{hl:1})});
     return{ins,hud}}}}
 tour('sondes',[330,236,1.05,-4,200,.5],[
- {p:[PL.banc[0],PL.banc[1]],r:8,c:['La sonde 3₈ : 3,8 m d’eau quand la mer est au zéro des cartes, le niveau des plus basses mers. Hauteur d’eau réelle = sonde + hauteur de marée.','Het dieptecijfer 3₈: 3,8 m water bij kaartpeil, het niveau van het laagste laagwater. Werkelijke diepte = kaartdiepte + waterstand.','The sounding 3₈: 3.8 m of water when the sea is at chart datum, the lowest low-water level. Actual depth = sounding + height of tide.','Die Tiefenzahl 3₈: 3,8 m Wasser bei Seekartennull, dem niedrigsten Niedrigwasser. Tatsächliche Tiefe = Kartentiefe + Gezeitenhöhe.','La sonda 3₈: 3,8 m de agua con la mar en el cero hidrográfico, el nivel de la bajamar más baja. Profundidad real = sonda + altura de marea.']},
+ {p:[PL.banc[0],PL.banc[1]],r:8,c:['La sonde 3₇ : 3,7 m d’eau quand la mer est au zéro des cartes, le niveau des plus basses mers. Hauteur d’eau réelle = sonde + hauteur de marée.','Het dieptecijfer 3₇: 3,7 m water bij kaartpeil, het niveau van het laagste laagwater. Werkelijke diepte = kaartdiepte + waterstand.','The sounding 3₇: 3.7 m of water when the sea is at chart datum, the lowest low-water level. Actual depth = sounding + height of tide.','Die Tiefenzahl 3₇: 3,7 m Wasser bei Seekartennull, dem niedrigsten Niedrigwasser. Tatsächliche Tiefe = Kartentiefe + Gezeitenhöhe.','La sonda 3₇: 3,7 m de agua con la mar en el cero hidrográfico, el nivel de la bajamar más baja. Profundidad real = sonda + altura de marea.']},
  {p:[PL.banc[0]+40,PL.banc[1]-2],r:9,s:1.7,c:['Les isobathes relient les points de même sonde : ici 5, 10, 20 et 50 m. Serrées, le fond monte vite.','Dieptelijnen verbinden punten met dezelfde diepte: hier 5, 10, 20 en 50 m. Liggen ze dicht bij elkaar, dan loopt de bodem snel op.','Depth contours join points of equal sounding: here 5, 10, 20 and 50 m. Close together, the bottom shelves fast.','Tiefenlinien verbinden Punkte gleicher Tiefe: hier 5, 10, 20 und 50 m. Eng beieinander steigt der Grund schnell an.','Los veriles unen los puntos de igual sonda: aquí 5, 10, 20 y 50 m. Muy juntos, el fondo sube deprisa.']},
  {p:[330,124],r:11,s:1.9,c:['Les teintes bleues marquent les petits fonds ; la bande verte est l’estran, qui couvre et découvre avec la marée.','De blauwe tinten geven ondiep water aan; de groene strook is het droogvallende gebied.','Blue tints mark shallow water; the green band is the foreshore, which covers and uncovers with the tide.','Blaue Flächen zeigen flaches Wasser; der grüne Streifen ist das Watt, das trockenfällt.','Los tonos azules marcan los bajos fondos; la franja verde es la zona que cubre y descubre con la marea.']},
  {p:[PL.dents[0]+15,PL.dents[1]-7],r:9,s:2.5,c:['Une sonde soulignée est une hauteur qui découvre : (1₄) = la roche dépasse de 1,4 m quand la mer est au zéro des cartes.','Een onderstreept cijfer is een droogvallende hoogte: (1₄) = de rots steekt 1,4 m boven kaartpeil uit.','An underlined figure is a drying height: (1₄) = the rock stands 1.4 m above chart datum.','Eine unterstrichene Zahl ist eine trockenfallende Höhe: (1₄) = der Fels ragt 1,4 m über Seekartennull.','Una cifra subrayada es una altura que descubre: (1₄) = la roca sobresale 1,4 m sobre el cero hidrográfico.']},
@@ -32728,12 +32728,13 @@ M.feu={V:(v,s)=>vmix(view(PL.phare[0]-16,PL.phare[1]+26,2.4,-4,200,.42),view(PL.
  steps:FEU.map(f=>[f[1],3000]),
  draw(V,s){
   const P=V.P(PL.phare),k=s>=5?-1:Math.floor(s),ph0=-((typeof performance!=='undefined'?performance.now():0)/1000%15).toFixed(2);
-  let hud='',ins='',ink='',x=58;
+  let hud='',ins='',ink='';
   /* la lampe bat au rythme Fl(3) 15 s (durée des éclats illustrative) */
   ins+=`<g transform="translate(${r1(P[0])} ${r1(P[1])})"><circle class="nc-glow nc-fl3" style="animation-delay:${ph0}s" r="${r1(9*V.s)}"/><circle class="nc-glowc nc-fl3" style="animation-delay:${ph0}s" r="${r1(2.6*V.s)}"/></g>`;
-  if(s>4||s>=5)ink+=`<circle class="nc-hlf" ${NE} style="opacity:${r1(s>=5?.8:ph(s,4,.3,.8))}" cx="${PL.phare[0]}" cy="${PL.phare[1]}" r="${12*U}"/>`;
-  hud+=`<rect class="nc-tag" x="46" y="160" width="228" height="30" rx="9"/>`;
-  FEU.forEach((f,i)=>{const w=f[0].length*10.4+10;if(i===k)hud+=`<rect class="nc-tagh" x="${x-3}" y="164" width="${w}" height="22" rx="6"/>`;hud+=`<text class="${i===k?'nc-tagth':'nc-big'}" style="font-size:16px;text-anchor:start" x="${x+2}" y="181">${f[0]}</text>`;x+=w+2});
+  if(s>4||s>=5)ink+=`<circle class="nc-hlr" ${NE} style="opacity:${r1(s>=5?.9:ph(s,4,.3,.8))};stroke-width:2.4;stroke-dasharray:9 6" cx="${PL.phare[0]}" cy="${PL.phare[1]}" r="${12*U}"/>`;
+  hud+=`<rect class="nc-tag" x="40" y="160" width="240" height="30" rx="9"/>`;
+  const SL=[[46,62],[110,30],[142,46],[190,44],[236,40]];
+  FEU.forEach((f,i)=>{const[x0,w]=SL[i];if(i===k)hud+=`<rect class="nc-tagh" x="${x0}" y="164" width="${w}" height="22" rx="6"/>`;hud+=`<text class="${i===k?'nc-tagth':'nc-big'}" style="font-size:16px" x="${x0+w/2}" y="181">${f[0]}</text>`});
   if(k===2||k===0){hud+=`<rect class="nc-tag" x="60" y="130" width="200" height="20" rx="6"/>${[0,2,4].map(t=>`<rect class="nc-tagh" style="stroke:none" x="${66+t/15*188}" y="134" width="7" height="12" rx="2"/>`).join('')}<rect class="nc-cur nc-cur15" style="animation-delay:${ph0}s" x="65" y="131" width="2" height="18"/>`+tag(292,144,'15 s',{s:1})}
   if(k===3)hud+=`<path class="nc-lead" d="M${r1(P[0]+16)} ${r1(P[1]-34)}V${r1(P[1])}M${r1(P[0]+11)} ${r1(P[1]-34)}h10M${r1(P[0]+11)} ${r1(P[1])}h10"/>`+tag(P[0]+44,P[1]-12,'20 m');
   if(k===4||s>=5)hud+=tag(P[0]+2,P[1]+12*U*V.s*KY*.72,'12 '+X(NM),{hl:1});
@@ -32761,14 +32762,14 @@ M.rose={V:()=>view(PL.rose[0]-6,PL.rose[1]-4,1.95,-4,200,.5),
 
 /* ---------- B. les trois nords ---------- */
 const CAPX={cc:50,dev:4,dec:-6};
-M.caps={V:()=>view(150,215,1.25,0,200,.6),
+M.caps={V:()=>view(312,290,1.25,0,200,.6),
  steps:[
   [['Le compas de route indique 050° : c’est le cap compas, compté depuis le nord du compas.','Het stuurkompas wijst 050°: de kompaskoers, geteld vanaf het kompasnoorden.','The steering compass reads 050°: the compass course, counted from compass north.','Der Steuerkompass zeigt 050°: der Kompasskurs, gezählt ab Kompass-Nord.','El compás de gobierno marca 050°: el rumbo de aguja, contado desde el norte de aguja.'],2600],
   [['Ajoute la déviation du compas à ce cap (ici 4° Est : + 4°). Tu obtiens le cap magnétique : 054°.','Tel de deviatie van het kompas bij deze koers op (hier 4° Oost: + 4°). Dat geeft de magnetische koers: 054°.','Add the compass deviation for this heading (here 4° East: + 4°). You get the magnetic course: 054°.','Die Ablenkung für diesen Kurs addieren (hier 4° Ost: + 4°). Ergibt den missweisenden Kurs: 054°.','Suma el desvío del compás a este rumbo (aquí 4° Este: + 4°). Obtienes el rumbo magnético: 054°.'],2800],
   [['Ajoute la déclinaison du lieu (ici 6° Ouest : − 6°). Tu obtiens le cap vrai, celui qu’on trace sur la carte : 048°.','Tel de variatie ter plaatse op (hier 6° West: − 6°). Dat geeft de ware koers, die je in de kaart zet: 048°.','Add the local variation (here 6° West: − 6°). You get the true course, the one you plot on the chart: 048°.','Die örtliche Missweisung addieren (hier 6° West: − 6°). Ergibt den rechtweisenden Kurs für die Karte: 048°.','Suma la declinación del lugar (aquí 6° Oeste: − 6°). Obtienes el rumbo verdadero, el que se traza en la carta: 048°.'],2800],
   [['Dans l’autre sens, de la carte vers le compas, on retranche : cap compas = cap vrai − déclinaison − déviation. Est positif, Ouest négatif.','Omgekeerd, van kaart naar kompas, trek je af: kompaskoers = ware koers − variatie − deviatie. Oost positief, West negatief.','The other way, from chart to compass, subtract: compass course = true course − variation − deviation. East positive, West negative.','Umgekehrt, von der Karte zum Kompass, wird abgezogen: Kompasskurs = rechtweisender Kurs − Missweisung − Ablenkung. Ost positiv, West negativ.','Al revés, de la carta al compás, se resta: rumbo de aguja = rumbo verdadero − declinación − desvío. Este positivo, Oeste negativo.'],3000]],
  draw(V,s,v){
-  const q=Object.assign({},CAPX,v),B=[150,250],cm=q.cc+q.dev,cv=cm+q.dec,fin=s>=4,R=118;
+  const q=Object.assign({},CAPX,v),B=[296,330],cm=q.cc+q.dev,cv=cm+q.dec,fin=s>=4,R=118;
   /* nord vrai vers le haut ; le nord magnétique est décalé de la déclinaison, le nord du compas de la déclinaison plus la déviation */
   const nm=q.dec,nc=q.dec+q.dev,a1=fin?1:ph(s,0,.1,.6),a2=fin?1:ph(s,1,.1,.6),a3=fin?1:ph(s,2,.1,.6);
   let ink='',ins='',hud='';
@@ -32778,8 +32779,10 @@ M.caps={V:()=>view(150,215,1.25,0,200,.6),
   ink+=arc(nc,cv,62,'c3 th',a1)+arc(nm,cv,78,'c2 th',a2)+arc(0,cv,94,'c1 th',a3);
   ins+=boat(V,B,cv,1.25);
   const L=(a,r,t,o,hl)=>o>0?labo(V,along(B,a,r),0,0,t,o,hl):'';
-  hud+=L(nc,R+12,X(['N compas','N kompas','Compass N','Kompass-N','N aguja']),a1,{s:1})+L(nm+(nm>nc?0:0),R+30,X(['N magnétique','N magnetisch','Magnetic N','Magnetisch N','N magnético']),a2,{s:1})+L(0,R+48,X(['N vrai','N waar','True N','Rechtw. N','N verdadero']),a3,{s:1});
-  const row=(y,t,val,o,hl)=>o>0?`<g${op(o)}>${tag(250,y,t+' '+d3(val),hl)}</g>`:'';
+  /* les trois étiquettes de nord, rangées de gauche à droite dans l'ordre des flèches */
+  const N3=[[nc,X(['N compas','N kompas','Compass N','Kompass-N','N aguja']),a1],[nm,X(['N magnétique','N magnetisch','Magnetic N','Magnetisch N','N magnético']),a2],[0,X(['N vrai','N waar','True N','Rechtw. N','N verdadero']),a3]].sort((x,y)=>x[0]-y[0]);
+  N3.forEach((n,i)=>{hud+=L(n[0],R+8,n[1],n[2],{s:1}).replace(/<rect/,`<g transform="translate(${(i-1)*62} ${i===1?-13:0})"><rect`).replace(/<\/text>/,'</text></g>')});
+  const row=(y,t,val,o,hl)=>o>0?`<g${op(o)}>${tag(244,y,t+' '+d3(val),hl)}</g>`:'';
   hud+=row(120,X(['Cap compas','Kompaskoers','Compass','Kompasskurs','R. aguja']),q.cc,a1,{hl:s>=0&&s<1})+row(142,X(['Cap magnétique','Magn. koers','Magnetic','Missw. Kurs','R. magnético']),cm,a2,{hl:s>=1&&s<2})+row(164,X(['Cap vrai','Ware koers','True','Rechtw. Kurs','R. verdadero']),cv,a3,{hl:s>=2&&s<3});
   return{ink,ins,hud}}};
 
@@ -32799,22 +32802,22 @@ M.deviation={V:()=>view(300,210,1,0,200,.5),
    +[0,90,180,270,360].map(a=>`<text class="nc-bt" x="${x(a)}" y="${Y0+Hh+10}" text-anchor="middle">${String(a).padStart(3,'0')}°</text>`).join('')+[[-4,'4° W'],[0,'0°'],[4,'4° E']].map(([v,t])=>`<text class="nc-bt" x="${X0-4}" y="${y(v)+2.5}" text-anchor="end">${t}</text>`).join('')+`</g>`;
   raw+=`<path class="nc-pl" style="stroke-width:2" d="${d}"/><path class="nc-pl th da" d="M${r1(x(c))} ${Y0+Hh}V${r1(y(dv))}H${X0}"/><circle class="nc-tagh" cx="${r1(x(c))}" cy="${r1(y(dv))}" r="4.5"/>`;
   /* le bateau vu de dessus, son compas et l'aiguille déviée */
-  const Vb=view(0,0,1.9,0,200,.5),B=[-52,4];let ins=boat({P:(p,z)=>{const q=Vb.P(p,z);return[q[0]-0,q[1]+4]}},B,c,2.2);
-  const bc=[160-52*1.9,104+4*1.9*KY+4-18],nd=(a,l,cls)=>`<path class="${cls}" d="M${r1(bc[0])} ${r1(bc[1])}L${r1(bc[0]+sin(a*RAD)*l)} ${r1(bc[1]-cos(a*RAD)*l*KY)}"/>`;
-  ins+=`<ellipse class="nc-tag" cx="${r1(bc[0])}" cy="${r1(bc[1])}" rx="20" ry="${r1(20*KY)}"/>`+nd(0,34,'nc-lead')+nd(dv*3,19,'nc-ndl2');
+  const Vb=view(0,0,1.9,0,200,.5),B=[-47,4];let ins=boat({P:(p,z)=>{const q=Vb.P(p,z);return[q[0],q[1]+4]}},B,c,1.25);
+  const bc=[160-47*1.9,104+4*1.9*KY+4-13],nd=(a,l,cls)=>`<path class="${cls}" d="M${r1(bc[0])} ${r1(bc[1])}L${r1(bc[0]+sin(a*RAD)*l)} ${r1(bc[1]-cos(a*RAD)*l*KY)}"/>`;
+  ins+=`<ellipse class="nc-tag" cx="${r1(bc[0])}" cy="${r1(bc[1])}" rx="15" ry="${r1(15*KY)}"/>`+nd(0,44,'nc-lead')+nd(dv*3,14,'nc-ndl2');
   const hud=tag(60,176,X(['Cap','Koers','Heading','Kurs','Rumbo'])+' '+d3(c))+tag(228,34,X(['Déviation','Deviatie','Deviation','Ablenkung','Desvío'])+' '+pbNum(Math.round(abs(dv)*10)/10)+'° '+(dv<0?'W':'E'),{hl:1})+tag(60,34,X(['Exemple','Voorbeeld','Example','Beispiel','Ejemplo']),{s:1});
   return{raw,ins,hud}}};
 
 /* ---------- la dérive ---------- */
 const DERX={cv:70,der:8,am:1};   /* am : 1 bâbord amures (vent de bâbord, on dérive sur tribord), -1 tribord amures */
-M.derive={V:()=>view(250,300,1.15,-3,200,.5),
+M.derive={V:()=>view(150,206,1.3,-3,200,.52),
  steps:[
   [['L’étrave pointe au cap vrai, 070°. Mais le vent pousse aussi le bateau en travers.','De boeg wijst de ware koers, 070°. Maar de wind duwt de boot ook dwars weg.','The bow points along the true course, 070°. But the wind also pushes the boat sideways.','Der Bug zeigt den rechtweisenden Kurs, 070°. Der Wind drückt das Boot aber auch quer.','La proa apunta al rumbo verdadero, 070°. Pero el viento también empuja el barco de costado.'],2600],
   [['Le bateau glisse sous le vent : sa trace dans l’eau fait un angle avec l’axe du bateau. C’est la dérive, ici 8°.','De boot schuift naar lij: het spoor in het water maakt een hoek met de lengteas. Dat is de drift, hier 8°.','The boat slides to leeward: her track through the water makes an angle with her centreline. That is leeway, here 8°.','Das Boot rutscht nach Lee: die Spur im Wasser bildet einen Winkel zur Längsachse. Das ist die Abdrift, hier 8°.','El barco resbala a sotavento: su estela forma un ángulo con la línea de crujía. Es el abatimiento, aquí 8°.'],2800],
   [['Route surface = cap vrai ± dérive, toujours du côté sous le vent : 070° + 8° = 078°. C’est elle qu’on trace pour l’estime.','Koers door het water = ware koers ± drift, altijd naar lij: 070° + 8° = 078°. Die teken je voor het gegist bestek.','Water track = true course ± leeway, always to leeward: 070° + 8° = 078°. That is what you plot for dead reckoning.','Kurs durchs Wasser = rechtweisender Kurs ± Abdrift, immer nach Lee: 070° + 8° = 078°. Den zeichnet man für die Koppelnavigation.','Rumbo de superficie = rumbo verdadero ± abatimiento, siempre a sotavento: 070° + 8° = 078°. Es el que se traza para la estima.'],2800],
   [['Le courant déplace ensuite toute l’eau : route surface + courant = route fond. Voir « Le triangle des vitesses ».','De stroom verplaatst daarna al het water: koers door het water + stroom = koers over de grond. Zie „De stroomdriehoek”.','The stream then moves the whole body of water: water track + stream = ground track. See “The speed triangle”.','Der Strom versetzt dann das ganze Wasser: Kurs durchs Wasser + Strom = Kurs über Grund. Siehe „Das Stromdreieck“.','La corriente desplaza después toda el agua: rumbo de superficie + corriente = derrota. Ver «El triángulo de velocidades».'],2800]],
  draw(V,s,v){
-  const q=Object.assign({},DERX,v),A=[150,318],rs=q.cv+q.am*q.der,fin=s>=4,L=170,wd=q.cv-q.am*90,b1=along(A,q.cv,L),b2=along(A,rs,L),cur=[36,22];
+  const q=Object.assign({},DERX,v),A=[52,236],rs=q.cv+q.am*q.der,fin=s>=4,L=150,wd=q.cv-q.am*90,b1=along(A,q.cv,L),b2=along(A,rs,L),cur=[36,22];
   const t0=fin?1:ph(s,0,.1,.7),t1=fin?1:ph(s,1,.2,.8),t3=fin?1:ph(s,3,.2,.8),pos=fin?.55:s<1?.12:s<2?lerp(.12,.4,ph(s,1,0,1)):s<3?.4:lerp(.4,.55,ph(s,3,0,1));
   const B=along(A,rs,L*pos*(s>=1||fin?1:0)+(s<1&&!fin?L*.12:0));
   let ink=grow(A,b1,t0,'th da')+grow(A,b2,t1,''),ins='',hud='';
@@ -32834,17 +32837,18 @@ function hbc(x,y,val,o=1){
   return`<g class="nc"${op(o)}><path class="nc-cast" d="M${x-58} ${y+50}Q${x-66} ${y+6} ${x-30} ${y-8}H${x+34}Q${x+66} ${y+8} ${x+60} ${y+50}Z" transform="translate(4 5)"/>`
    +`<path fill="url(#ncg-skin)" class="nc-ol2" d="M${x-64} ${y+60}Q${x-70} ${y+22} ${x-46} ${y+8}Q${x-30} ${y+2} ${x-24} ${y+16}L${x+26} ${y+16}Q${x+34} ${y} ${x+50} ${y+10}Q${x+70} ${y+26} ${x+62} ${y+60}Z"/>`
    +`<path fill="url(#ncg-rub)" class="nc-ol2" d="M${x-38} ${y+26}Q${x-44} ${y-30} ${x} ${y-34}Q${x+44} ${y-30} ${x+38} ${y+26}Q${x} ${y+38} ${x-38} ${y+26}Z"/><path class="nc-rubh" d="M${x-31} ${y-14}Q${x-24} ${y-29} ${x-2} ${y-30}"/>`
+   +`<path class="nc-fing" d="M${x-45} ${y+14}q8 3 14 -1M${x-46} ${y+21}q9 3 16 -1M${x-44} ${y+28}q8 2 13 -1M${x+33} ${y+18}q7 3 14 0M${x+32} ${y+25}q8 3 16 0M${x+34} ${y+31}q7 2 12 0"/>`
    +`<clipPath id="${id}"><rect x="${x-25}" y="${y-27}" width="50" height="20" rx="4"/></clipPath><rect class="nc-hbw" x="${x-25}" y="${y-27}" width="50" height="20" rx="4"/><g clip-path="url(#${id})"><path class="nc-hbk" d="${tk}"/>${tx}</g><path class="nc-hbl" d="M${x} ${y-29}v24"/>`
    +`<path fill="url(#ncg-skin)" class="nc-ol2" d="M${x-46} ${y+10}Q${x-52} ${y+30} ${x-34} ${y+34}Q${x-22} ${y+32} ${x-26} ${y+12}Q${x-34} ${y+2} ${x-46} ${y+10}Z"/><path fill="url(#ncg-skin)" class="nc-ol2" d="M${x+30} ${y+14}Q${x+24} ${y+34} ${x+40} ${y+36}Q${x+56} ${y+32} ${x+50} ${y+12}Q${x+40} ${y+4} ${x+30} ${y+14}Z"/></g>`}
 /* un extrait de la carte fictive en médaillon, dans une vue depuis le bord */
 function inset(x,y,w,h,cx,cy,sc,ink=''){const id='nci'+(++UID);
   return`<g class="nc"><rect class="nc-cast" x="${x+3}" y="${y+4}" width="${w}" height="${h}" rx="6"/><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></clipPath><g clip-path="url(#${id})"><g class="nc-c" transform="translate(${r1(x+w/2-cx*sc)} ${r1(y+h/2-cy*sc)}) scale(${sc})"><rect class="nc-sheet" x="-26" y="-26" width="652" height="472"/><use href="#ncChart"/>${ink}</g></g><rect class="nc-insf" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`}
 const NMM=1852;
-/* décor commun des vues du bord : ce que l'on voit depuis le point B de la carte fictive (relèvements et distances calculés sur la carte) */
-function decor(B,o={}){const ob=(type,p,h,more)=>Object.assign({type,releve:brg(B,p),distance:dist(B,p)*NMM,hauteur:h},more);
-  return[{type:'cote',releve:brg(B,[300,60]),distance:dist(B,[300,90])*NMM,largeur:22000,profil:'basse',graine:5},
-   ob('phare',PL.phare,20,{grossi:o.g||5,feu:'w',rythme:{periode:15,eclats:[[0,.6],[2,.6],[4,.6]]},portee:12}),ob('chateau',PL.eau,38,{grossi:o.g||5}),ob('clocher',PL.clocher,34,{grossi:o.g||5})]}
-
+/* décor des vues du bord : la pointe et son phare, la côte basse, deux amers. Distances rapprochées et dessin grossi pour rester lisible à l'écran :
+   seuls les relèvements comptent ici. Les éclats sont calés pour que le feu soit allumé sur l'image fixe (temps = 3 s). */
+function decor(z,g=2.6){return[{type:'cote',releve:z+5,distance:3500,largeur:9000,hauteur:15,profil:'basse',graine:5,grossi:g},
+   {type:'clocher',releve:z-15,distance:3900,hauteur:30,grossi:g},{type:'chateau',releve:z+17,distance:3700,hauteur:32,grossi:g},
+   {type:'phare',releve:z,distance:3000,hauteur:20,grossi:g,feu:'w',rythme:{periode:15,eclats:[[2.7,.6],[4.7,.6],[6.7,.6]]},portee:12}]}
 /* --- relever un amer (vue du bord) --- */
 M.relever={steps:[
   [['Repère l’amer deux fois : en vrai, et sur la carte. Ici le phare de la pointe.','Herken het punt twee keer: in het echt en in de kaart. Hier de vuurtoren op de kaap.','Identify the mark twice: by eye, and on the chart. Here the lighthouse on the point.','Die Landmarke zweimal erkennen: in der Natur und in der Karte. Hier der Leuchtturm auf der Huk.','Identifica la marca dos veces: a la vista y en la carta. Aquí el faro de la punta.'],2400],
@@ -32852,13 +32856,13 @@ M.relever={steps:[
   [['Laisse la rose se calmer et lis sous le trait : 010° au compas. Note l’heure tout de suite.','Laat de roos tot rust komen en lees onder de streep: 010° kompas. Noteer meteen de tijd.','Let the card settle and read under the line: 010° compass. Note the time at once.','Die Rose zur Ruhe kommen lassen und unter dem Strich ablesen: 010° Kompass. Sofort die Uhrzeit notieren.','Deja que la rosa se calme y lee bajo la línea: 010° de aguja. Anota la hora enseguida.'],3200],
   [['Avant de tracer, ajoute la déclinaison (ici 3° Ouest : − 3°) : 007° vrai.','Tel vóór het tekenen de variatie op (hier 3° West: − 3°): 007° waar.','Before plotting, add the variation (here 3° West: − 3°): 007° true.','Vor dem Zeichnen die Missweisung addieren (hier 3° West: − 3°): 007° rechtweisend.','Antes de trazar, suma la declinación (aquí 3° Oeste: − 3°): 007° verdadero.'],2600]],
  bord(s){
-  const B=[268,268],z=brg(B,PL.phare),fin=s>=4,zoom=fin?1:ph(s,1,.1,.7),wob=fin||s>=3?0:s<1?0:(1-ph(s,2,0,.75))*7*sin(s*23),val=z+3+wob;
-  return{etat:{force:3,temps:10+s*2.2,visibilite:22000,camera:{type:'bord',cap:z+lerp(9,0,zoom),oeil:2.2,champ:lerp(58,24,zoom),horizon:92},objets:decor(B,{g:lerp(7,3.4,zoom)})},
-   calque(sc){const P=sc.viser({releve:z,distance:dist(B,PL.phare)*NMM,hauteur:14*lerp(7,3.4,zoom)});let h='<g class="nc">';
-    if(s<1||fin)h+=`<circle class="nc-hlr" cx="${P.x}" cy="${P.y}" r="15"${op(fin?1:ph(s,0,.2,.6))}/>`;
-    if(s>1||fin){h+=`<path class="nc-lead" d="M160 136L${P.x} ${r1(P.y+8)}"${op(fin?1:ph(s,1,.5,.9))}/>`}
+  const z=7.6,zc=10,zv=7,fin=s>=4,zoom=fin?1:ph(s,1,.1,.7),wob=fin||s>=3?0:s<1?0:(1-ph(s,2,0,.75))*7*sin(s*23),val=zc+wob,g=lerp(3.2,2.4,zoom);
+  return{etat:{force:3,temps:3+s*2.5,visibilite:60000,camera:{type:'bord',cap:z+lerp(7,0,zoom),oeil:2.2,champ:lerp(46,22,zoom),horizon:92},objets:decor(z,g)},
+   calque(sc){const P=sc.viser({releve:z,distance:3000,hauteur:10*g});let h='<g class="nc">';
+    if(s<1||fin)h+=`<circle class="nc-hlr" cx="${P.x}" cy="${P.y}" r="17"${op(fin?1:ph(s,0,.2,.6))}/>`;
+    if(s>1||fin)h+=`<path class="nc-lead" d="M160 136L${P.x} ${r1(P.y+12)}"${op(fin?1:ph(s,1,.5,.9))}/>`;
     h+='</g>';if(s>1||fin)h+=hbc(160,172,val,fin?1:ph(s,1,0,.4));
-    h+='<g class="nc">'+(s>2||fin?`<g${op(fin?1:ph(s,2,.6,.9))}>${tag(258,150,d3(z+3)+' C',{hl:s<3})}</g>`:'')+(s>3||fin?`<g${op(fin?1:ph(s,3,.3,.7))}>${tag(258,172,d3(z)+' V',{hl:1})}</g>`:'')+'</g>';
+    h+='<g class="nc">'+(s>2||fin?`<g${op(fin?1:ph(s,2,.6,.9))}>${tag(258,150,d3(zc)+' C',{hl:s<3})}</g>`:'')+(s>3||fin?`<g${op(fin?1:ph(s,3,.3,.7))}>${tag(258,172,d3(zv)+' V',{hl:1})}</g>`:'')+'</g>';
     return h}}}};
 
 /* --- point par trois relèvements --- */
@@ -32899,15 +32903,16 @@ M.alignement={steps:[
   [['L’un sous l’autre : tu es sur l’alignement, à coup sûr et sans compas. C’est la droite de position la plus précise.','Boven elkaar: je ligt op de geleidelijn, zeker en zonder kompas. De nauwkeurigste standlijn.','One above the other: you are on the transit, for certain and without a compass. It is the most accurate position line.','Übereinander: du bist in der Deckpeilung, sicher und ohne Kompass. Die genaueste Standlinie.','Una sobre otra: estás en la enfilación, con certeza y sin compás. Es la línea de posición más precisa.'],3000],
   [['Sur la carte, l’alignement porte son relèvement : 020°. Compare avec ton compas : l’écart, moins la déclinaison, est sa déviation à ce cap.','In de kaart staat de peiling van de lijn: 020°. Vergelijk met je kompas: het verschil, min de variatie, is de deviatie op deze koers.','On the chart the transit carries its bearing: 020°. Compare with your compass: the difference, less the variation, is its deviation on this heading.','In der Karte trägt die Linie ihre Peilung: 020°. Mit dem Kompass vergleichen: die Differenz abzüglich Missweisung ist die Ablenkung auf diesem Kurs.','En la carta la enfilación lleva su demora: 020°. Compárala con tu compás: la diferencia, menos la declinación, es su desvío a ese rumbo.'],3000]],
  bord(s){
-  /* le bateau coupe l'alignement d'ouest en est, à 1,7 mille du feu antérieur */
-  const A=PL.front,R=PL.rear,z=brg(A,R),on=along(A,z+180,52),fin=s>=4,k=fin?1:s<1?0:ph(s,1,0,1),B=along(on,z-90,lerp(34,0,k)),g=7;
-  const ob=(p,h,ty,more)=>Object.assign({type:ty,releve:brg(B,p),distance:dist(B,p)*NMM,hauteur:h,grossi:g},more);
-  return{etat:{force:2,temps:8+s*2,visibilite:22000,camera:{type:'bord',cap:z,oeil:2.2,champ:26,horizon:96},objets:[{type:'cote',releve:z,distance:dist(B,A)*NMM+700,largeur:15000,profil:'basse',graine:9},ob(R,26,'phare',{feu:'r',rythme:{periode:6,eclats:[[0,4]]}}),ob(A,9,'tourelle',{couleur:'r',feu:'r',rythme:'ISO'})]},
-   calque(sc){const pa=sc.viser({releve:brg(B,A),distance:dist(B,A)*NMM,hauteur:9*g}),pr=sc.viser({releve:brg(B,R),distance:dist(B,R)*NMM,hauteur:26*g});
-    const bx=`<circle class="nc-tagh" cx="${r1(B[0])}" cy="${r1(B[1])}" r="5"/>`+pline(B,along(B,z,40),'c3');
+  /* le bateau coupe l'alignement d'ouest en est, à 1,2 mille du feu antérieur ; distances en mètres, dessin grossi */
+  const A=PL.front,z=brg(A,PL.rear),Df=2200,Dr=3400,fin=s>=4,k=fin?1:s<1?0:ph(s,1,0,1),e=lerp(330,0,k),af=Math.atan2(e,Df)/RAD,ar=Math.atan2(e,Dr)/RAD,g=3;
+  const on=along(A,z+180,Df/NMM*U),B=along(on,z-90,e/NMM*U);
+  return{etat:{force:2,temps:3+s*2,visibilite:60000,camera:{type:'bord',cap:z+(af+ar)/2,oeil:2.2,champ:20,horizon:100},objets:[{type:'cote',releve:z+ar,distance:Dr+500,largeur:8000,hauteur:14,profil:'basse',graine:9,grossi:g},
+     {type:'phare',releve:z+ar,distance:hyp(e,Dr),hauteur:27,grossi:g,feu:'r',rythme:{periode:6,eclats:[[0,4]]}},{type:'balise',releve:z+af,distance:hyp(e,Df),hauteur:9,grossi:g,feu:'r',rythme:{periode:4,eclats:[[2,2]]}}]},
+   calque(sc){const pa=sc.viser({releve:z+af,distance:hyp(e,Df),hauteur:9*g}),pr=sc.viser({releve:z+ar,distance:hyp(e,Dr),hauteur:27*g});
+    const bx=`<circle class="nc-tagh" cx="${r1(B[0])}" cy="${r1(B[1])}" r="5"/>`+pline(B,along(B,z,30),'c3');
     let h=inset(8,8,112,84,A[0]-12,A[1]+34,.82,bx)+'<g class="nc">';
-    h+=`<path class="nc-lead" d="M${pa.x} ${r1(pa.y-6)}V${r1(pa.y-34)}M${pr.x} ${r1(pr.y-6)}V${r1(pr.y-22)}"/>`;
-    if(s>2||fin)h+=`<g${op(fin?1:ph(s,2,.2,.6))}>${tag((pa.x+pr.x)/2,pr.y-32,X(['Sur l’alignement','Op de lijn','On the transit','In Deckpeilung','En la enfilación']),{hl:1})}</g>`;
+    h+=`<path class="nc-lead" d="M${pa.x} ${r1(pa.y-5)}V${r1(pa.y-30)}M${pr.x} ${r1(pr.y-5)}V${r1(pr.y-18)}"/>`+tag(pa.x+(e>20?26:-44),pa.y-34,X(['antérieur','voorste','front','Unterfeuer','anterior']),{s:1})+tag(pr.x-(e>20?30:-44),pr.y-24,X(['postérieur','achterste','rear','Oberfeuer','posterior']),{s:1});
+    if(s>2||fin)h+=`<g${op(fin?1:ph(s,2,.2,.6))}>${tag(220,24,X(['Sur l’alignement','Op de lijn','On the transit','In Deckpeilung','En la enfilación']),{hl:1})}</g>`;
     if(s>3||fin)h+=`<g${op(fin?1:ph(s,3,.2,.6))}>${tag(64,104,'020°',{hl:1})}</g>`;
     return h+'</g>'}}}};
 
@@ -32939,7 +32944,7 @@ M.feuleve={V:()=>view(290,318,.92,-4,200,.5),
   [['Le relèvement coupe l’arc : c’est ta position, à retenir comme estimée. Elle suppose une bonne visibilité, une mer peu agitée et une élévation corrigée de la marée.','De peiling snijdt de boog: je positie, als gegist te beschouwen. Ze veronderstelt goed zicht, weinig zeegang en een voor het getij verbeterde hoogte.','The bearing cuts the arc: your position, to be treated as estimated. It assumes good visibility, little sea and an elevation corrected for the tide.','Die Peilung schneidet den Bogen: dein Ort, als geschätzt zu werten. Er setzt gute Sicht, wenig Seegang und eine um die Tide berichtigte Höhe voraus.','La demora corta el arco: tu situación, que debe tomarse como estimada. Supone buena visibilidad, poca mar y una elevación corregida de marea.'],3200]],
  geo(v){const q=Object.assign({},LEVX,v),d=horiz(q.H,q.h),z=289;return{d,z,T:PL.tour,B:along(PL.tour,z+180,d*U)}},
  bord(s,v){if(s>=2)return null;const g=this.geo(v),k=s<1?ph(s,0,0,1)*.45:.45+ph(s,1,0,.7)*.55,D=g.d*NMM*lerp(1.16,.93,k);
-  return{etat:{force:2,temps:6+s*2,nuit:true,visibilite:30000,camera:{type:'bord',cap:g.z,oeil:v&&v.h||LEVX.h,champ:30,horizon:104},objets:[{type:'phare',releve:g.z,distance:D,hauteur:v&&v.H||LEVX.H,grossi:1,feu:'w',rythme:{periode:5,eclats:[[0,.8]]},portee:10}]},
+  return{etat:{force:2,temps:3+5*(s%1),nuit:true,visibilite:60000,camera:{type:'bord',cap:g.z,oeil:v&&v.h||LEVX.h,champ:26,horizon:104},objets:[{type:'phare',releve:g.z,distance:D,hauteur:v&&v.H||LEVX.H,grossi:1,feu:'w',rythme:{periode:5,eclats:[[2.6,1.2]]},portee:14}]},
    calque(sc){const P=sc.viser({releve:g.z,distance:D,hauteur:v&&v.H||LEVX.H});return'<g class="nc">'+`<circle class="nc-hlr" cx="${P.x}" cy="${r1(P.y)}" r="13"${op(s<1?.5:1)}/>`+(s>1.5?`<g${op(ph(s,1,.5,.8))}>${tag(P.x,P.y-24,d3(g.z+3)+' C',{hl:1})}</g>`:'')+tag(160,186,X(s<1?['La lueur','Het schijnsel','The loom','Der Schein','El resplandor']:['Le feu franc','Het licht zelf','The light itself','Das Feuer selbst','La luz franca']),{s:1})+'</g>'}}},
  draw(V,s,v){const g=this.geo(v),fin=s>=5,T=g.T,r=g.d*U,a0=g.z+180-22,a1=g.z+180+22,t3=fin?1:ph(s,3,.35,.95),t4=fin?1:ph(s,4,.1,.7),o4=fin?1:ph(s,4,.6,.9);
   let ink='',ins='',hud='';
@@ -33000,9 +33005,9 @@ M.double={V:()=>view(118,312,1.45,-3,200,.52),
   if(o3>0)ink+=`<g${op(o3)}>${pline(T,A,'c2')}</g>`;
   ink+=parc(B1,26,rf-q.g1,rf,'th')+(t1>0?parc(B2,22,rf-q.g2,rf,'th'):'');
   ins+=boat(V,fin?T:s>=3?mixp(B2,T,ph(s,3,0,.8)):mixp(B1,B2,k),rf,1.1)+ring(V,A,9,1);
-  hud+=labo(V,B1,10,16,pbNum(q.g1)+'°',t0,{s:1})+labo(V,B2,12,16,pbNum(q.g2)+'°',t1,{s:1})
-   +labo(V,mixp(B1,B2,.5),0,30,pbNum(Math.round(run*100)/100)+' '+X(NM),t1,{hl:s>=1&&s<3})+labo(V,mixp(B2,A,.5),30,-2,pbNum(Math.round(r.d2*100)/100)+' '+X(NM),o2,{hl:s>=2&&s<3})
-   +labo(V,mixp(T,A,.55),34,8,X(['Travers','Dwars','Abeam','Querab','Través'])+' '+pbNum(Math.round(r.abeam*100)/100)+' '+X(NM),o3,{s:1});
+  hud+=labo(V,B1,-14,16,pbNum(q.g1)+'°',t0,{s:1})+labo(V,B2,22,16,pbNum(q.g2)+'°',t1,{s:1})
+   +labo(V,mixp(B1,B2,.5),-6,34,pbNum(Math.round(run*100)/100)+' '+X(NM),t1,{hl:s>=1&&s<3})+labo(V,mixp(B2,A,.5),-30,-8,pbNum(Math.round(r.d2*100)/100)+' '+X(NM),o2,{hl:s>=2&&s<3})
+   +labo(V,mixp(T,A,.4),52,10,X(['Travers','Dwars','Abeam','Querab','Través'])+' '+pbNum(Math.round(r.abeam*100)/100)+' '+X(NM),o3,{s:1});
   return{ink,ins,hud}}};
 
 /* --- ligne de sonde : un calque que l'on fait glisser --- */
@@ -33070,7 +33075,7 @@ M.tenir={V:()=>view(318,300,.98,-4,200,.5),
   if(n>=2.9)ink+=`<circle class="nc-fixd" cx="${r1(P[2][0])}" cy="${r1(P[2][1])}" r="2"/>`;
   if(n>4)ink+=mkFix(TEN.F,clamp((n-4)*2))+`<g${op(clamp((n-4)*2))}>${pline(P[3],TEN.F,'c2 th')}</g>`;
   /* le journal de bord, posé sur le coin de la table */
-  const x0=206,y0=92,rows=Math.floor(n+.02);
+  const x0=8,y0=96,rows=Math.floor(n+.02);
   hud+=`<path class="nc-cast" d="M${x0+4} ${y0+6}h104v96h-104Z"/><rect class="nc-pad" x="${x0}" y="${y0}" width="104" height="96" rx="2"/><path class="nc-padb" d="M${x0} ${y0}h104v9h-104Z"/><path class="nc-padl" d="${[0,1,2,3,4].map(i=>`M${x0+4} ${y0+26+i*16}h96`).join('')}M${x0+36} ${y0+12}v80M${x0+68} ${y0+12}v80"/>`;
   TEN.L.forEach((l,i)=>{if(i<rows)hud+=`<g class="nc-padt${i===rows-1&&!fin?' on':''}"><text x="${x0+6}" y="${y0+22+i*16}">${l[0]}</text><text x="${x0+40}" y="${y0+22+i*16}">${l[1]}</text><text x="${x0+72}" y="${y0+22+i*16}">${l[2]}</text></g>`});
   ins+=fin?pencil(V,[250,404],76,4):'';
@@ -33099,18 +33104,18 @@ M.route={V:()=>view(262,318,1.42,-4,200,.5),A:[200,372],
 
 /* --- vitesse, distance, temps --- */
 const VDX={v:5,t:30};
-M.vdt={V:()=>view(86,318,1.5,-4,200,.5),
+M.vdt={V:()=>view(92,186,1.5,-4,200,.5),
  steps:[
   [['Distance = vitesse × temps. À 5 nœuds, en 30 minutes (une demi-heure) : 2,5 milles.','Afstand = vaart × tijd. Met 5 knopen in 30 minuten (een half uur): 2,5 mijl.','Distance = speed × time. At 5 knots, in 30 minutes (half an hour): 2.5 miles.','Distanz = Fahrt × Zeit. Bei 5 Knoten in 30 Minuten (halbe Stunde): 2,5 sm.','Distancia = velocidad × tiempo. A 5 nudos, en 30 minutos (media hora): 2,5 millas.'],2800],
   [['Six minutes, c’est un dixième d’heure : en six minutes on parcourt le dixième de sa vitesse. À 5 nœuds : 0,5 mille.','Zes minuten is een tiende uur: in zes minuten leg je een tiende van je vaart af. Met 5 knopen: 0,5 mijl.','Six minutes is a tenth of an hour: in six minutes you cover a tenth of your speed. At 5 knots: 0.5 mile.','Sechs Minuten sind eine Zehntelstunde: in sechs Minuten legt man ein Zehntel der Fahrt zurück. Bei 5 Knoten: 0,5 sm.','Seis minutos son una décima de hora: en seis minutos recorres la décima parte de tu velocidad. A 5 nudos: 0,5 milla.'],3000],
   [['Ouvre le compas à 0,5 minute sur l’échelle des latitudes, puis « marche » le long de la route : un pas toutes les six minutes.','Open de passer op 0,5 minuut aan de breedteschaal en „loop” langs de koerslijn: één stap per zes minuten.','Open the dividers to 0.5 minute on the latitude scale, then “walk” them along the track: one step every six minutes.','Zirkel an der Breitenskala auf 0,5 Minuten öffnen und entlang der Kurslinie „schreiten“: ein Schritt alle sechs Minuten.','Abre el compás a 0,5 minuto en la escala de latitudes y «camina» a lo largo de la derrota: un paso cada seis minutos.'],3800]],
  draw(V,s,v){
-  const q=Object.assign({},VDX,v),S0=[34,338],c=62,d6=q.v/10*U,n=clamp(Math.round(q.t/6),1,8),E=along(S0,c,d6*n),fin=s>=3,t0=fin?1:ph(s,0,.2,.8);
+  const q=Object.assign({},VDX,v),S0=[30,198],c=76,d6=q.v/10*U,n=clamp(Math.round(q.t/6),1,8),E=along(S0,c,d6*n),fin=s>=3,t0=fin?1:ph(s,0,.2,.8);
   /* le compas « marche » : pos = numéro du pas atteint */
   const u=ph(s,2,.3,1)*(n-1),kk=Math.floor(min(u,n-1-1e-6)),pos=fin?n:s<2?(s>=1?1:0):1+kk+ease(sub(u-kk,.25,.75)),onS=ph(s,2,.12,.3);
   let ink=mkFix(S0)+grow(S0,along(S0,c,d6*n+24),t0),ins='',hud='';
   for(let i=1;i<=n;i++){const p=along(S0,c,d6*i),o=fin?1:i===1?ph(s,1,.2,.6):i<=pos+.02?1:0;if(o>0)ink+=`<g${op(o)}>${pline(along(p,c-90,5),along(p,c+90,5),'th')}</g>`}
-  if(s>=2&&!fin){const pair=onS<1?mix2([[-3,300],[-3,300+d6]],[S0,along(S0,c,d6)],ph(s,2,.14,.3)):[along(S0,c,d6*(pos-1)),along(S0,c,d6*pos)];ins+=dividers(V,pair[0],pair[1])}
+  if(s>=2&&!fin){const pair=onS<1?mix2([[-3,180],[-3,180+d6]],[S0,along(S0,c,d6)],ph(s,2,.14,.3)):[along(S0,c,d6*(pos-1)),along(S0,c,d6*pos)];ins+=dividers(V,pair[0],pair[1])}
   else if(s>=1&&s<2)ins+=dividers(V,S0,along(S0,c,d6*max(.2,ph(s,1,0,.6))));
   else if(fin)ins+=dividers(V,along(S0,c,d6*(n-1)),E);
   hud+=labo(V,E,-20,-22,pbNum(q.v)+' '+X(KN)+' × '+pbNum(q.t)+' min = '+pbNum(Math.round(q.v*q.t/60*100)/100)+' '+X(NM),t0,{hl:s<1})+labo(V,along(S0,c,d6),40,16,'6 min = '+pbNum(Math.round(q.v/10*100)/100)+' '+X(NM),fin?1:ph(s,1,.3,.7),{hl:s>=1&&!fin});
@@ -33163,7 +33168,7 @@ function show(root,id,s,vals){
   svg.querySelector('.nc-ins').innerHTML=d.L.ins||'';svg.querySelector('.nc-hud').innerHTML=d.L.hud||''}
 function paint(a){const st=ST.get(a);if(!st)return;const root=a.querySelector('.pbdraw .ncd');if(!root)return;const m=M[st.id],n=m.steps.length;
   /* pendant la lecture : l'exemple chiffré des légendes ; au repos : les valeurs de la calculatrice */
-  show(root,st.id,st.idle?null:st.k+st.t,st.idle?st.vals:null);
+  show(root,st.id,st.idle?null:st.k+min(st.t,.9999),st.idle?st.vals:null);
   const bar=a.querySelector('.ncp');if(!bar)return;
   bar.querySelector('.ncpn').textContent=st.idle?'':X(TXP.of).replace('{1}',st.k+1).replace('{2}',n);
   bar.querySelector('.ncdots').innerHTML=m.steps.map((_,i)=>`<i class="${st.idle?'':i===st.k?'on':i<st.k?'done':''}"></i>`).join('');
