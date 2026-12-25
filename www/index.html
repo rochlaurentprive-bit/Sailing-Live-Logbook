@@ -418,6 +418,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs .pbg-drift{animation:pbgDrift 6s ease-in-out infinite alternate}
 @keyframes pbgFlow{to{stroke-dashoffset:-44}}
 @keyframes pbgDrift{from{transform:translate(-5px,-5px)}to{transform:translate(7px,7px)}}
+.pbs .pbg-glass{fill:var(--g-s2);opacity:.85}.pbs .pbg-mist{animation:pbgDrift 7s ease-in-out infinite alternate}.pbs .pbg-mist.b{animation-direction:alternate-reverse}
 @media(prefers-reduced-motion:reduce){.pbs *{animation:none!important}}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
@@ -20876,7 +20877,8 @@ const pbBoat=(x,y,s=1,o)=>{const q=typeof o==='string'?{extra:o}:o||{},tack=q.ta
   +`<clipPath id="${id}"><path d="M-700 -700H700V${end[1]}L${w.slice().reverse().map(pt).join('L')}L-700 ${first[1]}Z"/></clipPath><g clip-path="url(#${id})">${b.body}${b.rig}</g>${wake}<path class="pb-water" d="${line}"/></g>${q.extra||''}</g>`};
 const n1=v=>+v.toFixed(1);
 /* voilier ou moteur vu de dessus, étrave vers le haut avant rotation */
-const pbPlan=(x,y,rot,type,s=1,tack=-1)=>`<g class="pb-plan" data-type="${type}" data-hd="${rot}" data-tack="${tack}" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><ellipse cx="3" cy="4" rx="13" ry="27" class="pb-shadow"/><path fill="url(#pbbh)" class="pb-edge" d="M0 -28C9 -16 14 4 11 24H-11C-14 4 -9 -16 0 -28Z"/><path fill="url(#pbbd)" d="M0 -22C6 -12 10 3 8 21H-8C-10 3 -6 -12 0 -22Z"/>${type==='sail'?`<path fill="url(#pbbs)" class="pb-edge" d="M0 -10Q${tack*19} 6 ${tack*6} 24L0 -10Z"/><path class="pb-mast" d="M0 -10L${tack*6} 24"/><circle cx="0" cy="-10" r="2.5" class="pb-ink"/>`:type==='moored'?`<circle cx="0" cy="-10" r="3" class="pb-ink"/><path class="pb-mast" d="M0 -10V14"/>`:`<rect x="-6" y="-4" width="12" height="17" rx="3" fill="url(#pbbr)" class="pb-edge"/>`}</g>`;
+const pbPlan=(x,y,rot,type,s=1,tack=-1)=>pbgSelf(g=>type==='sail'?pbgBoatTop(g,x,y,rot,rot-tack*50,s*.8)
+     :`<g class="pb-plan" data-type="${type}" data-hd="${rot}" data-tack="${tack}">${pbgHullTop(g,x,y,rot,s*.8,type!=='moored')}</g>`);
 const pbBurst=(x,y,c,r=10)=>`<path ${pbF(c)} d="${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.42:r;return(i?'L':'M')+(x+Math.cos(a)*k).toFixed(1)+' '+(y+Math.sin(a)*k).toFixed(1)}).join('')}Z"/>`;
 const pbArcs=(x,y,n=3,d=1)=>[...Array(n)].map((_,i)=>`<path class="pb-wave" d="M${x+d*i*11} ${y-9-i*6}q${d*(8+i*3)} ${9+i*6} 0 ${18+i*12}"/>`).join('');
 const pbFlagN=(x,y,w=34,h=26)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" ${pbF('w')}/>${[0,1,2,3].flatMap(i=>[0,1,2,3].filter(j=>(i+j)%2===0).map(j=>`<rect x="${x+i*w/4}" y="${y+j*h/4}" width="${w/4}" height="${h/4}" ${pbF('b')}/>`)).join('')}<rect x="${x}" y="${y}" width="${w}" height="${h}" class="pb-edge"/></g>`;
@@ -21175,7 +21177,7 @@ PB.snd=[
 const pbTag=(x,y,t,c)=>{const s=X(t),w=s.length*6.6+14,xx=Math.max(3,Math.min(317-w,x-w/2));return`<rect class="pb-panel" x="${xx}" y="${y-13}" width="${w}" height="19" rx="9"/><text class="pbtg${c?' pbtg-'+c:''}" x="${xx+w/2}" y="${y+1}" text-anchor="middle">${esc2(s)}</text>`};
 const pbTrk=d=>`<path class="pb-trk" d="${d}" marker-end="url(#pbar)"/>`;
 const pbWind=(x,y)=>`<path class="pb-wind" d="M${x} ${y}v30" marker-end="url(#pbar)"/>`+pbTag(x+34,y+12,['Vent','Wind','Wind','Wind','Viento']);
-const pbTop=b=>()=>pbSvg(`<rect width="320" height="200" fill="url(#pbg-dsea)"/>${b()}`,'320 200');
+const pbTop=b=>()=>pbgChart(()=>b());
 const PBG=['manœuvre','wijkt','gives way','weicht aus','maniobra'],PBS=['garde son cap','houdt koers','stands on','hält Kurs','mantiene rumbo'];
 const PBDG={
  'Règle 5':()=>pbPlan(160,108,0,'sail')+[34,58,82].map(r=>`<circle cx="160" cy="108" r="${r}" class="pb-trk"/>`).join('')+pbTag(160,20,['Voir','Kijken','Look','Sehen','Ver'])+pbTag(52,110,['Écouter','Luisteren','Listen','Hören','Escuchar'])+pbTag(268,110,['Radar, AIS','Radar, AIS','Radar, AIS','Radar, AIS','Radar, AIS']),
@@ -21190,9 +21192,11 @@ const PBDG={
  'Règle 19':()=>pbPlan(160,130,0,'sail')+pbTrk('M160 96V50')+[40,70,100,160].map((y,i)=>`<path class="pb-fog" d="M${i%2?0:30} ${y}h${i%2?290:290}"/>`).join('')+`<path class="pb-trk" d="M90 120A70 70 0 0 1 230 120"/>`+pbTag(160,24,['Ralentis, écoute','Vaar langzaam, luister','Slow down, listen','Langsam, horchen','Reduce, escucha']),
  'Règle 2':()=>pbPlan(160,100,0,'sail',1.5)+`<circle cx="160" cy="100" r="66" class="pb-trk"/>`+pbTag(160,190,['Le chef de bord reste responsable','De schipper blijft verantwoordelijk','The skipper stays responsible','Der Skipper bleibt verantwortlich','El patrón sigue siendo responsable'])};
 const PBRN={'Règle 5':'5','Règles 6, 7, 8':'6, 7, 8','Règle 9':'9','Règle 10':'10','Règle 12':'12','Règle 13':'13','Règle 14':'14, 8','Règle 15':'15, 16, 17','Règle 18':'18','Règle 19':'19','Règle 2':'2'};
-PB.rule=[{id:'sec:rule',q:0,t:['Qui s’écarte ?','Wie wijkt?','Who keeps clear?','Wer weicht aus?','¿Quién maniobra?'],svg:pbTop(PBDG['Règle 18']),
+/* les trois schémas de règles qui ont leur propre décor */
+const PBGRULE={'Règle 9':pbgRule9,'Règle 18':pbgRule18,'Règle 19':pbgRule19};
+PB.rule=[{id:'sec:rule',q:0,t:['Qui s’écarte ?','Wie wijkt?','Who keeps clear?','Wer weicht aus?','¿Quién maniobra?'],svg:pbgRule18,
  p:[['Celui qui doit s’écarter le fait tôt et franchement (règle 16). L’autre garde cap et vitesse, mais manœuvre si le premier ne le fait pas (règle 17).','Wie moet wijken doet dat vroeg en duidelijk (16). De ander houdt koers en vaart, maar handelt als de eerste niets doet (17).','The give-way vessel acts early and boldly (rule 16). The other keeps course and speed, but acts if the first does not (rule 17).','Der Ausweichpflichtige handelt früh und deutlich (16). Der andere hält Kurs und Fahrt, handelt aber, wenn der erste nichts tut (17).','Quien cede el paso actúa pronto y con decisión (16). El otro mantiene rumbo y velocidad, pero maniobra si el primero no lo hace (17).']],src:pbRg('16, 17, 18')},
- ...RULES.map(([t,p])=>{const k=t[0].split(' ·')[0];return{id:'rule:'+t[0],t,p:[p],svg:pbTop(PBDG[k]),src:pbRg(PBRN[k])}})];
+ ...RULES.map(([t,p])=>{const k=t[0].split(' ·')[0];return{id:'rule:'+t[0],t,p:[p],svg:PBGRULE[k]||pbTop(PBDG[k]),src:pbRg(PBRN[k])}})];
 /* --- lot 4 : le vent --- */
 const PBKT=[[0,1],[1,3],[4,6],[7,10],[11,16],[17,21],[22,27],[28,33],[34,40],[41,47],[48,55],[56,63],[64]];
 const PBKMH=['< 1','1–5','6–11','12–19','20–28','29–38','39–49','50–61','62–74','75–88','89–102','103–117','≥ 118'];
@@ -21220,7 +21224,7 @@ const PBBS=pbS(pbMF,['US National Weather Service, échelle de Beaufort','US Nat
 const pbBftTable=()=>`<table class="rt pbbt">${PBBN.map((n,f)=>`<tr><td class="k">${f}</td><td>${esc(X(n))}</td><td class="k">${pbKt(f)}</td></tr>`).join('')}</table>`;
 /* carte vue de dessus : terre, mer et flèches de vent */
 const pbArrow=(d,w=4)=>`<path class="pb-wind" style="stroke-width:${w}" d="${d}" marker-end="url(#pbar)"/>`;
-const pbMap=(land,body)=>pbSvg(`<rect width="320" height="200" fill="url(#pbg-dsea)"/>${land?`<path class="pb-land" d="${land}"/>`:''}${body}`,'320 200');
+const pbMap=(land,body)=>pbgChart(()=>(land?`<path class="pb-land" d="${land}"/>`:'')+body);
 const pbCoast=night=>pbSvg(`<rect width="320" height="180" fill="url(#pbg-${night?'n':'d'}sky)"/><circle cx="${night?270:52}" cy="34" r="16" class="${night?'pb-moon':'pb-sun'}"/>${pbSea(112,0,320,180,night,2).replace(/^<rect[^>]*\/>(<ellipse[^>]*\/>)?/,'')}<path class="pb-land" d="M180 130L210 116Q260 96 320 108V180H180Z"/>${pbBoat(84,154,.55,{tack:night?-1:1,heel:.08})}`
  +(night?pbArrow('M262 98H112')+pbArrow('M90 76H250',2.5):pbArrow('M80 98H230')+pbArrow('M250 62H92',2.5))+pbTag(70,168,night?['Mer plus chaude','Zee warmer','Sea warmer','See wärmer','Mar más cálido']:['Mer plus froide','Zee kouder','Sea cooler','See kühler','Mar más frío'],'')+pbTag(256,160,night?['Terre plus froide','Land kouder','Land cooler','Land kühler','Tierra más fría']:['Terre chauffée','Land warmt op','Land heated','Land erwärmt','Tierra caliente']));
 /* @@PENSE-BETE-GRAPHISME : pièces de dessin des schémas en relief (mer vue de dessus, côte, flèches de vent, voilier vu de dessus,
@@ -21426,6 +21430,42 @@ function pbgBuys(){return pbgDraw(210,g=>{
  b+=pbgArrow(g,160,208,160,166,20,'w',{shadow:false,core:false})+pbgFlow([[128,208],[131,170],[124,130],[126,80],[130,44]])+pbgFlow([[192,208],[189,170],[197,130],[194,80],[190,44]]);
  return b+pbTag(52,188,['Basse pression','Lage druk','Low pressure','Tiefdruck','Baja presión'])+pbTag(268,188,['Haute pression','Hoge druk','High pressure','Hochdruck','Alta presión'])
   +pbTag(160,20,['Hémisphère Nord (au Sud : inversé)','Noordelijk halfrond (zuid: omgekeerd)','Northern Hemisphere (South: reversed)','Nordhalbkugel (Süden: umgekehrt)','Hemisferio Norte (Sur: al revés)'])})}
+/* ---- pièces posées hors d'un dessin pbgDraw : elles portent leurs propres dégradés ---- */
+let PBG_M=0;
+function pbgSelf(fn){
+ let defs='';const stops=a=>a.map(([o,c,op])=>`<stop offset="${o}" style="stop-color:var(--g-${c})${op==null?'':';stop-opacity:'+op}"/>`).join('');
+ const lin=(a,x1=0,y1=0,x2=0,y2=1,user)=>{const id='pbgm'+(++PBG_M);defs+=`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${user?' gradientUnits="userSpaceOnUse"':''}>${stops(a)}</linearGradient>`;return`url(#${id})`};
+ const rad=a=>{const id='pbgm'+(++PBG_M);defs+=`<radialGradient id="${id}">${stops(a)}</radialGradient>`;return`url(#${id})`};
+ const clip=d=>{const id='pbgm'+(++PBG_M);defs+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;return`url(#${id})`};
+ const body=fn({lin,rad,clip,rnd:pbgR(31+PBG_M)});
+ return`<g class="pbg-art"><defs>${defs}</defs>${body}</g>`}
+/* vedette à moteur ou bateau au mouillage, vu de dessus, en volume */
+function pbgHullTop(g,x,y,hd,s,motor){
+ const {lin}=g,hull=motor?'M0 -34C10 -22 15 -8 15 8L14 30H-14L-15 8C-15 -8 -10 -22 0 -34Z':'M0 -36C9 -26 15 -8 14 10C13.5 20 12 27 10 31H-10C-12 27 -13.5 20 -14 10C-15 -8 -9 -26 0 -36Z';
+ return`<g transform="translate(${x} ${y}) rotate(${hd}) scale(${s})">`+(motor?`<path class="pbg-wk" d="M-11 30Q-18 52 -28 72M11 30Q18 52 28 72"/><path class="pbg-wk2" d="M0 33V68"/><path class="pbg-wk" style="opacity:.5" d="M0 -35Q-18 -20 -21 2M0 -35Q18 -20 21 2"/>`:'')
+  +`<path d="${hull}" transform="translate(5 6)" class="pbg-cast"/><path d="${hull}" fill="${lin([[0,'h2'],[.45,'h0'],[1,'h3']],0,0,1,0)}" class="pbg-hl"/>`
+  +`<path d="M0 -29C7 -20 11 -6 11 9L10 27H-10L-11 9C-11 -6 -7 -20 0 -29Z" fill="${lin([[0,'dk1'],[1,'dk2']],0,0,1,1)}"/>`
+  +(motor?`<rect x="-8" y="-7" width="17" height="27" rx="7" class="pbg-cast"/><rect x="-9" y="-10" width="18" height="27" rx="7" fill="${lin([[0,'h0'],[1,'h2']],0,0,1,1)}" class="pbg-hl"/><path class="pbg-glass" d="M-7 -5Q0 -12 7 -5L6 0Q0 -4 -6 0Z"/><rect x="-5.5" y="4" width="11" height="9" rx="3" fill="${lin([[0,'h1'],[1,'h3']],0,0,0,1)}"/>`
+   :`<path d="M0 -13C5 -8 7 0 7 10H-7C-7 0 -5 -8 0 -13Z" fill="${lin([[0,'h0'],[1,'h2']],0,0,1,0)}" class="pbg-hl"/><path class="pbg-boom" d="M0 -10V16"/><circle cx="0" cy="-10" r="3" class="pbg-mast"/>`)
+  +`</g>`}
+/* mer vue de dessus pour les schémas de règles et de repères (calme, pour que les traits restent lisibles) */
+const pbgChart=(body,h=200)=>pbgDraw(h,g=>pbgSeaTop(g,h,20,null,120)+body(g));
+/* ---- ciel, mer et nuages des fiches météo ---- */
+function pbgWeather(h,body,o={}){return pbgDraw(h,g=>{
+ const hz=o.hz??h-44,night=o.night;let b=pbgSky(g,hz+4,night);
+ if(!night&&!o.grey)b+=`<ellipse cx="256" cy="${hz}" rx="110" ry="${hz*.4}" fill="${g.rad([[0,'sunc',.6],[1,'sunc',0]])}"/>`;
+ b+=`<path class="pbg-far" d="M0 ${hz}Q22 ${hz-11} 46 ${hz-7}T96 ${hz}ZM236 ${hz}Q264 ${hz-15} 288 ${hz-9}T320 ${hz-13}V${hz}Z"/>`+pbgSeaSide(g,hz,h,night,0,320,{glx:night?262:256});
+ return b+body(g,hz)})}
+/* ---- règles de barre ---- */
+function pbgRule18(){
+ const T=[['Non maître de sa manœuvre','Manoeuvreeronbekwaam','Not under command','Manövrierunfähig','Sin gobierno'],['Manœuvre restreinte','Beperkt manoeuvreerbaar','Restricted manoeuvrability','Manövrierbehindert','Maniobra restringida'],['En pêche','Vissend','Fishing','Fischend','Pescando'],['Voilier','Zeilschip','Sailing vessel','Segelfahrzeug','Velero'],['Moteur','Motorschip','Power-driven','Maschinenfahrzeug','Motor']];
+ return pbgChart(g=>T.map((t,i)=>{const x=20+i*10,y=8+i*34,w=280-i*20;return`<rect x="${x+5}" y="${y+7}" width="${w}" height="26" rx="8" class="pbg-cast"/><rect x="${x}" y="${y+4}" width="${w}" height="26" rx="8" style="fill:var(--g-h3)"/><rect x="${x}" y="${y}" width="${w}" height="26" rx="8" fill="${g.lin([[0,'h0'],[1,'h2']])}" class="pbg-hl"/>`+pbTx(160,y+18,(i+1)+'. '+esc2(X(t)))}).join('')+pbgArrow(g,9,186,9,14,9,'w',{core:false}))}
+function pbgRule9(){return pbgChart(g=>{
+ const L=[[-40,-30],[62,-30],[72,20],[64,62],[76,104],[66,146],[74,186],[66,230],[-40,230]],R=L.map(([x,y])=>[320-x,200-y]).reverse();
+ return pbgIsland(g,L,[0,100],{high:7,trees:16})+pbgIsland(g,R,[320,100],{high:7,trees:16})+`<path class="pb-edge2" d="M94 0V200M226 0V200"/>`+pbPlan(202,150,0,'motor',.8)+pbPlan(118,48,180,'sail',.8,1)+pbTrk('M202 122V40')+pbTrk('M118 76V158')+pbTag(160,190,['Chacun à tribord','Ieder stuurboordwal','Keep to starboard','Rechts fahren','Cada uno a estribor'])})}
+function pbgRule19(){return pbgChart(g=>pbPlan(160,130,0,'sail')+pbTrk('M160 96V50')+`<path class="pb-trk" d="M90 120A70 70 0 0 1 230 120"/>`
+ +[[60,44,90,22],[190,58,120,26],[300,40,70,20],[36,112,80,30],[280,108,90,28],[110,166,110,24],[250,176,100,26],[160,82,70,15]].map(([x,y,rx,ry],i)=>`<ellipse class="pbg-mist${i%2?' b':''}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${g.rad([[0,'cl1',.78],[.6,'cl2',.45],[1,'cl2',0]])}"/>`).join('')
+ +pbTag(160,24,['Ralentis, écoute','Vaar langzaam, luister','Slow down, listen','Langsam, horchen','Reduce, escucha']))}
 /* @@/PENSE-BETE-GRAPHISME */
 const pbW=(id,t,svg,p,src,more)=>Object.assign({id:'wind:'+id,t,svg,p,src},more);
 const PBNOAA=['NOAA JetStream, brises de mer et de terre','NOAA JetStream, zee- en landwind','NOAA JetStream, sea and land breeze','NOAA JetStream, See- und Landwind','NOAA JetStream, brisas'];
