@@ -70,6 +70,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   /* lot 6 : les exemples se recalculent ; les règles empiriques portent leur limite */
   await P.evaluate(() => openHelp('ref', 'maree'));
   const out = async id => (await P.textContent(`.pbf[data-id="maree:${id}"] .pbout`)).replace(/\s+/g, ' ');
+  const out2 = async id => (await P.textContent(`.pbf[data-id="rep:${id}"] .pbout`)).replace(/\s+/g, ' ');
   await P.click('[data-pbo="maree:douziemes"]'); await P.fill('.pbf.on [data-pbc="bm"]', '0'); await P.fill('.pbf.on [data-pbc="pm"]', '12');
   ok(/\+1 h1\/121 m/.test(await out('douziemes')) && /\+3 h3\/126 m/.test(await out('douziemes')) && /\+6 h1\/1212 m/.test(await out('douziemes')), 'douzièmes recalculés');
   await P.keyboard.press('Escape'); await P.click('[data-pbo="maree:pied"]'); await P.fill('.pbf.on [data-pbc="sonde"]', '-1'); await P.fill('.pbf.on [data-pbc="h"]', '4'); await P.fill('.pbf.on [data-pbc="te"]', '2');
@@ -79,6 +80,10 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   ok(/5 nd/.test(await out('triangle')) && /36,87°/.test(await out('triangle')), 'triangle des vitesses : 4 et 3 à angle droit donnent 5');
   await P.keyboard.press('Escape');
   ok(await P.evaluate(() => ['douziemes', 'pied', 'courant', 'tiers'].every(k => PB.maree.find(f => f.id === 'maree:' + k).p.some(t => t[0].startsWith('Limite')))), 'règles empiriques : limite écrite');
+  await P.evaluate(() => openHelp('ref', 'rep'));
+  await P.click('[data-pbo="rep:phare"]'); ok(/18,72 M/.test(await out2('phare')), 'phare 49 m, œil 4 m : 18,72 milles');
+  await P.keyboard.press('Escape'); await P.click('[data-pbo="rep:conversions"]'); await P.fill('.pbf.on [data-pbc="kn"]', '10'); ok(/18,52 km\/h = 5,14 m\/s/.test(await out2('conversions')), 'conversions recalculées');
+  await P.keyboard.press('Escape');
   await P.setViewportSize({ width: 1280, height: 800 });
   await P.evaluate(() => openHelp('ref', 'dis')); await pause(300);
   ok(await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelector('.pbf.on').getBoundingClientRect().left > document.querySelector('.pbl').getBoundingClientRect().left), 'écran large : liste à gauche, fiche à droite, page sans défilement');
