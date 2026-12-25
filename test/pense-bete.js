@@ -84,6 +84,36 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   await P.click('[data-pbo="rep:phare"]'); ok(/18,72 M/.test(await out2('phare')), 'phare 49 m, œil 4 m : 18,72 milles');
   await P.keyboard.press('Escape'); await P.click('[data-pbo="rep:conversions"]'); await P.fill('.pbf.on [data-pbc="kn"]', '10'); ok(/18,52 km\/h = 5,14 m\/s/.test(await out2('conversions')), 'conversions recalculées');
   await P.keyboard.press('Escape');
+  /* le voilier dans l'eau, l'amure, la gîte et la flèche du vent racontent la même chose */
+  const sea = await P.evaluate(() => {
+    const d = document.createElement('div'), res = { bad: [], beau: [], boats: 0, plans: 0 };
+    const PLAN = { 'wind:apparent': 0, 'wind:rafales': 315, 'wind:pointe': 0 };
+    for (const rub in PB) for (const f of PB[rub]) {
+      d.innerHTML = f.svg();
+      const boats = [...d.querySelectorAll('.pb-boat')], arrow = d.querySelector('.pb-wind');
+      res.boats += boats.length;
+      for (const b of boats) {
+        const tack = +b.dataset.tack, heel = +b.dataset.heel;
+        if (!b.querySelector('clipPath') || !b.querySelector('[clip-path]')) res.bad.push(f.id + ' : coque non coupée à la flottaison');
+        if (!(heel >= 0 && heel <= .45)) res.bad.push(f.id + ' : gîte ' + heel);
+        const mirrored = /scale\(-/.test(b.firstElementChild.getAttribute('transform'));
+        if (mirrored !== (tack === 1)) res.bad.push(f.id + ' : dessin et amure différents');
+        if (arrow) { const n = arrow.getAttribute('d').match(/-?[\d.]+/g).map(Number), end = /H-?[\d.]+$/.test(arrow.getAttribute('d')) ? n[2] : n[n.length - 2];
+          if (tack !== (end < n[0] ? -1 : 1)) res.bad.push(f.id + ' : amure contraire à la flèche du vent'); }
+        else if (tack !== -1) res.bad.push(f.id + ' : tribord amures attendu par défaut');
+      }
+      const wf = PLAN[f.id] ?? (/^rule:Règle 12 /.test(f.id) ? 0 : null);
+      if (wf != null) for (const p of d.querySelectorAll('.pb-plan[data-type=sail]')) {
+        const rel = (wf - p.dataset.hd + 720) % 360; res.plans++;
+        if (rel < 15 || rel > 345) res.bad.push(f.id + ' : voilier face au vent');
+        else if (rel < 165 && +p.dataset.tack !== -1 || rel > 195 && +p.dataset.tack !== 1) res.bad.push(f.id + ' : voiles du mauvais côté (' + rel + ')');
+      }
+      const m = f.id.match(/^wind:b(\d+)$/); if (m) res.beau[+m[1]] = [+boats[0].dataset.heel, +boats[0].dataset.sail, +boats[0].dataset.tack];
+    }
+    return res;
+  });
+  ok(sea.boats > 30 && sea.plans >= 6 && !sea.bad.length, 'voilier : flottaison, amure, gîte et vent cohérents ' + sea.boats + '/' + sea.plans + ' ' + sea.bad.join(' ; '));
+  ok(sea.beau.length === 13 && sea.beau[0][0] === 0 && sea.beau.every((v, i) => !i || v[0] > sea.beau[i - 1][0] && v[1] <= sea.beau[i - 1][1]) && sea.beau.every(v => v[2] === -1), 'Beaufort : droit par calme, gîte croissante, toile décroissante, tribord amures');
   await P.setViewportSize({ width: 1280, height: 800 });
   await P.evaluate(() => openHelp('ref', 'dis')); await pause(300);
   ok(await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelector('.pbf.on').getBoundingClientRect().left > document.querySelector('.pbl').getBoundingClientRect().left), 'écran large : liste à gauche, fiche à droite, page sans défilement');
