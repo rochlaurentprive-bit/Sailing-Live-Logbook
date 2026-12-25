@@ -54,4 +54,4 @@ def masque(bbox, forme, shp, plans_d_eau=True):
                 d.polygon(px(a), fill=encre)
     m = np.asarray(img)
     print("terre : %.0f%%, plans d'eau : %d" % (100 * (m > 0).mean(), len(eaux)))
-    return m
+    return m, eaux

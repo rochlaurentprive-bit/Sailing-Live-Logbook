@@ -92,12 +92,13 @@ def chiffres(d, trait, niv, police):
     """Écrit la profondeur sur les courbes : au plus une étiquette par quart de tuile."""
     for cy in (64, 192):
         for cx in (64, 192):
-            ys, xs = np.nonzero(trait[cy - 44:cy + 44, cx - 44:cx + 44] & (niv[cy - 44:cy + 44, cx - 44:cx + 44] >= 2))
+            ys, xs = np.nonzero(trait[cy - 44:cy + 44, cx - 44:cx + 44] & (niv[cy - 44:cy + 44, cx - 44:cx + 44] >= 1))
             if len(ys) < 12:
                 continue
             i = int(np.argmin((ys - 44) ** 2 + (xs - 44) ** 2))
             x, y = cx - 44 + int(xs[i]), cy - 44 + int(ys[i])
-            val = int(COURBES[int(niv[y, x]) - 2])  # niv 1 = trait 0 m, niv 2 = 2 m…
+            n = int(niv[y, x])
+            val = int(COURBES[n - 2]) if n >= 2 else 0  # niv 1 = courbe 0 m, niv 2 = 2 m…
             d.text((x, y), str(val), font=police, anchor="mm", fill=(20, 60, 110, 255),
                    stroke_width=2, stroke_fill=(255, 255, 255, 235))
 

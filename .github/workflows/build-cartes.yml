@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
-      - run: pip install -q numpy pillow requests tifffile imagecodecs pyshp
+      - run: pip install -q numpy pillow requests tifffile imagecodecs shapely pyshp
       - run: cd cartes && python test_hors_ligne.py
       - name: Sonder les services Rijkswaterstaat (profondeurs intérieures)
         continue-on-error: true
@@ -25,7 +25,7 @@ jobs:
             curl -s -m 60 "https://geo.rijkswaterstaat.nl/services/ogc/gdr/$c/ows?service=WCS&request=GetCapabilities&version=2.0.1" \
               | grep -oE '<(wcs:CoverageId|ows:ExceptionText)>[^<]+' | tail -8 || true
           done
-  cartes:
+  cartes:  # profondeurs et objets dessinés par NOROHE
     needs: essai
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
-      - run: pip install -q numpy pillow requests tifffile imagecodecs pyshp pyproj
+      - run: pip install -q numpy pillow requests tifffile imagecodecs shapely pyshp pyproj
       - name: Trait de côte OpenStreetMap
         run: |
           mkdir -p "$RUNNER_TEMP/cote" && cd "$RUNNER_TEMP/cote"
@@ -65,7 +65,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
-      - run: pip install -q numpy pillow requests tifffile imagecodecs pyproj
+      - run: pip install -q numpy pillow requests tifffile imagecodecs shapely pyproj
       - run: python cartes/fond_nl.py sortie
       - run: ls -lh sortie
       - name: Publier dans la release « cartes-marines »

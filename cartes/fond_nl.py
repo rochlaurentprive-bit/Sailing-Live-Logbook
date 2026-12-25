@@ -2,7 +2,7 @@
 import io, json, math, os, re, sys, time
 import numpy as np, requests, tifffile
 from pyproj import Transformer
-import bathy
+import bathy, vecteur
 from bathy import UA
 
 BASE = "https://geo.rijkswaterstaat.nl/services/ogc/gdr/{0}/ows"
@@ -87,8 +87,10 @@ def main(sortie):
           (np.nanmin(prof), np.nanmax(prof), 100 * np.isfinite(prof).mean()))
     os.makedirs(sortie, exist_ok=True)
     for style in os.environ.get("STYLES", "standard").split():
-        bathy.rendu(prof, bbox, os.path.join(sortie, f"7-eaux-interieures-nl_profondeurs-NAP_{style}.mbtiles"),
-                    f"Profondeurs eaux néerlandaises (NAP, {style})", "Rijkswaterstaat (CC0)", 8, 14, style=style)
+        f = os.path.join(sortie, f"7-eaux-interieures-nl_profondeurs-NAP_{style}.mbtiles")
+        bathy.rendu(prof, bbox, f, f"Profondeurs eaux néerlandaises (NAP, {style})", "Rijkswaterstaat (CC0)",
+                    8, 11, style=style)
+        vecteur.ecrit(f, prof, bbox, [])
 
 if __name__ == "__main__":
     main(sys.argv[1])

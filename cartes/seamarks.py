@@ -155,4 +155,5 @@ def rendu(elements, nom_calque, bbox, chemin, nom, zmin=9, zmax=15, style="stand
                       reduire=False)
         print("zoom", z, "tuiles", mb.n, flush=True)
     fiches(mb.db, objets)
+    mb.db.execute("INSERT INTO metadata VALUES('norohe_vecteur', '1')")  # NOROHE dessine les objets lui-même
     mb.ferme()
