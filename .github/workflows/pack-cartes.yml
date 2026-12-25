@@ -1,0 +1,20 @@
+name: Regrouper les cartes (un fichier par zone)
+on:
+  push:
+    branches: [cartes-marines]
+    paths: ['.github/workflows/pack-cartes.yml', '.github/scripts/paquets.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: paquets-cartes
+jobs:
+  paquets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/paquets.py
+        env:
+          GH_TOKEN: ${{ github.token }}
