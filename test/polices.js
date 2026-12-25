@@ -73,8 +73,8 @@ const TITRES = '#v-climat .cl-top h2,#v-radar .rdTop>b,#helpHead>b,.mnvHd h2,#sg
   console.log('Unbounded réservée aux titres ok · ' + vus + ' éléments de texte vus sur ' + VUES.length + ' écrans, ' + titres + ' titres d’écran');
   /* en grec : titres en Manrope 800, le nom reste en Unbounded */
   await P.evaluate(() => { document.documentElement.lang = 'el'; go('climat'); }); await pause(300);
-  const el = await P.evaluate(() => { const cs = getComputedStyle(document.querySelector('#v-climat .cl-top h2')); const n = document.querySelector('.nrhNom'); return { f: cs.fontFamily.split(',')[0].replace(/["']/g, ''), w: cs.fontWeight, ls: cs.letterSpacing, nom: n ? getComputedStyle(n).fontFamily.split(',')[0].replace(/["']/g, '') : '' }; });
-  assert.deepStrictEqual([el.f, el.w, el.nom], ['Manrope', '800', 'Unbounded'], 'grec : ' + JSON.stringify(el));
+  const el = await P.evaluate(() => { const cs = getComputedStyle(document.querySelector('#v-climat .cl-top h2')); return { f: cs.fontFamily.split(',')[0].replace(/["']/g, ''), w: cs.fontWeight, ls: cs.letterSpacing, nom: document.querySelectorAll('header h1 small svg.nrhNomSvg path').length }; });
+  assert.deepStrictEqual([el.f, el.w, el.nom], ['Manrope', '800', 6], 'grec (le nom reste le tracé du logo, six lettres) : ' + JSON.stringify(el));
   await P.evaluate(() => { document.documentElement.lang = 'fr'; });
   console.log('titres en grec : Manrope 800, sans mélange ok');
 
