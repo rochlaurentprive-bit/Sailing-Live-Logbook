@@ -925,7 +925,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief #v-map #mapStage canvas#map{height:100%!important;min-height:0}
 .lk-relief #mapBtns{position:absolute;right:8px;top:8px;z-index:4;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,44px);grid-auto-columns:44px;gap:4px}
 .lk-relief #mapStage #mapBtns>.b{width:44px!important;min-height:44px;height:44px;padding:0!important;font-size:17px!important;display:flex;align-items:center;justify-content:center;border-radius:14px}
-.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:calc(var(--attrh,0px) + 36px);z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
+.lk-relief #mapOv{position:absolute;left:8px;right:calc(var(--bw,100px) + 16px);top:8px;bottom:calc(var(--attrh,0px) + 68px);z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
 .lk-relief #mapOv::before{content:"";order:5;flex:1 1 0;min-height:0}
 .lk-relief #mapOv>*{pointer-events:auto;flex:none;min-width:0}
 .lk-relief #mapOv [hidden]{display:none!important}
@@ -2814,6 +2814,7 @@ h2,h3,h4{font-weight:800!important}
     <div id="selCard" class="card hide" style="margin:0;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.4)"><select id="mapSel" style="width:100%"></select></div>
     <div id="mapName" style="padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
     <div id="mapBtns">
+      <button type="button" class="b sec" id="mMes" style="width:40px;padding:6px" title="Mesurer une distance" aria-label="Mesurer une distance" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
       <button class="b" id="wpToggle" style="width:40px;padding:6px;font-size:18px" title="Tracer une route">📍</button><button class="b sec" id="mSel" style="width:40px;padding:6px;font-size:18px" title="Trajet affiché">🗂</button><button class="b sec" id="mZin" style="width:40px;padding:6px">+</button><button class="b sec" id="mZout" style="width:40px;padding:6px">−</button><button class="b sec" id="mBoat" style="width:40px;padding:6px;font-size:18px" title="Centrer sur le bateau" aria-label="Centrer sur le bateau">⛵</button><button class="b sec" id="mFit" style="width:40px;padding:6px" title="Recentrer">⌖</button><button class="b sec" id="mWx" style="width:40px;padding:6px;font-size:18px" aria-pressed="false" title="Météo animée">💨</button><button class="b sec" id="mRw" style="width:40px;padding:6px;font-size:18px" aria-pressed="false" title="Météo du parcours">🌦</button><button class="b sec" id="mOff" style="width:40px;padding:6px;font-size:18px" title="Cartes hors ligne">💾</button><button class="b sec" id="mAis" style="width:40px;padding:6px;font-weight:700;font-size:12px" aria-pressed="true" title="AIS">AIS</button><button class="b sec" id="m3d" style="width:40px;padding:6px;font-weight:700" aria-pressed="false" title="Vue 3D">3D</button>
     </div>
     <div id="mapOv"><div id="mapTL"></div><div id="aisInfo" hidden></div><div id="aisFavs" hidden></div><div class="mut" id="mapInfo"></div></div>
@@ -3157,11 +3158,21 @@ h2,h3,h4{font-weight:800!important}
     <label>Fond de carte</label>
     <select id="mapBase"><option value="osm">OpenStreetMap</option><option value="none">Aucun fond (hors ligne)</option></select>
     <div id="mbtBox"><label>Mes cartes (fichiers MBTiles)</label>
-      <div class="mut">L'application ne fournit pas ces cartes : tu télécharges toi-même un fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.</div>
+      <div class="mut">L'application n'inclut aucune carte : ajoute une carte NOROHE (norohe.com) ou ton propre fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.</div>
       <button type="button" class="b sec" id="mbtAdd">Ajouter un fichier</button><input type="file" id="mbtFile" class="hide">
       <div class="mut" id="mbtMsg" role="status" aria-live="polite"></div>
       <div id="mbtPi"></div><div id="mbtList"></div>
-      <div id="mbtModeRow" class="hide"><label for="mbtMode">Affichage de mes cartes</label><select id="mbtMode"><option value="over">Par-dessus OpenStreetMap quand il y a Internet</option><option value="replace">À la place d'OpenStreetMap dans la zone couverte</option></select></div></div>
+      <div id="mbtModeRow" class="hide"><label for="mbtMode">Affichage de mes cartes</label><select id="mbtMode"><option value="over">Par-dessus OpenStreetMap quand il y a Internet</option><option value="replace">À la place d'OpenStreetMap dans la zone couverte</option></select></div>
+      <div class="mut">Fond hachuré : profondeur inconnue près des côtes. Considère-le comme peu profond.</div>
+      <div id="mbtObjRow" class="hide"><label>Objets affichés (cartes NOROHE)</label>
+        <label class="ckrow" style="min-height:44px;color:var(--tx)"><input type="checkbox" value="moor" checked style="width:auto"> <span>Amarrages</span></label>
+        <label class="ckrow" style="min-height:44px;color:var(--tx)"><input type="checkbox" value="sign" checked style="width:auto"> <span>Panneaux et bornes</span></label>
+        <label class="ckrow" style="min-height:44px;color:var(--tx)"><input type="checkbox" value="quay" checked style="width:auto"> <span>Ouvrages de quai</span></label>
+        <label class="ckrow" style="min-height:44px;color:var(--tx)"><input type="checkbox" value="port" checked style="width:auto"> <span>Ports et services</span></label>
+        <label class="ckrow" style="min-height:44px;color:var(--tx)"><input type="checkbox" value="cable" checked style="width:auto"> <span>Câbles et conduites sous-marins</span></label>
+        <label class="ckrow" style="min-height:44px;color:var(--tx)"><input type="checkbox" value="zone" checked style="width:auto"> <span>Zones et chenaux</span></label>
+        <div class="mut">Balises, feux, dangers, pieux, ponts et câbles aériens restent toujours affichés.</div></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapGrid" style="width:auto"> Grille latitude / longitude</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapSea" checked style="width:auto"> Balises et feux marins (OpenSeaMap)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapDepth" style="width:auto"> Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur</label>
     <label>Cartes marines officielles (gratuites, indicatives)</label>
@@ -4305,11 +4316,13 @@ Déplier le panneau météo|Weerpaneel uitklappen|Expand the weather panel|Wette
 Réduire la relecture|Terugspelen inklappen|Collapse the replay panel|Wiedergabe einklappen|Plegar la reproducción
 Déplier la relecture|Terugspelen uitklappen|Expand the replay panel|Wiedergabe aufklappen|Desplegar la reproducción
 Mes cartes (fichiers MBTiles)|Mijn kaarten (MBTiles-bestanden)|My charts (MBTiles files)|Meine Karten (MBTiles-Dateien)|Mis mapas (archivos MBTiles)
-L'application ne fournit pas ces cartes : tu télécharges toi-même un fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.|De app levert deze kaarten niet: je downloadt zelf een MBTiles-bestand met afbeeldingen (PNG, JPEG of WebP). Een oude kaart is geen bijgewerkte kaart. De afbeeldingen dienen als achtergrond: de routering leest er geen land of diepten uit.|The app does not provide these charts: you download an image MBTiles file yourself (PNG, JPEG or WebP). An old chart is not an up-to-date chart. The images are only a background: routing reads neither land nor depths from them.|Die App liefert diese Karten nicht: Du lädst selbst eine MBTiles-Bilddatei herunter (PNG, JPEG oder WebP). Eine alte Karte ist keine aktuelle Karte. Die Bilder dienen nur als Hintergrund: Das Routing liest daraus weder Land noch Tiefen.|La aplicación no proporciona estos mapas: descargas tú mismo un archivo MBTiles de imágenes (PNG, JPEG o WebP). Un mapa antiguo no es un mapa actualizado. Las imágenes solo sirven de fondo: el cálculo de rutas no lee en ellas ni la tierra ni las profundidades.
+L'application n'inclut aucune carte : ajoute une carte NOROHE (norohe.com) ou ton propre fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.|De app bevat geen kaarten: voeg een NOROHE-kaart toe (norohe.com) of je eigen MBTiles-bestand met afbeeldingen (PNG, JPEG of WebP). Een oude kaart is geen bijgewerkte kaart. De afbeeldingen dienen als achtergrond: de routering leest er geen land of diepten uit.|The app includes no chart: add a NOROHE chart (norohe.com) or your own image MBTiles file (PNG, JPEG or WebP). An old chart is not an up-to-date chart. The images are only a background: routing reads neither land nor depths from them.|Die App enthält keine Karten: füge eine NOROHE-Karte (norohe.com) oder eine eigene MBTiles-Bilddatei (PNG, JPEG oder WebP) hinzu. Eine alte Karte ist keine aktuelle Karte. Die Bilder dienen nur als Hintergrund: Das Routing liest daraus weder Land noch Tiefen.|La aplicación no incluye ninguna carta: añade una carta NOROHE (norohe.com) o tu propio archivo MBTiles de imagen (PNG, JPEG o WebP). Un mapa antiguo no es un mapa actualizado. Las imágenes solo sirven de fondo: el cálculo de rutas no lee en ellas ni la tierra ni las profundidades.
 Ajouter un fichier|Bestand toevoegen|Add a file|Datei hinzufügen|Añadir un archivo
 Affichage de mes cartes|Weergave van mijn kaarten|How my charts are shown|Anzeige meiner Karten|Cómo se muestran mis mapas
 Par-dessus OpenStreetMap quand il y a Internet|Over OpenStreetMap wanneer er internet is|On top of OpenStreetMap when online|Über OpenStreetMap, wenn Internet da ist|Sobre OpenStreetMap cuando hay Internet
 À la place d'OpenStreetMap dans la zone couverte|In plaats van OpenStreetMap in het gedekte gebied|Instead of OpenStreetMap in the covered area|Anstelle von OpenStreetMap im abgedeckten Gebiet|En lugar de OpenStreetMap en la zona cubierta
+Moderne|Modern|Modern|Modern|Moderno
+Port de plaisance|Jachthaven|Marina|Yachthafen|Puerto deportivo
 Aucune carte ajoutée.|Geen kaart toegevoegd.|No chart added.|Keine Karte hinzugefügt.|Ningún mapa añadido.
 Carte ajoutée.|Kaart toegevoegd.|Chart added.|Karte hinzugefügt.|Mapa añadido.
 Lecture du fichier…|Bestand lezen…|Reading the file…|Datei wird gelesen…|Leyendo el archivo…
@@ -5033,6 +5046,20 @@ Cerbo connecté (MQTT)|Cerbo verbonden (MQTT)|Cerbo connected (MQTT)|Cerbo verbu
 Connexion refusée par le Cerbo|Verbinding geweigerd door de Cerbo|Connection refused by the Cerbo|Verbindung vom Cerbo abgelehnt|Conexión rechazada por el Cerbo
 Connexion impossible|Verbinding onmogelijk|Connection impossible|Verbindung nicht möglich|Conexión imposible
 Connexion fermée|Verbinding gesloten|Connection closed|Verbindung geschlossen|Conexión cerrada
+paquet de cartes abîmé ou incomplet|beschadigd of onvolledig kaartpakket|damaged or incomplete chart package|beschädigtes oder unvollständiges Kartenpaket|paquete de cartas dañado o incompleto
+Objets affichés (cartes NOROHE)|Getoonde objecten (NOROHE-kaarten)|Objects shown (NOROHE charts)|Angezeigte Objekte (NOROHE-Karten)|Objetos mostrados (cartas NOROHE)
+Amarrages|Ligplaatsen|Moorings|Liegeplätze|Amarres
+Panneaux et bornes|Borden en kilometerpalen|Signs and distance marks|Schilder und Kilometermarken|Señales e hitos
+Ouvrages de quai|Kadewerken|Quay structures|Kaianlagen|Obras de muelle
+Ports et services|Havens en diensten|Harbours and services|Häfen und Dienste|Puertos y servicios
+Câbles et conduites sous-marins|Onderzeese kabels en leidingen|Submarine cables and pipelines|Seekabel und Unterwasserleitungen|Cables y conductos submarinos
+Zones et chenaux|Zones en vaargeulen|Areas and channels|Gebiete und Fahrwasser|Zonas y canales
+Balises, feux, dangers, pieux, ponts et câbles aériens restent toujours affichés.|Boeien, lichten, gevaren, palen, bruggen en bovengrondse kabels blijven altijd zichtbaar.|Buoys, lights, hazards, piles, bridges and overhead cables are always shown.|Tonnen, Feuer, Gefahren, Pfähle, Brücken und Freileitungen werden immer angezeigt.|Balizas, luces, peligros, pilotes, puentes y cables aéreos se muestran siempre.
+Fond hachuré : profondeur inconnue près des côtes. Considère-le comme peu profond.|Gearceerd: diepte onbekend nabij de kust. Beschouw dit als ondiep.|Hatched: depth unknown near the shore. Treat it as shallow.|Schraffiert: Tiefe in Küstennähe unbekannt. Als flach betrachten.|Rayado: profundidad desconocida cerca de la costa. Considéralo poco profundo.
+Mesurer une distance|Afstand meten|Measure a distance|Entfernung messen|Medir una distancia
+Touche le point A|Tik op punt A|Tap point A|Punkt A antippen|Toca el punto A
+Touche le point B|Tik op punt B|Tap point B|Punkt B antippen|Toca el punto B
+Grille latitude / longitude|Lengte- en breedtegraadraster|Latitude / longitude grid|Gitternetz Breite / Länge|Cuadrícula latitud / longitud
 Balises et feux marins (OpenSeaMap)|Boeien en lichten (OpenSeaMap)|Buoys and marine lights (OpenSeaMap)|Seezeichen und Feuer (OpenSeaMap)|Balizas y luces marinas (OpenSeaMap)
 Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur|Waterdiepte in kleur (EMODnet) · tik op de kaart om de diepte te lezen|Water depths in colour (EMODnet) · tap the map to read the depth|Wassertiefen farbig (EMODnet) · Karte antippen, um die Tiefe zu lesen|Profundidades en color (EMODnet) · toca el mapa para leer la profundidad
 Pas de données de profondeur ici (hors zone EMODnet).|Hier geen dieptegegevens (buiten EMODnet-gebied).|No depth data here (outside the EMODnet area).|Hier keine Tiefendaten (außerhalb des EMODnet-Gebiets).|Sin datos de profundidad aquí (fuera de la zona EMODnet).
@@ -11037,10 +11064,224 @@ async function mbtOpen(source){
   const b=String(meta.bounds||'').split(',').map(Number),bounds=b.length===4&&b.every(Number.isFinite)&&b[0]<b[2]&&b[1]<b[3]?b:null;
   const xyz=String(meta.scheme||'').toLowerCase()==='xyz';
   const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&copy;/gi,'©').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim().slice(0,200);
-  return{name:plain(meta.name),attribution:plain(meta.attribution),bounds,minz,maxz,size:source.size,stats:db_.stats,
+  /* cartes NOROHE : table « objets » (fiches au toucher), lue une seule fois, au premier toucher */
+  const ot=db_.table('objets');let objs=null;
+  const objects=!ot||!['lat','lon','tags'].every(c=>ot.cols.includes(c))?null:()=>objs||(objs=(async()=>{const l=[];
+    await db_.scan(ot.root,(r,id)=>{const o=db_.colsOf(ot,r,id);if(Number.isFinite(o.lat)&&Number.isFinite(o.lon))l.push({lat:o.lat,lon:o.lon,tags:String(o.tags||'{}'),geo:o.geometrie||null})});return l})().catch(e=>{objs=null;throw e}));
+  /* cartes NOROHE « vecteur » : fonds recalculés à chaque zoom, objets dessinés directement sur la carte */
+  const vec=meta.norohe_vecteur==='1',fonds=vec&&typeof DecompressionStream==='function'?NMAP.fonds(db_,meta):null;
+  return{name:plain(meta.name),attribution:plain(meta.attribution),bounds,minz,maxz:fonds||vec&&objects?19:maxz,size:source.size,stats:db_.stats,overlay:String(meta.type||'')==='overlay',objects,
+    vector:vec&&!!objects&&!fonds,list:null,
     /* x, y au découpage habituel du web (y vers le sud) ; MBTiles compte les lignes depuis le sud (TMS) */
-    async tile(z,x,y){const d=await get(z,x,xyz?y:2**z-1-y);if(!d||!d.length)return null;const type=kind(d);return type?new Blob([d],{type}):null}}
+    async tile(z,x,y){if(fonds&&z>=10)return fonds.rendu(z,x,y);const d=await get(z,x,xyz?y:2**z-1-y);if(!d||!d.length)return null;const type=kind(d);return type?new Blob([d],{type}):null}}
 }
+
+/* ----- cartes NOROHE « vecteur » : fonds et objets dessinés à l'écran, nets à tous les zooms ----- */
+const NMAP=(()=>{
+  const LAV=[[0,'rgb(108,172,214)'],[2,'rgb(146,198,228)'],[5,'rgb(178,217,238)'],[10,'rgb(205,232,245)'],[20,'rgb(224,242,250)'],[50,'rgb(240,249,253)']];
+  const COURBES=[-3,-2,-1,0,2,5,10,20,50,100,200,500,1000,2000,3000,4000,5000],ESTRAN='rgb(176,190,132)',SOL='rgb(246,233,186)',VIDE=-2147483648;
+  const inflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const latOf=(Y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*Y/(256*2**z))))/D2R;
+  let file=Promise.resolve();const tour=()=>{const p=file.then(()=>new Promise(ok=>setTimeout(ok,0)));file=p;return p};
+  /* ----- fonds : grille des profondeurs et terre, par blocs ----- */
+  function fonds(db_,meta){
+    let G;try{G=JSON.parse(meta.grille)}catch(e){return null}
+    const tg=db_.table('grille'),tc=db_.table('cote');if(!tg||!tc||!(G.px>0&&G.py>0&&G.bloc>0))return null;
+    const fg=db_.finder(tg,['col','lig']),fc=db_.finder(tc,['col','lig']),cg=new Map(),cc=new Map(),B=G.bloc;
+    const lu=(cache,max,k,make)=>{let p=cache.get(k);if(p){cache.delete(k);cache.set(k,p);return p}p=make();p.catch(()=>cache.delete(k));cache.set(k,p);if(cache.size>max)cache.delete(cache.keys().next().value);return p};
+    const bloc=(c,l)=>lu(cg,96,c+','+l,async()=>{const o=await fg.get([c,l]);if(!o||!o.data)return null;const u=await inflate(o.data);return new Int32Array(u.buffer,u.byteOffset,B*B)});
+    const sol=(c,l)=>lu(cc,64,c+','+l,async()=>{const o=await fc.get([c,l]);return o&&o.data?JSON.parse(new TextDecoder().decode(await inflate(o.data))):null});
+    const nc=Math.ceil(G.w/B),nl=Math.ceil(G.h/B);
+    async function rendu(z,tx,ty){
+      const W=256*2**z,lo0=tx*256/W*360-180,lo1=(tx+1)*256/W*360-180,la1=latOf(ty*256,z),la0=latOf((ty+1)*256,z);
+      if(lo1<G.o||lo0>G.o+G.w*G.px||la0>G.n||la1<G.n-G.h*G.py)return null;
+      const fx=lo=>(lo-G.o)/G.px-.5,fy=la=>(G.n-la)/G.py-.5,borne=(v,m)=>Math.max(0,Math.min(m-1,v));
+      const RI=Math.max(3,Math.min(18,Math.round(320/(G.py*111320))));   // bord sans sonde : jusqu’à ~320 m des dernières sondes
+      const c0=borne(Math.floor((fx(lo0)-RI-2)/B),nc),c1=borne(Math.floor((fx(lo1)+RI+2)/B),nc),l0=borne(Math.floor((fy(la1)-RI-2)/B),nl),l1=borne(Math.floor((fy(la0)+RI+2)/B),nl);
+      const grid=new Map(),terres=[],attente=[];
+      for(let c=c0;c<=c1;c++)for(let l=l0;l<=l1;l++)attente.push(bloc(c,l).then(a=>a&&grid.set(c+l*nc,a)),sol(c,l).then(t=>t&&terres.push(...t)));
+      await Promise.all(attente);
+      await tour();
+      /* les mailles utiles à la tuile, recopiées dans un tableau à part : lecture bien plus rapide */
+      const i0=Math.floor(fx(lo0))-RI-3,j0=Math.floor(fy(la1))-RI-3,Fw=Math.ceil(fx(lo1))+RI+4-i0,Fh=Math.ceil(fy(la0))+RI+4-j0,F=new Float32Array(Fw*Fh).fill(NaN);
+      for(const[k,a]of grid){const bc=(k%nc)*B,bl=Math.floor(k/nc)*B;
+        for(let j=Math.max(bl,j0,0);j<Math.min(bl+B,j0+Fh,G.h);j++)for(let i=Math.max(bc,i0,0);i<Math.min(bc+B,i0+Fw,G.w);i++){const v=a[(j-bl)*B+i-bc];if(v!==VIDE)F[(j-j0)*Fw+i-i0]=v/10}}
+      const cell=(i,j)=>{i-=i0;j-=j0;return i<0||j<0||i>=Fw||j>=Fh?NaN:F[j*Fw+i]};
+      const cr=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+      const val=(x,y)=>{   // interpolation bicubique (courbes lisses) ; au bord des données, moyenne des voisins connus
+        if(x<-.5||y<-.5||x>G.w-.5||y>G.h-.5)return NaN;
+        const i=Math.floor(x),j=Math.floor(y),ax=x-i,ay=y-j,r=[0,0,0,0];let ok=true;
+        for(let k=0;k<4&&ok;k++){const a=cell(i-1,j-1+k),b=cell(i,j-1+k),c=cell(i+1,j-1+k),d=cell(i+2,j-1+k);r[k]=cr(a,b,c,d,ax);ok=r[k]===r[k]}
+        if(ok)return cr(r[0],r[1],r[2],r[3],ay);
+        if(!(cell(Math.round(x),Math.round(y))===cell(Math.round(x),Math.round(y))))return NaN;
+        let s=0,w=0;for(const[u,v,q]of[[i,j,(1-ax)*(1-ay)],[i+1,j,ax*(1-ay)],[i,j+1,(1-ax)*ay],[i+1,j+1,ax*ay]]){const c=cell(u,v);if(c===c){s+=c*q;w+=q}}
+        return w?s/w:NaN};
+      const P=4,N=256/P+1,V=new Float32Array(N*N),xs=new Float64Array(N),ys=new Float64Array(N);
+      for(let i=0;i<N;i++){xs[i]=fx((tx*256+i*P)/W*360-180);ys[i]=fy(latOf(ty*256+i*P,z))}
+      let mn=Infinity,mx=-Infinity;
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){const v=val(xs[i],ys[j]);V[j*N+i]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+      const R=Math.min(2,Math.max(1,window.devicePixelRatio||1)),cv=document.createElement('canvas');cv.width=cv.height=256*R;
+      const g=cv.getContext('2d');g.scale(R,R);g.lineJoin=g.lineCap='round';
+      const image=()=>{const c=document.createElement('canvas');c.width=c.height=256*R;const x=c.getContext('2d');x.scale(R,R);x.lineJoin=x.lineCap='round';return[c,x]};
+      const pres=(x,y)=>{const i=Math.round(x),j=Math.round(y);for(let v=j-RI;v<=j+RI;v++)for(let u=i-RI;u<=i+RI;u++){const c=cell(u,v);if(c===c)return true}return false};
+      const vides=[];
+      for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=j*N+i;if((V[k]===V[k]&&V[k+1]===V[k+1]&&V[k+N]===V[k+N]&&V[k+N+1]===V[k+N+1])||!pres((xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2))continue;vides.push(i*P,j*P)}
+      if(mn===Infinity&&!terres.length&&!vides.length)return null;
+      if(vides.length){const[c,h]=image();h.beginPath();for(let n=0;n<vides.length;n+=2)h.rect(vides[n],vides[n+1],P,P);h.fillStyle=LAV[0][1];h.fill();h.clip();
+        h.beginPath();for(let d=-256;d<256;d+=8){h.moveTo(d,256);h.lineTo(d+256,0)}h.strokeStyle='rgba(20,60,100,.45)';h.lineWidth=1;h.stroke();cv.inconnu=c}
+      /* aplats : pour chaque seuil, la partie de chaque maille plus profonde que le seuil */
+      const aplat=(t,coul)=>{g.beginPath();
+        for(let j=0;j<N-1;j++){let debut=-1;const fin=i=>{if(debut>=0){g.rect(debut*P,j*P,(i-debut)*P,P);debut=-1}};
+          for(let i=0;i<N-1;i++){const k=j*N+i,a=V[k],b=V[k+1],c=V[k+N+1],d=V[k+N];
+            if(a!==a||b!==b||c!==c||d!==d){fin(i);continue}
+            const A=a>t,Bb=b>t,C=c>t,D=d>t;if(A&&Bb&&C&&D){if(debut<0)debut=i;continue}fin(i);if(!(A||Bb||C||D))continue;
+            const pts=[],x=i*P,y=j*P,cx=(u,v)=>(t-u)/(v-u)*P;
+            if(A)pts.push(x,y);if(A!==Bb)pts.push(x+cx(a,b),y);if(Bb)pts.push(x+P,y);if(Bb!==C)pts.push(x+P,y+cx(b,c));if(C)pts.push(x+P,y+P);if(C!==D)pts.push(x+cx(d,c),y+P);if(D)pts.push(x,y+P);if(D!==A)pts.push(x,y+cx(a,d));
+            g.moveTo(pts[0],pts[1]);for(let n=2;n<pts.length;n+=2)g.lineTo(pts[n],pts[n+1]);g.closePath()}
+          fin(N-1)}
+        g.fillStyle=coul;g.fill()};
+      aplat(-1e9,ESTRAN);for(const[t,c]of LAV)if(mx>t)aplat(t,c);
+      /* courbes */
+      const etiq=[];
+      for(const t of(z>=13?[...COURBES,1,3,4,8]:COURBES)){if(t<mn||t>mx)continue;const mil=[];g.beginPath();
+        for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=j*N+i,a=V[k],b=V[k+1],c=V[k+N+1],d=V[k+N];if(a!==a||b!==b||c!==c||d!==d)continue;
+          const x=i*P,y=j*P,p=[],cx=(u,v)=>(t-u)/(v-u)*P;
+          if((a>t)!==(b>t))p.push(x+cx(a,b),y);if((b>t)!==(c>t))p.push(x+P,y+cx(b,c));if((d>t)!==(c>t))p.push(x+cx(d,c),y+P);if((a>t)!==(d>t))p.push(x,y+cx(a,d));
+          for(let n=0;n+3<p.length;n+=4){g.moveTo(p[n],p[n+1]);g.lineTo(p[n+2],p[n+3]);mil.push([(p[n]+p[n+2])/2,(p[n+1]+p[n+3])/2])}}
+        g.strokeStyle=t<=0?'rgb(84,104,60)':'rgb(38,88,138)';g.lineWidth=t===0||t===5?1.2:.8;g.stroke();etiq.push([t,mil])}
+      /* terre et trait de côte */
+      const X=x=>(x/1e6+180)/360*W-tx*256,Y=y=>wy(y/1e6,z)-ty*256,solide=new Path2D();
+      const fin=360e6/W*.6;   // points plus serrés qu'un demi-pixel : inutiles à cette échelle
+      for(let n=0;n<terres.length;n++)terres[n]=terres[n].map(an=>{if(an.length<12)return an;const r=[an[0]];let[px,py]=an[0];for(let i=1;i<an.length-1;i++){const[x,y]=an[i];if(Math.abs(x-px)>fin||Math.abs(y-py)>fin){r.push(an[i]);px=x;py=y}}r.push(an[an.length-1]);return r});
+      const[ct,gt]=image();if(terres.length)cv.terre=ct;
+      for(const poly of terres){const p=new Path2D();for(const an of poly){an.forEach(([x,y],i)=>i?p.lineTo(X(x),Y(y)):p.moveTo(X(x),Y(y)));p.closePath()}gt.fillStyle=SOL;gt.fill(p,'evenodd');solide.addPath(p)}
+      const surBord=(a,b,o,pas,max)=>{if(Math.abs(a-b)>2)return false;const r=(a/1e6-o)/pas;return Math.abs(r-Math.round(r))*Math.abs(pas)*1e6<2||Math.abs(a/1e6-(o+max*pas))<2e-6};
+      gt.strokeStyle='rgb(90,80,60)';gt.lineWidth=1;gt.beginPath();
+      for(const poly of terres)for(const an of poly)for(let i=1;i<an.length;i++){const[ax,ay]=an[i-1],[bx,by]=an[i];
+        if(surBord(ax,bx,G.o,G.px*B,G.w/B)||surBord(ay,by,G.n,-G.py*B,G.h/B))continue;gt.moveTo(X(ax),Y(ay));gt.lineTo(X(bx),Y(by))}
+      gt.stroke();
+      const aTerre=(x,y)=>{g.save();g.setTransform(1,0,0,1,0,0);const r=g.isPointInPath(solide,x,y,'evenodd');g.restore();return r};
+      /* chiffres des courbes, puis sondes (décimale en indice ; soulignée : découvre) */
+      const mis=[];
+      const texte=(s,x,y,c)=>{g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2.5;g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
+      if(z>=10){g.font='italic 600 10px '+FTXT;g.textAlign='center';g.textBaseline='middle';
+        for(const[t,mil]of etiq)for(const qy of[64,192])for(const qx of[64,192]){let best=null,d=54*54;for(const[x,y]of mil){const e=(x-qx)**2+(y-qy)**2;if(e<d&&x>12&&x<244&&y>8&&y<248&&!mis.some(m=>(m[0]-x)**2+(m[1]-y)**2<700)&&!aTerre(x,y)){d=e;best=[x,y]}}
+          if(best){mis.push(best);texte(String(Math.abs(t)),best[0],best[1],t<0?'rgb(60,80,40)':'rgb(20,60,110)');
+            if(t<0){const w=g.measureText(String(-t)).width;g.beginPath();g.moveTo(best[0]-w/2,best[1]+6);g.lineTo(best[0]+w/2,best[1]+6);g.strokeStyle='rgb(60,80,40)';g.lineWidth=1;g.stroke()}}}}
+      if(z>=11){g.textBaseline='alphabetic';g.textAlign='left';
+        const ps=z>=14?256/5:64;
+        for(let y=ps/2;y<256;y+=ps)for(let x=ps/2;x<256;x+=ps){const v=val(fx((tx*256+x)/W*360-180),fy(latOf(ty*256+y,z)));if(v!==v||aTerre(x,y)||mis.some(m=>(m[0]-x)**2+(m[1]-y)**2<400))continue;
+          const a=Math.abs(v),dm=a<21?Math.round(a*10):Math.floor(a)*10,ent=String(Math.floor(dm/10)),dix=a<21&&dm%10?String(dm%10):'';
+          g.font='italic 11px '+FTXT;const w1=g.measureText(ent).width;g.font='italic 8px '+FTXT;const w2=dix?g.measureText(dix).width:0,x0=x-(w1+w2)/2;
+          g.font='italic 11px '+FTXT;texte(ent,x0,y+3,'rgb(12,40,62)');if(dix){g.font='italic 8px '+FTXT;texte(dix,x0+w1,y+6,'rgb(12,40,62)')}
+          if(v<=-.05){g.beginPath();g.moveTo(x0,y+6);g.lineTo(x0+w1,y+6);g.strokeStyle='rgb(12,40,62)';g.lineWidth=1;g.stroke()}}}
+      return cv}
+    return{rendu}}
+  /* ----- objets : pictogrammes IALA région A et INT1 ----- */
+  const PAL={red:'#dc1e28',green:'#008c3c',yellow:'#facd00',black:'#0a0a0a',white:'#ffffff',orange:'#f08214',blue:'#1e50be',grey:'#828282'};
+  const ENCRE='#12161f',MAG='#c5008c',CARD={north:[['black','yellow'],[1,1]],south:[['yellow','black'],[-1,-1]],east:[['black','yellow','black'],[1,-1]],west:[['yellow','black','yellow'],[-1,1]]};
+  const DANGERS=['wreck','rock','obstruction'];
+  const forme=(g,pts,coul,vertical)=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),n=coul.length;
+    const chemin=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+    g.save();chemin();g.clip();coul.forEach((c,i)=>{g.fillStyle=c;if(vertical)g.fillRect(x0+(x1-x0)*i/n,y0,(x1-x0)/n+.5,y1-y0);else g.fillRect(x0,y0+(y1-y0)*i/n,x1-x0,(y1-y0)/n+.5)});g.restore();
+    chemin();g.strokeStyle=ENCRE;g.lineWidth=.8;g.stroke()};
+  const rond=(x,y,r,n=20)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(2*Math.PI*i/n),y+r*Math.sin(2*Math.PI*i/n)]);
+  const cone=(x,y,h,s)=>[[x-h*.6,y+s*h/2],[x+h*.6,y+s*h/2],[x,y-s*h/2]];
+  const seg=(g,x1,y1,x2,y2,c=ENCRE,w=1)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+  const disque=(g,x,y,r,plein,trait,w=1)=>{g.beginPath();g.arc(x,y,r,0,6.2832);if(plein){g.fillStyle=plein;g.fill()}if(trait){g.strokeStyle=trait;g.lineWidth=w;g.stroke()}};
+  function voyant(g,x,y,r,t,cat,tags,coul){
+    const f=tags['seamark:topmark:shape']||'';
+    if(t.includes('cardinal')&&CARD[cat])CARD[cat][1].forEach((s,k)=>forme(g,cone(x,y-r*1.5+k*r*.95,r*.8,s),[PAL.black]));
+    else if(t.includes('isolated_danger'))for(const k of[0,1])forme(g,rond(x,y-r*1.25+k*r*.8,r*.36),[PAL.black]);
+    else if(t.includes('safe_water'))forme(g,rond(x,y-r*.7,r*.42),[PAL.red]);
+    else if(t.includes('special')&&(f==='x-shape'||!f))for(const s of[1,-1])seg(g,x-r*.45,y-r*.7-s*r*.45,x+r*.45,y-r*.7+s*r*.45,PAL.yellow,r*.28);
+    else if(t.includes('lateral')){const c=coul.slice(0,1);
+      if(f==='cylinder'||(!f&&coul[0]===PAL.red))forme(g,[[x-r*.4,y-r*1.05],[x+r*.4,y-r*1.05],[x+r*.4,y-r*.4],[x-r*.4,y-r*.4]],c);
+      else if(f.startsWith('cone')||(!f&&coul[0]===PAL.green))forme(g,cone(x,y-r*.75,r*.75,1),c)}}
+  function marque(g,x,y,r,tags){
+    const t=tags['seamark:type']||'',a=k=>tags['seamark:'+t+':'+k]||'',cat=a('category');
+    let coul=a('colour').split(';').filter(c=>PAL[c]).map(c=>PAL[c]),motif=a('colour_pattern'),f=a('shape');
+    if(t.includes('cardinal')&&CARD[cat])coul=CARD[cat][0].map(c=>PAL[c]);
+    else if(t.includes('isolated_danger'))coul=[PAL.black,PAL.red,PAL.black];
+    else if(t.includes('safe_water')){coul=[PAL.red,PAL.white,PAL.red,PAL.white];motif='vertical';f=f||'spherical'}
+    else if(t.includes('special')&&!coul.length)coul=[PAL.yellow];
+    if(!coul.length)coul=[PAL.grey];
+    const v=motif.startsWith('vertical'),bas=y-r*.25;let pts,haut;
+    if(t.startsWith('beacon_')){seg(g,x-r*.8,y,x+r*.8,y);haut=bas-r*1.9;pts=[[x-r*.28,haut],[x+r*.28,haut],[x+r*.28,y],[x-r*.28,y]]}
+    else if(f==='conical'||(!f&&cat.includes('starboard'))){pts=[[x-r*.8,bas],[x,bas-r*1.6],[x+r*.8,bas]];haut=bas-r*1.6}
+    else if(f==='can'||(!f&&cat.includes('port'))){pts=[[x-r*.75,bas],[x-r*.65,bas-r*1.3],[x+r*.65,bas-r*1.3],[x+r*.75,bas]];haut=bas-r*1.3}
+    else if(f==='spherical'){pts=rond(x,bas-r*.75,r*.75);haut=bas-r*1.5}
+    else if(f==='spar'){pts=[[x-r*.25,bas],[x-r*.2,bas-r*2],[x+r*.2,bas-r*2],[x+r*.25,bas]];haut=bas-r*2}
+    else if(f==='barrel'){pts=rond(x,bas-r*.5,r*.8).map(([u,w])=>[u,bas-r*.5+(w-(bas-r*.5))*.65]);haut=bas-r}
+    else{pts=[[x-r*.65,bas],[x-r*.3,bas-r*.6],[x-r*.3,bas-r*1.8],[x+r*.3,bas-r*1.8],[x+r*.3,bas-r*.6],[x+r*.65,bas]];haut=bas-r*1.8}
+    forme(g,pts,coul,v);disque(g,x,y,r*.22,'#fff',ENCRE,.8);
+    if(/cardinal|isolated_danger|safe_water|special|lateral/.test(t))voyant(g,x,haut,r,t,cat,tags,coul)}
+  const pointille=(g,x,y,r)=>{disque(g,x,y,r,'rgba(150,205,235,.7)');for(const[u,v]of rond(x,y,r,18))disque(g,u,v,.8,ENCRE)};
+  function danger(g,x,y,r,tags){
+    const t=tags['seamark:type'],cat=tags['seamark:'+t+':category']||'',niv=tags['seamark:'+t+':water_level']||'',w=Math.max(1,r*.18);
+    if(t==='wreck'){
+      if(cat==='hull_showing'){g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r*.9,y-r*.3);g.lineTo(x+r*.5,y+r*.35);g.lineTo(x-r*.7,y+r*.35);g.fillStyle=ENCRE;g.fill();return}
+      if(cat!=='non-dangerous')pointille(g,x,y,r*1.15);
+      seg(g,x-r*.9,y,x+r*.9,y,ENCRE,w);for(const[d,h]of[[-.4,.4],[0,.65],[.4,.4]])seg(g,x+d*r,y-r*h,x+d*r,y+r*h,ENCRE,w)}
+    else if(t==='rock'){
+      if(niv==='covers'||niv==='dry'){for(const[a,b]of[[0,1],[.87,.5],[.87,-.5]])seg(g,x-r*.7*a,y-r*.7*b,x+r*.7*a,y+r*.7*b,ENCRE,w);return}
+      pointille(g,x,y,r);seg(g,x-r*.6,y,x+r*.6,y,ENCRE,w);seg(g,x,y-r*.6,x,y+r*.6,ENCRE,w);
+      if(niv==='awash')for(const a of[-.32,.32])for(const b of[-.32,.32])disque(g,x+a*r,y+b*r,w/2,ENCRE)}
+    else pointille(g,x,y,r)}
+  function ancre(g,x,y,r){const w=Math.max(1,r*.2);seg(g,x,y-r*.65,x,y+r*.8,MAG,w);seg(g,x-r*.45,y-r*.3,x+r*.45,y-r*.3,MAG,w);disque(g,x,y-r*.78,r*.22,null,MAG,w);g.beginPath();g.ellipse(x,y+r*.15,r*.75,r*.65,0,.35,2.79);g.stroke()}
+  function service(g,x,y,r,tags){
+    const t=tags['seamark:type']||'',w=Math.max(1,r*.18),tri=(p,c)=>{g.beginPath();p.forEach(([u,v],i)=>i?g.lineTo(x+u*r,y+v*r):g.moveTo(x+u*r,y+v*r));g.fillStyle=c;g.fill()};
+    if(tags.leisure==='marina'||(t==='harbour'&&/^(marina|yacht)$/.test(tags['seamark:harbour:category']||''))){disque(g,x,y,r,'rgba(255,255,255,.92)',MAG,w);
+      tri([[-.05,-.7],[-.05,.25],[-.55,.25]],MAG);tri([[.1,-.45],[.1,.25],[.5,.25]],MAG);tri([[-.65,.4],[.65,.4],[.35,.65],[-.35,.65]],MAG)}
+    else if(t==='anchorage')ancre(g,x,y,r);
+    else if(t==='harbour'||t==='small_craft_facility'){disque(g,x,y,r,'rgba(255,255,255,.92)',MAG,w);ancre(g,x,y,r*.7)}
+    else if(t==='mooring'){forme(g,rond(x,y-r*.5,r*.55),[PAL.white]);disque(g,x,y,r*.22,'#fff',ENCRE,w)}
+    else if(t==='gate'||t==='lock_basin'||tags.waterway==='lock_gate'||tags.lock==='yes'){g.beginPath();g.moveTo(x-r,y+r*.4);g.lineTo(x,y-r*.4);g.lineTo(x+r,y+r*.4);g.strokeStyle=ENCRE;g.lineWidth=r*.3;g.stroke()}
+    else if(t==='bridge')for(const s of[-1,1]){g.beginPath();g.arc(x+s*r*1.3,y,r,s<0?-1.05:2.09,s<0?1.05:4.19);g.strokeStyle=ENCRE;g.lineWidth=w;g.stroke()}
+    else{disque(g,x,y,r*.55,null,ENCRE,w);disque(g,x,y,1,ENCRE)}}
+  const caractere=tags=>{let p='seamark:light:';if(!tags[p+'character'])p+='1:';const c=tags[p+'character'];if(!c)return'';const gr=tags[p+'group'],per=tags[p+'period'];return c+(gr?'('+gr+')':'')+({red:'R',green:'G',white:'W',yellow:'Y'}[tags[p+'colour']]||'')+(per?'.'+per+'s':'')};
+  /* secteurs de feux : les relèvements OSM sont comptés depuis la mer vers le feu */
+  function secteurs(g,x,y,z,tags){
+    const k=Math.max(.6,Math.min(2.2,2**((z-14)*.6)));
+    for(let i=0;i<=24;i++){const p='seamark:light:'+(i?i+':':''),c=tags[p+'colour'];if(!c)continue;
+      let a=parseFloat(tags[p+'sector_start']),b=parseFloat(tags[p+'sector_end']);const port=parseFloat(tags[p+'range']),entier=!(a===a&&b===b);
+      if(entier){if(!(port>=10))continue;a=0;b=360}
+      const R=Math.max(34,Math.min(95,(port||7)*6))*k,coul={red:'#e8141e',green:'#10c020',white:'#f2c200',yellow:'#f2c200'}[c]||'#c5008c';
+      const ang=v=>(v+180-90)*D2R;let fin=b<=a?b+360:b;
+      if(!entier&&fin-a<360){g.setLineDash([5,4]);for(const v of[a,b])seg(g,x,y,x+R*1.25*Math.cos(ang(v)),y+R*1.25*Math.sin(ang(v)),'rgba(20,20,30,.7)',.9);g.setLineDash([])}
+      g.beginPath();g.arc(x,y,R,ang(a),ang(fin));g.strokeStyle='rgba(20,20,30,.45)';g.lineWidth=4.2;g.stroke();g.beginPath();g.arc(x,y,R,ang(a),ang(fin));g.strokeStyle=coul;g.lineWidth=2.8;g.stroke()}}
+  const ZONE=[['cable','#963caa'],['pipeline','#5a3caa'],['restricted','#d21e5a'],['separation','#c814a0'],['fairway','#505a64'],['recommended','#3c3c3c'],['navigation','#3c3c3c'],['production','#787800'],['anchorage','#c814a0']];
+  const visible=(t,z)=>z>=12||(z>=11?!t.startsWith('buoy_special')&&t!=='mooring':t.startsWith('light')||/cardinal|safe_water/.test(t)||t==='harbour'||t==='wreck');
+  /* dessine les objets d'un calque ; `pris` évite que les noms se chevauchent */
+  function objets(g,l,z,ox,oy,W,H,pris,keep){
+    const zz=Math.floor(z+1e-6),r=({9:3,10:4,11:4,12:5,13:7}[zz]||(zz<9?3:zz>=16?10:8)),m=140,vus=[];
+    g.save();g.lineJoin=g.lineCap='round';
+    const o0=unx(ox-m,z),o1=unx(ox+W+m,z),s0=uny(oy+H+m,z),n0=uny(oy-m,z);
+    for(const o of l){
+      if(!o.t){try{o.t=JSON.parse(o.tags)}catch(e){o.t={}}
+        if(o.geo){try{o.l=JSON.parse(o.geo)}catch(e){}if(o.l){let a=180,b=90,c=-180,d=-90;for(const p of o.l)for(const[u,v]of p){a=Math.min(a,u);c=Math.max(c,u);b=Math.min(b,v);d=Math.max(d,v)}o.bb=[a,b,c,d]}}}
+      const tags=o.t,t=tags['seamark:type']||'';
+      if(keep&&!keep(tags))continue;
+      if(o.bb){if(o.bb[0]>o1||o.bb[2]<o0||o.bb[1]>n0||o.bb[3]<s0)continue}else if(o.lon<o0||o.lon>o1||o.lat<s0||o.lat>n0)continue;
+      const zone=o.l&&!t.startsWith('buoy_')&&!t.startsWith('beacon_')&&!t.startsWith('light')&&!DANGERS.includes(t)&&ZONE.find(x=>t.includes(x[0]));
+      if(zone||(o.l&&/^(dredged_area|sea_area|seabed_area|military_area|marine_farm)$/.test(t))){const c=zone?zone[1]:'#6e786e';g.setLineDash(/cable|restricted|recommended/.test(t)?[7,4]:[]);g.strokeStyle=c;g.lineWidth=1.4;
+        for(const p of o.l){g.beginPath();p.forEach(([u,v],i)=>i?g.lineTo(wx(u,z)-ox,wy(v,z)-oy):g.moveTo(wx(u,z)-ox,wy(v,z)-oy));g.stroke()}g.setLineDash([]);continue}
+      if(visible(t,zz))vus.push([wx(o.lon,z)-ox,wy(o.lat,z)-oy,t,tags])}
+    if(z>=12)for(const[x,y,,tags]of vus)secteurs(g,x,y,z,tags);
+    g.font='700 10px '+FTXT;g.textBaseline='middle';g.textAlign='left';
+    const etiquette=(s,x,y,c)=>{const w=g.measureText(s).width,b=[x,y-6,x+w,y+6];if(pris.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return;pris.push(b);g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=3;g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
+    for(const[x,y,t,tags]of vus){
+      if(DANGERS.includes(t)){danger(g,x,y,r,tags);const p=tags['seamark:'+t+':depth']||tags.depth;if(zz>=13&&(p||t==='obstruction'))etiquette(p||'Obstn',x-8,y+r+8,ENCRE);continue}
+      const feu=caractere(tags),aFeu=feu||t.startsWith('light')||Object.keys(tags).some(k=>k.startsWith('seamark:light:'));
+      if(aFeu&&zz>=11){g.beginPath();[[0,0],[1.75,.65],[1.7,1.25],[1.25,1.7],[.65,1.75]].forEach(([u,v],i)=>i?g.lineTo(x+u*r,y+v*r):g.moveTo(x+u*r,y+v*r));g.fillStyle=MAG;g.fill()}
+      if(t.startsWith('buoy_')||t.startsWith('beacon_'))marque(g,x,y,r,tags);
+      else if(t.startsWith('light')){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.25:r*.65;i?g.lineTo(x+d*Math.cos(a),y+d*Math.sin(a)):g.moveTo(x+d*Math.cos(a),y+d*Math.sin(a))}g.fillStyle=ENCRE;g.fill()}
+      else service(g,x,y,r,tags);
+      if(zz>=13&&!(t==='cable_submarine')){const nom=tags['seamark:name']||tags.name||'';if(nom)etiquette(nom,x+r*1.1,y-r,ENCRE);if(feu)etiquette(feu,x+r*1.9,y+r*.9,MAG);
+        const ta=tags['seamark:bridge:clearance_height']||tags.maxheight;if(ta&&t==='bridge')etiquette('TA '+ta+' m',x-14,y+r+9,ENCRE)}}
+    g.restore()}
+  return{fonds,objets}
+})();
 
 /* ----- liste des cartes de l'utilisateur, accès au fichier selon la plateforme, dessin ----- */
 const MBT=(()=>{
@@ -11056,22 +11297,44 @@ const MBT=(()=>{
   const bl=()=>{const H=window.Capacitor&&window.Capacitor.PluginHeaders;const h=Array.isArray(H)&&H.find(x=>x.name==='BoatLink');return h&&(h.methods||[]).some(m=>m.name==='mbtRead')?plug('BoatLink'):null};
   const el=()=>window.carnetMac&&window.carnetMac.mbt;
   const b64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+  /* paquet NOROHE : un fichier par zone, les cartes mises bout à bout derrière un index ; chacune est lue à son décalage, sans rien extraire */
+  async function packOf(s){
+    const h=await s.read(0,12);if(h.length<12||String.fromCharCode(...h.subarray(0,8))!=='NOROHEPK')return null;
+    const n=new DataView(h.buffer,h.byteOffset+8,4).getUint32(0,true),bad=new Error('paquet de cartes abîmé ou incomplet');
+    if(n>65536)throw bad;let l;try{l=JSON.parse(new TextDecoder().decode(await s.read(12,n)))}catch(x){throw bad}
+    if(!Array.isArray(l)||!l.length||!l.every(p=>p.o>=0&&p.s>0&&12+n+p.o+p.s<=s.size))throw bad;
+    return l.map(p=>({o:12+n+p.o,s:p.s}))}
+  const slice=(s,p)=>p?{size:p.s,read:(o,l)=>s.read(p.o+o,Math.max(0,Math.min(l,p.s-o)))}:s;
+  const srcKey=e=>e.src||e.key;
   async function sourceOf(e){
-    if(files.has(e.key))return fileSource(files.get(e.key));
+    if(files.has(srcKey(e)))return fileSource(files.get(srcKey(e)));
     if(e.kind==='android'){const p=bl();if(!p)return null;const s=await p.mbtStat({id:e.id});return{size:s.size,read:async(o,l)=>b64((await p.mbtRead({id:e.id,offset:o,length:l})).data)}}
     if(e.kind==='desktop'){const p=el();if(!p)return null;const s=await p.stat(e.id);return{size:s.size,read:async(o,l)=>new Uint8Array(await p.read(e.id,o,l))}}
     if(e.kind==='pi'){if(!window.PIBOX)return null;const url=PIBOX.base+'/mbtiles/'+encodeURIComponent(e.id);
       return{size:e.size,read:async(o,l)=>{const r=await fetch(url,{headers:{Range:'bytes='+o+'-'+(o+l-1)},cache:'no-store'});if(r.status!==206)throw new Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}}}
-    if(e.kind==='copy'){const f=await idb('readonly',s=>s.get(e.key));return f?fileSource(f):null}
-    if(e.kind==='handle'){const h=await idb('readonly',s=>s.get(e.key));if(!h||await h.queryPermission({mode:'read'})!=='granted')return null;const f=await h.getFile();files.set(e.key,f);return fileSource(f)}
+    if(e.kind==='copy'){const f=await idb('readonly',s=>s.get(srcKey(e)));return f?fileSource(f):null}
+    if(e.kind==='handle'){const h=await idb('readonly',s=>s.get(srcKey(e)));if(!h||await h.queryPermission({mode:'read'})!=='granted')return null;const f=await h.getFile();files.set(srcKey(e),f);return fileSource(f)}
     return null}
   function ready(e){
     let o=open.get(e.key);if(o)return o;
     o={map:null,err:'',p:null};open.set(e.key,o);
-    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(s)})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
+    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(slice(s,e.part));
+      /* les niveaux de zoom enregistrés à l'import peuvent dater d'une version précédente de l'appli */
+      if(e.minz!==o.map.minz||e.maxz!==o.map.maxz){e.minz=o.map.minz;e.maxz=o.map.maxz;forget2(e.key);save()}})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
     return o}
   const forget=key=>{open.delete(key);for(const k of tiles.keys())if(k.startsWith(key+'/'))tiles.delete(k)};
+  const forget2=key=>{for(const k of tiles.keys())if(k.startsWith(key+'/'))tiles.delete(k)};
+  async function addPack(source,parts,entry,keep){
+    const maps=[];for(const p of parts)maps.push(await mbtOpen(slice(source,p)));   // tout est vérifié avant d'enregistrer
+    const pname=String(entry.file||'').replace(/(\.norohe)?\.mbtiles$/i,'');
+    for(const x of list.filter(x=>x.pack&&x.pname===pname&&x.psize===source.size))await remove(x.key,true,entry.id);
+    const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),base={key:id,...entry};
+    if(keep)await keep(base);
+    maps.forEach((map,i)=>{const e={...base,key:id+'-'+i,src:id,pack:id,pname,psize:source.size,part:parts[i],name:map.name||pname,size:map.size,bounds:map.bounds,minz:map.minz,maxz:map.maxz,attribution:map.attribution,visible:true};
+      list.push(e);open.set(e.key,{map,err:'',p:Promise.resolve()})});
+    save();ui();scheduleDraw()}
   async function add(source,entry,keep){
+    const parts=await packOf(source);if(parts)return addPack(source,parts,entry,keep);
     const map=await mbtOpen(source);   // refus (vectoriel, fichier abîmé…) avant d'enregistrer quoi que ce soit
     const same=list.find(x=>x.name===(map.name||entry.file)&&x.size===map.size);
     if(same)await remove(same.key,true,entry.id);
@@ -11083,8 +11346,8 @@ const MBT=(()=>{
     return add(s,{kind:'session',file:f.name},async e=>{files.set(e.key,f);
       try{if(handle){await idb('readwrite',st=>st.put(handle,e.key));e.kind='handle'}else if(f.size<=COPY_MAX){await idb('readwrite',st=>st.put(f,e.key));e.kind='copy'}}catch(x){e.kind='session'}})}
   async function remove(key,quiet,keepId){
-    const e=list.find(x=>x.key===key);if(!e)return;list=list.filter(x=>x!==e);save();forget(key);files.delete(key);
-    try{await idb('readwrite',s=>s.delete(key))}catch(x){}
+    const e=list.find(x=>x.key===key);if(!e)return;list=list.filter(x=>x!==e);save();forget(key);
+    if(!list.some(x=>srcKey(x)===srcKey(e))){files.delete(srcKey(e));try{await idb('readwrite',s=>s.delete(srcKey(e)))}catch(x){}}
     if(e.id!==keepId&&!list.some(x=>x.id===e.id)){try{if(e.kind==='android')await bl()?.mbtRelease({id:e.id});if(e.kind==='desktop')await el()?.release(e.id)}catch(x){}}
     if(!quiet){ui();scheduleDraw()}}
   /* choix d'un fichier avec le sélecteur du système */
@@ -11100,25 +11363,32 @@ const MBT=(()=>{
   const msg=(t,bad)=>{const m=$('#mbtMsg');if(m){m.textContent=t;m.style.color=bad?'var(--bad)':''}};
   const fail=x=>msg(tr('Fichier refusé :')+' '+tr(x&&x.message||String(x)),true);
   /* ----- dessin ----- */
-  const act=()=>list.filter(e=>e.visible);
+  /* le style « moderne » est abandonné : si une zone existe dans les deux, seul le standard est dessiné ; ordre : fonds, zones, dangers, balises */
+  const STYLED=/[ ,(]+(standard|moderne)\)\s*$/i;
+  const style=()=>'standard';
+  const styleOf=e=>(STYLED.exec(e.name)||[])[1]?.toLowerCase();
+  const baseOf=e=>e.name.replace(STYLED,'');
+  const rankOf=e=>!styleOf(e)?0:/^profondeurs.*NAP/i.test(e.name)?2:/^profondeurs/i.test(e.name)?1:/^zones/i.test(e.name)?3:/^dangers/i.test(e.name)?4:5;
+  const act=()=>{const v=list.filter(e=>e.visible),want=style(),have=new Set(v.filter(e=>styleOf(e)===want).map(baseOf));
+    return v.filter(e=>!styleOf(e)||styleOf(e)===want||!have.has(baseOf(e))).sort((a,b)=>rankOf(a)-rankOf(b))};
   const inside=(e,w,s,x,n)=>!!e.bounds&&w>=e.bounds[0]&&x<=e.bounds[2]&&s>=e.bounds[1]&&n<=e.bounds[3];
   const meets=(e,w,s,x,n)=>!e.bounds||!(x<e.bounds[0]||w>e.bounds[2]||n<e.bounds[1]||s>e.bounds[3]);
   /* « à la place d'OpenStreetMap » : inutile de demander une tuile OSM entièrement couverte */
   function covers(z,x,y){
     if(mode()!=='replace')return false;const w=unx(x*256,z),e_=unx((x+1)*256,z),n=uny(y*256,z),s=uny((y+1)*256,z);
-    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&z>=e.minz&&inside(e,w,s,e_,n)})}
+    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&!o.map.overlay&&z>=e.minz&&inside(e,w,s,e_,n)})}
   /* le relief des fonds est un voile translucide pensé pour OpenStreetMap : posé sur une carte fournie, il la délave. On ne le dessine donc pas là où une carte fournie couvre toute la tuile (dans les deux modes d'affichage). */
   function hides(z,x,y){
     const w=unx(x*256,z),e_=unx((x+1)*256,z),n=uny(y*256,z),s=uny((y+1)*256,z);
-    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&z>=e.minz-2&&inside(e,w,s,e_,n)})}
+    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&!o.map.overlay&&z>=e.minz-2&&inside(e,w,s,e_,n)})}
   function tileOf(e,o,z,x,y){
     const k=e.key+'/'+z+'/'+x+'/'+y;let t=tiles.get(k);
     if(t){tiles.delete(k);tiles.set(k,t);return t}
     if(busy.size>=12)return null;
     t={img:null,ok:false};tiles.set(k,t);busy.add(k);
-    if(tiles.size>300){const old=tiles.keys().next().value;tiles.delete(old)}
+    if(tiles.size>600){const old=tiles.keys().next().value;tiles.delete(old)}
     const done=()=>{busy.delete(k);scheduleDraw()};
-    o.map.tile(z,x,y).then(b=>{if(!b)return done();const u=URL.createObjectURL(b),img=new Image();
+    o.map.tile(z,x,y).then(b=>{if(!b){t.none=true;return done()}if(!(b instanceof Blob)){t.img=b;t.ok=true;return done()}const u=URL.createObjectURL(b),img=new Image();
       img.onload=()=>{t.img=img;t.ok=true;URL.revokeObjectURL(u);done()};img.onerror=()=>{URL.revokeObjectURL(u);done()};img.src=u})
       .catch(x_=>{tiles.delete(k);busy.delete(k);o.err=x_&&x_.message||'lecture impossible';o.map=null;ui();scheduleDraw()});
     return t}
@@ -11128,39 +11398,80 @@ const MBT=(()=>{
     const w=unx(ox,z),e_=unx(ox+W,z),n=uny(oy,z),s=uny(oy+H,z);
     return act().filter(e=>meets(e,w,s,e_,n)&&level(e,z)!=null&&ready(e).map)}
   function draw(g,shown,z,ox,oy,W,H){
-    for(const e of shown){
-      const o=open.get(e.key),zz=level(e,z);if(!o||!o.map)continue;
+    const pris=[];
+    /* en trois passes sur toutes les cartes : bords sans sonde, puis fonds, puis la terre ; une carte sans terre ne repeint ainsi jamais d’eau sur la terre d’une autre */
+    for(const passe of['inconnu','fond','terre'])for(const e of shown){
+      const o=open.get(e.key),zz=level(e,z);if(!o||!o.map||o.map.vector)continue;
+      const im=t=>passe==='fond'?t.img:t.img[passe];
       const s2=2**(z-zz),nn=2**zz,x0=Math.floor(ox/s2/256),x1=Math.floor((ox+W)/s2/256),y0=Math.max(0,Math.floor(oy/s2/256)),y1=Math.min(nn-1,Math.floor((oy+H)/s2/256));
       for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
         if(!meets(e,unx(tx*256,zz),uny((ty+1)*256,zz),unx((tx+1)*256,zz),uny(ty*256,zz)))continue;
         const t=tileOf(e,o,zz,((tx%nn)+nn)%nn,ty),dx=tx*256*s2-ox,dy=ty*256*s2-oy,d=256*s2;
-        if(t&&t.ok){g.drawImage(t.img,dx,dy,d+.5,d+.5);continue}
+        if(t&&t.ok){const c=im(t);if(c)g.drawImage(c,dx,dy,d+.5,d+.5);continue}
+        if(t&&t.none)continue;   // pas de tuile à cet endroit (calque transparent) : ne surtout pas y agrandir la tuile parente
         for(let k=1;k<=4&&zz-k>=e.minz;k++){const m=2**k,p=tiles.get(e.key+'/'+(zz-k)+'/'+Math.floor((((tx%nn)+nn)%nn)/m)+'/'+Math.floor(ty/m));   // en attendant : morceau d'une tuile parente déjà lue
-          if(p&&p.ok){const sz=256/m;g.drawImage(p.img,((((tx%nn)+nn)%nn)%m)*sz,(ty%m)*sz,sz,sz,dx,dy,d+.5,d+.5);break}}
+          if(p&&p.ok){const c=im(p),sz=p.img.width/m;if(c)g.drawImage(c,((((tx%nn)+nn)%nn)%m)*sz,(ty%m)*sz,sz,sz,dx,dy,d+.5,d+.5);break}}
+        for(let i=0;i<4;i++){const c=tiles.get(e.key+'/'+(zz+1)+'/'+(2*(((tx%nn)+nn)%nn)+i%2)+'/'+(2*ty+(i>>1)));if(c&&c.ok&&im(c))g.drawImage(im(c),dx+(i%2)*d/2,dy+(i>>1)*d/2,d/2+.5,d/2+.5)}
       }
     }
+    for(const e of shown){const m=(open.get(e.key)||{}).map;if(!m||!m.vector||level(e,z)==null)continue;
+      if(m.list)NMAP.objets(g,m.list,z,ox,oy,W,H,pris,o2=>shownObj(o2,off));else m.objects().then(l=>{m.list=l;scheduleDraw()}).catch(()=>{})}
   }
   const credits=shown=>shown.map(e=>esc(e.attribution||e.name));
+  /* ----- choix des objets affichés : familles masquables. Tout le reste (balises, feux, amers, dangers, pieux, ponts, câbles et conduites aériens, écluses, épis et brise-lames) reste toujours dessiné ----- */
+  const FAM={mooring:'moor',berth:'moor',notice:'sign',distance_mark:'sign',waterway_gauge:'sign',shoreline_construction:'quay',crane:'quay',building:'quay',pontoon:'quay',
+    harbour:'port',small_craft_facility:'port',harbour_basin:'port',turning_basin:'port',signal_station_traffic:'port',signal_station_warning:'port',radar_station:'port',rescue_station:'port','calling-in_point':'port',
+    cable_submarine:'cable',pipeline_submarine:'cable',restricted_area:'zone',marine_farm:'zone',production_area:'zone',navigation_line:'zone',recommended_track:'zone',separation_boundary:'zone',separation_lane:'zone',separation_zone:'zone',ferry_route:'zone',anchorage:'zone'};
+  const hidden=()=>{try{return new Set(JSON.parse(localStorage.getItem('mbtHide')||'[]'))}catch(e){return new Set()}};
+  const shownObj=(tags,off)=>{const t=tags['seamark:type']||'',f=FAM[t];
+    return!f||!off.has(f)||/^(groyne|breakwater|training_wall)$/.test(tags['seamark:shoreline_construction:category']||'')};
+  let off=hidden();
+  /* ----- objets des cartes NOROHE autour d'un point (hors ligne) ----- */
+  const objMaps=()=>act().filter(e=>{const o=open.get(e.key);return o&&o.map&&o.map.objects});
+  const hasObjects=()=>{act().forEach(ready);return objMaps().length>0};
+  async function objectsAt(lat,lon,R){
+    const kx=111320*Math.cos(lat*D2R),ky=111320,found=new Map();
+    for(const e of objMaps()){
+      if(!meets(e,lon-R/kx,lat-R/ky,lon+R/kx,lat+R/ky))continue;
+      for(const o of await open.get(e.key).map.objects()){
+        let d=Math.hypot((o.lat-lat)*ky,(o.lon-lon)*kx);
+        if(o.geo&&d>R){   // ligne ou zone : distance au trait, sinon « à l'intérieur »
+          let lines=[];try{lines=JSON.parse(o.geo)}catch(x){}
+          for(const l of lines){let inside_=false;
+            for(let i=1;i<l.length;i++){const ax=(l[i-1][0]-lon)*kx,ay=(l[i-1][1]-lat)*ky,bx=(l[i][0]-lon)*kx,by=(l[i][1]-lat)*ky,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
+              d=Math.min(d,Math.hypot(ax+t*dx,ay+t*dy));if((ay>0)!==(by>0)&&ax-ay*dx/dy>0)inside_=!inside_}
+            if(inside_&&l.length>3&&l[0][0]===l[l.length-1][0]&&l[0][1]===l[l.length-1][1])d=Math.min(d,R)}
+        }
+        let tg={};try{tg=JSON.parse(o.tags)}catch(x){}
+        if(d<=R&&shownObj(tg,off)&&!found.has(o.tags))found.set(o.tags,{...o,dist:d});
+      }
+    }
+    return[...found.values()].sort((a,b)=>a.dist-b.dist).slice(0,4)}
   /* ----- liste dans les réglages ----- */
   const sizeTxt=n=>{const fr=I18N.lang==='fr',[v,u]=n>=1073741824?[(n/1073741824).toFixed(1),fr?'Go':'GB']:n>=1048576?[(n/1048576).toFixed(n<10485760?1:0),fr?'Mo':'MB']:[Math.max(1,Math.round(n/1024)),fr?'Ko':'KB'];return v+' '+u};
   const zone=b=>b?fmtPos((b[1]+b[3])/2,(b[0]+b[2])/2).split('  ').join(' ')+' · '+Math.abs(b[2]-b[0]).toFixed(1)+'° × '+Math.abs(b[3]-b[1]).toFixed(1)+'°':tr('zone non indiquée');
+  const groups=()=>{const m=new Map();for(const e of list){const k=e.pack||e.key;if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return[...m.values()]};
+  const same=e=>e.pack?list.filter(x=>x.pack===e.pack):[e];
   function ui(){
     const L=$('#mbtList');if(!L)return;
-    L.innerHTML=list.map(e=>{const o=open.get(e.key),err=o&&!o.map&&o.err;
-      return `<div class="mbtRow" data-k="${e.key}"><label class="ckrow"><input type="checkbox" class="mbtVis"${e.visible?' checked':''} style="width:auto" aria-label="${esc(tr('Afficher sur la carte'))}"> <b data-notr>${esc(e.name)}</b></label>
-      <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${e.minz}–${e.maxz} · ${sizeTxt(e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(e.key)?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
+    L.innerHTML=groups().map(g=>{const e=g[0],bad=g.map(x=>open.get(x.key)).find(o=>o&&!o.map&&o.err),err=bad&&bad.err;
+      return `<div class="mbtRow" data-k="${e.key}"><label class="ckrow"><input type="checkbox" class="mbtVis"${e.visible?' checked':''} style="width:auto" aria-label="${esc(tr('Afficher sur la carte'))}"> <b data-notr>${esc(e.pack?'NOROHE '+e.pname.replace('_',' · '):e.name)}</b></label>
+      <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${Math.min(...g.map(x=>x.minz))}–${Math.max(...g.map(x=>x.maxz))} · ${sizeTxt(e.psize||e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(srcKey(e))?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
       <div class="row">${err&&e.kind==='handle'?`<button type="button" class="b sec mbtAgain">${esc(tr('Autoriser à nouveau'))}</button>`:''}<button type="button" class="b sec mbtGo">${esc(tr('Voir sur la carte'))}</button><button type="button" class="b sec mbtDel">${esc(tr('Supprimer'))}</button></div></div>`}).join('')||`<div class="mut">${esc(tr('Aucune carte ajoutée.'))}</div>`;
-    $('#mbtModeRow').classList.toggle('hide',!list.length)}
+    $('#mbtModeRow').classList.toggle('hide',!list.length);
+    $('#mbtObjRow').classList.toggle('hide',!list.some(e=>{const o=open.get(e.key);return o&&o.map&&o.map.objects}));
+    }
   function init(){
     const L=$('#mbtList');if(!L)return;
     $('#mbtAdd').onclick=pick;
     $('#mbtFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;msg('Lecture du fichier…');try{await addFile(f);msg('Carte ajoutée.')}catch(x){fail(x)}};
+    document.querySelectorAll('#mbtObjRow input').forEach(c=>{c.checked=!off.has(c.value);c.onchange=()=>{c.checked?off.delete(c.value):off.add(c.value);localStorage.setItem('mbtHide',JSON.stringify([...off]));scheduleDraw()}});
     $('#mbtMode').value=mode();$('#mbtMode').onchange=ev=>{localStorage.setItem('mbtMode',ev.target.value);scheduleDraw()};
-    L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;e.visible=ev.target.checked;save();if(e.visible){forget(e.key);ready(e)}scheduleDraw()});
+    L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;for(const x of same(e)){x.visible=ev.target.checked;if(x.visible){forget(x.key);ready(x)}}save();scheduleDraw()});
     L.addEventListener('click',async ev=>{const b=ev.target.closest('button'),r=b&&b.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;
-      if(b.classList.contains('mbtDel')){if(confirm(tr('Retirer cette carte de l’appli ? Le fichier d’origine n’est pas effacé.')))await remove(e.key)}
-      else if(b.classList.contains('mbtAgain')){const h=await idb('readonly',s=>s.get(e.key));if(h&&await h.requestPermission({mode:'read'})==='granted'){forget(e.key);ready(e)}}
-      else{e.visible=true;save();go('map');const c=e.bounds?[(e.bounds[1]+e.bounds[3])/2,(e.bounds[0]+e.bounds[2])/2]:[MV.lat,MV.lon];MV.auto=false;MV.lat=c[0];MV.lon=c[1];MV.z=Math.max(e.minz,Math.min(e.maxz,11));ui();scheduleDraw()}});
+      if(b.classList.contains('mbtDel')){if(confirm(tr('Retirer cette carte de l’appli ? Le fichier d’origine n’est pas effacé.')))for(const x of same(e))await remove(x.key)}
+      else if(b.classList.contains('mbtAgain')){const h=await idb('readonly',s=>s.get(srcKey(e)));if(h&&await h.requestPermission({mode:'read'})==='granted')for(const x of same(e)){forget(x.key);ready(x)}}
+      else{for(const x of same(e))x.visible=true;save();go('map');const c=e.bounds?[(e.bounds[1]+e.bounds[3])/2,(e.bounds[0]+e.bounds[2])/2]:[MV.lat,MV.lon];MV.auto=false;MV.lat=c[0];MV.lon=c[1];MV.z=Math.max(e.minz,Math.min(e.maxz,11));ui();scheduleDraw()}});
     $('[data-g="map"]')?.addEventListener('toggle',()=>{act().forEach(ready);ui()});
     ui();piList()}
   /* version Raspberry Pi : les fichiers posés sur le Pi sont proposés sans rien copier */
@@ -11170,7 +11481,7 @@ const MBT=(()=>{
       box.innerHTML=l.map(f=>`<button type="button" class="b sec" data-f="${esc(f.name)}" data-s="${+f.size}" data-notr>＋ ${esc(f.name)} · ${sizeTxt(+f.size)}</button>`).join('');
       box.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const e={kind:'pi',id:b.dataset.f,size:+b.dataset.s,key:''};msg('Lecture du fichier…');
         try{await add(await sourceOf(e),{kind:'pi',id:e.id,file:e.id});msg('Carte ajoutée.')}catch(x){fail(x)}}}catch(e){}}
-  return{init,inView,draw,covers,hides,credits,addFile,remove,ui,get list(){return list},state:k=>open.get(k)}
+  return{init,inView,draw,covers,hides,credits,hasObjects,objectsAt,addFile,remove,ui,get list(){return list},state:k=>open.get(k)}
 })();
 const MAPSRC={
   osm:{u:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,max:19},
@@ -11229,6 +11540,24 @@ function mapAttr(layers,H,own){   // suit les couches actives ; renvoie la haute
   a.style.top=Math.max(0,Math.min(st.clientHeight,H)-h-3)+'px';st.style.setProperty('--attrh',h+'px');
   return h?h+3:0;
 }
+/* grille latitude / longitude par-dessus les cartes : pas en degrés et minutes, comme sur une carte marine */
+function gridDraw(g,z,ox,oy,W,H){
+  const pas=[600,300,120,60,30,20,10,5,2,1,0.5,0.2,0.1,0.05],degPx=256*2**z/360;   // pas en minutes d'arc
+  let m=pas[0];for(const v of pas)if(v/60*degPx>=90)m=v;
+  const st=m/60,dec=m<0.1?2:m<1?1:0;
+  const lab=(v,p,n)=>{const t=Math.round(Math.abs(v)*60*100),d=Math.floor(t/6000),mm=(t-d*6000)/100;return d+'°'+(m<60?' '+(mm<10?'0':'')+mm.toFixed(dec)+"'":'')+' '+(v<-1e-9?n:p)};
+  g.save();g.font='600 11px '+FTXT;g.lineJoin='round';g.setLineDash([]);
+  const trait=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.6;g.stroke();g.strokeStyle='rgba(20,40,70,.75)';g.lineWidth=1;g.stroke()};
+  const texte=(t,x,y)=>{g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=3.5;g.strokeText(t,x,y);g.fillStyle='#14283f';g.fillText(t,x,y)};
+  const xs=[],ys=[];
+  for(let i=Math.ceil(unx(ox,z)/st);i*st<=unx(ox+W,z);i++)xs.push([i*st,wx(i*st,z)-ox]);
+  for(let i=Math.ceil(uny(oy+H,z)/st);i*st<=uny(oy,z);i++)ys.push([i*st,wy(i*st,z)-oy]);
+  for(const[,x]of xs)trait(x,0,x,H);
+  for(const[,y]of ys)trait(0,y,W,y);
+  for(const[v,x]of xs)texte(lab(v,'E','W'),x+3,48);
+  for(const[v,y]of ys)if(y>62)texte(lab(v,'N','S'),4,y-3);
+  g.restore();
+}
 function renderMap(){
   const c=$('#map'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
@@ -11242,10 +11571,11 @@ function renderMap(){
   // graticule
   const steps=[10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01,0.005,0.002,0.001];
   const degPx=256*2**z/360;let st=steps[0];for(const s of steps){if(s*degPx>=90)st=s}
-  g.strokeStyle=cs.getPropertyValue('--grid');g.fillStyle=cs.getPropertyValue('--mut');g.lineWidth=1;g.font='11px '+FTXT;
+  const grille=$('#mapGrid').checked;
+  if(!grille){g.strokeStyle=cs.getPropertyValue('--grid');g.fillStyle=cs.getPropertyValue('--mut');g.lineWidth=1;g.font='11px '+FTXT;
   const lon0=unx(ox,z),lon1=unx(ox+W,z),lat0=uny(oy+H,z),lat1=uny(oy,z);
   for(let lo=Math.ceil(lon0/st)*st;lo<=lon1;lo+=st){const x=wx(lo,z)-ox;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.fillText(lo.toFixed(st<0.01?3:st<1?2:0)+'°',x+3,H-4)}
-  for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}
+  for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}}
   // fonds de carte
   const base=$('#mapBase').value,layers=[];if(base!=='none')layers.push(base);if($('#mapDepth').checked)layers.push('depth');if(encL())layers.push(encL());if($('#mapIso').checked&&(ISO.span>2.5||!ISO.segs))layers.push('iso');if($('#mapSea').checked)layers.push('sea');
   const mine=MBT.inView(z,ox,oy,W,H);   // cartes MBTiles de l'utilisateur présentes dans la vue
@@ -11267,6 +11597,7 @@ function renderMap(){
     }
     if(layer==='osm')MBT.draw(g,mine,z,ox,oy,W,H);
   }
+  if(grille)gridDraw(g,z,ox,oy,W,H);
   const line=(arr,col,dash)=>{if(arr.length<2)return;g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=3;g.lineJoin='round';g.beginPath();arr.forEach((p,i)=>{const[x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
   const dot=(p,col)=>{const[x,y]=P(p);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke()};
   if(MD.ov)line(MD.ov,'#3fb6ff',[8,6]);
@@ -11297,16 +11628,30 @@ function renderMap(){
     g.fillStyle=bg;g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.moveTo(0,-19);g.bezierCurveTo(4.2,-9,5.8,2,4.6,12);g.lineTo(-4.6,12);g.bezierCurveTo(-5.8,2,-4.2,-9,0,-19);g.closePath();g.fill();g.stroke();
     g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(3.8,-2,2.6,6);g.lineTo(0,6);g.closePath();g.fill();
     g.restore()}}
-  // échelle
+  if(!ancOn&&MES.on)mesDraw(g,P,H,crH);
+  // échelle : comme sur une carte marine (bord gradué en minutes de latitude, barre à cases alternées)
   if(!ancOn){
   const mPx=156543.03*Math.cos(MV.lat*D2R)/2**z, nmPx=1852/mPx, nice=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500];
-  let nm=nice[0];for(const v of nice)if(v*nmPx<=120)nm=v;
-  const sy=H-Math.max(24,crH+10);g.font='600 12px '+FTXT;
-  g.fillStyle=cs.getPropertyValue('--card').trim()||'#fff';g.strokeStyle=cs.getPropertyValue('--line').trim()||'#888';g.lineWidth=1;
-  g.beginPath();const bw=Math.max(nm*nmPx,g.measureText(nm+' NM').width)+12,by=sy-20;g.roundRect?g.roundRect(6,by,bw,27,7):g.rect(6,by,bw,27);g.fill();g.stroke();
-  g.strokeStyle=g.fillStyle=cs.getPropertyValue('--tx').trim()||'#000';g.lineWidth=3;
-  g.beginPath();g.moveTo(12,sy);g.lineTo(12+nm*nmPx,sy);g.stroke();g.fillText(nm+' NM',12,sy-6);
-  }
+  const enc=cs.getPropertyValue('--tx').trim()||'#000',pap=cs.getPropertyValue('--card').trim()||'#fff',txt=v=>String(+v.toFixed(2));
+  g.save();g.textBaseline='alphabetic';g.textAlign='left';
+  {const pas=nice.find(v=>v*nmPx>=44)||500,Y=m=>wy(m/60,z)-oy,m1=Math.floor(uny(oy,z)*60/pas);   // 1′ de latitude = 1 NM : se mesure sur ce bord, à hauteur de l'endroit visé
+    for(let k=Math.floor(uny(oy+H,z)*60/pas);k<=m1;k++){const a=Y((k+1)*pas),b=Y(k*pas);
+      g.fillStyle=k&1?enc:pap;g.fillRect(0,a,7,b-a);
+      for(let t=1;t<5;t++){g.fillStyle=enc;g.fillRect(7,Y((k+t/5)*pas),3,1)}
+      g.fillStyle=enc;g.fillRect(0,b-.75,13,1.5);
+      if(!grille){const m=Math.abs(k*pas),d=Math.floor(m/60+1e-9),s_=d+'°'+txt(m-d*60).padStart(2,'0')+'′';g.font='600 10px '+FTXT;g.strokeStyle=pap;g.lineWidth=3;g.strokeText(s_,15,b+3.5);g.fillStyle=enc;g.fillText(s_,15,b+3.5)}}
+    g.strokeStyle=enc;g.lineWidth=1;g.strokeRect(.5,-1,6.5,H+2)}
+  let nm=nice[0];for(const v of nice)if(v*nmPx<=Math.min(180,W*.5))nm=v;
+  const L=nm*nmPx,x0=20,sy=H-Math.max(24,crH+10),by=sy-30,m=Math.round(nm*1852),dist=m<1000?m+' m':txt(m/1000)+' km';
+  g.font='600 11px '+FTXT;const fin=txt(nm)+' NM',bw=L+20+g.measureText(fin).width/2+6;
+  g.fillStyle=pap;g.strokeStyle=cs.getPropertyValue('--line').trim()||'#888';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x0-9,by-8,bw,49,8):g.rect(x0-9,by-8,bw,49);g.fill();g.stroke();
+  const n=4,y=by+9;
+  for(let k=0;k<n;k++){g.fillStyle=k&1?pap:enc;g.fillRect(x0+k*L/n,y,L/n,7)}
+  g.strokeStyle=enc;g.lineWidth=1;g.strokeRect(x0,y,L,7);
+  g.fillStyle=enc;g.textAlign='center';
+  for(const[k,t]of[[0,'0'],[.5,txt(nm/2)],[1,fin]]){g.fillRect(x0+k*L-.5,y-3,1,10);g.fillText(t,x0+k*L,y-5)}
+  g.textAlign='left';g.font='500 10px '+FTXT;g.fillText('= '+dist,x0,y+18);
+  g.restore()}
   if(window.ANCMAP&&ANCMAP.post)ANCMAP.post(g,W,H);   // vue 3D du mouillage : repeint tout le canevas en perspective
   const msg=[];
   if(!MD.pts.length&&!(MD.ov&&MD.ov.length))msg.push(tr('Pas de trace à afficher'));else msg.push(`${MD.pts.length} point${MD.pts.length>1?'s':''} · `+tr('vert = départ, rouge = arrivée')+(MD.ov?' · '+tr('pointillés bleus = routage prévu'):''));
@@ -11320,6 +11665,20 @@ function renderMap(){
     if(!(ext&&now-mi._ext<12000)&&(ext||mi._last!==tx)){mi.textContent=tx;mi._last=tx;mi._ext=0}}   //
   fxZoneUI();
 }
+/* mesure sur la carte : deux points posés au toucher (déplaçables), distance et cap vrai */
+const MES={on:false,pts:[],drag:null};
+function mesTexte(a,b){const d=hav(a,b),y=Math.sin((b.lon-a.lon)*D2R)*Math.cos(b.lat*D2R),x=Math.cos(a.lat*D2R)*Math.sin(b.lat*D2R)-Math.sin(a.lat*D2R)*Math.cos(b.lat*D2R)*Math.cos((b.lon-a.lon)*D2R),cap=(Math.round(Math.atan2(y,x)/D2R)+360)%360;
+  return (d<0.2?Math.round(d*1852)+' m':(d<10?d.toFixed(2):d.toFixed(1))+' NM')+' · '+String(cap).padStart(3,'0')+'°'}
+const mesProche=(x,y)=>MES.pts.findIndex(p=>Math.hypot(wx(p.lon,VT.z)-VT.ox-x,wy(p.lat,VT.z)-VT.oy-y)<30);
+function mesTap(x,y){if(MES.pts.length>=2)MES.pts=[];MES.pts.push(toGeo(x,y));scheduleDraw()}
+function mesDraw(g,P,H,crH){
+  g.save();g.lineCap='round';
+  const pts=MES.pts.map(P),puce=(s,x,y)=>{g.font='700 14px '+FTXT;const w=g.measureText(s).width+16,W=g.canvas.clientWidth;x=Math.max(4,Math.min(W-w-4,x-w/2));g.fillStyle='rgba(10,29,46,.92)';g.beginPath();g.roundRect?g.roundRect(x,y-13,w,26,8):g.rect(x,y-13,w,26);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='left';g.fillText(s,x+8,y)};
+  if(pts.length===2){const[[ax,ay],[bx,by]]=pts;for(const[c,w]of[['#fff',6],['#E8742A',3]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke()}}
+  pts.forEach(([x,y],i)=>{g.fillStyle='#E8742A';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(x,y,8,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='700 10px '+FTXT;g.textAlign='center';g.textBaseline='middle';g.fillText('AB'[i],x,y+.5)});
+  if(pts.length===2)puce(mesTexte(MES.pts[0],MES.pts[1]),(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2-24);
+  else puce(tr(pts.length?'Touche le point B':'Touche le point A'),g.canvas.clientWidth/2,H-Math.max(24,crH+10)-48);
+  g.restore()}
 (()=>{
   const c=$('#map'),ptrs=new Map();let last=0,tap=null;
   const zoomBy=d=>{MV.z=Math.max(3,Math.min(window.ANCMAP?ANCMAP.zmax():18,MV.z+d));MV.auto=false;scheduleDraw()};
@@ -11328,12 +11687,14 @@ function renderMap(){
     c.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});last=0;
     const[x,y]=rel(e);
     if(ptrs.size===1){tap={x,y,t:NOW(),moved:false};
-      if(WPE.on){const h=wpHit(x,y);if(h)WPE.drag={...h,id:e.pointerId,moved:false}}}
+      if(MES.on){const i=mesProche(x,y);if(i>=0)MES.drag={i,id:e.pointerId}}
+      else if(WPE.on){const h=wpHit(x,y);if(h)WPE.drag={...h,id:e.pointerId,moved:false}}}
     else{tap=null;WPE.drag=null}
   };
   c.onpointermove=e=>{
     const p=ptrs.get(e.pointerId);if(!p)return;
     const[x,y]=rel(e);if(tap&&Math.hypot(x-tap.x,y-tap.y)>9)tap.moved=true;
+    if(MES.drag&&MES.drag.id===e.pointerId){if(tap&&tap.moved){MES.pts[MES.drag.i]=toGeo(x,y);scheduleDraw()}return}
     const d=WPE.drag;
     if(d&&d.id===e.pointerId){
       if(!d.moved){
@@ -11352,22 +11713,25 @@ function renderMap(){
   c.onpointerup=c.onpointercancel=e=>{
     const[x,y]=rel(e),ok=e.type==='pointerup',d=WPE.drag;
     if(d&&d.id===e.pointerId){WPE.drag=null;if(d.moved){WPE.sel=-1;wpChanged()}else if(ok)wpTap(x,y);ptrs.delete(e.pointerId);tap=null;last=0;return}
+    if(MES.drag&&MES.drag.id===e.pointerId){MES.drag=null;ptrs.delete(e.pointerId);tap=null;last=0;return}
     if(PICK&&ok&&tap&&!tap.moved&&ptrs.size===1){const f=PICK;PICK=null;f(toGeo(x,y))}
+    else if(MES.on&&ok&&tap&&!tap.moved&&ptrs.size===1)mesTap(x,y);
     else if(WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&NOW()-tap.t<700)wpTap(x,y);
     else if(RW.open&&ok&&tap&&!tap.moved&&ptrs.size===1&&rwMapTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&phTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&aisTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&FX.layer!=='none'&&fxTap(x,y)){}   // une couche météo active : le toucher donne ses valeurs (sinon, objets marins / profondeur ci-dessous)
-    else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&($('#mapDepth').checked||$('#mapSea').checked))mapObjTap(x,y);
+    else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&($('#mapDepth').checked||$('#mapSea').checked||MBT.hasObjects()))mapObjTap(x,y);
     tap=null;ptrs.delete(e.pointerId);last=0;
   };
   c.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)};
   $('#m3d').onclick=()=>setM3D(!M3D);$('#map3dCb').onchange=e=>setM3D(e.target.checked);$('#wpToggle').addEventListener('click',()=>{if(M3D)setM3D(false)});
+  $('#mMes').onclick=()=>{MES.on=!MES.on;MES.pts=[];MES.drag=null;const b=$('#mMes');b.setAttribute('aria-pressed',MES.on);b.style.outline=MES.on?'2px solid var(--acc)':'';if(MES.on)MV.auto=false;scheduleDraw()};
   $('#mZin').onclick=()=>zoomBy(1);$('#mZout').onclick=()=>zoomBy(-1);$('#mFit').onclick=()=>drawMapSel(true);$('#mBoat').onclick=()=>{if(!fresh('lat')||D.lat==null){const b=$('#mBoat');b.textContent='🚫';setTimeout(()=>b.textContent='⛵',1500);try{toast&&toast('Position du bateau inconnue')}catch(e){}return}MV.auto=false;MV.lat=D.lat;MV.lon=D.lon;if(MV.z<13)MV.z=14;scheduleDraw()};
   let b=localStorage.getItem('mapBase');if(b&&b!=='osm'&&b!=='none'){b='osm';localStorage.setItem('mapBase',b)}if(b)$('#mapBase').value=b;   // 40.2-s : un ancien fond retiré retombe sur OpenStreetMap
-  $('#mapSea').checked=localStorage.getItem('mapSea')!=='0';$('#mapDepth').checked=localStorage.getItem('mapDepth')==='1';$('#mapIso').checked=localStorage.getItem('mapIso')==='1';$('#mapEnc').value=localStorage.getItem('mapEnc')||'';
+  $('#mapGrid').checked=localStorage.getItem('mapGrid')==='1';$('#mapSea').checked=localStorage.getItem('mapSea')!=='0';$('#mapDepth').checked=localStorage.getItem('mapDepth')==='1';$('#mapIso').checked=localStorage.getItem('mapIso')==='1';$('#mapEnc').value=localStorage.getItem('mapEnc')||'';
   const onLayer=()=>{localStorage.setItem('mapBase',$('#mapBase').value);localStorage.setItem('mapSea',$('#mapSea').checked?'1':'0');localStorage.setItem('mapDepth',$('#mapDepth').checked?'1':'0');localStorage.setItem('mapIso',$('#mapIso').checked?'1':'0');localStorage.setItem('mapEnc',$('#mapEnc').value);tileErr=0;for(const k in tileCache)if(!tileCache[k].ok)delete tileCache[k];scheduleDraw()};
-  $('#mapBase').onchange=onLayer;$('#mapSea').onchange=onLayer;$('#mapDepth').onchange=onLayer;$('#mapIso').onchange=onLayer;$('#mapEnc').onchange=onLayer;
+  $('#mapBase').onchange=onLayer;$('#mapSea').onchange=onLayer;$('#mapGrid').onchange=()=>{localStorage.setItem('mapGrid',$('#mapGrid').checked?'1':'0');scheduleDraw()};$('#mapDepth').onchange=onLayer;$('#mapIso').onchange=onLayer;$('#mapEnc').onchange=onLayer;
   addEventListener('resize',scheduleDraw);
   MBT.init();
 })();
@@ -11674,7 +12038,7 @@ function fxOpenWind(){
 
 
 const MU=()=>{try{return I18N.lang==='fr'?'Mo':'MB'}catch(e){return 'Mo'}};   // unité affichée : « Mo » en français seulement
-const APP_VERSION='4.0',APP_BUILD='40.3-u';
+const APP_VERSION='4.0',APP_BUILD='40.3-x';
 /* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
 const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
@@ -26362,7 +26726,7 @@ function seaLight(t,pre){
 }
 function seaDescribe(el){
   const t=el.tags||{},ty=t['seamark:type'],L=[],pre='seamark:'+ty+':',get=k=>t[pre+k];
-  const tn=SEA_T[ty]?tr(SEA_T[ty]):String(ty||'').replace(/_/g,' ');
+  const tn=SEA_T[ty]?tr(SEA_T[ty]):!ty&&t.leisure==='marina'?tr('Port de plaisance'):!ty&&(t.waterway==='lock_gate'||t.lock==='yes')?tr('Écluse / porte'):String(ty||'').replace(/_/g,' ');
   const name=t['seamark:name']||t.name;
   L.push([tn,name&&name!==tn?'« '+name+' »':''].filter(Boolean).join(' '));
   const cat=get('category');if(cat)L.push(tr('Catégorie')+' : '+sv(cat));
@@ -26370,7 +26734,7 @@ function seaDescribe(el){
   const sh=get('shape');if(sh)L.push(tr('Forme')+' : '+sv(sh));
   const tm=t['seamark:topmark:shape'];if(tm)L.push(tr('Voyant')+' : '+sv(tm)+(t['seamark:topmark:colour']?', '+sv(t['seamark:topmark:colour']):''));
   const wl=get('water_level');if(wl)L.push(tr('Niveau')+' : '+sv(wl));
-  const dp=get('depth')||get('valsou');if(dp)L.push(tr('Profondeur')+' : '+dp+' m');
+  const dp=get('depth')||get('valsou')||t.depth;if(dp)L.push(tr('Profondeur')+' : '+dp+' m');
   const ex=get('exhibition_condition');if(ex)L.push(ex.replace(/_/g,' '));
   const lights=[seaLight(t,'seamark:light:'),seaLight(t,'seamark:light:1:'),seaLight(t,'seamark:light:2:')].filter(Boolean);lights.forEach(l=>L.push('💡 '+l));
   if(t['seamark:radar_reflector:']||t['seamark:radar_reflector'])L.push(tr('Réflecteur radar'));
@@ -26418,16 +26782,24 @@ function seaBubble(x,y,html,ms){
   clearTimeout(SMK.tm);SMK.tm=setTimeout(seaHide,ms||15000);
 }
 function seaHide(){const p=$('#seaPop');if(p)p.hidden=true;SMK.hl=null;SMK.tok++;clearTimeout(SMK.tm);scheduleDraw()}
+function seaShow(x,y,r){
+      SMK.hl={lat:r[0].lat,lon:r[0].lon};
+      seaBubble(x,y,r.map((d,i)=>`<div style="${i?'margin-top:6px;padding-top:6px;border-top:1px solid var(--line)':''}"><b>${esc(d.lines[0])}</b>${d.lines.slice(1).map(l=>'<div>'+esc(l)+'</div>').join('')}<div class="mut" style="font-size:11px">${fmtPos(d.lat,d.lon)} · ${Math.round(d.dist)} m</div></div>`).join(''),15000);scheduleDraw();
+}
 async function mapObjTap(x,y){
   const g=toGeo(x,y),tok=++SMK.tok;
+  if(MBT.hasObjects()){   // cartes NOROHE de l'utilisateur : fiches lues dans le fichier, sans Internet
+    const mpp=156543.03*Math.cos(g.lat*D2R)/2**MV.z,R=Math.min(3000,Math.max(15,30*mpp));
+    let l=[];try{l=await MBT.objectsAt(g.lat,g.lon,R)}catch(e){}
+    if(tok!==SMK.tok)return;
+    if(l.length){seaShow(x,y,l.map(o=>{let t={};try{t=JSON.parse(o.tags)}catch(e){}return{...seaDescribe({tags:t,lat:o.lat,lon:o.lon}),dist:o.dist}}));return}
+    if(!$('#mapSea').checked&&!$('#mapDepth').checked){seaBubble(x,y,tr('Aucun objet marin ici (bouée, balise, épave…). Zoome et touche plus près.'),4500);return}
+  }
   if($('#mapSea').checked){
     seaBubble(x,y,'⏳ '+tr('Recherche…'),30000);
     let r=[];try{r=await seaQuery(g,x,y)}catch(e){if(tok===SMK.tok)seaBubble(x,y,tr('Infos indisponibles (hors ligne ?)')+(e&&e.codes?' ['+e.codes.join(', ')+']':''),5000);return}
     if(tok!==SMK.tok)return;
-    if(r.length){
-      SMK.hl={lat:r[0].lat,lon:r[0].lon};
-      seaBubble(x,y,r.map((d,i)=>`<div style="${i?'margin-top:6px;padding-top:6px;border-top:1px solid var(--line)':''}"><b>${esc(d.lines[0])}</b>${d.lines.slice(1).map(l=>'<div>'+esc(l)+'</div>').join('')}<div class="mut" style="font-size:11px">${fmtPos(d.lat,d.lon)} · ${Math.round(d.dist)} m</div></div>`).join(''),15000);scheduleDraw();return;
-    }
+    if(r.length){seaShow(x,y,r);return}
     if(!$('#mapDepth').checked){seaBubble(x,y,tr('Aucun objet marin ici (bouée, balise, épave…). Zoome et touche plus près.'),4500);return}
     seaHide();
   }
