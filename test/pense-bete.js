@@ -90,8 +90,20 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     const PLAN = { 'wind:apparent': 0, 'wind:rafales': 315, 'wind:pointe': 0 };
     for (const rub in PB) for (const f of PB[rub]) {
       d.innerHTML = f.svg();
-      const boats = [...d.querySelectorAll('.pb-boat')], arrow = d.querySelector('.pb-wind');
-      res.boats += boats.length;
+      const boats = [...d.querySelectorAll('.pb-boat')], arrow = d.querySelector('.pb-wind'), scenes = [...d.querySelectorAll('.pbsc[data-tack]')];
+      res.boats += boats.length + scenes.length;
+      /* voilier des scènes marines (canevas) : mêmes règles, vérifiées sur la géométrie du dessin */
+      for (const b of scenes) {
+        const tack = +b.dataset.tack, sp = JSON.parse(b.dataset.scene), g = PBSC.probe(sp), heel = +b.dataset.heel;
+        const mid = g.waterline.reduce((a, p) => a + p[1], 0) / g.waterline.length;
+        if (!(g.waterline.length > 10 && g.hullLow[1] > Math.min(...g.waterline.map(p => p[1])) && g.deck[1] < mid)) res.bad.push(f.id + ' : coque non coupée à la flottaison');
+        if (!(heel >= 0 && heel <= .45 && Math.abs(g.heel) <= .45)) res.bad.push(f.id + ' : gîte ' + heel);
+        if (heel > .03 && Math.sign(g.heel) !== tack) res.bad.push(f.id + ' : gîte du côté du vent');
+        if (Math.sign(g.boomZ) !== tack) res.bad.push(f.id + ' : voiles du mauvais côté');
+        if (arrow) { const n = arrow.getAttribute('d').match(/-?[\d.]+/g).map(Number), end = /H-?[\d.]+$/.test(arrow.getAttribute('d')) ? n[2] : n[n.length - 2];
+          if (tack !== (end < n[0] ? -1 : 1)) res.bad.push(f.id + ' : amure contraire à la flèche du vent'); }
+        else if (tack !== -1) res.bad.push(f.id + ' : tribord amures attendu par défaut');
+      }
       for (const b of boats) {
         const tack = +b.dataset.tack, heel = +b.dataset.heel;
         if (!b.querySelector('clipPath') || !b.querySelector('[clip-path]')) res.bad.push(f.id + ' : coque non coupée à la flottaison');
@@ -108,12 +120,38 @@ const T = require('./_dh.js'); const { ok, pause } = T;
         if (rel < 15 || rel > 345) res.bad.push(f.id + ' : voilier face au vent');
         else if (rel < 165 && +p.dataset.tack !== -1 || rel > 195 && +p.dataset.tack !== 1) res.bad.push(f.id + ' : voiles du mauvais côté (' + rel + ')');
       }
-      const m = f.id.match(/^wind:b(\d+)$/); if (m) res.beau[+m[1]] = [+boats[0].dataset.heel, +boats[0].dataset.sail, +boats[0].dataset.tack];
+      const m = f.id.match(/^wind:b(\d+)$/); if (m) res.beau[+m[1]] = [+scenes[0].dataset.heel, +scenes[0].dataset.sail, +scenes[0].dataset.tack];
     }
     return res;
   });
   ok(sea.boats > 30 && sea.plans >= 6 && !sea.bad.length, 'voilier : flottaison, amure, gîte et vent cohérents ' + sea.boats + '/' + sea.plans + ' ' + sea.bad.join(' ; '));
   ok(sea.beau.length === 13 && sea.beau[0][0] === 0 && sea.beau.every((v, i) => !i || v[0] > sea.beau[i - 1][0] && v[1] <= sea.beau[i - 1][1]) && sea.beau.every(v => v[2] === -1), 'Beaufort : droit par calme, gîte croissante, toile décroissante, tribord amures');
+  /* scène marine : un seul contexte WebGL, une seule fiche animée, arrêt de l'animation, repli 2D */
+  const scene = async (force) => {
+    const Q = await T.start({ vp: { width: 390, height: 844 } }), q = Q.P;
+    await q.evaluate(force => { const G = HTMLCanvasElement.prototype.getContext; window.__gl = new Set();
+      HTMLCanvasElement.prototype.getContext = function (type, o) { if (/webgl/.test(type)) { if (force === 'sans') return null; window.__gl.add(this); } return G.call(this, type, o); };
+      if (force === 'gl') window.__forceGL = true; }, force);
+    ok(await q.evaluate(() => PBSC.stats.renders === 0 && PBSC.stats.mode === ''), force + ' : rien n’est créé au démarrage');
+    await q.evaluate(() => openHelp('ref', 'wind')); await pause(4000);
+    ok(await q.evaluate(() => PBSC.stats.renders >= 4 && [...document.querySelectorAll('.pbt .pbsc[data-ok]')].length >= 4), force + ' : les vignettes visibles sont dessinées');
+    await q.click('[data-pbo="wind:b5"]'); await pause(1500);
+    const n0 = await q.evaluate(() => PBSC.stats.renders); await pause(1500);
+    ok(await q.evaluate(n0 => PBSC.running() && PBSC.stats.renders > n0, n0), force + ' : la fiche ouverte s’anime');
+    const pix = await q.evaluate(() => { const c = document.querySelector('.pbf.on .pbsc canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 12) dark++; return dark / (d.length / 4); });
+    ok(pix < .02, force + ' : pas de carré noir');
+    const gl = await q.evaluate(() => ({ n: window.__gl.size, mode: PBSC.stats.mode }));
+    if (force === 'gl') ok(gl.mode === 'webgl' && gl.n === 1, 'un seul contexte WebGL pour toutes les vignettes');
+    if (force === 'sans') ok(gl.mode === '2d' && gl.n === 0, 'sans WebGL : repli sur le canevas 2D');
+    await q.click('.pbf.on .pbx'); await pause(600);
+    const n1 = await q.evaluate(() => PBSC.stats.renders); await pause(1200);
+    ok(await q.evaluate(n1 => !PBSC.running() && PBSC.stats.renders === n1, n1), force + ' : fiche fermée, plus aucun rendu');
+    await q.emulateMedia({ reducedMotion: 'reduce' }); await q.click('[data-pbo="wind:b6"]'); await pause(2500);
+    const n2 = await q.evaluate(() => PBSC.stats.renders); await pause(1200);
+    ok(await q.evaluate(n2 => !PBSC.running() && PBSC.stats.renders === n2 && !!document.querySelector('.pbf.on .pbsc[data-ok]'), n2), force + ' : animations réduites, image fixe');
+    ok(!Q.errs.length, force + ' : aucune erreur JS ' + Q.errs.join(' | ')); await Q.stop();
+  };
+  await scene('sans'); await scene('gl');
   await P.setViewportSize({ width: 1280, height: 800 });
   await P.evaluate(() => openHelp('ref', 'dis')); await pause(300);
   ok(await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelector('.pbf.on').getBoundingClientRect().left > document.querySelector('.pbl').getBoundingClientRect().left), 'écran large : liste à gauche, fiche à droite, page sans défilement');
