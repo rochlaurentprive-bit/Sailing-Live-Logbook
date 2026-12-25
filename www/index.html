@@ -3157,11 +3157,10 @@ h2,h3,h4{font-weight:800!important}
     <label>Fond de carte</label>
     <select id="mapBase"><option value="osm">OpenStreetMap</option><option value="none">Aucun fond (hors ligne)</option></select>
     <div id="mbtBox"><label>Mes cartes (fichiers MBTiles)</label>
-      <div class="mut">L'application ne fournit pas ces cartes : tu télécharges toi-même un fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.</div>
+      <div class="mut">L'application n'inclut aucune carte : ajoute une carte NOROHE (norohe.com) ou ton propre fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.</div>
       <button type="button" class="b sec" id="mbtAdd">Ajouter un fichier</button><input type="file" id="mbtFile" class="hide">
       <div class="mut" id="mbtMsg" role="status" aria-live="polite"></div>
       <div id="mbtPi"></div><div id="mbtList"></div>
-      <div id="mbtStyleRow" class="hide"><label for="mbtStyle">Style des cartes NOROHE</label><select id="mbtStyle"><option value="standard">Standard</option><option value="moderne">Moderne</option></select></div>
       <div id="mbtModeRow" class="hide"><label for="mbtMode">Affichage de mes cartes</label><select id="mbtMode"><option value="over">Par-dessus OpenStreetMap quand il y a Internet</option><option value="replace">À la place d'OpenStreetMap dans la zone couverte</option></select></div></div>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapGrid" style="width:auto"> Grille latitude / longitude</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapSea" checked style="width:auto"> Balises et feux marins (OpenSeaMap)</label>
@@ -4307,12 +4306,11 @@ Déplier le panneau météo|Weerpaneel uitklappen|Expand the weather panel|Wette
 Réduire la relecture|Terugspelen inklappen|Collapse the replay panel|Wiedergabe einklappen|Plegar la reproducción
 Déplier la relecture|Terugspelen uitklappen|Expand the replay panel|Wiedergabe aufklappen|Desplegar la reproducción
 Mes cartes (fichiers MBTiles)|Mijn kaarten (MBTiles-bestanden)|My charts (MBTiles files)|Meine Karten (MBTiles-Dateien)|Mis mapas (archivos MBTiles)
-L'application ne fournit pas ces cartes : tu télécharges toi-même un fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.|De app levert deze kaarten niet: je downloadt zelf een MBTiles-bestand met afbeeldingen (PNG, JPEG of WebP). Een oude kaart is geen bijgewerkte kaart. De afbeeldingen dienen als achtergrond: de routering leest er geen land of diepten uit.|The app does not provide these charts: you download an image MBTiles file yourself (PNG, JPEG or WebP). An old chart is not an up-to-date chart. The images are only a background: routing reads neither land nor depths from them.|Die App liefert diese Karten nicht: Du lädst selbst eine MBTiles-Bilddatei herunter (PNG, JPEG oder WebP). Eine alte Karte ist keine aktuelle Karte. Die Bilder dienen nur als Hintergrund: Das Routing liest daraus weder Land noch Tiefen.|La aplicación no proporciona estos mapas: descargas tú mismo un archivo MBTiles de imágenes (PNG, JPEG o WebP). Un mapa antiguo no es un mapa actualizado. Las imágenes solo sirven de fondo: el cálculo de rutas no lee en ellas ni la tierra ni las profundidades.
+L'application n'inclut aucune carte : ajoute une carte NOROHE (norohe.com) ou ton propre fichier MBTiles « image » (PNG, JPEG ou WebP). Une carte ancienne n'est pas une carte à jour. Ces images servent de fond : le routage n'y lit ni la terre ni les profondeurs.|De app bevat geen kaarten: voeg een NOROHE-kaart toe (norohe.com) of je eigen MBTiles-bestand met afbeeldingen (PNG, JPEG of WebP). Een oude kaart is geen bijgewerkte kaart. De afbeeldingen dienen als achtergrond: de routering leest er geen land of diepten uit.|The app includes no chart: add a NOROHE chart (norohe.com) or your own image MBTiles file (PNG, JPEG or WebP). An old chart is not an up-to-date chart. The images are only a background: routing reads neither land nor depths from them.|Die App enthält keine Karten: füge eine NOROHE-Karte (norohe.com) oder eine eigene MBTiles-Bilddatei (PNG, JPEG oder WebP) hinzu. Eine alte Karte ist keine aktuelle Karte. Die Bilder dienen nur als Hintergrund: Das Routing liest daraus weder Land noch Tiefen.|La aplicación no incluye ninguna carta: añade una carta NOROHE (norohe.com) o tu propio archivo MBTiles de imagen (PNG, JPEG o WebP). Un mapa antiguo no es un mapa actualizado. Las imágenes solo sirven de fondo: el cálculo de rutas no lee en ellas ni la tierra ni las profundidades.
 Ajouter un fichier|Bestand toevoegen|Add a file|Datei hinzufügen|Añadir un archivo
 Affichage de mes cartes|Weergave van mijn kaarten|How my charts are shown|Anzeige meiner Karten|Cómo se muestran mis mapas
 Par-dessus OpenStreetMap quand il y a Internet|Over OpenStreetMap wanneer er internet is|On top of OpenStreetMap when online|Über OpenStreetMap, wenn Internet da ist|Sobre OpenStreetMap cuando hay Internet
 À la place d'OpenStreetMap dans la zone couverte|In plaats van OpenStreetMap in het gedekte gebied|Instead of OpenStreetMap in the covered area|Anstelle von OpenStreetMap im abgedeckten Gebiet|En lugar de OpenStreetMap en la zona cubierta
-Style des cartes NOROHE|Stijl van de NOROHE-kaarten|NOROHE chart style|Stil der NOROHE-Karten|Estilo de los mapas NOROHE
 Moderne|Modern|Modern|Modern|Moderno
 Port de plaisance|Jachthaven|Marina|Yachthafen|Puerto deportivo
 Aucune carte ajoutée.|Geen kaart toegevoegd.|No chart added.|Keine Karte hinzugefügt.|Ningún mapa añadido.
@@ -11333,9 +11331,9 @@ const MBT=(()=>{
   const msg=(t,bad)=>{const m=$('#mbtMsg');if(m){m.textContent=t;m.style.color=bad?'var(--bad)':''}};
   const fail=x=>msg(tr('Fichier refusé :')+' '+tr(x&&x.message||String(x)),true);
   /* ----- dessin ----- */
-  /* cartes NOROHE en deux styles (« … (standard) » / « … (moderne) ») : un seul est dessiné ; ordre : fonds, zones, dangers, balises */
+  /* le style « moderne » est abandonné : si une zone existe dans les deux, seul le standard est dessiné ; ordre : fonds, zones, dangers, balises */
   const STYLED=/[ ,(]+(standard|moderne)\)\s*$/i;
-  const style=()=>localStorage.getItem('mbtStyle')==='moderne'?'moderne':'standard';
+  const style=()=>'standard';
   const styleOf=e=>(STYLED.exec(e.name)||[])[1]?.toLowerCase();
   const baseOf=e=>e.name.replace(STYLED,'');
   const rankOf=e=>!styleOf(e)?0:/^profondeurs.*NAP/i.test(e.name)?2:/^profondeurs/i.test(e.name)?1:/^zones/i.test(e.name)?3:/^dangers/i.test(e.name)?4:5;
@@ -11417,12 +11415,11 @@ const MBT=(()=>{
       <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${Math.min(...g.map(x=>x.minz))}–${Math.max(...g.map(x=>x.maxz))} · ${sizeTxt(e.psize||e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(srcKey(e))?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
       <div class="row">${err&&e.kind==='handle'?`<button type="button" class="b sec mbtAgain">${esc(tr('Autoriser à nouveau'))}</button>`:''}<button type="button" class="b sec mbtGo">${esc(tr('Voir sur la carte'))}</button><button type="button" class="b sec mbtDel">${esc(tr('Supprimer'))}</button></div></div>`}).join('')||`<div class="mut">${esc(tr('Aucune carte ajoutée.'))}</div>`;
     $('#mbtModeRow').classList.toggle('hide',!list.length);
-    $('#mbtStyleRow').classList.toggle('hide',!list.some(styleOf))}
+    }
   function init(){
     const L=$('#mbtList');if(!L)return;
     $('#mbtAdd').onclick=pick;
     $('#mbtFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;msg('Lecture du fichier…');try{await addFile(f);msg('Carte ajoutée.')}catch(x){fail(x)}};
-    $('#mbtStyle').value=style();$('#mbtStyle').onchange=ev=>{localStorage.setItem('mbtStyle',ev.target.value);act().forEach(ready);scheduleDraw()};
     $('#mbtMode').value=mode();$('#mbtMode').onchange=ev=>{localStorage.setItem('mbtMode',ev.target.value);scheduleDraw()};
     L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;for(const x of same(e)){x.visible=ev.target.checked;if(x.visible){forget(x.key);ready(x)}}save();scheduleDraw()});
     L.addEventListener('click',async ev=>{const b=ev.target.closest('button'),r=b&&b.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;
@@ -11962,7 +11959,7 @@ function fxOpenWind(){
 
 
 const MU=()=>{try{return I18N.lang==='fr'?'Mo':'MB'}catch(e){return 'Mo'}};   // unité affichée : « Mo » en français seulement
-const APP_VERSION='4.0',APP_BUILD='40.3-u';
+const APP_VERSION='4.0',APP_BUILD='40.3-v';
 /* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
 const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
