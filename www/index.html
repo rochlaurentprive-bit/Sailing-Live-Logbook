@@ -11288,9 +11288,12 @@ const MBT=(()=>{
   function ready(e){
     let o=open.get(e.key);if(o)return o;
     o={map:null,err:'',p:null};open.set(e.key,o);
-    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(slice(s,e.part))})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
+    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(slice(s,e.part));
+      /* les niveaux de zoom enregistrés à l'import peuvent dater d'une version précédente de l'appli */
+      if(e.minz!==o.map.minz||e.maxz!==o.map.maxz){e.minz=o.map.minz;e.maxz=o.map.maxz;forget2(e.key);save()}})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
     return o}
   const forget=key=>{open.delete(key);for(const k of tiles.keys())if(k.startsWith(key+'/'))tiles.delete(k)};
+  const forget2=key=>{for(const k of tiles.keys())if(k.startsWith(key+'/'))tiles.delete(k)};
   async function addPack(source,parts,entry,keep){
     const maps=[];for(const p of parts)maps.push(await mbtOpen(slice(source,p)));   // tout est vérifié avant d'enregistrer
     const pname=String(entry.file||'').replace(/(\.norohe)?\.mbtiles$/i,'');
