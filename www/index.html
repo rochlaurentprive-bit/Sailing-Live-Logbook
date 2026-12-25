@@ -21502,13 +21502,26 @@ function drawBoat(c,S,O){
   const rod=(a,b,w,col,n=1)=>{for(let i=0;i<n;i++){const q=[P(mix(a,b,i/n)),P(mix(a,b,(i+1)/n))];add(q,()=>line(q,max(.55,w*px),col))}};
   const AC=[[1,0],[.95,.55],[.82,.9],[.5,1.04],[0,1.1],[-.5,1.04],[-.82,.9],[-.95,.55],[-1,0]],rp=(i,q)=>{const u=i/10,x=-1.6+u*5;return[x,deckY(x)+q[1]*roofH(u),q[0]*roofW(u)*(u>.97?.5:1)]};
   for(let i=0;i<10;i++)for(let j=0;j<8;j++)face(rp(i,AC[j]),rp(i+1,AC[j]),rp(i+1,AC[j+1]),rp(i,AC[j+1]),WHITE,[-1.6+(i+.5)*.5,.7,0],1.02);
-  face(rp(0,AC[0]),rp(0,AC[2]),rp(0,AC[6]),rp(0,AC[8]),[70,92,120],[0,1,0]);
+  face(rp(0,AC[0]),rp(0,AC[2]),rp(0,AC[6]),rp(0,AC[8]),[52,60,72],[0,1,0]);
+  /* capote de descente : toile bleu marine tendue sur trois arceaux inox, pare-brise et fenêtres souples, ouverte vers le cockpit */
+  {const yr=deckY(-1.6)+roofH(0),K=14,
+    arc=(x,h,hw,pied)=>Array.from({length:K+1},(_,i)=>{const an=i/K*PI,yb=deckY(x)+pied;return[x,yb+(yr+h-yb)*pow(sin(an),.42),cos(an)*hw*(1-.05*pow(sin(an),2))]}),
+    avant=Array.from({length:K+1},(_,i)=>{const an=i/K*PI,x=-.38-.3*pow(1-sin(an),2),u=(x+1.6)/5;return[x,deckY(x)+roofH(u)*(.55+.5*sin(an)),cos(an)*roofW(u)*.99]}),
+    rangs=[avant,arc(-1.05,.5,1.08,.2),arc(-1.55,.62,1.16,.24),arc(-2.02,.56,1.18,.34)],toile=[30,52,92];
+   for(let r=0;r<3;r++)for(let i=0;i<K;i++){const a=rangs[r][i],b=rangs[r+1][i],d=rangs[r+1][i+1],e=rangs[r][i+1],dedans=[(a[0]+b[0])/2,yr-.3,0],
+      vitre=(r===0&&i>=3&&i<K-3)||(r===1&&(i===2||i===K-3));
+     if(!vitre){face(a,b,d,e,toile,dedans,1.25);continue}
+     const q=[P(a),P(b),P(d),P(e)],c2=rgb([168,206,232],lit(a,b,e,dedans),.62);add(q,()=>{fil(q,c2);line([q[0],q[1]],max(.5,.012*px),'rgba(226,242,255,.55)')},-.02)}
+   const inox=rgb([214,228,240],1),couture=rgb([96,124,170],1);
+   for(let i=0;i<K;i++){rod(rangs[1][i],rangs[1][i+1],.022,couture);rod(rangs[2][i],rangs[2][i+1],.018,couture);rod(rangs[3][i],rangs[3][i+1],.05,inox)}
+   /* les pieds des arceaux et la main courante de chaque côté */
+   for(const k of[0,K]){rod(rangs[3][k],rangs[2][k],.04,inox,2);rod(rangs[2][k],rangs[1][k],.03,inox,2)}}
   const lo=[],hi=[];for(let i=0;i<=8;i++){const x=-1.25+i*.46,u=(x+1.6)/5,m=.3+.5*sin(PI*clamp(.12+i/10));lo.push(P([x,deckY(x)+roofH(u)*.3,O.near*roofW(u)*1.02]));hi.push(P([x-.06,deckY(x)+roofH(u)*m,O.near*roofW(u)*.95]))}
   const win=lo.concat(hi.reverse());add(win,()=>fil(win,S.night?'#ffb85c':'#0b2238'),-.75);
   for(const s of[-1,1]){const wh=[],cy=[-3.95,2.02,s*.82];for(let a=0;a<=14;a++)wh.push(P([cy[0],cy[1]+.52*sin(a/14*2*PI),cy[2]+.52*cos(a/14*2*PI)]));
     rod([-3.86,1.15,s*.82],cy,.16,rgb([188,204,220],1));add(wh,()=>line(wh,max(.6,.08*px),rgb([66,78,96],1)));
     for(let n=0;n<3;n++){const r=(S.sp.barre||0)*2+n*PI/3,d=[0,.5*sin(r),.5*cos(r)];rod([cy[0],cy[1]-d[1],cy[2]-d[2]],[cy[0],cy[1]+d[1],cy[2]+d[2]],n?.035:.06,n?rgb([66,78,96],1):rgb(ORANGE,1))}
-    const top=[],steel=rgb([215,228,240],1);for(let n=0;n<=6;n++){const u=.03+n*.14,a=hullPt(u,sheer(u),s),b=[a[0],a[1]+.62,a[2]*.97];rod(a,b,.035,steel);top.push(b)}
+    const top=[],steel=rgb([215,228,240],1);for(let n=0;n<=6;n++){const u=.03+n*.14,a=hullPt(u,sheer(u),s),b=[a[0],a[1]+.62,a[2]*.97];rod(a,b,.035,steel);if(S.sp._pres&&top.length){const p0=top[top.length-1];rod([p0[0],p0[1]-.31,p0[2]],[b[0],b[1]-.31,b[2]],.018,steel)}top.push(b)}
     top.push([BOW+.02,sheer(1)+.68,s*.12]);for(let n=0;n<top.length-1;n++)rod(top[n],top[n+1],.03,steel);
     rod([-4.55,1.12,s*1.45],[-4.95,3,s*1.2],.09,steel,2)}
   const pv=[[-5.45,3,1.25],[-4.45,3.1,1.25],[-4.45,3.1,-1.25],[-5.45,3,-1.25]].map(P);if(S.sp.panneau!==false)add(pv,()=>{fil(pv,rgb([26,60,116],1));line(pv.concat([pv[0]]),max(.6,.05*px),rgb(WHITE,.9))});
