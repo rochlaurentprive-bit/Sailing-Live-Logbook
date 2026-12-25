@@ -3163,6 +3163,7 @@ h2,h3,h4{font-weight:800!important}
       <div id="mbtPi"></div><div id="mbtList"></div>
       <div id="mbtStyleRow" class="hide"><label for="mbtStyle">Style des cartes NOROHE</label><select id="mbtStyle"><option value="standard">Standard</option><option value="moderne">Moderne</option></select></div>
       <div id="mbtModeRow" class="hide"><label for="mbtMode">Affichage de mes cartes</label><select id="mbtMode"><option value="over">Par-dessus OpenStreetMap quand il y a Internet</option><option value="replace">À la place d'OpenStreetMap dans la zone couverte</option></select></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapGrid" style="width:auto"> Grille latitude / longitude</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapSea" checked style="width:auto"> Balises et feux marins (OpenSeaMap)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapDepth" style="width:auto"> Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur</label>
     <label>Cartes marines officielles (gratuites, indicatives)</label>
@@ -5037,6 +5038,7 @@ Cerbo connecté (MQTT)|Cerbo verbonden (MQTT)|Cerbo connected (MQTT)|Cerbo verbu
 Connexion refusée par le Cerbo|Verbinding geweigerd door de Cerbo|Connection refused by the Cerbo|Verbindung vom Cerbo abgelehnt|Conexión rechazada por el Cerbo
 Connexion impossible|Verbinding onmogelijk|Connection impossible|Verbindung nicht möglich|Conexión imposible
 Connexion fermée|Verbinding gesloten|Connection closed|Verbindung geschlossen|Conexión cerrada
+Grille latitude / longitude|Lengte- en breedtegraadraster|Latitude / longitude grid|Gitternetz Breite / Länge|Cuadrícula latitud / longitud
 Balises et feux marins (OpenSeaMap)|Boeien en lichten (OpenSeaMap)|Buoys and marine lights (OpenSeaMap)|Seezeichen und Feuer (OpenSeaMap)|Balizas y luces marinas (OpenSeaMap)
 Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur|Waterdiepte in kleur (EMODnet) · tik op de kaart om de diepte te lezen|Water depths in colour (EMODnet) · tap the map to read the depth|Wassertiefen farbig (EMODnet) · Karte antippen, um die Tiefe zu lesen|Profundidades en color (EMODnet) · toca el mapa para leer la profundidad
 Pas de données de profondeur ici (hors zone EMODnet).|Hier geen dieptegegevens (buiten EMODnet-gebied).|No depth data here (outside the EMODnet area).|Hier keine Tiefendaten (außerhalb des EMODnet-Gebiets).|Sin datos de profundidad aquí (fuera de la zona EMODnet).
@@ -11266,6 +11268,24 @@ function mapAttr(layers,H,own){   // suit les couches actives ; renvoie la haute
   a.style.top=Math.max(0,Math.min(st.clientHeight,H)-h-3)+'px';st.style.setProperty('--attrh',h+'px');
   return h?h+3:0;
 }
+/* grille latitude / longitude par-dessus les cartes : pas en degrés et minutes, comme sur une carte marine */
+function gridDraw(g,z,ox,oy,W,H){
+  const pas=[600,300,120,60,30,20,10,5,2,1,0.5,0.2,0.1,0.05],degPx=256*2**z/360;   // pas en minutes d'arc
+  let m=pas[0];for(const v of pas)if(v/60*degPx>=90)m=v;
+  const st=m/60,dec=m<0.1?2:m<1?1:0;
+  const lab=(v,p,n)=>{const t=Math.round(Math.abs(v)*60*100),d=Math.floor(t/6000),mm=(t-d*6000)/100;return d+'°'+(m<60?' '+(mm<10?'0':'')+mm.toFixed(dec)+"'":'')+' '+(v<-1e-9?n:p)};
+  g.save();g.font='600 11px '+FTXT;g.lineJoin='round';g.setLineDash([]);
+  const trait=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.6;g.stroke();g.strokeStyle='rgba(20,40,70,.75)';g.lineWidth=1;g.stroke()};
+  const texte=(t,x,y)=>{g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=3.5;g.strokeText(t,x,y);g.fillStyle='#14283f';g.fillText(t,x,y)};
+  const xs=[],ys=[];
+  for(let i=Math.ceil(unx(ox,z)/st);i*st<=unx(ox+W,z);i++)xs.push([i*st,wx(i*st,z)-ox]);
+  for(let i=Math.ceil(uny(oy+H,z)/st);i*st<=uny(oy,z);i++)ys.push([i*st,wy(i*st,z)-oy]);
+  for(const[,x]of xs)trait(x,0,x,H);
+  for(const[,y]of ys)trait(0,y,W,y);
+  for(const[v,x]of xs)texte(lab(v,'E','W'),x+3,48);
+  for(const[v,y]of ys)if(y>62)texte(lab(v,'N','S'),4,y-3);
+  g.restore();
+}
 function renderMap(){
   const c=$('#map'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
@@ -11279,10 +11299,11 @@ function renderMap(){
   // graticule
   const steps=[10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01,0.005,0.002,0.001];
   const degPx=256*2**z/360;let st=steps[0];for(const s of steps){if(s*degPx>=90)st=s}
-  g.strokeStyle=cs.getPropertyValue('--grid');g.fillStyle=cs.getPropertyValue('--mut');g.lineWidth=1;g.font='11px '+FTXT;
+  const grille=$('#mapGrid').checked;
+  if(!grille){g.strokeStyle=cs.getPropertyValue('--grid');g.fillStyle=cs.getPropertyValue('--mut');g.lineWidth=1;g.font='11px '+FTXT;
   const lon0=unx(ox,z),lon1=unx(ox+W,z),lat0=uny(oy+H,z),lat1=uny(oy,z);
   for(let lo=Math.ceil(lon0/st)*st;lo<=lon1;lo+=st){const x=wx(lo,z)-ox;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.fillText(lo.toFixed(st<0.01?3:st<1?2:0)+'°',x+3,H-4)}
-  for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}
+  for(let la=Math.ceil(lat0/st)*st;la<=lat1;la+=st){const y=wy(la,z)-oy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(la.toFixed(st<0.01?3:st<1?2:0)+'°',3,y-3)}}
   // fonds de carte
   const base=$('#mapBase').value,layers=[];if(base!=='none')layers.push(base);if($('#mapDepth').checked)layers.push('depth');if(encL())layers.push(encL());if($('#mapIso').checked&&(ISO.span>2.5||!ISO.segs))layers.push('iso');if($('#mapSea').checked)layers.push('sea');
   const mine=MBT.inView(z,ox,oy,W,H);   // cartes MBTiles de l'utilisateur présentes dans la vue
@@ -11304,6 +11325,7 @@ function renderMap(){
     }
     if(layer==='osm')MBT.draw(g,mine,z,ox,oy,W,H);
   }
+  if(grille)gridDraw(g,z,ox,oy,W,H);
   const line=(arr,col,dash)=>{if(arr.length<2)return;g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=3;g.lineJoin='round';g.beginPath();arr.forEach((p,i)=>{const[x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
   const dot=(p,col)=>{const[x,y]=P(p);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke()};
   if(MD.ov)line(MD.ov,'#3fb6ff',[8,6]);
@@ -11402,9 +11424,9 @@ function renderMap(){
   $('#m3d').onclick=()=>setM3D(!M3D);$('#map3dCb').onchange=e=>setM3D(e.target.checked);$('#wpToggle').addEventListener('click',()=>{if(M3D)setM3D(false)});
   $('#mZin').onclick=()=>zoomBy(1);$('#mZout').onclick=()=>zoomBy(-1);$('#mFit').onclick=()=>drawMapSel(true);$('#mBoat').onclick=()=>{if(!fresh('lat')||D.lat==null){const b=$('#mBoat');b.textContent='🚫';setTimeout(()=>b.textContent='⛵',1500);try{toast&&toast('Position du bateau inconnue')}catch(e){}return}MV.auto=false;MV.lat=D.lat;MV.lon=D.lon;if(MV.z<13)MV.z=14;scheduleDraw()};
   let b=localStorage.getItem('mapBase');if(b&&b!=='osm'&&b!=='none'){b='osm';localStorage.setItem('mapBase',b)}if(b)$('#mapBase').value=b;   // 40.2-s : un ancien fond retiré retombe sur OpenStreetMap
-  $('#mapSea').checked=localStorage.getItem('mapSea')!=='0';$('#mapDepth').checked=localStorage.getItem('mapDepth')==='1';$('#mapIso').checked=localStorage.getItem('mapIso')==='1';$('#mapEnc').value=localStorage.getItem('mapEnc')||'';
+  $('#mapGrid').checked=localStorage.getItem('mapGrid')==='1';$('#mapSea').checked=localStorage.getItem('mapSea')!=='0';$('#mapDepth').checked=localStorage.getItem('mapDepth')==='1';$('#mapIso').checked=localStorage.getItem('mapIso')==='1';$('#mapEnc').value=localStorage.getItem('mapEnc')||'';
   const onLayer=()=>{localStorage.setItem('mapBase',$('#mapBase').value);localStorage.setItem('mapSea',$('#mapSea').checked?'1':'0');localStorage.setItem('mapDepth',$('#mapDepth').checked?'1':'0');localStorage.setItem('mapIso',$('#mapIso').checked?'1':'0');localStorage.setItem('mapEnc',$('#mapEnc').value);tileErr=0;for(const k in tileCache)if(!tileCache[k].ok)delete tileCache[k];scheduleDraw()};
-  $('#mapBase').onchange=onLayer;$('#mapSea').onchange=onLayer;$('#mapDepth').onchange=onLayer;$('#mapIso').onchange=onLayer;$('#mapEnc').onchange=onLayer;
+  $('#mapBase').onchange=onLayer;$('#mapSea').onchange=onLayer;$('#mapGrid').onchange=()=>{localStorage.setItem('mapGrid',$('#mapGrid').checked?'1':'0');scheduleDraw()};$('#mapDepth').onchange=onLayer;$('#mapIso').onchange=onLayer;$('#mapEnc').onchange=onLayer;
   addEventListener('resize',scheduleDraw);
   MBT.init();
 })();
