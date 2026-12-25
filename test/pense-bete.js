@@ -148,8 +148,9 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     await q.click('[data-pbo="wind:b5"]'); await pause(1500);
     /* machine chargée : on attend que la file des vignettes soit vide avant de compter */
     if (force === 'sans') for (let i = 0, p = -1; i < 40; i++) { const n = await q.evaluate(() => PBSC.stats.renders); if (n === p) break; p = n; await pause(1500); }
-    const n0 = await q.evaluate(() => PBSC.stats.renders); await pause(1500);
-    if (force === 'gl') ok(await q.evaluate(n0 => PBSC.running() && PBSC.stats.renders > n0, n0), 'gl : la fiche ouverte s’anime');
+    /* l'image suivante vient après trois fois le temps de la précédente : sous charge, on attend la condition, pas un délai */
+    const n0 = await q.evaluate(() => PBSC.stats.renders);
+    if (force === 'gl') ok(await q.waitForFunction(n0 => PBSC.running() && PBSC.stats.renders > n0 + 1, n0, { timeout: 60000, polling: 100 }).then(() => true, () => false), 'gl : la fiche ouverte s’anime');
     else ok(await q.evaluate(n0 => !PBSC.running() && PBSC.stats.renders === n0 && !!document.querySelector('.pbf.on .pbsc[data-ok]'), n0), 'sans WebGL : image fixe, aucun calcul en boucle');
     const pix = await q.evaluate(() => { const c = document.querySelector('.pbf.on .pbsc canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 12) dark++; return dark / (d.length / 4); });
     ok(pix < .02, force + ' : pas de carré noir');
@@ -166,7 +167,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   };
   await scene('sans'); await scene('gl');
   /* signaux sonores : la suite jouée par chaque fiche = la suite de la table (nombre, ordre, durées), et rien sans appui */
-  const SONS = { man: 'b1 l5', m0: 'b1', m1: 'b1 b1', m2: 'b1 b1 b1', m3: 'b1 b1 b1 b1 b1', m4: 'l5 l5 b1', m5: 'l5 l5 b1 b1', m6: 'l5 b1 l5 b1', m7: 'l5', fog: 'l5 b1 b1', f0: 'l5', f1: 'l5 l5', f2: 'l5 b1 b1', f3: 'l5 b1 b1 b1', f4: 'c5' };
+  const SONS = { man: 'b1 l5', m0: 'b1', m1: 'b1 b1', m2: 'b1 b1 b1', m3: 'b1 b1 b1 b1 b1', m4: 'l5 l5 b1', m5: 'l5 l5 b1 b1', m6: 'l5 b1 l5 b1', m7: 'l5', fog: 'l5 b1 b1', f0: 'l5', f1: 'l5 l5', f2: 'l5 b1 b1', f3: 'l5 b1 b1 b1', f4: 'c5', f5: 's1 s1 s1 c5 s1 s1 s1', f6: 'b1 l5 b1', f7: 'c5 g5' };
   await P.evaluate(() => { pbClose(); openHelp('ref', 'snd'); }); await pause(300);
   ok(await P.evaluate(() => PBSON.a === null && !PBSON.btn), 'sons : rien n’est créé ni joué sans appui');
   const joue = {};
@@ -176,7 +177,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     joue[k] = await P.evaluate(() => PBSON.log.map(l => l[0] + l[1]).join(' ') + (document.querySelectorAll('.pbf.on [data-son]').length === PBSON.log.length ? '' : ' (pavés)'));
   }
   const faux = Object.keys(SONS).filter(k => joue[k] !== SONS[k]);
-  ok(!faux.length, 'sons : quinze suites jouées conformes à la table ' + faux.map(k => k + '=' + joue[k]).join(', '));
+  ok(!faux.length, 'sons : dix-huit suites jouées conformes à la table ' + faux.map(k => k + '=' + joue[k]).join(', '));
   await P.click('.pbf.on [data-pbx]'); ok(await P.evaluate(() => !PBSON.btn), 'sons : la fiche fermée se tait');
   await P.click('button.pbqb[data-pbear]'); await P.click('.pbf.on [data-pbea]');
   ok(/\/ 1$/.test(await P.textContent('.pbf.on .pbqr')), 'à l’oreille : un son, quatre sens, score de séance');
