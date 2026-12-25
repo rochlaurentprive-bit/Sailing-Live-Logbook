@@ -5038,6 +5038,7 @@ Cerbo connecté (MQTT)|Cerbo verbonden (MQTT)|Cerbo connected (MQTT)|Cerbo verbu
 Connexion refusée par le Cerbo|Verbinding geweigerd door de Cerbo|Connection refused by the Cerbo|Verbindung vom Cerbo abgelehnt|Conexión rechazada por el Cerbo
 Connexion impossible|Verbinding onmogelijk|Connection impossible|Verbindung nicht möglich|Conexión imposible
 Connexion fermée|Verbinding gesloten|Connection closed|Verbindung geschlossen|Conexión cerrada
+paquet de cartes abîmé ou incomplet|beschadigd of onvolledig kaartpakket|damaged or incomplete chart package|beschädigtes oder unvollständiges Kartenpaket|paquete de cartas dañado o incompleto
 Grille latitude / longitude|Lengte- en breedtegraadraster|Latitude / longitude grid|Gitternetz Breite / Länge|Cuadrícula latitud / longitud
 Balises et feux marins (OpenSeaMap)|Boeien en lichten (OpenSeaMap)|Buoys and marine lights (OpenSeaMap)|Seezeichen und Feuer (OpenSeaMap)|Balizas y luces marinas (OpenSeaMap)
 Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur|Waterdiepte in kleur (EMODnet) · tik op de kaart om de diepte te lezen|Water depths in colour (EMODnet) · tap the map to read the depth|Wassertiefen farbig (EMODnet) · Karte antippen, um die Tiefe zu lesen|Profundidades en color (EMODnet) · toca el mapa para leer la profundidad
@@ -11066,22 +11067,41 @@ const MBT=(()=>{
   const bl=()=>{const H=window.Capacitor&&window.Capacitor.PluginHeaders;const h=Array.isArray(H)&&H.find(x=>x.name==='BoatLink');return h&&(h.methods||[]).some(m=>m.name==='mbtRead')?plug('BoatLink'):null};
   const el=()=>window.carnetMac&&window.carnetMac.mbt;
   const b64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+  /* paquet NOROHE : un fichier par zone, les cartes mises bout à bout derrière un index ; chacune est lue à son décalage, sans rien extraire */
+  async function packOf(s){
+    const h=await s.read(0,12);if(h.length<12||String.fromCharCode(...h.subarray(0,8))!=='NOROHEPK')return null;
+    const n=new DataView(h.buffer,h.byteOffset+8,4).getUint32(0,true),bad=new Error('paquet de cartes abîmé ou incomplet');
+    if(n>65536)throw bad;let l;try{l=JSON.parse(new TextDecoder().decode(await s.read(12,n)))}catch(x){throw bad}
+    if(!Array.isArray(l)||!l.length||!l.every(p=>p.o>=0&&p.s>0&&12+n+p.o+p.s<=s.size))throw bad;
+    return l.map(p=>({o:12+n+p.o,s:p.s}))}
+  const slice=(s,p)=>p?{size:p.s,read:(o,l)=>s.read(p.o+o,Math.max(0,Math.min(l,p.s-o)))}:s;
+  const srcKey=e=>e.src||e.key;
   async function sourceOf(e){
-    if(files.has(e.key))return fileSource(files.get(e.key));
+    if(files.has(srcKey(e)))return fileSource(files.get(srcKey(e)));
     if(e.kind==='android'){const p=bl();if(!p)return null;const s=await p.mbtStat({id:e.id});return{size:s.size,read:async(o,l)=>b64((await p.mbtRead({id:e.id,offset:o,length:l})).data)}}
     if(e.kind==='desktop'){const p=el();if(!p)return null;const s=await p.stat(e.id);return{size:s.size,read:async(o,l)=>new Uint8Array(await p.read(e.id,o,l))}}
     if(e.kind==='pi'){if(!window.PIBOX)return null;const url=PIBOX.base+'/mbtiles/'+encodeURIComponent(e.id);
       return{size:e.size,read:async(o,l)=>{const r=await fetch(url,{headers:{Range:'bytes='+o+'-'+(o+l-1)},cache:'no-store'});if(r.status!==206)throw new Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}}}
-    if(e.kind==='copy'){const f=await idb('readonly',s=>s.get(e.key));return f?fileSource(f):null}
-    if(e.kind==='handle'){const h=await idb('readonly',s=>s.get(e.key));if(!h||await h.queryPermission({mode:'read'})!=='granted')return null;const f=await h.getFile();files.set(e.key,f);return fileSource(f)}
+    if(e.kind==='copy'){const f=await idb('readonly',s=>s.get(srcKey(e)));return f?fileSource(f):null}
+    if(e.kind==='handle'){const h=await idb('readonly',s=>s.get(srcKey(e)));if(!h||await h.queryPermission({mode:'read'})!=='granted')return null;const f=await h.getFile();files.set(srcKey(e),f);return fileSource(f)}
     return null}
   function ready(e){
     let o=open.get(e.key);if(o)return o;
     o={map:null,err:'',p:null};open.set(e.key,o);
-    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(s)})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
+    o.p=(async()=>{const s=await sourceOf(e);if(!s)throw new Error('');o.map=await mbtOpen(slice(s,e.part))})().catch(x=>{o.err=x&&x.message||'fichier à rouvrir'}).then(()=>{ui();scheduleDraw()});
     return o}
   const forget=key=>{open.delete(key);for(const k of tiles.keys())if(k.startsWith(key+'/'))tiles.delete(k)};
+  async function addPack(source,parts,entry,keep){
+    const maps=[];for(const p of parts)maps.push(await mbtOpen(slice(source,p)));   // tout est vérifié avant d'enregistrer
+    const pname=String(entry.file||'').replace(/(\.norohe)?\.mbtiles$/i,'');
+    for(const x of list.filter(x=>x.pack&&x.pname===pname&&x.psize===source.size))await remove(x.key,true,entry.id);
+    const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),base={key:id,...entry};
+    if(keep)await keep(base);
+    maps.forEach((map,i)=>{const e={...base,key:id+'-'+i,src:id,pack:id,pname,psize:source.size,part:parts[i],name:map.name||pname,size:map.size,bounds:map.bounds,minz:map.minz,maxz:map.maxz,attribution:map.attribution,visible:true};
+      list.push(e);open.set(e.key,{map,err:'',p:Promise.resolve()})});
+    save();ui();scheduleDraw()}
   async function add(source,entry,keep){
+    const parts=await packOf(source);if(parts)return addPack(source,parts,entry,keep);
     const map=await mbtOpen(source);   // refus (vectoriel, fichier abîmé…) avant d'enregistrer quoi que ce soit
     const same=list.find(x=>x.name===(map.name||entry.file)&&x.size===map.size);
     if(same)await remove(same.key,true,entry.id);
@@ -11093,8 +11113,8 @@ const MBT=(()=>{
     return add(s,{kind:'session',file:f.name},async e=>{files.set(e.key,f);
       try{if(handle){await idb('readwrite',st=>st.put(handle,e.key));e.kind='handle'}else if(f.size<=COPY_MAX){await idb('readwrite',st=>st.put(f,e.key));e.kind='copy'}}catch(x){e.kind='session'}})}
   async function remove(key,quiet,keepId){
-    const e=list.find(x=>x.key===key);if(!e)return;list=list.filter(x=>x!==e);save();forget(key);files.delete(key);
-    try{await idb('readwrite',s=>s.delete(key))}catch(x){}
+    const e=list.find(x=>x.key===key);if(!e)return;list=list.filter(x=>x!==e);save();forget(key);
+    if(!list.some(x=>srcKey(x)===srcKey(e))){files.delete(srcKey(e));try{await idb('readwrite',s=>s.delete(srcKey(e)))}catch(x){}}
     if(e.id!==keepId&&!list.some(x=>x.id===e.id)){try{if(e.kind==='android')await bl()?.mbtRelease({id:e.id});if(e.kind==='desktop')await el()?.release(e.id)}catch(x){}}
     if(!quiet){ui();scheduleDraw()}}
   /* choix d'un fichier avec le sélecteur du système */
@@ -11181,11 +11201,13 @@ const MBT=(()=>{
   /* ----- liste dans les réglages ----- */
   const sizeTxt=n=>{const fr=I18N.lang==='fr',[v,u]=n>=1073741824?[(n/1073741824).toFixed(1),fr?'Go':'GB']:n>=1048576?[(n/1048576).toFixed(n<10485760?1:0),fr?'Mo':'MB']:[Math.max(1,Math.round(n/1024)),fr?'Ko':'KB'];return v+' '+u};
   const zone=b=>b?fmtPos((b[1]+b[3])/2,(b[0]+b[2])/2).split('  ').join(' ')+' · '+Math.abs(b[2]-b[0]).toFixed(1)+'° × '+Math.abs(b[3]-b[1]).toFixed(1)+'°':tr('zone non indiquée');
+  const groups=()=>{const m=new Map();for(const e of list){const k=e.pack||e.key;if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return[...m.values()]};
+  const same=e=>e.pack?list.filter(x=>x.pack===e.pack):[e];
   function ui(){
     const L=$('#mbtList');if(!L)return;
-    L.innerHTML=list.map(e=>{const o=open.get(e.key),err=o&&!o.map&&o.err;
-      return `<div class="mbtRow" data-k="${e.key}"><label class="ckrow"><input type="checkbox" class="mbtVis"${e.visible?' checked':''} style="width:auto" aria-label="${esc(tr('Afficher sur la carte'))}"> <b data-notr>${esc(e.name)}</b></label>
-      <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${e.minz}–${e.maxz} · ${sizeTxt(e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(e.key)?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
+    L.innerHTML=groups().map(g=>{const e=g[0],bad=g.map(x=>open.get(x.key)).find(o=>o&&!o.map&&o.err),err=bad&&bad.err;
+      return `<div class="mbtRow" data-k="${e.key}"><label class="ckrow"><input type="checkbox" class="mbtVis"${e.visible?' checked':''} style="width:auto" aria-label="${esc(tr('Afficher sur la carte'))}"> <b data-notr>${esc(e.pack?'NOROHE '+e.pname.replace('_',' · '):e.name)}</b></label>
+      <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${Math.min(...g.map(x=>x.minz))}–${Math.max(...g.map(x=>x.maxz))} · ${sizeTxt(e.psize||e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(srcKey(e))?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
       <div class="row">${err&&e.kind==='handle'?`<button type="button" class="b sec mbtAgain">${esc(tr('Autoriser à nouveau'))}</button>`:''}<button type="button" class="b sec mbtGo">${esc(tr('Voir sur la carte'))}</button><button type="button" class="b sec mbtDel">${esc(tr('Supprimer'))}</button></div></div>`}).join('')||`<div class="mut">${esc(tr('Aucune carte ajoutée.'))}</div>`;
     $('#mbtModeRow').classList.toggle('hide',!list.length);
     $('#mbtStyleRow').classList.toggle('hide',!list.some(styleOf))}
@@ -11195,11 +11217,11 @@ const MBT=(()=>{
     $('#mbtFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;msg('Lecture du fichier…');try{await addFile(f);msg('Carte ajoutée.')}catch(x){fail(x)}};
     $('#mbtStyle').value=style();$('#mbtStyle').onchange=ev=>{localStorage.setItem('mbtStyle',ev.target.value);act().forEach(ready);scheduleDraw()};
     $('#mbtMode').value=mode();$('#mbtMode').onchange=ev=>{localStorage.setItem('mbtMode',ev.target.value);scheduleDraw()};
-    L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;e.visible=ev.target.checked;save();if(e.visible){forget(e.key);ready(e)}scheduleDraw()});
+    L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;for(const x of same(e)){x.visible=ev.target.checked;if(x.visible){forget(x.key);ready(x)}}save();scheduleDraw()});
     L.addEventListener('click',async ev=>{const b=ev.target.closest('button'),r=b&&b.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;
-      if(b.classList.contains('mbtDel')){if(confirm(tr('Retirer cette carte de l’appli ? Le fichier d’origine n’est pas effacé.')))await remove(e.key)}
-      else if(b.classList.contains('mbtAgain')){const h=await idb('readonly',s=>s.get(e.key));if(h&&await h.requestPermission({mode:'read'})==='granted'){forget(e.key);ready(e)}}
-      else{e.visible=true;save();go('map');const c=e.bounds?[(e.bounds[1]+e.bounds[3])/2,(e.bounds[0]+e.bounds[2])/2]:[MV.lat,MV.lon];MV.auto=false;MV.lat=c[0];MV.lon=c[1];MV.z=Math.max(e.minz,Math.min(e.maxz,11));ui();scheduleDraw()}});
+      if(b.classList.contains('mbtDel')){if(confirm(tr('Retirer cette carte de l’appli ? Le fichier d’origine n’est pas effacé.')))for(const x of same(e))await remove(x.key)}
+      else if(b.classList.contains('mbtAgain')){const h=await idb('readonly',s=>s.get(srcKey(e)));if(h&&await h.requestPermission({mode:'read'})==='granted')for(const x of same(e)){forget(x.key);ready(x)}}
+      else{for(const x of same(e))x.visible=true;save();go('map');const c=e.bounds?[(e.bounds[1]+e.bounds[3])/2,(e.bounds[0]+e.bounds[2])/2]:[MV.lat,MV.lon];MV.auto=false;MV.lat=c[0];MV.lon=c[1];MV.z=Math.max(e.minz,Math.min(e.maxz,11));ui();scheduleDraw()}});
     $('[data-g="map"]')?.addEventListener('toggle',()=>{act().forEach(ready);ui()});
     ui();piList()}
   /* version Raspberry Pi : les fichiers posés sur le Pi sont proposés sans rien copier */
