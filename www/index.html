@@ -25323,11 +25323,12 @@ function aisDemo(lat,lon,cog,dt){
   if(!aisOn())return;
   if(!AISD.init){AISD.init=true;
     const off=(nm,brg)=>({lat:lat+nm*Math.cos(brg*D2R)/60,lon:lon+nm*Math.sin(brg*D2R)/60/Math.cos(lat*D2R)});
-    AISD.list=[{m:227411000,n:'ARMOR FERRY',cls:'A',type:60,nav:0,hdg:null,cog:(cog+180+4)%360,sog:14,...off(3.2,cog)},
-      {m:228117000,n:'MARIE GALANTE',cls:'B',type:36,cog:(cog+70)%360,sog:5.4,...off(1.6,cog+60)},
-      {m:205512000,n:'CARGO NORDIC',cls:'A',type:71,nav:0,cog:(cog+120)%360,sog:11,...off(4.5,cog-70)},
-      {m:227998877,n:'',cls:'B',type:30,cog:0,sog:0,...off(1.1,cog-35)},
-      {m:227300100,n:'BREIZH FISH',cls:'A',type:30,nav:7,cog:310,sog:2.4,...off(2.4,cog-120)}]}
+    /* identifiants de démonstration volontairement hors des plages attribuées aux navires (un MMSI de navire commence par 2 à 7) : aucun navire réel ne peut les porter */
+    AISD.list=[{m:100000001,n:'ARMOR FERRY',cls:'A',type:60,nav:0,hdg:null,cog:(cog+180+4)%360,sog:14,...off(3.2,cog)},
+      {m:100000002,n:'MARIE GALANTE',cls:'B',type:36,cog:(cog+70)%360,sog:5.4,...off(1.6,cog+60)},
+      {m:123456789,n:'CARGO NORDIC',cls:'A',type:71,nav:0,cog:(cog+120)%360,sog:11,...off(4.5,cog-70)},
+      {m:100000004,n:'',cls:'B',type:30,cog:0,sog:0,...off(1.1,cog-35)},
+      {m:100000005,n:'BREIZH FISH',cls:'A',type:30,nav:7,cog:310,sog:2.4,...off(2.4,cog-120)}]}
   AISD.list.forEach(a=>{const v=a.sog*dt/3600/60,r=a.cog*D2R;a.lat+=v*Math.cos(r);a.lon+=v*Math.sin(r)/Math.cos(a.lat*D2R);
     aisUpd(a.m,{cls:a.cls,lat:a.lat,lon:a.lon,cog:a.cog,sog:a.sog,hdg:a.hdg,nav:a.nav,name:a.n||null,type:a.type})});
 }
