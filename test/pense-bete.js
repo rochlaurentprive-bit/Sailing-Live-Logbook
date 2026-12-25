@@ -29,7 +29,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   const seen = await P.evaluate(() => { const L = [['m', 'w'], ['p', 'r'], ['s', 'g'], ['st', 'w']]; return [0, 90, 180].map(v => pbSeen(L, v).map(l => l[0]).join()); });
   ok(seen.join('|') === 'm,p,s|m,s|st', 'de face, côté tribord, arrière : les bons feux');
   await P.evaluate(() => openHelp('ref', 'light'));
-  const nb = await P.evaluate(() => Object.fromEntries(PB.light.filter(f => f.L).map(f => [f.id.slice(6), [0, 90, 180].reduce((n, v) => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return n + d.querySelectorAll('text.pbLs').length; }, 0)])));
+  const nb = await P.evaluate(() => Object.fromEntries(PB.light.filter(f => f.L).map(f => [f.id.slice(6), [0, 90, 180].reduce((n, v) => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return n + d.querySelectorAll('[data-l] text.pbLs').length; }, 0)])));
   ok(nb['Voilier en route'] === 4 && nb['Au mouillage'] === 3 && nb['remorquage'] === 9, 'voilier, mouillage, remorquage : nombre de feux vus sous les trois angles');
   for (const lang of ['fr', 'nl', 'en', 'de', 'es']) for (const theme of ['day', 'night', 'red']) {
     const bad = await P.evaluate(([lang, theme]) => {
@@ -77,6 +77,9 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     return faux; }));
   ok(feux.length === 14, `${feux.length} fiches de feux contrôlées`);
   ok(feux.every(x => !x), 'feux affichés = feux de la table (couleur, secteur, hauteur, vue) ' + feux.filter(Boolean).join(', '));
+  /* règle 24 (e) : le remorqué montre feux de côté et feu de poupe selon le point de vue */
+  const lt = await P.evaluate(() => { const f = PB.light.find(f => f.id === 'light:remorquage'); return [0, 90, 180, 270].map(v => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return [...d.querySelectorAll('[data-lt]')].map(g => g.dataset.lt.split(',')[0]).sort().join(); }); });
+  ok(lt.join('|') === 'p,s|s|st|p', 'remorqué : feux de côté et de poupe ' + lt.join('|'));
   /* lot 6 : les exemples se recalculent ; les règles empiriques portent leur limite */
   await P.evaluate(() => openHelp('ref', 'maree'));
   const out = async id => (await P.textContent(`.pbf[data-id="maree:${id}"] .pbout`)).replace(/\s+/g, ' ');
