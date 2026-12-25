@@ -530,6 +530,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 @keyframes pbbarN{0%,10%{transform:rotate(-20deg)}80%,100%{transform:rotate(-95deg)}}@keyframes pbbarL{0%,10%{stroke-dashoffset:100}80%,100%{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.pbf.on .pbbar .pbbar-n,.pbf.on .pbbar .pbbar-l{animation:none}}
 .pbcl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pbcl .b{width:auto;flex:1 0 76px;margin:0;min-height:44px;padding:4px 6px;line-height:1.2}.pbcl small{display:block;font-size:11px;font-weight:500}.pbcl .b[aria-pressed=true]{outline:2px solid var(--acc)}
+.pbmic .b{min-height:48px}.pbmic .pbstrip{flex-wrap:wrap}.pbmic-res ul{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.pbmic-res .b{margin:0;min-height:44px}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -22779,9 +22780,10 @@ const PBSON={a:null,out:null,sortie:null,t:[],btn:null,log:[],
  /* le contexte audio naît et se débloque dans le geste de l'utilisateur (iOS, WebView Android) ; léger écho sur l'eau */
  ouvrir(){const A=window.AudioContext||window.webkitAudioContext,a=this.a=this.a||new A();if(a.state!=='running')a.resume();
   const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);
-  const out=a.createGain(),dl=a.createDelay(1),fb=a.createGain(),lp=a.createBiquadFilter(),m=a.createGain();out.gain.value=.75;dl.delayTime.value=.23;fb.gain.value=.22;lp.type='lowpass';lp.frequency.value=1100;m.gain.value=.9;
+  return this.chaine(a)},
+ chaine(a){const out=a.createGain(),dl=a.createDelay(1),fb=a.createGain(),lp=a.createBiquadFilter(),m=a.createGain();out.gain.value=.75;dl.delayTime.value=.23;fb.gain.value=.22;lp.type='lowpass';lp.frequency.value=1100;m.gain.value=.9;
   out.connect(m);out.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(m);m.connect(a.destination);this.sortie=m;return out},
- stop(){this.t.forEach(clearTimeout);this.t=[];if(this.out){try{this.out.disconnect();this.sortie.disconnect()}catch(e){}this.out=null}
+ stop(){if(typeof PBMIC!=='undefined'&&PBMIC.on)PBMIC.stop();this.t.forEach(clearTimeout);this.t=[];if(this.out){try{this.out.disconnect();this.sortie.disconnect()}catch(e){}this.out=null}
   const b=this.btn;this.btn=null;if(!b)return;b.setAttribute('aria-pressed','false');if(b.dataset.lib!=null)b.querySelector('span').textContent=b.dataset.lib;
   const c=b.closest('.pbf');if(c){c.classList.remove('pbs-on');c.querySelectorAll('[data-son]').forEach(e=>e.classList.remove('on'))}},
  jouer(b,encore){const meme=this.btn===b;this.stop();if(meme&&!encore)return;
@@ -22836,7 +22838,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
   box.querySelectorAll('[data-pbea]').forEach(b=>{b.disabled=true;if(b.dataset.pbea===good)b.classList.add('good');else if(b===t)b.classList.add('bad')});
   box.querySelectorAll('.pbstrip').forEach(s=>s.hidden=false);box.querySelectorAll('[data-pbevoir]').forEach(b=>b.hidden=true);
   box.querySelector('.pbqr').textContent=(win?X(PBT.yes):X(PBT.no)+' '+X(f.t))+'  '+PBEAR.ok+' / '+PBEAR.n;box.querySelector('button[data-pbear]').hidden=false;return}
- if(PBSON.btn&&q('[data-pbx],[data-pbo],[data-pbq],[data-ht],[data-rt],nav,[data-v],#helpBtn,[data-hsback]'))PBSON.stop()},true);
+ if((PBSON.btn||(typeof PBMIC!=='undefined'&&PBMIC.on))&&q('[data-pbx],[data-pbo],[data-pbq],[data-ht],[data-rt],nav,[data-v],#helpBtn,[data-hsback]'))PBSON.stop()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')PBSON.stop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PBSON.stop()});
 window.addEventListener('pagehide',()=>PBSON.stop());
@@ -23268,12 +23270,85 @@ const PBET={1:{f:[1,2,4,5,7,9,11,12,12],h:['≤ 0,1 m','0,1–0,5 m','0,5–1,25
 const PBETN=['Dessin indicatif : la hauteur des vagues ne dépend pas seulement de la force du vent.','Indicatieve tekening: de golfhoogte hangt niet alleen van de windkracht af.','Indicative drawing: wave height does not depend on wind force alone.','Richtbild: Die Wellenhöhe hängt nicht nur von der Windstärke ab.','Dibujo orientativo: la altura de las olas no depende solo de la fuerza del viento.'];
 /* les classes : [force dessinée, titre, seconde ligne] */
 const pbClasses=k=>k==='mer'?PBET[1].f.map((f,i)=>[f,String(i+1),PBET[1].h[i],X(PBET[1].n[i])]):[7,8,9,10,11,12].map(f=>[f,String(f),'Bft '+f,X(PBBN[f])]);
-function pbClScene(k,i){const[f,num,h,nom]=pbClasses(k)[i];return[{force:f,camera:'travers',hauteur:200,horizon:84,nuages:Math.min(1,.2+f*.08),objets:[{type:'voilier',x:160,y:168,gite:Math.min(24,3+f*2),voilure:f>8?.3:f>5?.55:1,vitesse:1}]},
+function pbClScene(k,i){const[f,num,h,nom]=pbClasses(k)[i];return[{force:f,camera:'travers',hauteur:200,horizon:84,nuages:Math.min(1,.2+f*.08),objets:[{type:'voilier',x:160,y:168,gite:PBHEEL[f]*180/Math.PI,voilure:PBSAIL[f],vitesse:PBSAIL[f]?1:0}]}, /* voilure et gîte : les mêmes que les fiches Beaufort */
+ 
  pbTag(70,18,Array(5).fill(k==='mer'?`${num} · ${nom}`:`Bft ${num} · ${nom}`))+(k==='mer'?pbTag(280,18,Array(5).fill(h)):'')]}
 const pbClFiche=k=>()=>`<div class="pbcl" data-cl="${k}">${pbClasses(k).map(([,num,h,nom],i)=>`<button type="button" class="b sec" data-pbcl="${i}" aria-pressed="${i===(k==='mer'?3:1)}" aria-label="${esc(nom)}"><b>${num}</b><small>${esc(k==='mer'?h:nom)}</small></button>`).join('')}</div><p class="mut">${esc(X(PBETN))}</p>`;
 const pbClSvg=k=>()=>pbMer(...pbClScene(k,k==='mer'?3:1));
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbcl]');if(!b)return;const bar=b.parentNode,art=b.closest('.pbf');
  bar.querySelectorAll('[data-pbcl]').forEach(x=>x.setAttribute('aria-pressed',x===b));PBSC.mount(art.querySelector('.pbdraw'),...pbClScene(bar.dataset.cl,+b.dataset.pbcl))});
+/* ---- « Écouter autour de moi » (expérimental) : le micro, analysé dans l'appareil seulement. Rien n'est enregistré ni envoyé.
+   Sifflets : fréquence fondamentale de 70 à 700 Hz selon la longueur du navire (RIPAM, annexe III, 1 b).
+   La cloche et le gong ne sont pas reconnus. ---- */
+function pbDetecteur(taux){
+ const N=4096,H=2048,win=new Float32Array(N).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1))),re=new Float32Array(N),im=new Float32Array(N),buf=new Float32Array(N);
+ const k0=Math.round(70*N/taux),k1=Math.round(760*N/taux);let n=0,t=0,plancher=null,son=null,monte=0,tombe=0,dernier=null,refFin=0,tCloche=-9;
+ const d={sons:[],fin:false,
+  /* des échantillons arrivent : une analyse tous les 2048 */
+  pousser(x){for(let i=0;i<x.length;i++){buf[N-H+n]=x[i];if(++n===H){d.analyser();buf.copyWithin(0,H);n=0}}},
+  analyser(){t+=H/taux;for(let i=0;i<N;i++){re[i]=buf[i]*win[i];im[i]=0}pbFFT(re,im);
+   let pk=0;const p=[];for(let k=k0;k<=k1;k++){const v=re[k]*re[k]+im[k]*im[k];p.push(v);if(v>pk)pk=v}
+   /* la cloche (784 Hz et au-dessus) n'est pas un sifflet : on écarte ce qui est plus fort au-dessus de la bande */
+   let ph=0;for(let k=k1+1;k<=2*k1;k++){const v=re[k]*re[k]+im[k]*im[k];if(v>ph)ph=v}
+   p.sort((a,b)=>a-b);if(ph>pk*2&&10*Math.log10(ph+1e-12)>(plancher??0)+15)tCloche=t;const niv=10*Math.log10(pk+1e-12),net=niv-10*Math.log10(p[p.length>>1]+1e-12);
+   /* le bruit de fond : suit vite les baisses, lentement les hausses, et ne bouge pas pendant un son */
+   if(plancher===null)plancher=Math.min(niv,0);else if(!son)plancher+=(niv-plancher)*(niv<plancher?.3:.04);
+   /* juste après un son, son écho ne compte pas pour un nouveau son */
+   const corne=net>15&&niv>plancher+12&&niv>-10&&pk>ph*.6&&!(dernier!==null&&t-dernier<.7&&niv<refFin-8);
+   if(!son){monte=corne?monte+1:0;if(monte>=3){if(t-tCloche<1.5)d.cloche=true;son={t0:t-3*H/taux,ref:niv,marge:niv-plancher,k:1};tombe=0}}
+   else{const chute=niv<son.ref-Math.max(4,Math.min(9,(son.ref-plancher)*.45))||net<9||pk<ph*.4;tombe=chute?tombe+1:0;
+    if(!chute){son.ref+=(niv-son.ref)*.2;son.marge+=niv-plancher;son.k++}
+    if(tombe>=3){const fin=t-3*H/taux,dur=fin-son.t0;if(dur>=.5){refFin=son.ref;d.sons.push({dur,type:dur<2.4?'b':dur>=3&&dur<8?'l':'?',marge:son.marge/son.k});dernier=fin}son=null;monte=0}}
+   /* quatre secondes de silence : la suite est terminée */
+   if(!son&&d.sons.length&&t-dernier>4)d.fin=true},
+  enCours:()=>son?t-son.t0:0};
+ return d}
+/* transformée de Fourier rapide, en place (taille puissance de deux) */
+function pbFFT(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=re[i];re[i]=re[j];re[j]=a;const c=im[i];im[i]=im[j];im[j]=c}}
+ for(let l=2;l<=n;l<<=1){const a=-2*Math.PI/l,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=l){let cr=1,ci=0;for(let k=0;k<l/2;k++){const x=i+k,y=x+l/2,tr=re[y]*cr-im[y]*ci,ti=re[y]*ci+im[y]*cr;re[y]=re[x]-tr;im[y]=im[x]-ti;re[x]+=tr;im[x]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+/* la suite entendue comparée aux fiches ; la confiance dit franchement ce que valent le signal et les durées */
+function pbReconnaitre(sons,d){
+ if(!sons.length||d&&d.cloche)return{ids:[],conf:0,cloche:!!(d&&d.cloche)};
+ /* signal trop proche du bruit de fond : on ne propose rien plutôt que de se tromper */
+ const marge=sons.reduce((a,x)=>a+x.marge,0)/sons.length;if(marge<14)return{ids:[],conf:0,bruit:true};
+ const s=sons.map(x=>x.type).join('');
+ const ids=PB.snd.filter(f=>f.q!==0).filter(f=>{const m=/data-pbson="([^"]*)"/.exec(f.html());if(!m||m[1].includes('🔔'))return false;const su=PBSON.suite(m[1]).map(x=>x[0]).join('');return f.id==='snd:m3'?/^b{5,}$/.test(s):su===s}).map(f=>f.id);
+ const nettes=sons.every(x=>x.type==='b'?x.dur>.55&&x.dur<1.7:x.type==='l'&&x.dur>3.6&&x.dur<6.6);
+ return{ids,conf:!ids.length?0:marge>28&&nettes?3:marge>18?2:1}}
+const PBMICT={t:['Écouter autour de moi (expérimental)','Om me heen luisteren (experimenteel)','Listen around me (experimental)','Um mich herum hören (experimentell)','Escuchar a mi alrededor (experimental)'],
+ go:['Écouter avec le micro','Luisteren met de microfoon','Listen with the microphone','Mit dem Mikrofon hören','Escuchar con el micrófono'],stop:['Arrêter l’écoute','Stoppen met luisteren','Stop listening','Zuhören beenden','Dejar de escuchar'],
+ prive:['Le son est analysé dans l’appareil : rien n’est enregistré ni envoyé.','Het geluid wordt in het toestel geanalyseerd: er wordt niets opgenomen of verstuurd.','Sound is analysed on the device: nothing is recorded or sent.','Der Ton wird im Gerät analysiert: Nichts wird aufgezeichnet oder gesendet.','El sonido se analiza en el aparato: no se graba ni se envía nada.'],
+ lim:['Vent dans le micro, moteur, distance, voix ou musique peuvent tromper l’écoute. L’appli ne sait ni qui émet ni d’où. La cloche et le gong ne sont pas reconnus. C’est une aide pour apprendre et lever un doute, jamais une certitude.','Wind in de microfoon, motor, afstand, stemmen of muziek kunnen misleiden. De app weet niet wie het sein geeft of van waar. Klok en gong worden niet herkend. Een hulp om te leren en bij twijfel, nooit een zekerheid.','Wind on the microphone, engine, distance, voices or music can mislead it. The app does not know who is sounding or from where. Bell and gong are not recognised. An aid for learning and for a doubt, never a certainty.','Wind im Mikrofon, Motor, Entfernung, Stimmen oder Musik können täuschen. Die App weiß weder, wer signalisiert, noch woher. Glocke und Gong werden nicht erkannt. Eine Hilfe zum Lernen und bei Zweifeln, nie eine Gewissheit.','El viento en el micrófono, el motor, la distancia, las voces o la música pueden engañar. La app no sabe quién emite ni desde dónde. No reconoce la campana ni el gong. Es una ayuda para aprender y salir de dudas, nunca una certeza.'],
+ cloche:['Une cloche semble avoir été entendue.','Er lijkt een klok te zijn gehoord.','A bell seems to have been heard.','Offenbar war eine Glocke zu hören.','Parece haberse oído una campana.'],
+ bruit:['Trop de bruit autour du signal.','Te veel lawaai rond het sein.','Too much noise around the signal.','Zu viel Lärm um das Signal.','Demasiado ruido alrededor de la señal.'],
+ att:['J’écoute…','Ik luister…','Listening…','Ich höre zu…','Escuchando…'],corr:['Correspond à','Komt overeen met','Matches','Entspricht','Corresponde a'],non:['Suite non reconnue.','Reeks niet herkend.','Sequence not recognised.','Folge nicht erkannt.','Secuencia no reconocida.'],
+ conf:[['faible','laag','low','niedrig','baja'],['moyenne','gemiddeld','medium','mittel','media'],['bonne','goed','good','gut','buena']],cf:['Confiance','Betrouwbaarheid','Confidence','Verlässlichkeit','Confianza'],
+ refus:['Micro indisponible ou non autorisé.','Microfoon niet beschikbaar of niet toegestaan.','Microphone unavailable or not allowed.','Mikrofon nicht verfügbar oder nicht erlaubt.','Micrófono no disponible o sin permiso.'],
+ brume:['(par visibilité réduite)','(bij beperkt zicht)','(in restricted visibility)','(bei verminderter Sicht)','(con visibilidad reducida)']};
+const PBMIC={on:false,ctx:null,flux:null,noeud:null,det:null,carte:null,
+ async demarrer(carte){this.stop();const zone=carte.querySelector('.pbmic'),b=zone.querySelector('[data-pbmic]'),res=zone.querySelector('.pbmic-res'),jeton={};this.jeton=jeton;
+  this.on=true;this.carte=carte;b.textContent=X(PBMICT.stop);b.setAttribute('aria-pressed','true');res.textContent=X(PBMICT.att);zone.querySelector('.pbstrip').innerHTML='';
+  try{const A=window.AudioContext||window.webkitAudioContext,ctx=new A();ctx.resume();
+   const flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   if(this.jeton!==jeton){flux.getTracks().forEach(t=>t.stop());ctx.close();return}
+   this.ctx=ctx;this.flux=flux;this.det=pbDetecteur(ctx.sampleRate);const n=this.noeud=ctx.createScriptProcessor(2048,1,1),muet=ctx.createGain();muet.gain.value=0;
+   ctx.createMediaStreamSource(flux).connect(n);n.connect(muet);muet.connect(ctx.destination);
+   n.onaudioprocess=e=>{if(!this.on)return;if(!carte.isConnected||!carte.getClientRects().length){this.stop();return}this.det.pousser(e.inputBuffer.getChannelData(0));this.montrer()}}
+  catch(e){this.stop();res.textContent=X(PBMICT.refus)}},
+ montrer(){const d=this.det,z=this.carte.querySelector('.pbmic'),cours=d.enCours(),sig=d.sons.length+'|'+Math.round(cours*4)+'|'+d.fin;if(sig===this.sig)return;this.sig=sig;
+  z.querySelector('.pbstrip').innerHTML=d.sons.map(s=>`<i class="${s.type==='l'?'l':''} on">${s.type==='b'?'1 s':s.type==='l'?'4–6 s':'?'}</i>`).join('')+(cours>.2?`<i class="${cours>2.4?'l':''}">${Math.round(cours)} s</i>`:'');
+  if(d.fin){const r=pbReconnaitre(d.sons,d),res=z.querySelector('.pbmic-res');this.stop(true);
+   res.innerHTML=r.ids.length?`<b>${esc(X(PBMICT.corr))} :</b><ul>${r.ids.map(id=>{const f=PB.snd.find(f=>f.id===id);return`<li><button type="button" class="b sec" data-pbo="${id}">${esc(X(f.t))}${/snd:f/.test(id)?' '+esc(X(PBMICT.brume)):''}</button></li>`}).join('')}</ul><p>${esc(X(PBMICT.cf))} : ${esc(X(PBMICT.conf[r.conf-1]))}</p>`:esc(X(PBMICT.non))+(r.cloche?' '+esc(X(PBMICT.cloche)):r.bruit?' '+esc(X(PBMICT.bruit)):'')}},
+ stop(garder){this.on=false;this.jeton=null;this.sig='';if(this.noeud){this.noeud.onaudioprocess=null;this.noeud.disconnect();this.noeud=null}
+  if(this.flux){this.flux.getTracks().forEach(t=>t.stop());this.flux=null}if(this.ctx){this.ctx.close().catch(()=>{});this.ctx=null}
+  const c=this.carte;this.carte=null;if(!c)return;const b=c.querySelector('[data-pbmic]');if(b){b.textContent=X(PBMICT.go);b.setAttribute('aria-pressed','false')}
+  if(!garder){const r=c.querySelector('.pbmic-res');if(r&&r.textContent===X(PBMICT.att))r.textContent=''}}};
+function pbMicHtml(){return`<div class="pbmic"><button type="button" class="b" data-pbmic aria-pressed="false">${esc(X(PBMICT.go))}</button><p class="mut">${esc(X(PBMICT.prive))}</p><div class="pbstrip" aria-live="polite"></div><div class="pbmic-res" role="status"></div></div>`}
+function pbMicFiche(){PB.snd.splice(0,0,{id:'snd:ecoute',q:0,t:PBMICT.t,html:pbMicHtml,p:[PBMICT.lim],src:pbRg('32–35, annexe III'),
+ svg:()=>pbMer({force:2,brume:true,nuages:1,hauteur:180,horizon:60,objets:[{type:'voilier',x:92,y:128,cap:80,gite:4},{type:'moteur',x:252,y:88,cap:250}]},
+  pbgIn(180)(()=>`<g class="pbg-waves">${[0,1,2,3].map(i=>{const r=12+i*16,d=`M${pbgF(232-r*.8)} ${pbgF(66-r*.6)}Q${pbgF(232-r*1.25)} 66 ${pbgF(232-r*.8)} ${pbgF(66+r*.6)}`;return`<path class="pbg-wvh w${i}" d="${d}"/><path class="pbg-wv w${i}" d="${d}"/>`}).join('')}</g>`))})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbmic]');if(!b)return;if(PBMIC.on)PBMIC.stop();else PBMIC.demarrer(b.closest('.pbf'))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)PBMIC.stop()});window.addEventListener('pagehide',()=>PBMIC.stop());
 /* @@/PENSE-BETE-GRAPHISME */
 const pbW=(id,t,svg,p,src,more)=>Object.assign({id:'wind:'+id,t,svg,p,src},more);
 const PBNOAA=['NOAA JetStream, brises de mer et de terre','NOAA JetStream, zee- en landwind','NOAA JetStream, sea and land breeze','NOAA JetStream, See- und Landwind','NOAA JetStream, brisas'];
@@ -23338,6 +23413,7 @@ pbMt('avis',['Avis de vent et délais','Windwaarschuwingen en termijnen','Wind w
  [['7 grand frais, 8 coup de vent, 9 fort coup de vent, 10 tempête, 11 violente tempête, 12 ouragan.','7 harde wind, 8 stormachtig, 9 storm, 10 zware storm, 11 zeer zware storm, 12 orkaan.','7 near gale, 8 gale, 9 severe gale, 10 storm, 11 violent storm, 12 hurricane force.','7 steifer Wind, 8 stürmischer Wind, 9 Sturm, 10 schwerer Sturm, 11 orkanartiger Sturm, 12 Orkan.','7 frescachón, 8 temporal, 9 temporal fuerte, 10 temporal duro, 11 temporal muy duro, 12 huracán.'],['Bulletins britanniques : « imminent » dans les 6 h, « soon » de 6 à 12 h, « later » au-delà de 12 h.','Britse berichten: “imminent” binnen 6 u, “soon” 6 tot 12 u, “later” na 12 u.','UK forecasts: “imminent” within 6 h, “soon” 6 to 12 h, “later” more than 12 h.','Britische Berichte: „imminent“ binnen 6 h, „soon“ 6 bis 12 h, „later“ über 12 h.','Boletines británicos: «imminent» en 6 h, «soon» de 6 a 12 h, «later» más de 12 h.']],PBSRC('Météo-France, Guide marine; '+pbMO+', glossary'))
 ];
 pbAtlas();
+pbMicFiche();
 /* --- lot 6 : marée et courant. Les exemples se recalculent devant l’utilisateur. --- */
 const PB12=[1,2,3,3,2,1],PB13=[1/3,2/3,1,1,2/3,1/3];
 /* valeurs d’exemple, modifiables à l’écran (rien n’est enregistré) */
