@@ -69,7 +69,9 @@ def applique(bbox, prof, lacs=None, fonds=None):
             recu += int(np.isfinite(v).sum())
         print("lac", nom, ":", int(dedans.sum()), "points,", recu, "avec fond", flush=True)
         if dedans.sum() > 1000 and not recu:
-            raise SystemExit("aucun fond Rijkswaterstaat pour " + nom)
+            if nom == "Grevelingenmeer":
+                raise SystemExit("aucun fond Rijkswaterstaat pour " + nom)
+            print("ATTENTION : pas de fond pour", nom, ": aucune profondeur affichée sur ce lac")
     return prof
 
 def rijkswaterstaat(bbox):
