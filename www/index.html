@@ -311,6 +311,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbsc>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}.pbsc>svg{position:absolute;inset:0;margin:0;width:100%;height:100%;max-height:none}
 .pbdraw .pbsc{margin:6px auto;border-radius:10px;max-width:calc(46vh*16/9)}.pbdraw .pbsc>svg{margin:0;max-height:none}
 .pbs .pb-rf{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.6}.pbs .pb-lap{fill:none;stroke:#eaf6ff;stroke-width:1.4;stroke-linecap:round;opacity:.65}
+.pbs .pb-ray{fill:none;stroke-width:1;opacity:.85}.pbs .pb-sight{fill:none;stroke:#eaf6ff;stroke-width:1.4;stroke-dasharray:4 4}
+.pbv{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pbv .b{flex:1 1 30%;min-height:44px;margin:0;padding:6px 8px;font-size:13px;width:auto}.pbv [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px;font-weight:700}.pbv-t{font-size:13px;margin:8px 0 0}
+.pbtop{position:relative}.pbtop .pbsc{display:block;margin:6px 0;border-radius:10px}.pbo{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #eaf6ff;background:#0b1a2ecc;color:#eaf6ff;display:grid;place-items:center;padding:0;cursor:pointer}.pbo svg{width:24px;height:24px}.pbo[aria-pressed=true]{background:#eaf6ff;color:#0b1a2e}
+.pbo0{left:50%;top:13%}.pbo90{left:82.5%;top:50%}.pbo180{left:50%;top:87%}.pbo270{left:17.5%;top:50%}[data-theme=red] .pbo{border-color:#c8402f;color:#e0503c;background:#180402}[data-theme=red] .pbo[aria-pressed=true]{background:#c8402f;color:#120201}
 .pbs .pb-rf2{stroke-width:3;opacity:.9}
 .pbf.on .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}@keyframes pbBob{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(1px)}}.pbs .pb-pole{fill:none;stroke:#8aa3c4;stroke-width:.7;opacity:.55}.pbs .pb-cable{fill:none;stroke:#8aa3c4;stroke-width:.9}[data-theme=red] .pbs :is(.pb-pole,.pb-cable){stroke:#7a2a20}
 /* de nuit, la scène est sombre : repères clairs sur fonds sombres */
@@ -21152,18 +21156,18 @@ function drawBoat(c,S,O){
    [longueur, largeur, franc-bord, couleur de coque, superstructures [x0,x1,y0,y1,demi-largeur,couleur], espars [x0,y0,z0,x1,y1,z1,épaisseur]] ; x et z en parts de demi-longueur et demi-largeur */
 const W_=[214,222,230],G_=[92,110,130],D_=[52,62,76],R_=[150,54,44],B_=[36,74,120],O_=[214,108,34],J_=[206,164,52];
 const SHIPS={
- moteur:[20,6,2,B_,[[-.8,-.4,2,4.6,.75,W_],[-.74,-.5,4.6,6,.6,W_],[-.2,.55,2,2.5,.7,G_]],[]],
- grand:[30,6.4,2.4,D_,[[-.88,-.66,2.4,7,.8,W_],[-.84,-.72,7,8.2,.5,O_],[-.56,-.3,2.4,4.6,.82,R_],[-.26,0,2.4,5.4,.82,B_],[.04,.3,2.4,4.6,.82,J_],[.34,.6,2.4,4,.82,G_]],[]],
- remorqueur:[13,5.6,1.7,R_,[[-.1,.5,1.7,4,.7,W_],[.05,.35,4,5.4,.55,W_]],[]],
+ moteur:[20,6,2,B_,[[-.8,-.4,2,4.6,.75,W_],[-.74,-.5,4.6,6,.6,W_],[-.2,.55,2,2.5,.7,G_]],[[-.62,6,0,-.62,7.6,0,.14],[-.86,4.6,0,-.82,5.8,0,.6],[.8,2.3,0,.8,4,0,.12]]],
+ grand:[30,6.4,2.4,D_,[[-.88,-.66,2.4,7,.8,W_],[-.84,-.72,7,8.2,.5,O_],[-.56,-.3,2.4,4.6,.82,R_],[-.26,0,2.4,5.4,.82,B_],[.04,.3,2.4,4.6,.82,J_],[.34,.6,2.4,4,.82,G_]],[[-.29,2.4,0,-.29,8,0,.45],[-.29,7.6,0,.02,6,0,.16],[.32,2.4,0,.32,8,0,.45],[.32,7.6,0,.62,5.6,0,.16],[.82,2.8,0,.82,5.4,0,.22]]],
+ remorqueur:[13,5.6,1.7,R_,[[-.1,.5,1.7,4,.7,W_],[.05,.35,4,5.4,.55,W_],[-.3,-.16,1.7,3.6,.3,D_],[-.82,-.7,1.7,2.5,.25,D_]],[[.2,5.4,0,.2,7.4,0,.14],[-1.02,1.3,.9,.7,1.3,1.02,.45],[-1.02,1.3,-.9,.7,1.3,-1.02,.45]]],
  barge:[14,5.6,1.4,D_,[[-.75,-.1,1.4,2.8,.8,R_],[.02,.7,1.4,2.8,.8,B_]],[]],
  chalutier:[18,6,2,B_,[[.1,.55,2,4.8,.72,W_],[.18,.45,4.8,6,.55,W_]],[[-.85,2,.8,-.75,6.4,.5,.28],[-.85,2,-.8,-.75,6.4,-.5,.28],[-.75,6.4,.5,-.75,6.4,-.5,.28],[-.75,6.4,0,-1.35,.2,0,.07],[-.62,2,0,-.62,3.2,0,1.3]]],
- pecheur:[15,5.4,1.8,O_,[[-.55,-.05,1.8,4.4,.7,W_]],[[.15,1.8,.7,.7,6.5,2.3,.16],[.15,1.8,-.7,.7,6.5,-2.3,.16],[.7,6.5,2.3,.9,0,2.6,.05],[.45,1.8,0,.45,2.6,0,1.1]]],
+ pecheur:[15,5.4,1.8,O_,[[-.55,-.05,1.8,4.4,.7,W_],[-.97,-.82,1.8,3,.8,J_],[-.8,-.67,1.8,2.5,.8,G_],[-.9,-.74,3,4,.55,G_]],[[.15,1.8,.7,.7,6.5,2.3,.16],[.15,1.8,-.7,.7,6.5,-2.3,.16],[.7,6.5,2.3,.9,0,2.6,.05],[.45,1.8,0,.45,2.6,0,1.1]]],
  nuc:[24,6.4,2.4,R_,[[-.86,-.55,2.4,6.4,.8,W_],[-.8,-.66,6.4,7.6,.4,D_]],[[-.2,2.4,0,-.2,3.4,0,.9],[.3,2.4,0,.3,3.4,0,.9]]],
  travaux:[20,8,1.6,J_,[[-.8,-.45,1.6,4.4,.6,W_],[.05,.4,1.6,2.8,.4,D_]],[[.22,2.8,0,.85,9,0,.4],[.85,9,0,1.02,3,0,.07],[.22,2.8,0,.3,7,0,.2]]],
  petrolier:[30,7.4,1.3,D_,[[-.88,-.64,1.3,6.2,.78,W_],[-.82,-.72,6.2,7.4,.35,R_]],[[-.55,1.9,0,.82,1.9,0,.5],[-.1,1.3,0,-.1,2.8,0,.3],[.35,1.3,0,.35,2.8,0,.3]]],
- pilote:[11,4,1.3,O_,[[-.25,.4,1.3,3.3,.72,W_],[-.15,.25,3.3,4,.55,D_]],[]],
- mouille:[22,6,2.2,B_,[[-.85,-.52,2.2,5.6,.78,W_],[-.76,-.62,5.6,6.6,.4,O_]],[[.92,2,0,1.3,0,0,.14]]],
- echoue:[22,6,2.2,D_,[[-.85,-.52,2.2,5.6,.78,W_],[-.76,-.62,5.6,6.6,.4,R_]],[]]};
+ pilote:[11,4,1.3,O_,[[-.25,.4,1.3,3.3,.72,W_],[-.15,.25,3.3,4,.55,D_],[-.9,1,.55,.95,1.03,W_]],[[.02,4,0,-.06,6.4,0,.16],[-.06,5.6,.5,-.06,5.6,-.5,.09]]],
+ mouille:[22,6,2.2,B_,[[-.85,-.52,2.2,5.6,.78,W_],[-.76,-.62,5.6,6.6,.4,O_]],[[.92,2,0,1.45,0,0,.24],[.6,2.2,0,.6,6,0,.16],[-.68,6.6,0,-.68,8.4,0,.14]]],
+ echoue:[22,6,2.2,D_,[[-.85,-.52,2.2,5.6,.78,W_],[-.76,-.62,5.6,6.6,.4,R_]],[[-.68,6.6,0,-.68,8.8,0,.18],[.5,2.2,0,.5,6,0,.16]]]};
 /* repère d'un navire posé en (x, z=600/ppm), cap hdg */
 const place=(S,sh)=>{const Z=FOC/sh.ppm,X=((sh.x??S.vw/2)-S.vw/2)/sh.ppm,fx=sin(sh.h),fz=cos(sh.h),g=sh.g||1,cg=cos(sh.gi||0),sg=sin(sh.gi||0);
   return{X,Z,fx,fz,world:p=>{const x=p[0]*g,y=(p[1]*cg-p[2]*sg)*g,z=(p[1]*sg+p[2]*cg)*g;return[X+fx*x+fz*z,y,Z+fz*x-fx*z]}}};
@@ -21189,7 +21193,7 @@ function drawShip(c,S,sh){
   for(const e of M[5]){const a=cam(O.world([e[0]*hl,e[1],e[2]])),b=cam(O.world([e[3]*hl,e[4],e[5]]));items.push([(a[3]+b[3])/2,()=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineCap='round';c.lineWidth=max(.8,e[6]*a[2]);c.strokeStyle=S.night?'rgb(34,46,66)':'rgb(70,84,102)';c.stroke()}])}
   c.save();c.lineJoin='round';items.sort((a,b)=>b[0]-a[0]).forEach(i=>i[1]());
   /* échoué : la coque posée sur le rocher */
-  if(sh.t==='echoue'&&!top){const p=[[-.9,-.4],[-.45,1],[-.1,.45],[.3,1.25],[.75,.6],[1.15,-.4]].map(q=>cam(O.world([q[0]*hl,q[1],-0])));c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=S.night?'#161b24':'#6d6252';c.fill()}
+  if(sh.t==='echoue'&&!top){const p=[[-1.5,-.2],[-1,.5],[-.5,1.1],[0,.9],[.45,1.5],[.9,.8],[1.5,-.2]].map(q=>cam(O.world([q[0]*hl,q[1],-0])));c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=S.night?'#1d2029':'#b09a72';c.fill()}
   c.restore();
 }
 /* la place à l'écran d'un point d'un navire (pour les feux et marques dessinés en SVG par-dessus) */
@@ -21210,11 +21214,12 @@ function lamps(sp){
       let[x,y]=sp.top?[(o.x??vw/2)+(O.world(p)[0]-O.X)*o.ppm,(o.y??vh/2)-(O.world(p)[2]-O.Z)*o.ppm]:project(q,o,p);
       const wy=sp.top?y:project(q,o,wp)[1];
       while(out.some(l=>hypot(l.x-x,l.y-y)<8))x+=9;
-      out.push({k,c,lv,x,y,wy})}}
+      out.push({k,c,lv,x,y,wy,dk:sp.top||lv===1||o.t==='voilier'?0:project(q,o,[p[0],SHIPS[o.t][2],0])[1]})}}
   return out}
 function drawLamps(g,S,sp,k){
   const L=lamps(sp);if(!L.length)return;
-  const br=sp.br?1.7:1,on=S.night?1:.45;g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+  const br=sp.br?1.7:1,on=S.night?1:.45;g.save();
+  g.strokeStyle='rgba(104,128,166,.55)';g.lineWidth=max(.7,1.1*k);for(const l of L)if(l.dk>l.y){g.beginPath();g.moveTo(l.x*k,l.y*k);g.lineTo(l.x*k,l.dk*k);g.stroke()}g.globalCompositeOperation='lighter';g.lineCap='round';
   for(const l of L){const x=l.x*k,y=l.y*k,col=GLOW[l.c],halo=15*k*br;
     const h=g.createRadialGradient(x,y,0,x,y,halo);h.addColorStop(0,'rgba('+col+','+.95*on+')');h.addColorStop(.16,'rgba('+col+','+.5*on+')');h.addColorStop(1,'rgba('+col+',0)');g.fillStyle=h;g.fillRect(x-halo,y-halo,halo*2,halo*2);
     if(S.night&&!sp.br){g.strokeStyle='rgba('+col+',.42)';g.lineWidth=max(.6,.7*k);g.beginPath();for(const[dx,dy,n]of[[1,0,17],[0,1,11],[.7,.7,7],[.7,-.7,7]]){g.moveTo(x-dx*n*k,y-dy*n*k);g.lineTo(x+dx*n*k,y+dy*n*k)}g.stroke()}
@@ -21638,7 +21643,7 @@ return{stats,render,still,project,lamps,SHIPS,watch,live,horizon:horizonM,objet:
 })();
 /* une scène marine sous son SVG : sp = force, horizon, bateau (x, y, échelle), gîte, toile… ; body = les repères dessinés par-dessus */
 const pbScene=(sp,body='')=>{const vh=sp.vh||180,b=sp.s>0;
-  return`<span class="pbsc" style="aspect-ratio:320/${vh}"${sp.p?' data-fixe="1"':''} data-scene='${JSON.stringify(sp)}'${b?` data-tack="${sp.tk||-1}" data-heel="${sp.heel||0}" data-sail="${sp.sail??1}"`:''}><canvas></canvas><svg class="pbs rvi" viewBox="0 0 320 ${vh}" aria-hidden="true">${body}</svg></span>`};
+  return`<span class="pbsc" style="aspect-ratio:320/${vh}"${sp.p||sp.fix?' data-fixe="1"':''} data-scene='${JSON.stringify(sp)}'${b?` data-tack="${sp.tk||-1}" data-heel="${sp.heel||0}" data-sail="${sp.sail??1}"`:''}><canvas></canvas><svg class="pbs rvi" viewBox="0 0 320 ${vh}" aria-hidden="true">${body}</svg></span>`};
 /* l'interface de scène (mode d'emploi en tête du module) */
 const PB_TYPES={'moteur-long':'grand','remorque':'barge','non-maitre':'nuc','tirant':'petrolier','mouillage':'mouille'},PB_CAM={troisquarts:142,face:180,travers:90,babord:270,arriere:0,dessus:0};
 function pbSpec(o){
@@ -21658,12 +21663,13 @@ function pbSpec(o){
     if(t==='voilier'&&!hero&&!top&&g===1&&!q.marques){hero=true;const am=q.amure??-1;
       Object.assign(sp,{s:1,x,y,hdg:a.h,tk:am,heel:(q.gite??6)*Math.PI/180,sail:q.voilure??1});if(q.vitesse===0)sp.lk=1;return}
     Object.assign(a,t==='voilier'?{tk:q.amure??-1,heel:(q.gite??0)*Math.PI/180,sail:q.voilure??1}:{gi});
-    if(q.vitesse)a.v=q.vitesse;if(q.marques&&heure!=='nuit')a.mk=q.marques;if(heure==='nuit')a.dim=.24;sh.push(a)});
-  if(sh.length)sp.sh=sh;if(lu.some(a=>a.L))sp.lu=lu.map(a=>a.L?a:Object.assign({L:[]},a));if(tow.length){sp.tow=tow;sp.lu=sp.lu||lu.map(a=>Object.assign({L:[]},a))}
+    if(q.vitesse)a.v=q.vitesse;if(q.marques&&heure!=='nuit')a.mk=q.marques;if(heure==='nuit')a.dim=.34;sh.push(a)});
+  if(sh.length)sp.sh=sh;if(o.vue!=null)sp.vue=o.vue;
+  if(lu.some(a=>a.L))sp.lu=lu.map(a=>a.L?a:Object.assign({L:[]},a));if(tow.length){sp.tow=tow;sp.lu=sp.lu||lu.map(a=>Object.assign({L:[]},a))}
   return sp}
 /* le calque : les feux allumés (lettre et motif pour le thème rouge), puis les repères de l'appelant */
 const pbMer=(o={},calque='')=>{const sp=pbSpec(o);
-  return pbScene(sp,calque+PBSC.lamps(sp).map(l=>`<g data-l="${l.k},${l.c},${l.lv}"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="2.8" ${pbF(l.c)}/><text class="pbL pbLs" x="${(l.x+9).toFixed(1)}" y="${(l.y-5).toFixed(1)}" text-anchor="middle">${X(PBC[l.c][2])}</text></g>`).join(''))};
+  return pbScene(sp,calque+PBSC.lamps(sp).map(l=>`<g data-l="${l.k},${l.c},${l.lv}${sp.vue==null?'':','+sp.vue}"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="2.8" ${pbF(l.c)}/><text class="pbL pbLs" x="${(l.x+9).toFixed(1)}" y="${(l.y-5).toFixed(1)}" text-anchor="middle">${X(PBC[l.c][2])}</text></g>`).join(''))};
 PBSC.mount=(el,o,calque)=>{if(!o||o.scene)return PBSC.live(el,o||{});el.innerHTML=pbMer(o,calque);PBSC.watch(el);return el.firstElementChild};
 /* ancienne forme (pbFond, { nuit, bateau }) : traduite, pour ce qui l'emploie déjà */
 const pbFond=(o={},svg='')=>{const b=o.bateau;return pbMer(Object.assign({},o,o.nuit?{heure:'nuit'}:{},b?{objets:[{type:'voilier',x:b.x??160,y:b.y??150,gite:(b.gite??.1)*180/Math.PI,amure:b.amure,voilure:b.toile}],oeil:((b.y??150)-(o.horizon??92))/(8.2*(b.echelle??1))}:{},{horizon:o.horizon??92}),svg)};
@@ -21743,7 +21749,7 @@ const pbFlagC=(x,y,w=34,h=26)=>`<g>${['b','w','r','w','b'].map((c,i)=>`<rect x="
 function pbHtml(rub){
   const L=PB[rub];
   const tile=(f,i)=>`<button type="button" class="pbt${i?'':' sel'}" data-pbo="${esc(f.id)}">${f.svg()}<span>${esc(X(f.t))}</span></button>`;
-  const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
+  const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.ctl===true?pbVues(f):''}${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
   return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button></div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
 /* depuis la recherche ou les favoris (inline), la fiche reste dans la page : « ← Résultats » reste accessible */
 function pbShow(el,inline){
@@ -21950,38 +21956,51 @@ function pbType(L){
  if(!has('m'))return a('r')&&a('w')?(L.some(l=>l[0]==='a'&&l[1]==='w'&&l[2]>3)?'pilote':'peche'):a('r')?'nuc':a('w')?'pilote':'voile';
  if(a('r')===3)return'tirant';if(a('r')&&a('w'))return'ram';
  return L.filter(l=>l[0]==='m').length>1?'moteur-50':'moteur'}
-function pbLightsSea(L,sh,type){
- const key=type||pbType(L),t=PBTYPE[key],sail=t==='voilier',M=PBSC.SHIPS[t],hl=sail?5.1:M[0]/2,hb=sail?1.7:M[1]/2,tow=key==='remorquage';
- const n=(sh||[]).length,gap=n>2?26:sh&&sh[0]==='dn'&&sh[1]==='up'?18:30;
- /* navires posés : le remorqueur a son remorqué derrière lui */
- const ships=(h,ppm,x,extra)=>{const a=Object.assign({t,h:+h.toFixed(3),ppm,x,dim:.27},extra,key==='petit'?{ppm:ppm*.72}:{},sail&&key!=='voile'&&key!=='petit'?{sail:.99}:{});
-  if(!tow)return[a];const d=(hl+13)*ppm,b=Object.assign({},a,{t:'barge',x:x-Math.sin(h)*d});return[Object.assign(a,{x:x+Math.sin(h)*7*ppm}),Object.assign(b,{x:b.x+Math.sin(h)*7*ppm})]};
- /* vue de dessus */
- const top={r:[6,6,152,124],top:1,f:1,hy:40,sh:ships(Math.PI*0,sail?3.4:48/(2*hl),76,{y:66,h:0})};
- if(tow)top.sh=[{t:'remorqueur',h:0,ppm:2,x:76,y:66},{t:'barge',h:0,ppm:2,x:76,y:106}];
- /* de jour : le navire sous ses marques */
- const day={r:[164,6,150,124],jour:1,f:2,hy:84,ch:0,x:75,sh:null,cl:.25};const dp=sail?3.9:tow?3:108/(2*hl);day.ch=+((112-day.hy)/dp).toFixed(2);day.sh=ships(Math.PI/2+.0,dp,75,{dim:1});
- /* de nuit : de face, du côté tribord, de l'arrière */
- const views=[0,90,180].map(v=>{const h=[Math.PI,Math.PI/2,0][v/90],ppm=sail?3.7:tow?1.9:Math.min(3.8,82/(2*hl*1.05)),q={r:[4+v/90*104,136,104,96],f:2,n:1,nm:1,hy:50,cl:.1,ch:+(22/ppm).toFixed(2)};q.sh=ships(h,ppm,52);return{q,v,h,ppm,main:q.sh[0]}});
- let lamps='',poles='';
- /* la remorque, du remorqueur à l'avant du remorqué */
- const cable=(q,a,b)=>{const p=PBSC.project(q,a,[-6.5,1.5,0]),r=PBSC.project(q,b,[7.3,1.3,0]);return`<path class="pb-cable" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0]+r[0])/2).toFixed(1)} ${(Math.max(p[1],r[1])+3).toFixed(1)} ${r[0].toFixed(1)} ${r[1].toFixed(1)}"/>`};
- if(tow)poles+=cable(day,day.sh[0],day.sh[1])+cable(views[1].q,views[1].q.sh[0],views[1].q.sh[1])+'<path class="pb-cable" d="M76 75V95"/>';
- for(const{q,v,h,ppm,main}of views){const seen=[],wy=q.r[1]+72,sc=main.ppm;
-  for(const[k,c,lv,pos]of pbSeen(L,v)){const up=(lv===1?10:lv*12-2)/ppm,z=k==='p'?-hb:k==='s'?hb:0;
-   const[px0,py0]=PBSC.project(q,main,[(pos||0)*hl*(sc/ppm),up*(ppm/sc),z*(sc/ppm)]);let px=px0,py=py0;
-   while(seen.some(s=>Math.hypot(s[0]-px,s[1]-py)<9))px+=10;seen.push([px,py]);
-   const x=px.toFixed(1),y=py.toFixed(1),ry=Math.min(q.r[1]+92,2*wy-py);
-   if(lv>1)poles+=`<path class="pb-pole" d="M${x} ${y}V${wy-6}"/>`;
-   lamps+=`<path class="pb-rf" stroke="${PBC[c][0]}" d="M${px-3} ${wy+3}h6M${px-5} ${(wy+3+ry)/2}h9M${px-2} ${ry}h5"/><g data-l="${k},${c},${lv},${v}"><circle cx="${x}" cy="${y}" r="8" fill="${PBC[c][0]}" opacity=".3" class="pc-h"/><circle cx="${x}" cy="${y}" r="3.6" ${pbF(c)}/><text class="pbL pbLs" x="${px+10}" y="${py+4}" text-anchor="middle">${X(PBC[c][2])}</text></g>`}}
- const sectors=pbSectors(L,82,72).replace(/<g class="pb-plan"[\s\S]*?<\/g>/,'').replace(/fill-opacity="\.55"/g,'fill-opacity=".42"');
- const shapes=n?`<path class="pb-mast" d="M239 30V108"/>`+sh.map((s,i)=>pbShape(s,239,44+i*gap)).join(''):pbTx(239,48,X(PBNONE));
- return pbScene({vh:236,p:[top,day,...views.map(v=>v.q)]},sectors+pbTx(82,20,X(PBTOP),'pbtws')+pbTx(239,22,X(PBSHT))+shapes+poles+lamps+views.map(({v},i)=>`<rect x="${4+i*104}" y="136" width="104" height="96" fill="none" stroke="#31506e"/>${pbTx(56+i*104,228,X(PBV[i]),'pbtws')}`).join(''))}
+/* la scène principale : le navire vu de face (0), par tribord (90), de l'arrière (180) ou par bâbord (270), de nuit avec ses feux ou de jour avec ses marques */
+const PBCAP={0:180,90:90,180:0,270:270};
+const PBPOS={0:PBV[0],90:PBV[1],180:PBV[2],270:['Côté bâbord','Bakboordzijde','Port side','Backbordseite','Costado de babor']};
+function pbFeu(L,sh,id,v=0,jour=false){
+ const key=id==='voile-moteur'?id:pbType(L),t=PBTYPE[key],sail=t==='voilier',tow=key==='remorquage',g=key==='petit'?.72:1,
+   len=sail?10.2:PBSC.SHIPS[t][0],ppm=tow?6.4:sail?9.2:Math.min(10,205/len),hy=118,y=160,ch=(y-hy)/ppm,cap=PBCAP[v];
+ const a={type:t,x:160,y,cap,taille:g,voilure:sail&&key!=='voile'&&key!=='petit'?.99:1,gite:sail?5:undefined};
+ if(jour){if(sh.length)a.marques=sh}else a.feux=L;
+ const objets=[a];
+ if(tow){const w=v===90?1:v===270?-1:0;a.x=160+w*62;a.remorque=1;
+   objets.push({type:'barge',cap,x:w?160-w*82:v?104:176,y:w?y:v?182:145,marques:jour?['dia']:undefined})}
+ const none=jour&&!sh.length?pbTx(160,30,X(PBSHT)+' : '+X(PBNONE),'pbtws'):'';
+ return pbMer({heure:jour?'jour':'nuit',force:2,hauteur:200,horizon:hy,oeil:ch,nuages:jour?.25:.15,vue:v,objets},none+pbTx(10,192,X(jour?PBT.day:PBPOS[v]),'pbtw','start'))}
+/* des faisceaux de lumière posés sur l'eau, centrés sur le navire vu de dessus (étrave vers le haut) */
+function pbBeam(cx,cy,r,k,c){
+ const id=`pbbm-${c}-${cx}-${cy}-${r}`;
+ if(!document.getElementById(id))document.getElementById('pbDefs').insertAdjacentHTML('beforeend',`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset=".06" stop-color="${PBC[c][0]}" stop-opacity=".95"/><stop offset=".55" stop-color="${PBC[c][0]}" stop-opacity=".48"/><stop offset="1" stop-color="${PBC[c][0]}" stop-opacity="0"/></radialGradient>`);
+ if(k==='a')return`<circle cx="${cx}" cy="${cy}" r="${r*.7}" fill="url(#${id})" opacity=".45"/><circle class="pb-ring" cx="${cx}" cy="${cy}" r="${r*.55}" fill="none" stroke="${PBC[c][0]}" stroke-width="2" stroke-dasharray="3 4"/>`;
+ const[a,b]=PBSEC[k],[x0,y0]=pbPt(cx,cy,a,r),[x1,y1]=pbPt(cx,cy,b,r),d=`M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x1} ${y1}Z`;
+ return`<path fill="url(#${id})" d="${d}"/>`+(document.documentElement.dataset.theme==='red'?`<path ${pbF(c)} fill-opacity=".3" d="${d}"/>`:'')+`<path class="pb-ray" stroke="${PBC[c][0]}" d="M${x0} ${y0}L${cx} ${cy}L${x1} ${y1}"/>`}
+const PBDEG={m:'225°',p:'112,5°',s:'112,5°',st:'135°',a:'360°'};
+function pbDessus(L,sh,id,v){
+ const key=id==='voile-moteur'?id:pbType(L),t=PBTYPE[key],sail=t==='voilier',len=sail?10.2:PBSC.SHIPS[t][0],ppm=sail?5.6:+(58/len).toFixed(2),cx=160,cy=124;
+ const u=[...new Map(L.map(l=>[l[0]+l[1],l])).values()].sort((a,b)=>(a[0]==='a')-(b[0]==='a'));let na=0;
+ const beams=u.map(([k,c])=>pbBeam(cx,cy,k==='a'?100-22*na++:k==='m'?112:k==='st'?104:92,k,c)).join('');
+ const lettres=u.map(([k,c],i)=>{const[a,b]=PBSEC[k],[x,y]=pbPt(cx,cy,k==='a'?225+i*30:k==='m'?22:(a+b)/2,44);return pbL(+x,+y+4,c)}).join('');
+ const lab=[...new Set(u.map(l=>l[0]))].map(k=>{const[a,b]=PBSEC[k],m=k==='a'?135:k==='m'?338:(a+b)/2,[x,y]=pbPt(cx,cy,m,k==='m'?68:k==='a'?62:66);return pbTx(+x,+y+4,PBDEG[k],'pbtws')}).join('');
+ const[ox,oy]=pbPt(cx,cy,v,104);
+ return pbScene({vh:248,n:1,nm:1,top:1,f:1,hy:40,fix:1,sh:[{t,h:0,ppm,x:cx,y:cy,dim:.8}]},beams+`<path class="pb-sight" d="M${ox} ${oy}L${cx} ${cy}"/>`+lettres+lab)}
+/* les commandes de la fiche : d'où l'on regarde */
+const PBASK=['Touche une position autour du navire : la grande scène montre ce que tu verrais de là.','Raak een plaats rond het schip aan: het grote beeld toont wat je daarvandaan ziet.','Tap a position around the vessel: the large scene shows what you would see from there.','Tippe auf eine Position um das Schiff: das große Bild zeigt, was du von dort siehst.','Toca una posición alrededor del buque: la escena grande muestra lo que verías desde allí.'];
+const pbVues=f=>`<div class="pbv" role="group">${[0,90,180,270].map(v=>`<button type="button" class="b sec" data-pbv="${v}" aria-pressed="${v===0}">${esc(X(PBPOS[v]))}</button>`).join('')}<button type="button" class="b sec" data-pbj aria-pressed="false">${esc(X(PBT.day))}</button></div><p class="mut pbv-t">${esc(X(PBASK))}</p><div class="pbtop">${pbDessus(f.L,f.sh,f.key,0)}${[0,90,180,270].map(v=>`<button type="button" class="pbo pbo${v}" data-pbv="${v}" aria-pressed="${v===0}" aria-label="${esc(X(PBPOS[v]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10 -11 20 0q-10 11 -20 0Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg></button>`).join('')}</div>`;
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('.pbf [data-pbv],.pbf [data-pbj]');if(!b)return;
+ const a=b.closest('.pbf'),f=PB.light.find(x=>x.id===a.dataset.id);if(!f)return;
+ if(b.hasAttribute('data-pbj'))a.dataset.j=a.dataset.j?'':'1';else{a.dataset.v=b.dataset.pbv;a.dataset.j=''}
+ const v=+a.dataset.v||0,j=!!a.dataset.j;
+ a.querySelector('.pbdraw').innerHTML=f.svg(v,j);a.querySelector('.pbtop .pbsc').outerHTML=pbDessus(f.L,f.sh,f.key,v);
+ a.querySelectorAll('[data-pbv]').forEach(x=>x.setAttribute('aria-pressed',!j&&+x.dataset.pbv===v));a.querySelector('[data-pbj]').setAttribute('aria-pressed',j);
+ PBSC.watch(a)});
 /* les quatre secteurs, chacun autour du navire vu de dessus */
 function pbFourArcs(){
- const C=[['m','w'],['p','r'],['s','g'],['st','w']].map(([k,c],i)=>({k,c,x:i%2?240:80,y:i<2?64:178,i}));
- return pbScene({vh:236,p:[{r:[0,0,320,236],top:1,f:1,hy:40,sh:C.map(q=>({t:'moteur',h:0,ppm:1.7,x:q.x,y:q.y}))}]},
-  C.map(({k,c,x,y,i})=>pbSectors([[k,c]],x,y).replace(/<g class="pb-plan"[\s\S]*?<\/g>/,'').replace(/fill-opacity="\.55"/,'fill-opacity=".45"')+pbTx(x+(i%2?58:-58),y-42,{m:'225°',p:'112,5°',s:'112,5°',st:'135°'}[k],'pbtws')).join(''))}
+ const C=[['m','w'],['p','r'],['s','g'],['st','w']].map(([k,c],i)=>({k,c,x:i%2?240:80,y:i<2?70:188,i}));
+ return pbScene({vh:248,n:1,nm:1,top:1,f:1,hy:40,sh:C.map(q=>({t:'moteur',h:0,ppm:1.5,x:q.x,y:q.y,dim:.8}))},
+  C.map(({k,c,x,y,i})=>pbBeam(x,y,64,k,c)+pbTx(x+(i%2?54:-54),y-44,PBDEG[k],'pbtws')).join(''))}
 /* @@SCENE-MARINE-BOUEES : les marques en volume sur la mer. Formes, bandes, voyants, couleurs et rythmes viennent de la fiche, inchangés. */
 document.getElementById('pbDefs').insertAdjacentHTML('beforeend','<linearGradient id="pbg-cyl"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".3" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>');
 function pbBuoy3(x,y,o,s=1){
@@ -22026,7 +22045,7 @@ function pbCompass3(){
   `<ellipse cx="160" cy="112" rx="34" ry="17" fill="#cfeaf2" opacity=".35"/><path fill="#6f6355" d="M134 116l12 -14 9 5 8 -13 14 17 10 -2 -4 12q-24 9 -49 -5Z"/><path fill="#9a8c78" d="M146 102l9 5 8 -13 -2 20Z"/><path class="pb-trk" d="M150 101l20 20M170 101l-20 20"/>`
   +at.map(([k,x,y])=>pbBuoy3(x,y,pbCd[k],.46)).join('')+[['12',126,26],['3',302,96],['6',126,160],['9',18,96]].map(([t,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="13"/>`+pbTx(x,y+5,t)).join('')+pbL(186,40,'y')+pbL(186,60,'k'))}
 const LT=i=>LIGHTS[i][0];
-const pbLi=(id,t,L,sh,p,rg,more)=>Object.assign({id:'light:'+id,t,p,svg:()=>pbLightsSea(L,sh,id==='voile-moteur'?id:''),L,sh,src:pbRg(rg),c:[...new Set(L.map(l=>l[1]))].join('')},more);
+const pbLi=(id,t,L,sh,p,rg,more)=>Object.assign({id:'light:'+id,t,p,svg:(v,j)=>pbFeu(L,sh,id,v,j),ctl:true,key:id,L,sh,src:pbRg(rg),c:[...new Set(L.map(l=>l[1]))].join('')},more);
 const pbOld=(i,L,sh,rg,extra,more)=>pbLi(LIGHTS[i][0][0],LIGHTS[i][0],L,sh,[LIGHTS[i][1],...(extra||[])],rg,more);
 const pbMotor=[PBMAST,...PBWAY],RR=(h,pos=0)=>['a','r',h,pos],AW=(h,pos=0)=>['a','w',h,pos];
 PB.light=[
