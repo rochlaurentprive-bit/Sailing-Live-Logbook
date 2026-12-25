@@ -834,8 +834,6 @@
         if ((count > 24 || (count > 6 && slow > 200)) && slow > 55 && level < 2) { level++; count = 0; slow = 0; lite = true; el.classList.add('lite'); if (W < 900) { qual = level === 1 ? .8 : .66; drawnT = -9; }   /* a large screen keeps its sharpness */ }
       }
     }
-
-    el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { var r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - .5; } });
     el.addEventListener('pointerleave', function () { tx = 0; });
     if (!REDUCE) window.addEventListener('deviceorientation', function (e) { if (e.gamma != null) tilt = max(-.5, min(.5, e.gamma / 50)); });
     window.addEventListener('resize', function () { if (REDUCE) draw(lastT); });

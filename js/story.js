@@ -29,13 +29,5 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }); }, { threshold: 0.35 });
   loupes.forEach(function (l) {
     io.observe(l);
-    var card = l.querySelector('.lcard'), raf = 0, x = 0, y = 0;
-    function paint() { raf = 0; card.style.transform = 'rotateY(' + (x * 9).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; }
-    l.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var r = l.getBoundingClientRect(); x = (e.clientX - r.left) / r.width - 0.5; y = (e.clientY - r.top) / r.height - 0.5;
-      if (!raf) raf = requestAnimationFrame(paint);
-    });
-    l.addEventListener('pointerleave', function () { if (raf) cancelAnimationFrame(raf); raf = 0; card.style.transform = ''; });
   });
 })();

@@ -85,7 +85,7 @@
       var dx = (pointer[0] - (r.left + r.width / 2)) / (r.width || 1), dy = (pointer[1] - (r.top + r.height / 2)) / (r.height || 1);
       if (Math.abs(dx) < 0.75 && Math.abs(dy) < 0.75) { px = dx; py = dy; }
     }
-    t.tx = (-py * 1.3 + sc * 0.9) * t.max; t.ty = px * 1.6 * t.max;
+    t.tx = 0; t.ty = 0;   /* les encarts ne suivent plus la souris ni le défilement */
   }
   function step() {
     raf = 0; var moving = false;
@@ -113,7 +113,6 @@
     }, { threshold: 0.15 });
     els.forEach(function (el) { el.classList.add('wait'); tilts.push({ el: el, max: +el.getAttribute('data-tilt') || 4, x: 0, y: 0, vis: false }); io.observe(el); });
     window.addEventListener('scroll', wake, { passive: true });
-    window.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; pointer = [e.clientX, e.clientY]; wake(); }, { passive: true });
   }
 
   /* a slider inside a <label> next to an <output> gets no name from it (the label goes to the output): name it by its caption */
