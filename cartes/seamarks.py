@@ -2,10 +2,9 @@
 import json, math, sys, time
 from collections import defaultdict
 import requests
-from PIL import Image, ImageDraw, ImageFont
 from commun import MBTiles, lon2x, lat2y
 from bathy import UA
-import moderne
+import symboles
 
 SERVEURS = ["https://overpass-api.de/api/interpreter",
             "https://overpass.private.coffee/api/interpreter",
@@ -64,19 +63,6 @@ def calque(tags):
         return "balises"
     return "zones" if t else None
 
-COUL = {"red": (214, 40, 57), "green": (0, 150, 70), "yellow": (250, 200, 0), "black": (20, 20, 20),
-        "white": (250, 250, 250), "orange": (240, 130, 20), "blue": (30, 90, 200)}
-ENCRE, MAGENTA = (25, 30, 40, 255), (200, 20, 160, 255)
-P9 = ImageFont.truetype("DejaVuSans.ttf", 9)
-P10 = ImageFont.truetype("DejaVuSans-Bold.ttf", 10)
-
-def texte(d, xy, s, police=P9, fill=ENCRE, anchor="mm"):
-    d.text(xy, s, font=police, fill=fill, anchor=anchor, stroke_width=2, stroke_fill=(255, 255, 255, 220))
-
-def couleurs(tags, t):
-    brut = tags.get(f"seamark:{t}:colour", "")
-    return [COUL[c] for c in brut.split(";") if c in COUL]
-
 def car_feu(tags):
     """Caractère d'un feu, ex. Fl(2)R.6s."""
     pre = "seamark:light:"
@@ -89,93 +75,6 @@ def car_feu(tags):
     s = c + (f"({g})" if g else "")
     s += {"red": "R", "green": "G", "white": "W", "yellow": "Y"}.get(col, "")
     return s + (f".{per}s" if per else "")
-
-def symbole(d, x, y, tags, z, r):
-    """r = demi-taille du symbole."""
-    t = tags.get("seamark:type", "")
-    cols = couleurs(tags, t) or [(120, 120, 120)]
-    c = cols[0] + (255,)
-    forme = tags.get(f"seamark:{t}:shape", "")
-    cat = tags.get(f"seamark:{t}:category", "")
-    if t in DANGERS:
-        if t == "wreck":
-            d.line([(x - r, y), (x + r, y)], fill=ENCRE, width=2)
-            for dx in (-r * .5, 0, r * .5):
-                d.line([(x + dx, y - r * .6), (x + dx, y + r * .6)], fill=ENCRE, width=1)
-        elif t == "rock":
-            d.line([(x - r, y), (x + r, y)], fill=ENCRE, width=2)
-            d.line([(x, y - r), (x, y + r)], fill=ENCRE, width=2)
-        else:
-            d.ellipse([x - r, y - r, x + r, y + r], outline=ENCRE, width=2)
-        if z >= 13:
-            prof = tags.get(f"seamark:{t}:depth") or tags.get("depth")
-            nom = {"wreck": "Ép", "rock": "R", "obstruction": "Obs"}[t]
-            texte(d, (x, y + r + 6), f"{nom} {prof or ''}".strip())
-        return
-    if "cardinal" in t:
-        haut, bas = {"north": ("black", "yellow"), "south": ("yellow", "black")}.get(cat, (None, None))
-        boite = [x - r * .6, y - r, x + r * .6, y + r]
-        if haut:
-            d.rectangle([boite[0], boite[1], boite[2], y], fill=COUL[haut])
-            d.rectangle([boite[0], y, boite[2], boite[3]], fill=COUL[bas])
-        else:
-            ext, mil = ("black", "yellow") if cat == "east" else ("yellow", "black")
-            d.rectangle(boite, fill=COUL[ext])
-            d.rectangle([boite[0], y - r / 3, boite[2], y + r / 3], fill=COUL[mil])
-        d.rectangle(boite, outline=ENCRE)
-        sens = {"north": (1, 1), "south": (-1, -1), "east": (1, -1), "west": (-1, 1)}.get(cat)
-        if sens:  # voyants : deux cônes (1 = pointe en haut)
-            for k, s in enumerate(sens):
-                by = y - r - 3 - (1 - k) * (r * .9)
-                d.polygon([(x - r * .55, by + s * r * .35), (x + r * .55, by + s * r * .35),
-                           (x, by - s * r * .35)], fill=ENCRE)
-    elif t.startswith("beacon_"):
-        d.line([(x, y + r), (x, y - r * .2)], fill=ENCRE, width=3)
-        d.rectangle([x - r * .55, y - r, x + r * .55, y - r * .2], fill=c, outline=ENCRE)
-    elif t.startswith("buoy_"):
-        if forme == "conical":
-            d.polygon([(x - r, y + r * .7), (x, y - r), (x + r, y + r * .7)], fill=c, outline=ENCRE)
-        elif forme == "can":
-            d.polygon([(x - r, y + r * .7), (x - r * .5, y - r * .8), (x + r * .8, y - r * .8),
-                       (x + r, y + r * .7)], fill=c, outline=ENCRE)
-        elif forme in ("spar", "pillar"):
-            d.polygon([(x - r * .35, y + r), (x - r * .25, y - r), (x + r * .25, y - r),
-                       (x + r * .35, y + r)], fill=c, outline=ENCRE)
-        else:
-            d.ellipse([x - r * .8, y - r * .8, x + r * .8, y + r * .8], fill=c, outline=ENCRE)
-        if len(cols) > 1:
-            d.line([(x, y - r * .6), (x, y + r * .6)], fill=cols[1] + (255,), width=3)
-    elif t.startswith("light"):
-        d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=ENCRE)
-        d.polygon([(x, y), (x + r * 1.8, y + r * .5), (x + r * .5, y + r * 1.8)], fill=MAGENTA)
-    else:
-        lettre = {"harbour": "P", "mooring": "M", "anchorage": "⚓", "bridge": "Π", "gate": "E",
-                  "lock_basin": "E", "small_craft_facility": "S", "landmark": "▲"}.get(t)
-        if tags.get("leisure") == "marina":
-            lettre = "P"
-        if tags.get("waterway") == "lock_gate" or tags.get("lock") == "yes":
-            lettre = "E"  # écluse
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 230), outline=MAGENTA, width=2)
-        texte(d, (x, y), lettre or "•", P10, MAGENTA)
-
-def dessine_point(d, x, y, tags, z):
-    r = {9: 3, 10: 3, 11: 4, 12: 5, 13: 6}.get(z, 7)
-    symbole(d, x, y, tags, z, r)
-    if calque(tags) != "balises":
-        return
-    feu = car_feu(tags)
-    if feu and z >= 11 and not tags.get("seamark:type", "").startswith("light"):
-        d.polygon([(x + 2, y), (x + r * 2, y + r), (x + r, y + r * 2)], fill=MAGENTA)
-    if z >= 13:
-        nom = tags.get("seamark:name") or tags.get("name") or ""
-        if nom:
-            texte(d, (x + r + 3, y - 2), nom, P10, anchor="lm")
-        if feu:
-            texte(d, (x + r + 3, y + 10), feu, P9, MAGENTA, anchor="lm")
-        if tags.get("seamark:type") == "bridge":
-            tirant = tags.get("seamark:bridge:clearance_height") or tags.get("maxheight")
-            if tirant:
-                texte(d, (x, y + r + 8), f"TA {tirant} m")
 
 def important(tags, z):
     t = tags.get("seamark:type", "")
@@ -209,14 +108,16 @@ def position(el):
 
 def fiches(db, objets):
     """Table des objets, pour afficher leur fiche au toucher dans l'application (licence ODbL)."""
-    db.execute("CREATE TABLE objets(id TEXT PRIMARY KEY, lat REAL, lon REAL, type TEXT, nom TEXT, tags TEXT)")
+    db.execute("CREATE TABLE objets(id TEXT PRIMARY KEY, lat REAL, lon REAL, type TEXT, nom TEXT, tags TEXT, geometrie TEXT)")
     for el in objets:
         p, t = position(el), el["tags"]
         if p:
-            db.execute("INSERT OR REPLACE INTO objets VALUES(?,?,?,?,?,?)",
+            db.execute("INSERT OR REPLACE INTO objets VALUES(?,?,?,?,?,?,?)",
                        (f"{el['type']}/{el['id']}", p[1], p[0],
                         t.get("seamark:type") or ("lock_gate" if t.get("waterway") == "lock_gate" else t.get("leisure", "")),
-                        t.get("seamark:name") or t.get("name", ""), json.dumps(t, ensure_ascii=False)))
+                        t.get("seamark:name") or t.get("name", ""), json.dumps(t, ensure_ascii=False),
+                        None if el["type"] == "node" else
+                        json.dumps([[[round(a, 6), round(b, 6)] for a, b in l] for l in lignes(el)])))
     db.execute("CREATE INDEX objets_pos ON objets(lat, lon)")
 
 ATTR = "© OpenStreetMap contributors (ODbL) / OpenSeaMap"
@@ -250,16 +151,8 @@ def rendu(elements, nom_calque, bbox, chemin, nom, zmin=9, zmax=15, style="stand
                 for ty in range(int((y - 30) // 256), int((y + 30) // 256) + 1):
                     points[tx, ty].append((x, y, tags))
         for tx, ty in sorted(set(points) | set(traits)):
-            if style == "moderne":
-                mb.ajoute(z, tx, ty, moderne.tuile(tx, ty, z, traits.get((tx, ty), []), points.get((tx, ty), [])), reduire=False)
-                continue
-            image = Image.new("RGBA", (256, 256))
-            d = ImageDraw.Draw(image)
-            for px, c in traits.get((tx, ty), []):
-                d.line([(a - tx * 256, b - ty * 256) for a, b in px], fill=c, width=2)
-            for x, y, tags in points.get((tx, ty), []):
-                dessine_point(d, x - tx * 256, y - ty * 256, tags, z)
-            mb.ajoute(z, tx, ty, image)
+            mb.ajoute(z, tx, ty, symboles.tuile(tx, ty, z, traits.get((tx, ty), []), points.get((tx, ty), []), style),
+                      reduire=False)
         print("zoom", z, "tuiles", mb.n, flush=True)
     fiches(mb.db, objets)
     mb.ferme()

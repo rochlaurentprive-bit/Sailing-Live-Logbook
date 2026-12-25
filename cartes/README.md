@@ -11,6 +11,7 @@ Licences : [LICENCE-CARTES.md](LICENCE-CARTES.md).
 | `<région>_dangers.mbtiles` | épaves, roches, obstructions | 9–15 |
 | `<région>_zones.mbtiles` | chenaux, DST, zones réglementées, câbles, conduites | 9–15 |
 
-Les fichiers balises, dangers et zones contiennent aussi la table `objets(id, lat, lon, type, nom, tags)` pour les fiches.
+Les fichiers balises, dangers et zones contiennent aussi la table `objets(id, lat, lon, type, nom, tags, geometrie)` : tous les objets dessinés, pour les fiches.
+Pictogrammes IALA région A et symboles INT1, identiques dans les deux styles.
 Images PNG 256 px ; les trois derniers calques sont transparents et se superposent au premier.
 **Indicatif seulement : ne remplace pas les cartes marines officielles.**

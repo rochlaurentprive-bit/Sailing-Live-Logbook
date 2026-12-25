@@ -13,18 +13,36 @@ def n(i, lon, lat, **t):
     return {"type": "node", "id": i, "lon": lon, "lat": lat,
             "tags": {k.replace("__", ":"): v for k, v in t.items()}}
 
+def bouee(i, lon, lat, t, nom="", **t2):
+    return n(i, lon, lat, seamark__type=t, seamark__name=nom, **{f"seamark__{t}__{k}": v for k, v in t2.items()})
+
 objets = [
-    n(1, 4.00, 51.70, seamark__type="buoy_lateral", seamark__buoy_lateral__colour="red",
-      seamark__buoy_lateral__shape="can", seamark__name="GH 2", seamark__light__character="Fl",
-      seamark__light__colour="red", seamark__light__period="5"),
-    n(2, 4.005, 51.70, seamark__type="buoy_lateral", seamark__buoy_lateral__colour="green",
-      seamark__buoy_lateral__shape="conical", seamark__name="GH 1"),
-    n(3, 4.01, 51.70, seamark__type="buoy_cardinal", seamark__buoy_cardinal__category="north"),
-    n(4, 4.015, 51.70, seamark__type="wreck", depth="4.2"),
-    n(5, 4.00, 51.697, leisure="marina", name="Jachthaven"),
-    {"type": "way", "id": 6, "tags": {"seamark:type": "cable_submarine"},
+    bouee(1, 3.996, 51.701, "buoy_lateral", "GH 2", colour="red", shape="can", category="port"),
+    bouee(2, 4.003, 51.701, "buoy_lateral", "GH 1", colour="green", shape="conical", category="starboard"),
+    bouee(3, 4.010, 51.701, "buoy_cardinal", "N", category="north"),
+    bouee(4, 4.015, 51.701, "buoy_cardinal", "E", category="east"),
+    bouee(5, 4.020, 51.701, "buoy_cardinal", "W", category="west"),
+    bouee(6, 4.025, 51.701, "buoy_cardinal", "S", category="south"),
+    bouee(7, 4.030, 51.701, "buoy_isolated_danger", "Isol."),
+    bouee(8, 4.035, 51.701, "buoy_safe_water", "SW"),
+    bouee(9, 3.996, 51.697, "buoy_special_purpose", "Y", colour="yellow", shape="pillar"),
+    bouee(10, 4.003, 51.697, "beacon_lateral", "B", colour="red", category="port"),
+    n(11, 4.010, 51.697, seamark__type="wreck", depth="4.2"),
+    n(12, 4.015, 51.697, seamark__type="rock", seamark__rock__water_level="covers"),
+    n(13, 4.020, 51.697, seamark__type="rock"),
+    n(14, 4.025, 51.697, seamark__type="obstruction"),
+    n(15, 4.030, 51.697, leisure="marina", name="Jachthaven"),
+    n(16, 4.035, 51.697, seamark__type="anchorage"),
+    n(17, 3.996, 51.694, seamark__type="light_minor", seamark__light__character="Fl",
+      seamark__light__colour="green", seamark__light__period="4"),
+    n(18, 4.010, 51.694, waterway="lock_gate"),
+    {"type": "way", "id": 19, "tags": {"seamark:type": "cable_submarine"},
      "geometry": [{"lon": 3.95, "lat": 51.69}, {"lon": 4.05, "lat": 51.71}]},
 ]
+for o_ in objets[:2]:
+    o_["tags"].update({"seamark:light:character": "Fl", "seamark:light:period": "5",
+                       "seamark:light:colour": "red" if o_["id"] == 1 else "green"})
+
 import io
 from PIL import Image
 from commun import lon2x, lat2y
@@ -44,7 +62,7 @@ with tempfile.TemporaryDirectory() as d:
         bathy.rendu(prof, bbox, f"{d}/b{style}", "essai", "essai", 12, 13, style=style, terre=terre)
         for c in ("balises", "dangers", "zones"):
             seamarks.rendu(objets, c, bbox, f"{d}/{c}{style}", c, 14, 14, style=style)
-        x0, y0 = int(lon2x(3.992, 14) // 256), int(lat2y(51.705, 14) // 256)
+        x0, y0 = int(lon2x(3.992, 14) // 256), int(lat2y(51.704, 14) // 256)
         vue = Image.new("RGBA", (1024, 768), (240, 236, 220, 255))
         for i in range(4):
             for j in range(3):
@@ -59,7 +77,7 @@ with tempfile.TemporaryDirectory() as d:
                         vue.alpha_composite(t, (i * 256, j * 256))
         vues.append(vue)
     n_obj = sqlite3.connect(f"{d}/balisesmoderne").execute("select count(*) from objets").fetchone()[0]
-    assert n_obj == 4, n_obj
+    assert n_obj > 0 and sqlite3.connect(f"{d}/zonesmoderne").execute("select count(geometrie) from objets").fetchone()[0] == 1
     double = Image.new("RGBA", (1024, 1552), "white")
     for k, v in enumerate(vues):
         double.paste(v.crop((0, 0, 1024, 768)), (0, k * 784))

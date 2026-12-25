@@ -56,12 +56,29 @@ TONS = np.array([(176, 196, 166), (150, 196, 178), (38, 128, 190), (56, 158, 208
                  (146, 216, 232), (190, 233, 240), (218, 242, 246), (176, 214, 236), (120, 172, 214)], "float32")
 TERRE = {"standard": (246, 233, 186), "moderne": (244, 240, 230)}
 
+def sonde(d, x, y, val, police, petite, style):
+    """Sonde en mètres ; valeur soulignée = hauteur qui découvre."""
+    a = abs(val)
+    dm = int(a * 10 + 0.5) if a < 21 else int(a) * 10
+    entier, dixieme = str(dm // 10), str(dm % 10) if a < 21 and dm % 10 else ""
+    w1, w2 = d.textlength(entier, font=police), d.textlength(dixieme, font=petite) if dixieme else 0
+    x0 = x - (w1 + w2) / 2
+    opts = dict(anchor="ls", fill=(12, 40, 62, 255))
+    if style == "moderne":
+        opts.update(stroke_width=1, stroke_fill=(255, 255, 255, 170))
+    d.text((x0, y + 3), entier, font=police, **opts)
+    if dixieme:
+        d.text((x0 + w1, y + 6), dixieme, font=petite, **opts)
+    if val <= -0.05:
+        d.line([(x0, y + 6), (x0 + w1, y + 6)], fill=(12, 40, 62, 255))
+
 def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard", terre=None):
     o, s, e, n = bbox
     h, w = prof.shape
     pasx, pasy = (e - o) / w, (n - s) / h
     mb = MBTiles(chemin, nom, bbox, zmin, zmax, attribution, overlay=False)
-    police = ImageFont.truetype("DejaVuSans.ttf", 10)
+    police = ImageFont.truetype("DejaVuSans-Oblique.ttf", 11)
+    petite = ImageFont.truetype("DejaVuSans-Oblique.ttf", 8)
     seuils = np.array([t[0] for t in TEINTES[:-1]])
     palette = np.array([t[1] for t in TEINTES], "uint8")
     ombre = relief(prof) if style == "moderne" else None
@@ -100,7 +117,7 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
                           + ombre[np.ix_(y0[1:], x1[1:])] * ax[:, 1:] * (1 - ay[1:])
                           + ombre[np.ix_(y1[1:], x0[1:])] * (1 - ax[:, 1:]) * ay[1:]
                           + ombre[np.ix_(y1[1:], x1[1:])] * ax[:, 1:] * ay[1:])
-                    rgb += om[..., None] * 26
+                    rgb += om[..., None] * 34
                     rgb[trait] = rgb[trait] * 0.45 + 255 * 0.55
                     rgba[..., :3] = np.clip(rgb, 0, 255)
                 else:
@@ -119,17 +136,12 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
                     cote &= dedans[1:, 1:]
                     rgba[cote] = ((90, 80, 60, 255) if style == "standard" else (58, 96, 110, 255))
                 image = Image.fromarray(rgba, "RGBA")
-                if z >= 11:  # sondes chiffrées
+                if z >= 11:  # sondes chiffrées, décimale en indice (convention des cartes marines)
                     d = ImageDraw.Draw(image)
                     for py in range(32, 256, 64):
                         for px in range(32, 256, 64):
-                            val = v[py + 1, px + 1]
                             if plein[py + 1, px + 1] and not sec[py, px]:
-                                texte = f"{val:.1f}" if abs(val) < 10 else f"{val:.0f}"
-                                if val < 0:
-                                    texte = f"({-val:.1f})"  # hauteur qui découvre
-                                d.text((px, py), texte, font=police, anchor="mm", fill=(14, 44, 66, 255),
-                                       stroke_width=1 if style == "moderne" else 0, stroke_fill=(255, 255, 255, 150))
+                                sonde(d, px, py, float(v[py + 1, px + 1]), police, petite, style)
                 mb.ajoute(z, tx, ty, image, reduire=style == "standard")
         print("zoom", z, "tuiles", mb.n, flush=True)
     mb.ferme()
