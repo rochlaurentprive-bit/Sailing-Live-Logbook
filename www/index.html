@@ -31688,6 +31688,461 @@ const ESCALES=(()=>{
 })();
 window.ESCALES=ESCALES;
 </script>
+<style id="navc-css">
+/* @@NAV-CARTE-CSS : rubrique « Navigation sur carte » (table à cartes, instruments, lecteur pas à pas, calculatrices) et mode « Naviguer sans GPS » de la carte.
+   Une palette par thème en variables --nc-* ; en thème rouge tout est en nuances de rouge (lampe rouge de la table à cartes). */
+:root{--nc-w1:#a06c3e;--nc-w2:#7c4f2a;--nc-w3:#53331a;--nc-gr:#2e1a0b;--nc-rail1:#b98452;--nc-rail2:#5d3a1e;
+ --nc-paper:#f7f0da;--nc-paper2:#e4d8b8;--nc-land:#eed9a0;--nc-land2:#d9bf7c;--nc-coast:#6f5a2c;--nc-dry:#b9d2a0;--nc-sh1:#9fcfe6;--nc-sh2:#cfe7f2;--nc-cont:#3f86ad;
+ --nc-ink:#222c36;--nc-mag:#b0217a;--nc-town:#b9ac8c;--nc-lamp:#fff3c9;--nc-vig:#1d0f05;
+ --nc-br0:#fff2b8;--nc-br1:#e3bd5e;--nc-br2:#a57c27;--nc-br3:#5f4410;--nc-st0:#ffffff;--nc-st1:#d6dde5;--nc-st2:#8a96a5;--nc-st3:#4a5563;
+ --nc-pc0:#ffe27a;--nc-pc1:#eab52c;--nc-pc2:#b07d12;--nc-pcw:#e8cfa4;--nc-lead:#2a2a2e;--nc-rub:#d9766a;
+ --nc-gl:#d8f1f7;--nc-glh:#ffffff;--nc-gle:#6aa6ba;--nc-pr1:#c5281c;--nc-pr2:#1d2b38;
+ --nc-pen:#34424f;--nc-hl:#e8590c;--nc-ok:#1b7f4b;--nc-est:#7a3fb3;--nc-sha:#000}
+[data-theme=night]{--nc-vo:.8;--nc-lo:.3;--nc-w1:#5d3d22;--nc-w2:#402815;--nc-w3:#22140a;--nc-gr:#120a04;--nc-rail1:#70502f;--nc-rail2:#2c1b0d;
+ --nc-paper:#e3d9bc;--nc-paper2:#bdb08c;--nc-land:#d6c088;--nc-land2:#b89e63;--nc-dry:#a2b98a;--nc-sh1:#8cb9cf;--nc-sh2:#b9d1db;--nc-lamp:#ffe6a3;--nc-vig:#050201}
+[data-theme=red]{--nc-vo:.72;--nc-lo:.14;--nc-w1:#2a0705;--nc-w2:#1c0403;--nc-w3:#0d0201;--nc-gr:#000;--nc-rail1:#4a100b;--nc-rail2:#150302;
+ --nc-paper:#3a0b07;--nc-paper2:#260604;--nc-land:#5a160e;--nc-land2:#6e2018;--nc-coast:#ff9a85;--nc-dry:#4a100b;--nc-sh1:#4f120c;--nc-sh2:#431009;--nc-cont:#c25648;
+ --nc-ink:#ffa593;--nc-mag:#ff6a55;--nc-town:#7a2a20;--nc-lamp:#ff5a45;--nc-vig:#000;
+ --nc-br0:#ffb4a6;--nc-br1:#c25648;--nc-br2:#8e352c;--nc-br3:#4a100b;--nc-st0:#ffd0c8;--nc-st1:#d8695a;--nc-st2:#8e352c;--nc-st3:#4a100b;
+ --nc-pc0:#e0806f;--nc-pc1:#b8483c;--nc-pc2:#7a2a20;--nc-pcw:#c25648;--nc-lead:#1a0302;--nc-rub:#8e352c;
+ --nc-gl:#8e352c;--nc-glh:#ffb4a6;--nc-gle:#ff8c75;--nc-pr1:#ffb4a6;--nc-pr2:#ff8c75;
+ --nc-pen:#ffc9bf;--nc-hl:#ffd0c8;--nc-ok:#ffb4a6;--nc-est:#ff8c75}
+/* la table et la lumière */
+.ncs-l0{stop-color:var(--nc-lamp);stop-opacity:var(--nc-lo,.36)}.ncs-l1{stop-color:var(--nc-lamp);stop-opacity:.05}.ncs-l2{stop-color:var(--nc-lamp);stop-opacity:0}.ncs-v0{stop-color:var(--nc-vig);stop-opacity:0}.ncs-v1{stop-color:var(--nc-vig);stop-opacity:var(--nc-vo,.52)}
+.nc .ncs-w1{stop-color:var(--nc-w1)}.nc .ncs-w2{stop-color:var(--nc-w2)}.nc .ncs-w3{stop-color:var(--nc-w3)}
+.nc .nc-grain{fill:none;stroke:var(--nc-gr);stroke-width:.7;opacity:.22;stroke-linecap:round}.nc .nc-grain2{fill:none;stroke:var(--nc-w1);stroke-width:1.6;opacity:.28;stroke-linecap:round}
+.nc .nc-rail{fill:var(--nc-rail2)}.nc .nc-railt{fill:var(--nc-rail1)}.nc .nc-railh{fill:none;stroke:var(--nc-lamp);stroke-width:.8;opacity:.35}
+.nc .nc-cast{fill:var(--nc-sha);opacity:.2;stroke:none}.nc .nc-cast2{fill:var(--nc-sha);opacity:.13;stroke:none}
+.nc .nc-castl{fill:none;stroke:var(--nc-sha);opacity:.2;stroke-linecap:round}
+.nc .nc-lampf{fill:var(--nc-lamp)}.nc .nc-vigf{fill:var(--nc-vig)}
+.nc .nc-sheet{fill:var(--nc-paper)}.nc .nc-edge{fill:var(--nc-paper2)}.nc .nc-fold{fill:none;stroke:var(--nc-paper2);stroke-width:1.2;opacity:.8}.nc .nc-foldh{fill:none;stroke:#fff;stroke-width:.8;opacity:.4}
+[data-theme=red] .nc .nc-foldh{stroke:var(--nc-land2)}
+/* la carte fictive (signes normalisés redessinés) */
+.nc-c .nc-land{fill:var(--nc-land);stroke:var(--nc-coast);stroke-width:1.1;stroke-linejoin:round}
+.nc-c .nc-dry{fill:var(--nc-dry)}.nc-c .nc-s1{fill:var(--nc-sh1)}.nc-c .nc-s2{fill:var(--nc-sh2)}
+.nc-c .nc-lw{fill:none;stroke:var(--nc-coast);stroke-width:.6;stroke-dasharray:1.5 1.5;opacity:.8}
+.nc-c .nc-iso{fill:none;stroke:var(--nc-cont);stroke-width:.7;opacity:.95}.nc-c .nc-isot{font:italic 500 6.5px system-ui;fill:var(--nc-cont);stroke:var(--nc-paper);stroke-width:2.2px;paint-order:stroke;text-anchor:middle}
+.nc-c .nc-hill{fill:none;stroke:var(--nc-land2);stroke-width:.8}.nc-c .nc-town{fill:var(--nc-town);stroke:var(--nc-coast);stroke-width:.4}
+.nc-c .nc-grat{fill:none;stroke:var(--nc-ink);stroke-width:.45;opacity:.42}
+.nc-c .nc-neat{fill:none;stroke:var(--nc-ink);stroke-width:1}.nc-c .nc-neat2{fill:none;stroke:var(--nc-ink);stroke-width:.5}
+.nc-c .nc-bar{fill:var(--nc-ink)}.nc-c .nc-tick{fill:none;stroke:var(--nc-ink);stroke-width:.45}.nc-c .nc-tick2{fill:none;stroke:var(--nc-ink);stroke-width:.8}
+.nc-c text{font-family:system-ui,sans-serif;fill:var(--nc-ink)}
+.nc-c .nc-bt{font-size:7px;font-weight:600}.nc-c .nc-snd{font-size:9px;font-style:italic;text-anchor:middle;visibility:var(--nc-fine,visible)}.nc-c .nc-snd tspan{font-size:6.5px}
+.nc-c .nc-nat{font-size:7.5px;font-style:italic;text-anchor:middle;visibility:var(--nc-fine,visible)}
+.nc-c .nc-lb{font-size:8px;font-weight:600}.nc-c .nc-lbi{font-size:8px;font-style:italic}.nc-c .nc-lbs{font-size:7px}
+.nc-c .nc-sea{font-size:15px;font-style:italic;letter-spacing:5px;text-anchor:middle;opacity:.8}.nc-c .nc-geo{font-size:10px;font-weight:600;letter-spacing:.6px}
+.nc-c .nc-lt{font-size:8.5px;font-weight:700;fill:var(--nc-mag)}
+.nc-c .nc-k{fill:var(--nc-ink)}.nc-c .nc-ks{fill:none;stroke:var(--nc-ink);stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}.nc-c .nc-ksf{fill:var(--nc-paper);stroke:var(--nc-ink);stroke-width:.9;stroke-linejoin:round}
+.nc-c .nc-dl{fill:none;stroke:var(--nc-ink);stroke-width:.8;stroke-dasharray:.2 2.3;stroke-linecap:round}.nc-c .nc-dlf{fill:var(--nc-sh1)}
+.nc-c .nc-m{fill:var(--nc-mag)}.nc-c .nc-ms{fill:none;stroke:var(--nc-mag);stroke-width:.7}.nc-c .nc-ms2{fill:none;stroke:var(--nc-mag);stroke-width:.35}.nc-c .nc-mt{font-size:6px;fill:var(--nc-mag);text-anchor:middle}
+.nc-c .nc-flare{fill:var(--nc-mag);opacity:.75}
+.nc-c .nc-ldg{fill:none;stroke:var(--nc-ink);stroke-width:.8}.nc-c .nc-ldg2{fill:none;stroke:var(--nc-ink);stroke-width:.7;stroke-dasharray:5 3}
+.nc-c .nc-cart{fill:var(--nc-paper);stroke:var(--nc-ink);stroke-width:.6}.nc-c .nc-ct1{font-size:10.5px;font-weight:800;letter-spacing:1px;text-anchor:middle;fill:var(--nc-mag)}.nc-c .nc-ct2{font-size:9px;font-weight:700;text-anchor:middle}.nc-c .nc-ct3{font-size:6.2px;text-anchor:middle}
+.pbt .pbs.nc{--nc-fine:hidden}
+/* tracés au crayon, instruments */
+.nc .nc-pl{fill:none;stroke:var(--nc-pen);stroke-width:1.5;stroke-linecap:round}.nc .nc-pl.th{stroke-width:.9}.nc .nc-pl.da{stroke-dasharray:5 3.5}
+.nc .nc-hlr{fill:none;stroke:var(--nc-hl);stroke-width:1.6}.nc .nc-hlf{fill:var(--nc-hl);opacity:.22;stroke:var(--nc-hl);stroke-width:1.2}
+.nc .nc-fixc{fill:none;stroke:var(--nc-pen);stroke-width:1.5}.nc .nc-fixd{fill:var(--nc-pen)}
+.nc .nc-est{fill:none;stroke:var(--nc-est);stroke-width:1.5}.nc .nc-estf{fill:var(--nc-est);opacity:.16;stroke:var(--nc-est);stroke-width:1;stroke-dasharray:3 2.5}
+.nc .nc-gl{fill:var(--nc-gl);fill-opacity:.36;stroke:var(--nc-gle);stroke-width:.9;stroke-linejoin:round}.nc .nc-gl2{fill:none;stroke:var(--nc-glh);stroke-width:1.1;opacity:.85;stroke-linecap:round}
+.nc .nc-gls{fill:var(--nc-glh);opacity:.2}.nc .nc-pr1{fill:none;stroke:var(--nc-pr1);stroke-width:.5}.nc .nc-pr2{fill:none;stroke:var(--nc-pr2);stroke-width:.5}
+.nc .nc-prt1{font:600 5.2px system-ui;fill:var(--nc-pr1);text-anchor:middle}.nc .nc-prt2{font:600 5.2px system-ui;fill:var(--nc-pr2);text-anchor:middle}
+.nc .nc-prf{fill:var(--nc-pr1)}.nc .nc-prc{fill:var(--nc-glh);stroke:var(--nc-pr1);stroke-width:.9}
+.nc .nc-b0{fill:var(--nc-br0)}.nc .nc-b1{fill:var(--nc-br1)}.nc .nc-b2{fill:var(--nc-br2)}.nc .nc-b3{fill:var(--nc-br3)}
+.nc .nc-t0{fill:var(--nc-st0)}.nc .nc-t1{fill:var(--nc-st1)}.nc .nc-t2{fill:var(--nc-st2)}.nc .nc-t3{fill:var(--nc-st3)}
+.nc .nc-p0{fill:var(--nc-pc0)}.nc .nc-p1{fill:var(--nc-pc1)}.nc .nc-p2{fill:var(--nc-pc2)}.nc .nc-pw{fill:var(--nc-pcw)}.nc .nc-pg{fill:var(--nc-lead)}.nc .nc-pr{fill:var(--nc-rub)}
+.nc .nc-ol{fill:none;stroke:var(--nc-sha);stroke-width:.5;opacity:.45;stroke-linejoin:round}
+/* repères nets par-dessus */
+.nc .nc-tag{fill:#ffffffeb;stroke:#1d2b38;stroke-width:1.1}.nc .nc-tagt{font:700 11px system-ui;fill:#0b2236;text-anchor:middle}.nc .nc-tagt.s{font-size:9.5px;font-weight:600}
+.nc .nc-tagh{fill:var(--nc-hl);stroke:#fff;stroke-width:1.2}.nc .nc-tagth{font:800 11px system-ui;fill:#fff;text-anchor:middle}
+.nc .nc-big{font:800 17px system-ui;fill:#0b2236;text-anchor:middle;font-variant-numeric:tabular-nums}
+.nc .nc-lead{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:2 2.5;opacity:.9}
+.nc .nc-loupe{fill:#fffdf4;stroke:#1d2b38;stroke-width:3}.nc .nc-louper{fill:none;stroke:var(--nc-br1);stroke-width:1.4}
+.nc .nc-lpt{font:600 7px system-ui;fill:#1d2b38;text-anchor:middle}.nc .nc-lpk{fill:none;stroke:#1d2b38;stroke-width:.8}.nc .nc-lpm{fill:none;stroke:#1d2b38;stroke-width:1.2;opacity:.55}
+[data-theme=night] .nc .nc-tag{fill:#0e1a2bf0;stroke:#a9c3dd}[data-theme=night] .nc :is(.nc-tagt,.nc-big){fill:#e6f0fa}
+[data-theme=night] .nc .nc-loupe{fill:#e9e2cb}
+[data-theme=red] .nc .nc-tag{fill:#2a0806;stroke:#ff8c75}[data-theme=red] .nc :is(.nc-tagt,.nc-big,.nc-lpt){fill:#ffa593}[data-theme=red] .nc .nc-tagh{fill:#7a1d14;stroke:#ffb4a6}[data-theme=red] .nc .nc-tagth{fill:#ffd0c8}
+[data-theme=red] .nc .nc-loupe{fill:#2a0806;stroke:#ff8c75}[data-theme=red] .nc :is(.nc-lpk,.nc-lpm){stroke:#ffa593}[data-theme=red] .nc .nc-lead{stroke:#ff8c75}
+/* lecteur pas à pas */
+.ncp{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:6px 0 4px}
+.ncp .b{min-height:44px;margin:0;padding:0 10px}.ncp .b.sec{width:44px;padding:0;font-size:18px}
+.ncp .ncpm{display:flex;gap:8px;align-items:center;min-width:0}.ncp .ncpm .b{flex:none;min-width:112px}
+.ncpn{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ncdots{display:flex;gap:5px;flex-wrap:wrap;min-width:0}.ncdots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut);box-sizing:border-box}.ncdots i.on{background:var(--acc);border-color:var(--acc)}.ncdots i.done{background:var(--mut)}
+.ncstep{min-height:3.9em;margin:4px 0 8px!important;padding:8px 10px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:0 8px 8px 0}
+/* calculatrices : libellé à gauche, commande et unité à droite */
+.ncf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:8px 0}
+.ncf>label{font-size:14px;min-width:0;overflow-wrap:anywhere}.ncf>span{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.ncf input,.ncf select{width:92px;min-height:44px;margin:0;box-sizing:border-box;font-size:16px;text-align:right}.ncf select{width:auto;max-width:150px;text-align:left}
+.ncf .ncu{min-width:26px;font-size:13px;color:var(--mut)}
+.ncf .ncsg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.ncf .ncsg button{min-width:44px;min-height:44px;margin:0;padding:0 10px;border:0;background:none;color:var(--tx);font:600 14px system-ui;cursor:pointer}.ncf .ncsg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.ncout{margin:6px 0}.ncout p{margin:4px 0;font-variant-numeric:tabular-nums}.ncfm{font-size:13.5px!important;color:var(--mut)}
+.nclim{font-size:13px!important;color:var(--mut);border-left:3px solid var(--warn);padding-left:8px}
+.nclk{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;background:none;border:0;color:var(--acc);font:600 14px system-ui;text-decoration:underline;cursor:pointer;text-align:left}
+/* @@NAV-CARTE-CSS-FIN */
+</style>
+<script id="navc-js">
+/*@@NC-PART:1*/
+/* @@NAV-CARTE : rubrique « Navigation sur carte » du pense-bête (se repérer sans GPS) et mode « Naviguer sans GPS » de la carte.
+   Tout est dessiné ici, hors ligne : une carte marine FICTIVE (aucune carte existante n'est reproduite ; les signes sont ceux, normalisés, de l'INT 1, redessinés),
+   posée sur une table à cartes vue en plongée, et un jeu d'instruments en volume (règle Cras, compas à pointes sèches, crayon).
+   Aide-mémoire et aide au calcul : la carte officielle à jour, les documents nautiques et le jugement du chef de bord font foi. Textes [fr,nl,en,de,es]. */
+const NAVC=(()=>{
+const PI=Math.PI,RAD=PI/180,sin=Math.sin,cos=Math.cos,hyp=Math.hypot,abs=Math.abs,max=Math.max,min=Math.min;
+const r1=v=>Math.round(v*10)/10,n360=a=>((a%360)+360)%360,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
+const lerp=(a,b,t)=>a+(b-a)*t,mixp=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)],sub=(s,a,b)=>clamp((s-a)/(b-a));
+const d3=a=>String(Math.round(n360(a))%360).padStart(3,'0')+'°';
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+
+/* ================= la carte fictive =================
+   Unités de carte (uc) : x vers l'est, y vers le sud ; 30 uc = 1 mille = 1 minute de latitude. Carte de Mercator à grande échelle : géométrie plane.
+   Elle est posée en plein Atlantique (47°28′N 9°15′W, fonds réels de plusieurs milliers de mètres) pour qu'on ne la prenne pas pour un lieu réel. */
+const CW=600,CH=420,U=30,LAT0=47+35/60,LON0=-9.5,KX=U*cos(47.47*RAD),VAR=-3.2;
+const geo=p=>({lat:LAT0-p[1]/U/60,lon:LON0+p[0]/KX/60});
+const brg=(a,b)=>n360(Math.atan2(b[0]-a[0],a[1]-b[1])/RAD),dist=(a,b)=>hyp(b[0]-a[0],b[1]-a[1])/U,go=(p,c,d)=>[p[0]+sin(c*RAD)*d*U,p[1]-cos(c*RAD)*d*U];
+/* les lieux : amers, feux, dangers */
+const PL={phare:[285,142],clocher:[141,64],eau:[452,86],tour:[150,277],front:[372,97],rear:[382.3,68.7],dents:[262,201],banc:[350,292],sud:[350,326],epave:[214,334],rose:[506,350],
+ rouge:[357,121],verte:[381,123],mouil:[204,118]};
+const MAIN=[[-70,-70],[670,-70],[670,268],[632,262],[596,252],[560,238],[532,216],[513,188],[499,161],[479,137],[454,119],[429,112],[405,116],[389,105],[372,93],[353,97],[335,112],[317,128],[301,142],[287,147],[273,137],[259,119],[240,105],[218,99],[196,105],[172,96],[150,82],[128,84],[108,98],[84,108],[58,104],[30,96],[-70,88]];
+const ISLE=[[112,281],[124,267],[146,262],[170,268],[188,280],[184,296],[164,304],[140,302],[120,296]];
+/* courbe fermée lisse passant par les points (Catmull-Rom), échantillonnée */
+function spline(p,n=5){const m=p.length,o=[];for(let i=0;i<m;i++){const a=p[(i+m-1)%m],b=p[i],c=p[(i+1)%m],d=p[(i+2)%m];
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([.5*(2*b[0]+(c[0]-a[0])*t+(2*a[0]-5*b[0]+4*c[0]-d[0])*t2+(3*b[0]-a[0]-3*c[0]+d[0])*t3),.5*(2*b[1]+(c[1]-a[1])*t+(2*a[1]-5*b[1]+4*c[1]-d[1])*t2+(3*b[1]-a[1]-3*c[1]+d[1])*t3)])}}return o}
+let GEOM=null;
+function geom(){
+  if(GEOM)return GEOM;
+  const polys=[spline(MAIN,4),spline(ISLE,5)];
+  /* distance signée à la terre (uc) : négative à terre */
+  const dland=(x,y)=>{let d=1e9,ins=false;for(const P of polys)for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j],ex=b[0]-a[0],ey=b[1]-a[1],t=clamp(((x-a[0])*ex+(y-a[1])*ey)/(ex*ex+ey*ey||1));
+    d=min(d,hyp(x-a[0]-ex*t,y-a[1]-ey*t));if(a[1]>y!==b[1]>y&&x<ex*(y-a[1])/ey+a[0])ins=!ins}return ins?-d:d};
+  /* la profondeur (m sous le zéro des cartes) : le fond descend en s'éloignant de la côte ; un banc, un plateau de roches */
+  const bump=(x,y,cx,cy,rx,ry)=>Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
+  const depth=(x,y)=>{const dc=dland(x,y);if(dc<=0)return-2+dc*.3;let h=-1.5+9*Math.pow(dc/U,1.1);
+    h*=1-.93*bump(x,y,PL.banc[0],PL.banc[1],42,25);h*=1-.99*bump(x,y,PL.dents[0],PL.dents[1],14,12);
+    return h+min(1,max(0,h)/10)*2.2*sin(x/47+1)*cos(y/39+.5)};
+  /* isobathes par carrés glissants sur une grille de 6 uc ; hors du cadre tout est « profond », ce qui ferme les contours */
+  const ST=6,nx=Math.round(CW/ST)+3,ny=Math.round(CH/ST)+3,G=new Float32Array(nx*ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i-1)*ST,y=(j-1)*ST;G[j*nx+i]=x<0||y<0||x>CW||y>CH?999:depth(x,y)}
+  const rings=L=>{const seg=new Map(),pt=new Map(),add=(a,b)=>{(seg.get(a)||seg.set(a,[]).get(a)).push(b);(seg.get(b)||seg.set(b,[]).get(b)).push(a)};
+    const E=(i,j,v)=>{const k=2*(j*nx+i)+v;if(!pt.has(k)){const a=G[j*nx+i],b=v?G[(j+1)*nx+i]:G[j*nx+i+1],t=clamp((L-a)/(b-a||1));pt.set(k,v?[(i-1)*ST,(j-1+t)*ST]:[(i-1+t)*ST,(j-1)*ST])}return k};
+    for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const c=(G[j*nx+i]<L?1:0)|(G[j*nx+i+1]<L?2:0)|(G[(j+1)*nx+i+1]<L?4:0)|(G[(j+1)*nx+i]<L?8:0);if(!c||c===15)continue;
+      const T=()=>E(i,j,0),R=()=>E(i+1,j,1),B=()=>E(i,j+1,0),Lf=()=>E(i,j,1);
+      ({1:()=>add(Lf(),T()),2:()=>add(T(),R()),3:()=>add(Lf(),R()),4:()=>add(R(),B()),5:()=>{add(Lf(),T());add(R(),B())},6:()=>add(T(),B()),7:()=>add(Lf(),B()),8:()=>add(B(),Lf()),9:()=>add(T(),B()),10:()=>{add(T(),R());add(B(),Lf())},11:()=>add(R(),B()),12:()=>add(Lf(),R()),13:()=>add(T(),R()),14:()=>add(Lf(),T())})[c]()}
+    const out=[],seen=new Set();
+    for(const k0 of seg.keys()){if(seen.has(k0))continue;const r=[];let k=k0,pv=-1;
+      while(k!=null&&!seen.has(k)){seen.add(k);r.push(pt.get(k));const nb=seg.get(k),nk=nb.find(q=>q!==pv&&!seen.has(q));pv=k;k=nk}
+      if(r.length>5)out.push(r)}
+    return out};
+  /* courbe fermée douce : arcs entre les milieux */
+  const smooth=r=>{const n=r.length,m=i=>[(r[i%n][0]+r[(i+1)%n][0])/2,(r[i%n][1]+r[(i+1)%n][1])/2];let d='M'+m(0).map(r1).join(' ');
+    for(let i=1;i<=n;i++){const q=r[i%n],e=m(i);d+='Q'+r1(q[0])+' '+r1(q[1])+' '+r1(e[0])+' '+r1(e[1])}return d+'Z'};
+  const iso={};for(const L of[0,5,10,20,50])iso[L]=rings(L);
+  return GEOM={polys,dland,depth,iso,smooth}
+}
+/* profondeur écrite comme sur une carte : mètres, décimètres en petit pour les petits fonds */
+const sndTx=d=>d<21?Math.floor(d+.05)+(Math.round((d-Math.floor(d+.05))*10)>0?`<tspan dy="2.2">${Math.round((d-Math.floor(d+.05))*10)}</tspan>`:''):String(Math.round(d));
+/* --- signes de carte (INT 1), redessinés --- */
+const star=(x,y,r=4.2)=>`<path class="nc-k" d="M${[...Array(10)].map((_,i)=>{const a=i*PI/5-PI/2,k=i%2?r*.42:r;return r1(x+cos(a)*k)+' '+r1(y+sin(a)*k)}).join('L')}Z"/>`;
+const flare=(x,y,rot,l=17)=>`<path class="nc-flare" transform="translate(${x} ${y}) rotate(${rot})" d="M3.5 0L${l-4} -3.4A3.6 3.6 0 1 1 ${l-4} 3.4Z"/>`;
+const light=(x,y,rot,r)=>flare(x,y,rot)+star(x,y,r);
+const posc=(x,y,r=2.6)=>`<circle class="nc-ksf" cx="${x}" cy="${y}" r="${r}"/><circle class="nc-k" cx="${x}" cy="${y}" r=".8"/>`;
+const church=(x,y)=>`<path class="nc-k" d="M${x-1.1} ${y-5.6}h2.2l-.5 3.4l3.4 -.5v2.2l-3.4 -.5l.5 5.6h-2.2l.5 -5.6l-3.4 .5v-2.2l3.4 .5Z"/>`;
+const wtower=(x,y)=>posc(x,y)+`<path class="nc-ks" d="M${x-2.2} ${y-3}l1 -5.5M${x+2.2} ${y-3}l-1 -5.5"/><path class="nc-k" d="M${x-3.6} ${y-12.5}h7.2l-1.2 4.2h-4.8Z"/>`;
+const tower=(x,y)=>`<path class="nc-k" d="M${x-2.4} ${y}l.9 -8.5h3l.9 8.5Z"/><path class="nc-ks" d="M${x-4} ${y}h8"/>`;
+const rockAwash=(x,y)=>`<path class="nc-ks" d="M${x-3.2} ${y}h6.4M${x} ${y-3.2}v6.4"/>${[[-2.1,-2.1],[2.1,-2.1],[-2.1,2.1],[2.1,2.1]].map(([a,b])=>`<circle class="nc-k" cx="${x+a}" cy="${y+b}" r=".55"/>`).join('')}`;
+const rockDry=(x,y)=>`<path class="nc-ks" d="M${x-3.2} ${y}h6.4M${x-1.6} ${y-2.8}l3.2 5.6M${x+1.6} ${y-2.8}l-3.2 5.6"/>`;
+const rockUw=(x,y)=>`<path class="nc-ks" d="M${x-3} ${y}h6M${x} ${y-3}v6"/>`;
+const danger=(x,y,rx,ry)=>`<ellipse class="nc-dlf" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse class="nc-dl" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const wreck=(x,y)=>danger(x,y,8.5,5)+`<path class="nc-ks" d="M${x-5.5} ${y}h11M${x-3} ${y-2}v4M${x} ${y-3}v6M${x+3} ${y-2}v4"/>`;
+/* bouées : forme penchée posée sur son petit cercle de position ; les couleurs sont écrites en lettres, comme sur la carte */
+const buoy=(x,y,sh,top='')=>`<g transform="translate(${x} ${y}) rotate(14)"><circle class="nc-ksf" r="1.2"/><path class="nc-ksf" d="${sh==='can'?'M-3.2 -1.2v-6.4h6.4v6.4Z':sh==='cone'?'M-3.4 -1.2Q-3 -8 0 -9.6Q3 -8 3.4 -1.2Z':'M-2.4 -1.2l1 -9h2.8l1 9Z'}"/>${top}</g>`;
+const anchor=(x,y)=>`<g transform="translate(${x} ${y})"><path class="nc-ms" style="stroke-width:1" d="M0 -5.5V5M-2.6 -3.2h5.2M-4.6 1.6Q-4 5 0 5Q4 5 4.6 1.6"/><circle class="nc-ms" cy="-6.6" r="1.1"/></g>`;
+/* la rose : couronne extérieure vraie, couronne intérieure magnétique, déclinaison et variation annuelle */
+function rose(x,y,R=46){
+  let t1='',t2='',tx='',m1='';
+  for(let a=0;a<360;a+=5){const s=sin(a*RAD),c=-cos(a*RAD),l=a%30?(a%10?2.2:4):5.5;const seg=`M${r1(x+s*R)} ${r1(y+c*R)}L${r1(x+s*(R-l))} ${r1(y+c*(R-l))}`;if(a%10)t2+=seg;else t1+=seg;
+    if(a%30===0)tx+=`<text class="nc-mt" x="${r1(x+s*(R+5.5))}" y="${r1(y+c*(R+5.5)+2.1)}">${a}</text>`}
+  const Ri=R-15;for(let a=0;a<360;a+=10){const s=sin((a+VAR)*RAD),c=-cos((a+VAR)*RAD),l=a%30?2:4;m1+=`M${r1(x+s*Ri)} ${r1(y+c*Ri)}L${r1(x+s*(Ri-l))} ${r1(y+c*(Ri-l))}`}
+  const ms=sin(VAR*RAD),mc=-cos(VAR*RAD);
+  return`<g class="nc-rose"><circle class="nc-ms2" cx="${x}" cy="${y}" r="${R}"/><circle class="nc-ms2" cx="${x}" cy="${y}" r="${Ri}"/><path class="nc-ms" d="${t1}"/><path class="nc-ms2" d="${t2}"/><path class="nc-ms2" d="${m1}"/>${tx}`
+   +`<path class="nc-m" d="M${x} ${y-R-1}l-2.6 6.5h5.2Z"/><path class="nc-ms2" d="M${x} ${y-R+5.5}V${y+R-5.5}M${x-R+5.5} ${y}H${x+R-5.5}"/>`
+   +`<path class="nc-ms" d="M${r1(x-ms*(Ri-6))} ${r1(y-mc*(Ri-6))}L${r1(x+ms*(Ri+9))} ${r1(y+mc*(Ri+9))}l${r1(-ms*6-mc*2.4)} ${r1(-mc*6+ms*2.4)}"/>`
+   +`<text class="nc-mt" x="${x+1}" y="${y-7}">3°10′W 2026</text><text class="nc-mt" x="${x+1}" y="${y+12}">(8′E)</text></g>`}
+/* la carte entière, dessinée une fois (par langue) et réutilisée par toutes les fiches */
+const TXC={title:['CARTE FICTIVE','FICTIEVE KAART','FICTIONAL CHART','FIKTIVE KARTE','CARTA FICTICIA'],bay:['Baie des Courlis','Wulpenbaai','Curlew Bay','Brachvogelbucht','Bahía de los Zarapitos'],
+ scale:['Échelle 1 : 50 000','Schaal 1 : 50 000','Scale 1 : 50 000','Maßstab 1 : 50 000','Escala 1 : 50 000'],snd:['Sondes en mètres','Diepten in meters','Depths in metres','Tiefen in Metern','Sondas en metros'],
+ no:['Exercice : ne pas naviguer avec','Oefening: niet mee navigeren','Exercise: not for navigation','Übung: nicht zur Navigation','Ejercicio: no usar para navegar'],
+ sea:['BAIE DES COURLIS','WULPENBAAI','CURLEW BAY','BRACHVOGELBUCHT','BAHÍA DE LOS ZARAPITOS'],pte:['Pte du Guet','Pt. Guet','Guet Pt','Guet-Huk','Pta. del Guet'],port:['Port-Elme','Port-Elme','Port-Elme','Port-Elme','Port-Elme'],
+ ile:['Île aux Courlis','Wulpeneiland','Curlew Island','Brachvogelinsel','Isla de los Zarapitos'],anse:['Anse du Loch','Lochbaai','Loch Cove','Lochbucht','Cala del Loch'],banc:['Banc du Milieu','Middelbank','Middle Bank','Mittelbank','Banco de Enmedio'],dents:['Les Dents','De Tanden','The Teeth','Die Zähne','Los Dientes'],
+ cl:['Clocher','Kerktoren','Spire','Kirchturm','Campanario'],eau:['Chât. d’eau','Watertoren','Water Tr','Wasserturm','Depósito'],tr:['Tourelle','Baken','Bn Tr','Bake','Torre']};
+function chartSvg(){
+  const G=geom(),R=rnd(2027);let b='';
+  b+=`<clipPath id="ncClip"><rect width="${CW}" height="${CH}"/></clipPath><clipPath id="ncClip2"><rect x="1.2" y="1.2" width="${CW-2.4}" height="${CH-2.4}"/></clipPath><g clip-path="url(#ncClip)">`;
+  /* teintes : petits fonds bleus, estran vert, terre chamois */
+  b+=`<path class="nc-s2" fill-rule="evenodd" d="${G.iso[10].map(G.smooth).join('')}"/><path class="nc-s1" fill-rule="evenodd" d="${G.iso[5].map(G.smooth).join('')}"/><path class="nc-dry" fill-rule="evenodd" d="${G.iso[0].map(G.smooth).join('')}"/>`;
+  b+=`<g clip-path="url(#ncClip2)"><path class="nc-lw" d="${G.iso[0].map(G.smooth).join('')}"/>${[5,10,20,50].map(L=>`<path class="nc-iso" d="${G.iso[L].map(G.smooth).join('')}"/>`).join('')}</g>`;
+  b+=danger(PL.dents[0],PL.dents[1],15,12);
+  b+=G.polys.map(P=>`<path class="nc-land" d="M${P.map(p=>r1(p[0])+' '+r1(p[1])).join('L')}Z"/>`).join('');
+  /* relief et bâti */
+  b+=`<path class="nc-hill" d="M96 44q22 -16 46 -4q12 12 -6 22q-26 8 -40 -18ZM108 46q14 -8 26 0q4 8 -8 10q-12 2 -18 -10ZM480 44q30 -14 62 2q22 22 6 48q-34 22 -62 -4q-20 -24 -6 -46ZM498 58q18 -8 34 2q10 14 0 26q-18 10 -32 -2q-10 -14 -2 -26ZM136 276q10 -8 24 -2q6 8 -4 14q-16 4 -20 -12Z"/>`;
+  b+=`<text class="nc-lbs" x="120" y="50">·64</text><text class="nc-lbs" x="512" y="74">·87</text><text class="nc-lbs" x="162" y="290">·21</text>`;
+  b+=[[364,80,9,6],[376,82,7,5],[360,89,6,4],[386,90,6,5],[370,72,8,5],[392,80,5,4]].map(([x,y,w,h])=>`<rect class="nc-town" x="${x}" y="${y}" width="${w}" height="${h}" transform="rotate(-18 ${x} ${y})"/>`).join('');
+  /* jetées du port */
+  b+=`<path class="nc-ks" style="stroke-width:1.4" d="M360 101l8 13M385 108l-6 11"/>`;
+  /* quadrillage : méridiens et parallèles toutes les 5 minutes */
+  let gr='';for(let m=0;m<=30;m+=5){const x=r1(m*KX);gr+=`M${x} 0V${CH}`}for(const y of[150,300])gr+=`M0 ${y}H${CW}`;
+  b+=`<path class="nc-grat" d="${gr}"/>`;
+  /* sondes : la profondeur du fond fictif, lue aux nœuds d'une grille bousculée */
+  const keep=[[PL.rose[0],PL.rose[1],60],[72,372,62],[PL.phare[0],PL.phare[1]+20,26],[PL.dents[0],PL.dents[1],22],[PL.epave[0],PL.epave[1],15],[PL.sud[0],PL.sud[1],18],[300,236,34],[PL.banc[0],PL.banc[1]-22,24],[60,236,44],[PL.mouil[0],PL.mouil[1],13],[366,150,20],[250,300,22],[430,300,16],[232,160,14]];
+  for(let gy=20;gy<CH;gy+=38)for(let gx=22;gx<CW;gx+=43){const x=r1(gx+R()*22-11),y=r1(gy+R()*18-9),d=G.depth(x,y);
+    if(d<.6||x<8||x>CW-8||y<9||y>CH-5||keep.some(k=>hyp(x-k[0],y-k[1])<k[2])||G.dland(x,y)<9)continue;b+=`<text class="nc-snd" x="${x}" y="${y}">${sndTx(d)}</text>`}
+  b+=`<text class="nc-snd" x="${PL.banc[0]}" y="${PL.banc[1]+3}">${sndTx(G.depth(PL.banc[0],PL.banc[1]))}</text><text class="nc-snd" x="${PL.banc[0]-24}" y="${PL.banc[1]+6}">${sndTx(G.depth(PL.banc[0]-24,PL.banc[1]+3))}</text>`;
+  /* étiquettes des isobathes */
+  for(const[L,ax,ay]of[[5,118,128],[10,206,160],[20,96,178],[50,236,366]]){let best=null,bd=1e9;for(const r of G.iso[L])for(const p of r){const d=hyp(p[0]-ax,p[1]-ay);if(d<bd){bd=d;best=p}}
+    if(best)b+=`<text class="nc-isot" x="${r1(best[0])}" y="${r1(best[1]+2.3)}">${L}</text>`}
+  /* nature du fond */
+  b+=[['S',300,340],['M',232,160],['R',250,224],['S.Sh',430,300],['M',60,196],['G',458,236],['S',250,300]].map(([t,x,y])=>`<text class="nc-nat" x="${x}" y="${y}">${t}</text>`).join('');
+  /* dangers */
+  b+=rockAwash(PL.dents[0],PL.dents[1])+rockDry(PL.dents[0]+7,PL.dents[1]-4)+rockUw(PL.dents[0]-6,PL.dents[1]+5)+`<text class="nc-lbs" x="${PL.dents[0]+12}" y="${PL.dents[1]-6}" style="text-decoration:underline">(1₄)</text>`;
+  b+=rockUw(196,268)+rockDry(104,292)+rockUw(521,232)+wreck(PL.epave[0],PL.epave[1])+`<text class="nc-lbi" x="${PL.epave[0]+11}" y="${PL.epave[1]+3}">Wk</text>`;
+  /* alignement d'entrée : deux feux, route à suivre en trait plein */
+  const A=PL.front,B2=PL.rear,ux=(A[0]-B2[0])/hyp(A[0]-B2[0],A[1]-B2[1]),uy=(A[1]-B2[1])/hyp(A[0]-B2[0],A[1]-B2[1]);
+  b+=`<path class="nc-ldg2" d="M${B2[0]} ${B2[1]}L${r1(A[0]+ux*26)} ${r1(A[1]+uy*26)}"/><path class="nc-ldg" d="M${r1(A[0]+ux*26)} ${r1(A[1]+uy*26)}L${r1(A[0]+ux*150)} ${r1(A[1]+uy*150)}"/>`
+   +`<text class="nc-lbs" transform="translate(${r1(A[0]+ux*104-5)} ${r1(A[1]+uy*104)}) rotate(${r1(Math.atan2(uy,ux)/RAD-180)})" text-anchor="middle" dy="-2.5">020°</text>`;
+  b+=light(A[0],A[1],100,3)+light(B2[0],B2[1],60,3)+`<text class="nc-lt" style="font-size:6.5px" x="${B2[0]+17}" y="${B2[1]-6}">Oc.R.6s</text><text class="nc-lt" style="font-size:6.5px" x="${A[0]+19}" y="${A[1]+6}">Iso.R.4s</text>`;
+  /* bouées */
+  b+=buoy(PL.sud[0],PL.sud[1],'pillar',`<path class="nc-k" d="M-2.6 -15.4h5.2l-2.6 3.4ZM-2.6 -19.6h5.2l-2.6 3.4Z"/><path class="nc-ks" d="M0 -10.2v-2"/>`)+`<text class="nc-lbs" x="${PL.sud[0]+7}" y="${PL.sud[1]-7}">YB</text><text class="nc-lt" style="font-size:6.5px" x="${PL.sud[0]+7}" y="${PL.sud[1]+1}">Q(6)+LFl.15s</text>`;
+  b+=buoy(PL.rouge[0],PL.rouge[1],'can')+`<text class="nc-lbs" x="${PL.rouge[0]-9}" y="${PL.rouge[1]+1}">R</text>`+buoy(PL.verte[0],PL.verte[1],'cone')+`<text class="nc-lbs" x="${PL.verte[0]+6}" y="${PL.verte[1]+1}">G</text>`;
+  /* amers et feu principal */
+  b+=church(PL.clocher[0],PL.clocher[1])+`<text class="nc-lb" x="${PL.clocher[0]+7}" y="${PL.clocher[1]+2}">${esc(X(TXC.cl))}</text>`;
+  b+=wtower(PL.eau[0],PL.eau[1])+`<text class="nc-lb" x="${PL.eau[0]+8}" y="${PL.eau[1]-3}">${esc(X(TXC.eau))}</text>`;
+  b+=tower(PL.tour[0],PL.tour[1])+`<text class="nc-lb" x="${PL.tour[0]-4}" y="${PL.tour[1]-11}" text-anchor="middle">${esc(X(TXC.tr))}</text>`;
+  b+=light(PL.phare[0],PL.phare[1],128)+`<text class="nc-lt" x="${PL.phare[0]-66}" y="${PL.phare[1]+25}">Fl(3) 15s 20m 12M</text>`;
+  b+=anchor(PL.mouil[0],PL.mouil[1]);
+  /* noms */
+  b+=`<text class="nc-sea" x="120" y="226" transform="rotate(-8 120 226)">${esc(X(TXC.sea))}</text>`;
+  b+=`<text class="nc-geo" x="296" y="126" text-anchor="end" transform="rotate(-38 296 126)">${esc(X(TXC.pte))}</text><text class="nc-geo" x="398" y="74">${esc(X(TXC.port))}</text>`
+   +`<text class="nc-lbi" x="150" y="316" text-anchor="middle">${esc(X(TXC.ile))}</text><text class="nc-lbi" x="206" y="134" text-anchor="middle">${esc(X(TXC.anse))}</text>`
+   +`<text class="nc-lbi" x="${PL.banc[0]}" y="${PL.banc[1]-17}" text-anchor="middle">${esc(X(TXC.banc))}</text><text class="nc-lbi" x="${PL.dents[0]+17}" y="${PL.dents[1]+8}">${esc(X(TXC.dents))}</text>`;
+  b+=rose(PL.rose[0],PL.rose[1]);
+  /* cartouche */
+  b+=`<rect class="nc-cart" x="14" y="342" width="118" height="62"/><text class="nc-ct1" x="73" y="356">${esc(X(TXC.title))}</text><text class="nc-ct2" x="73" y="368">${esc(X(TXC.bay))}</text><text class="nc-ct3" x="73" y="379">${esc(X(TXC.scale))} (47°28′N)</text><text class="nc-ct3" x="73" y="388">${esc(X(TXC.snd))}</text><text class="nc-ct3" x="73" y="397">${esc(X(TXC.no))}</text>`;
+  b+='</g>';
+  /* cadre gradué : l'échelle des latitudes (à gauche et à droite) sert de règle des distances */
+  let bars='',tk='',tk2='',lb='';
+  for(let m=0;m<14;m++){const y=m*U;if(m%2===0)bars+=`<rect class="nc-bar" x="-6" y="${y}" width="3" height="${U}"/><rect class="nc-bar" x="${CW+3}" y="${y}" width="3" height="${U}"/>`;
+    for(let k=0;k<10;k++){const yy=r1(y+k*3),l=k?(k===5?4:2.4):6;const s=`M${-l} ${yy}H0M${CW} ${yy}h${l}`;if(k)tk+=s;else tk2+=s}
+    const lm=35-m;if(lm%5===0||m===0)lb+=`<text class="nc-bt" x="-11" y="${y+2.5}" text-anchor="end">${lm%5===0?'47°'+lm+'′':''}</text>`;else if(lm%1===0)lb+=`<text class="nc-bt" style="font-weight:400;font-size:6px" x="-11" y="${y+2.2}" text-anchor="end">${lm}′</text>`}
+  for(let m=0;m<=29;m++){const x=m*KX;if(m%2===0)bars+=`<rect class="nc-bar" x="${r1(x)}" y="-6" width="${r1(KX)}" height="3"/><rect class="nc-bar" x="${r1(x)}" y="${CH+3}" width="${r1(min(KX,CW-x))}" height="3"/>`;
+    for(let k=0;k<5;k++){const xx=r1(x+k*KX/5),l=k?2.4:6;if(xx>CW)break;const s=`M${xx} ${-l}V0M${xx} ${CH}v${l}`;if(k)tk+=s;else tk2+=s}
+    if(m%5===0)lb+=`<text class="nc-bt" x="${r1(x)}" y="-11" text-anchor="middle">9°${String(30-m).padStart(2,'0')}′W</text><text class="nc-bt" x="${r1(x)}" y="${CH+16}" text-anchor="middle">9°${String(30-m).padStart(2,'0')}′W</text>`}
+  b+=`<rect class="nc-neat" width="${CW}" height="${CH}"/><rect class="nc-neat2" x="-6" y="-6" width="${CW+12}" height="${CH+12}"/>${bars}<path class="nc-tick" d="${tk}"/><path class="nc-tick2" d="${tk2}"/>${lb}`;
+  return b}
+/* la règle Cras : plaque transparente, deux demi-rapporteurs tête-bêche (centres sur les deux grands bords), flèche du sens de la route.
+   Repère local : u le long de la flèche, v vers la droite de la flèche. Graduation = angle du rayon avec la flèche, compté dans le sens inverse des aiguilles. */
+const CR={L:150,W:25,R:43,c:[[-62,25],[62,-25]]};
+function crasSvg(){
+  let b=`<rect class="nc-gl" x="${-CR.L}" y="${-CR.W}" width="${2*CR.L}" height="${2*CR.W}" rx="2.5"/><path class="nc-gls" d="M-96 -25L-58 -25L-112 25L-150 25ZM20 -25L34 -25L-20 25L-34 25Z"/>`;
+  CR.c.forEach(([cx,cy],k)=>{const up=k===0,cl=k?'2':'1';let t='',tx='';
+    for(let a=0;a<=180;a+=5){const g=(up?a:a+180)*RAD,ux=cos(g),uy=-sin(g),l=a%10?2.4:4.4;t+=`M${r1(cx+ux*CR.R)} ${r1(cy+uy*CR.R)}L${r1(cx+ux*(CR.R-l))} ${r1(cy+uy*(CR.R-l))}`;
+      if(a%30===0&&a>0&&a<180){const v=up?a:a+180;tx+=`<text class="nc-prt${cl}" x="${r1(cx+ux*(CR.R-9))}" y="${r1(cy+uy*(CR.R-9)+1.8)}">${v}</text><text class="nc-prt${cl}" style="opacity:.6;font-size:4.2px" x="${r1(cx+ux*(CR.R-16))}" y="${r1(cy+uy*(CR.R-16)+1.5)}">${(v+180)%360}</text>`}}
+    b+=`<path class="nc-pr${cl}" d="M${cx-CR.R} ${cy}A${CR.R} ${CR.R} 0 0 ${up?1:0} ${cx+CR.R} ${cy}"/><path class="nc-pr${cl}" d="${t}"/>${tx}<circle class="nc-prc" cx="${cx}" cy="${cy+(up?-1.6:1.6)}" r="1.8"/>`});
+  b+=`<path class="nc-pr1" style="stroke-width:.9" d="M-146 0H-112M112 0H146"/><path class="nc-prf" d="M146 0l-9 -3.6v7.2ZM-112 0l-9 -3.6v7.2Z"/><path class="nc-gl2" d="M${-CR.L+2} ${-CR.W+1.2}H${CR.L-2}"/><path class="nc-gl2" style="opacity:.4" d="M${-CR.L+1.2} ${-CR.W+2}V${CR.W-2}"/>`;
+  return b}
+/* bois de la table : veinage tiré une fois */
+function tableSvg(){
+  const R=rnd(91);let g='',g2='';
+  for(let i=0;i<46;i++){const y=R()*260-10,x=R()*120-60,l=140+R()*260,w=(R()-.5)*9;const d=`M${r1(x)} ${r1(y)}q${r1(l*.25)} ${r1(w)} ${r1(l*.5)} ${r1(w*.4)}t${r1(l*.5)} ${r1(-w*.3)}`;if(i%5)g+=d;else g2+=d}
+  return`<rect width="320" height="260" fill="url(#ncg-wood)"/><path class="nc-grain2" d="${g2}"/><path class="nc-grain" d="${g}"/>`}
+let DEFL=null;
+function defs(){
+  if(DEFL===I18N.lang&&document.getElementById('ncDefs'))return;DEFL=I18N.lang;
+  let h=document.getElementById('ncDefs');if(!h){h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.id='ncDefs';h.setAttribute('class','rvi nc');h.setAttribute('width','0');h.setAttribute('height','0');h.setAttribute('aria-hidden','true');h.style.cssText='position:absolute;overflow:hidden';document.body.appendChild(h)}
+  h.innerHTML=`<defs><linearGradient id="ncg-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="ncs-w1"/><stop offset=".55" class="ncs-w2"/><stop offset="1" class="ncs-w3"/></linearGradient>`
+   +`<radialGradient id="ncg-lamp" cx=".3" cy=".18" r=".95"><stop offset="0" class="ncs-l0"/><stop offset=".55" class="ncs-l1"/><stop offset="1" class="ncs-l2"/></radialGradient>`
+   +`<radialGradient id="ncg-vig" cx=".4" cy=".38" r=".8"><stop offset="0" class="ncs-v0"/><stop offset=".55" class="ncs-v0"/><stop offset="1" class="ncs-v1"/></radialGradient>`
+   +`<g id="ncTable" class="nc">${tableSvg()}</g><g id="ncChart" class="nc-c">${chartSvg()}</g><g id="ncCras" class="nc">${crasSvg()}</g></defs>`}
+
+/* ================= la scène : table, feuille, lumière ================= */
+const KY=.7,KZ=.72,IS=.74,SHX=.42,SHY=.52;
+/* vue : le point (cx, cy) de la carte au centre, s px par uc, carte tournée de rot degrés sur la table */
+function view(cx,cy,s,rot=0,H=200,oy=.5){const t=rot*RAD,a=s*cos(t),b=s*KY*sin(t),c=-s*sin(t),d=s*KY*cos(t),e=160-(a*cx+c*cy),f=H*oy-(b*cx+d*cy);
+  return{cx,cy,s,rot,H,oy,a,b,c,d,e,f,P:(p,z=0)=>[a*p[0]+c*p[1]+e,b*p[0]+d*p[1]+f-z*s*KZ],m:`matrix(${[a,b,c,d,e,f].map(v=>+v.toFixed(4)).join(' ')})`}}
+const vmix=(A,B,t)=>t<=0?A:t>=1?B:view(lerp(A.cx,B.cx,t),lerp(A.cy,B.cy,t),A.s*Math.pow(B.s/A.s,t),lerp(A.rot,B.rot,t),A.H,lerp(A.oy,B.oy,t));
+const pts=a=>a.map(p=>r1(p[0])+' '+r1(p[1])).join('L'),poly=(a,cls)=>`<path class="${cls}" d="M${pts(a)}Z"/>`;
+const shp=(p,z)=>[p[0]+z*SHX,p[1]+z*SHY];
+/* la feuille posée sur la table : ombres portées, épaisseur du papier, rebord de la table quand on le voit */
+function sheet(V){const c=[[-26,-26],[626,-26],[626,446],[-26,446]].map(p=>V.P(p)),off=(dx,dy)=>c.map(p=>[p[0]+dx,p[1]+dy]),top=min(...c.map(p=>p[1]));
+  return(top>13?`<path class="nc-cast" d="M0 0H320V15H0Z"/><path class="nc-rail" d="M0 0H320V11H0Z"/><path class="nc-railt" d="M0 0H320V6.5H0Z"/><path class="nc-railh" d="M0 6.5H320"/>`:'')+poly(off(6,8),'nc-cast2')+poly(off(3,4),'nc-cast')+poly(off(0,1.5),'nc-edge')}
+/* une scène : table, feuille (sauf L.raw : dessin libre posé sur la table), lumière de la lampe, instruments, repères nets */
+function scene(id,V,L={}){
+  defs();
+  return`<svg class="pbs rvi nc" viewBox="0 0 320 ${V.H}" aria-hidden="true" data-nc="${id}"><use href="#ncTable"/>`
+   +(L.raw!=null?`<g class="nc-raw">${L.raw}</g>`:`<g class="nc-sh">${sheet(V)}</g><g transform="${V.m}" class="nc-c nc-cg"><rect class="nc-sheet" x="-26" y="-26" width="652" height="472"/><use href="#ncChart"/><path class="nc-fold" d="M300 -26V446M-26 210H626"/><path class="nc-foldh" d="M301.3 -26V446M-26 211.3H626"/><g class="nc-ink">${L.ink||''}</g></g>`)
+   +`<rect width="320" height="${V.H}" fill="url(#ncg-lamp)" style="pointer-events:none"/><g class="nc-ins">${L.ins||''}</g><rect width="320" height="${V.H}" fill="url(#ncg-vig)" style="pointer-events:none"/><g class="nc-hud">${L.hud||''}</g></svg>`}
+
+/* ================= les instruments, en volume ================= */
+/* bande entre deux points de l'écran, de largeur variable ; o0..o1 : part de la largeur (de -0,5 à 0,5) */
+function band(A,B,wa,wb,o0=-.5,o1=.5){const dx=B[0]-A[0],dy=B[1]-A[1],l=hyp(dx,dy)||1,nx=-dy/l,ny=dx/l;
+  return[[A[0]+nx*wa*o0,A[1]+ny*wa*o0],[B[0]+nx*wb*o0,B[1]+ny*wb*o0],[B[0]+nx*wb*o1,B[1]+ny*wb*o1],[A[0]+nx*wa*o1,A[1]+ny*wa*o1]]}
+/* le côté éclairé d'une tige : celui dont la normale regarde la lampe (en haut à gauche) */
+const lit=(A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1];return dy*.55+dx*.83>0?1:-1};
+/* tige ronde : trois bandes (clair, moyen, sombre) */
+function rod(A,B,wa,wb,cl){const s=lit(A,B);return poly(band(A,B,wa,wb),'nc-'+cl+'2')+poly(band(A,B,wa,wb,s*-.5,s*.12),'nc-'+cl+'1')+poly(band(A,B,wa,wb,s*-.38,s*-.12),'nc-'+cl+'0')+poly(band(A,B,wa,wb),'nc-ol')}
+/* le crayon : pointe posée en p, penché vers az (degrés, sur la carte) */
+function pencil(V,p,az=118,el=52){
+  const k=IS*V.s,u=[sin(az*RAD)*cos(el*RAD),-cos(az*RAD)*cos(el*RAD),sin(el*RAD)],at=t=>V.P([p[0]+u[0]*t*IS,p[1]+u[1]*t*IS],u[2]*t*IS),L=150,w=5.6*k;
+  const sA=V.P(p),sB=V.P(shp([p[0]+u[0]*L*IS,p[1]+u[1]*L*IS],u[2]*L*IS)),s=lit(at(0),at(L));
+  const body=(a,b)=>poly(band(at(a),at(b),w,w),'nc-p2')+poly(band(at(a),at(b),w,w,s*-.5,s*.17),'nc-p1')+poly(band(at(a),at(b),w,w,s*-.5,s*-.17),'nc-p0');
+  return poly(band(sA,sB,w*.3,w*1.1),'nc-cast')+poly(band(at(4),at(17),w*.24,w),'nc-pw')+poly(band(at(0),at(4.6),.3,w*.26),'nc-pg')+body(16.6,L-17)
+   +rod(at(L-17),at(L-8.5),w*1.04,w*1.04,'t')+poly(band(at(L-8.5),at(L),w,w*.94),'nc-pr')+poly(band(at(0),at(L),.3,w),'nc-ol')}
+/* le compas à pointes sèches, une pointe sur chaque point */
+function dividers(V,p1,p2,lean=.2){
+  const k=IS*V.s,L=124*IS,h=min(hyp(p2[0]-p1[0],p2[1]-p1[1])/2,L*.97),z=Math.sqrt(L*L-h*h),m=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];
+  const dx=p2[0]-p1[0],dy=p2[1]-p1[1],l=hyp(dx,dy)||1,hm=[m[0]+dy/l*z*lean*(dy<0?1:-1)*0+z*lean*.6,m[1]+z*lean*.5],Hs=V.P(hm,z),S=V.P(shp(hm,z)),top=V.P(hm,z+19*IS),top2=V.P(hm,z+31*IS);
+  let b='';for(const p of[p1,p2]){const A=V.P(p);b+=poly(band(A,S,.6*k,3.6*k),'nc-cast')}
+  const legs=[p1,p2].map(p=>({A:V.P(p),p})).sort((a,c)=>a.A[1]-c.A[1]);
+  for(const{A}of legs){const mid=mixp(A,Hs,.36);b+=rod(A,mid,.7*k,3*k,'t')+rod(mid,Hs,3.4*k,5.4*k,'b')}
+  return b+rod(Hs,top,3.2*k,3.2*k,'b')+rod(top,top2,5*k,4.4*k,'b')+`<circle class="nc-b2" cx="${r1(Hs[0])}" cy="${r1(Hs[1])}" r="${r1(4.6*k)}"/><circle class="nc-b1" cx="${r1(Hs[0])}" cy="${r1(Hs[1])}" r="${r1(3.7*k)}"/><circle class="nc-b0" cx="${r1(Hs[0]-1.1*k)}" cy="${r1(Hs[1]-1.2*k)}" r="${r1(1.5*k)}"/><circle class="nc-ol" cx="${r1(Hs[0])}" cy="${r1(Hs[1])}" r="${r1(4.6*k)}"/>`}
+/* la règle Cras posée à plat : centre c (uc), flèche orientée au cap ang */
+const CS=.8;
+const cras=(V,c,ang)=>{const tf=`translate(${r1(c[0])} ${r1(c[1])}) rotate(${r1(ang-90)}) scale(${CS})`,box=`<rect x="${-CR.L}" y="${-CR.W}" width="${2*CR.L}" height="${2*CR.W}" rx="2.5"/>`;
+  return`<g transform="translate(${r1(4*V.s)} ${r1(5*V.s)}) ${V.m} ${tf}" class="nc-cast2">${box}</g><g transform="translate(0 ${r1(1.6*V.s)}) ${V.m} ${tf}" class="nc-gl" style="fill-opacity:.5">${box}</g><g transform="${V.m} ${tf}"><use href="#ncCras"/></g>`};
+/* point de la règle (repère local u, v) en unités de carte */
+const crasPt=(c,ang,u,v)=>{const t=(ang-90)*RAD;return[c[0]+(u*cos(t)-v*sin(t))*CS,c[1]+(u*sin(t)+v*cos(t))*CS]};
+/* poser la règle pour tracer la droite passant par A dans la direction zv (flèche vers zv) : un bord sur A, puis on la fait glisser pour amener
+   le centre du rapporteur le plus au sud sur un méridien (ou un parallèle si la route est presque nord-sud). Renvoie la pose et le point de lecture. */
+function crasFor(A,zv,want=110,side=1){
+  const t=zv*RAD,d=[sin(t),-cos(t)],n=[cos(t),sin(t)],base=t0=>[A[0]-d[0]*t0+n[0]*side*CR.W*CS,A[1]-d[1]*t0+n[1]*side*CR.W*CS];
+  const c0=base(0),ck=CR.c.map(q=>crasPt(c0,zv,q[0],q[1])),k=ck[0][1]>=ck[1][1]?0:1,useMer=abs(d[0])>.26;let best=null;
+  if(useMer){for(let m=0;m<=30;m+=5){const xm=m*KX,t0=(ck[k][0]-xm)/d[0];if(!best||abs(t0-want)<abs(best-want))best=t0}}
+  else for(const ym of[0,150,300,420]){const t0=(ck[k][1]-ym)/d[1];if(!best||abs(t0-want)<abs(best-want))best=t0}
+  const c=base(best),C=crasPt(c,zv,CR.c[k][0],CR.c[k][1]);
+  /* le rayon qui traverse le rapporteur : vers le nord (ou l'est) ou à l'opposé */
+  const ray=useMer?[0,-1]:[1,0],inside=(ray[0]*n[0]+ray[1]*n[1])*(k?1:-1)*1>0?1:-1;
+  return{c,ang:zv,k,C,mer:useMer,read:[C[0]+ray[0]*inside*CR.R*CS,C[1]+ray[1]*inside*CR.R*CS],edge:side}}
+/* ---------- repères nets (écran) ---------- */
+let UID=0;
+const tag=(x,y,t,o={})=>{const s=String(t),w=s.length*(o.s?5.3:6.3)+12,xx=clamp(x-w/2,3,317-w);y=clamp(y,15,(o.H||200)-7);return`<rect class="${o.hl?'nc-tagh':'nc-tag'}" x="${r1(xx)}" y="${r1(y-12)}" width="${r1(w)}" height="17" rx="8.5"/><text class="${o.hl?'nc-tagth':'nc-tagt'+(o.s?' s':'')}" x="${r1(xx+w/2)}" y="${r1(y+.6)}">${esc2(s)}</text>`};
+const badge=(P,n)=>(P=[clamp(P[0],10,310),max(10,P[1])],`<circle class="nc-tagh" cx="${r1(P[0])}" cy="${r1(P[1])}" r="8"/><text class="nc-tagth" x="${r1(P[0])}" y="${r1(P[1]+3.9)}">${n}</text>`);
+const ring=(V,p,r=9,o=1)=>{const P=V.P(p);return`<ellipse class="nc-hlr" style="opacity:${r1(o)}" cx="${r1(P[0])}" cy="${r1(P[1])}" rx="${r1(r*V.s)}" ry="${r1(r*V.s*KY)}"/>`};
+/* la loupe de lecture : l'arc gradué sous le méridien, et la valeur lue */
+function loupe(x,y,val,from,o=1){
+  const id='ncl'+(++UID),R=27,cy=y+54,rr=62;let tk='',tx='';
+  for(let a=Math.ceil((val-26)/5)*5;a<=val+26;a+=5){const g=(a-val)*RAD,sx=sin(g),sy=-cos(g),l=a%10?4:7;tk+=`M${r1(x+sx*rr)} ${r1(cy+sy*rr)}L${r1(x+sx*(rr-l))} ${r1(cy+sy*(rr-l))}`;
+    if(a%10===0)tx+=`<text class="nc-lpt" x="${r1(x+sx*(rr-13))}" y="${r1(cy+sy*(rr-13)+2.5)}">${n360(a)}</text>`}
+  return`<g style="opacity:${r1(o)}">${from?`<path class="nc-lead" d="M${r1(from[0])} ${r1(from[1])}L${x} ${y}"/><circle class="nc-hlr" cx="${r1(from[0])}" cy="${r1(from[1])}" r="4"/>`:''}`
+   +`<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${R}"/></clipPath><circle class="nc-cast" cx="${x+2.5}" cy="${y+3.5}" r="${R+2}"/><circle class="nc-loupe" cx="${x}" cy="${y}" r="${R}"/><g clip-path="url(#${id})"><path class="nc-lpk" d="M${x-rr} ${cy}A${rr} ${rr} 0 0 1 ${x+rr} ${cy}"/><path class="nc-lpk" d="${tk}"/>${tx}<path class="nc-lpm" d="M${x} ${y-R}V${y+R}"/></g><circle class="nc-louper" cx="${x}" cy="${y}" r="${R+2.2}"/>`
+   +`<rect class="nc-tagh" x="${x-21}" y="${y+R-7}" width="42" height="18" rx="9"/><text class="nc-tagth" style="font-size:12.5px" x="${x}" y="${y+R+6.3}">${d3(val)}</text></g>`}
+/* ---------- tracés au crayon (dans le repère de la carte) ---------- */
+const pline=(a,b,cls='')=>`<path class="nc-pl ${cls}" vector-effect="non-scaling-stroke" d="M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}"/>`;
+const meet=(a,za,b,zb)=>{const da=[sin(za*RAD),-cos(za*RAD)],db=[sin(zb*RAD),-cos(zb*RAD)],den=da[0]*db[1]-da[1]*db[0];if(abs(den)<1e-9)return null;const t=((b[0]-a[0])*db[1]-(b[1]-a[1])*db[0])/den;return[a[0]+da[0]*t,a[1]+da[1]*t]};
+/*@@NC-PART:2*/
+/* ================= les méthodes animées =================
+   Une méthode : vue, étapes (légende en cinq langues, durée) et un dessin fonction de l'avancement s (0 à n ; la partie entière = étapes finies). */
+const M={};
+const REST=[70,430,96];   /* la règle au repos, en bas à gauche de la feuille */
+const posei=(a,b,t)=>({c:mixp(a.c,b.c,t),ang:a.ang+(((b.ang-a.ang+540)%360)-180)*t});
+/* --- point par trois relèvements --- */
+const FIX3={B:[268,268],am:[['phare',7,10],['eau',47,50],['tour',268,271]]};
+M.fix3={V:()=>view(302,190,.86,-5,200,.5),
+ steps:[
+  [['Choisis trois amers portés sur la carte, bien écartés : ici le phare, le château d’eau et la tourelle. Note l’heure et le loch.','Kies drie herkenningspunten die op de kaart staan, goed gespreid: hier de vuurtoren, de watertoren en het baken. Noteer tijd en log.','Pick three charted marks, well spread: here the lighthouse, the water tower and the beacon tower. Note the time and the log.','Wähle drei in der Karte verzeichnete Landmarken, gut verteilt: hier Leuchtturm, Wasserturm und Bake. Uhrzeit und Log notieren.','Elige tres marcas que figuren en la carta, bien separadas: aquí el faro, el depósito y la torre. Anota la hora y la corredera.'],2400],
+  [['Relève chacun au compas de relèvement, le plus vite possible, celui du travers en dernier : 010°, 050°, 271° au compas.','Peil elk punt met het peilkompas, zo snel mogelijk, het punt dwars als laatste: 010°, 050°, 271° kompas.','Take each bearing with the hand-bearing compass, quickly, the one abeam last: 010°, 050°, 271° compass.','Peile jede Marke mit dem Handpeilkompass, zügig, die querab liegende zuletzt: 010°, 050°, 271° am Kompass.','Marca cada una con el compás de marcaciones, rápido, la del través la última: 010°, 050°, 271° de aguja.'],2600],
+  [['Corrige avant de tracer : relèvement vrai = relèvement compas + déclinaison + déviation. Ici déclinaison 3° Ouest (− 3°), déviation nulle : 007°, 047°, 268°.','Verbeter vóór het tekenen: ware peiling = kompaspeiling + variatie + deviatie. Hier variatie 3° West (− 3°), deviatie nul: 007°, 047°, 268°.','Correct before plotting: true bearing = compass bearing + variation + deviation. Here variation 3° West (− 3°), no deviation: 007°, 047°, 268°.','Vor dem Zeichnen beschicken: rechtweisende Peilung = Kompasspeilung + Missweisung + Ablenkung. Hier Missweisung 3° West (− 3°), keine Ablenkung: 007°, 047°, 268°.','Corrige antes de trazar: demora verdadera = demora de aguja + declinación + desvío. Aquí declinación 3° Oeste (− 3°), desvío nulo: 007°, 047°, 268°.'],2600],
+  [['Règle Cras : un bord sur le phare, la flèche vers lui. Fais glisser pour amener le centre du rapporteur le plus au sud sur un méridien, tourne jusqu’à lire 007°, puis trace vers le large.','Cras-liniaal: een rand op de vuurtoren, pijl ernaartoe. Schuif tot het middelpunt van de zuidelijkste gradenboog op een meridiaan ligt, draai tot je 007° leest en trek de lijn zeewaarts.','Cras plotter: one edge on the lighthouse, arrow towards it. Slide until the centre of the southernmost protractor sits on a meridian, turn until it reads 007°, then draw the line seawards.','Cras-Lineal: eine Kante am Leuchtturm, Pfeil zu ihm. Schieben, bis der Mittelpunkt des südlichsten Winkelmessers auf einem Meridian liegt, drehen bis 007° abzulesen ist, dann seewärts ziehen.','Regla Cras: un canto sobre el faro, la flecha hacia él. Desliza hasta llevar el centro del transportador más al sur a un meridiano, gira hasta leer 007° y traza hacia la mar.'],3600],
+  [['Même geste sur le château d’eau : 047°. Les deux droites se coupent : c’est déjà un point, mais rien ne le contrôle.','Hetzelfde op de watertoren: 047°. De twee lijnen snijden elkaar: dat is al een positie, maar zonder controle.','Same on the water tower: 047°. The two lines cross: already a position, but nothing checks it.','Dasselbe am Wasserturm: 047°. Die beiden Standlinien schneiden sich: schon ein Ort, aber ohne Kontrolle.','Lo mismo en el depósito: 047°. Las dos líneas se cortan: ya es una situación, pero nada la comprueba.'],3600],
+  [['Troisième droite sur la tourelle : 268°. Elle contrôle les deux autres.','Derde lijn op het baken: 268°. Die controleert de andere twee.','Third line on the beacon tower: 268°. It checks the other two.','Dritte Standlinie an der Bake: 268°. Sie kontrolliert die beiden anderen.','Tercera línea en la torre: 268°. Comprueba las otras dos.'],3600],
+  [['Les trois droites forment un petit triangle, le « chapeau ». Petit : le point est bon, note-le avec l’heure. Grand : une erreur de lecture, d’amer ou de correction, recommence.','De drie lijnen vormen een driehoekje, de „hoed”. Klein: de positie is goed, noteer ze met de tijd. Groot: een afleesfout, verkeerd punt of verkeerde verbetering, opnieuw.','The three lines make a small triangle, the “cocked hat”. Small: the fix is good, mark it with the time. Large: a reading, identification or correction error, start again.','Die drei Standlinien bilden ein kleines Dreieck, das Fehlerdreieck. Klein: der Ort ist gut, mit Uhrzeit eintragen. Groß: Ablese-, Marken- oder Beschickungsfehler, neu peilen.','Las tres líneas forman un pequeño triángulo, el «sombrero». Pequeño: la situación es buena, anótala con la hora. Grande: error de lectura, de marca o de corrección; repite.'],2800]],
+ draw(V,s){
+  const F=FIX3,A=F.am.map(a=>PL[a[0]]),len=A.map(p=>dist(p,F.B)*U+34),pose=F.am.map((a,i)=>crasFor(A[i],a[1],[92,150,118][i],[1,-1,1][i]));
+  let ink='',ins='',hud='';
+  /* 1. les amers */
+  const a1=sub(s,0,.8);A.forEach((p,i)=>{const o=sub(s,i*.22,i*.22+.3);if(o>0&&s<6.2){ins+=ring(V,p,10,o)}});
+  /* 2 et 3. relevés, puis corrigés */
+  const TP=[[-2,-17],[30,-15],[-30,-17]];
+  A.forEach((p,i)=>{const P=V.P(p),o2=sub(s,1+i*.25,1.25+i*.25),o3=sub(s,2+i*.2,2.3+i*.2);if(s>.2){hud+=`<g style="opacity:${r1(a1)}">${badge([P[0]+TP[i][0]-0,P[1]+TP[i][1]-17],i+1)}</g>`}
+    if(o2>0)hud+=`<g style="opacity:${r1(o2)}">${tag(P[0]+TP[i][0],P[1]+TP[i][1],o3>.5?d3(F.am[i][1])+' V':d3(F.am[i][2])+' C',{hl:o3>.5&&o3<1})}</g>`});
+  /* 4 à 6. la règle, la lecture, le trait */
+  let rp={c:REST.slice(0,2),ang:REST[2]},pen=null,lp=null;
+  for(let i=0;i<3;i++){const t=s-3-i;if(t<=0)break;const from=i?pose[i-1]:{c:REST.slice(0,2),ang:REST[2]};rp=posei(from,pose[i],ease(sub(t,0,.42)));
+    const tr=ease(sub(t,.62,1)),e=go(A[i],F.am[i][1]+180,len[i]*tr/U),st=go(A[i],F.am[i][1]+180,7/U);
+    if(tr>0)ink+=pline(st,e);if(t<1&&t>.42)lp=[pose[i],sub(t,.42,.52)*(1-sub(t,.9,1)),F.am[i][1]];if(t<1&&tr>0)pen=e;else if(t<1&&t>.5)pen=st}
+  if(s>=6){const t=s-6;rp=posei(pose[2],{c:REST.slice(0,2),ang:REST[2]},ease(sub(t,0,.5)));
+    const I=[meet(A[0],F.am[0][1]+180,A[1],F.am[1][1]+180),meet(A[1],F.am[1][1]+180,A[2],F.am[2][1]+180),meet(A[0],F.am[0][1]+180,A[2],F.am[2][1]+180)],o=sub(t,.3,.7),c=[(I[0][0]+I[1][0]+I[2][0])/3,(I[0][1]+I[1][1]+I[2][1])/3],P=V.P(c);
+    ink+=`<path class="nc-hlf" style="opacity:${r1(o)}" vector-effect="non-scaling-stroke" d="M${pts(I)}Z"/>`;
+    if(o>0){ink+=`<circle class="nc-fixc" style="opacity:${r1(o)}" vector-effect="non-scaling-stroke" cx="${r1(c[0])}" cy="${r1(c[1])}" r="9"/><circle class="nc-fixd" style="opacity:${r1(o)}" cx="${r1(c[0])}" cy="${r1(c[1])}" r="1.6"/>`;
+      hud+=`<g style="opacity:${r1(o)}">${tag(P[0]+44,P[1]+22,'10 h 42',{hl:1})}</g>`}}
+  if(s>3)ins+=cras(V,rp.c,rp.ang);
+  if(pen)ins+=pencil(V,pen);
+  if(lp){const rd=V.P(lp[0].read);hud+=loupe(rd[0]>170?52:268,150,lp[2],rd,lp[1])}
+  return{ink,ins,hud}}};
+/*@@NC-PART:3*/
+/* ================= le lecteur pas à pas ================= */
+const TXP={play:['Lecture','Afspelen','Play','Abspielen','Reproducir'],pause:['Pause','Pauze','Pause','Pause','Pausa'],prev:['Étape précédente','Vorige stap','Previous step','Vorheriger Schritt','Paso anterior'],next:['Étape suivante','Volgende stap','Next step','Nächster Schritt','Paso siguiente'],
+ steps:['Pas à pas','Stap voor stap','Step by step','Schritt für Schritt','Paso a paso'],of:['Étape {1} sur {2}','Stap {1} van {2}','Step {1} of {2}','Schritt {1} von {2}','Paso {1} de {2}'],
+ intro:['{1} étapes : lance la lecture ou avance pas à pas.','{1} stappen: speel af of ga stap voor stap.','{1} steps: press play or go step by step.','{1} Schritte: abspielen oder Schritt für Schritt weitergehen.','{1} pasos: reproduce o avanza paso a paso.']};
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ST=new WeakMap();let RUN=null;
+const draw=(id,s,vals)=>{const m=M[id],V=m.V(vals);return{V,L:m.draw(V,s==null?m.steps.length:s,vals||{})}};
+/* le dessin fixe d'une méthode : son état final (tuile, fiche avant lecture, « Me tester ») */
+const still=(id,vals)=>{const d=draw(id,null,vals);return scene(id,d.V,d.L)};
+function paint(a){const st=ST.get(a);if(!st)return;const svg=a.querySelector('.pbdraw svg[data-nc]');if(!svg)return;const m=M[st.id],n=m.steps.length,d=draw(st.id,st.idle?null:st.k+st.t,st.vals);
+  svg.querySelector('.nc-ink').innerHTML=d.L.ink||'';svg.querySelector('.nc-ins').innerHTML=d.L.ins||'';svg.querySelector('.nc-hud').innerHTML=d.L.hud||'';
+  const bar=a.querySelector('.ncp');if(!bar)return;
+  bar.querySelector('.ncpn').textContent=st.idle?'':X(TXP.of).replace('{1}',st.k+1).replace('{2}',n);
+  bar.querySelector('.ncdots').innerHTML=m.steps.map((_,i)=>`<i class="${st.idle?'':i===st.k?'on':i<st.k?'done':''}"></i>`).join('');
+  const pb=bar.querySelector('[data-ncb=play]'),tx=st.run?X(TXP.pause):reduced()?X(TXP.steps):X(TXP.play);pb.textContent=(st.run?'❚❚ ':'▶ ')+tx;pb.setAttribute('aria-pressed',st.run?'true':'false');
+  const cap=a.querySelector('.ncstep'),txt=st.idle?X(TXP.intro).replace('{1}',n):X(m.steps[st.k][0]);if(cap.textContent!==txt)cap.textContent=txt}
+function stop(a){const st=ST.get(a);if(st){st.run=false;cancelAnimationFrame(st.raf);clearTimeout(st.to)}if(RUN===a)RUN=null}
+function run(a){const st=ST.get(a),m=M[st.id];if(RUN&&RUN!==a)stop(RUN);RUN=a;st.run=true;let prev=0;
+  const tick=now=>{if(!st.run)return;if(!a.isConnected||!a.getClientRects().length){stop(a);return}if(!prev)prev=now;const dt=min(80,now-prev);prev=now;
+    st.t=min(1,st.t+dt/m.steps[st.k][1]);paint(a);
+    if(st.t>=1){if(st.one||st.k>=m.steps.length-1){st.run=false;st.one=false;RUN=null;paint(a);return}
+      st.to=setTimeout(()=>{if(!st.run)return;st.k++;st.t=0;prev=0;st.raf=requestAnimationFrame(tick)},1100);return}
+    st.raf=requestAnimationFrame(tick)};
+  st.raf=requestAnimationFrame(tick)}
+function act(a,what){const st=ST.get(a);if(!st)return;const n=M[st.id].steps.length,red=reduced();
+  if(what==='play'){if(st.run){stop(a);paint(a);return}
+    if(red){st.k=st.idle?0:(st.k+1)%n;st.idle=false;st.t=1;paint(a);return}
+    if(st.idle||(st.k===n-1&&st.t>=1)){st.idle=false;st.k=0;st.t=0}else if(st.t>=1){st.k++;st.t=0}st.one=false;run(a);return}
+  stop(a);
+  if(what==='next'){if(st.idle){st.idle=false;st.k=0;st.t=red?1:0}else if(st.t<1)st.t=1;else if(st.k<n-1){st.k++;st.t=red?1:0}else{paint(a);return}
+    if(st.t<1){st.one=true;run(a)}else paint(a)}
+  else if(what==='prev'){if(st.idle){st.idle=false;st.k=n-1}else if(st.k>0)st.k--;st.t=1;paint(a)}}
+/* accroche : dès qu'une fiche de la rubrique se montre, on lui ajoute les commandes */
+function mount(a){
+  const svg=a.querySelector('.pbdraw svg[data-nc]');if(!svg||!M[svg.dataset.nc]||!M[svg.dataset.nc].steps)return;
+  if(!ST.has(a)){ST.set(a,{id:svg.dataset.nc,k:0,t:1,idle:true,run:false,vals:null});
+    a.querySelector('.pbdraw').insertAdjacentHTML('afterend',`<div class="ncp"><button type="button" class="b sec" data-ncb="prev" aria-label="${esc(X(TXP.prev))}">‹</button><div class="ncpm"><button type="button" class="b" data-ncb="play"></button><span class="ncdots" aria-hidden="true"></span><span class="ncpn"></span></div><button type="button" class="b sec" data-ncb="next" aria-label="${esc(X(TXP.next))}">›</button></div><p class="ncstep" role="status" aria-live="polite"></p>`);
+    paint(a)}}
+function scan(){const h=document.getElementById('v-help');if(!h)return;h.querySelectorAll('.pbf[data-id^="nav:"]').forEach(a=>{if(a.classList.contains('on')&&a.getClientRects().length)mount(a);else if(ST.has(a)&&ST.get(a).run){stop(a);paint(a)}})}
+{const h=document.getElementById('v-help');let q=0;if(h)new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;scan()})}}).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ncb]');if(!b)return;const a=b.closest('.pbf');if(a)act(a,b.dataset.ncb)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&RUN){const a=RUN;stop(a);paint(a)}})}
+
+/* ================= la rubrique ================= */
+const SRC={
+ bow8:['Bowditch, The American Practical Navigator (NGA), ch. 8 Piloting','Bowditch, The American Practical Navigator (NGA), hfst. 8 Piloting','Bowditch, The American Practical Navigator (NGA), ch. 8 Piloting','Bowditch, The American Practical Navigator (NGA), Kap. 8 Piloting','Bowditch, The American Practical Navigator (NGA), cap. 8 Piloting'],
+ bow23:['Bowditch, ch. 23, art. 2304','Bowditch, hfst. 23, art. 2304','Bowditch, ch. 23, art. 2304','Bowditch, Kap. 23, Art. 2304','Bowditch, cap. 23, art. 2304'],
+ cras:['F.-X. Ricardou, « Utiliser une règle Cras » (Bateaux.com, 2023)','F.-X. Ricardou, „How to use a Cras ruler” (BoatsNews, 2023)','F.-X. Ricardou, “How to use a Cras ruler” (BoatsNews, 2023)','F.-X. Ricardou, „How to use a Cras ruler“ (BoatsNews, 2023)','F.-X. Ricardou, «How to use a Cras ruler» (BoatsNews, 2023)']};
+const srcs=(...k)=>[0,1,2,3,4].map(i=>k.map(q=>(SRC[q]||q)[i]).join(' ; '));
+const NOTE=['Aide-mémoire et aide au calcul : la carte officielle à jour, les documents nautiques et le jugement du chef de bord font foi.','Geheugensteun en rekenhulp: de bijgewerkte officiële kaart, de nautische documenten en het oordeel van de schipper zijn bindend.','Memory aid and calculation aid: the up-to-date official chart, the nautical publications and the skipper’s judgement prevail.','Gedächtnis- und Rechenhilfe: Maßgebend sind die aktuelle amtliche Karte, die nautischen Unterlagen und das Urteil des Schiffsführers.','Ayuda memoria y de cálculo: prevalecen la carta oficial al día, las publicaciones náuticas y el criterio del patrón.'];
+const fiche=(id,t,p,src,more)=>Object.assign({id:'nav:'+id,t,p,src,q:0,svg:()=>still(id)},more);
+PB.nav=[
+ fiche('fix3',['Point par trois relèvements','Positie uit drie peilingen','Fix by three bearings','Ort aus drei Peilungen','Situación por tres demoras'],
+  [NOTE,
+   ['Trois amers bien écartés (l’idéal : environ 60° ou 120° entre eux) ; deux seulement, vise un écart proche de 90°. Une bouée peut avoir bougé : préfère les amers fixes.','Drie goed gespreide punten (ideaal: ongeveer 60° of 120° ertussen); bij twee mik je op bijna 90°. Een boei kan verlegd zijn: kies vaste punten.','Three well-spread marks (ideally about 60° or 120° apart); with only two, aim for nearly 90°. A buoy may have moved: prefer fixed marks.','Drei gut verteilte Marken (ideal: etwa 60° oder 120° dazwischen); bei nur zwei möglichst 90°. Eine Tonne kann vertrieben sein: feste Marken vorziehen.','Tres marcas bien separadas (ideal: unos 60° o 120° entre ellas); con dos, busca cerca de 90°. Una boya puede haberse movido: mejor marcas fijas.'],
+   ['Le chapeau ne dit pas tout : la position vraie peut être en dehors du triangle. Près d’un danger, considère-toi au coin du triangle le plus proche de ce danger.','De hoed zegt niet alles: de ware positie kan buiten de driehoek liggen. Bij een gevaar ga je uit van de hoek die er het dichtst bij ligt.','The cocked hat does not tell everything: the true position may lie outside the triangle. Near a danger, assume you are at the corner closest to it.','Das Fehlerdreieck sagt nicht alles: der wahre Ort kann außerhalb liegen. Nahe einer Gefahr nimm die ihr nächste Ecke als Standort an.','El sombrero no lo dice todo: la situación real puede estar fuera del triángulo. Cerca de un peligro, supón que estás en el vértice más próximo a él.']],
+  srcs('bow8','bow23','cras'))
+];
+HELP_SUBS.push(['nav',['Navigation sur carte','Kaartnavigatie','Chart navigation','Kartennavigation','Navegación en la carta']]);
+return{M,PL,geom,geo,brg,dist,go,view,scene,still,draw,
+ /* pour les captures et les tests : aller à l'étape k (0 = première), avancement t */
+ seek(a,k,t=1){mount(a);const st=ST.get(a);if(!st)return;stop(a);st.idle=false;st.k=k;st.t=t;paint(a)},state:a=>ST.get(a)}
+})();
+window.NAVC=NAVC;
+</script><!-- @@NAV-CARTE-FIN -->
 <style id="mnv-css">
 /* @@MNV : aide aux manœuvres de port (styles) */
 #v-mnv{--mfd:#FFD166;--mw1:#10344F;--mw2:#0A2438;--mq1:#44708F;--mq2:#24465F;--mqe:#9CC3DC;--mpl:#1A3A52;--mh1:#FFFFFF;--mh2:#B9CEDC;--mh3:#5F7F96;--mdk:#DCE8F0;--mn1:#8FA6B6;--mn2:#56707F;--mam:#FFB35C;--mwd:#6CC4F0;--mcu:#46DD9A;--mtx:#EAF3FA;--mpi:#B98A55;--msel:#FFB35C;--mdg:#FF6B5C}
