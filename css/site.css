@@ -1,8 +1,15 @@
 /* NOROHE site: self-hosted, no external resources. Palette: marine #0A1D2E, light #EAF0EE, orange #E8742A / #F2B134, blues #4FB3E8 / #2E7FC0 */
+/* Brand fonts, served by the site itself (licences in fonts/). Unbounded: the name and the large titles. Manrope: everything else. */
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(../fonts/manrope-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(../fonts/manrope-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(../fonts/manrope-greek-wght-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:"Unbounded";font-style:normal;font-display:swap;font-weight:200 900;src:url(../fonts/unbounded-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Unbounded";font-style:normal;font-display:swap;font-weight:200 900;src:url(../fonts/unbounded-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   --marine:#0A1D2E;--deep:#071522;--panel:#0E2A40;--line:#2A5170;
   --light:#EAF0EE;--mut:#A9BFCC;--orange:#E8742A;--amber:#F2B134;--sky:#4FB3E8;--blue:#2E7FC0;
-  --sans:"Avenir Next","Segoe UI Variable Text","Segoe UI","Helvetica Neue","Noto Sans","DejaVu Sans",Arial,sans-serif;
+  --display:"Unbounded","Manrope","Segoe UI",sans-serif;
+  --sans:"Manrope","Segoe UI Variable Text","Segoe UI","Helvetica Neue","Noto Sans","DejaVu Sans",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono","Cascadia Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
   --wrap:1180px;
 }
@@ -41,10 +48,12 @@ section{position:relative}
 
 /* ---------- navigation ---------- */
 .progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:linear-gradient(90deg,var(--sky),var(--amber),var(--orange));transform:scaleX(0);transform-origin:0 50%}
-.nav{position:sticky;top:0;z-index:40;background:rgba(7,21,34,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
-.nav.scrolled{background:rgba(7,21,34,.94);border-bottom-color:rgba(42,81,112,.7)}
+.nav{position:sticky;top:0;z-index:40;border-bottom:1px solid transparent;transition:border-color .3s}
+.nav::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(7,21,34,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .3s}
+.nav.scrolled{border-bottom-color:rgba(42,81,112,.7)}
+.nav.scrolled::before{background:rgba(7,21,34,.94)}
 .nav .wrap{display:flex;align-items:center;gap:1rem;min-height:64px;width:min(100% - 1.6rem,1320px)}
-.brand{display:flex;align-items:center;gap:.6rem;color:var(--light);text-decoration:none;font-weight:800;font-size:1.2rem;letter-spacing:.02em}
+.brand{display:flex;align-items:center;gap:.6rem;color:var(--light);text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.01em}
 .brand img{width:34px;height:34px;border-radius:8px}
 #menu{margin-left:auto}
 #menu ul{list-style:none;margin:0;padding:0}
@@ -62,18 +71,43 @@ section{position:relative}
 .sub a:hover{background:rgba(79,179,232,.14)}
 .burger{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.lang{display:flex;gap:2px;background:var(--deep);border:1px solid var(--line);border-radius:999px;padding:3px}
-.lang a{display:grid;place-items:center;font:700 .75rem/1 var(--sans);color:var(--mut);text-decoration:none;border-radius:999px;padding:.45rem .4rem;min-width:2.1rem;min-height:2.1rem}
-.lang a:hover{color:var(--light)}
-.lang a[aria-current=true]{background:var(--amber);color:var(--marine)}
-.langoffer{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;padding:.45rem 1rem;background:var(--deep);border-bottom:1px solid var(--line);font-size:.92rem}
+/* language menu */
+.lang{position:relative;flex:none}
+.langsel summary{display:flex;align-items:center;justify-content:center;gap:.4rem;min-width:44px;min-height:44px;padding:0 .7rem;list-style:none;cursor:pointer;background:var(--deep);border:1px solid var(--line);border-radius:12px;color:var(--light);font:700 .8rem/1 var(--sans);letter-spacing:.04em;user-select:none}
+.langsel summary::-webkit-details-marker{display:none}
+.langsel[open] summary{border-color:var(--amber)}
+.langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:22rem;background:#0b2338;border:1px solid var(--line);border-radius:16px;padding:.6rem;box-shadow:0 24px 50px -18px #000;text-align:left}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-left:.6rem}
+.lhead p{margin:0;font-weight:800}
+.lx{width:44px;height:44px;background:none;border:0;border-radius:10px;color:var(--mut);cursor:pointer;font:600 1.5rem/1 var(--sans)}
+.langmenu ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-template-columns:1fr 1fr;gap:2px .4rem}
+.langmenu a{display:flex;align-items:center;gap:.3rem;min-height:44px;padding:.4rem .7rem;border-radius:10px;color:var(--light);text-decoration:none;font:500 1rem/1.2 var(--sans)}
+.langmenu a:hover{background:rgba(79,179,232,.14);color:var(--light)}
+.langmenu a[aria-current=true]{background:var(--amber);color:var(--marine);font-weight:800}
+.mk{font-style:normal;font-weight:800;color:var(--amber)}
+.langmenu a[aria-current=true] .mk{color:var(--marine)}
+.lnote{margin:.5rem 0 0;padding:.5rem .6rem 0;border-top:1px solid var(--line);color:var(--mut);font-size:.8rem;line-height:1.45}
+/* on a phone the menu is a sheet at the foot of the screen, over a dimmed page */
+@media (max-width:640px){
+  .langsel[open]{position:static}
+  .langsel[open]::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;z-index:55;background:rgba(2,10,18,.62)}
+  .langmenu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:.6rem .8rem calc(.8rem + env(safe-area-inset-bottom))}
+}
+/* machine translated languages */
+.mtbar{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.15rem .5rem .15rem 1rem;background:var(--deep);border-bottom:1px solid var(--line);font-size:.82rem;line-height:1.35;color:var(--mut)}
+.mtbar p{margin:0;padding:.3rem 0}
+.mtbar a{color:var(--amber);font-weight:700}
+.mtbar button{flex:none;width:44px;height:44px;background:none;border:0;color:var(--mut);cursor:pointer;font:600 1.4rem/1 var(--sans)}
+.mtfoot{font-size:.85rem;color:var(--mut)}
+.frprime{margin:1.2rem 0 0;padding:.7rem 1rem;border:1px solid var(--amber);border-radius:12px;background:var(--deep);font-weight:600;font-size:.95rem}
+.langoffer{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;padding:.45rem 1rem;background:var(--deep);border-top:1px solid var(--line);font-size:.92rem}
 .langoffer a{color:var(--amber);font-weight:700}
-.langoffer button{background:none;border:1px solid var(--line);border-radius:999px;color:var(--mut);width:2rem;height:2rem;cursor:pointer;font:700 1rem/1 var(--sans)}
+.langoffer button{background:none;border:1px solid var(--line);border-radius:999px;color:var(--mut);width:44px;height:44px;cursor:pointer;font:700 1rem/1 var(--sans)}
 @media (max-width:1180px){
   .burger{display:grid;place-items:center;order:3;width:44px;height:44px;background:none;border:1px solid var(--line);border-radius:12px;cursor:pointer}
   .burger .bars{display:grid;gap:5px}.burger i{display:block;width:20px;height:2px;background:var(--light);border-radius:2px;transition:transform .25s,opacity .25s}
   .burger[aria-expanded=true] i:nth-child(1){transform:translateY(7px) rotate(45deg)}.burger[aria-expanded=true] i:nth-child(2){opacity:0}.burger[aria-expanded=true] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-  .lang{margin-left:auto}
+  .lang{margin-left:auto;order:2}
   #menu{display:none;position:absolute;left:0;right:0;top:100%;margin:0;background:#081a2a;border-bottom:1px solid var(--line);padding:.6rem 1.2rem 1.4rem;max-height:calc(100vh - 68px);overflow:auto}
   #menu.open{display:block}
   #menu>ul{display:block}
@@ -86,11 +120,14 @@ section{position:relative}
   .subbtn[aria-expanded=true]+.sub,.has-sub:hover .sub,.has-sub:focus-within .sub{display:grid}
   .has-sub:hover .sub::before{content:none}
 }
-@media (max-width:420px){.brand{font-size:1rem;gap:.4rem}.brand img{width:28px;height:28px}.nav .wrap{gap:.4rem;width:calc(100% - 1rem)}.lang a{min-width:1.7rem;padding:.4rem .2rem}}
+@media (max-width:420px){.brand{font-size:.9rem;gap:.4rem}.brand img{width:28px;height:28px}.nav .wrap{gap:.4rem;width:calc(100% - 1rem)}.langsel summary{padding:0 .5rem}}
 
 /* ---------- headings, shared ---------- */
-h1{font-size:clamp(2.3rem,6.2vw,5rem);font-weight:800;letter-spacing:-.035em;line-height:1.04}
-h2{font-size:clamp(1.75rem,3.9vw,3rem);font-weight:800;letter-spacing:-.028em}
+h1,h2{font-family:var(--display)}
+/* Unbounded has no Greek: Greek titles are set wholly in Manrope, not in two faces */
+:lang(el) h1,:lang(el) h2{font-family:var(--sans);font-weight:800}
+h1{font-size:clamp(1.85rem,4.9vw,3.9rem);font-weight:700;letter-spacing:-.025em;line-height:1.1}
+h2{font-size:clamp(1.4rem,3vw,2.35rem);font-weight:700;letter-spacing:-.02em;line-height:1.18}
 h3{font-size:1.2rem}
 h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .lead{font-size:clamp(1.1rem,1.9vw,1.4rem);color:#cfdde6;max-width:36rem;margin:1.2rem 0 0}

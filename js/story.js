@@ -4,7 +4,7 @@
   'use strict';
   var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function lang() { return document.documentElement.lang || 'en'; }
+  function lang() { var l = document.documentElement.lang; return /^(en|fr|nl|de|es)$/.test(l) ? l : 'en'; }   /* app pictures exist in these languages */
 
   all('.dials').forEach(function (box) {
     var step = box.closest('.step'), im = step.querySelector('.loupe img'), cap = box.querySelector('.dcap');

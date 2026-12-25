@@ -25,8 +25,9 @@
 
   /* Each language has its own address (/, /fr/, /nl/, /de/, /es/) and its pages are already written in it: the script only
      remembers the choice, and offers (never imposes) another language to a visitor who arrives on an English page. */
-  var LANGS = ['en', 'fr', 'nl', 'de', 'es'];
-  var OFFER = { fr: ['Voir cette page en français', 'Fermer'], nl: ['Deze pagina in het Nederlands', 'Sluiten'], de: ['Diese Seite auf Deutsch', 'Schließen'], es: ['Ver esta página en español', 'Cerrar'] };
+  var LANGS = ['en', 'fr', 'nl', 'de', 'es', 'da', 'sv', 'nb', 'fi', 'it', 'el', 'pt'];
+  var OFFER = { fr: ['Voir cette page en français', 'Fermer'], nl: ['Deze pagina in het Nederlands', 'Sluiten'], de: ['Diese Seite auf Deutsch', 'Schließen'], es: ['Ver esta página en español', 'Cerrar'],
+    da: ['Se denne side på dansk', 'Luk'], sv: ['Visa den här sidan på svenska', 'Stäng'], nb: ['Vis denne siden på norsk', 'Lukk'], fi: ['Näytä tämä sivu suomeksi', 'Sulje'], it: ['Vedi questa pagina in italiano', 'Chiudi'], el: ['Δείτε τη σελίδα στα ελληνικά', 'Κλείσιμο'], pt: ['Ver esta página em português', 'Fechar'] };
   var KEY = 'norohe.lang';
   var D = window.I18N || {};
   var cur = document.documentElement.lang;
@@ -42,7 +43,7 @@
   if (cur !== 'en') store(cur);                      // a translated address opened directly is a choice
   else (function () {
     var want = stored();
-    if (!want && location.pathname === '/') want = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
+    if (!want && location.pathname === '/') want = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase().replace(/^(no|nn)$/, 'nb');
     if (!OFFER[want]) return;
     var here = document.querySelector('.lang a[data-l="' + want + '"]'), main = document.getElementById('main');
     if (!here || !main) return;
@@ -53,6 +54,30 @@
     x.addEventListener('click', function () { store('en'); box.remove(); });
     box.appendChild(a); box.appendChild(x); document.body.appendChild(box);
   })();
+
+  /* the language menu: a <details>, so it opens with a tap, a click, Enter or Space even without this script */
+  var ls = document.querySelector('.langsel');
+  if (ls) {
+    var sum = ls.querySelector('summary'), items = ls.querySelectorAll('ul a');
+    var shut = function (back) { if (!ls.open) return; ls.open = false; if (back) sum.focus(); };
+    ls.querySelector('.lx').addEventListener('click', function () { shut(true); });
+    ls.addEventListener('keydown', function (e) {
+      if (!ls.open) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); return; }
+      var at = Array.prototype.indexOf.call(items, document.activeElement), to = null, n = items.length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') to = at < 0 ? 0 : (at + 1) % n;
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') to = at < 0 ? n - 1 : (at + n - 1) % n;
+      else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = n - 1;
+      if (to !== null) { e.preventDefault(); items[to].focus(); }
+    });
+    /* a tap outside the panel (on a phone: on the dimmed page), or the focus leaving it, closes it */
+    document.addEventListener('click', function (e) { if (!e.target.closest('.langmenu') && !e.target.closest('.langsel summary')) { if (ls.open && e.target === ls) e.preventDefault(); shut(false); } });
+    ls.addEventListener('focusout', function (e) { if (e.relatedTarget && !ls.contains(e.relatedTarget)) shut(false); });
+    ls.addEventListener('toggle', function () {
+      var burger = document.querySelector('.burger');
+      if (ls.open && burger && burger.getAttribute('aria-expanded') === 'true') burger.click();
+    });
+  }
 
   /* the download count, once the server gives it */
   function showCount() {

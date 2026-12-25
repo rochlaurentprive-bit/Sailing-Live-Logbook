@@ -32,7 +32,7 @@
   var BF = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
   function beaufort(v) { var i = 0; while (i < 12 && v >= BF[i]) i++; return i; }
   function colour(v, a) { var c = v < 11 ? '120,196,240' : v < 17 ? '96,220,200' : v < 22 ? '140,226,120' : v < 28 ? '255,214,90' : v < 34 ? '255,160,60' : '255,104,90'; return 'rgba(' + c + ',' + a + ')'; }
-  var DIRS = { en: 'N NE E SE S SW W NW', fr: 'N NE E SE S SO O NO', nl: 'N NO O ZO Z ZW W NW', de: 'N NO O SO S SW W NW', es: 'N NE E SE S SO O NO' };
+  var DIRS = { en: 'N NE E SE S SW W NW', fr: 'N NE E SE S SO O NO', nl: 'N NO O ZO Z ZW W NW', de: 'N NO O SO S SW W NW', es: 'N NE E SE S SO O NO', da: 'N NØ Ø SØ S SV V NV', sv: 'N NO O SO S SV V NV', nb: 'N NØ Ø SØ S SV V NV', fi: 'P KO I KA E LO L LU', it: 'N NE E SE S SO O NO', el: 'Β ΒΑ Α ΝΑ Ν ΝΔ Δ ΒΔ', pt: 'N NE E SE S SO O NO' };
 
   (window.NH3d = window.NH3d || {}).low = function (el) {
     var cv = D.canvas(el.querySelector('canvas'), 1.5), stage = el.querySelector('.stage3d');
@@ -100,7 +100,7 @@
       });
       /* the centre */
       m.font = '800 ' + 40 * px + 'px system-ui,sans-serif'; m.fillStyle = '#ff8a7c'; m.shadowColor = 'rgba(255,110,90,.9)'; m.shadowBlur = 18;
-      m.fillText({ fr: 'D', de: 'T', es: 'B' }[lang()] || 'L', 0, 0); m.shadowBlur = 0;
+      m.fillText({ fr: 'D', de: 'T', es: 'B', fi: 'M', it: 'B', el: 'Χ', pt: 'B' }[lang()] || 'L', 0, 0); m.shadowBlur = 0;
       m.font = '700 ' + 13 * px + 'px system-ui,sans-serif'; m.fillStyle = '#ffd5cd'; m.fillText('992', 0, 30 * px);
     }
 

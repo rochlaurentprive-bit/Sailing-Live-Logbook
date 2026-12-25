@@ -12,7 +12,14 @@
     fr: ['Joyeux Noël', 'Joyeuses fêtes', 'Bon vent pour l’année qui vient.', 'Fermer'],
     nl: ['Vrolijk kerstfeest', 'Fijne feestdagen', 'Behouden vaart in het nieuwe jaar.', 'Sluiten'],
     de: ['Frohe Weihnachten', 'Frohe Festtage', 'Gute Fahrt und guten Wind im neuen Jahr.', 'Schließen'],
-    es: ['Feliz Navidad', 'Felices fiestas', 'Buen viento para el año que empieza.', 'Cerrar']
+    es: ['Feliz Navidad', 'Felices fiestas', 'Buen viento para el año que empieza.', 'Cerrar'],
+    da: ['Glædelig jul', 'God højtid', 'God vind i det nye år.', 'Luk'],
+    sv: ['God jul', 'God helg', 'God vind under det nya året.', 'Stäng'],
+    nb: ['God jul', 'God høytid', 'God vind i det nye året.', 'Lukk'],
+    fi: ['Hyvää joulua', 'Hyviä pyhiä', 'Myötätuulta tulevalle vuodelle.', 'Sulje'],
+    it: ['Buon Natale', 'Buone feste', 'Buon vento per l’anno che viene.', 'Chiudi'],
+    el: ['Καλά Χριστούγεννα', 'Καλές γιορτές', 'Καλούς ανέμους για τη νέα χρονιά.', 'Κλείσιμο'],
+    pt: ['Feliz Natal', 'Boas festas', 'Bons ventos para o ano que vem.', 'Fechar']
   };
   var t = T[document.documentElement.lang] || T.en;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }

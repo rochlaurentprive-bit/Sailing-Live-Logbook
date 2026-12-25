@@ -16,7 +16,7 @@
   function dress(slide, k) {
     var z = slide.firstChild, img = z.querySelector('img'), boxes = ((window.NHboxes || {})[lang()] || {})[k] || [];
     img.setAttribute('data-shot', 'h_' + k); img.setAttribute('data-i18n-alt', 'h.s.' + k);
-    img.setAttribute('alt', (((window.I18N || {})[lang()]) || {})['h.s.' + k] || '');
+    img.setAttribute('alt', (((window.I18N || {})[document.documentElement.lang]) || {})['h.s.' + k] || '');
     Array.prototype.forEach.call(z.querySelectorAll('.hring'), function (r) { z.removeChild(r); });
     boxes.forEach(function (b) { var r = document.createElement('span'); r.className = 'hring'; r.setAttribute('aria-hidden', 'true'); r.style.left = b[0] * 100 + '%'; r.style.top = b[1] * 100 + '%'; r.style.width = b[2] * 100 + '%'; r.style.height = b[3] * 100 + '%'; z.appendChild(r); });
     /* gentle zoom towards the value (the chart: towards the boat) */

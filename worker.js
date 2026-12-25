@@ -16,7 +16,7 @@ import * as feedbackAdmin from './functions/api/feedback-admin.js';
 const ROUTES = { '/api/health': health, '/api/dl': dl, '/api/stats': stats, '/api/subscribe': subscribe, '/api/unsubscribe': unsubscribe, '/api/export': exp, '/api/feedback': feedback, '/api/feedback-admin': feedbackAdmin };
 const NOT_FOUND = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
-const TRANSLATED = new Set(['fr', 'nl', 'de', 'es']);
+const TRANSLATED = new Set(['fr', 'nl', 'de', 'es', 'da', 'sv', 'nb', 'fi', 'it', 'el', 'pt']);
 
 const DEMO_HOST = 'demo.norohe.com';
 const DEMO_FILES = new Set(['/app/', '/app/index.html', '/app/manifest.webmanifest', '/app/icon-512.png']);

@@ -701,7 +701,14 @@
       fr: ['classe', 'Cargo', 'En route au moteur', 'nds', 'cap', '°V', 'relèvement', 'Pas de rapprochement'],
       nl: ['klasse', 'Vrachtschip', 'Varend onder motor', 'kn', 'koers', '°W', 'peiling', 'Geen nadering'],
       de: ['Klasse', 'Frachter', 'Fahrt unter Motor', 'kn', 'Kurs', '°rw', 'Peilung', 'Keine Annäherung'],
-      es: ['clase', 'Carguero', 'En marcha a motor', 'nd', 'rumbo', '°V', 'demora', 'Sin aproximación'] };
+      es: ['clase', 'Carguero', 'En marcha a motor', 'nd', 'rumbo', '°V', 'demora', 'Sin aproximación'],
+      da: ['klasse', 'Fragtskib', 'Under motor', 'kn', 'kurs', '°r', 'pejling', 'Ingen tilnærmelse'],
+      sv: ['klass', 'Lastfartyg', 'Går för motor', 'kn', 'kurs', '°r', 'bäring', 'Ingen annalkande'],
+      nb: ['klasse', 'Lasteskip', 'Går for motor', 'kn', 'kurs', '°r', 'peiling', 'Ingen tilnærming'],
+      fi: ['luokka', 'Rahtilaiva', 'Kulkee koneella', 'kn', 'suunta', '°T', 'suuntima', 'Ei lähesty'],
+      it: ['classe', 'Cargo', 'In navigazione a motore', 'kn', 'prua', '°V', 'rilevamento', 'Non si avvicina'],
+      el: ['κλάση', 'Φορτηγό', 'Πλέει με μηχανή', 'kn', 'πορεία', '°Α', 'διόπτευση', 'Δεν πλησιάζει'],
+      pt: ['classe', 'Cargueiro', 'A navegar a motor', 'nós', 'rumo', '°V', 'marcação', 'Sem aproximação'] };
     function aisCard(t, lg, f) {
       var w = AISW[lg] || AISW.en, s = REDUCE ? 0 : Math.floor(t % 45), sog = [11.2, 11.2, 11.3, 11.2, 11.1][Math.floor(s / 4) % 5], cog = 300 + [0, 0, 1, 0, -1][Math.floor(s / 5) % 5];
       var x = .6 * sin(335 * PI / 180) + (11.2 * sin(300 * PI / 180) - 6.1 * sin(25 * PI / 180)) * s / 3600, y = .6 * cos(335 * PI / 180) + (11.2 * cos(300 * PI / 180) - 6.1 * cos(25 * PI / 180)) * s / 3600;

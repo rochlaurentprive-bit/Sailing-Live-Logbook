@@ -4,7 +4,14 @@ const T = {
   fr: ['Vous êtes désinscrit', 'Votre adresse a été supprimée de la liste. Vous ne serez plus contacté.', 'Ce lien n’est pas valide, ou l’adresse a déjà été supprimée.', 'Retour au site NOROHE'],
   nl: ['Je bent uitgeschreven', 'Je adres is van de lijst verwijderd. Je wordt niet meer gecontacteerd.', 'Deze link is ongeldig, of het adres is al verwijderd.', 'Terug naar de NOROHE-site'],
   de: ['Du bist abgemeldet', 'Deine Adresse wurde von der Liste gelöscht. Du wirst nicht mehr kontaktiert.', 'Dieser Link ist ungültig, oder die Adresse wurde schon entfernt.', 'Zurück zur NOROHE-Seite'],
-  es: ['Te has dado de baja', 'Tu dirección se ha borrado de la lista. No volveremos a escribirte.', 'Este enlace no es válido, o la dirección ya se había borrado.', 'Volver al sitio de NOROHE']
+  es: ['Te has dado de baja', 'Tu dirección se ha borrado de la lista. No volveremos a escribirte.', 'Este enlace no es válido, o la dirección ya se había borrado.', 'Volver al sitio de NOROHE'],
+  da: ['Du er afmeldt', 'Din adresse er slettet fra listen. Du bliver ikke kontaktet igen.', 'Linket er ikke gyldigt, eller adressen er allerede fjernet.', 'Tilbage til NOROHE-siden'],
+  sv: ['Du är avregistrerad', 'Din adress har tagits bort från listan. Du kommer inte att kontaktas igen.', 'Länken är inte giltig, eller så är adressen redan borttagen.', 'Tillbaka till NOROHE:s webbplats'],
+  nb: ['Du er avmeldt', 'Adressen din er slettet fra listen. Du blir ikke kontaktet igjen.', 'Lenken er ikke gyldig, eller adressen er allerede fjernet.', 'Tilbake til NOROHE-nettstedet'],
+  fi: ['Tilaus on peruttu', 'Osoitteesi on poistettu listalta. Sinuun ei oteta enää yhteyttä.', 'Linkki ei kelpaa, tai osoite on jo poistettu.', 'Takaisin NOROHE-sivustolle'],
+  it: ['Iscrizione annullata', 'Il tuo indirizzo è stato cancellato dalla lista. Non verrai più contattato.', 'Questo link non è valido, o l’indirizzo è già stato rimosso.', 'Torna al sito NOROHE'],
+  el: ['Η εγγραφή σας ακυρώθηκε', 'Η διεύθυνσή σας διαγράφηκε από τη λίστα. Δεν θα λάβετε άλλο μήνυμα.', 'Ο σύνδεσμος δεν ισχύει ή η διεύθυνση έχει ήδη αφαιρεθεί.', 'Πίσω στον ιστότοπο NOROHE'],
+  pt: ['A subscrição foi anulada', 'O seu endereço foi eliminado da lista. Não voltará a ser contactado.', 'Esta ligação não é válida ou o endereço já tinha sido removido.', 'Voltar ao site NOROHE']
 };
 const page = (lang, ok) => {
   if (!Object.hasOwn(T, lang)) lang = 'en';

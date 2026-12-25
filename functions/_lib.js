@@ -1,6 +1,6 @@
 // Shared helpers for the NOROHE Pages Functions. No personal data is logged or kept beyond what each route documents.
 export const RELEASES = 'https://github.com/rochlaurentprive-bit/Sailing-Live-Logbook/releases/latest';
-export const LANGS = ['en', 'fr', 'nl', 'de', 'es'];
+export const LANGS = ['en', 'fr', 'nl', 'de', 'es', 'da', 'sv', 'nb', 'fi', 'it', 'el', 'pt'];
 
 export function json(obj, status = 200, extra = {}) {
   return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra } });

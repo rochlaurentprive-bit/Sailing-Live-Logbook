@@ -33,7 +33,7 @@
     function frame(i) {
       if (i === shown || imgs.length < 2) return;
       shown = i; var next = imgs[1 - front], name = 'ais_' + FRAMES[i];
-      next.setAttribute('data-shot', name); next.setAttribute('src', '/img/s/' + lang() + '/' + name + '.webp');
+      next.setAttribute('data-shot', name); next.setAttribute('src', '/img/s/' + (/^(en|fr|nl|de|es)$/.test(lang()) ? lang() : 'en') + '/' + name + '.webp');
       var flip = function () { next.classList.add('on'); imgs[front].classList.remove('on'); front = 1 - front; };
       if (next.complete && next.naturalWidth) flip(); else next.onload = function () { next.onload = null; flip(); };
     }
