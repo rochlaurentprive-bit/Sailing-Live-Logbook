@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        region: [3-belgique-zelande]  # relance pour les fonds du Grevelingen
+        region: [3-belgique-zelande]  # relance : dalles replacées correctement
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
@@ -57,6 +57,7 @@ jobs:
             || gh release view cartes-marines-v2 >/dev/null
           gh release upload cartes-marines-v2 sortie/*.mbtiles cartes/LICENCE-CARTES.md --clobber
   fond-nl:
+    if: false  # couche NAP correcte, non reconstruite
     needs: essai
     env:
       STYLES: standard

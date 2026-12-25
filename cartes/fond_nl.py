@@ -58,8 +58,8 @@ def mosaique(emprise=(0.0, 300000.0, 300000.0, 625000.0)):
         recu = 0
         for xa in np.arange(x0, x1, DALLE):
             for ya in np.arange(y0, y1, DALLE):
-                a, b = max(xa, bas[0]), min(xa + DALLE, haut[0])
-                c, e = max(ya, bas[1]), min(ya + DALLE, haut[1])
+                a, b = max(xa, bas[0]), min(xa + DALLE, haut[0], x1)
+                c, e = max(ya, bas[1]), min(ya + DALLE, haut[1], y1)
                 if b - a < RES or e - c < RES:
                     continue
                 for a2, c2, t in blocs(url, couche, axes, a, b, c, e):
