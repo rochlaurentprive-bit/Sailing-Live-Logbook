@@ -22,6 +22,27 @@ def requete(url, params):
         time.sleep(10 * (essai + 1))
     return None
 
+def blocs(url, couche, axes, a, b, c, e):
+    """Demande une dalle ; si le serveur ne la donne pas, réessaie puis la coupe en quatre."""
+    w, h = int(round((b - a) / RES)), int(round((e - c) / RES))
+    for essai in range(3):
+        r = requete(url, [("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"),
+                          ("coverageid", couche), ("format", "image/tiff"),
+                          ("subset", f"{axes[0]}({a},{b})"), ("subset", f"{axes[1]}({c},{e})"),
+                          ("scalesize", f"i({w}),j({h})")])
+        if r is not None and r.content[:2] in (b"II", b"MM"):
+            yield a, c, tifffile.imread(io.BytesIO(r.content))
+            return
+        print("dalle refusée", (a, c, b, e), "-" if r is None else r.text[:300].replace("\n", " "), flush=True)
+        time.sleep(5 * (essai + 1))
+    if min(b - a, e - c) <= 6500:
+        print("ATTENTION : dalle manquante", (a, c, b, e), flush=True)
+        return
+    mx, my = a + round((b - a) / 2 / RES) * RES, c + round((e - c) / 2 / RES) * RES
+    for xa, xb in ((a, mx), (mx, b)):
+        for ya, yb in ((c, my), (my, e)):
+            yield from blocs(url, couche, axes, xa, xb, ya, yb)
+
 def mosaique(emprise=(0.0, 300000.0, 300000.0, 625000.0)):
     """Grille RD (EPSG:28992) couvrant les Pays-Bas, altitude en m NAP."""
     x0, y0 = [math.floor(v / RES) * RES for v in emprise[:2]]
@@ -41,25 +62,17 @@ def mosaique(emprise=(0.0, 300000.0, 300000.0, 625000.0)):
                 c, e = max(ya, bas[1]), min(ya + DALLE, haut[1])
                 if b - a < RES or e - c < RES:
                     continue
-                w, h = int(round((b - a) / RES)), int(round((e - c) / RES))
-                r = requete(url, [("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"),
-                                  ("coverageid", couche), ("format", "image/tiff"),
-                                  ("subset", f"{axes[0]}({a},{b})"), ("subset", f"{axes[1]}({c},{e})"),
-                                  ("scalesize", f"i({w}),j({h})")])
-                if r is None or r.content[:2] not in (b"II", b"MM"):
-                    if r is not None and recu == 0:
-                        print("refus :", r.text[:400], file=sys.stderr)
-                    continue
-                t = tifffile.imread(io.BytesIO(r.content)).astype("float32")
-                t[~((t > -10000) & (t < 10000))] = np.nan
-                if np.isfinite(t).any() and np.nanpercentile(np.abs(t), 50) > 100:
-                    t /= 100  # certaines grilles sont en centimètres
-                t[(t < -100) | (t > 2)] = np.nan  # terre et valeurs aberrantes
-                i, j = int(round((a - x0) / RES)), int(round((y1 - e) / RES))
-                bloc = g[j:j + t.shape[0], i:i + t.shape[1]]
-                t = t[:bloc.shape[0], :bloc.shape[1]]
-                np.copyto(bloc, t, where=np.isfinite(t))
-                recu += 1
+                for a2, c2, t in blocs(url, couche, axes, a, b, c, e):
+                    t = t.astype("float32")
+                    t[~((t > -10000) & (t < 10000))] = np.nan
+                    if np.isfinite(t).any() and np.nanpercentile(np.abs(t), 50) > 100:
+                        t /= 100  # certaines grilles sont en centimètres
+                    t[(t < -100) | (t > 2)] = np.nan  # terre et valeurs aberrantes
+                    i, j = int(round((a2 - x0) / RES)), int(round((y1 - (c2 + t.shape[0] * RES)) / RES))
+                    bloc = g[j:j + t.shape[0], i:i + t.shape[1]]
+                    t = t[:bloc.shape[0], :bloc.shape[1]]
+                    np.copyto(bloc, t, where=np.isfinite(t))
+                    recu += 1
         print(couche, ":", recu, "dalles", flush=True)
     return g, (x0, y1)
 
