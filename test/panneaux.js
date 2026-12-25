@@ -470,6 +470,63 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   t = await P.evaluate(() => $('#pnxAdv').innerText); assert(/a touché la limite du régulateur \(≈ 200 W\) pendant 5 heures/.test(t), t); ok('plafond signalé seulement quand l’historique le montre (15 A × 13,3 V)');
   await P.context().close();
 
+  console.log('Voisins : ombres portées');
+  { const P = await mk(demo); await open(P);
+    /* cas calculés à la main, cap 0 (étrave au nord), panneau 1 (bâbord) et 2 (tribord) pendants.
+       Bateau de 10,5 m : bau 3,36 m, charnière à 1,63 m, panneau de 0,54 m de large → entre 1,09 et 1,63 m de haut, à x = ±hx.
+       Quai de 3 m à bâbord, à 1 m du bordé : face à x = −(1,68 + 1) = −2,68 m. Soleil plein bâbord (azimut 270°), hauteur e :
+       le rayon parti de la hauteur y0 atteint le mur à y0 + (2,68 − hx)·tan e. Panneau entier à l'ombre si 1,63 + d·tan e < 3, libre si 1,09 + d·tan e > 3. */
+    const r = await P.evaluate(() => { const D_ = PNX.data(), L = D_.panels, B = () => PNX.boat(), f = (i, az, el, n) => PNX.panelW(L[i], null, { az, el }, 0, L, B(), n || 9, 4);
+      const hx = Math.abs(L[0].x), d = B().beam / 2 + 1 - hx, seuil = y => Math.atan((3 - y) / d) * 180 / Math.PI;
+      const nus = [f(0, 270, 20), f(0, 270, 75), f(1, 90, 20), f(1, 90, 5)];
+      D_.voisins = { bd: { type: 'mur', taille: 'm', abri: 'capote', h: 3, dist: 1 } };
+      const avec = [f(0, 270, 20), f(0, 270, 75), f(1, 90, 20), f(1, 90, 5)];
+      const bas = f(0, 270, Math.floor(seuil(1.63)) - 2), haut = f(0, 270, Math.ceil(seuil(1.09)) + 2);
+      /* mât du voisin « comme le mien » à 0,6 m : à x = −(1,68 + 0,6 + 1,68) = −3,96 m, à la même hauteur que le nôtre ; on vise le mât depuis le panneau bâbord, soleil à 30° */
+      D_.voisins = { bd: { type: 'voilier', taille: 'm', abri: 'aucun' } };
+      const c = PNX.quad(L[0]).pt(.5, .5), mx = -(B().beam + 0.6), mz = B().loa * 0.06, az = (Math.atan2(mx - c[0], mz - c[2]) * 180 / Math.PI + 360) % 360;
+      const mat = f(0, az, 30, 36); D_.voisins = undefined; delete D_.voisins; const sans = f(0, az, 30, 36);
+      return { d, s0: seuil(1.63), s1: seuil(1.09), nus: nus.map(x => [x.shade, x.w]), avec: avec.map(x => [x.shade, x.w]), bas: bas.shade, haut: haut.shade, mat: [mat.shade, mat.w, sans.shade, sans.w, az] } });
+    assert.strictEqual(r.avec[0][0], 1, JSON.stringify(r)); assert(r.nus[0][0] === 0 && r.avec[0][1] < r.nus[0][1] * 0.4); ok('quai à bâbord, soleil à bâbord à 20° : panneau bâbord entièrement à l’ombre (seuil calculé ' + Math.floor(r.s0) + '°)');
+    assert.deepStrictEqual(r.avec[1], r.nus[1]); ok('même quai, soleil à 75° : aucune ombre, puissance identique');
+    assert.deepStrictEqual([r.avec[2], r.avec[3]], [r.nus[2], r.nus[3]]); ok('soleil en face (tribord), panneau tribord : le quai à bâbord ne change rien');
+    assert(r.bas === 1 && r.haut === 0, JSON.stringify(r)); ok('de part et d’autre des hauteurs calculées à la main : ombre totale puis nulle');
+    assert(r.mat[2] === 0 && r.mat[0] > 0.05 && r.mat[0] <= 0.35 && r.mat[1] < r.mat[3], JSON.stringify(r.mat)); ok('mât du voisin : une bande étroite (' + Math.round(r.mat[0] * 100) + ' % du panneau), la règle des ombres partielles s’applique');
+
+    const jour = () => P.evaluate(() => JSON.stringify([0, 3, 6].map(h => { const c = PNX.calc(Date.UTC(2026, 5, 18, 13 + h), null, 160); return [c.w, c.each.map(x => [x.w, x.shade])] }).concat(PNX.dayClear(new Date().setHours(0, 0, 0, 0), 0, 24).wh)));
+    await P.evaluate(() => renderEnergy()); await pause(600); const avant = await jour();
+    await P.click('.pnx-s-vois > summary'); await pause(300);
+    assert.strictEqual(await P.locator('.pnx-plan [data-vois]').count(), 4);
+    const tape = async k => { await P.locator(`.pnx-plan [data-vois=${k}]`).click(); await pause(600) }, V = () => P.evaluate(() => PNX.data().voisins || null);
+    await tape('bd'); assert.deepStrictEqual(await V(), { bd: { type: 'voilier', taille: 'm', abri: 'capote' } }); assert(!(await P.$('.pnx-vreg'))); ok('un appui pose un voilier « comme le mien »');
+    await tape('bd'); assert(await P.$('.pnx-vreg')); await P.click('[data-vset="type:mur"]'); await pause(500); await P.fill('[data-vn=h]', '4'); await P.locator('[data-vn=h]').blur(); await pause(500); await P.fill('[data-vn=dist]', '1.2'); await P.locator('[data-vn=dist]').blur(); await pause(600);
+    assert.deepStrictEqual(await V(), { bd: { type: 'mur', taille: 'm', abri: 'capote', h: 4, dist: 1.2 } }); ok('second appui : type, hauteur et distance se règlent');
+    assert.notStrictEqual(await jour(), avant); assert(await P.evaluate(() => !!$('#pnxVperte'))); assert(/quai ou mur à bâbord/.test(await P.evaluate(() => $('.pnx-s-vois summary').innerText))); ok('résumé, production du jour et perte due aux voisins affichés');
+    await P.evaluate(() => { PNX.data().voisins.td = { type: 'mur', taille: 'm', abri: 'capote', h: 4, dist: 1 }; renderEnergy() }); await pause(900);   // l'après-midi, au cap de la démo, le soleil est à tribord
+    assert((await P.evaluate(() => PNX.ombresVoisins().some(x => x.length))) && /Voisins : ombre probable sur le panneau \d/.test(await P.evaluate(() => $('#pnxAdv').innerText))); ok('conseil : heures d’ombre dues aux voisins');
+    await P.evaluate(() => { delete PNX.data().voisins.td; renderEnergy() }); await pause(600);
+    for (const v of ['arr', 'top', 'side', '3d']) { await P.click(`[data-pv="${v}"]`); await pause(600); if (v !== '3d') assert(await P.$('#pnxSvg [data-voisin=bd]'), v); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }, v); }
+    ok('le voisin est dessiné dans les vues, sans débordement à 390 px');
+    const sauve = await P.evaluate(() => { cfg.pnx = JSON.parse(JSON.stringify(PNX.data()));   // la démo n'est pas sauvegardée : on copie ses réglages dans les vrais
+      const b = PNX.exportBackup(); delete cfg.pnx; PNX.importBackup(JSON.parse(JSON.stringify(b))); const a = cfg.pnx.voisins;
+      PNX.importBackup({ panels: b.panels, voisins: { bd: { type: 'x' }, td: { type: 'voilier', dist: 1e9, mast: 'a', abri: '<b>' }, zz: { type: 'mur' } } }); const h = cfg.pnx.voisins; PNX.importBackup(b); return [b.voisins, a, h] });
+    assert.deepStrictEqual(sauve[1], sauve[0]); assert.deepStrictEqual(sauve[2], { td: { type: 'voilier', taille: 'm', abri: 'capote', dist: 30 } }); ok('sauvegarde et restauration ; valeurs inattendues écartées');
+    await P.evaluate(() => renderEnergy()); await pause(500);
+    await P.click('[data-vact=port]'); await pause(600); assert.deepStrictEqual(Object.keys(await V()).sort(), ['bd', 'td']); ok('raccourci « au port »');
+    await P.evaluate(() => { PNX.data().voisinsPos = { lat: 10, lon: 10 }; renderEnergy() }); await pause(700); assert(await P.$('.pnx-vieux')); await P.click('[data-vact=garder]'); await pause(700); assert(!(await P.$('.pnx-vieux'))); ok('bateau déplacé : rappel discret, rien n’est effacé sans le dire');
+    { const b = await P.locator('.pnx-plan [data-vois=td]'); await b.scrollIntoViewIfNeeded(); const q = await b.boundingBox(); await P.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await P.mouse.down(); await pause(900); await P.mouse.up(); await pause(600); assert.deepStrictEqual(Object.keys(await V()), ['bd']); ok('appui long : le voisin est retiré'); }
+    await P.click('.pnx-s-vois [data-vact=vide]'); await pause(700); assert.strictEqual(await V(), null); { const x = JSON.parse(await jour()).flat(9), y = JSON.parse(avant).flat(9); assert(x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 0.05), x + ' / ' + y) }   // la position de la démo dérive de quelques mètres
+    ok('personne autour : résultats identiques à ceux d’avant');
+    await P.context().close(); }
+  for (const lg of ['fr', 'nl', 'en', 'de', 'es']) { const P = await mk({ ...demo, lang: lg }, { vp: { width: 360, height: 780 } }); await open(P);
+    await P.evaluate(() => { PNX.data().voisins = { bd: { type: 'voilier', taille: 'g', abri: 'bimini' }, td: { type: 'moteur', taille: 'm', abri: 'capote' }, av: { type: 'mur', taille: 'm', abri: 'capote' }, ar: { type: 'voilier', taille: 'p', abri: 'capote' } }; PNX.UI.ouvert.vois = true; PNX.UI.ouvert.mes = true; renderEnergy() }); await pause(800);
+    for (const k of ['bd', 'av']) { await P.evaluate(k => { PNX.UI.vsel = k; renderEnergy() }, k); await pause(600); assert.deepStrictEqual(await overflow(P), { doc: 0, out: [] }, lg + ' ' + k);
+      const coupes = await P.evaluate(() => $$('.pnx-s-vois button, .pnx-s-vois label>span, .pnx-vl span').filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent)); assert.deepStrictEqual(coupes, [], lg);
+      assert(await P.evaluate(() => $$('.pnx-s-vois button, .pnx-s-vois input').every(e => e.getBoundingClientRect().height >= 43.5))); }
+    if (lg !== 'fr') { const i = { nl: 1, en: 2, de: 3, es: 4 }[lg], vus = await P.evaluate(() => { const o = [], w = document.createTreeWalker($('#enBox'), NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) o.push(n.data.trim()); $$('#enBox [aria-label]').forEach(e => o.push(e.getAttribute('aria-label'))); return o });
+      assert.deepStrictEqual(KEYS.filter(k => k[0] !== k[i] && !/\{\d\}/.test(k[0]) && vus.includes(k[0])).map(k => k[0]), [], lg); }
+    await P.context().close(); ok(lg + ' : carte Voisins traduite, sans débordement ni texte coupé à 360 px'); }
+
   console.log('Langues, 360 px, bureau');
   for (const lg of ['fr', 'nl', 'en', 'de', 'es']) {
     P = await mk({ ...demo, lang: lg }, { vp: { width: 360, height: 780 } }); await open(P);
