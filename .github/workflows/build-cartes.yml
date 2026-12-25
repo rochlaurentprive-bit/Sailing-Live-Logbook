@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: cartes-marines
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   essai:
     runs-on: ubuntu-latest
@@ -39,6 +39,25 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
       - run: pip install -q numpy pillow requests tifffile imagecodecs
       - run: python cartes/fabrique.py ${{ matrix.region }} sortie
+      - run: ls -lh sortie
+      - name: Publier dans la release « cartes-marines »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cartes-marines >/dev/null 2>&1 || gh release create cartes-marines \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines MBTiles" \
+            --notes "Cartes indicatives, ne remplacent pas les cartes officielles. Profondeurs : EMODnet Bathymetry Consortium (réf. LAT). Balisage : © OpenStreetMap contributors (ODbL) / OpenSeaMap." \
+            || gh release view cartes-marines >/dev/null
+          gh release upload cartes-marines sortie/*.mbtiles --clobber
+  fond-nl:
+    needs: essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
+      - run: pip install -q numpy pillow requests tifffile imagecodecs pyproj
+      - run: python cartes/fond_nl.py sortie
       - run: ls -lh sortie
       - name: Publier dans la release « cartes-marines »
         env:

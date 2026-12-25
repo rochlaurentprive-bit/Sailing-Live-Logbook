@@ -1,0 +1,92 @@
+"""python fond_nl.py <dossier> : fonds des eaux néerlandaises (Rijkswaterstaat, réf. NAP)."""
+import io, json, os, re, sys, time
+import numpy as np, requests, tifffile
+from pyproj import Transformer
+import bathy
+from bathy import UA
+
+BASE = "https://geo.rijkswaterstaat.nl/services/ogc/gdr/{0}/ows"
+SOURCES = [("bodemhoogte_20mtr", "bodemhoogte_20mtr__bodemhoogte_20mtr"),
+           ("bodemhoogte_ijsselmeergebied", "bodemhoogte_ijsselmeergebied__bodemhoogte_ijg_2022")]
+RES, DALLE = 20.0, 25000.0  # maille (m) et côté d'une requête (m)
+
+def requete(url, params):
+    for essai in range(4):
+        try:
+            r = requests.get(url, params=params, headers=UA, timeout=240)
+            if r.status_code < 500:
+                return r
+            print("WCS", r.status_code, r.text[:200], file=sys.stderr)
+        except requests.RequestException as e:
+            print("WCS", e, file=sys.stderr)
+        time.sleep(10 * (essai + 1))
+    return None
+
+def mosaique():
+    """Grille RD (EPSG:28992) couvrant les Pays-Bas, altitude en m NAP."""
+    x0, y0, x1, y1 = 0.0, 300000.0, 300000.0, 625000.0
+    g = np.full((int((y1 - y0) / RES), int((x1 - x0) / RES)), np.nan, "float32")
+    for service, couche in SOURCES:
+        url = BASE.format(service)
+        d = requete(url, dict(service="WCS", version="2.0.1", request="DescribeCoverage", coverageid=couche)).text
+        axes = re.search(r'axisLabels="([^"]+)"', d).group(1).split()
+        bas = [float(v) for v in re.search(r"lowerCorner>([^<]+)<", d).group(1).split()]
+        haut = [float(v) for v in re.search(r"upperCorner>([^<]+)<", d).group(1).split()]
+        print(couche, axes, bas, haut, flush=True)
+        recu = 0
+        for xa in np.arange(x0, x1, DALLE):
+            for ya in np.arange(y0, y1, DALLE):
+                a, b = max(xa, bas[0]), min(xa + DALLE, haut[0])
+                c, e = max(ya, bas[1]), min(ya + DALLE, haut[1])
+                if b - a < RES or e - c < RES:
+                    continue
+                w, h = int(round((b - a) / RES)), int(round((e - c) / RES))
+                r = requete(url, [("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"),
+                                  ("coverageid", couche), ("format", "image/tiff"),
+                                  ("subset", f"{axes[0]}({a},{b})"), ("subset", f"{axes[1]}({c},{e})"),
+                                  ("scalesize", f"i({w}),j({h})")])
+                if r is None or r.content[:2] not in (b"II", b"MM"):
+                    if r is not None and recu == 0:
+                        print("refus :", r.text[:400], file=sys.stderr)
+                    continue
+                t = tifffile.imread(io.BytesIO(r.content)).astype("float32")
+                t[~((t > -10000) & (t < 10000))] = np.nan
+                if np.isfinite(t).any() and np.nanpercentile(np.abs(t), 50) > 100:
+                    t /= 100  # certaines grilles sont en centimètres
+                t[(t < -100) | (t > 2)] = np.nan  # terre et valeurs aberrantes
+                i, j = int(round((a - x0) / RES)), int(round((y1 - e) / RES))
+                bloc = g[j:j + t.shape[0], i:i + t.shape[1]]
+                t = t[:bloc.shape[0], :bloc.shape[1]]
+                np.copyto(bloc, t, where=np.isfinite(t))
+                recu += 1
+        print(couche, ":", recu, "dalles", flush=True)
+    return g, (x0, y1)
+
+def main(sortie):
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "regions.json")))
+    bbox = cfg["7-eaux-interieures-nl"]["bbox"]
+    o, s, e, n = bbox
+    g, (x0, y1) = mosaique()
+    if not np.isfinite(g).any():
+        raise SystemExit("aucune donnée reçue de Rijkswaterstaat")
+    pas = 1 / 2400
+    larg, haut = round((e - o) / pas), round((n - s) / pas)
+    prof = np.full((haut, larg), np.nan, "float32")
+    vers_rd = Transformer.from_crs(4326, 28992, always_xy=True)
+    lon = o + (np.arange(larg) + 0.5) * pas
+    for l0 in range(0, haut, 200):
+        lat = n - (np.arange(l0, min(l0 + 200, haut)) + 0.5) * pas
+        x, y = vers_rd.transform(*np.meshgrid(lon, lat))
+        i = ((x - x0) / RES).astype(int)
+        j = ((y1 - y) / RES).astype(int)
+        ok = (i >= 0) & (i < g.shape[1]) & (j >= 0) & (j < g.shape[0])
+        bloc = prof[l0:l0 + len(lat)]
+        bloc[ok] = -g[j[ok], i[ok]]
+    print("profondeurs NAP : min %.1f max %.1f, %.1f%% couvert" %
+          (np.nanmin(prof), np.nanmax(prof), 100 * np.isfinite(prof).mean()))
+    os.makedirs(sortie, exist_ok=True)
+    bathy.rendu(prof, bbox, os.path.join(sortie, "7-eaux-interieures-nl_profondeurs-NAP.mbtiles"),
+                "Profondeurs eaux néerlandaises (NAP)", "Rijkswaterstaat (CC0)", 8, 14)
+
+if __name__ == "__main__":
+    main(sys.argv[1])
