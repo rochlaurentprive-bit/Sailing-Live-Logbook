@@ -497,6 +497,11 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs [data-son].on rect:not(.pbg-cast){fill:var(--g-w2)}
 .pbs [data-son].on path.pbg-hl{fill:var(--g-sun)}
 @media (prefers-reduced-motion:reduce){.pbs-on .pbg-wv{animation:none}}
+.pbs .pbg-wv{stroke:var(--g-sunc);stroke-width:2.6}
+.pbs .pbg-wvh{fill:none;stroke:var(--g-ink);stroke-width:5.4;stroke-linecap:round;opacity:.55}
+.pbs .pbg-wvh.w1{opacity:.45}.pbs .pbg-wvh.w2{opacity:.3}.pbs .pbg-wvh.w3{opacity:.18}
+[data-theme=red] .pbs .pbg-wv{stroke:var(--g-h0)}
+.pbs .pbg-churn{fill:var(--g-foam);opacity:.6;stroke:var(--g-foam);stroke-width:2;stroke-opacity:.35}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -22202,25 +22207,6 @@ function pbgShipSide(g,x,y,s,barge){
  b+=barge?`<path d="M-38 -14V-24H-8V-14ZM-2 -14V-21H30V-14Z" fill="${lin([[0,'h1'],[1,'h3']])}" class="pbg-hl"/>`
   :`<path d="M-34 -14V-31H10L18 -14Z" fill="${lin([[0,'h0'],[1,'h2']])}" class="pbg-hl"/><path d="M-24 -31V-41H0L5 -31Z" fill="${lin([[0,'h0'],[1,'h1']])}" class="pbg-hl"/><path class="pbg-port" d="M-21 -36.5h6M-12 -36.5h6M-3 -36.5h4M-28 -23h7M-16 -23h7M-4 -23h7"/><path d="M-40 -14L-38 -36H-28L-26 -14Z" fill="${lin([[0,'j1'],[1,'j2']],0,0,1,0)}" class="pbg-hl"/><path class="pbg-stay" d="M-12 -41V-56M-17 -52h10M22 -14V-28"/>`;
  return b+`<path class="pbg-foam" d="M-58 4q8 3 16 0t16 0t16 0t16 0t16 0t16 0t16 0"/></g>`}
-function pbgSound(sym,every){
- const s=sym.replace(/\(.*\)/,'').replace('🔔','').trim(),bell=sym.includes('🔔'),t=[...s].filter(c=>c==='●'||c==='▬'),k=t.join('');
- return pbgDraw(190,g=>{
-  const {lin,rad}=g,hz=78,fog=!!every;let b=pbgSky(g,hz+4,false)+`<path class="pbg-far" d="M0 ${hz}Q22 ${hz-11} 46 ${hz-7}T96 ${hz}ZM236 ${hz}Q264 ${hz-15} 288 ${hz-9}T320 ${hz-13}V${hz}Z"/>`+pbgSeaSide(g,hz,124,false,0,320,{glx:262});
-  /* le navire émetteur, déduit du signal */
-  let ox=132,oy=66;
-  if(bell){b+=`<path class="pbg-link" d="M135 89Q176 98 204 121"/>`+pbgShipSide(g,84,100,.95);ox=128;oy=66}
-  else if(fog&&k==='▬●●'){b+=pbBoatS(84,96,.52,{heel:.05});ox=122;oy=56}
-  else if(fog&&k==='▬●●●'){b+=`<path class="pbg-tow" d="M136 87Q230 112 320 84"/>`+pbgShipSide(g,82,101,.95,true);ox=128;oy=76}
-  else{b+=(k==='▬▬'?'':`<path class="pbg-foam b" d="M2 106q10 -4 22 0M0 97q8 -3 18 0"/>`)+pbgShipSide(g,84,101,.95);ox=116;oy=58}
-  /* les ondes : des arcs de plus en plus grands et pâles */
-  b+=`<g class="pbg-waves">`+[0,1,2,3].map(i=>{const r=14+i*17;return`<path class="pbg-wv w${i}" d="M${pbgF(ox+r*.8)} ${pbgF(oy-r*.6)}Q${pbgF(ox+r*1.25)} ${oy} ${pbgF(ox+r*.8)} ${pbgF(oy+r*.6)}"/>`}).join('')+`</g>`;
-  if(fog)b+=`<g opacity=".55">${pbgMist(g,[[60,78,100,14],[250,70,110,18],[200,110,130,12]])}</g>`;
-  /* la portée */
-  b+=`<rect y="122" width="320" height="68" fill="${lin([[0,'k1'],[1,'k2']])}"/><path class="pbg-shine" d="M0 122.5H320"/><path class="pbg-staff" d="M10 150H310"/>`;
-  if(bell)b+=`<g data-son><path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M142 165q2 -38 18 -38t18 38Z"/><circle cx="160" cy="169" r="5" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/><path class="pbg-shine" d="M148 160q2 -24 10 -29"/>`+pbArcs(186,138,3)+pbArcs(134,138,3,-1)+`</g>`+pbTx(160,186,'≈ 5 s');
-  else{const W=t.reduce((a,c)=>a+(c==='▬'?70:22)+10,-10),sc=Math.min(1,292/W);let x=(320-W*sc)/2;
-   t.forEach(c=>{const w=(c==='▬'?70:22)*sc;b+=`<g data-son><rect x="${pbgF(x+3)}" y="138" width="${pbgF(w)}" height="30" rx="9" class="pbg-cast"/><rect x="${pbgF(x)}" y="135" width="${pbgF(w)}" height="30" rx="9" fill="${lin([[0,'bl1'],[1,'bl2']])}" class="pbg-hl"/><path class="pbg-shine" d="M${pbgF(x+6)} 139h${pbgF(w-12)}"/></g>`+pbTx(pbgF(x+w/2),183,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*sc})}
-  return b+(every?pbTag(264,24,['⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every]):'')})}
 /* ---- schémas annotés des Fonctionnalités : mêmes numéros aux mêmes places, dessinés en relief ---- */
 const pbgHv=fn=>()=>pbgDraw(170,fn).replace('class="pbs rvi"','class="rdg pbs rvi"').replace('viewBox="0 0 320 170"','viewBox="0 0 300 170"').replace('aria-hidden="true"','role="img"');
 const hvC=n=>`var(--g-v${n})`;
@@ -22334,6 +22320,57 @@ function pbSonBtn(sym){return()=>`<button type="button" class="b sec pbson" data
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbson]');
  if(b)PBSON.jouer(b);else if(PBSON.btn&&e.target.closest&&e.target.closest('[data-pbx],[data-pbo],[data-ht],[data-rt],nav,[data-v],#helpBtn,[data-hsback]'))PBSON.stop()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PBSON.stop()});
+/* le contenu d'un dessin, sans son <svg> : pour le poser sur la mer en volume (pbScene) */
+const pbgIn=h=>s=>{const t=pbgDraw(h,s);return t.slice(t.indexOf('>')+1,-6)};
+/* le scénario de chaque signal, tiré de la suite des sons : qui, quel mouvement, quelle vue.
+   top : vue de dessus (les manœuvres) ; sinon trois quarts, dans la brume. n : navires [type, cap (rad, 0 = vers le haut ou au loin), x, y, pixels par mètre] */
+function pbgSonScene(k,fog,bell){
+ if(bell)return{n:[['mouille',1.05,100,96,3.9]],ox:136,oy:62};
+ if(fog)return{'▬':{n:[['moteur',1.2,88,96,4.2]],ox:128,oy:66,wake:1},'▬▬':{n:[['moteur',1.2,88,96,4.2]],ox:128,oy:66},
+  '▬●●':{n:[['voilier',1.15,88,98,4.6]],ox:122,oy:56},'▬●●●':{n:[['barge',1.2,92,96,4.4]],ox:136,oy:72,tow:1}}[k];
+ return{
+  'm0':{top:1,n:[['moteur',.45,150,62,3.1]],ox:166,oy:32},
+  'm1':{top:1,n:[['moteur',-.45,170,62,3.1]],ox:154,oy:32},
+  'm2':{top:1,n:[['moteur',0,160,54,3.1]],ox:170,oy:26},
+  'm3':{top:1,n:[['moteur',.85,86,82,2.7],['grand',-.85,232,66,2.2]],ox:108,oy:64},
+  'm4':{top:1,n:[['grand',0,148,42,2.3],['moteur',0,192,90,2.5]],ox:200,oy:66,chenal:1},
+  'm5':{top:1,n:[['grand',0,172,42,2.3],['moteur',0,128,90,2.5]],ox:136,oy:66,chenal:1},
+  'm6':{top:1,n:[['grand',0,160,42,2.3],['moteur',0,160,100,2.3]],ox:178,oy:30,chenal:1},
+  'm7':{top:1,n:[['moteur',0,160,92,2.6]],ox:170,oy:66,coude:1},
+  'man':{n:[['moteur',1.2,100,96,4.6]],ox:146,oy:64}}[k]}
+function pbgSound(sym,every){
+ const s=sym.replace(/\(.*\)/,'').replace('🔔','').trim(),bell=sym.includes('🔔'),t=[...s].filter(c=>c==='●'||c==='▬'),k=t.join(''),fog=!!every;
+ const id=fog?k:{'●':'m0','●●':'m1','●●●':'m2','●●●●●':'m3','▬▬●':'m4','▬▬●●':'m5','▬●▬●':'m6','▬':'m7','●▬':'man'}[k];
+ const S=pbgSonScene(id,fog,bell),hy=44;
+ const sp=S.top?{f:1,vh:190,hy:40,top:1,sh:S.n.map(([t,h,x,y,ppm])=>({t,h,x,y,ppm}))}
+  :{f:fog?1:2,vh:190,hy,cl:fog?1:.35,ch:+((S.n[0][3]-hy)/S.n[0][4]).toFixed(2),sh:S.n.map(([t,h,x,y,ppm])=>({t,h,x,ppm}))};
+ return pbScene(sp,pbgIn(190)(g=>{
+  const {lin,rad}=g;let b='';
+  /* la voie d'eau et ce que fait le navire */
+  if(S.chenal)b+=pbgIsland(g,[[-20,-20],[76,-10],[84,40],[72,86],[86,150],[-20,160]],[20,60],{high:5})+pbgIsland(g,[[340,-20],[244,-10],[236,40],[250,86],[234,150],[340,160]],[300,60],{high:5});
+  if(S.coude)b+=pbgIsland(g,[[-20,-20],[190,-20],[150,14],[118,44],[112,90],[118,150],[-20,160]],[50,40],{high:6})+pbgIsland(g,[[340,-20],[262,-10],[226,34],[212,80],[220,150],[340,160]],[300,70],{high:5});
+  const wk=d=>`<path class="pbg-wk" d="${d}"/>`,fl=(x0,y0,x1,y1,c)=>pbgArrow(g,x0,y0,x1,y1,9,c||'u',{lift:0,core:false});
+  if(id==='m0')b+=wk('M138 83Q125 102 134 124M147 87Q136 103 143 124')+pbgArc(204,46,38,-84,12);
+  if(id==='m1')b+=wk('M182 83Q195 102 186 124M173 87Q184 103 177 124')+pbgArc(116,46,38,84,-12);
+  if(id==='m2')b+=[[152,88,5],[168,92,6],[158,100,7],[170,106,5],[150,108,4]].map(([x,y,r])=>`<circle class="pbg-churn" cx="${x}" cy="${y}" r="${r}"/>`).join('')+fl(132,44,132,100);
+  if(id==='m3')b+=`<path class="pb-trk" d="M108 62L150 27" marker-end="url(#pbar)"/><path class="pb-trk" d="M209 46L170 13" marker-end="url(#pbar)"/>`;
+  if(id==='m4')b+=`<path class="pb-trk" d="M193 64Q201 36 196 8" marker-end="url(#pbar)"/>`;
+  if(id==='m5')b+=`<path class="pb-trk" d="M127 64Q119 36 124 8" marker-end="url(#pbar)"/>`;
+  if(id==='m6')b+=`<path class="pb-trk" d="M160 74V66"/>`;
+  if(id==='m7')b+=`<path class="pb-trk" d="M160 66Q166 34 196 16" marker-end="url(#pbar)"/>`;
+  if(S.wake)b+=wk('M50 98Q24 100 -4 108M52 92Q28 88 -4 90')+`<path class="pbg-wk2" d="M46 96L4 99"/>`;
+  if(S.tow)b+=`<path class="pbg-tow" d="M123 91Q224 118 320 86"/>`;
+  if(bell)b+=`<path class="pbg-tow" style="opacity:.7" d="M140 88Q176 96 196 112"/>`;
+  /* la brume noie la silhouette : on la devine, le son la révèle */
+  if(fog)b+=`<rect width="320" height="122" fill="${lin([[0,'fog',.62],[.45,'fog',.5],[1,'fog',.18]])}"/><g opacity=".75">${pbgMist(g,[[70,72,104,22],[230,66,130,30],[150,104,150,13],[20,98,80,16]])}</g>`;
+  /* les ondes : des arcs de plus en plus grands, partant du navire qui émet */
+  b+=`<g class="pbg-waves">`+[0,1,2,3].map(i=>{const r=12+i*15,d=`M${pbgF(S.ox+r*.8)} ${pbgF(S.oy-r*.6)}Q${pbgF(S.ox+r*1.25)} ${S.oy} ${pbgF(S.ox+r*.8)} ${pbgF(S.oy+r*.6)}`;return`<path class="pbg-wvh w${i}" d="${d}"/><path class="pbg-wv w${i}" d="${d}"/>`}).join('')+`</g>`;
+  /* la portée */
+  b+=`<rect y="122" width="320" height="68" fill="${lin([[0,'k1'],[1,'k2']])}"/><path class="pbg-shine" d="M0 122.5H320"/><path class="pbg-staff" d="M10 150H310"/>`;
+  if(bell)b+=`<g data-son><path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M142 165q2 -38 18 -38t18 38Z"/><circle cx="160" cy="169" r="5" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/><path class="pbg-shine" d="M148 160q2 -24 10 -29"/>`+pbArcs(186,138,3)+pbArcs(134,138,3,-1)+`</g>`+pbTx(160,186,'≈ 5 s');
+  else{const W=t.reduce((a,c)=>a+(c==='▬'?70:22)+10,-10),sc=Math.min(1,292/W);let x=(320-W*sc)/2;
+   t.forEach(c=>{const w=(c==='▬'?70:22)*sc;b+=`<g data-son><rect x="${pbgF(x+3)}" y="138" width="${pbgF(w)}" height="30" rx="9" class="pbg-cast"/><rect x="${pbgF(x)}" y="135" width="${pbgF(w)}" height="30" rx="9" fill="${lin([[0,'bl1'],[1,'bl2']])}" class="pbg-hl"/><path class="pbg-shine" d="M${pbgF(x+6)} 139h${pbgF(w-12)}"/></g>`+pbTx(pbgF(x+w/2),183,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*sc})}
+  return b+(every?pbTag(264,24,['⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every]):'')}))}
 /* @@/PENSE-BETE-GRAPHISME */
 const pbW=(id,t,svg,p,src,more)=>Object.assign({id:'wind:'+id,t,svg,p,src},more);
 const PBNOAA=['NOAA JetStream, brises de mer et de terre','NOAA JetStream, zee- en landwind','NOAA JetStream, sea and land breeze','NOAA JetStream, See- und Landwind','NOAA JetStream, brisas'];
