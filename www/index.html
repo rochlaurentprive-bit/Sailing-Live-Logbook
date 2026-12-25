@@ -8403,7 +8403,7 @@ Traduction automatique, pas encore relue par une personne dont c’est la langue
 const tr=I18N.tr,LOC=()=>I18N.LOC();
 /* @@LANGUES : points cardinaux d'une langue ajoutée (convention « card » : 'N NE E SE S SW W NW'), à défaut ceux de l'anglais ; null pour une langue de base */
 /* @@LANGUES : PDF écrits à la main (Helvetica, WinAnsi). Pour une langue dont l'alphabet n'y est pas (grec), les libellés du PDF sont en anglais et une ligne le dit. */
-const pdfLatin=fn=>{const n=I18N.LANGS[I18N.lang].pdf;if(!n)return fn();try{return I18N.as('en',fn)}finally{try{toast(n)}catch(e){}}};
+const pdfLatin=fn=>{const n=I18N.LANGS[I18N.lang].pdf;if(!n)return fn();try{return I18N.as('en',fn)}finally{try{phToast(n)}catch(e){}}};
 const CARDX=()=>I18N.ext?(I18N.cv('card')||'N NE E SE S SW W NW').split(' '):null;
 /* phrase à valeurs : TF('… {1} …',v) ; les libellés français servent de clés du dictionnaire */
 const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(fr));

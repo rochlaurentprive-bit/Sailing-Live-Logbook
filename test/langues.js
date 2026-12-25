@@ -91,10 +91,10 @@ const VIDES = () => [...document.querySelectorAll('button,summary,label,option,l
 
   console.log('Grec');
   { const P = await ouvrir(b, url, 'el', { horloge: false });
-    const r = await P.evaluate(() => { const dans = pdfLatin(() => [I18N.lang, I18N.ext, tr('Carte'), LOC()]); const t = document.querySelector('.bdtoast'); return { dans, apres: [I18N.lang, I18N.ext, LOC()], toast: t ? t.textContent : '', octets: pdfBytes('Ελληνικά').filter(c => c === 63).length, sigma: [hsNorm('ΠΛΟΥΣ πλους').n, hsNorm('Άγκυρα').n] }; });
+    const r = await P.evaluate(() => { const dans = pdfLatin(() => [I18N.lang, I18N.ext, tr('Carte'), LOC()]); const t = document.getElementById('phToast'); return { dans, apres: [I18N.lang, I18N.ext, LOC()], toast: t ? t.textContent : '', octets: pdfBytes('Ελληνικά').filter(c => c === 63).length, sigma: [hsNorm('ΠΛΟΥΣ πλους').n, hsNorm('Άγκυρα').n] }; });
     assert.deepStrictEqual(r.dans, ['en', false, 'Chart', 'en-GB']); assert.deepStrictEqual(r.apres, ['el', true, 'el-GR']); assert(/PDF/.test(r.toast) && /αγγλικά/.test(r.toast)); assert.strictEqual(r.octets, 8);
     assert.deepStrictEqual(r.sigma, ['πλουσ πλουσ', 'αγκυρα']); assert.deepStrictEqual(P.errs, []); await P.context().close();
-    const Q = await ouvrir(b, url, 'it', { horloge: false }); assert.deepStrictEqual(await Q.evaluate(() => [pdfLatin(() => I18N.lang), !!document.querySelector('.bdtoast')]), ['it', false]); await Q.context().close();
+    const Q = await ouvrir(b, url, 'it', { horloge: false }); assert.deepStrictEqual(await Q.evaluate(() => [pdfLatin(() => I18N.lang), !!document.getElementById('phToast')]), ['it', false]); await Q.context().close();
     ok('grec : PDF (Helvetica, sans alphabet grec) produits avec des libellés anglais et une ligne qui le dit ; recherche sans accents ni sigma final ; autres langues inchangées'); }
 
   console.log('Premier lancement (aucun réglage enregistré)');
