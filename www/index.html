@@ -31,6 +31,22 @@
    En grec, Unbounded n’a pas les lettres : les titres passent en Manrope, sans mélange dans un même mot. */
 :root{--f-txt:'Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--f-tit:'Unbounded',var(--f-txt);--num:var(--f-txt)}
 :root:lang(el){--f-tit:var(--f-txt)}
+
+/* @@MEMENTO-ACCUEIL-CSS */
+#v-help.memo-home #helpSubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.memo-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:8px 6px;border-radius:18px;border:1px solid var(--line,rgba(125,145,165,.35));background:var(--card,transparent);color:var(--tx);font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
+.memo-t span{display:flex;align-items:center;justify-content:center;width:100%;height:58px;overflow:hidden;border-radius:12px;pointer-events:none}
+.memo-t span svg{width:100%;height:100%}
+.memo-t i{font-style:normal;font-size:36px}
+.memo-t b{text-align:center;overflow-wrap:break-word;hyphens:auto}
+.memo-note{font-size:12.5px;grid-column:1/-1}
+@media(max-width:999px){#v-help.memo-in #helpTabs{display:none}#v-help.memo-in .memo-c{display:none}}
+html:not(.lk-relief) nav [data-v=memo],.lk-relief nav [data-v=memo]{display:none}
+@media(min-width:1000px){.lk-relief nav [data-v=memo]{display:flex;order:12}}
+/* @@MEMENTO-ACCUEIL-CSS-FIN */
+/* @@PANNEAUX-COMPACT : sur téléphone, le dessin se réduit quand on fait défiler les réglages */
+@media(max-width:699px){.lk-relief #enBox .pnx-ecran.pnx-petit:not(.pnx-inst) #pnxStage svg,.lk-relief #enBox .pnx-ecran.pnx-petit:not(.pnx-inst) #pnxCv{height:128px;min-height:0;max-height:128px}}
+@media(max-width:699px){.lk-relief #enBox .pnx-ecran.pnx-petit:not(.pnx-inst) #pnxStage svg[data-v=arr]{height:128px;max-height:128px}}
 </style>
 <script>/* Polices pour les textes dessinés dans les canvas (une chaîne « font » de canvas n’accepte pas var()) : mêmes piles que --f-txt, --num et --f-tit. Chargement lancé tout de suite, pour que les polices soient prêtes avant le premier dessin. */
 var FTXT="'Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",FNUM="'Manrope Chiffres','Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",FTIT="'Unbounded','Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
@@ -3051,7 +3067,7 @@ h2,h3,h4{font-weight:800!important}
 </section>
 
 <section id="v-set">
-  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
+  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le mémento marin</button></div></details>
   <details class="sg" data-g="boat"><summary>Bateau et connexion</summary><div class="sgb ms">
     <div class="fs"><b class="fst">Bateau</b>
       <label for="sBoat">Nom du bateau</label><input id="sBoat" maxlength="40" autocomplete="off">
@@ -3420,6 +3436,7 @@ h2,h3,h4{font-weight:800!important}
   <button type="button" data-go="wx"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.2A3.4 3.4 0 0117 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg>Météo</button>
   <button type="button" data-go="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Notes</button>
   <button type="button" data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
+  <button type="button" data-go="memo"><svg viewBox="0 0 24 24"><path d="M4 5c3-1.500 5-1.500 8 0v15c-3-1.500-5-1.500-8 0zM12 5c3-1.500 5-1.500 8 0v15c-3-1.500-5-1.500-8 0"/></svg><span>Mémento marin</span></button>
   <button type="button" data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/></svg>Aide</button>
   <button type="button" data-go="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Réglages</button>
   <div role="button" tabindex="0" class="cl-mb" data-go="climat"><svg viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>Climat</div>
@@ -5461,7 +5478,7 @@ Import impossible : |Import niet mogelijk: |Import failed: |Import nicht möglic
 Aide|Help|Help|Hilfe|Ayuda
 Fonctionnalités|Functies|Features|Funktionen|Funciones
 Navigation responsable|Verantwoord varen|Responsible navigation|Verantwortungsvolles Navigieren|Navegación responsable
-Pense-bête|Geheugensteun|Quick reference|Merkzettel|Recordatorio
+Mémento marin|Nautisch zakboek|Sailor’s handbook|Bordwissen|Memento náutico
 VHF|VHF|VHF|UKW|VHF
 Détresse|Nood|Distress|Seenot|Socorro
 Bouées|Boeien|Buoys|Seezeichen|Boyas
@@ -6293,6 +6310,7 @@ le panneau {1} (bâbord)|paneel {1} (bakboord)|panel {1} (port)|Paneel {1} (Back
 le panneau {1} (tribord)|paneel {1} (stuurboord)|panel {1} (starboard)|Paneel {1} (Steuerbord)|el panel {1} (estribor)
 le panneau {1}|paneel {1}|panel {1}|Paneel {1}|el panel {1}
 Soleil couché ou trop bas : rien à régler|Zon onder of te laag: niets te regelen|Sun set or too low: nothing to adjust|Sonne unter oder zu tief: nichts einzustellen|Sol puesto o demasiado bajo: nada que ajustar
+Voir avec le soleil de midi|Bekijk met de middagzon|View with the midday sun|Mit der Mittagssonne ansehen|Ver con el sol del mediodía
 Aucun panneau orientable : rien à régler|Geen verstelbaar paneel: niets te regelen|No adjustable panel: nothing to adjust|Kein verstellbares Paneel: nichts einzustellen|Ningún panel orientable: nada que ajustar
 mettre {1} à plat|{1} plat zetten|set {1} flat|{1} flach stellen|poner {1} en plano
 laisser pendre {1}|{1} laten hangen|let {1} hang|{1} hängen lassen|dejar colgando {1}
@@ -6485,7 +6503,7 @@ Pavillons du code international|Vlaggen van de internationale code|International
 Règles de route (RIPAM / COLREG)|Vaarregels (BPR / COLREG)|Rules of the road (COLREG)|Ausweichregeln (KVR / COLREG)|Reglas de rumbo (RIPA / COLREG)
 Menu d'aide|Helpmenu|Help menu|Hilfemenü|Menú de ayuda
 Aide et sécurité|Help en veiligheid|Help and safety|Hilfe und Sicherheit|Ayuda y seguridad
-Ouvrir l'aide et le pense-bête|Help en geheugensteun openen|Open help and quick reference|Hilfe und Merkzettel öffnen|Abrir ayuda y recordatorio
+Ouvrir l'aide et le mémento marin|Help en nautisch zakboek openen|Open help and sailor’s handbook|Hilfe und Bordwissen öffnen|Abrir ayuda y memento náutico
 Langue de l'application|Taal van de app|App language|Sprache der App|Idioma de la aplicación
 J'ai compris|Begrepen|I understand|Verstanden|Entendido
 En savoir plus|Meer weten|Learn more|Mehr erfahren|Saber más
@@ -6540,7 +6558,7 @@ MOB terminé|MOB beëindigd|MOB ended|MOB beendet|MOB finalizado
 Réduire|Verkleinen|Minimise|Minimieren|Minimizar
 ➜ Créer la route vers le MOB|➜ Route naar MOB maken|➜ Create route to MOB|➜ Route zum MOB erstellen|➜ Crear ruta hacia el MOB
 Voir la carte|Kaart bekijken|View map|Karte ansehen|Ver mapa
-📻 Appel VHF Mayday (pense-bête)|📻 VHF Mayday-oproep (geheugensteun)|📻 VHF Mayday call (reminder)|📻 UKW-Mayday-Ruf (Merkhilfe)|📻 Llamada VHF Mayday (recordatorio)
+📻 Appel VHF Mayday (mémento marin)|📻 VHF Mayday-oproep (nautisch zakboek)|📻 VHF Mayday call (sailor’s handbook)|📻 UKW-Mayday-Ruf (Bordwissen)|📻 Llamada VHF Mayday (recordatorio)
 Personne récupérée|Persoon gered|Person recovered|Person geborgen|Persona recuperada
 Fausse alerte|Vals alarm|False alarm|Fehlalarm|Falsa alarma
 Personne récupérée : terminer le MOB ?|Persoon gered: MOB beëindigen?|Person recovered: end the MOB?|Person geborgen: MOB beenden?|Persona recuperada: ¿finalizar el MOB?
@@ -8371,7 +8389,7 @@ const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(
       <div><b id="mobDist">--</b><div id="mobBrg" class="mut"></div><div id="mobEta" class="mut"></div></div></div>
     <button class="b mobmain" id="mobRoute">➜ Créer la route vers le MOB</button>
     <div class="mobrow"><button class="b sec" id="mobMap">Voir la carte</button><button class="b sec" id="mobCopy">Copier les coordonnées</button></div>
-    <button class="b sec" id="mobMayday">📻 Appel VHF Mayday (pense-bête)</button>
+    <button class="b sec" id="mobMayday">📻 Appel VHF Mayday (mémento marin)</button>
     <button class="b sec" id="mobFiches">Homme à la mer : les manœuvres</button>
     <div class="mobrow"><button class="b sec" id="mobEnd">Personne récupérée</button><button class="b sec" id="mobFalse">Fausse alerte</button></div>
     <input type="hidden" id="mobCalc">
@@ -15056,7 +15074,7 @@ const PNX=(()=>{
     const name=p=>TF(p.x<-0.3?'le panneau {1} (bâbord)':p.x>0.3?'le panneau {1} (tribord)':'le panneau {1}',p.n);
     const orient=list.filter(p=>p.kind==='orient');
     let court='',h='';   // court : la seule ligne visible ; h : le détail, à déplier
-    if(a.night)court=tr('Soleil couché ou trop bas : rien à régler');
+    if(a.night){court=tr('Soleil couché ou trop bas : rien à régler');if(UI.hour==null)h+=`<button type="button" class="b sec" data-pnx="midi">${tr('Voir avec le soleil de midi')}</button>`}
     else if(!orient.length)court=tr('Aucun panneau orientable : rien à régler');
     else if(a.best&&!a.small){
       const chg=orient.filter(p=>a.best[p.id]!==tiltOf(p)),acts=chg.map(p=>{const tl=a.best[p.id];return tl===0?TF('mettre {1} à plat',name(p)):tl>=90?TF('laisser pendre {1}',name(p)):TF(tl>0?'incliner {1} à {2}°, face vers l’extérieur':'incliner {1} à {2}°, face vers l’intérieur',name(p),Math.abs(tl))});
@@ -15386,6 +15404,7 @@ const PNX=(()=>{
     else if(a==='annul')annuler();
     else if(a==='rail'){const p=panel(UI.sel);if(p)remettre(p)}
     else if(a==='cap'){UI.hdg=null;$('#pnxCtl').innerHTML=ctl();upd()}
+    else if(a==='midi'){UI.hour=12;stopPlay();$('#pnxCtl').innerHTML=ctl();upd()}
     else if(a==='play')play();
     else if(a==='vue'){vi=(vi+1)%VIEWS.length;[UI.psi,UI.el,UI.near]=VIEWS[vi];UI.zoom=1;soon()}
     else if(a==='apply'){const ad=advice(effUse().v);if(ad&&ad.best&&!ad.small){d.panels.forEach(p=>{if(ad.best[p.id]!=null)setAngle(p,ad.best[p.id])});save();upd();refreshHist()}}
@@ -19544,6 +19563,9 @@ function go(v){
   window.scrollTo(0,0);
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+/* panneaux, téléphone : le dessin se réduit quand on fait défiler les réglages (seulement s'il reste de quoi défiler) */
+document.addEventListener('scroll',e=>{const r=e.target;if(!r||!r.classList||!r.classList.contains('pnx-r'))return;const c=r.closest('.pnx-ecran');if(!c)return;
+  const petit=c.classList.contains('pnx-petit');if(!petit&&r.scrollTop>32&&r.scrollHeight-r.clientHeight>120)c.classList.add('pnx-petit');else if(petit&&r.scrollTop<4)c.classList.remove('pnx-petit')},true);
 /* ---------- Apparence « relief » / « classique » + feuille « Plus » ---------- */
 const LOOK_MORE=['route','wx','notes','stats','help','set','boards'];
 function applyLook(){setTimeout(()=>{try{window.dashPlace&&dashPlace()}catch(e){}},0);
@@ -19559,7 +19581,7 @@ function moreMark(v){const b=$('#navMore');if(b)b.classList.toggle('on',LOOK_MOR
   nm.onclick=()=>{const o=!document.documentElement.classList.contains('lk-more');document.documentElement.classList.toggle('lk-more',o);nm.setAttribute('aria-expanded',o);if(o)setTimeout(()=>{const f=$('#moreSheet button');if(f)f.focus()},60)};
   $('#moreBack').onclick=moreClose;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('lk-more')){moreClose();nm.focus()}});
-  $$('#moreSheet button').forEach(b=>b.onclick=()=>{moreClose();if(b.dataset.go==='help')openHelp();else go(b.dataset.go)});
+  $$('#moreSheet button').forEach(b=>b.onclick=()=>{moreClose();if(b.dataset.go==='help')openHelp('help');else if(b.dataset.go==='memo')openHelp('ref');else go(b.dataset.go)});
   GOX.push(v=>{moreClose();moreMark(v)});
   {const sf=$('#sFluid');sf.value=FLUID[cfg.fluid]?cfg.fluid:'normal';sf.onchange=()=>{cfg.fluid=sf.value;saveCfg();fluidApply()}}
   const sl=$('#sLook');sl.value=cfg.look||'relief';
@@ -20947,7 +20969,7 @@ const HELP=[
    ["« Stats » : choisis Total, Saison, Mois, Semaine ou Jour (‹ › pour naviguer), filtre par type de navigation (voile, mixte, moteur) ou par équipage. La saison va du 1er avril au 31 octobre par défaut. Les trajets de démonstration sont exclus.","“Statistieken”: kies Totaal, Seizoen, Maand, Week of Dag (‹ › om te bladeren), filter op soort vaart (zeil, gemengd, motor) of op bemanning. Het seizoen loopt standaard van 1 april tot 31 oktober. Demotrajecten worden uitgesloten.","“Stats”: pick Total, Season, Month, Week or Day (‹ › to browse), filter by sailing type (sail, mixed, engine) or by crew. The season runs from 1 April to 31 October by default. Demo trips are excluded.","„Statistik“: wähle Gesamt, Saison, Monat, Woche oder Tag (‹ › zum Blättern), filtere nach Fahrtart (Segel, gemischt, Motor) oder nach Crew. Die Saison läuft standardmäßig vom 1. April bis 31. Oktober. Demo-Fahrten sind ausgeschlossen.","«Estadísticas»: elige Total, Temporada, Mes, Semana o Día (‹ › para navegar), filtra por tipo de navegación (vela, mixta, motor) o por tripulación. La temporada va por defecto del 1 de abril al 31 de octubre. Los trayectos de demostración se excluyen."]]],
  [["Réglages et connexion au bateau","Instellingen en verbinding met de boot","Settings and boat connection","Einstellungen und Verbindung zum Boot","Ajustes y conexión con el barco"],
   [["Dans « Réglages › Bateau et connexion », choisis la « Source de données » : YDWG-02 direct (Wi-Fi du boîtier Yacht Devices, adresse 192.168.4.1, port 1456) dans l'appli Android et l'appli Mac, Signal K, ou démo pour essayer sans bateau. Rejoins d'abord le Wi-Fi du boîtier ; les pastilles en haut passent au vert quand des trames arrivent.","Kies in “Instellingen › Boot en verbinding” de “Gegevensbron”: YDWG-02 direct (wifi van de Yacht Devices-gateway, adres 192.168.4.1, poort 1456) in de Android- en de Mac-app, Signal K, of demo om zonder boot te proberen. Maak eerst verbinding met het wifi van de gateway; de bolletjes bovenaan worden groen zodra er gegevens binnenkomen.","In “Settings › Boat and connection”, choose the “Data source”: YDWG-02 direct (Yacht Devices gateway Wi-Fi, address 192.168.4.1, port 1456) in the Android and Mac apps, Signal K, or demo to try without a boat. Join the gateway's Wi-Fi first; the dots at the top turn green when frames arrive.","Wähle unter „Einstellungen › Boot und Verbindung“ die „Datenquelle“: YDWG-02 direkt (WLAN des Yacht-Devices-Gateways, Adresse 192.168.4.1, Port 1456) in der Android- und der Mac-App, Signal K oder Demo zum Ausprobieren ohne Boot. Tritt zuerst dem WLAN des Gateways bei; die Punkte oben werden grün, sobald Daten ankommen.","En «Ajustes › Barco y conexión», elige la «Fuente de datos»: YDWG-02 directo (Wi-Fi de la pasarela Yacht Devices, dirección 192.168.4.1, puerto 1456) en la aplicación Android y en la de Mac, Signal K, o demo para probar sin barco. Conéctate primero al Wi-Fi de la pasarela; los indicadores de arriba pasan a verde cuando llegan tramas."],
-   ["Le GPS du téléphone peut compléter ou remplacer celui du bateau (réglage « Source du GPS (position, vitesse et cap fond) », « Automatique » par défaut). « Tester le YDWG » vérifie la connexion. Les clés Windy, la langue et la copie de sauvegarde (« Sauvegarde ») sont aussi dans « Réglages » ; le bouton « Ouvrir l'aide et le pense-bête » rouvre cette aide.","De GPS van de telefoon kan die van de boot aanvullen of vervangen (instelling “GPS-bron (positie, snelheid en koers over grond)”, standaard «Automatisch»). “YDWG testen” controleert de verbinding. De Windy-sleutels, de taal en de back-up (“Back-up”) staan ook in “Instellingen”; de knop “Help en geheugensteun openen” opent deze hulp opnieuw.","The phone's GPS can complement or replace the boat's (setting “GPS source (position, speed and course over ground)”, \"Automatic\" by default). “Test the YDWG” checks the connection. Windy keys, language and backup (“Backup”) are also in “Settings”; the “Open help and quick reference” button reopens this help.","Das Handy-GPS kann das des Bootes ergänzen oder ersetzen (Einstellung „GPS-Quelle (Position, Fahrt und Kurs über Grund)“, standardmäßig „Automatisch“). „YDWG testen“ prüft die Verbindung. Windy-Schlüssel, Sprache und Datensicherung („Sicherung“) stehen ebenfalls unter „Einstellungen“; die Taste „Hilfe und Merkzettel öffnen“ öffnet diese Hilfe erneut.","El GPS del teléfono puede completar o sustituir al del barco (ajuste «Fuente del GPS (posición, velocidad y rumbo fondo)», «Automático» por defecto). «Probar el YDWG» comprueba la conexión. Las claves de Windy, el idioma y la copia de seguridad («Copia de seguridad») también están en «Ajustes»; el botón «Abrir ayuda y recordatorio» vuelve a abrir esta ayuda."]]],
+   ["Le GPS du téléphone peut compléter ou remplacer celui du bateau (réglage « Source du GPS (position, vitesse et cap fond) », « Automatique » par défaut). « Tester le YDWG » vérifie la connexion. Les clés Windy, la langue et la copie de sauvegarde (« Sauvegarde ») sont aussi dans « Réglages » ; le bouton « Ouvrir l'aide et le mémento marin » rouvre cette aide.","De GPS van de telefoon kan die van de boot aanvullen of vervangen (instelling “GPS-bron (positie, snelheid en koers over grond)”, standaard «Automatisch»). “YDWG testen” controleert de verbinding. De Windy-sleutels, de taal en de back-up (“Back-up”) staan ook in “Instellingen”; de knop “Help en geheugensteun openen” opent deze hulp opnieuw.","The phone's GPS can complement or replace the boat's (setting “GPS source (position, speed and course over ground)”, \"Automatic\" by default). “Test the YDWG” checks the connection. Windy keys, language and backup (“Backup”) are also in “Settings”; the “Open help and quick reference” button reopens this help.","Das Handy-GPS kann das des Bootes ergänzen oder ersetzen (Einstellung „GPS-Quelle (Position, Fahrt und Kurs über Grund)“, standardmäßig „Automatisch“). „YDWG testen“ prüft die Verbindung. Windy-Schlüssel, Sprache und Datensicherung („Sicherung“) stehen ebenfalls unter „Einstellungen“; die Taste „Hilfe und Merkzettel öffnen“ öffnet diese Hilfe erneut.","El GPS del teléfono puede completar o sustituir al del barco (ajuste «Fuente del GPS (posición, velocidad y rumbo fondo)», «Automático» por defecto). «Probar el YDWG» comprueba la conexión. Las claves de Windy, el idioma y la copia de seguridad («Copia de seguridad») también están en «Ajustes»; el botón «Abrir ayuda y recordatorio» vuelve a abrir esta ayuda."]]],
  [["Version macOS","macOS-versie","macOS version","macOS-Version","Versión macOS"],
   [["L'application existe pour Mac (Apple Silicon) : c'est la même application dans une fenêtre dédiée, avec une liaison directe vers le YDWG-02. La navigation est une colonne à gauche, chaque onglet tient dans la fenêtre et « Réglages » est une liste avec recherche.","De app bestaat voor Mac (Apple Silicon): dezelfde app in een eigen venster, met een directe verbinding naar de YDWG-02. De navigatie staat in een kolom links, elk tabblad past in het venster en “Instellingen” is een lijst met zoekveld.","The app exists for Mac (Apple Silicon): the same app in its own window, with a direct link to the YDWG-02. Navigation is a column on the left, each tab fits the window and “Settings” is a list with search.","Die App gibt es für den Mac (Apple Silicon): dieselbe App in einem eigenen Fenster, mit direkter Verbindung zum YDWG-02. Die Navigation ist eine Spalte links, jeder Reiter passt ins Fenster und „Einstellungen“ ist eine Liste mit Suche.","La aplicación existe para Mac (Apple Silicon): la misma aplicación en una ventana propia, con enlace directo al YDWG-02. La navegación es una columna a la izquierda, cada pestaña cabe en la ventana y «Ajustes» es una lista con búsqueda."],
    ["Le Mac doit être sur le Wi-Fi du boîtier et aucune autre appli ne doit être connectée à son port. Il n'y a pas de GPS sur le Mac (la position vient du bateau) ni de notifications système pour l'instant.","De Mac moet op het wifi van de gateway zitten en geen andere app mag met de poort verbonden zijn. De Mac heeft geen GPS (de positie komt van de boot) en voorlopig geen systeemmeldingen.","The Mac must be on the gateway's Wi-Fi and no other app may be connected to its port. The Mac has no GPS (position comes from the boat) and no system notifications for now.","Der Mac muss im WLAN des Gateways sein und keine andere App darf mit dessen Port verbunden sein. Der Mac hat kein GPS (die Position kommt vom Boot) und vorerst keine Systembenachrichtigungen.","El Mac debe estar en el Wi-Fi de la pasarela y ninguna otra aplicación debe estar conectada a su puerto. El Mac no tiene GPS (la posición viene del barco) ni notificaciones del sistema por ahora."],
@@ -21252,10 +21274,14 @@ const OTAN='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo 
 const OTAN_N=['Zero','Un (Wun)','Deux (Too)','Trois (Tree)','Quatre (Fower)','Cinq (Fife)','Six','Sept (Seven)','Huit (Ait)','Neuf (Niner)'];
 
 /* ====== Rendu de l'aide / pense-bête ====== */
-let HTAB='help',RTAB='vhf';
+let HTAB='help',RTAB='vhf',MHOME=true;
+/* @@MEMENTO-ACCUEIL : une grille de grandes rubriques, puis les fiches. */
+const MEMI={vhf:'📻',dis:'🆘',mob:'🛟',flag:'🏁',snd:'📣',rule:'⚓',wind:'🌬️',meteo:'⛅',maree:'🌊',rep:'📌'};
+const MEMB=['Rubriques','Onderwerpen','Topics','Themen','Temas'];
+function memoIcon(k){const f=typeof PB!=='undefined'&&PB[k]&&PB[k][0];try{if(f&&f.svg)return f.svg()}catch(e){}return`<i>${MEMI[k]||'📖'}</i>`}
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
-const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
+const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Mémento marin']];
 const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['mob',['Homme à la mer','Man overboord','Man overboard','Mann über Bord','Hombre al agua']],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route'],['wind','Vent'],['meteo','Météo'],['maree',['Marée et courant','Getij en stroom','Tide and stream','Gezeiten und Strom','Marea y corriente']],['rep',['Repères','Handige weetjes','Handy references','Merkhilfen','Referencias']]];
 const hsL=l=>Array.isArray(l)?X(l):tr(l);
 function helpHtml(HT,RT){
@@ -21285,9 +21311,12 @@ function renderHelp(){
   $('#helpQ').placeholder=X(HSTX.ph);$('#helpQ').setAttribute('aria-label',X(HSTX.ph));
   const chip=(k,l)=>`<button class="hc${!q&&HTAB===k?' on':''}" data-ht="${k}">${l}</button>`;
   $('#helpTabs').innerHTML=(HQ&&!q?`<button class="hc" data-hsback>← ${X(HSTX.res)}</button>`:'')+chip('fav','★ '+X(HSTX.fav))+HELP_TABS.map(([k,l])=>chip(k,tr(l))).join('');
-  $('#helpSubs').innerHTML=!q&&HTAB==='ref'?HELP_SUBS.map(([k,l])=>`<button class="hc${RTAB===k?' on':''}" data-rt="${k}">${hsL(l)}</button>`).join(''):'';
+  const ref=!q&&HTAB==='ref',home=ref&&MHOME;
+  $('#v-help').classList.toggle('memo-home',home);$('#v-help').classList.toggle('memo-in',ref&&!MHOME);
+  $('#helpSubs').innerHTML=!ref?'':(home?'':`<button class="hc memo-back" data-memo>← ${X(MEMB)}</button>`)+HELP_SUBS.map(([k,l])=>home?`<button class="memo-t" data-rt="${k}"><span aria-hidden="true">${memoIcon(k)}</span><b>${hsL(l)}</b></button>`:`<button class="hc memo-c${RTAB===k?' on':''}" data-rt="${k}">${hsL(l)}</button>`).join('');
   if(q)$('#helpBody').innerHTML=hsResults();
   else if(HTAB==='fav')$('#helpBody').innerHTML=hsFavView();
+  else if(home)$('#helpBody').innerHTML=`<p class="mut memo-note">${X(PBT.note)}</p>`;
   else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB);hsDecorate($('#helpBody'),HTAB,RTAB)}
 }
 /* @@AIDE-RECHERCHE : recherche et favoris. L'index est tiré du rendu lui-même (langue courante) : aucun contenu recopié, aucun réseau. */
@@ -21344,7 +21373,7 @@ const hsTextNodes=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT
 function hsIndex(){
   if(HSI&&HSIL===I18N.lang)return HSI;
   HSI=[];HSIL=I18N.lang;
-  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Pense-bête')+' · '+hsL(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
+  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Mémento marin')+' · '+hsL(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
   pages.forEach(([tab,sub,label])=>{
     const t=document.createElement('template');t.innerHTML=helpHtml(tab,sub);const root=t.content;
     hsDecorate(root,tab,sub,true);
@@ -23987,7 +24016,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* jamais d'écoute en arrière-plan : pistes coupées (track.stop) et écran d'accord refermé */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pbMicFermer();PBMIC.stop()}});window.addEventListener('pagehide',()=>{pbMicFermer();PBMIC.stop()});
 /* ---- micro : le même paragraphe dans l'aide et sous les réglages, à côté de la confidentialité ---- */
-const MICP=['Le micro ne sert qu’à « Écouter autour de moi » (Pense-bête › Sons), une fonction expérimentale, et seulement après ton accord. Il écoute pendant que la fiche est ouverte et se coupe dès que tu la quittes ou que l’appli passe en arrière-plan : jamais d’écoute en arrière-plan.','De microfoon dient alleen voor „Om me heen luisteren” (Geheugensteun › Geluidssignalen), een experimentele functie, en alleen na jouw toestemming. Hij luistert zolang de fiche open is en gaat uit zodra je ze verlaat of de app naar de achtergrond gaat: nooit luisteren op de achtergrond.','The microphone is used only for “Listen around me” (Quick reference › Sound signals), an experimental feature, and only after you agree. It listens while the card is open and switches off as soon as you leave it or the app goes to the background: never any background listening.','Das Mikrofon dient nur für „Um mich herum hören“ (Merkzettel › Schallsignale), eine experimentelle Funktion, und erst nach deiner Zustimmung. Es hört, solange die Karte geöffnet ist, und schaltet ab, sobald du sie verlässt oder die App in den Hintergrund geht: nie Mithören im Hintergrund.','El micrófono solo sirve para «Escuchar a mi alrededor» (Recordatorio › Señales sonoras), una función experimental, y solo después de que aceptes. Escucha mientras la ficha está abierta y se apaga en cuanto la dejas o la app pasa a segundo plano: nunca escucha en segundo plano.'];
+const MICP=['Le micro ne sert qu’à « Écouter autour de moi » (Mémento marin › Sons), une fonction expérimentale, et seulement après ton accord. Il écoute pendant que la fiche est ouverte et se coupe dès que tu la quittes ou que l’appli passe en arrière-plan : jamais d’écoute en arrière-plan.','De microfoon dient alleen voor „Om me heen luisteren” (Geheugensteun › Geluidssignalen), een experimentele functie, en alleen na jouw toestemming. Hij luistert zolang de fiche open is en gaat uit zodra je ze verlaat of de app naar de achtergrond gaat: nooit luisteren op de achtergrond.','The microphone is used only for “Listen around me” (Quick reference › Sound signals), an experimental feature, and only after you agree. It listens while the card is open and switches off as soon as you leave it or the app goes to the background: never any background listening.','Das Mikrofon dient nur für „Um mich herum hören“ (Merkzettel › Schallsignale), eine experimentelle Funktion, und erst nach deiner Zustimmung. Es hört, solange die Karte geöffnet ist, und schaltet ab, sobald du sie verlässt oder die App in den Hintergrund geht: nie Mithören im Hintergrund.','El micrófono solo sirve para «Escuchar a mi alrededor» (Recordatorio › Señales sonoras), una función experimental, y solo después de que aceptes. Escucha mientras la ficha está abierta y se apaga en cuanto la dejas o la app pasa a segundo plano: nunca escucha en segundo plano.'];
 const MICP2=['Le son est analysé sur l’appareil : rien n’est enregistré ni envoyé. Cette aide ne remplace ni la veille auditive ni le RIPAM. Tu peux retirer l’autorisation à tout moment dans les réglages du système ou du navigateur, rubrique Micro ; le reste de l’appli continue de fonctionner.','Het geluid wordt op het toestel geanalyseerd: er wordt niets opgenomen of verstuurd. Deze hulp vervangt niet de uitkijk op gehoor en ook niet de BVA. Je kunt de toestemming altijd intrekken in de instellingen van het systeem of de browser, onder Microfoon; de rest van de app blijft werken.','Sound is analysed on the device: nothing is recorded or sent. This aid replaces neither your lookout by hearing nor the COLREGs. You can withdraw the permission at any time in the system or browser settings, under Microphone; the rest of the app keeps working.','Der Ton wird auf dem Gerät analysiert: Nichts wird aufgezeichnet oder gesendet. Diese Hilfe ersetzt weder den Ausguck nach Gehör noch die KVR. Du kannst die Erlaubnis jederzeit in den System- oder Browsereinstellungen unter Mikrofon entziehen; die übrige App funktioniert weiter.','El sonido se analiza en el aparato: no se graba ni se envía nada. Esta ayuda no sustituye la vigilancia con el oído ni el RIPA. Puedes retirar el permiso cuando quieras en los ajustes del sistema o del navegador, apartado Micrófono; el resto de la app sigue funcionando.'];
 const MICPT=['Micro et confidentialité','Microfoon en privacy','Microphone and privacy','Mikrofon und Datenschutz','Micrófono y privacidad'];
 try{HELP.splice(Math.max(1,HELP.length-1),0,[MICPT,[MICP,MICP2]])}catch(e){}
@@ -24554,11 +24583,13 @@ mobAnim('sling','sling',['Cercle avec élingue flottante (Lifesling)','Cirkel me
 /* @@/HOMME-A-LA-MER */
 /* @@PENSE-BETE-2-FIN */
 document.addEventListener('click',e=>{
-  const t=e.target.closest&&e.target.closest('[data-ht],[data-rt]');if(!t)return;
+  const t=e.target.closest&&e.target.closest('[data-ht],[data-rt],[data-memo]');if(!t)return;
+  if(t.hasAttribute('data-memo')){MHOME=true;renderHelp();window.scrollTo(0,0);return}
+  MHOME=t.dataset.ht==='ref';
   if(t.dataset.ht){HTAB=t.dataset.ht}else{HTAB='ref';RTAB=t.dataset.rt}
   hsReset();renderHelp();window.scrollTo(0,0);
 });
-function openHelp(tab,sub){hsReset();if(tab)HTAB=tab;if(sub)RTAB=sub;go('help')}
+function openHelp(tab,sub){hsReset();if(tab)HTAB=tab;if(sub){RTAB=sub;MHOME=false}else if(tab==='ref')MHOME=true;go('help')}
 window.addEventListener('langchange',()=>{if($('#v-help').classList.contains('on'))renderHelp()});
 $('#helpBtn').onclick=()=>openHelp();
 $('#helpBack').onclick=()=>go('live');
@@ -33577,6 +33608,7 @@ html:not(.lk-relief) nav [data-v=sugg],.lk-relief nav [data-v=sugg]{display:none
   if(nav){const b=mbEl('<button data-v="sugg" type="button">'+svg+'Suggestions</button>');b.onclick=()=>go('sugg');nav.insertBefore(b,document.getElementById('navMore'))}
   if(ms){const b=mbEl('<button type="button" data-go="sugg">'+svg+'Suggestions</button>');b.onclick=()=>{moreClose();go('sugg')};ms.insertBefore(b,ms.querySelector('[data-go=help]'))}
   LOOK_MORE.push('sugg');
+  { const nav=document.querySelector('nav');if(nav){const m=mbEl('<button data-v="memo" type="button"><svg viewBox="0 0 24 24"><path d="M4 5c3-1.5 5-1.5 8 0v15c-3-1.5-5-1.5-8 0zM12 5c3-1.5 5-1.5 8 0v15c-3-1.5-5-1.5-8 0"/></svg><span>Mémento marin</span></button>');m.onclick=()=>openHelp('ref');nav.insertBefore(m,document.getElementById('navMore'));LOOK_MORE.push('memo')} }
   GOX.push(v=>{if(v==='sugg'){said='';paint();moreMark(v)}});
   paint();
 })();
@@ -35283,7 +35315,7 @@ init();
 try{HELP.push([T_.ttl,[
  ['Carte › « Naviguer sans GPS » (dans « ⋯ » sur téléphone) ouvre un panneau repliable à deux volets. « Relèvements » : touche un amer sur la carte, saisis le relèvement lu (compas ou vrai : la correction de déviation et de déclinaison est affichée), la droite se trace ; deux ou trois droites donnent le point et le « chapeau », que tu peux enregistrer comme point observé.','Kaart › „Zonder gps navigeren” (onder „⋯” op de telefoon) opent een inklapbaar paneel met twee tabbladen. „Peilingen”: raak een object op de kaart aan, vul de afgelezen peiling in (kompas of waar: de verbetering voor deviatie en variatie wordt getoond) en de lijn wordt getekend; twee of drie lijnen geven de positie en de „hoed”, die je als waargenomen positie kunt opslaan.','Chart › “Navigate without GPS” (under “⋯” on a phone) opens a folding panel with two tabs. “Bearings”: touch a mark on the chart, enter the bearing you read (compass or true: the deviation and variation correction is shown) and the line is drawn; two or three lines give the fix and the cocked hat, which you can save as an observed fix.','Karte › „Ohne GPS navigieren“ (auf dem Telefon unter „⋯“) öffnet ein einklappbares Feld mit zwei Reitern. „Peilungen“: Objekt in der Karte antippen, abgelesene Peilung eingeben (Kompass oder rechtweisend: die Beschickung wird angezeigt), die Standlinie wird gezeichnet; zwei oder drei Standlinien ergeben den Ort und das Fehlerdreieck, speicherbar als beobachteter Ort.','Carta › «Navegar sin GPS» (en «⋯» en el teléfono) abre un panel plegable con dos pestañas. «Demoras»: toca una marca en la carta, introduce la demora leída (de aguja o verdadera: se muestra la corrección de desvío y declinación) y se traza la línea; dos o tres líneas dan la situación y el «sombrero», que puedes guardar como situación observada.'],
  ['« Estime » : à partir du dernier point GPS, d’un point observé ou d’un point touché sur la carte, l’appli avance un point ESTIMÉ avec le cap, la vitesse, la dérive et le courant que tu saisis (le cap et la vitesse des instruments sont proposés, jamais appliqués d’office). Il est dessiné en carré violet avec un cercle de doute qui grandit ; ce doute est un ordre de grandeur réglable, pas une garantie. Un nouveau point observé recale l’estime.','„Gegist bestek”: vanaf de laatste gps-positie, een waargenomen positie of een aangeraakt punt schuift de app een GEGISTE positie op met de koers, vaart, drift en stroom die je invult (koers en vaart van de instrumenten worden voorgesteld, nooit automatisch toegepast). Ze wordt getekend als paars vierkant met een groeiende twijfelcirkel; die twijfel is een instelbare orde van grootte, geen garantie. Een nieuwe waargenomen positie corrigeert het bestek.','“Dead reckoning”: from the last GPS position, an observed fix or a point touched on the chart, the app advances an ESTIMATED position with the course, speed, leeway and stream you enter (instrument course and speed are suggested, never applied by themselves). It is drawn as a purple square with a growing circle of doubt; that doubt is an adjustable order of magnitude, not a guarantee. A new observed fix updates the reckoning.','„Koppeln“: ab der letzten GPS-Position, einem beobachteten Ort oder einem angetippten Punkt führt die App einen GESCHÄTZTEN Ort mit Kurs, Fahrt, Abdrift und Strom nach deiner Eingabe mit (Kurs und Fahrt der Instrumente werden vorgeschlagen, nie selbsttätig übernommen). Er erscheint als violettes Quadrat mit wachsendem Unsicherheitskreis; diese Unsicherheit ist eine einstellbare Größenordnung, keine Gewähr. Ein neuer beobachteter Ort berichtigt die Koppelrechnung.','«Estima»: desde la última posición GPS, una situación observada o un punto tocado en la carta, la app avanza una situación ESTIMADA con el rumbo, la velocidad, el abatimiento y la corriente que introduces (el rumbo y la velocidad de los instrumentos se proponen, nunca se aplican solos). Se dibuja como un cuadrado violeta con un círculo de duda creciente; esa duda es un orden de magnitud ajustable, no una garantía. Una nueva situación observada corrige la estima.'],
- ['Quand le GPS se tait plus d’une minute, l’appli propose ce mode sans jamais l’ouvrir d’elle-même. Les points observés et estimés vont dans le journal du trajet en cours et dans la sauvegarde JSON. Tout fonctionne hors ligne. Aide au tracé : la carte officielle à jour, les documents nautiques et le jugement du chef de bord font foi. Les méthodes sont expliquées dans Aide › Pense-bête › Navigation sur carte.','Zwijgt de gps langer dan een minuut, dan stelt de app deze modus voor zonder hem zelf te openen. Waargenomen en gegiste posities gaan naar het logboek van de lopende tocht en naar de JSON-back-up. Alles werkt offline. Tekenhulp: de bijgewerkte officiële kaart, de nautische documenten en het oordeel van de schipper zijn bindend. De methoden staan in Hulp › Geheugensteun › Kaartnavigatie.','When the GPS has been silent for over a minute the app suggests this mode but never opens it by itself. Observed and estimated positions go into the log of the passage in progress and into the JSON backup. Everything works offline. Plotting aid: the up-to-date official chart, the nautical publications and the skipper’s judgement prevail. The methods are explained in Help › Memory aid › Chart navigation.','Schweigt das GPS länger als eine Minute, schlägt die App diesen Modus vor, öffnet ihn aber nie selbst. Beobachtete und geschätzte Orte gehen ins Logbuch der laufenden Fahrt und in die JSON-Sicherung. Alles funktioniert offline. Zeichenhilfe: Maßgebend sind die aktuelle amtliche Karte, die nautischen Unterlagen und das Urteil des Schiffsführers. Die Verfahren stehen unter Hilfe › Merkhilfe › Kartennavigation.','Cuando el GPS calla más de un minuto, la app propone este modo sin abrirlo nunca por sí sola. Las situaciones observadas y estimadas van al diario de la travesía en curso y a la copia JSON. Todo funciona sin conexión. Ayuda de trazado: prevalecen la carta oficial al día, las publicaciones náuticas y el criterio del patrón. Los métodos se explican en Ayuda › Chuleta › Navegación en la carta.']]])}catch(e){}
+ ['Quand le GPS se tait plus d’une minute, l’appli propose ce mode sans jamais l’ouvrir d’elle-même. Les points observés et estimés vont dans le journal du trajet en cours et dans la sauvegarde JSON. Tout fonctionne hors ligne. Aide au tracé : la carte officielle à jour, les documents nautiques et le jugement du chef de bord font foi. Les méthodes sont expliquées dans Aide › Mémento marin › Navigation sur carte.','Zwijgt de gps langer dan een minuut, dan stelt de app deze modus voor zonder hem zelf te openen. Waargenomen en gegiste posities gaan naar het logboek van de lopende tocht en naar de JSON-back-up. Alles werkt offline. Tekenhulp: de bijgewerkte officiële kaart, de nautische documenten en het oordeel van de schipper zijn bindend. De methoden staan in Hulp › Geheugensteun › Kaartnavigatie.','When the GPS has been silent for over a minute the app suggests this mode but never opens it by itself. Observed and estimated positions go into the log of the passage in progress and into the JSON backup. Everything works offline. Plotting aid: the up-to-date official chart, the nautical publications and the skipper’s judgement prevail. The methods are explained in Help › Memory aid › Chart navigation.','Schweigt das GPS länger als eine Minute, schlägt die App diesen Modus vor, öffnet ihn aber nie selbst. Beobachtete und geschätzte Orte gehen ins Logbuch der laufenden Fahrt und in die JSON-Sicherung. Alles funktioniert offline. Zeichenhilfe: Maßgebend sind die aktuelle amtliche Karte, die nautischen Unterlagen und das Urteil des Schiffsführers. Die Verfahren stehen unter Hilfe › Merkhilfe › Kartennavigation.','Cuando el GPS calla más de un minuto, la app propone este modo sin abrirlo nunca por sí sola. Las situaciones observadas y estimadas van al diario de la travesía en curso y a la copia JSON. Todo funciona sin conexión. Ayuda de trazado: prevalecen la carta oficial al día, las publicaciones náuticas y el criterio del patrón. Los métodos se explican en Ayuda › Chuleta › Navegación en la carta.']]])}catch(e){}
 return{open,fix,drAt,trueBrg,tick,draw,exportBackup,importBackup,state:()=>S,ui:()=>U_,action,render,
  /* pour les tests : poser directement des droites ou une estime */
  set(o){Object.assign(S,o);save();if(U_.open)render();redraw()}}
