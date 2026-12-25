@@ -2727,7 +2727,7 @@ h2,h3,h4{font-weight:800!important}
 :root :is(#v-climat .cl-top h2,#v-radar .rdTop>b,#helpHead>b,.mnvHd h2,#sgTitle,.fmh h2,.pbf>b){font-family:var(--f-tit);font-weight:var(--w-tit)!important;letter-spacing:var(--ls-tit)}
 :root #dcSum>b{font-family:var(--f-tit)!important;font-weight:var(--w-tit)!important;letter-spacing:var(--ls-tit)}/* ce titre porte un style en ligne */
 /* Boutons : Manrope 750 */
-:root .b{font-weight:750}
+:root .b{font-weight:750;letter-spacing:-.015em}/* lettres à peine resserrées : en 750 un libellé de bouton garde la largeur qu'il avait, sans passer à la ligne */
 /* Valeurs d'instruments : Manrope 700, chiffres à chasse fixe (une valeur qui change ne fait pas bouger ses voisines) ; unité plus petite et plus légère */
 :root :is(.tile b,.dkc b,.stats b,.lv b,.bwv b,.bwr .tm,.bwstat b,.lb-h .big,.cl-tile .v b,.cl-big,.fu-k b,.enNet b,.enBr b,#ancScr .asBig,#ancScr .asRat,#ancScr .asN b,#v-pilot .apv b,.apc .apcd,.mobov .mobt,#posTxt){font-variant-numeric:tabular-nums}
 :root :is(.tile b,.dkc b,.stats b,.lv b,#posTxt){font-weight:700}
@@ -2736,7 +2736,10 @@ h2,h3,h4{font-weight:800!important}
 .dial :is(.dAv,.dTv,.dSogV,.dStwV){font-weight:700!important}
 /* Libellés d'instruments : Manrope 600 en capitales, comme les titres de cadran des tableaux de bord (.bwn) */
 :root :is(.tile small,.dkc small){font-weight:600}
-:root .tile small{text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}/* la grille dense du tableau de bord (.dkc, deux ou trois colonnes) garde ses minuscules : en capitales le libellé y serait coupé */
+:root .tile small{text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}
+@media(min-width:1000px){:root.lk-relief .tile small{text-transform:none;letter-spacing:0}}/* grand écran en relief : tuiles étroites sur le côté, le libellé en capitales passerait sur deux lignes */
+:root #v-formal .fmh h2{font-size:20px}/* titre d'écran logé dans une colonne étroite sur grand écran : il tient sur une ligne */
+.engl{letter-spacing:-.02em}/* libellé sous les jauges d'énergie : case de 79 px à 390 px de large *//* la grille dense du tableau de bord (.dkc, deux ou trois colonnes) garde ses minuscules : en capitales le libellé y serait coupé */
 :root :is(.tile b,.dkc b,.stats b,.bwv b,.cl-big,#posTxt){letter-spacing:-.02em}
 /* Fenêtre « Polices et licences » */
 #polLic .polTxt{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 var(--f-txt);max-height:46vh;overflow:auto;margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf2);color:var(--tx);-webkit-user-select:text;user-select:text}
