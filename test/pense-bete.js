@@ -188,6 +188,8 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   await P.click('.pbf.on button[data-pbear]');
   ok(await P.locator('.pbf.on [data-pbson]').count() === 3 && await P.locator('.pbf.on .pbstrip:visible').count() === 0, 'à l’oreille : un sens, trois sons à écouter');
   await P.evaluate(() => pbClose());
+  /* mer et avis : la voilure dessinée diminue avec la force, à sec de toile à partir de 10 */
+  ok(await P.evaluate(() => ['mer', 'avis'].every(k => pbClasses(k).every((c, i) => { const o = pbClScene(k, i)[0], v = o.objets[0].voilure; return v === PBSAIL[o.force] && (o.force < 10 || v === 0); }))), 'mer et avis : voilure réduite avec la force, comme les fiches Beaufort');
   await P.setViewportSize({ width: 1280, height: 800 });
   await P.evaluate(() => openHelp('ref', 'dis')); await pause(300);
   ok(await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelector('.pbf.on').getBoundingClientRect().left > document.querySelector('.pbl').getBoundingClientRect().left), 'écran large : liste à gauche, fiche à droite, page sans défilement');
