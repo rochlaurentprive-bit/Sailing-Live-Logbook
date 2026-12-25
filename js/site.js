@@ -267,7 +267,7 @@
           var v = document.createElement('video');
           v.controls = true; v.preload = 'none'; v.playsInline = true;
           var poster = file.replace(/mp4$/, 'webp');
-          v.poster = '/media/' + ((list.posters || []).indexOf(poster) >= 0 ? poster : (sec.getAttribute('data-poster') || 'media/poster.webp').replace(/^\/?media\//, ''));
+          v.poster = '/media/' + ((list.posters || []).indexOf(poster) >= 0 ? poster : (sec.getAttribute('data-poster') || 'media/poster.webp').replace(/^\/?media\//, '')) + '?v=20261225';
           v.setAttribute('aria-label', 'NOROHE');
           var src = document.createElement('source'); src.src = '/media/' + file; src.type = 'video/mp4'; v.appendChild(src);
           box.appendChild(v); sec.hidden = false;
