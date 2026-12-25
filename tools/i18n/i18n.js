@@ -49,7 +49,7 @@ function controle(e, t, l, src) {
 function bloc(l, cat, trad) {
   const lignes = [], ambigus = new Set(); let n = 0;
   for (const e of cat) {
-    const t = trad.get(e.id); if (t == null) continue; n++;
+    const t = trad.get(e.id); if (t == null || t === e.en) continue; n++;   // identique à l'anglais : le repli suffit, rien à stocker
     if (e.gabarit) { lignes.push('~' + L.ech(e.fr) + '|' + L.ech(t)); continue; }
     if (e.ambigu && !ambigus.has(e.fr)) { ambigus.add(e.fr); lignes.push(L.ID(e.fr) + '¤'); }
     lignes.push(e.id + L.ech(t));
