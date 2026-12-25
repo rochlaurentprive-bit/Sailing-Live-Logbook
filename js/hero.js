@@ -356,15 +356,27 @@
         fill(q, rgba([66 * lit, 112 * lit, 152 * lit])); line(q.concat([q[0]]), 1.1, 'rgba(230,245,255,.75)');
       });
     }
+    /* navy canvas on three stainless hoops over the companionway: soft windscreen forward, side windows, open aft */
     function sprayhood(lit) {
-      var arcs = [[-1.95, .02, 1.18], [-1.62, .72, 1.08], [-1.15, .66, .98], [-.82, .3, .88]].map(function (s) {
-        var a = []; for (var i = 0; i <= 10; i++) { var an = i / 10 * PI; a.push([s[0], deckY(s[0]) + .25 + s[1] * pow(sin(an), .55), cos(an) * s[2]]); }
-        return a;
+      var K0 = 14, yr = deckY(-1.6) + roofH(0), i, r;
+      function arc(x, h, hw, foot) { var a = [], i; for (i = 0; i <= K0; i++) { var an = i / K0 * PI, yb = deckY(x) + foot; a.push([x, yb + (yr + h - yb) * pow(sin(an), .42), cos(an) * hw * (1 - .05 * pow(sin(an), 2))]); } return a; }
+      var front = []; for (i = 0; i <= K0; i++) { var an = i / K0 * PI, x = -.38 - .3 * pow(1 - sin(an), 2), u = (x + 1.6) / 5; front.push([x, deckY(x) + roofH(u) * (.55 + .5 * sin(an)), cos(an) * roofW(u) * .99]); }
+      var rows = [front, arc(-1.05, .5, 1.08, .2), arc(-1.55, .62, 1.16, .24), arc(-2.02, .56, 1.18, .34)], faces = [];
+      for (r = 0; r < 3; r++) for (i = 0; i < K0; i++) {
+        var q = [rows[r][i], rows[r + 1][i], rows[r + 1][i + 1], rows[r][i + 1]], v = q.map(V), n = norm(v[0], v[1], v[2], v[3]);
+        if (n[2] < 0) n = [-n[0], -n[1], -n[2]];
+        faces.push({ z: (v[0][2] + v[1][2] + v[2][2] + v[3][2]) / 4, pts: v.map(scr), n: n, glass: (r === 0 && i >= 3 && i < K0 - 3) || (r === 1 && (i === 2 || i === K0 - 3)) });
+      }
+      faces.sort(function (a, b) { return a.z - b.z; });
+      faces.forEach(function (f) {
+        if (f.glass) { fill(f.pts, 'rgba(150,200,232,' + .5 * lit + ')'); line([f.pts[0], f.pts[1]], .8, 'rgba(226,242,255,' + .55 * lit + ')'); return; }
+        var col = rgba(shade([40, 70, 118], f.n, lit * 1.3, .4)); fill(f.pts, col); line(f.pts.concat([f.pts[0]]), .7, col);
       });
-      surface(arcs, function () { return [36, 62, 98]; }, lit * 1.35, { face: 1, gloss: .5, sort: true });
-      var w = [arcs[2][3], arcs[2][4], arcs[2][5], arcs[2][6], arcs[2][7], arcs[3][7], arcs[3][5], arcs[3][3]].map(P);
-      fill(w, 'rgba(170,214,240,.45)');
-      line(arcs[1].map(P), 1.4, 'rgba(230,242,255,' + .75 * lit + ')');
+      line(rows[1].map(P), .8, 'rgba(130,166,214,' + .8 * lit + ')'); line(rows[2].map(P), .8, 'rgba(130,166,214,' + .6 * lit + ')');
+      /* the aft hoop doubles as a grab rail, on two short stainless legs a side */
+      var inox = rgba([214 * lit, 228 * lit, 240 * lit]);
+      line(rows[3].map(P), max(1.4, .05 * K), inox);
+      [0, K0].forEach(function (k) { line([rows[3][k], rows[2][k], rows[1][k]].map(P), max(1, .032 * K), inox); });
     }
     /* twin wheels on their pedestals, cockpit table */
     function cockpit(lit) {
@@ -540,7 +552,7 @@
       [[.3, .46], [.62, .38], [.9, .3]].forEach(function (b) { line([P([MAST - .1, 9.3, .06]), P([MAST - 1.1, 6.0, -.12]), P(onBoom(b[0], b[1]))], .7, 'rgba(220,236,252,' + .5 * lit + ')'); });
       /* rigid vang and mainsheet down to the coachroof */
       line([P([MAST - .1, 1.95, 0]), P(onBoom(.27, -.08))], .09 * K, rgba([188 * lit, 204 * lit, 220 * lit]));
-      var sh = onBoom(.72, -.1), foot = [-1.35, deckY(-1.35) + .5, 0];
+      var sh = onBoom(.93, -.1), foot = [-2.25, 1.2, 0];   /* from the boom end to the cockpit sole, clear of the sprayhood */
       line([P(sh), P([foot[0], foot[1], .22])], 1.2, rgba([236 * lit, 240 * lit, 246 * lit])); line([P(sh), P([foot[0], foot[1], -.22])], 1.2, rgba([236 * lit, 240 * lit, 246 * lit]));
       /* windward shrouds, in front of the sails */
       shrouds(1, lit, wire);
