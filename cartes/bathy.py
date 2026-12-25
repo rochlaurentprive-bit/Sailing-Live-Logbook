@@ -108,7 +108,7 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
     mb = MBTiles(chemin, nom, bbox, zmin, zmax, attribution, overlay=False)
     police = ImageFont.truetype("DejaVuSans-Oblique.ttf", 11)
     petite = ImageFont.truetype("DejaVuSans-Oblique.ttf", 8)
-    cote = ImageFont.truetype("DejaVuSans-Oblique.ttf", 10)
+    police_cote = ImageFont.truetype("DejaVuSans-Oblique.ttf", 10)
     seuils = np.array([t[0] for t in TEINTES[:-1]])
     palette = np.array([t[1] for t in TEINTES], "uint8")
     ombre = relief(prof) if style == "moderne" else None
@@ -176,7 +176,7 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
                                 sonde(d, px, py, float(v[py + 1, px + 1]), police, petite, style)
                 if z >= (10 if zmax >= 11 else zmax - 1):
                     cote_niv = np.where(ici != haut_, np.maximum(ici, haut_), np.maximum(ici, gauche))
-                    chiffres(ImageDraw.Draw(image), trait & ~sec, cote_niv, cote)
+                    chiffres(ImageDraw.Draw(image), trait & ~sec, cote_niv, police_cote)
                 mb.ajoute(z, tx, ty, image, reduire=style == "standard")
         print("zoom", z, "tuiles", mb.n, flush=True)
     mb.ferme()
