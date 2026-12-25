@@ -22975,22 +22975,27 @@ const PBPAINT={
 };
 PBPAINT.grain={m:'orage',f:6,pluie:[320,640,.9],eclair:[520,226],p(c,x,y){PBPAINT.cb.p.call(PBPAINT.cb,c,x-150,y)}};
 /* peint une image complète : ciel, nuages, puis la mer et le voilier de la scène marine, accordés à la lumière */
-function pbPeindre(kind,theme){
- const k=kind+'|'+theme;if(PBNU.cache.has(k))return PBNU.cache.get(k);
- const P=PBPAINT[kind],{W,H,HY}=PBNU,sol=P.sol||[132,70];PBSOL[0]=sol[0];PBSOL[1]=sol[1];const [haut,bas,lum,gris]=PBCIEL[P.m];
- const mer=bateau=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  const sp=pbSpec({force:P.f,heure:'jour',horizon:HY/2,hauteur:H/2,oeil:9,nuages:.2,objets:bateau?(P.bateaux||[246]).map(x=>({type:'voilier',x,y:HY/2+42,taille:.66,cap:118,amure:-1,gite:4+P.f*2,voilure:P.f>5?.55:1})):[]});
-  PBSC.render(cv,sp,'day',7);return cv.getContext('2d').getImageData(0,0,W,H).data};
- const A=mer(true),B=mer(false),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H),D=im.data;
- for(let y=0,i=0;y<H;y++){const t=pbSs(0,1,y/HY);for(let x=0;x<W;x++,i+=4){
+/* la mer de la scène, rendue une fois par force, bateaux et taille, puis partagée entre les ciels */
+const PBMER=new Map();
+function pbMerData(P,s,bateau){const{W,H,HY}=PBNU,xs=bateau?(P.bateaux||[246]):[],f=s>1?(P.f<4?2:5):P.f,k=[f,s,xs.join()].join('|');
+ if(!PBMER.has(k)){const cv=document.createElement('canvas');cv.width=W/s;cv.height=H/s;
+  const sp=pbSpec({force:f,heure:'jour',horizon:HY/2,hauteur:H/2,oeil:9,nuages:.2,objets:xs.map(x=>({type:'voilier',x,y:HY/2+42,taille:.66,cap:118,amure:-1,gite:4+f*2,voilure:f>5?.55:1}))});
+  PBSC.render(cv,sp,'day',7);PBMER.set(k,cv.getContext('2d').getImageData(0,0,W/s,H/s).data)}
+ return PBMER.get(k)}
+/* s = 1 : fiche ouverte ; s = 2 : vignette, peinte à moitié taille (quatre fois moins de points) */
+function pbPeindre(kind,theme,s=1){
+ const k=kind+'|'+theme+'|'+s;if(PBNU.cache.has(k))return PBNU.cache.get(k);
+ const P=PBPAINT[kind],{W,H,HY}=PBNU,sol=P.sol||[132,70];const[haut,bas,lum,gris]=PBCIEL[P.m],w=W/s,h=H/s;
+ const A=pbMerData(P,s,true),B=pbMerData(P,s,false),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h),D=im.data;PBSOL[0]=sol[0];PBSOL[1]=sol[1];
+ for(let j=0,i=0;j<h;j++){const y=j*s,t=pbSs(0,1,y/HY);for(let n=0;n<w;n++,i+=4){const x=n*s;
   const bat=Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>9;let c;
-  if(y<HY+1){c=[haut[0]+(bas[0]-haut[0])*t,haut[1]+(bas[1]-haut[1])*t,haut[2]+(bas[2]-haut[2])*t];if(P.sun)pbSoleil(c,x,y,.95);P.p(c,x,y)}
+  if(y<HY+s){c=[haut[0]+(bas[0]-haut[0])*t,haut[1]+(bas[1]-haut[1])*t,haut[2]+(bas[2]-haut[2])*t];if(P.sun)pbSoleil(c,x,y,.95);P.p(c,x,y)}
   if(y>=HY-1){const m=[B[i],B[i+1],B[i+2]],l=(m[0]*.3+m[1]*.55+m[2]*.15);pbMx(m,[l,l,l],gris);m[0]*=lum;m[1]*=lum;m[2]*=lum;
    if(P.br)pbMx(m,bas,P.br*pbSs(HY+90,HY,y));else pbMx(m,bas,.45*pbSs(HY+22,HY,y));
-   if(c)pbMx(c,m,(y-HY+1)/2);else c=m}
+   if(c)pbMx(c,m,Math.max(0,Math.min(1,(y-HY+1)/2)));else c=m}
   if(bat){const m=[A[i],A[i+1],A[i+2]],f=.35+lum*.65;if(P.fondu)pbMx(m,[B[i],B[i+1],B[i+2]],P.fondu(x));m[0]*=f;m[1]*=f;m[2]*=f;if(P.br&&!P.fondu)pbMx(m,bas,P.br*.45);c=m}
   D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}}
- g.putImageData(im,0,0);
+ g.putImageData(im,0,0);g.scale(1/s,1/s);
  if(P.colline){g.fillStyle='#4d6a72';g.beginPath();g.moveTo(330,HY);for(let x=330;x<=640;x+=8)g.lineTo(x,HY-Math.sin((x-330)/330*2.6)*58-pbFb(x*.03,1,4)*24+10);g.lineTo(640,HY);g.fill()}
  if(P.terre){g.fillStyle='rgba(70,84,80,.8)';g.beginPath();g.moveTo(0,HY);for(let x=0;x<=300;x+=8)g.lineTo(x,HY-(1-x/300)*46-pbFb(x*.04,2,4)*14);g.lineTo(300,HY);g.fill();
   const d=g.createLinearGradient(0,HY-30,0,HY+40);d.addColorStop(0,'rgba(236,232,226,0)');d.addColorStop(.6,'rgba(236,232,226,.85)');d.addColorStop(1,'rgba(236,232,226,0)');g.fillStyle=d;g.fillRect(0,HY-30,W,70)}
@@ -22999,22 +23004,31 @@ function pbPeindre(kind,theme){
    g.strokeStyle=gr;g.lineWidth=1+pbH2(i,5)*1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.35,y+l);g.stroke()}}
  if(P.eclair){let[x,y]=P.eclair;const pts=[[x,y]];for(let i=1;i<9;i++){y+=7+pbH2(i,8)*6;x+=(pbH2(i,7)-.5)*26;pts.push([x,y])}
   for(const[w,col]of[[9,'rgba(190,206,255,.25)'],[4,'rgba(220,230,255,.6)'],[1.6,'#fff']]){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}
- pbTeinte(g,W,H,theme);
- const url=cv.toDataURL('image/jpeg',.9);PBNU.cache.set(k,url);return url}
+ g.setTransform(1,0,0,1,0,0);pbTeinte(g,w,h,theme);
+ const url=cv.toDataURL('image/jpeg',s>1?.82:.9);PBNU.cache.set(k,url);return url}
 /* nuit : assombri et bleuté, les formes restent lisibles ; rouge : tout en rouge sombre */
 function pbTeinte(g,W,H,theme){if(theme!=='night'&&theme!=='red')return;const im=g.getImageData(0,0,W,H),D=im.data;
  for(let i=0;i<D.length;i+=4){if(theme==='night'){D[i]*=.48;D[i+1]*=.56;D[i+2]*=.74}else{const l=D[i]*.3+D[i+1]*.55+D[i+2]*.15;D[i]=l*.5;D[i+1]=l*.09;D[i+2]=l*.06}}g.putImageData(im,0,0)}
 const pbTheme=()=>document.documentElement.dataset.theme||'day';
 /* une image peinte dans une fiche : peinte quand elle devient visible, gardée ensuite */
-function pbCiel(kind,calque,label){return`<span class="pbnu" data-nu="${kind}"><img alt="${esc(label||'')}" width="320" height="210"><svg class="pbs rvi" viewBox="0 0 320 210" aria-hidden="true">${calque||''}</svg></span>`}
+function pbAttente(kind){const P=PBPAINT[kind],[h,b,l]=PBCIEL[P?P.m:'bleu'],c=a=>`rgb(${a.map(v=>Math.round(v))})`;return`background:linear-gradient(${c(h)},${c(b)} 62%,${c([40*l,92*l,128*l])} 63%,${c([20*l,60*l,92*l])})`}
+function pbCiel(kind,calque,label){return`<span class="pbnu" data-nu="${kind}" style="${pbAttente(kind)}"><img alt="${esc(label||'')}" width="320" height="210"><svg class="pbs rvi" viewBox="0 0 320 210" aria-hidden="true">${calque||''}</svg></span>`}
 {const host=document.getElementById('v-help');
- if(host){let io=null;const vus=new Set();
-  const suite=()=>{if(PBNU.occupe||!PBNU.file.length)return;PBNU.occupe=true;setTimeout(()=>{const el=PBNU.file.shift(),t=pbTheme();
-    if(el&&el.isConnected){try{el.firstElementChild.src=PBIMG[el.dataset.nu]?PBIMG[el.dataset.nu](t):pbPeindre(el.dataset.nu,t);el.dataset.ok=t}catch(e){console.error(e)}}PBNU.occupe=false;suite()},12)};
-  const voir=()=>{io=io||new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){vus.add(el);if(el.dataset.ok!==pbTheme()&&!PBNU.file.includes(el)){el.closest('.pbf')?PBNU.file.unshift(el):PBNU.file.push(el)}}else vus.delete(el)}suite()},{rootMargin:'160px'});
-   host.querySelectorAll('.pbnu:not([data-w])').forEach(el=>{el.dataset.w=1;io.observe(el)})};
+ if(host){const attente=new Set();let prevu=0;
+  const vue=el=>el.isConnected&&el.getClientRects().length>0;
+  const loin=el=>{const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>innerHeight?r.top-innerHeight:0;return el.closest('.pbt')?1e3+d*10+r.top/100:d};
+  const plan=()=>{if(!prevu&&attente.size)prevu=setTimeout(()=>requestAnimationFrame(peindre),0)};
+  const peindre=()=>{const t0=performance.now(),th=pbTheme();
+   /* quelques images par tour, puis on rend la main à l'écran */
+   while(attente.size&&performance.now()-t0<60){let el=null,d=Infinity;for(const e of attente){if(!e.isConnected){attente.delete(e);continue}if(!vue(e))continue;const q=loin(e);if(q<d){d=q;el=e}}
+    if(!el)break;attente.delete(el);
+    if(el.dataset.ok!==th)try{const petit=el.closest('.pbt,.pbfr,.pbtlc'),nu=petit&&el.dataset.nu==='atlas'?'cu':el.dataset.nu;el.firstElementChild.src=PBIMG[nu]?PBIMG[nu](th):pbPeindre(nu,th,petit?2:1);el.dataset.ok=th}catch(e){console.error(e)}}
+   prevu=0;if([...attente].some(vue))plan()};
+  const voir=()=>{host.querySelectorAll('.pbnu').forEach(el=>{if(el.dataset.ok!==pbTheme())attente.add(el)});plan()};
   new MutationObserver(voir).observe(host,{childList:true,subtree:true});voir();
-  new MutationObserver(()=>{for(const el of vus)if(el.isConnected)PBNU.file.push(el);else vus.delete(el);suite()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}}
+  /* une fiche qui s'ouvre ou un défilement change l'ordre ; rien n'est peint tant que l'aide n'est pas affichée */
+  host.addEventListener('click',()=>setTimeout(voir,0));host.addEventListener('scroll',plan,true);addEventListener('scroll',plan,{passive:true});
+  new MutationObserver(voir).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}}
 /* ---- atlas des nuages : les dix genres (Atlas international des nuages de l'OMM) et les formes qui parlent à un marin ---- */
 const pbNuT={rec:['Reconnaître','Herkennen','Recognise','Erkennen','Reconocer'],ann:['Ce qu’il annonce','Wat hij aankondigt','What it announces','Was sie ankündigt','Lo que anuncia'],
  veil:['À surveiller','In de gaten houden','Keep an eye on','Beobachten','A vigilar'],puis:['Ce qui arrive souvent ensuite','Wat vaak daarna komt','What often comes next','Was oft danach kommt','Lo que suele venir después'],
