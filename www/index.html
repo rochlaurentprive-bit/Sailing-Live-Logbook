@@ -22187,6 +22187,7 @@ PB.snd=[
  p:[SND_NOTE,['Sous 12 m, ces signaux ne sont pas obligatoires, mais il faut alors un autre signal sonore efficace toutes les 2 minutes au plus.','Onder 12 m zijn deze seinen niet verplicht, maar dan wel een ander doeltreffend geluidssein, minstens om de 2 minuten.','Under 12 m these signals are not compulsory, but then another efficient sound signal at least every 2 minutes is.','Unter 12 m sind diese Signale nicht vorgeschrieben, dann aber mindestens alle 2 Minuten ein anderes wirksames Schallsignal.','Con menos de 12 m no son obligatorias, pero entonces hay que emitir otra señal acústica eficaz al menos cada 2 minutos.']],src:pbRg('35')},
 ...SND_FOG.map((r,i)=>pbSn('f'+i,r[0],r.slice(1),'35',i<4?'2 min':'1 min',i<4?[PBEV2]:[]))
 ];
+pbSonsPlus();
 /* --- règles de barre et de route : schémas vus de dessus --- */
 const pbTag=(x,y,t,c)=>{const s=X(t),w=s.length*6.6+14,xx=Math.max(3,Math.min(317-w,x-w/2));return`<rect class="pb-panel" x="${xx}" y="${y-13}" width="${w}" height="19" rx="9"/><text class="pbtg${c?' pbtg-'+c:''}" x="${xx+w/2}" y="${y+1}" text-anchor="middle">${esc2(s)}</text>`};
 const pbTrk=d=>`<path class="pb-trk" d="${d}" marker-end="url(#pbar)"/>`;
@@ -22764,7 +22765,10 @@ const PBSTIM={grand:{hz:[98,123.5,196.5],lp:620,g:.15,at:.22,ex:.4},
  moyen:{hz:[220,277.2],lp:1500,g:.11,at:.08,ex:.18},
  gaz:{hz:[440,554,559],lp:3200,hp:350,g:.07,at:.025,ex:.07}};
 const PBSON={a:null,out:null,sortie:null,t:[],btn:null,log:[],
- suite(sym){return sym.includes('🔔')?[['c',5]]:[...sym.replace(/\(.*\)/,'')].filter(c=>c==='●'||c==='▬').map(c=>[c==='●'?'b':'l',c==='●'?1:5])},
+ suite(sym){if(sym.includes('⁝'))return[['s',1],['s',1],['s',1],['c',5],['s',1],['s',1],['s',1]];if(sym.includes('🔔G'))return[['c',5],['g',5]];return sym.includes('🔔')?[['c',5]]:[...sym.replace(/\(.*\)/,'')].filter(c=>c==='●'||c==='▬').map(c=>[c==='●'?'b':'l',c==='●'?1:5])},
+ /* un coup de cloche distinct, et le gong battu vite à l'arrière : partiels graves qui durent */
+ coup(t){const a=this.a;for(const[hz,g]of[[784,.12],[1175,.06],[2110,.03]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=hz;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.006);v.gain.exponentialRampToValueAtTime(.001,t+.95);o.connect(v);v.connect(this.out);o.start(t);o.stop(t+1)}},
+ gong(t,d){const a=this.a;for(let k=0;k<d;k+=.3)for(const[hz,g]of[[110,.12],[157,.08],[233,.05],[349,.03]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=hz;v.gain.setValueAtTime(0,t+k);v.gain.linearRampToValueAtTime(g,t+k+.02);v.gain.exponentialRampToValueAtTime(.001,t+k+(k+.3<d?.8:1.6));o.connect(v);v.connect(this.out);o.start(t+k);o.stop(t+k+1.7)}},
  /* la corne : attaque et extinction progressives, tenues dans la durée de la fiche */
  corne(t,d,voix){const a=this.a,T=PBSTIM[voix]||PBSTIM.moyen,f=a.createBiquadFilter(),v=a.createGain();f.type='lowpass';f.frequency.value=T.lp;
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(T.g,t+T.at);v.gain.setValueAtTime(T.g,t+d-T.ex);v.gain.linearRampToValueAtTime(0,t+d);
@@ -22786,10 +22790,16 @@ const PBSON={a:null,out:null,sortie:null,t:[],btn:null,log:[],
   /* sans audio (navigateur ancien, refus) : un mot, et les lumières suivent quand même le rythme */
   try{this.out=this.ouvrir()}catch(e){this.out=null;const n=card&&card.querySelector('.pbson-n');if(n)n.textContent=X(PBSONT.non)}
   this.log=[];let at=.05;const zone=b.closest('.pbopt')||card,pills=zone?zone.querySelectorAll('[data-son]'):[];
-  suite.forEach(([k,d],i)=>{if(this.out){const t=this.a.currentTime+at;if(k==='c')this.cloche(t,d);else this.corne(t,d,voix)}
-   this.log.push([k,d,k==='c'?'cloche':voix]);
+  suite.forEach(([k,d],i)=>{if(this.out){const t=this.a.currentTime+at;if(k==='c')this.cloche(t,d);else if(k==='s')this.coup(t);else if(k==='g')this.gong(t,d);else this.corne(t,d,voix)}
+   this.log.push([k,d,k==='c'||k==='s'?'cloche':k==='g'?'gong':voix]);
    this.t.push(setTimeout(()=>{if(pills[i])pills[i].classList.add('on');if(card)card.classList.add('pbs-on')},at*1000),setTimeout(()=>{if(pills[i])pills[i].classList.remove('on');if(card)card.classList.remove('pbs-on')},(at+d)*1000));at+=d+1});
   this.t.push(setTimeout(()=>this.stop(),at*1000))}};
+/* les signaux complétés (RIPAM, règle 35 g et h) : échoué, signal facultatif au mouillage, gong des 100 m et plus */
+function pbSonsPlus(){const add=(k,sym,txt,rg,every,p)=>PB.snd.push({id:'snd:'+k,t:txt,svg:()=>pbgSound(sym,every,true),html:pbSonBtn(sym),p:p||[],src:pbRg(rg)});
+ add('f5','🔔⁝',['Échoué : trois coups de cloche distincts, tintement rapide ≈ 5 s, trois coups distincts, chaque minute au plus','Aan de grond: drie afzonderlijke klokslagen, snel luiden ≈ 5 s, drie afzonderlijke slagen, ten hoogste om de minuut','Aground: three distinct bell strokes, rapid ringing ≈ 5 s, three distinct strokes, at least every minute','Auf Grund: drei einzelne Glockenschläge, rasches Läuten ≈ 5 s, drei einzelne Schläge, mindestens jede Minute','Varado: tres campanadas separadas, repique ≈ 5 s, tres campanadas separadas, cada minuto como máximo'],'35 h','1 min',
+  [['À partir de 100 m, le gong s’ajoute à l’arrière. Un signal au sifflet approprié peut aussi être ajouté.','Vanaf 100 m komt de gong achteraan erbij. Een passend fluitsein mag ook worden toegevoegd.','From 100 m, the gong is added aft. An appropriate whistle signal may also be added.','Ab 100 m kommt achtern der Gong hinzu. Ein passendes Pfeifsignal darf zusätzlich gegeben werden.','Desde 100 m se añade el gong a popa. También puede añadirse una señal de pito apropiada.']]);
+ add('f6','●▬●',['Au mouillage, signal facultatif en plus de la cloche : bref, prolongé, bref','Voor anker, facultatief naast de klok: kort, lang, kort','At anchor, optional in addition to the bell: short, prolonged, short','Vor Anker, zusätzlich zur Glocke erlaubt: kurz, lang, kurz','Fondeado, opcional además de la campana: corta, larga, corta'],'35 g','');
+ add('f7','🔔G',['Au mouillage, 100 m et plus : cloche à l’avant ≈ 5 s, puis gong à l’arrière ≈ 5 s, chaque minute au plus','Voor anker, 100 m en meer: klok voor ≈ 5 s, daarna gong achter ≈ 5 s, ten hoogste om de minuut','At anchor, 100 m and over: bell forward ≈ 5 s, then gong aft ≈ 5 s, at least every minute','Vor Anker, ab 100 m: Glocke vorn ≈ 5 s, dann Gong achtern ≈ 5 s, mindestens jede Minute','Fondeado, 100 m o más: campana a proa ≈ 5 s y luego gong a popa ≈ 5 s, cada minuto como máximo'],'35 g','1 min')}
 const PBSONT={play:['Écouter','Beluisteren','Listen','Anhören','Escuchar'],stop:['Arrêter','Stoppen','Stop','Stopp','Parar'],rep:['Répéter','Herhalen','Repeat','Wiederholen','Repetir'],
  mute:['Rien à entendre ? Le mode silencieux ou le volume des médias du téléphone peuvent en être la cause.','Niets te horen? Dat kan aan de stille modus of het mediavolume van de telefoon liggen.','Nothing to hear? The phone’s silent mode or media volume may be the reason.','Nichts zu hören? Das kann am Lautlosmodus oder an der Medienlautstärke des Telefons liegen.','¿No se oye nada? La causa puede ser el modo silencio o el volumen multimedia del teléfono.'],
  non:['Le son n’est pas disponible sur cet appareil.','Geluid is niet beschikbaar op dit toestel.','Sound is not available on this device.','Ton ist auf diesem Gerät nicht verfügbar.','El sonido no está disponible en este dispositivo.'],
@@ -22801,11 +22811,11 @@ const PBSONT={play:['Écouter','Beluisteren','Listen','Anhören','Escuchar'],sto
 function pbSonB(sym,lib,voix){return`<button type="button" class="b sec pbson" data-pbson="${sym}"${voix?` data-voix="${voix}"`:''} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q5 6 0 12"/></svg><span>${lib}</span></button>`}
 function pbSonBtn(sym){return()=>`<div class="pbson-r">${pbSonB(sym,X(PBSONT.play))}<button type="button" class="b sec pbson" data-pbrep><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2-5M7 3v4h4"/></svg><span>${X(PBSONT.rep)}</span></button></div><p class="mut pbson-n">${X(PBSONT.mute)}</p>`}
 /* la suite dessinée : un pavé par son, qui s'allume quand il joue */
-function pbSonStrip(sym,cache){return`<div class="pbstrip"${cache?' hidden':''}>${PBSON.suite(sym).map(([k])=>`<i data-son class="${k}">${k==='c'?'🔔 5 s':k==='l'?'4–6 s':'1 s'}</i>`).join('')}</div>`}
+function pbSonStrip(sym,cache){return`<div class="pbstrip"${cache?' hidden':''}>${PBSON.suite(sym).map(([k])=>`<i data-son class="${k}">${k==='c'?'🔔 5 s':k==='s'?'•':k==='g'?'gong 5 s':k==='l'?'4–6 s':'1 s'}</i>`).join('')}</div>`}
 /* « à l'oreille » : un son puis quatre sens, ensuite un sens puis trois sons ; le score de la séance reste en mémoire, rien n'est enregistré */
 const PBEAR={ok:0,n:0,tour:0,last:null};
 function pbEar(box){
- const L=PB.snd.filter(f=>f.q!==0),table=SND_MAN.concat(SND_FOG),sym=f=>table[L.indexOf(f)][0].replace(/\(.*\)/,'').trim(),
+ const L=PB.snd.filter(f=>f.q!==0),sym=f=>/data-pbson="([^"]*)"/.exec(f.html())[1].replace(/\(.*\)/,'').trim(),
   mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]),cle=f=>JSON.stringify(PBSON.suite(sym(f))),voix=f=>PBSV[f.id.split(':')[1]]||'moyen';
  const good=mix(L.filter(f=>f.id!==PBEAR.last))[0],inv=PBEAR.tour++%2===1;PBEAR.last=good.id;
  /* jamais deux réponses qui sonnent pareil */
@@ -22834,10 +22844,12 @@ window.addEventListener('pagehide',()=>PBSON.stop());
 const pbgIn=h=>s=>{const t=pbgDraw(h,s);return t.slice(t.indexOf('>')+1,-6)};
 /* le scénario de chaque signal, tiré de la suite des sons : qui, quel mouvement, quelle vue.
    top : vue de dessus (les manœuvres) ; sinon trois quarts, dans la brume. n : navires [type, cap (rad, 0 = vers le haut ou au loin), x, y, pixels par mètre] */
-function pbgSonScene(k,fog,bell){
+function pbgSonScene(k,fog,bell,sym){
+ if(bell&&sym.includes('⁝'))return{n:[['echoue',1.3,100,96,3.9]],ox:136,oy:62};
+ if(bell&&sym.includes('G'))return{n:[['moteur-long',1.15,110,96,3]],ox:150,oy:62};
  if(bell)return{n:[['mouillage',1.05,100,96,3.9]],ox:136,oy:62};
  if(fog)return{'▬':{n:[['moteur',1.2,88,96,4.2]],ox:128,oy:66,wake:1},'▬▬':{n:[['moteur',1.2,88,96,4.2]],ox:128,oy:66},
-  '▬●●':{n:[['voilier',1.15,88,98,4.6]],ox:122,oy:56},'▬●●●':{n:[['remorqueur',1.25,250,84,3.3],['remorque',1.25,88,100,4.2]],ox:128,oy:74,tow:1}}[k];
+  '▬●●':{n:[['voilier',1.15,88,98,4.6]],ox:122,oy:56},'●▬●':{n:[['mouillage',1.05,100,96,3.9]],ox:136,oy:62},'▬●●●':{n:[['remorqueur',1.25,250,84,3.3],['remorque',1.25,88,100,4.2]],ox:128,oy:74,tow:1}}[k];
  return{
   'm0':{top:1,route:[[134,126],[136,102],[143,80],[150,62]],n:[['moteur',.45,150,62,3.1]],ox:166,oy:32},
   'm1':{top:1,route:[[186,126],[184,102],[177,80],[170,62]],n:[['moteur',-.45,170,62,3.1]],ox:154,oy:32},
@@ -22848,10 +22860,10 @@ function pbgSonScene(k,fog,bell){
   'm6':{top:1,n:[['moteur-long',0,160,42,2.3],['moteur',0,160,100,2.3]],ox:178,oy:30,chenal:1},
   'm7':{top:1,n:[['moteur',0,160,92,2.6]],ox:170,oy:66,coude:1},
   'man':{n:[['moteur',1.2,100,96,4.6]],ox:146,oy:64}}[k]}
-function pbgSound(sym,every){
- const s=sym.replace(/\(.*\)/,'').replace('🔔','').trim(),bell=sym.includes('🔔'),t=[...s].filter(c=>c==='●'||c==='▬'),k=t.join(''),fog=!!every;
+function pbgSound(sym,every,brume){
+ const s=sym.replace(/\(.*\)/,'').replace('🔔','').trim(),bell=sym.includes('🔔'),t=[...s].filter(c=>c==='●'||c==='▬'),k=t.join(''),fog=brume||!!every;
  const id=fog?k:{'●':'m0','●●':'m1','●●●':'m2','●●●●●':'m3','▬▬●':'m4','▬▬●●':'m5','▬●▬●':'m6','▬':'m7','●▬':'man'}[k];
- const S=pbgSonScene(id,fog,bell),hy=44;
+ const S=pbgSonScene(id,fog,bell,sym),hy=44;
  const deg=h=>Math.round(h*180/Math.PI),O=S.n.map(([type,h,x,y,ppm])=>S.top?{type,cap:deg(h),x,y,taille:ppm/3}:{type,cap:deg(h),x,y});
  if(S.tow)O[0].remorque=1;
  if(S.wake||id==='m4'||id==='m5'||id==='m6'||id==='m7')O[S.wake?0:O.length-1].vitesse=1;
@@ -22871,7 +22883,7 @@ function pbgSound(sym,every){
   if(id==='m5')b+=`<path class="pb-trk" d="M127 64Q119 36 124 8" marker-end="url(#pbar)"/>`;
   if(id==='m6')b+=`<path class="pb-trk" d="M160 74V66"/>`;
   if(id==='m7')b+=`<path class="pb-trk" d="M160 66Q166 34 196 16" marker-end="url(#pbar)"/>`;
-  if(bell)b+=`<path class="pbg-tow" style="opacity:.7" d="M140 88Q176 96 196 112"/>`;
+  if(bell&&!sym.includes('⁝'))b+=`<path class="pbg-tow" style="opacity:.7" d="M140 88Q176 96 196 112"/>`;
   /* de nuit et en rouge, un liseré garde les navires lisibles (vue de dessus) */
   if(S.top)for(const[t,h,x,y,ppm]of S.n){const M=PBSC.SHIPS[t==='moteur-long'?'grand':t],l=M[0]*ppm/2,w=M[1]*ppm/2;
    b+=`<path class="pbg-lisere" transform="translate(${x} ${y}) rotate(${Math.round(h*180/Math.PI)})" d="M0 ${pbgF(-l)}L${pbgF(w)} ${pbgF(-l+w*2)}V${pbgF(l)}H${pbgF(-w)}V${pbgF(-l+w*2)}Z"/>`}
@@ -22879,7 +22891,10 @@ function pbgSound(sym,every){
   b+=`<g class="pbg-waves">`+[0,1,2,3].map(i=>{const r=12+i*15,d=`M${pbgF(S.ox+r*.8)} ${pbgF(S.oy-r*.6)}Q${pbgF(S.ox+r*1.25)} ${S.oy} ${pbgF(S.ox+r*.8)} ${pbgF(S.oy+r*.6)}`;return`<path class="pbg-wvh w${i}" d="${d}"/><path class="pbg-wv w${i}" d="${d}"/>`}).join('')+`</g>`;
   /* la portée */
   b+=`<rect class="pbg-band" y="122" width="320" height="68"/><path class="pbg-shine" d="M0 122.5H320"/><path class="pbg-staff" d="M10 150H310"/>`;
-  if(bell)b+=`<g data-son><path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M142 165q2 -38 18 -38t18 38Z"/><circle cx="160" cy="169" r="5" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/><path class="pbg-shine" d="M148 160q2 -24 10 -29"/>`+pbArcs(186,138,3)+pbArcs(134,138,3,-1)+`</g>`+pbTx(160,186,'≈ 5 s');
+  if(bell){const suite=PBSON.suite(sym),larg=k=>k==='s'?16:44,W=suite.reduce((a,[k])=>a+larg(k)+10,-10);let x=160-W/2;
+   const cloche=(cx,e)=>`<path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M${pbgF(cx-18*e)} ${pbgF(166)}q${pbgF(2*e)} ${pbgF(-38*e)} ${pbgF(18*e)} ${pbgF(-38*e)}t${pbgF(18*e)} ${pbgF(38*e)}Z"/><circle cx="${pbgF(cx)}" cy="${pbgF(166+4*e)}" r="${pbgF(5*e)}" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/>`;
+   suite.forEach(([k])=>{const w=larg(k),cx=x+w/2;b+=`<g data-son>`+(k==='g'?`<circle cx="${pbgF(cx)}" cy="150" r="20" fill="${rad([[0,'br1'],[.6,'br2'],[1,'br3']])}" class="pbg-hl"/><circle cx="${pbgF(cx)}" cy="150" r="8" fill="none" class="pbg-hl"/>`:cloche(cx,k==='s'?.42:.9))+`</g>`+(k==='s'?'':pbTx(pbgF(cx),186,k==='g'?'gong':'≈ 5 s'));x+=w+10});
+   if(suite.length===1)b+=pbArcs(186,138,3)+pbArcs(134,138,3,-1)}
   else{const W=t.reduce((a,c)=>a+(c==='▬'?70:22)+10,-10),sc=Math.min(1,292/W);let x=(320-W*sc)/2;
    t.forEach(c=>{const w=(c==='▬'?70:22)*sc;b+=`<g data-son><rect x="${pbgF(x+3)}" y="138" width="${pbgF(w)}" height="30" rx="9" class="pbg-cast"/><rect x="${pbgF(x)}" y="135" width="${pbgF(w)}" height="30" rx="9" fill="${lin([[0,'bl1'],[1,'bl2']])}" class="pbg-hl"/><path class="pbg-shine" d="M${pbgF(x+6)} 139h${pbgF(w-12)}"/></g>`+pbTx(pbgF(x+w/2),183,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*sc})}
   return b+(every?pbTag(264,24,['⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every]):'')}))}

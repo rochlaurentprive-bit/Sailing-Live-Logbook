@@ -167,7 +167,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   };
   await scene('sans'); await scene('gl');
   /* signaux sonores : la suite jouée par chaque fiche = la suite de la table (nombre, ordre, durées), et rien sans appui */
-  const SONS = { man: 'b1 l5', m0: 'b1', m1: 'b1 b1', m2: 'b1 b1 b1', m3: 'b1 b1 b1 b1 b1', m4: 'l5 l5 b1', m5: 'l5 l5 b1 b1', m6: 'l5 b1 l5 b1', m7: 'l5', fog: 'l5 b1 b1', f0: 'l5', f1: 'l5 l5', f2: 'l5 b1 b1', f3: 'l5 b1 b1 b1', f4: 'c5' };
+  const SONS = { man: 'b1 l5', m0: 'b1', m1: 'b1 b1', m2: 'b1 b1 b1', m3: 'b1 b1 b1 b1 b1', m4: 'l5 l5 b1', m5: 'l5 l5 b1 b1', m6: 'l5 b1 l5 b1', m7: 'l5', fog: 'l5 b1 b1', f0: 'l5', f1: 'l5 l5', f2: 'l5 b1 b1', f3: 'l5 b1 b1 b1', f4: 'c5', f5: 's1 s1 s1 c5 s1 s1 s1', f6: 'b1 l5 b1', f7: 'c5 g5' };
   await P.evaluate(() => { pbClose(); openHelp('ref', 'snd'); }); await pause(300);
   ok(await P.evaluate(() => PBSON.a === null && !PBSON.btn), 'sons : rien n’est créé ni joué sans appui');
   const joue = {};
@@ -177,7 +177,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     joue[k] = await P.evaluate(() => PBSON.log.map(l => l[0] + l[1]).join(' ') + (document.querySelectorAll('.pbf.on [data-son]').length === PBSON.log.length ? '' : ' (pavés)'));
   }
   const faux = Object.keys(SONS).filter(k => joue[k] !== SONS[k]);
-  ok(!faux.length, 'sons : quinze suites jouées conformes à la table ' + faux.map(k => k + '=' + joue[k]).join(', '));
+  ok(!faux.length, 'sons : dix-huit suites jouées conformes à la table ' + faux.map(k => k + '=' + joue[k]).join(', '));
   await P.click('.pbf.on [data-pbx]'); ok(await P.evaluate(() => !PBSON.btn), 'sons : la fiche fermée se tait');
   await P.click('button.pbqb[data-pbear]'); await P.click('.pbf.on [data-pbea]');
   ok(/\/ 1$/.test(await P.textContent('.pbf.on .pbqr')), 'à l’oreille : un son, quatre sens, score de séance');
