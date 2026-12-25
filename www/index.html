@@ -522,8 +522,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbsc .mobOmbre .c{fill:rgba(232,244,255,.34);stroke:#fff;stroke-width:1.1;stroke-opacity:.85}.pbsc .mobOmbre .v{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round}.pbsc .mobOmbre .g{stroke-width:1.3;stroke-opacity:.9}
 [data-theme=red] .pbsc .mobOmbre .c{fill:rgba(255,110,90,.3);stroke:#ff8a75}[data-theme=red] .pbsc .mobOmbre .v{fill:none;stroke:#ff8a75}
 .pbsc .mobN circle{fill:#fff;stroke:#0b2236;stroke-width:1.5}.pbsc .mobN text{font:800 11px system-ui;fill:#0b2236;text-anchor:middle}.pbsc .mobN.on circle{fill:#ffd23f}
-.pbsc .mobCible{fill:none;stroke:#ffd23f;stroke-width:2}.pbsc .mobVent path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.pbsc .mobCible{fill:none;stroke:#ffd23f;stroke-width:2}.pbsc .mobZone{fill:none;stroke:#ff9a85;stroke-width:1.5;stroke-dasharray:4 3}.pbsc .mobVent path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .pbsc .mobTx{font:700 12px system-ui;fill:#fff;stroke:#0b2236;stroke-width:3;paint-order:stroke}
+:root[data-theme=red] .pbsc .mobN.on circle{fill:#ff9a85}:root[data-theme=red] .pbsc .mobN.on text{fill:#1c0503}
 [data-theme=red] .pbsc .mobN circle{fill:#1c0503;stroke:#ff8c75}[data-theme=red] .pbsc .mobN text{fill:#ff9a85}[data-theme=red] .pbsc .mobCible,[data-theme=red] .pbsc .mobVent path{stroke:#ff9a85}[data-theme=red] .pbsc .mobTx{fill:#ff9a85;stroke:#000}
 .pbf .mobCam{display:flex;margin:6px 0}.pbf .mobCam button{flex:1;min-height:44px}
 .pbf .mobCtl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -23290,7 +23291,7 @@ function mobEtat(key,p,vue,temps){
  const camera=vue==='dessus'?{type:'dessus',cible:F.cible,champ:F.champ,site:72}:mobCamBord(a,fin);
  objets.push(mobTrace(all,p>0?done:0,camera.az||0));
  return{etat:{force:4,vent:0,temps,camera,bateaux,objets},men:[a.man],tags:[],nums,ombres,reperes:[],
-  anneau:vue==='dessus'||Math.hypot(a.x-a.man[0],a.y-a.man[1])>8,k:Math.ceil(p-1e-6)}}
+  anneau:true,k:Math.ceil(p-1e-6)}}
 /* les positions des autres étapes : silhouette claire et translucide (coque, grand-voile, génois du bon bord), numéro collé dessus */
 function mobOmbre(P,o){
  const h=o.cap*Math.PI/180,W=(av,tb)=>{const q=P([o.x+Math.sin(h)*av+Math.cos(h)*tb,o.y+Math.cos(h)*av-Math.sin(h)*tb,.6]);return q[0].toFixed(1)+' '+q[1].toFixed(1)},
@@ -23311,6 +23312,7 @@ function mobCalque(sc,o,key){
  o.men.forEach((m,i)=>{const q=P([m[0],m[1],.3]);if(o.anneau)s+=`<circle class="mobCible" cx="${q[0]}" cy="${q[1]}" r="10"/>`;if(o.tags[i])s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+22)}" text-anchor="middle">${o.tags[i]}</text>`});
  o.tags.forEach((t,i)=>{if(o.men.length)return;const m=o.etat.bateaux[i],q=P([m.x,m.y,0]);s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+30)}" text-anchor="middle">${t}</text>`});
  o.reperes.forEach(([w,n])=>{const q=P(w);s+=`<g class="mobN"><circle cx="${q[0]}" cy="${q[1]}" r="9"/><text x="${q[0]}" y="${q[1]+3.7}">${n}</text></g>`});
+ if(document.documentElement.dataset.theme==='red')(o.etat.objets||[]).filter(z=>z.type==='zone').forEach(z=>{const b=o.etat.bateaux[z.bateau||0];if(!b)return;const r=z.rayon||2,d=[...Array(24).keys()].map(i=>{const t=i/24*2*Math.PI,q=P({bateau:z.bateau||0,pos:[z.pos[0]+r*Math.cos(t),z.pos[1]+r*Math.sin(t),.1]});return(i?'L':'M')+q[0]+' '+q[1]}).join('');s+=`<path class="mobZone" d="${d}Z"/>`});
  sc.calque.innerHTML=s}
 /* le cadre d'une scène dans une fiche ou une tuile ; monté quand il devient visible */
 const MOBH=236;
