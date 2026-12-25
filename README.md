@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="marque/logo/norohe-logo-sur-fond-sombre.svg">
+  <img src="marque/logo/norohe-logo-sur-fond-clair.svg" alt="NOROHE" width="280">
+</picture>
+
 # NOROHE — appli Android (anciennement « Carnet de bord »)
 
 Appli Android (lecture directe du YDWG-02, enregistrement des trajets, météo Windy, routage).
