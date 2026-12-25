@@ -26,7 +26,6 @@ jobs:
               | grep -oE '<(wcs:CoverageId|ows:ExceptionText)>[^<]+' | tail -8 || true
           done
   cartes:  # profondeurs et objets dessinés par NOROHE
-    if: false  # zones 1 à 6 déjà construites : seule la couche NAP (zone 7) est relancée
     needs: essai
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -36,7 +35,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        region: [3-belgique-zelande, 7-eaux-interieures-nl]  # relance ; les autres zones viennent de la construction précédente
+        region: [3-belgique-zelande]  # relance pour les fonds du Grevelingen
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
@@ -58,6 +57,7 @@ jobs:
             || gh release view cartes-marines-v2 >/dev/null
           gh release upload cartes-marines-v2 sortie/*.mbtiles cartes/LICENCE-CARTES.md --clobber
   fond-nl:
+    if: false  # couche NAP déjà reconstruite
     needs: essai
     env:
       STYLES: standard

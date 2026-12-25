@@ -9,6 +9,23 @@ from terre import anneaux
 NIVEAUX = {"Grevelingenmeer": -0.2, "Veerse Meer": -0.3, "Volkerak": -0.1, "Zoommeer": -0.1,
            "IJsselmeer": -0.4, "Markermeer": -0.4}
 
+# contour grossier (digue à digue), utilisé si OpenStreetMap ne donne pas le lac sous ce nom ;
+# la terre est redessinée par-dessus et Rijkswaterstaat n'a de valeurs que sur l'eau
+SECOURS = {
+    "Grevelingenmeer": [(3.86, 51.755), (3.88, 51.73), (3.93, 51.70), (4.05, 51.665), (4.13, 51.67),
+                        (4.15, 51.70), (4.07, 51.75), (3.93, 51.78), (3.87, 51.77)],
+    "Veerse Meer": [(3.62, 51.575), (3.66, 51.56), (3.72, 51.545), (3.80, 51.535), (3.85, 51.54),
+                    (3.84, 51.56), (3.76, 51.565), (3.70, 51.585), (3.66, 51.60), (3.63, 51.595)],
+}
+
+def secours(bbox, lacs):
+    o, s, e, n = bbox
+    for nom, p in SECOURS.items():
+        if nom not in lacs and all(o <= x <= e and s <= y <= n for x, y in p):
+            print("lac", nom, ": absent d'OpenStreetMap sous ce nom, contour de secours", flush=True)
+            lacs[nom] = {"outer": [p], "inner": []}
+    return lacs
+
 def contours(bbox):
     o, s, e, n = bbox
     q = (f'nwr["natural"="water"]["name"~"^({"|".join(NIVEAUX)})$"]({s},{o},{n},{e});out tags geom qt;')
@@ -41,7 +58,7 @@ def double(p):
 def applique(bbox, prof, lacs=None, fonds=None):
     """Renvoie la grille (affinée s'il y a un lac dans la zone) avec les fonds des lacs."""
     o, s, e, n = bbox
-    lacs = contours(bbox) if lacs is None else lacs
+    lacs = secours(bbox, contours(bbox)) if lacs is None else lacs
     if not lacs:
         return prof
     prof = double(prof)
