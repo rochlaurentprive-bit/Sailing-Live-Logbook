@@ -1,0 +1,13 @@
+name: Diagnostic fonds néerlandais
+on:
+  push:
+    branches: [cartes-marines]
+    paths: ['cartes/diag_nl.py', '.github/workflows/diag-nl.yml']
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pillow requests tifffile imagecodecs shapely pyshp pyproj
+      - run: cd cartes && python diag_nl.py
