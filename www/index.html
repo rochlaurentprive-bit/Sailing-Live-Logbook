@@ -485,6 +485,26 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs .pbg-tow{fill:none;stroke:var(--g-ink);stroke-width:1.8}
 [data-theme=red] .pbs .pbg-tow{stroke:var(--g-h0)}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
+/* @@HOMME-A-LA-MER-CSS */
+.pbf .mobCtl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.pbf .mobCtl button{flex:none;width:48px;height:48px;min-height:48px;border-radius:24px;padding:0;margin:0;display:flex;align-items:center;justify-content:center}
+.pbf .mobCtl button svg{width:20px;height:20px;fill:currentColor;margin:0}
+.pbf .mobBar{flex:1;min-width:40px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pbf .mobBar i{display:block;height:100%;width:0;background:var(--acc)}
+.pbf .mobCtl output{flex:none;font-size:13px;color:var(--mut);white-space:nowrap}
+.pbf .mobCmd{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.35}
+.pbf .mobCmd>div{min-width:0;display:flex;flex-direction:column;gap:3px}.pbf .mobLv{flex:none}.pbf .mobLv[hidden]{display:none}
+.pbf .mobLv .mnvLev{display:block;width:104px;height:73px;margin:0}.pbf .mobLv path[data-z]{stroke:var(--line)}.pbf .mobLv path[data-z].on{stroke:var(--acc)}
+.pbf .mobLv text{font:700 11px system-ui,sans-serif;fill:var(--tx)}.pbf .mobLv .socle{fill:var(--mut)}
+.pbf .mobLv .bras{transform-origin:60px 66px;transition:transform .25s}.pbf .mobLv .bras path{stroke:var(--tx);stroke-width:7;stroke-linecap:round}.pbf .mobLv .bras circle{fill:var(--acc);stroke:var(--tx);stroke-width:1.5}
+.pbf .mobSteps,.pbf .mobLeg{list-style:none;padding:0;margin:10px 0;counter-reset:mob}
+.pbf .mobSteps li{display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:12px;border:1px solid transparent}.pbf .mobSteps li.on{border-color:var(--acc)}
+.pbf .mobSteps button{flex:none;width:44px;height:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--tx);font:700 16px system-ui;padding:0;margin:0}
+.pbf .mobSteps li.on button{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.pbf .mobSteps li>div{min-width:0}.pbf .mobSteps small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.pbf .mobLeg li{counter-increment:mob;display:flex;gap:10px;margin:8px 0}
+.pbf .mobLeg li::before{content:counter(mob);flex:none;width:22px;height:22px;border-radius:11px;border:1.5px solid var(--acc);font:700 12px/22px system-ui;text-align:center}
+@media(prefers-reduced-motion:reduce){.pbf .mobLv .bras{transition:none}}
+/* @@/HOMME-A-LA-MER-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
 .b.danger{background:var(--bad);color:#fff}
@@ -8159,6 +8179,7 @@ const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(
     <button class="b mobmain" id="mobRoute">➜ Créer la route vers le MOB</button>
     <div class="mobrow"><button class="b sec" id="mobMap">Voir la carte</button><button class="b sec" id="mobCopy">Copier les coordonnées</button></div>
     <button class="b sec" id="mobMayday">📻 Appel VHF Mayday (pense-bête)</button>
+    <button class="b sec" id="mobFiches">Homme à la mer : les manœuvres</button>
     <div class="mobrow"><button class="b sec" id="mobEnd">Personne récupérée</button><button class="b sec" id="mobFalse">Fausse alerte</button></div>
     <input type="hidden" id="mobCalc">
   </div>
@@ -20739,7 +20760,7 @@ let HTAB='help',RTAB='vhf';
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
 const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
-const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route'],['wind','Vent'],['meteo','Météo'],['maree',['Marée et courant','Getij en stroom','Tide and stream','Gezeiten und Strom','Marea y corriente']],['rep',['Repères','Handige weetjes','Handy references','Merkhilfen','Referencias']]];
+const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['mob',['Homme à la mer','Man overboord','Man overboard','Mann über Bord','Hombre al agua']],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route'],['wind','Vent'],['meteo','Météo'],['maree',['Marée et courant','Getij en stroom','Tide and stream','Gezeiten und Strom','Marea y corriente']],['rep',['Repères','Handige weetjes','Handy references','Merkhilfen','Referencias']]];
 const hsL=l=>Array.isArray(l)?X(l):tr(l);
 function helpHtml(HT,RT){
   let h='';
@@ -21257,6 +21278,7 @@ const pbScene=(sp,body='')=>{const vh=sp.vh||180,b=sp.s>0;
 const PB_STAT=[['Pas encore relue','Nog niet nagelezen','Not yet reviewed','Noch nicht geprüft','Aún sin revisar'],
  ['Relue par l’auteur','Nagelezen door de auteur','Reviewed by the author','Vom Autor geprüft','Revisada por el autor'],
  ['Relue par un professionnel','Nagelezen door een vakman','Reviewed by a professional','Von einer Fachperson geprüft','Revisada por un profesional']];
+const PB_NOTE={};
 const PBT={
  note:['Aide-mémoire : les textes officiels et les documents nautiques à jour font foi.','Geheugensteun: de officiële teksten en bijgewerkte nautische documenten zijn bindend.','Memory aid: the official texts and up-to-date nautical publications prevail.','Gedächtnisstütze: Maßgebend sind die amtlichen Texte und aktuelle nautische Unterlagen.','Ayuda memoria: prevalecen los textos oficiales y las publicaciones náuticas al día.'],
  src:['Source','Bron','Source','Quelle','Fuente'],close:['Fermer','Sluiten','Close','Schließen','Cerrar'],
@@ -21329,8 +21351,8 @@ const pbFlagC=(x,y,w=34,h=26)=>`<g>${['b','w','r','w','b'].map((c,i)=>`<rect x="
 function pbHtml(rub){
   const L=PB[rub];
   const tile=(f,i)=>`<button type="button" class="pbt${i?'':' sel'}" data-pbo="${esc(f.id)}">${f.svg()}<span>${esc(X(f.t))}</span></button>`;
-  const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
-  return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button></div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
+  const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.ctl?f.ctl():''}${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
+  return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PB_NOTE[rub]||PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button></div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
 /* depuis la recherche ou les favoris (inline), la fiche reste dans la page : « ← Résultats » reste accessible */
 function pbShow(el,inline){
   const pb=el.closest('.pb');pb.querySelectorAll('.pbf').forEach(a=>a.classList.toggle('on',a===el));
@@ -22291,6 +22313,285 @@ pbRp('chaine',['Mouillage : longueur de chaîne','Ankeren: kettinglengte','Ancho
 pbRp('evitage',['Mouillage : le cercle d’évitage','Ankeren: de zwaaicirkel','Anchoring: the swinging circle','Ankern: der Schwojkreis','Fondeo: el círculo de borneo'],pbgEvitage,
  [['Autour de l’ancre, le bateau tourne avec le vent et le courant. Le cercle ne dépasse pas la chaîne filée plus la longueur du bateau : garde cette place libre de dangers et de voisins.','Om het anker draait de boot met wind en stroom. De cirkel is hoogstens kettinglengte plus bootlengte: houd die ruimte vrij van gevaren en buren.','The boat swings round the anchor with wind and current. The circle is at most the chain paid out plus boat length: keep that room clear of dangers and neighbours.','Um den Anker schwojt das Boot mit Wind und Strom. Der Kreis ist höchstens Kettenlänge plus Bootslänge: diesen Raum frei halten.','El barco gira alrededor del ancla con viento y corriente. El círculo no supera la cadena filada más la eslora: mantén libre ese espacio.'],['L’appli a une veille au mouillage (réglages, « Veille au mouillage ») : elle aide, elle ne remplace pas la veille.','De app heeft een ankerwacht (instellingen): een hulp, geen vervanging van eigen wacht.','The app has an anchor watch (settings): a help, not a substitute for keeping watch.','Die App hat eine Ankerwache (Einstellungen): eine Hilfe, kein Ersatz für Wache.','La app tiene vigilancia de fondeo (ajustes): ayuda, no sustituye la guardia.']],['Géométrie (majorant) ; Transport Western Australia, « Anchors » (place d’évitage)','Meetkunde (bovengrens); Transport Western Australia','Geometry (upper bound); Transport Western Australia (swing room)','Geometrie (Obergrenze); Transport Western Australia','Geometría (cota superior); Transport Western Australia'])
 ];
+/* @@HOMME-A-LA-MER : rubrique « mob » du pense-bête. Dessins et trajectoires faits à la main, d'après les sources citées sur chaque
+   fiche (aucun texte ni schéma recopié). Aucune consigne médicale ici : réservé à une relecture par un professionnel de santé. */
+PB_NOTE.mob=[
+ 'Aide-mémoire. Chaque bateau et chaque équipage a sa méthode : elle se choisit et se répète à l’entraînement, avant d’en avoir besoin. Dessins et trajectoires schématiques, faits à la main.',
+ 'Geheugensteun. Elke boot en bemanning heeft een eigen methode: kies en oefen ze vóór je ze nodig hebt. Schematische, met de hand getekende tekeningen en routes.',
+ 'Memory aid. Every boat and crew has its own method: choose it and practise it before you need it. Schematic drawings and tracks, drawn by hand.',
+ 'Gedächtnisstütze. Jedes Boot und jede Crew hat ihre Methode: vorher wählen und üben, nicht erst im Ernstfall. Schematische, von Hand gezeichnete Bilder und Kurse.',
+ 'Ayuda memoria. Cada barco y cada tripulación tienen su método: se elige y se practica antes de necesitarlo. Dibujos y trayectorias esquemáticos, hechos a mano.'];
+const mobS=s=>[s,s,s,s,s];
+const MOBT={
+ wind:['Vent','Wind','Wind','Wind','Viento'],
+ step:['Étape','Stap','Step','Schritt','Paso'],start:['Départ : l’homme tombe','Start: man overboard','Start: person falls','Start: Person fällt','Inicio: cae al agua'],
+ play:['Lire','Afspelen','Play','Abspielen','Reproducir'],pause:['Pause','Pauze','Pause','Pause','Pausa'],
+ prev:['Étape précédente','Vorige stap','Previous step','Vorheriger Schritt','Paso anterior'],next:['Étape suivante','Volgende stap','Next step','Nächster Schritt','Paso siguiente'],
+ sails:['Voiles','Zeilen','Sails','Segel','Velas'],eng:['Moteur','Motor','Engine','Motor','Motor'],
+ e0:['point mort','vrij','neutral','Leerlauf','punto muerto'],e1:['avant, doucement','vooruit, rustig','ahead, gently','voraus, langsam','avante, despacio'],
+ es:['bref coup arrière, puis point mort','kort achteruit, dan vrij','short burst astern, then neutral','kurz zurück, dann Leerlauf','toque atrás y punto muerto'],
+ en:['pas utilisé ici','hier niet gebruikt','not used here','hier nicht benutzt','no se usa aquí'],
+ ms:{a:['GV réglée','grootzeil getrimd','main trimmed','Groß getrimmt','mayor cazada'],x:['GV bordée dans l’axe','grootzeil strak midscheeps','main sheeted to centre','Groß mittschiffs dicht','mayor al centro'],c:['GV choquée','grootzeil gevierd','main eased','Groß gefiert','mayor amollada'],b:['GV affalée','grootzeil gestreken','main down','Groß geborgen','mayor arriada']},
+ js:{a:['génois réglé','genua getrimd','genoa trimmed','Genua getrimmt','génova cazado'],k:['génois à contre','genua bak','genoa aback','Genua back','génova acuartelado'],f:['génois qui fasseye','genua klapperend','genoa flogging','Genua killt','génova flameando'],r:['génois roulé ou affalé','genua ingerold of gestreken','genoa furled or dropped','Genua gerollt oder geborgen','génova enrollado o arriado']},
+ ss:{u:['spi porté','spinnaker op','spinnaker set','Spinnaker oben','spi izado'],f:['spi qui fasseye','spinnaker klappert','spinnaker flogging','Spinnaker killt','spi flameando'],n:['spi rentré','spinnaker binnen','spinnaker in','Spinnaker geborgen','spi recogido']},
+ mayday:['Message MAYDAY (homme à la mer)','MAYDAY-bericht (man overboord)','MAYDAY message (man overboard)','MAYDAY-Meldung (Mensch über Bord)','Mensaje MAYDAY (hombre al agua)'],
+ med:['Demander un avis médical (PAN PAN)','Medisch advies vragen (PAN PAN)','Ask for medical advice (PAN PAN)','Funkärztliche Beratung (PAN PAN)','Pedir consejo médico (PAN PAN)']};
+const mobVhf=(k,l)=>`<button type="button" class="b" data-mobvhf="${k}">${esc(X(l))}</button>`;
+const mobLeg=l=>`<ol class="mobLeg">${l.map(t=>`<li>${esc(X(t))}</li>`).join('')}</ol>`;
+/* ---- scénarios : mètres, x vers l’est, y vers le nord, vent du nord ; cap 0 = face au vent.
+   st[i] : p points suivants ; hd cap final imposé (dérive, bateau arrêté) ; m grand-voile, j génois, s spi ; e moteur (null, 0, 1, 's') ---- */
+const MOBA={
+ quick:{man:[[-11,6.9],[-9.9,3.2]],b:[-22.5,1.8],hd0:68,st:[
+  {p:[[-12,5.5],[-3.5,8.7]],m:'a',j:'a',e:null},
+  {p:[[0.9,13.3],[-0.7,18.4],[-5.5,19.3]],m:'a',j:'k',e:0},
+  {p:[[-12,17],[-16.6,12.4]],m:'a',j:'k',e:0},
+  {p:[[-20.7,5.5],[-22.5,-3.7],[-22.1,-12.4]],m:'a',j:'r',e:0},
+  {p:[[-19.8,-18.9],[-14.3,-20.7],[-9.7,-17.5]],m:'x',j:'r',e:0},
+  {p:[[-9.2,-10.6],[-7.4,-2.8],[-6,1.4]],hd:48,m:'c',j:'r',e:0}]},
+ reach:{man:[[-14.7,5.1],[-12.9,0.9]],b:[-19.3,7.8],hd0:90,st:[
+  {p:[[-4.6,7.8],[11.5,7.8]],m:'a',j:'a',e:null},
+  {p:[[19.8,9.7],[20.2,14.7],[15.2,16.1]],m:'a',j:'f',e:null},
+  {p:[[7.4,12.4],[0.9,3.2],[-0.9,-4.6]],m:'c',j:'f',e:null},
+  {p:[[-3.2,-7.8],[-7.4,-6]],m:'a',j:'f',e:null},
+  {p:[[-9.7,-3.2],[-11,-2.1]],hd:302,m:'c',j:'f',e:null}]},
+ cape:{man:[[-17.9,-17.5],[-17,-19.8]],b:[-25.3,-19.8],hd0:48,st:[
+  {p:[[-15.6,-11.5],[-6,-3.2]],m:'a',j:'a',e:null},
+  {p:[[-3.2,1.8],[-5.1,5.1],[-8.3,5.5]],m:'a',j:'k',e:null},
+  {p:[[-9.2,4.1]],hd:302,m:'c',j:'k',e:0},
+  {p:[[-11,-2.3],[-12.9,-9.2],[-13.8,-15.2]],hd:298,m:'c',j:'k',e:0}]},
+ motor:{man:[[-12.9,5.1],[-12.4,1.8]],b:[-17,8.3],hd0:90,st:[
+  {p:[[-8.7,8.7],[-1.4,11]],hd:72,m:'b',j:'r',e:0},
+  {p:[[6.9,9.7],[11,2.3],[8.7,-9.2],[1.4,-16.6]],m:'b',j:'r',e:1},
+  {p:[[-6,-18.4],[-8.7,-14.3],[-8.5,-7.8]],m:'b',j:'r',e:1},
+  {p:[[-8.3,-2.3],[-8.3,1.8]],hd:0,m:'b',j:'r',e:'s'}]},
+ spi:{man:[[-6.4,15.2],[-5.5,10.6]],b:[-6,20.2],hd0:168,st:[
+  {p:[[-4.1,6.9],[0,1.4],[6.4,-0.9]],m:'a',j:'r',s:'f',e:null},
+  {p:[[14.7,-1.4],[20.2,0]],m:'a',j:'r',s:'n',e:0},
+  {p:[[24.4,3.7],[23.5,8.7],[18.4,9.7]],m:'x',j:'r',s:'n',e:1},
+  {p:[[10.1,5.5],[3.7,1.8],[-0.5,4.1],[-1.4,8.7]],hd:338,m:'c',j:'r',s:'n',e:'s'}]},
+ sling:{man:[[-1.8,-2.8],[-1.4,-4.6]],b:[-15.6,0],hd0:70,tow:25,st:[
+  {p:[[-4.6,3.7],[3.7,6.4],[8.3,8.7]],m:'a',j:'a',e:0},
+  {p:[[14.3,4.1],[14.7,-6.4],[8.3,-16.6],[-2.8,-19.8],[-13.3,-14.7],[-17,-3.7],[-12.4,7.4],[-1.8,11.5]],m:'a',j:'k',e:0},
+  {p:[[8.3,8.7],[12,-0.5],[9.2,-10.6],[0.9,-14.7],[-7.8,-12.4],[-11.5,-6]],m:'a',j:'k',e:0},
+  {p:[[-12,-2.3],[-9.7,-0.9]],hd:8,m:'c',j:'r',e:0},
+  {p:[[-6,-1.8],[-5.1,-2.3]],hd:4,m:'b',j:'r',e:0,pull:1}]}};
+/* chemin : courbe lisse (Catmull-Rom) échantillonnée, avec la longueur parcourue */
+function mobPath(A){
+ if(A.pt)return A.pt;
+ const P=[A.b],ix=[0];A.st.forEach(s=>{P.push(...s.p);ix.push(P.length-1)});
+ const at=i=>P[Math.max(0,Math.min(P.length-1,i))],seg=[];
+ for(let i=0;i<P.length-1;i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2),l=[b];
+  for(let k=1;k<=14;k++){const t=k/14,q=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);l.push([q(0),q(1)])}
+  seg.push(l)}
+ let hd=A.hd0;
+ A.pt=A.st.map((s,k)=>{const pts=[seg[ix[k]][0]];for(let i=ix[k];i<ix[k+1];i++)pts.push(...seg[i].slice(1));
+  const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const o={pts,len,L:len[len.length-1],h0:hd};hd=o.h1=s.hd!=null?s.hd:mobSample(o,1).tan;return o});
+ return A.pt}
+function mobSample(o,f){
+ const d=f*o.L,l=o.len;let i=1;while(i<l.length-1&&l[i]<d)i++;
+ const a=o.pts[i-1],b=o.pts[i],t=(d-l[i-1])/((l[i]-l[i-1])||1);
+ return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tan:(Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI+360)%360}}
+const mobTurn=(a,b,t)=>a+(((b-a)%360+540)%360-180)*t;
+/* l'état de la scène à l'instant p (0 … nombre d'étapes) : indépendant du dessin */
+function mobAt(key,p){
+ const A=MOBA[key],S=mobPath(A),n=A.st.length,i=Math.max(0,Math.min(n-1,Math.ceil(p)-1)),f=Math.max(0,Math.min(1,p-i)),s=A.st[i],o=S[i],q=mobSample(o,f);
+ /* cap : suit la route ; en dérive ou à l'arrêt, il tourne vers le cap imposé. Aux raccords, transition courte. */
+ let hd=s.hd!=null?mobTurn(o.h0,s.hd,Math.min(1,f*1.4)):f<.15?mobTurn(o.h0,q.tan,f/.15):q.tan;
+ if(p<=0)hd=A.hd0;hd=(hd+360)%360;
+ const t=p/n,man=[0,1].map(j=>A.man[0][j]+(A.man[1][j]-A.man[0][j])*t),rel=(360-hd)%360;
+ /* amure : -1 vent de tribord, 1 vent de bâbord ; route : la partie déjà parcourue, pour le sillage */
+ const route=[];S.slice(0,i+1).forEach((o2,k)=>o2.pts.forEach((pt,j)=>{if(k<i||o2.len[j]<=f*o2.L)route.push(pt)}));route.push([q.x,q.y]);
+ return{x:q.x,y:q.y,hd,tack:rel<=180?-1:1,man,route,i,f,s,main:s.m,jib:s.j,spi:s.s||null,engine:s.e==null?null:s.e===1?1:s.e==='s'&&f>0&&f<.75?-1:0,moving:f>.02&&f<.98&&s.hd==null}}
+/* ligne à la traîne (mètres) : les derniers mètres de la route, puis directement jusqu'à la personne quand on la ramène */
+function mobTow(key,p){
+ const A=MOBA[key],a=mobAt(key,p);
+ if(!A.tow||a.i<1)return[];
+ if(a.s.pull)return[[a.x,a.y],a.man];
+ const from=mobPath(A)[0].pts.length,pts=a.route.slice(from);let l=0;const out=[];
+ for(let j=pts.length-1;j>=0&&l<A.tow;j--){if(out.length)l+=Math.hypot(pts[j][0]-out[0][0],pts[j][1]-out[0][1]);out.unshift(pts[j])}
+ return out}
+/* ---- la scène ---- */
+/* le cadre d'une fiche : la mer de la scène marine. Le voilier, la personne et les objets y sont posés par mobSceneDraw. */
+function mobStage(key){
+ const k=MOBA[key]?` data-mob="${key}"`:'';
+ return`<div class="mobStage"${k} data-scene-mob="${key}">${typeof pbFond==='function'?pbFond({force:MOBF[key]??4,bateau:false}):pbSvg('')}</div>`}
+const MOBF={};
+/* point d'entrée unique du dessin d'un instant : rempli avec l'interface de la scène marine */
+let mobSceneDraw=(art,etat)=>{};
+/* ---- lecteur : mêmes commandes que l'assistant de manœuvre (lecture, pause, étape par étape), même manette ---- */
+const MOBP={raf:0,el:null};
+const mobReduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mobEng=e=>e==null?MOBT.en:e===1?MOBT.e1:e==='s'?MOBT.es:MOBT.e0;
+const mobSailTxt=s=>[MOBT.ms[s.m],MOBT.js[s.j]].concat(s.s?[MOBT.ss[s.s]]:[]).map(X).join(' · ');
+const mobKey=art=>art.querySelector('.mobStage[data-mob]').dataset.mob;
+function mobPaint(art){
+ const key=mobKey(art),A=MOBA[key],n=A.st.length,p=art._p||0,a=mobAt(key,p),k=Math.ceil(p-1e-6);
+ mobSceneDraw(art,Object.assign(a,{key,p,tow:mobTow(key,p)}));
+ art.querySelector('.mobBar i').style.width=100*p/n+'%';
+ art.querySelector('output').textContent=k?X(MOBT.step)+' '+k+' / '+n:X(MOBT.start);
+ art.querySelectorAll('.mobSteps li').forEach((li,i)=>li.classList.toggle('on',i+1===k));
+ const s=A.st[Math.max(0,k-1)],c=art.querySelector('.mobCmd');
+ c.querySelector('.mobSl').textContent=X(MOBT.sails)+' : '+mobSailTxt(s);
+ c.querySelector('.mobEn').textContent=X(MOBT.eng)+' : '+X(mobEng(s.e));
+ const lv=c.querySelector('.mobLv'),has=s.e!=null&&!!window.MNV;lv.hidden=!has;
+ if(has){const d=k?a.engine:0;if(!lv.firstChild)lv.innerHTML=MNV.lecteur.levier();
+  lv.querySelector('.bras').style.transform=`rotate(${d*40}deg)`;lv.querySelectorAll('[data-z]').forEach(z=>z.classList.toggle('on',z.dataset.z===String(d)));lv.dataset.pos=d}
+ const b=art.querySelector('[data-mobp=play]'),want=art._on?'pause':'play';
+ if(b&&b.dataset.i!==want){b.dataset.i=want;b.innerHTML=window.MNV?MNV.lecteur.ICO[want]:'▶';b.setAttribute('aria-label',X(MOBT[want]));b.title=X(MOBT[want])}}
+function mobStop(){cancelAnimationFrame(MOBP.raf);const el=MOBP.el;MOBP.el=null;if(el){el._on=false;if(el.isConnected)mobPaint(el)}}
+function mobRun(art){
+ mobStop();const n=MOBA[mobKey(art)].st.length;
+ if((art._p||0)>=n)art._p=0;art._on=true;art._p=art._p||0;MOBP.el=art;let last=performance.now(),hold=0;
+ const tick=now=>{
+  if(MOBP.el!==art||!art.isConnected||!art.getClientRects().length){mobStop();return}
+  const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
+  if(hold>0)hold-=dt;else{const next=Math.floor(art._p+1e-6)+1;art._p=Math.min(next,art._p+dt/3);if(art._p>=next){hold=1;if(art._p>=n){mobStop();return}}}
+  mobPaint(art);MOBP.raf=requestAnimationFrame(tick)};
+ mobPaint(art);MOBP.raf=requestAnimationFrame(tick)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest&&e.target.closest('[data-mobp],[data-mobvhf]');if(!t)return;
+ if(t.dataset.mobvhf){pbClose();mobStop();if(t.dataset.mobvhf==='med'){VHF.open('panpan');VHF.treeOpen('med')}else VHF.open('mayday',{mob:true});return}
+ const art=t.closest('.pbf'),a=t.dataset.mobp;if(!art)return;
+ const n=MOBA[mobKey(art)].st.length,p=art._p||0;
+ if(a==='play'){if(art._on)mobStop();else mobRun(art);return}
+ mobStop();art._p=a==='prev'?Math.max(0,Math.ceil(p-1e-6)-1):a==='next'?Math.min(n,Math.floor(p+1e-6)+1):+a;mobPaint(art)});
+/* les commandes et la liste des étapes, sous la scène */
+function mobCtl(key){
+ const A=MOBA[key],btn=(a,l,h)=>`<button type="button" class="b sec" data-mobp="${a}" aria-label="${esc(X(l))}" title="${esc(X(l))}">${h}</button>`,I=window.MNV?MNV.lecteur.ICO:{prev:'◀',next:'▶',play:'▶'},v=A.st[0];
+ return`<div class="mobCtl">${btn('prev',MOBT.prev,I.prev)}${mobReduced()?'':`<button type="button" class="b" data-mobp="play" data-i="play" aria-label="${esc(X(MOBT.play))}" title="${esc(X(MOBT.play))}">${I.play}</button>`}${btn('next',MOBT.next,I.next)}<div class="mobBar"><i></i></div><output aria-live="polite">${esc(X(MOBT.start))}</output></div>`
+  +`<div class="mobCmd"><span class="mobLv" hidden></span><div><span class="mobSl">${esc(X(MOBT.sails)+' : '+mobSailTxt(v))}</span><span class="mobEn">${esc(X(MOBT.eng)+' : '+X(mobEng(v.e)))}</span></div></div>`
+  +`<ol class="mobSteps">${A.st.map((s,i)=>`<li><button type="button" data-mobp="${i+1}">${i+1}</button><div>${esc(X(s.t))}<small>${esc(mobSailTxt(s))}${s.e!=null?' · '+esc(X(MOBT.eng)+' : '+X(mobEng(s.e))):''}</small></div></li>`).join('')}</ol>`}
+/* texte de chaque étape : [fr,nl,en,de,es] */
+const mobTxt=(k,l)=>l.forEach((t,i)=>{MOBA[k].st[i].t=t});
+mobTxt('quick',[
+ ['Crie, lance la bouée et la perche. Un équipier le montre du bras. Lofe vers le près.','Roep, gooi boei en joon. Eén bemanningslid wijst hem aan. Loef op tot aan de wind.','Shout, throw the buoy and dan pole. One person points at them. Head up towards close-hauled.','Rufen, Rettungsring und Boje werfen. Eine Person zeigt auf ihn. An den Wind anluven.','Grita, lanza el aro y la percha. Un tripulante lo señala. Orza hasta ceñir.'],
+ ['Vire sans toucher aux écoutes : le génois passe à contre et freine.','Ga overstag zonder aan de schoten te komen: de genua komt bak en remt.','Tack without touching the sheets: the genoa backs and slows the boat.','Wenden, ohne die Schoten anzufassen: die Genua steht back und bremst.','Vira por avante sin tocar las escotas: el génova queda acuartelado y frena.'],
+ ['Continue à tourner, génois à contre, jusqu’à avoir le vent en arrière du travers.','Blijf draaien met de genua bak tot de wind achterlijker dan dwars inkomt.','Keep turning with the genoa backed until the wind is abaft the beam.','Weiterdrehen mit backer Genua, bis der Wind achterlicher als querab einfällt.','Sigue girando con el génova acuartelado hasta tener el viento por detrás del través.'],
+ ['Deux à trois longueurs au largue, puis presque vent arrière. Affale ou roule le génois, garde la grand-voile près de l’axe.','Twee tot drie scheepslengten ruim, dan bijna voor de wind. Strijk of rol de genua in, houd het grootzeil bij midscheeps.','Two to three boat lengths on a reach, then nearly dead downwind. Drop or furl the genoa, keep the main near the centre.','Zwei bis drei Längen raumschots, dann fast vor dem Wind. Genua bergen oder rollen, Groß nahe mittschiffs.','Dos o tres esloras al largo y luego casi en popa. Arría o enrolla el génova, mayor cerca del centro.'],
+ ['Quand il est en arrière du travers, empanne, grand-voile bordée.','Gijp zodra hij achterlijker dan dwars is, grootzeil strak.','When they are abaft the beam, gybe with the mainsheet in.','Liegt er achterlicher als querab, halsen mit dichtem Groß.','Cuando quede por detrás del través, traslucha con la mayor cazada.'],
+ ['Reviens à 45–60° du vent, choque pour ralentir, arrête le bateau à sa hauteur.','Kom terug op 45–60° aan de wind, vier om te vertragen, stop de boot naast hem.','Come back at 45–60° to the wind, ease to slow down, stop alongside.','Mit 45–60° zum Wind zurück, zum Bremsen fieren, neben ihm aufstoppen.','Vuelve a 45–60° del viento, amolla para frenar y detén el barco a su altura.']]);
+mobTxt('reach',[
+ ['Lance la bouée, fais-le montrer du bras. Reste au travers quelques longueurs ; au près, choque pour passer au travers.','Gooi de boei en laat hem aanwijzen. Blijf een paar lengten halve wind; aan de wind: afvallen tot halve wind.','Throw the buoy, have them pointed at. Stay on a beam reach for a few boat lengths; if close-hauled, bear away to a beam reach.','Ring werfen, auf ihn zeigen lassen. Einige Längen halbwinds weiter; am Wind zuerst auf halben Wind abfallen.','Lanza el aro y que lo señalen. Sigue de través unas esloras; si ciñes, arriba hasta el través.'],
+ ['Vire de bord (pas d’empannage). Laisse le génois, ou roule-le.','Ga overstag (niet gijpen). Laat de genua los of rol hem in.','Tack (no gybe). Let the genoa go, or furl it.','Wenden (nicht halsen). Genua loslassen oder einrollen.','Vira por avante (sin trasluchar). Suelta el génova o enróllalo.'],
+ ['Abats au largue pour passer sous son vent.','Val af naar ruime wind om aan zijn lijzijde te komen.','Bear away to a broad reach to get downwind of them.','Auf raumen Wind abfallen, um nach Lee von ihm zu kommen.','Arriba al largo para pasar a su sotavento.'],
+ ['Lofe au près bon plein vers lui : là, la grand-voile peut être choquée à fond.','Loef op tot ruim aan de wind naar hem: daar kan het grootzeil helemaal gevierd worden.','Head up to a close reach towards them: there the mainsail can still be fully eased.','Auf Kurs hoch am halben Wind zu ihm anluven: dort lässt sich das Groß ganz auffieren.','Orza a un descuartelar hacia él: ahí la mayor aún se puede amollar del todo.'],
+ ['Choque pour casser l’erre et arrête-toi : il est sous le vent du bateau.','Vier om de vaart eruit te halen en stop: hij ligt aan lij van de boot.','Ease to lose way and stop: they are on the leeward side.','Fieren, Fahrt herausnehmen und aufstoppen: er liegt in Lee.','Amolla para quitar arrancada y detente: queda a sotavento del barco.']]);
+mobTxt('cape',[
+ ['Lance la bouée. Continue deux à trois longueurs, sans le perdre de vue.','Gooi de boei. Vaar twee tot drie lengten door, houd hem in zicht.','Throw the buoy. Carry on two to three boat lengths without losing sight.','Ring werfen. Zwei bis drei Längen weiter, ihn im Blick behalten.','Lanza el aro. Sigue dos o tres esloras sin perderlo de vista.'],
+ ['Vire sans choquer le génois : il passe à contre.','Ga overstag zonder de genua te vieren: hij komt bak.','Tack without releasing the genoa: it backs.','Wenden, ohne die Genua loszuwerfen: sie steht back.','Vira sin amollar el génova: queda acuartelado.'],
+ ['Barre pour remonter, grand-voile choquée : le bateau se met à la cape. Bouts clairs, moteur prêt au point mort.','Roer om op te loeven, grootzeil gevierd: de boot ligt bijgedraaid. Lijnen vrij, motor klaar in vrij.','Helm to head up, main eased: the boat is hove-to. Lines clear, engine ready in neutral.','Ruder zum Anluven, Groß gefiert: das Boot liegt beigedreht. Leinen klar, Motor im Leerlauf bereit.','Timón para orzar, mayor amollada: el barco queda a la capa. Cabos libres, motor listo en punto muerto.'],
+ ['Laisse-toi dériver vers lui. Lance une ligne dès qu’elle porte ; si la dérive passe à côté, corrige et recommence.','Drijf naar hem toe. Gooi een lijn zodra het kan; drijf je langs hem, corrigeer en probeer opnieuw.','Drift down to them. Throw a line as soon as it reaches; if you drift past, correct and go again.','Auf ihn zutreiben. Leine werfen, sobald sie reicht; treibt man vorbei, korrigieren und neu ansetzen.','Déjate derivar hacia él. Lanza un cabo en cuanto alcance; si pasas de largo, corrige y repite.']]);
+mobTxt('motor',[
+ ['Voiles affalées ou roulées. Écarte la poupe de lui : barre de son côté, point mort.','Zeilen gestreken of ingerold. Draai het achterschip van hem weg: stuur naar zijn kant, motor in vrij.','Sails down or furled. Swing the stern away: steer towards their side, engine in neutral.','Segel geborgen oder eingerollt. Heck wegdrehen: zu seiner Seite steuern, Leerlauf.','Velas arriadas o enrolladas. Aparta la popa: gira hacia su lado, en punto muerto.'],
+ ['Bouts vérifiés hors de l’eau, fais demi-tour et place-toi sous son vent.','Controleer dat er geen lijnen in het water hangen, draai om en ga naar zijn lijzijde.','Check no line is in the water, turn round and get downwind of them.','Prüfen, dass keine Leine im Wasser hängt, umdrehen und nach Lee von ihm.','Comprueba que no haya cabos en el agua, da la vuelta y colócate a su sotavento.'],
+ ['Reviens vers lui face au vent, lentement, étrave la première : jamais en marche arrière vers lui.','Kom langzaam tegen de wind in naar hem terug, boeg eerst: nooit achteruit naar hem toe.','Come back slowly into the wind, bow first: never astern towards them.','Langsam gegen den Wind zu ihm, Bug voran: nie rückwärts auf ihn zu.','Vuelve despacio proa al viento: nunca marcha atrás hacia él.'],
+ ['À sa hauteur, casse l’erre et passe au point mort avant qu’il soit près de la poupe.','Haal naast hem de vaart eruit en zet in vrij voordat hij bij het achterschip is.','Alongside, take the way off and go into neutral before they are near the stern.','Neben ihm aufstoppen und auskuppeln, bevor er in Hecknähe ist.','A su altura, quita arrancada y pon punto muerto antes de que quede cerca de la popa.']]);
+mobTxt('spi',[
+ ['Bouée à l’eau. Lofe jusqu’à ce que le spi fasseye contre les haubans.','Boei overboord. Loef op tot de spinnaker tegen het want klappert.','Buoy overboard. Head up until the spinnaker flogs just outside the shrouds.','Ring über Bord. Anluven, bis der Spinnaker außen an den Wanten killt.','Aro al agua. Orza hasta que el spi flamee junto a los obenques.'],
+ ['Affale-le sur le pont, écoute et amure tenues. Aucun bout à l’eau.','Haal hem op het dek, schoot en hals vast. Geen lijnen in het water.','Douse it onto the deck, keeping sheet and tack tight. No line in the water.','Aufs Deck bergen, Schot und Hals dicht halten. Keine Leine im Wasser.','Arríalo sobre cubierta con escota y amura sujetas. Ningún cabo al agua.'],
+ ['Hélice claire, reviens au moteur et à la voile vers son vent sous le vent.','Schroef vrij: keer op motor en zeil terug, onder hem door (aan lij).','Propeller clear: motor-sail back, working round downwind of them.','Schraube frei: unter Motor und Segel zurück, in Lee von ihm.','Hélice libre: vuelve a motor y vela pasando por su sotavento.'],
+ ['Remonte vers lui lentement ; point mort à son contact.','Kom langzaam van onderen naar hem toe; vrij bij contact.','Come up to them slowly from downwind; neutral at contact.','Langsam von Lee heran; bei Kontakt Leerlauf.','Acércate despacio desde sotavento; punto muerto al llegar.']]);
+mobTxt('sling',[
+ ['Lance la bouée, remonte et ralentis près de lui. Sors l’élingue flottante.','Gooi de boei, loef op en vertraag bij hem. Haal de reddingsstrop klaar.','Throw the buoy, head up and slow down near them. Get the floating sling ready.','Ring werfen, anluven und bei ihm abbremsen. Schwimmschlinge klarmachen.','Lanza el aro, orza y frena cerca de él. Prepara la eslinga flotante.'],
+ ['File l’élingue à l’arrière et fais un large cercle autour de lui, ligne à la traîne ; le génois à contre aide à tourner.','Vier de strop achteruit en vaar een ruime cirkel om hem heen met de lijn achter je aan; genua bak helpt draaien.','Stream the sling astern and circle widely round them, line trailing; a backed genoa helps the turn.','Schlinge achtern ausbringen und in weitem Kreis um ihn fahren, Leine im Schlepp; backe Genua hilft beim Drehen.','Larga la eslinga por popa y rodéalo en un círculo amplio con el cabo a remolque; el génova acuartelado ayuda a girar.'],
+ ['Resserre par un deuxième tour jusqu’à ce qu’il attrape la ligne.','Maak een tweede, krappere ronde tot hij de lijn grijpt.','Make a second, tighter turn until they catch the line.','Zweite, engere Runde, bis er die Leine fasst.','Da una segunda vuelta más cerrada hasta que coja el cabo.'],
+ ['Il passe l’élingue sous les bras : arrête le bateau face au vent, point mort.','Hij doet de strop onder de oksels: stop de boot met de kop in de wind, motor in vrij.','They put the sling under their arms: stop head to wind, neutral.','Er legt die Schlinge unter die Arme: Boot in den Wind stellen, Leerlauf.','Se pasa la eslinga bajo los brazos: detén el barco proa al viento, punto muerto.'],
+ ['Affale ou roule, puis ramène-le doucement le long du bord.','Strijk of rol in en haal hem rustig langszij.','Drop or furl the sails, then draw them gently alongside.','Segel bergen oder rollen, ihn dann behutsam längsseits holen.','Arría o enrolla y acércalo con suavidad al costado.']]);
+/* ---- les fiches ---- */
+const mobAnim=(k,id,t,p,src)=>({id:'mob:'+id,t,svg:()=>mobStage(k),ctl:()=>mobCtl(k),p,src:mobS(src)});
+PB.mob=[
+{id:'mob:first',t:['Les premières secondes','De eerste seconden','The first seconds','Die ersten Sekunden','Los primeros segundos'],svg:()=>mobStage('first'),
+ ctl:()=>mobLeg([
+  ['Crier « Un homme à la mer ! » et le côté.','Roep ‘Man overboord!’ en de kant.','Shout “Man overboard!” and which side.','„Mann über Bord!“ rufen und die Seite.','Gritar «¡Hombre al agua!» y por qué banda.'],
+  ['Lancer tout de suite la bouée et la perche ; d’autres objets flottants marquent la route.','Meteen boei en joon gooien; meer drijvende voorwerpen markeren de route.','Throw the buoy and dan pole at once; other floating things mark the trail.','Sofort Ring und Markierungsboje werfen; weitere Schwimmkörper markieren die Spur.','Lanzar enseguida el aro y la percha; otros objetos flotantes marcan la estela.'],
+  ['Un équipier ne fait que ça : il le regarde et le montre du bras.','Eén bemanningslid doet niets anders: kijken en wijzen.','One person does nothing else: watch and point.','Eine Person tut nichts anderes: hinsehen und zeigen.','Un tripulante no hace otra cosa: mirarlo y señalarlo.'],
+  ['MOB : maintiens le bouton MOB de l’appli et appuie sur celui du traceur ou de la VHF. Note l’heure et la position.','MOB: houd de MOB-knop van de app ingedrukt en druk op die van plotter of marifoon. Noteer tijd en positie.','MOB: hold the app’s MOB button and press the one on the plotter or VHF. Note time and position.','MOB: den MOB-Knopf der App halten und den am Plotter oder Funkgerät drücken. Zeit und Position notieren.','MOB: mantén el botón MOB de la app y pulsa el del plotter o la VHF. Anota hora y posición.'],
+  ['Alerter sans attendre : appel de détresse ASN, puis MAYDAY sur le canal 16.','Meteen alarmeren: DSC-noodoproep, dan MAYDAY op kanaal 16.','Alert at once: DSC distress call, then MAYDAY on channel 16.','Sofort alarmieren: DSC-Notruf, dann MAYDAY auf Kanal 16.','Alertar sin esperar: llamada de socorro LSD y MAYDAY en canal 16.'],
+  ['De nuit : bouée à feu automatique, projecteur sur lui.','’s Nachts: boei met automatisch licht, zoeklicht op hem.','At night: buoy with automatic light, searchlight on them.','Nachts: Ring mit selbstzündendem Licht, Scheinwerfer auf ihn.','De noche: aro con luz automática, foco sobre él.']]),
+ p:[['Ne saute pas à l’eau : il y aurait deux personnes à récupérer. Des sources n’envisagent une mise à l’eau que si la personne est inconsciente, avec un équipier attaché et assez de monde à bord.','Spring niet te water: dan moet je er twee redden. Sommige bronnen overwegen het alleen bij een bewusteloze, met een aangelijnde redder en genoeg mensen aan boord.','Do not jump in: there would be two people to recover. Some sources only consider going in for an unconscious casualty, with a tethered rescuer and enough crew left aboard.','Nicht hinterherspringen: dann wären zwei zu bergen. Manche Quellen erwägen es nur bei Bewusstlosen, mit angeleintem Retter und genug Crew an Bord.','No saltes al agua: habría dos que recuperar. Algunas fuentes solo lo contemplan si está inconsciente, con un tripulante amarrado y gente suficiente a bordo.']],
+ html:()=>`<p>${mobVhf('mayday',MOBT.mayday)}</p>`,src:mobS('SNSM, conseils « homme à la mer » ; FFVoile, Guide Sécurimar 2023 ; RYA, Man overboard ; US Sailing SAS')},
+mobAnim('quick','quick',['Arrêt rapide (quick stop)','Snelstop (quick stop)','Quick stop','Quickstopp','Parada rápida (quick stop)'],[
+ ['Quand : équipage présent sur le pont ; on reste tout près de lui. Avec un empannage.','Wanneer: bemanning aan dek; je blijft vlak bij hem. Met een gijp.','When: crew on deck; the boat stays close. It includes a gybe.','Wann: Crew an Deck; man bleibt dicht bei ihm. Mit Halse.','Cuándo: tripulación en cubierta; te quedas muy cerca. Incluye una trasluchada.'],
+ ['Pièges : l’empannage par vent fort ; des bouts à l’eau avant de lancer le moteur ; certains bateaux n’empannent pas grand-voile bordée.','Valkuilen: gijpen bij harde wind; lijnen in het water vóór je de motor start; sommige boten gijpen niet met strak grootzeil.','Pitfalls: gybing in strong wind; lines in the water before starting the engine; some boats will not gybe sheeted in.','Fallen: Halsen bei Starkwind; Leinen im Wasser vor dem Motorstart; manche Boote halsen nicht mit dichtem Groß.','Trampas: trasluchar con viento fuerte; cabos al agua antes de arrancar; algunos barcos no trasluchan con la mayor cazada.'],
+ ['Les sources diffèrent : affaler le génois ou le garder à contre ; finir avec lui au vent (World Sailing, RORC) ou sous le vent ; empanner ou tourner par les virements (US Sailing, variante par vent frais).','Bronnen verschillen: genua strijken of bak houden; eindigen met hem te loef (World Sailing, RORC) of in lij; gijpen of via overstag draaien (US Sailing, bij meer wind).','Sources differ: drop the genoa or keep it backed; finish with them to windward (World Sailing, RORC) or to leeward; gybe, or turn by tacking (US Sailing, in a breeze).','Quellen weichen ab: Genua bergen oder back lassen; ihn am Ende in Luv (World Sailing, RORC) oder in Lee haben; halsen oder über Wenden drehen (US Sailing, bei Wind).','Las fuentes difieren: arriar el génova o dejarlo acuartelado; acabar con él a barlovento (World Sailing, RORC) o a sotavento; trasluchar o girar virando (US Sailing, con viento).']],
+ 'World Sailing, Offshore Special Regulations 2012-2013, annexe D ; US Naval Academy, COB Prevention and Recovery ; Practical Boat Owner (méthode RORC)'),
+mobAnim('reach','reach',['Travers, virement, largue (en huit)','Halve wind, overstag, ruim (achtje)','Reach, tack, reach (figure of eight)','Halbwind, Wende, raum (Acht)','Través, virada, largo (en ocho)'],[
+ ['Quand : vent fort, équipage réduit, ou si l’empannage inquiète. Aucun empannage.','Wanneer: harde wind, kleine bemanning, of als gijpen riskant is. Geen gijp.','When: strong wind, short-handed, or when a gybe is a worry. No gybe.','Wann: Starkwind, kleine Crew oder wenn die Halse Sorge macht. Keine Halse.','Cuándo: viento fuerte, tripulación reducida o si preocupa trasluchar. Sin trasluchada.'],
+ ['Pièges : s’éloigner trop et le perdre de vue ; revenir trop haut (impossible de ralentir) ou trop bas (il faut tirer un bord).','Valkuilen: te ver wegvaren en hem uit het oog verliezen; te hoog terugkomen (niet kunnen afremmen) of te laag (moeten opkruisen).','Pitfalls: sailing too far and losing sight; coming back too high (cannot slow down) or too low (having to beat up).','Fallen: zu weit wegsegeln und ihn verlieren; zu hoch zurückkommen (nicht bremsen können) oder zu tief (kreuzen müssen).','Trampas: alejarse demasiado y perderlo; volver demasiado alto (no se puede frenar) o demasiado bajo (hay que ceñir).'],
+ ['Les sources diffèrent : commencer par virer (US Sailing) ou par abattre au grand largue (US Naval Academy) ; ici il finit sous le vent du bateau (RYA), d’autres préfèrent au vent.','Bronnen verschillen: eerst overstag (US Sailing) of eerst afvallen (US Naval Academy); hier eindigt hij in lij (RYA), anderen willen hem te loef.','Sources differ: tack first (US Sailing) or bear away first (US Naval Academy); here they end up to leeward (RYA), others prefer to windward.','Quellen weichen ab: zuerst wenden (US Sailing) oder zuerst abfallen (US Naval Academy); hier liegt er am Ende in Lee (RYA), andere wollen ihn in Luv.','Las fuentes difieren: virar primero (US Sailing) o arribar primero (US Naval Academy); aquí acaba a sotavento (RYA), otros lo prefieren a barlovento.']],
+ 'Practical Boat Owner (méthode RYA) ; US Naval Academy, COB Prevention and Recovery ; US Sailing SAS ; Wikipedia, Man overboard rescue turn'),
+mobAnim('cape','cape',['Virer et dériver vers lui (à la cape)','Overstag en naar hem drijven (bijliggen)','Heave-to and drift down','Beidrehen und auf ihn zutreiben','Ponerse a la capa y derivar hacia él'],[
+ ['Quand : au près, seul ou à deux ; la manœuvre se fait sans toucher au génois et laisse les mains libres.','Wanneer: aan de wind, alleen of met twee; zonder de genua aan te raken, handen vrij.','When: close-hauled, alone or two aboard; the genoa is left alone and hands are free.','Wann: am Wind, allein oder zu zweit; die Genua bleibt, die Hände sind frei.','Cuándo: ciñendo, solo o con dos a bordo; no se toca el génova y las manos quedan libres.'],
+ ['Pièges : la dérive passe à côté ; chaque bateau met à la cape à sa façon ; le choc de la coque sur lui par mer formée.','Valkuilen: je drijft ernaast; elke boot ligt anders bij; de romp kan hem raken in zeegang.','Pitfalls: drifting past; every boat heaves to differently; the hull striking them in a seaway.','Fallen: vorbeitreiben; jedes Boot liegt anders bei; der Rumpf kann ihn bei Seegang treffen.','Trampas: pasar de largo; cada barco capea a su manera; el casco puede golpearlo con mar.'],
+ ['Les sources diffèrent : dériver sur lui ainsi (FFVoile, au près) ou l’aborder sous son vent ; moteur prêt au point mort ou non.','Bronnen verschillen: zo op hem drijven (FFVoile, aan de wind) of van lij naderen; motor klaar of niet.','Sources differ: drift onto them like this (FFVoile, close-hauled) or approach from downwind; engine ready or not.','Quellen weichen ab: so auf ihn treiben (FFVoile, am Wind) oder von Lee anfahren; Motor bereit oder nicht.','Las fuentes difieren: derivar así sobre él (FFVoile, ciñendo) o abordarlo desde sotavento; motor listo o no.']],
+ 'FFVoile, Guide Sécurimar 2023 ; joy-sailing.ch, MOB-Info 2017 (« Münchner Manöver ») ; SNSM'),
+mobAnim('motor','motor',['Au moteur, voiles affalées','Op de motor, zeilen gestreken','Under engine, sails down','Unter Motor, Segel geborgen','A motor, velas arriadas'],[
+ ['Quand : voiles déjà rentrées ou rentrables très vite, petit équipage.','Wanneer: zeilen al weg of snel weg, kleine bemanning.','When: sails already down or quickly stowed, small crew.','Wann: Segel schon unten oder schnell weg, kleine Crew.','Cuándo: velas ya arriadas o que se quitan enseguida, poca tripulación.'],
+ ['Pièges : l’hélice près de lui ; un bout dans l’hélice ; arriver trop vite. Point mort au contact.','Valkuilen: de schroef bij hem; een lijn in de schroef; te snel aankomen. Vrij bij contact.','Pitfalls: the propeller near them; a line round the propeller; arriving too fast. Neutral at contact.','Fallen: Schraube in seiner Nähe; Leine im Propeller; zu schnell ankommen. Bei Kontakt Leerlauf.','Trampas: la hélice cerca de él; un cabo en la hélice; llegar demasiado rápido. Punto muerto al contacto.'],
+ ['Les sources diffèrent : l’approcher face au vent, de son vent (skipperguide) ou sous le vent ; au contact, point mort ou moteur coupé (RYA).','Bronnen verschillen: tegen de wind, van loef (skipperguide) of van lij naderen; bij contact vrij of motor uit (RYA).','Sources differ: approach into the wind, from upwind (skipperguide) or from downwind; at contact, neutral or engine off (RYA).','Quellen weichen ab: gegen den Wind, von Luv (skipperguide) oder von Lee anfahren; bei Kontakt Leerlauf oder Motor aus (RYA).','Las fuentes difieren: acercarse proa al viento, desde barlovento (skipperguide) o sotavento; al contacto, punto muerto o motor parado (RYA).']],
+ 'SNSM ; skipperguide.de, MOB unter Motor ; seemannschaft.com'),
+mobAnim('spi','spi',['Sous spi ou au portant','Onder spinnaker of voor de wind','Under spinnaker or downwind','Unter Spinnaker oder vor dem Wind','Con spi o en popa'],[
+ ['Quand : la personne tombe au portant. La distance grandit vite : bouée et guet avant tout.','Wanneer: overboord op een ruime koers. De afstand groeit snel: eerst boei en uitkijk.','When: falling overboard downwind. Distance grows fast: buoy and lookout first.','Wann: Sturz auf raumem Kurs. Der Abstand wächst schnell: zuerst Ring und Ausguck.','Cuándo: caída navegando en popa. La distancia crece deprisa: primero aro y vigía.'],
+ ['Pièges : un bout du spi sous le bateau ou dans l’hélice ; l’auloffée ; vouloir manœuvrer avant d’avoir rentré la voile.','Valkuilen: een spinnakerlijn onder de boot of in de schroef; uit het roer lopen; manoeuvreren voor het zeil binnen is.','Pitfalls: a spinnaker line under the boat or round the propeller; broaching; manoeuvring before the sail is in.','Fallen: Spinnakerleine unter dem Boot oder im Propeller; aus dem Ruder laufen; manövrieren, bevor das Segel weg ist.','Trampas: un cabo del spi bajo el casco o en la hélice; la orzada brusca; maniobrar antes de recoger la vela.'],
+ ['Les sources diffèrent : affaler sur le pont (US Sailing) ; par petit temps, laisser fasseyer (FFVoile, jusqu’à force 3) ; au-dessus, laisser filer écoutes, bras et drisse à la mer (FFVoile), ce qui met des bouts à l’eau : moteur avec grande prudence.','Bronnen verschillen: op dek strijken (US Sailing); bij weinig wind laten klapperen (FFVoile, tot 3 Bft); daarboven schoten, brassen en val laten lopen (FFVoile), dan liggen er lijnen in het water: heel voorzichtig met de motor.','Sources differ: douse onto deck (US Sailing); in light air let it flog (FFVoile, up to force 3); above that, let sheets, guys and halyard run into the sea (FFVoile), which puts lines in the water: great care with the engine.','Quellen weichen ab: aufs Deck bergen (US Sailing); bei wenig Wind killen lassen (FFVoile, bis 3 Bft); darüber Schoten, Achterholer und Fall ausrauschen lassen (FFVoile), dann liegen Leinen im Wasser: Motor nur mit großer Vorsicht.','Las fuentes difieren: arriar sobre cubierta (US Sailing); con poco viento, dejar flamear (FFVoile, hasta fuerza 3); por encima, largar escotas, brazas y driza al agua (FFVoile), lo que deja cabos en el agua: mucha prudencia con el motor.']],
+ 'US Sailing SAS ; FFVoile, Guide Sécurimar 2023 ; World Sailing, OSR 2012-2013, annexe D ; US Naval Academy'),
+mobAnim('sling','sling',['Cercle avec élingue flottante (Lifesling)','Cirkel met reddingsstrop (Lifesling)','Circle with a floating sling (Lifesling)','Kreis mit Schwimmschlinge (Lifesling)','Círculo con eslinga flotante (Lifesling)'],[
+ ['Quand : équipage réduit ; on vient à lui avec une ligne sans s’arrêter pile à côté, puis la même élingue peut servir à le hisser.','Wanneer: kleine bemanning; je brengt de lijn bij hem zonder precies naast hem te stoppen, daarna dient de strop om te hijsen.','When: short-handed; the line is brought to them without stopping exactly alongside, and the sling can then hoist them.','Wann: kleine Crew; die Leine kommt zu ihm, ohne genau neben ihm zu stoppen; die Schlinge dient dann zum Hieven.','Cuándo: tripulación reducida; se le lleva el cabo sin parar justo al lado y la eslinga sirve luego para izarlo.'],
+ ['Pièges : la ligne dans l’hélice (moteur au point mort) ; le traîner trop vite ; passer trop près de lui. Il faut qu’il soit conscient.','Valkuilen: de lijn in de schroef (motor in vrij); hem te snel meeslepen; te dicht langs hem. Hij moet bij bewustzijn zijn.','Pitfalls: the line round the propeller (neutral); towing them too fast; passing too close. They must be conscious.','Fallen: Leine im Propeller (Leerlauf); zu schnell schleppen; zu dicht vorbeifahren. Er muss bei Bewusstsein sein.','Trampas: el cabo en la hélice (punto muerto); arrastrarlo demasiado rápido; pasar demasiado cerca. Debe estar consciente.'],
+ ['Les sources diffèrent sur la distance au passage (la FFVoile indique 3 à 5 m) et sur le moment d’affaler.','Bronnen verschillen over de passeerafstand (FFVoile noemt 3 tot 5 m) en over het moment van strijken.','Sources differ on the passing distance (FFVoile gives 3 to 5 m) and on when to drop the sails.','Quellen weichen beim Passierabstand ab (FFVoile nennt 3 bis 5 m) und beim Zeitpunkt des Bergens.','Las fuentes difieren en la distancia de paso (la FFVoile indica de 3 a 5 m) y en el momento de arriar.']],
+ 'World Sailing, OSR 2012-2013, annexe D ; US Sailing SAS ; FFVoile, Guide Sécurimar 2023'),
+{id:'mob:near',t:['L’approche finale','De laatste nadering','The final approach','Die letzte Annäherung','La aproximación final'],svg:()=>mobStage('near'),
+ ctl:()=>mobLeg([
+  ['A : le bateau reste à son vent. Il le protège des vagues et dérive vers lui ; attention à la coque qui vient sur lui.','A: de boot ligt te loef van hem. Ze geeft beschutting en drijft naar hem toe; pas op dat de romp niet over hem komt.','A: the boat is upwind of them. It gives shelter and drifts down; watch that the hull does not come onto them.','A: das Boot liegt in Luv von ihm. Es schirmt ab und treibt auf ihn zu; der Rumpf darf nicht über ihn kommen.','A: el barco queda a su barlovento. Lo abriga y deriva hacia él; cuidado con que el casco le caiga encima.'],
+  ['B : le bateau reste sous son vent. Il s’en écarte en dérivant ; il faut le tenir avec une ligne tout de suite.','B: de boot ligt in lij van hem. Ze drijft van hem weg; meteen met een lijn vasthouden.','B: the boat is downwind of them. It drifts away; get a line on them at once.','B: das Boot liegt in Lee von ihm. Es treibt weg; sofort mit einer Leine halten.','B: el barco queda a su sotavento. Se aleja al derivar; hay que sujetarlo con un cabo enseguida.'],
+  ['En rouge : l’arrière et l’hélice. Point mort avant qu’il y arrive ; des sources disent de couper le moteur.','Rood: achterschip en schroef. Vrij vóór hij daar is; sommige bronnen: motor uit.','Red: stern and propeller. Neutral before they get there; some sources say stop the engine.','Rot: Heck und Schraube. Auskuppeln, bevor er dort ist; manche Quellen: Motor aus.','En rojo: popa y hélice. Punto muerto antes de que llegue; algunas fuentes: parar el motor.']]),
+ p:[['Vitesse nulle à sa hauteur. Lance la ligne de jet dès qu’elle porte, puis garde toujours un lien avec lui.','Geen vaart meer naast hem. Gooi de werplijn zodra het kan en houd altijd verbinding.','No way on alongside them. Throw the heaving line as soon as it reaches, then never lose the connection.','Neben ihm ohne Fahrt. Wurfleine werfen, sobald sie reicht, dann die Verbindung nie verlieren.','Sin arrancada a su altura. Lanza el cabo en cuanto alcance y no pierdas nunca el enlace.'],
+  ['Les sources ne sont pas d’accord sur le côté : A (World Sailing, RORC, RYA « au vent de lui », FFVoile) ou B (RYA voilier, joy-sailing : plus calme et franc-bord plus bas ; certaines selon le poids et la dérive du bateau). Essaie les deux à l’entraînement.','De bronnen zijn het niet eens over de kant: A (World Sailing, RORC, RYA ‘te loef van hem’, FFVoile) of B (RYA zeilen, joy-sailing: rustiger en lager vrijboord; soms afhankelijk van gewicht en drift). Oefen beide.','Sources disagree on the side: A (World Sailing, RORC, RYA “upwind of the casualty”, FFVoile) or B (RYA sailing method, joy-sailing: calmer and lower freeboard; some say it depends on the boat’s weight and drift). Try both in practice.','Die Quellen sind bei der Seite uneins: A (World Sailing, RORC, RYA „in Luv von ihm“, FFVoile) oder B (RYA-Segelmethode, joy-sailing: ruhiger und niedrigerer Freibord; teils je nach Gewicht und Drift). Beides üben.','Las fuentes no coinciden en la banda: A (World Sailing, RORC, RYA «a barlovento de él», FFVoile) o B (método RYA a vela, joy-sailing: más calmado y menor francobordo; según algunas, depende del peso y la deriva del barco). Prueba ambas.']],
+ src:mobS('World Sailing, OSR 2012-2013, annexe D ; RYA, Man overboard ; Practical Boat Owner ; SNSM ; joy-sailing.ch ; FFVoile')},
+{id:'mob:hoist',t:['Le remonter à bord','Hem weer aan boord krijgen','Getting them back aboard','Wieder an Bord holen','Subirlo a bordo'],svg:()=>mobStage('hoist'),
+ ctl:()=>`<p>${esc(X(['Souvent le plus difficile : à la force des bras, c’est à peu près impossible. Prépare la méthode avant de partir.','Vaak het moeilijkst: met de hand lukt het nauwelijks. Bepaal de methode vóór vertrek.','Often the hardest part: by hand it is nearly impossible. Decide the method before leaving.','Oft das Schwerste: mit bloßen Händen kaum möglich. Die Methode vor dem Auslaufen festlegen.','A menudo lo más difícil: a fuerza de brazos es casi imposible. Decide el método antes de salir.']))}</p><b>${esc(X(['Élingue et drisse','Strop en val','Sling and halyard','Schlinge und Fall','Eslinga y driza']))}</b>`+mobLeg([
+  ['Élingue ou harnais de récupération sous les bras (ou le point de levage du gilet).','Reddingsstrop onder de oksels (of het hijsoog van het vest).','Lifting sling under the arms (or the lifejacket’s lifting point).','Bergeschlinge unter den Armen (oder Hebepunkt der Weste).','Eslinga de rescate bajo los brazos (o el punto de izado del chaleco).'],
+  ['Drisse, ou palan 3 à 4 brins frappé sur la drisse ; aussi depuis la bôme tenue par la balancine.','Val, of een takel 3–4 parten aan de val; of aan de giek aan de kraanlijn.','Halyard, or a 3–4 part tackle on the halyard; or from the boom held by the topping lift.','Fall oder 3–4-fache Talje am Fall; auch am Baum an der Dirk.','Driza, o aparejo de 3–4 guarnes en la driza; o desde la botavara con el amantillo.'],
+  ['Winch : hisser sans à-coups. Surveiller que rien ne coince.','Lier: zonder rukken hijsen. Let op dat niets vastloopt.','Winch: hoist smoothly. Watch for jams.','Winsch: ruckfrei hieven. Auf Klemmer achten.','Winche: izar sin tirones. Vigilar que nada se atasque.']]),
+ p:[['Position horizontale : recommandée quand c’est possible (World Sailing, SNSM, RYA, joy-sailing). La RYA précise que sortir la personne de l’eau reste la priorité.','Horizontaal: aanbevolen als het kan (World Sailing, SNSM, RYA, joy-sailing). Volgens de RYA blijft uit het water krijgen de prioriteit.','Horizontal lift: recommended when possible (World Sailing, SNSM, RYA, joy-sailing). The RYA adds that getting them out of the water stays the priority.','Waagerecht: empfohlen, wenn möglich (World Sailing, SNSM, RYA, joy-sailing). Laut RYA hat das Herausholen Vorrang.','Posición horizontal: recomendada si es posible (World Sailing, SNSM, RYA, joy-sailing). La RYA precisa que sacarlo del agua sigue siendo lo prioritario.'],
+  ['Consciente : elle peut aider, avec l’échelle ou l’élingue. Inconsciente : il faut crocher un point de levage et la hisser ; quelqu’un d’autre que le chef de bord doit savoir le faire.','Bij bewustzijn: kan helpen, met ladder of strop. Bewusteloos: een hijspunt aanpikken en hijsen; ook iemand anders dan de schipper moet dat kunnen.','Conscious: they can help, with ladder or sling. Unconscious: clip onto a lifting point and hoist; someone other than the skipper must be able to do it.','Bei Bewusstsein: kann mithelfen, Leiter oder Schlinge. Bewusstlos: Hebepunkt einpicken und hieven; nicht nur der Skipper muss das können.','Consciente: puede ayudar, con escala o eslinga. Inconsciente: enganchar un punto de izado e izar; alguien además del patrón debe saber hacerlo.']],
+ html:()=>`<b>${esc(X(['Berceau : filet ou voile (« parbuckle »)','Wieg: net of zeil (parbuckle)','Cradle: net or sail (parbuckle)','Bergenetz oder Segel (Parbuckle)','Cuna: red o vela (parbuckle)']))}</b><div class="pbdraw">${mobStage('cradle')}</div>`+mobLeg([
+  ['Filet ou voile fixé au rail de fargue, qui plonge dans l’eau.','Net of zeil vast aan de voetrail, hangend in het water.','Net or sail made fast to the toe rail, hanging into the water.','Netz oder Segel an der Fußreling, ins Wasser hängend.','Red o vela afirmada al carril de cubierta, sumergida.'],
+  ['La personne passe dedans ; la drisse relève le bord libre et la roule à plat vers le pont.','Hij komt erin; de val licht de vrije rand en rolt hem vlak aan dek.','The casualty is floated into it; the halyard raises the free edge and rolls them flat onto deck.','Er wird hineingezogen; das Fall hebt die freie Kante und rollt ihn flach an Deck.','Se le mete dentro; la driza levanta el borde libre y lo hace rodar tumbado a cubierta.'],
+  ['Au winch, sans à-coups.','Op de lier, zonder rukken.','On the winch, smoothly.','Über die Winsch, ruckfrei.','Con el winche, sin tirones.']])
+  +`<b>${esc(X(['Échelle, jupe arrière, radeau, annexe','Ladder, zwemplateau, vlot, bijboot','Ladder, stern platform, raft, tender','Leiter, Badeplattform, Insel, Beiboot','Escala, plataforma, balsa, auxiliar']))}</b><div class="pbdraw">${mobStage('stern')}</div>`+mobLeg([
+  ['Échelle de bain ou échelle de secours au milieu du bateau : seulement si elle peut encore grimper.','Zwemtrap of reddingsladder midscheeps: alleen als hij nog kan klimmen.','Boarding ladder, or a rescue ladder amidships: only if they can still climb.','Badeleiter oder Rettungsleiter mittschiffs: nur wenn er noch klettern kann.','Escala de baño o de rescate en el centro: solo si aún puede trepar.'],
+  ['Jupe arrière : par mer formée, elle se soulève et retombe sur la personne. Réservée au temps calme.','Zwemplateau: bij zeegang slaat het op hem. Alleen bij kalm water.','Stern platform: in a seaway it rises and slams down on them. Calm water only.','Heckplattform: bei Seegang schlägt sie auf ihn. Nur bei ruhigem Wasser.','Plataforma de popa: con mar, sube y cae sobre él. Solo con mar en calma.'],
+  ['Radeau ou annexe : un palier possible quand on ne peut pas monter à bord.','Vlot of bijboot: een tussenstap als aan boord komen niet lukt.','Liferaft or tender: a possible halfway step if boarding fails.','Rettungsinsel oder Beiboot: Zwischenstufe, wenn es nicht an Bord geht.','Balsa o auxiliar: un paso intermedio si no se puede subir.']])
+  +`<p><b>${esc(X(['Après la récupération','Na de redding','After recovery','Nach der Bergung','Tras la recuperación']))}</b><br>${esc(X(['Alerter les secours et demander un avis médical par radio, même si la personne semble aller bien.','Alarmeer de hulpdiensten en vraag medisch advies via de marifoon, ook als hij in orde lijkt.','Alert the rescue services and ask for medical advice by radio, even if they seem fine.','Rettungsdienst alarmieren und funkärztlichen Rat einholen, auch wenn er wohlauf wirkt.','Alerta al salvamento y pide consejo médico por radio, aunque parezca estar bien.']))}</p><p>${mobVhf('med',MOBT.med)}</p><p class="mut">${esc(X(['Aucune autre consigne médicale ici : cette partie attend la relecture d’un professionnel de santé.','Geen andere medische instructies hier: dat deel wacht op nalezing door een zorgprofessional.','No other medical guidance here: that part awaits review by a health professional.','Keine weiteren medizinischen Hinweise: Dieser Teil wartet auf die Prüfung durch medizinisches Fachpersonal.','Ninguna otra indicación médica aquí: esa parte espera la revisión de un profesional sanitario.']))}</p>`,
+ src:mobS('RYA, Man overboard ; World Sailing, OSR 2012-2013, annexe D ; yacht.de ; joy-sailing.ch ; SNSM ; US Sailing SAS')},
+{id:'mob:alone',t:['Seul ou à deux, prévenir, s’entraîner','Alleen of met twee, voorkomen, oefenen','Single- or double-handed, prevent, practise','Allein oder zu zweit, vorbeugen, üben','Solo o a dos, prevenir, entrenar'],svg:()=>mobStage('alone'),
+ ctl:()=>mobLeg([
+  ['Ligne de vie à poste d’un bout à l’autre.','Looplijnen altijd gespannen van voor tot achter.','Jacklines rigged, running fore and aft.','Strecktaue immer gespannt, von vorn bis achtern.','Líneas de vida siempre montadas de proa a popa.'],
+  ['Longe assez courte pour ne pas passer par-dessus bord, accrochée à un point solide, plutôt vers l’intérieur.','Korte lifeline zodat je niet over de reling kunt, aan een sterk punt, liefst binnenboord.','Tether short enough to keep you aboard, clipped to a strong point well inboard.','So kurze Leine, dass man nicht über Bord geht, an einem festen Punkt möglichst innen.','Arnés con cabo corto para no caer fuera, enganchado a un punto firme y hacia el interior.'],
+  ['Gilet avec sous-cutale, sifflet, feu ; balise AIS personnelle ou PLB sur soi.','Vest met kruisband, fluit, licht; persoonlijke AIS-baken of PLB bij je.','Lifejacket with crotch strap, whistle, light; personal AIS beacon or PLB on you.','Weste mit Schrittgurt, Pfeife, Licht; persönlicher AIS-Sender oder PLB am Körper.','Chaleco con cincha inguinal, silbato, luz; baliza AIS personal o PLB encima.'],
+  ['Pilote : une télécommande ou une balise qui l’arrête ou le fait virer si l’on tombe, là où l’installation le permet.','Stuurautomaat: afstandsbediening of baken die hem stopt of laat wenden bij overboord, als de installatie dat kan.','Autopilot: a remote or tag that stops it or tacks the boat if you fall, where the system allows it.','Autopilot: Fernbedienung oder Sender, der ihn bei Sturz stoppt oder wenden lässt, sofern die Anlage das kann.','Piloto: un mando o baliza que lo pare o haga virar si caes, si la instalación lo permite.']]),
+ p:[['À deux : celui qui reste fait tout. Il appuie sur MOB et alerte d’abord, et choisit une méthode qu’il sait mener seul. Seul à bord : remonter sans aide est très improbable hors mer plate, tout se joue avant : rester attaché.','Met twee: de achterblijver doet alles. Eerst MOB en alarm, dan een methode die hij alleen kan. Alleen aan boord: zelf terugklimmen lukt zelden behalve bij vlak water; aangelijnd blijven is alles.','Two aboard: whoever is left does it all. MOB and alert first, then a method they can manage alone. Single-handed: getting back unaided is very unlikely except in flat calm, so stay attached.','Zu zweit: die verbleibende Person macht alles. Zuerst MOB und Alarm, dann eine allein beherrschbare Methode. Einhand: ohne Hilfe zurückzukommen ist außer bei Flaute sehr unwahrscheinlich: angeleint bleiben.','A dos: quien queda lo hace todo. Primero MOB y alerta, luego un método que domine solo. En solitario: volver a subir sin ayuda es muy improbable salvo con mar llana: hay que ir amarrado.'],
+  ['S’entraîner : avec un objet flottant (une défense lestée, par exemple), à chaque changement d’équipage et au moins une fois par an ; jusqu’au hissage, et avec chaque équipier à la barre.','Oefen met een drijvend voorwerp (bv. een verzwaard stootwil), bij elke nieuwe bemanning en minstens jaarlijks; tot en met het hijsen, iedereen aan het roer.','Practise with a floating object (a weighted fender, say), at each change of crew and at least yearly; right through the hoist, with everyone taking the helm.','Mit einem Schwimmkörper üben (z. B. beschwerter Fender), bei jedem Crewwechsel und mindestens jährlich; bis zum Hieven, jeder einmal am Ruder.','Entrenar con un objeto flotante (una defensa lastrada, por ejemplo), en cada cambio de tripulación y al menos una vez al año; hasta el izado y con todos al timón.']],
+ src:mobS('FFVoile, RSO 2022-2023 (4.22, 6.04) et Guide Sécurimar 2023 ; Yachting World ; Yachting Monthly ; KNRM')},
+{id:'mob:fall',t:['Si c’est toi qui tombes','Als jij overboord valt','If it is you in the water','Wenn du selbst über Bord gehst','Si el que cae eres tú'],svg:()=>mobStage('fall'),
+ ctl:()=>mobLeg([
+  ['Gilet gonflé, lumière et balise activées, capuche si le gilet en a une.','Vest opgeblazen, licht en baken aan, spatkap op als die er is.','Lifejacket inflated, light and beacon on, sprayhood up if fitted.','Weste aufgeblasen, Licht und Sender an, Spritzkappe auf, falls vorhanden.','Chaleco inflado, luz y baliza activadas, capucha si la tiene.'],
+  ['Crie en tombant ; puis sifflet, et signaux quand un bateau peut les voir.','Roep bij het vallen; daarna fluiten en seinen als een boot het kan zien.','Shout as you go; then whistle, and signal when a boat can see it.','Beim Sturz rufen; dann pfeifen und Signale geben, wenn ein Boot sie sehen kann.','Grita al caer; luego silbato, y señales cuando un barco pueda verlas.'],
+  ['Regroupé : tête hors de l’eau, bras serrés contre la poitrine, jambes croisées, genoux remontés.','Opgerold: hoofd boven water, armen tegen de borst, benen gekruist, knieën opgetrokken.','Huddle: head out, arms held across the chest, lower legs crossed, knees drawn up.','Zusammenkauern: Kopf aus dem Wasser, Arme an die Brust, Beine gekreuzt, Knie angezogen.','Encogido: cabeza fuera, brazos pegados al pecho, piernas cruzadas, rodillas recogidas.']]),
+ p:[['Ne nage pas après le bateau ; nage seulement vers la bouée lancée, si elle est tout près. Garde tes vêtements.','Zwem de boot niet achterna; alleen naar de gegooide boei als die vlakbij is. Houd je kleren aan.','Do not swim after the boat; only to the thrown buoy if it is close. Keep your clothes on.','Nicht dem Boot nachschwimmen; nur zum geworfenen Ring, wenn er nah ist. Kleidung anbehalten.','No nades tras el barco; solo hacia el aro lanzado si está muy cerca. Conserva la ropa.'],
+  ['Sans gilet : la RNLI conseille de flotter sur le dos, oreilles dans l’eau, le temps de reprendre son souffle, avant toute autre chose.','Zonder vest: de RNLI raadt aan eerst op je rug te drijven, oren in het water, tot je adem rustig is.','Without a lifejacket: the RNLI advises floating on your back, ears under, until your breathing settles, before anything else.','Ohne Weste: Die RNLI rät, zuerst auf dem Rücken zu treiben, Ohren im Wasser, bis die Atmung ruhig ist.','Sin chaleco: la RNLI aconseja flotar de espaldas, orejas sumergidas, hasta recuperar la respiración, antes de nada.'],
+  ['Traîné au bout de ta longe : si le bateau ne s’arrête pas, des sources envisagent de se décrocher ou de couper la longe.','Meegesleept aan je lifeline: stopt de boot niet, dan overwegen bronnen loskoppelen of doorsnijden.','Dragged on your tether: if the boat does not stop, some sources consider releasing or cutting it.','An der Leine mitgeschleppt: Stoppt das Boot nicht, erwägen Quellen das Lösen oder Kappen.','Arrastrado por el arnés: si el barco no para, algunas fuentes contemplan soltarlo o cortarlo.']],
+ src:mobS('US Sailing, safety tips ; KNRM, Man over boord ; RNLI, Float to Live ; FFVoile ; US Sailing SAS ; RYA')},
+{id:'mob:ships',q:0,t:['Pour mémoire : navires à moteur','Ter info: motorschepen','For reference: power vessels','Zur Kenntnis: Motorschiffe','Como referencia: buques a motor'],svg:()=>mobStage('ships'),
+ ctl:()=>mobLeg([
+  ['Williamson : barre toute du côté de la chute ; à 60° du cap initial, barre toute de l’autre bord ; redresser 20° avant la route inverse. Ramène dans son sillage, utile par mauvaise visibilité.','Williamson: roer hard naar de kant van de val; op 60° roer hard over; 20° vóór de tegenkoers midscheeps. Terug in het kielzog, nuttig bij slecht zicht.','Williamson: hard over towards the casualty’s side; at 60° off, hard over the other way; midships 20° short of the reciprocal. Returns down the wake, useful in poor visibility.','Williamson: Hartruder zur Unfallseite; bei 60° Gegenruder; 20° vor dem Gegenkurs mittschiffs. Zurück ins Kielwasser, bei schlechter Sicht.','Williamson: timón a la banda de la caída; a 60° del rumbo, a la otra banda; a la vía 20° antes del rumbo opuesto. Vuelve sobre la estela, útil con mala visibilidad.'],
+  ['Anderson : un seul tour d’environ 250° ; le plus rapide quand on le voit.','Anderson: één draai van ongeveer 250°; het snelst bij zicht op de persoon.','Anderson: a single turn of about 250°; quickest when the person is in sight.','Anderson: eine einzige Drehung um etwa 250°; am schnellsten bei Sichtkontakt.','Anderson: un solo giro de unos 250°; el más rápido si se le ve.'],
+  ['Scharnow : 240°, puis barre de l’autre bord jusqu’à 20° avant la route inverse ; quand la chute est découverte plus tard.','Scharnow: 240°, dan roer over tot 20° vóór de tegenkoers; als de val later ontdekt wordt.','Scharnow: 240°, then helm the other way until 20° short of the reciprocal; when the fall is noticed later.','Scharnow: 240°, dann Gegenruder bis 20° vor den Gegenkurs; wenn der Sturz später bemerkt wird.','Scharnow: 240° y luego timón contrario hasta 20° antes del opuesto; cuando la caída se advierte tarde.']]),
+ p:[['Ces manœuvres sont décrites pour des navires à moteur. Elles ne remplacent pas les méthodes d’un voilier.','Deze manoeuvres zijn beschreven voor motorschepen en vervangen de zeilmethoden niet.','These turns are described for power-driven ships. They do not replace a sailing boat’s methods.','Diese Manöver sind für Motorschiffe beschrieben und ersetzen die Segelmethoden nicht.','Estas maniobras se describen para buques a motor. No sustituyen los métodos de un velero.']],
+ src:mobS('Wikipedia, Man overboard rescue turn ; Marine Insight')}];
+/* @@/HOMME-A-LA-MER */
 /* @@PENSE-BETE-2-FIN */
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-ht],[data-rt]');if(!t)return;
@@ -22528,6 +22829,7 @@ $('#mobCopy').onclick=mobCopy;
 $('#mobRoute').onclick=mobRoute;
 $('#mobMap').onclick=()=>{mobHide();mobShowMap()};
 $('#mobMayday').onclick=()=>{mobHide();openHelp('ref','vhf')};
+$('#mobFiches').onclick=()=>{mobHide();openHelp('ref','mob')};
 $('#mobCalc').onclick=()=>{go('route');setTimeout(()=>{const b=$('#rGo');b&&b.scrollIntoView({block:'center'})},300)};
 $('#mobEnd').onclick=()=>{if(confirm('Personne récupérée : terminer le MOB ?'))mobEnd('Personne récupérée')};
 $('#mobFalse').onclick=()=>{if(confirm('Déclenchement par erreur : annuler le MOB ?'))mobEnd('Fausse alerte')};
@@ -32851,7 +33153,8 @@ const MNV=(()=>{
     propsIci:["Les propositions s’afficheront ici.","De voorstellen verschijnen hier.","Suggestions will appear here.","Die Vorschläge erscheinen hier.","Las propuestas aparecerán aquí."],
     sec_coque:["Coque et hélice","Romp en schroef","Hull and propeller","Rumpf und Propeller","Casco y hélice"],
     sec_barre:["Barre et commande moteur","Roer en motorbediening","Helm and engine control","Ruder und Motorbedienung","Timón y mando del motor"],
-    nsp:["Je ne sais pas","Weet ik niet","I don’t know","Weiß ich nicht","No lo sé"]
+    nsp:["Je ne sais pas","Weet ik niet","I don’t know","Weiß ich nicht","No lo sé"],
+    hommeMer:["Homme à la mer","Man overboord","Man overboard","Mann über Bord","Hombre al agua"]
   };
   const L=(k,...a)=>{const t=TX[k];if(!t)return k;return a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),t[li()]??t[0])};
   const E=(k,...a)=>esc(L(k,...a));
@@ -33305,7 +33608,7 @@ const MNV=(()=>{
     const prog=`<div class="mnvProg" role="group" aria-label="${E('etapesQ')}">${[1,2,3].map(i=>`<button type="button" data-a="etape" data-v="${i}"${i===n?' class="on" aria-current="step"':''}><i>${i}</i><span>${E('et'+i)}</span></button>`).join('')}</div>`;
     return{body:prog+`<div class="card mnvStepC"><h3 class="mnvStepT" tabindex="-1">${n}. ${E('et'+n)}</h3>${h}</div>`,bar:`<div class="mnvBarA">${n>1?`<button type="button" class="b sec" data-a="prece" data-v="">${E('prece')}</button>`:''}${n<3?`<button type="button" class="b mnvBig" data-a="suivant" data-v="">${E('suivant')}</button>`:`<button type="button" class="b mnvBig" data-a="analyse" data-v="q">${E('voir')}</button>`}</div>`};
   }
-  const incident=()=>`<details class="card" data-k="inc"><summary>${E('inc')}</summary><p>${E('incT')}</p><div class="mnvRow" style="margin-top:8px"><button type="button" class="b sec" data-a="vhf">VHF</button><button type="button" class="b sec" data-a="aide">${E('fiches')}</button></div></details>`;
+  const incident=()=>`<details class="card" data-k="inc"><summary>${E('inc')}</summary><p>${E('incT')}</p><div class="mnvRow" style="margin-top:8px"><button type="button" class="b sec" data-a="vhf">VHF</button><button type="button" class="b sec" data-a="aide">${E('fiches')}</button><button type="button" class="b sec" data-a="mob">${E('hommeMer')}</button></div></details>`;
   /* situation issue des questions : les mètres deviennent des longueurs du bateau */
   function quickSit(){
     const s=norm(V.q),b=boat(),n=k=>pos(String(V.qm[k]).replace(',','.'));
@@ -33869,6 +34172,7 @@ const MNV=(()=>{
     if(a==='analyse'){analyse(v);return}
     if(a==='vhf'){if(window.VHF||typeof VHF!=='undefined')VHF.open();return}
     if(a==='aide'){openHelp();return}
+    if(a==='mob'){openHelp('ref','mob');return}
     if(a==='boat'){const[k,x]=v.split(':');setBoat(k,x===''?null:x==='true'?true:x==='false'?false:k==='saf'?+x:x);render(true);return}
     if(a==='seuilsR'){ST.seuils={};save();render(true);return}
     if(a.startsWith('ed')){edAction(a,v);return}
@@ -33953,7 +34257,7 @@ const MNV=(()=>{
       "Son ayudas a la decisión, no órdenes: cada barco reacciona a su manera. Los esquemas están dibujados a mano y cada maniobra muestra su estado de revisión. Todo queda en el aparato y en la copia."]]])}catch(e){}
   }
   try{init()}catch(e){logErr('mnv '+e.message)}
-  return{M,ANIM,evaluate,newSit,boat,setBoat,scene,frames,mirror,actOf,seuils,vClass,exportBackup,importBackup,sit:()=>V.res&&V.res.s,result:()=>V.res,
+  return{lecteur:{ICO,levier:()=>levier(ZINV(),0,'')},M,ANIM,evaluate,newSit,boat,setBoat,scene,frames,mirror,actOf,seuils,vClass,exportBackup,importBackup,sit:()=>V.res&&V.res.s,result:()=>V.res,
     show:(v)=>{go('mnv');show(v)},open:id=>{go('mnv');V.from='cat';V.res=null;openMan(id)},seek:p=>seek(p),player:()=>PL,
     scenes:()=>ST.scenes,editor:()=>ED,sceneSit:()=>sceneSit(),quickSit:()=>quickSit(),state:()=>V};
 })();
