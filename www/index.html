@@ -471,9 +471,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs{--g-bl1:#3d5a74;--g-bl2:#0f2233}
 [data-theme=night] .pbs{--g-bl1:#34506a;--g-bl2:#0b1a29}
 [data-theme=red] .pbs{--g-bl1:#ffb4a6;--g-bl2:#c25648}
-.pbs .pbg-wv{fill:none;stroke:var(--g-ink);stroke-width:3;stroke-linecap:round;animation:pbgPulse 1.8s ease-in-out infinite}
+.pbs-on .pbg-wv{animation:pbgPulse .9s ease-in-out infinite}.pbs .pbg-wv{fill:none;stroke:var(--g-ink);stroke-width:3;stroke-linecap:round;}
 .pbs .pbg-wv.w1{animation-delay:.2s;opacity:.8}.pbs .pbg-wv.w2{animation-delay:.4s;opacity:.55}.pbs .pbg-wv.w3{animation-delay:.6s;opacity:.35}
-[data-theme=red] .pbs .pbg-wv{stroke:var(--g-h0)}
+[data-theme=red] .pbs-on .pbg-wv{animation:pbgPulse .9s ease-in-out infinite}.pbs .pbg-wv{stroke:var(--g-h0)}
 @keyframes pbgPulse{50%{opacity:.15}}
 .pbs .pbg-staff{fill:none;stroke:var(--g-iso);stroke-width:1;opacity:.45}
 .pbs .pbg-tow{fill:none;stroke:var(--g-ink);stroke-width:1.8}
@@ -482,6 +482,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs{--g-cd1:#ffffff;--g-cd2:#e8eef4;--g-sea:#9cc9e2;--g-nbt:#fff;--g-vbad:#ff3b30;--g-vblue:#1e7fe0;--g-vgreen:#1faa63;--g-vamber:#f0a000;--g-vorange:#f4641f;--g-vcyan:#14a8c4;--g-vgold:#e8b400}
 [data-theme=night] .pbs{--g-cd1:#1d2b3b;--g-cd2:#121c28;--g-sea:#10324c;--g-vbad:#ff5a4d;--g-vblue:#4aa8ff;--g-vgreen:#34d27b;--g-vamber:#ffb224;--g-vorange:#ff7a45;--g-vcyan:#4dd0e1;--g-vgold:#ffd23f}
 [data-theme=red] .pbs{--g-cd1:#2c0906;--g-cd2:#190403;--g-sea:#1c0503;--g-nbt:#1a0000;--g-vbad:#ff7a66;--g-vblue:#b32c20;--g-vgreen:#ffb4a6;--g-vamber:#d8493b;--g-vorange:#ff8a78;--g-vcyan:#a82a1e;--g-vgold:#e0806f}
+.pbson{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 8px}
+.pbson svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pbson[aria-pressed=true]{outline:2px solid var(--acc)}
+.pbs [data-son].on rect:not(.pbg-cast){fill:var(--g-w2)}
+.pbs [data-son].on path.pbg-hl{fill:var(--g-sun)}
+@media (prefers-reduced-motion:reduce){.pbs-on .pbg-wv{animation:none}}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -21172,12 +21178,12 @@ pbOld(9,[AW(1)],[],'25')
 /* sons : un bloc court = 1 s, un bloc long = 4 à 6 s (règle 32) */
 const PBSNDT=[['1 bref','1 kort','1 short','1 kurz','1 corta']];
 const PBEV2=['Toutes les 2 minutes au plus.','Ten hoogste om de 2 minuten.','At intervals of not more than 2 minutes.','Höchstens alle 2 Minuten.','A intervalos de 2 minutos como máximo.'];
-const pbSn=(k,sym,txt,rg,every,extra)=>({id:'snd:'+k,t:txt,svg:()=>pbgSound(sym,every),p:extra||[],src:pbRg(rg)});
+const pbSn=(k,sym,txt,rg,every,extra)=>({id:'snd:'+k,t:txt,svg:()=>pbgSound(sym,every),html:pbSonBtn(sym),p:extra||[],src:pbRg(rg)});
 PB.snd=[
-{id:'snd:man',q:0,t:['Sons de manœuvre (en vue)','Manoeuvreseinen (in zicht)','Manoeuvring signals (in sight)','Manöversignale (in Sicht)','Señales de maniobra (a la vista)'],svg:()=>pbgSound('● ▬'),
+{id:'snd:man',q:0,t:['Sons de manœuvre (en vue)','Manoeuvreseinen (in zicht)','Manoeuvring signals (in sight)','Manöversignale (in Sicht)','Señales de maniobra (a la vista)'],svg:()=>pbgSound('● ▬'),html:pbSonBtn('● ▬'),
  p:[SND_LEGEND,['Entre navires en vue. Un feu blanc tout horizon peut doubler 1, 2 ou 3 sons par autant d’éclats.','Tussen schepen in zicht. Een wit rondschijnend licht mag 1, 2 of 3 stoten met evenveel flitsen aanvullen.','Between vessels in sight. An all-round white light may supplement 1, 2 or 3 blasts with as many flashes.','Zwischen Fahrzeugen in Sicht. Ein weißes Rundumlicht darf 1, 2 oder 3 Töne durch ebenso viele Blitze ergänzen.','Entre buques a la vista. Una luz blanca todo horizonte puede acompañar 1, 2 o 3 pitadas con igual número de destellos.']],src:pbRg('32, 34')},
 ...SND_MAN.map((r,i)=>pbSn('m'+i,r[0],r.slice(1),i===7?'34 e':i===3?'34 d':i>3?'34 c':'34 a')),
-{id:'snd:fog',q:0,t:['Sons par visibilité réduite','Seinen bij beperkt zicht','Signals in restricted visibility','Signale bei verminderter Sicht','Señales con visibilidad reducida'],svg:()=>pbgSound('▬ ● ●',X(['2 min','2 min','2 min','2 min','2 min'])),
+{id:'snd:fog',q:0,t:['Sons par visibilité réduite','Seinen bij beperkt zicht','Signals in restricted visibility','Signale bei verminderter Sicht','Señales con visibilidad reducida'],html:pbSonBtn('▬ ● ●'),svg:()=>pbgSound('▬ ● ●',X(['2 min','2 min','2 min','2 min','2 min'])),
  p:[SND_NOTE,['Sous 12 m, ces signaux ne sont pas obligatoires, mais il faut alors un autre signal sonore efficace toutes les 2 minutes au plus.','Onder 12 m zijn deze seinen niet verplicht, maar dan wel een ander doeltreffend geluidssein, minstens om de 2 minuten.','Under 12 m these signals are not compulsory, but then another efficient sound signal at least every 2 minutes is.','Unter 12 m sind diese Signale nicht vorgeschrieben, dann aber mindestens alle 2 Minuten ein anderes wirksames Schallsignal.','Con menos de 12 m no son obligatorias, pero entonces hay que emitir otra señal acústica eficaz al menos cada 2 minutos.']],src:pbRg('35')},
 ...SND_FOG.map((r,i)=>pbSn('f'+i,r[0],r.slice(1),'35',i<4?'2 min':'1 min',i<4?[PBEV2]:[]))
 ];
@@ -21728,9 +21734,9 @@ function pbgSound(sym,every){
   if(fog)b+=`<g opacity=".55">${pbgMist(g,[[60,78,100,14],[250,70,110,18],[200,110,130,12]])}</g>`;
   /* la portée */
   b+=`<rect y="122" width="320" height="68" fill="${lin([[0,'k1'],[1,'k2']])}"/><path class="pbg-shine" d="M0 122.5H320"/><path class="pbg-staff" d="M10 150H310"/>`;
-  if(bell)b+=`<path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M142 165q2 -38 18 -38t18 38Z"/><circle cx="160" cy="169" r="5" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/><path class="pbg-shine" d="M148 160q2 -24 10 -29"/>`+pbArcs(186,138,3)+pbArcs(134,138,3,-1)+pbTx(160,186,'≈ 5 s');
+  if(bell)b+=`<g data-son><path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M142 165q2 -38 18 -38t18 38Z"/><circle cx="160" cy="169" r="5" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/><path class="pbg-shine" d="M148 160q2 -24 10 -29"/>`+pbArcs(186,138,3)+pbArcs(134,138,3,-1)+`</g>`+pbTx(160,186,'≈ 5 s');
   else{const W=t.reduce((a,c)=>a+(c==='▬'?70:22)+10,-10),sc=Math.min(1,292/W);let x=(320-W*sc)/2;
-   t.forEach(c=>{const w=(c==='▬'?70:22)*sc;b+=`<rect x="${pbgF(x+3)}" y="138" width="${pbgF(w)}" height="30" rx="9" class="pbg-cast"/><rect x="${pbgF(x)}" y="135" width="${pbgF(w)}" height="30" rx="9" fill="${lin([[0,'bl1'],[1,'bl2']])}" class="pbg-hl"/><path class="pbg-shine" d="M${pbgF(x+6)} 139h${pbgF(w-12)}"/>`+pbTx(pbgF(x+w/2),183,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*sc})}
+   t.forEach(c=>{const w=(c==='▬'?70:22)*sc;b+=`<g data-son><rect x="${pbgF(x+3)}" y="138" width="${pbgF(w)}" height="30" rx="9" class="pbg-cast"/><rect x="${pbgF(x)}" y="135" width="${pbgF(w)}" height="30" rx="9" fill="${lin([[0,'bl1'],[1,'bl2']])}" class="pbg-hl"/><path class="pbg-shine" d="M${pbgF(x+6)} 139h${pbgF(w-12)}"/></g>`+pbTx(pbgF(x+w/2),183,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*sc})}
   return b+(every?pbTag(264,24,['⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every]):'')})}
 /* ---- schémas annotés des Fonctionnalités : mêmes numéros aux mêmes places, dessinés en relief ---- */
 const pbgHv=fn=>()=>pbgDraw(170,fn).replace('class="pbs rvi"','class="rdg pbs rvi"').replace('viewBox="0 0 320 170"','viewBox="0 0 300 170"').replace('aria-hidden="true"','role="img"');
@@ -21820,6 +21826,31 @@ const pbgVisMenu=pbgHv(g=>{let b=hvCard(g,10,12,280,38,19)+hvT(30,37,'‹',18,{w
   +hvCard(g,0,76,22,30,8)+hvT(11,97,'›',16,{w:400})+hvN(34,88,2)+hvCard(g,110,72,180,22,6)+hvT(120,87,'▾ ———',11,{a:'start',w:400})+hvCard(g,110,98,180,22,6)+hvT(120,113,'▸ ———',11,{a:'start',w:400})+hvN(100,83,3);
  b+=`<path d="M120 146h160" style="stroke:var(--g-h3);stroke-width:5;stroke-linecap:round;opacity:.45;fill:none"/>`+[120,173,227,280].map((x,i)=>`<circle cx="${x+1}" cy="148" r="${i==2?8:5}" class="pbg-cast"/><circle cx="${x}" cy="146" r="${i==2?8:5}" style="fill:${i==2?'var(--acc)':'var(--g-cd1)'};stroke:var(--mut)"/>`).join('');
  return b+hvN(100,146,4)});
+/* ---- lecteur des signaux sonores : rien ne joue sans appui ; son fabriqué sur place (aucun fichier) ----
+   Durées de la fiche : bref ≈ 1 s, prolongé 4 à 6 s (5 s ici), cloche ≈ 5 s ; 1 s de silence entre deux sons. */
+const PBSON={a:null,out:null,t:[],btn:null,
+ suite(sym){return sym.includes('🔔')?[['c',5]]:[...sym.replace(/\(.*\)/,'')].filter(c=>c==='●'||c==='▬').map(c=>[c==='●'?'b':'l',c==='●'?1:5])},
+ /* corne grave : deux dents de scie voisines adoucies par un passe-bas */
+ corne(t,d){const a=this.a,f=a.createBiquadFilter(),v=a.createGain();f.type='lowpass';f.frequency.value=650;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.16,t+.08);v.gain.setValueAtTime(.16,t+d-.12);v.gain.linearRampToValueAtTime(0,t+d);f.connect(v);v.connect(this.out);
+  for(const hz of[138,174]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=hz;o.connect(f);o.start(t);o.stop(t+d+.05)}},
+ /* cloche frappée vite : partiels qui s'éteignent */
+ cloche(t,d){const a=this.a;for(let k=0;k<d;k+=.25)for(const[hz,g]of[[784,.09],[1175,.05],[2110,.025]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=hz;v.gain.setValueAtTime(g,t+k);v.gain.exponentialRampToValueAtTime(.001,t+k+(k+.25<d?.45:1.1));o.connect(v);v.connect(this.out);o.start(t+k);o.stop(t+k+1.2)}},
+ stop(){this.t.forEach(clearTimeout);this.t=[];if(this.out){try{this.out.disconnect()}catch(e){}this.out=null}
+  const b=this.btn;this.btn=null;if(!b)return;b.setAttribute('aria-pressed','false');b.querySelector('span').textContent=X(PBSONT.play);
+  const c=b.closest('.pbf');if(c){c.classList.remove('pbs-on');c.querySelectorAll('[data-son]').forEach(e=>e.classList.remove('on'))}},
+ jouer(b){const meme=this.btn===b;this.stop();if(meme)return;
+  const suite=this.suite(b.dataset.pbson),card=b.closest('.pbf');this.btn=b;b.setAttribute('aria-pressed','true');b.querySelector('span').textContent=X(PBSONT.stop);
+  /* sans audio (navigateur ancien, refus) : les lumières suivent quand même le rythme */
+  try{const A=window.AudioContext||window.webkitAudioContext;this.a=this.a||new A();if(this.a.state==='suspended')this.a.resume();this.out=this.a.createGain();this.out.gain.value=.8;this.out.connect(this.a.destination)}catch(e){this.out=null}
+  let at=.05;const pills=card?card.querySelectorAll('.pbdraw [data-son]'):[];
+  suite.forEach(([k,d],i)=>{if(this.out){const t=this.a.currentTime+at;if(k==='c')this.cloche(t,d);else this.corne(t,d)}
+   this.t.push(setTimeout(()=>{if(pills[i])pills[i].classList.add('on');if(card)card.classList.add('pbs-on')},at*1000),setTimeout(()=>{if(pills[i])pills[i].classList.remove('on');if(card)card.classList.remove('pbs-on')},(at+d)*1000));at+=d+1});
+  this.t.push(setTimeout(()=>this.stop(),at*1000))}};
+const PBSONT={play:['Écouter','Beluisteren','Listen','Anhören','Escuchar'],stop:['Arrêter','Stoppen','Stop','Stopp','Parar']};
+function pbSonBtn(sym){return()=>`<button type="button" class="b sec pbson" data-pbson="${sym}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q5 6 0 12"/></svg><span>${X(PBSONT.play)}</span></button>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbson]');
+ if(b)PBSON.jouer(b);else if(PBSON.btn&&e.target.closest&&e.target.closest('[data-pbx],[data-pbo],[data-ht],[data-rt],nav,[data-v],#helpBtn,[data-hsback]'))PBSON.stop()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)PBSON.stop()});
 /* @@/PENSE-BETE-GRAPHISME */
 const pbW=(id,t,svg,p,src,more)=>Object.assign({id:'wind:'+id,t,svg,p,src},more);
 const PBNOAA=['NOAA JetStream, brises de mer et de terre','NOAA JetStream, zee- en landwind','NOAA JetStream, sea and land breeze','NOAA JetStream, See- und Landwind','NOAA JetStream, brisas'];
