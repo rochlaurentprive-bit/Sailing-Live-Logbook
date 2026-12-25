@@ -148,8 +148,9 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     await q.click('[data-pbo="wind:b5"]'); await pause(1500);
     /* machine chargée : on attend que la file des vignettes soit vide avant de compter */
     if (force === 'sans') for (let i = 0, p = -1; i < 40; i++) { const n = await q.evaluate(() => PBSC.stats.renders); if (n === p) break; p = n; await pause(1500); }
-    const n0 = await q.evaluate(() => PBSC.stats.renders); await pause(1500);
-    if (force === 'gl') ok(await q.evaluate(n0 => PBSC.running() && PBSC.stats.renders > n0, n0), 'gl : la fiche ouverte s’anime');
+    /* l'image suivante vient après trois fois le temps de la précédente : sous charge, on attend la condition, pas un délai */
+    const n0 = await q.evaluate(() => PBSC.stats.renders);
+    if (force === 'gl') ok(await q.waitForFunction(n0 => PBSC.running() && PBSC.stats.renders > n0 + 1, n0, { timeout: 60000, polling: 100 }).then(() => true, () => false), 'gl : la fiche ouverte s’anime');
     else ok(await q.evaluate(n0 => !PBSC.running() && PBSC.stats.renders === n0 && !!document.querySelector('.pbf.on .pbsc[data-ok]'), n0), 'sans WebGL : image fixe, aucun calcul en boucle');
     const pix = await q.evaluate(() => { const c = document.querySelector('.pbf.on .pbsc canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 12) dark++; return dark / (d.length / 4); });
     ok(pix < .02, force + ' : pas de carré noir');
