@@ -130,11 +130,17 @@ function make(name, kind, { tiles = coast(), pageSize = 4096, meta = {}, blob = 
   /* ----- par-dessus OpenStreetMap ou à sa place ----- */
   for (const mode of ['over', 'replace']) {
     const net = []; const { c, p, errs } = await open(390, 844, { net, ls: { mbtMode: mode } });
-    await settings(p); await add(p, F.table); await look(p, 10); net.length = 0; await p.evaluate(() => { for (const k in tileCache) delete tileCache[k]; MV.lat = 51.251; MV.z = 11; scheduleDraw(); }); await pause(1500);
+    await settings(p); await add(p, F.table); await look(p, 10); net.length = 0; await p.evaluate(() => { for (const k in tileCache) delete tileCache[k]; $('#mapDepth').checked = true; MV.lat = 51.251; MV.z = 11; scheduleDraw(); }); await pause(1500);
     const osm = net.filter(u => u.includes('tile.openstreetmap.org')).map(u => u.match(/(\d+)\/(\d+)\/(\d+)\.png/).slice(1).map(Number));
     const insideBE = osm.filter(([z, x, y]) => x >= (BE[0] + 180) / 360 * 2 ** z && x + 1 <= (BE[2] + 180) / 360 * 2 ** z && y >= ty(BE[3], z) + 1 && y <= ty(BE[1], z) - 1);
     if (mode === 'over') assert(osm.length && insideBE.length, JSON.stringify(osm)); else assert.strictEqual(insideBE.length, 0, JSON.stringify(insideBE));
     ok(mode === 'over' ? 'par-dessus : OpenStreetMap reste demandé sous la carte fournie' : 'à la place : aucune tuile OpenStreetMap demandée dans la zone couverte');
+    const dep = net.filter(u => u.includes('tiles.emodnet-bathymetry.eu')).map(u => u.match(/(\d+)\/(\d+)\/(\d+)\.png/).slice(1).map(Number));
+    const depIn = dep.filter(([z, x, y]) => x >= (BE[0] + 180) / 360 * 2 ** z && x + 1 <= (BE[2] + 180) / 360 * 2 ** z && y >= ty(BE[3], z) + 1 && y <= ty(BE[1], z) - 1);
+    assert.strictEqual(depIn.length, 0, JSON.stringify(depIn));
+    net.length = 0; await p.evaluate(() => { for (const k in tileCache) delete tileCache[k]; MBT.list[0].visible = false; scheduleDraw(); }); await pause(1500);
+    assert(net.some(u => u.includes('tiles.emodnet-bathymetry.eu')), 'carte masquée : le relief devrait revenir');
+    ok('relief des fonds : jamais par-dessus la carte fournie, de retour quand elle est masquée (' + mode + ')');
     assert.deepStrictEqual(errs, []); await c.close();
   }
   /* ----- gros fichier dans les réglages : rien n'est recopié ----- */
