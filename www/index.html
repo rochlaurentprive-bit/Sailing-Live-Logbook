@@ -22437,44 +22437,43 @@ const pbgIn=h=>s=>{const t=pbgDraw(h,s);return t.slice(t.indexOf('>')+1,-6)};
 /* le scénario de chaque signal, tiré de la suite des sons : qui, quel mouvement, quelle vue.
    top : vue de dessus (les manœuvres) ; sinon trois quarts, dans la brume. n : navires [type, cap (rad, 0 = vers le haut ou au loin), x, y, pixels par mètre] */
 function pbgSonScene(k,fog,bell){
- if(bell)return{n:[['mouille',1.05,100,96,3.9]],ox:136,oy:62};
+ if(bell)return{n:[['mouillage',1.05,100,96,3.9]],ox:136,oy:62};
  if(fog)return{'▬':{n:[['moteur',1.2,88,96,4.2]],ox:128,oy:66,wake:1},'▬▬':{n:[['moteur',1.2,88,96,4.2]],ox:128,oy:66},
-  '▬●●':{n:[['voilier',1.15,88,98,4.6]],ox:122,oy:56},'▬●●●':{n:[['barge',1.2,92,96,4.4]],ox:136,oy:72,tow:1}}[k];
+  '▬●●':{n:[['voilier',1.15,88,98,4.6]],ox:122,oy:56},'▬●●●':{n:[['remorqueur',1.25,250,84,3.3],['remorque',1.25,88,100,4.2]],ox:128,oy:74,tow:1}}[k];
  return{
-  'm0':{top:1,n:[['moteur',.45,150,62,3.1]],ox:166,oy:32},
-  'm1':{top:1,n:[['moteur',-.45,170,62,3.1]],ox:154,oy:32},
+  'm0':{top:1,route:[[134,126],[136,102],[143,80],[150,62]],n:[['moteur',.45,150,62,3.1]],ox:166,oy:32},
+  'm1':{top:1,route:[[186,126],[184,102],[177,80],[170,62]],n:[['moteur',-.45,170,62,3.1]],ox:154,oy:32},
   'm2':{top:1,n:[['moteur',0,160,54,3.1]],ox:170,oy:26},
-  'm3':{top:1,n:[['moteur',.85,86,82,2.7],['grand',-.85,232,66,2.2]],ox:108,oy:64},
-  'm4':{top:1,n:[['grand',0,148,42,2.3],['moteur',0,192,90,2.5]],ox:200,oy:66,chenal:1},
-  'm5':{top:1,n:[['grand',0,172,42,2.3],['moteur',0,128,90,2.5]],ox:136,oy:66,chenal:1},
-  'm6':{top:1,n:[['grand',0,160,42,2.3],['moteur',0,160,100,2.3]],ox:178,oy:30,chenal:1},
+  'm3':{top:1,n:[['moteur',.85,86,82,2.7],['moteur-long',-.85,232,66,2.2]],ox:108,oy:64},
+  'm4':{top:1,n:[['moteur-long',0,148,42,2.3],['moteur',0,192,90,2.5]],ox:200,oy:66,chenal:1},
+  'm5':{top:1,n:[['moteur-long',0,172,42,2.3],['moteur',0,128,90,2.5]],ox:136,oy:66,chenal:1},
+  'm6':{top:1,n:[['moteur-long',0,160,42,2.3],['moteur',0,160,100,2.3]],ox:178,oy:30,chenal:1},
   'm7':{top:1,n:[['moteur',0,160,92,2.6]],ox:170,oy:66,coude:1},
   'man':{n:[['moteur',1.2,100,96,4.6]],ox:146,oy:64}}[k]}
 function pbgSound(sym,every){
  const s=sym.replace(/\(.*\)/,'').replace('🔔','').trim(),bell=sym.includes('🔔'),t=[...s].filter(c=>c==='●'||c==='▬'),k=t.join(''),fog=!!every;
  const id=fog?k:{'●':'m0','●●':'m1','●●●':'m2','●●●●●':'m3','▬▬●':'m4','▬▬●●':'m5','▬●▬●':'m6','▬':'m7','●▬':'man'}[k];
  const S=pbgSonScene(id,fog,bell),hy=44;
- const sp=S.top?{f:1,vh:190,hy:40,top:1,sh:S.n.map(([t,h,x,y,ppm])=>({t,h,x,y,ppm}))}
-  :{f:fog?1:2,vh:190,hy,cl:fog?1:.35,ch:+((S.n[0][3]-hy)/S.n[0][4]).toFixed(2),sh:S.n.map(([t,h,x,y,ppm])=>({t,h,x,ppm}))};
- return pbScene(sp,pbgIn(190)(g=>{
+ const deg=h=>Math.round(h*180/Math.PI),O=S.n.map(([type,h,x,y,ppm])=>S.top?{type,cap:deg(h),x,y,taille:ppm/3}:{type,cap:deg(h),x,y});
+ if(S.tow)O[0].remorque=1;
+ if(S.wake||id==='m4'||id==='m5'||id==='m6'||id==='m7')O[S.wake?0:O.length-1].vitesse=1;
+ if(S.route)O[0].route=S.route;
+ const o=S.top?{force:1,camera:'dessus',hauteur:190,objets:O}:{force:fog?1:2,brume:fog,nuages:fog?1:.35,hauteur:190,horizon:hy,oeil:+((S.n[0][3]-hy)/S.n[0][4]).toFixed(2),objets:O};
+ return pbMer(o,pbgIn(190)(g=>{
   const {lin,rad}=g;let b='';
   /* la voie d'eau et ce que fait le navire */
   if(S.chenal)b+=pbgIsland(g,[[-20,-20],[76,-10],[84,40],[72,86],[86,150],[-20,160]],[20,60],{high:5})+pbgIsland(g,[[340,-20],[244,-10],[236,40],[250,86],[234,150],[340,160]],[300,60],{high:5});
   if(S.coude)b+=pbgIsland(g,[[-20,-20],[190,-20],[150,14],[118,44],[112,90],[118,150],[-20,160]],[50,40],{high:6})+pbgIsland(g,[[340,-20],[262,-10],[226,34],[212,80],[220,150],[340,160]],[300,70],{high:5});
-  const wk=d=>`<path class="pbg-wk" d="${d}"/>`,fl=(x0,y0,x1,y1,c)=>pbgArrow(g,x0,y0,x1,y1,9,c||'u',{lift:0,core:false});
-  if(id==='m0')b+=wk('M138 83Q125 102 134 124M147 87Q136 103 143 124')+pbgArc(204,46,38,-84,12);
-  if(id==='m1')b+=wk('M182 83Q195 102 186 124M173 87Q184 103 177 124')+pbgArc(116,46,38,84,-12);
+  const fl=(x0,y0,x1,y1,c)=>pbgArrow(g,x0,y0,x1,y1,9,c||'u',{lift:0,core:false});
+  if(id==='m0')b+=pbgArc(204,46,38,-84,12);
+  if(id==='m1')b+=pbgArc(116,46,38,84,-12);
   if(id==='m2')b+=[[152,88,5],[168,92,6],[158,100,7],[170,106,5],[150,108,4]].map(([x,y,r])=>`<circle class="pbg-churn" cx="${x}" cy="${y}" r="${r}"/>`).join('')+fl(132,44,132,100);
   if(id==='m3')b+=`<path class="pb-trk" d="M108 62L150 27" marker-end="url(#pbar)"/><path class="pb-trk" d="M209 46L170 13" marker-end="url(#pbar)"/>`;
   if(id==='m4')b+=`<path class="pb-trk" d="M193 64Q201 36 196 8" marker-end="url(#pbar)"/>`;
   if(id==='m5')b+=`<path class="pb-trk" d="M127 64Q119 36 124 8" marker-end="url(#pbar)"/>`;
   if(id==='m6')b+=`<path class="pb-trk" d="M160 74V66"/>`;
   if(id==='m7')b+=`<path class="pb-trk" d="M160 66Q166 34 196 16" marker-end="url(#pbar)"/>`;
-  if(S.wake)b+=wk('M50 98Q24 100 -4 108M52 92Q28 88 -4 90')+`<path class="pbg-wk2" d="M46 96L4 99"/>`;
-  if(S.tow)b+=`<path class="pbg-tow" d="M123 91Q224 118 320 86"/>`;
   if(bell)b+=`<path class="pbg-tow" style="opacity:.7" d="M140 88Q176 96 196 112"/>`;
-  /* la brume noie la silhouette : on la devine, le son la révèle */
-  if(fog)b+=`<rect width="320" height="122" fill="${lin([[0,'fog',.62],[.45,'fog',.5],[1,'fog',.18]])}"/><g opacity=".75">${pbgMist(g,[[70,72,104,22],[230,66,130,30],[150,104,150,13],[20,98,80,16]])}</g>`;
   /* les ondes : des arcs de plus en plus grands, partant du navire qui émet */
   b+=`<g class="pbg-waves">`+[0,1,2,3].map(i=>{const r=12+i*15,d=`M${pbgF(S.ox+r*.8)} ${pbgF(S.oy-r*.6)}Q${pbgF(S.ox+r*1.25)} ${S.oy} ${pbgF(S.ox+r*.8)} ${pbgF(S.oy+r*.6)}`;return`<path class="pbg-wvh w${i}" d="${d}"/><path class="pbg-wv w${i}" d="${d}"/>`}).join('')+`</g>`;
   /* la portée */
