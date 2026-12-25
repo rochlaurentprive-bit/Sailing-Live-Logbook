@@ -316,7 +316,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbx{float:right;width:44px;height:44px;margin:-8px -8px 0 6px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surf2,var(--card));color:var(--tx);font:22px/1 system-ui;cursor:pointer}.pbx::before{content:'✕'}
 .pbqa{display:grid;gap:8px;margin:8px 0}.pbqa .b{margin:0;min-height:44px}
 .pbqa .b.good{outline:3px solid var(--ok)}.pbqa .b.bad{text-decoration:line-through;outline:2px dashed var(--bad)}
-.pbs-k1{stop-color:#8cc4ea}.pbs-k2{stop-color:#eaf5fc}.pbs-m1{stop-color:#4f9fca}.pbs-m2{stop-color:#24678f}.pbs-m3{stop-color:#0b3455}
+.pbs-ar{fill:#fff}[data-theme=red] .pbs-ar{fill:#ff9a85}.pbs-k1{stop-color:#8cc4ea}.pbs-k2{stop-color:#eaf5fc}.pbs-m1{stop-color:#4f9fca}.pbs-m2{stop-color:#24678f}.pbs-m3{stop-color:#0b3455}
 .pbs-n1{stop-color:#060d1a}.pbs-n2{stop-color:#152a44}.pbs-n3{stop-color:#0d2238}.pbs-n4{stop-color:#02060d}.pbs-s1{stop-color:#fff1c4;stop-opacity:.75}.pbs-s2{stop-color:#fff1c4;stop-opacity:0}
 [data-theme=night] .pbs-k1{stop-color:#5d8fb8}[data-theme=night] .pbs-k2{stop-color:#b9d3e6}[data-theme=night] .pbs-m1{stop-color:#2f749e}[data-theme=night] .pbs-s1{stop-opacity:.35}
 [data-theme=red] .pbs-k1{stop-color:#1c0503}[data-theme=red] .pbs-k2{stop-color:#45110b}[data-theme=red] .pbs-m1{stop-color:#3a0d09}[data-theme=red] .pbs-m2{stop-color:#240705}[data-theme=red] .pbs-m3{stop-color:#130302}
@@ -350,6 +350,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbbox{border:2px solid var(--warn);border-radius:10px;padding:8px 10px;font-weight:600}
 .pbrh b{font-variant-numeric:tabular-nums}.pbill{font-size:12.5px!important}
 @media(prefers-reduced-motion:reduce){[class*=pbfl-]{opacity:1!important}}
+.pbs .pb-sil{fill:#22344a}.pbs .pbtws{font:600 10.5px system-ui;fill:#fff}.pbs .pbLs{font-size:11px}
+.pbs .pb-trk{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:6 5}.pbs .pb-wind{stroke:#ffd373;stroke-width:4;fill:none}
+.pbs .pb-edge2{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:12 8}.pbs .pb-lane{fill:#ffffff24}.pbs .pb-zone{fill:#ffffff3d}.pbs .pb-fog{stroke:#dfe8ee;stroke-width:16;stroke-linecap:round;opacity:.35}
+.pbs .pbtg{font:600 11.5px system-ui;fill:#0b2236}.pbs .pbtg-ok{fill:#17703f}.pbs .pbtg-bad{fill:#b42318}
+[data-theme=red] .pbs .pb-trk,[data-theme=red] .pbs .pb-edge2,[data-theme=red] .pbs .pb-wind{stroke:#ff9a85}[data-theme=red] .pbs .pbtg{fill:#ff9a85}[data-theme=red] .pbs .pb-fog{stroke:#8e352c}
+[data-theme=red] .pbs .pb-sil{fill:#3a0d09}[data-theme=red] .pbs .pbtws{fill:#ffb4a6}[data-theme=red] .pbs .pb-lane,[data-theme=red] .pbs .pb-zone{fill:#ff8c7522}
 /* @@PENSE-BETE-2-CSS-FIN */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -20214,18 +20220,17 @@ const BUOYS=[
 ];
 const BUOY_NOTE=['Système IALA région A (Europe, Afrique, Asie sauf Japon, Corée, Philippines). Dans la région B (Amériques) les couleurs latérales sont inversées. Aide-mémoire cardinales : les pointes des cônes montrent où est le noir.','IALA-systeem regio A (Europa, Afrika, Azië behalve Japan, Korea, Filipijnen). In regio B (Amerika) zijn de laterale kleuren omgekeerd. Geheugensteun kardinalen: de punten van de kegels wijzen naar het zwart.','IALA system region A (Europe, Africa, Asia except Japan, Korea, Philippines). In region B (Americas) lateral colours are reversed. Cardinal tip: the cone points show where the black is.','IALA-System Region A (Europa, Afrika, Asien außer Japan, Korea, Philippinen). In Region B (Amerika) sind die Lateralfarben vertauscht. Merkhilfe Kardinalzeichen: Die Kegelspitzen zeigen zum Schwarz.','Sistema IALA región A (Europa, África, Asia salvo Japón, Corea, Filipinas). En la región B (América) los colores laterales están invertidos. Regla cardinales: los vértices de los conos señalan dónde está el negro.'];
 /* --- Feux et marques (RIPAM 20-31) --- */
-const lt=(arr)=>`<svg viewBox="0 0 64 64" class="lt"><rect width="64" height="64" rx="10" fill="#0b1220"/>${arr.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${c}"/><circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".25"/>`).join('')}</svg>`;
 const LIGHTS=[
- [lt([[32,14,'#fff'],[20,42,'#ff3b30'],[44,42,'#2ecc71']]),['Moteur en route (< 50 m)','Motorboot onderweg (< 50 m)','Power-driven vessel under way (< 50 m)','Maschinenfahrzeug in Fahrt (< 50 m)','Buque de propulsión mecánica en marcha (< 50 m)'],['Vu de l\'avant : feu blanc de tête, rouge à bâbord, vert à tribord. Vu de l\'arrière : feu blanc de poupe. De jour : rien d\'obligatoire.','Van voren: wit boeglicht, rood bakboord, groen stuurboord. Van achteren: wit hecklicht.','From ahead: white masthead light, red to port, green to starboard. From astern: white stern light.','Von vorn: weißes Topplicht, rot an Backbord, grün an Steuerbord. Von hinten: weißes Hecklicht.','De proa: luz blanca de tope, roja a babor, verde a estribor. De popa: luz blanca de alcance.']],
- [lt([[20,36,'#ff3b30'],[44,36,'#2ecc71']]),['Voilier en route','Zeilboot onderweg','Sailing vessel under way','Segelfahrzeug in Fahrt','Velero en marcha'],['Feux de côté rouge/vert et feu de poupe blanc ; pas de feu de tête (le tricolore en tête de mât est permis sous 20 m). Si le moteur tourne, il est considéré comme moteur : feu blanc de tête, et de jour un cône pointe en bas.','Rode/groene zijlichten en wit hecklicht; geen boeglicht (driekleurenlicht in de top toegestaan onder 20 m). Draait de motor, dan geldt de boot als motorboot: wit boeglicht en overdag een kegel punt omlaag.','Red/green sidelights and white stern light; no masthead light (a tricolour at the masthead is allowed under 20 m). With the engine running it is a power-driven vessel: masthead light, and by day a cone point down.','Rot/grüne Seitenlichter und weißes Hecklicht; kein Topplicht (Dreifarbenlaterne im Masttopp unter 20 m erlaubt). Mit laufendem Motor gilt es als Maschinenfahrzeug: Topplicht, tagsüber ein Kegel Spitze nach unten.','Luces de costado roja/verde y luz de alcance blanca; sin luz de tope (se permite el tricolor en el tope si eslora < 20 m). Con motor en marcha es buque de propulsión mecánica: luz de tope y de día un cono con el vértice hacia abajo.']],
- [lt([[32,32,'#fff']]),['Au mouillage','Voor anker','At anchor','vor Anker','Fondeado'],['Feu blanc visible sur tout l\'horizon. De jour : une boule noire à l\'avant.','Wit rondomlicht. Overdag: een zwarte bal voorop.','All-round white light. By day: one black ball forward.','Weißes Rundumlicht. Tagsüber: eine schwarze Kugel im Vorschiff.','Luz blanca de 360°. De día: una bola negra a proa.']],
- [lt([[32,12,'#ff3b30'],[32,32,'#ff3b30']]),['Non maître de sa manœuvre (NUC)','Manoeuvreeronbekwaam (NUC)','Not under command (NUC)','Manövrierunfähig (NUC)','Sin gobierno (NUC)'],['Deux feux rouges superposés visibles sur tout l\'horizon. De jour : deux boules noires. Écarte-toi largement.','Twee rode rondomlichten boven elkaar. Overdag: twee zwarte ballen. Houd ruim afstand.','Two all-round red lights in a vertical line. By day: two black balls. Keep well clear.','Zwei rote Rundumlichter übereinander. Tagsüber: zwei schwarze Kugeln. Weit abhalten.','Dos luces rojas de 360° en línea vertical. De día: dos bolas negras. Mantente bien alejado.']],
- [lt([[32,10,'#ff3b30'],[32,28,'#fff'],[32,46,'#ff3b30']]),['Capacité de manœuvre restreinte (RAM)','Beperkt manoeuvreervermogen (RAM)','Restricted in ability to manoeuvre (RAM)','Manövrierbehindert (RAM)','Capacidad de maniobra restringida (RAM)'],['Rouge, blanc, rouge superposés (dragage, travaux sous-marins, remorquage important). De jour : boule, losange, boule.','Rood, wit, rood boven elkaar (baggeren, onderwaterwerk, zware sleep). Overdag: bal, ruit, bal.','Red, white, red in a vertical line (dredging, underwater work, large tow). By day: ball, diamond, ball.','Rot, weiß, rot übereinander (Baggern, Unterwasserarbeiten, großer Schleppverband). Tagsüber: Kugel, Rhombus, Kugel.','Rojo, blanco, rojo en vertical (dragado, trabajos submarinos, remolque pesado). De día: bola, rombo, bola.']],
- [lt([[32,32,'#2ecc71'],[32,48,'#fff']].map(([x,y,c],i)=>[x,y-18,c])),['Chalutier','Trawler','Trawler','Trawler','Arrastrero'],['Vert au-dessus de blanc, tout l\'horizon (+ feux de côté s\'il fait route). Pêche autre que chalut : rouge au-dessus de blanc. De jour : deux cônes pointes en contact.','Groen boven wit, rondom (+ zijlichten als hij vaart maakt). Andere visserij: rood boven wit. Overdag: twee kegels met de punten tegen elkaar.','Green over white, all-round (+ sidelights if making way). Fishing other than trawling: red over white. By day: two cones point to point.','Grün über Weiß, rundum (+ Seitenlichter bei Fahrt). Andere Fischerei: Rot über Weiß. Tagsüber: zwei Kegel Spitze an Spitze.','Verde sobre blanco, 360° (+ luces de costado si tiene arrancada). Otras pescas: rojo sobre blanco. De día: dos conos vértice con vértice.']],
- [lt([[32,8,'#ff3b30'],[32,28,'#ff3b30'],[32,48,'#ff3b30']]),['Gêné par son tirant d\'eau','Door diepgang beperkt','Constrained by draught','Tiefgangbehindert','Restringido por su calado'],['Trois feux rouges superposés. De jour : un cylindre noir. Grand navire dans un chenal étroit : ne le gêne pas.','Drie rode lichten boven elkaar. Overdag: een zwarte cilinder. Groot schip in smal vaarwater: hinder het niet.','Three red lights in a vertical line. By day: a black cylinder. Large ship in a narrow channel: do not impede it.','Drei rote Lichter übereinander. Tagsüber: ein schwarzer Zylinder. Großes Schiff im engen Fahrwasser: nicht behindern.','Tres luces rojas en vertical. De día: un cilindro negro. Buque grande en canal estrecho: no le estorbes.']],
- [lt([[32,32,'#fff'],[32,14,'#fff'],[32,50,'#ff3b30'],[32,50,'#ff3b30']].slice(0,0).concat([[32,10,'#fff'],[32,28,'#ff3b30'],[32,46,'#ff3b30']])),['Échoué','Aan de grond','Aground','Auf Grund','Varado'],['Feux de mouillage + deux feux rouges superposés. De jour : trois boules noires.','Ankerlichten + twee rode lichten boven elkaar. Overdag: drie zwarte ballen.','Anchor light(s) + two red lights in a vertical line. By day: three black balls.','Ankerlichter + zwei rote Lichter übereinander. Tagsüber: drei schwarze Kugeln.','Luces de fondeo + dos luces rojas en vertical. De día: tres bolas negras.']],
- [lt([[32,16,'#fff'],[32,34,'#ff3b30']]),['Pilote en service','Loodsvaartuig','Pilot vessel on duty','Lotsenfahrzeug im Dienst','Práctico en servicio'],['Blanc au-dessus de rouge, tout l\'horizon.','Wit boven rood, rondom.','White over red, all-round.','Weiß über Rot, rundum.','Blanco sobre rojo, 360°.']],
- [lt([[32,32,'#fff']].map(([x,y,c])=>[x,y,'#fffde0'])),['Petit voilier (< 7 m) ou à l\'aviron','Kleine zeilboot (< 7 m) of roeiboot','Small sailboat (< 7 m) or rowing boat','Kleines Segelboot (< 7 m) oder Ruderboot','Velero pequeño (< 7 m) o a remo'],['Si les feux réglementaires ne sont pas possibles : une lampe électrique ou une lanterne blanche, prête à être montrée à temps pour éviter l\'abordage.','Als de voorgeschreven lichten niet mogelijk zijn: een zaklamp of witte lantaarn, tijdig te tonen om aanvaring te voorkomen.','If the regulation lights are not possible: an electric torch or white lantern, shown in time to prevent a collision.','Wenn die vorgeschriebenen Lichter nicht möglich sind: eine Taschenlampe oder weiße Laterne, rechtzeitig zu zeigen, um eine Kollision zu vermeiden.','Si no es posible llevar las luces reglamentarias: una linterna eléctrica o farol blanco, mostrado a tiempo para evitar el abordaje.']]
+ [['Moteur en route (< 50 m)','Motorboot onderweg (< 50 m)','Power-driven vessel under way (< 50 m)','Maschinenfahrzeug in Fahrt (< 50 m)','Buque de propulsión mecánica en marcha (< 50 m)'],['Vu de l\'avant : feu blanc de tête, rouge à bâbord, vert à tribord. Vu de l\'arrière : feu blanc de poupe. De jour : rien d\'obligatoire.','Van voren: wit boeglicht, rood bakboord, groen stuurboord. Van achteren: wit hecklicht.','From ahead: white masthead light, red to port, green to starboard. From astern: white stern light.','Von vorn: weißes Topplicht, rot an Backbord, grün an Steuerbord. Von hinten: weißes Hecklicht.','De proa: luz blanca de tope, roja a babor, verde a estribor. De popa: luz blanca de alcance.']],
+ [['Voilier en route','Zeilboot onderweg','Sailing vessel under way','Segelfahrzeug in Fahrt','Velero en marcha'],['Feux de côté rouge/vert et feu de poupe blanc ; pas de feu de tête (le tricolore en tête de mât est permis sous 20 m). Si le moteur tourne, il est considéré comme moteur : feu blanc de tête, et de jour un cône pointe en bas.','Rode/groene zijlichten en wit hecklicht; geen boeglicht (driekleurenlicht in de top toegestaan onder 20 m). Draait de motor, dan geldt de boot als motorboot: wit boeglicht en overdag een kegel punt omlaag.','Red/green sidelights and white stern light; no masthead light (a tricolour at the masthead is allowed under 20 m). With the engine running it is a power-driven vessel: masthead light, and by day a cone point down.','Rot/grüne Seitenlichter und weißes Hecklicht; kein Topplicht (Dreifarbenlaterne im Masttopp unter 20 m erlaubt). Mit laufendem Motor gilt es als Maschinenfahrzeug: Topplicht, tagsüber ein Kegel Spitze nach unten.','Luces de costado roja/verde y luz de alcance blanca; sin luz de tope (se permite el tricolor en el tope si eslora < 20 m). Con motor en marcha es buque de propulsión mecánica: luz de tope y de día un cono con el vértice hacia abajo.']],
+ [['Au mouillage','Voor anker','At anchor','vor Anker','Fondeado'],['Feu blanc visible sur tout l\'horizon. De jour : une boule noire à l\'avant.','Wit rondomlicht. Overdag: een zwarte bal voorop.','All-round white light. By day: one black ball forward.','Weißes Rundumlicht. Tagsüber: eine schwarze Kugel im Vorschiff.','Luz blanca de 360°. De día: una bola negra a proa.']],
+ [['Non maître de sa manœuvre (NUC)','Manoeuvreeronbekwaam (NUC)','Not under command (NUC)','Manövrierunfähig (NUC)','Sin gobierno (NUC)'],['Deux feux rouges superposés visibles sur tout l\'horizon. De jour : deux boules noires. Écarte-toi largement.','Twee rode rondomlichten boven elkaar. Overdag: twee zwarte ballen. Houd ruim afstand.','Two all-round red lights in a vertical line. By day: two black balls. Keep well clear.','Zwei rote Rundumlichter übereinander. Tagsüber: zwei schwarze Kugeln. Weit abhalten.','Dos luces rojas de 360° en línea vertical. De día: dos bolas negras. Mantente bien alejado.']],
+ [['Capacité de manœuvre restreinte (RAM)','Beperkt manoeuvreervermogen (RAM)','Restricted in ability to manoeuvre (RAM)','Manövrierbehindert (RAM)','Capacidad de maniobra restringida (RAM)'],['Rouge, blanc, rouge superposés (dragage, travaux sous-marins, remorquage important). De jour : boule, losange, boule.','Rood, wit, rood boven elkaar (baggeren, onderwaterwerk, zware sleep). Overdag: bal, ruit, bal.','Red, white, red in a vertical line (dredging, underwater work, large tow). By day: ball, diamond, ball.','Rot, weiß, rot übereinander (Baggern, Unterwasserarbeiten, großer Schleppverband). Tagsüber: Kugel, Rhombus, Kugel.','Rojo, blanco, rojo en vertical (dragado, trabajos submarinos, remolque pesado). De día: bola, rombo, bola.']],
+ [['Chalutier','Trawler','Trawler','Trawler','Arrastrero'],['Vert au-dessus de blanc, tout l\'horizon (+ feux de côté s\'il fait route). Pêche autre que chalut : rouge au-dessus de blanc. De jour : deux cônes pointes en contact.','Groen boven wit, rondom (+ zijlichten als hij vaart maakt). Andere visserij: rood boven wit. Overdag: twee kegels met de punten tegen elkaar.','Green over white, all-round (+ sidelights if making way). Fishing other than trawling: red over white. By day: two cones point to point.','Grün über Weiß, rundum (+ Seitenlichter bei Fahrt). Andere Fischerei: Rot über Weiß. Tagsüber: zwei Kegel Spitze an Spitze.','Verde sobre blanco, 360° (+ luces de costado si tiene arrancada). Otras pescas: rojo sobre blanco. De día: dos conos vértice con vértice.']],
+ [['Gêné par son tirant d\'eau','Door diepgang beperkt','Constrained by draught','Tiefgangbehindert','Restringido por su calado'],['Trois feux rouges superposés. De jour : un cylindre noir. Grand navire dans un chenal étroit : ne le gêne pas.','Drie rode lichten boven elkaar. Overdag: een zwarte cilinder. Groot schip in smal vaarwater: hinder het niet.','Three red lights in a vertical line. By day: a black cylinder. Large ship in a narrow channel: do not impede it.','Drei rote Lichter übereinander. Tagsüber: ein schwarzer Zylinder. Großes Schiff im engen Fahrwasser: nicht behindern.','Tres luces rojas en vertical. De día: un cilindro negro. Buque grande en canal estrecho: no le estorbes.']],
+ [['Échoué','Aan de grond','Aground','Auf Grund','Varado'],['Feux de mouillage + deux feux rouges superposés. De jour : trois boules noires.','Ankerlichten + twee rode lichten boven elkaar. Overdag: drie zwarte ballen.','Anchor light(s) + two red lights in a vertical line. By day: three black balls.','Ankerlichter + zwei rote Lichter übereinander. Tagsüber: drei schwarze Kugeln.','Luces de fondeo + dos luces rojas en vertical. De día: tres bolas negras.']],
+ [['Pilote en service','Loodsvaartuig','Pilot vessel on duty','Lotsenfahrzeug im Dienst','Práctico en servicio'],['Blanc au-dessus de rouge, tout l\'horizon.','Wit boven rood, rondom.','White over red, all-round.','Weiß über Rot, rundum.','Blanco sobre rojo, 360°.']],
+ [['Petit voilier (< 7 m) ou à l\'aviron','Kleine zeilboot (< 7 m) of roeiboot','Small sailboat (< 7 m) or rowing boat','Kleines Segelboot (< 7 m) oder Ruderboot','Velero pequeño (< 7 m) o a remo'],['Si les feux réglementaires ne sont pas possibles : une lampe électrique ou une lanterne blanche, prête à être montrée à temps pour éviter l\'abordage.','Als de voorgeschreven lichten niet mogelijk zijn: een zaklamp of witte lantaarn, tijdig te tonen om aanvaring te voorkomen.','If the regulation lights are not possible: an electric torch or white lantern, shown in time to prevent a collision.','Wenn die vorgeschriebenen Lichter nicht möglich sind: eine Taschenlampe oder weiße Laterne, rechtzeitig zu zeigen, um eine Kollision zu vermeiden.','Si no es posible llevar las luces reglamentarias: una linterna eléctrica o farol blanco, mostrado a tiempo para evitar el abordaje.']]
 ];
 
 /* --- Signaux sonores (RIPAM 34, 35) --- */
@@ -20300,6 +20305,149 @@ const OTAN_N=['Zero','Un (Wun)','Deux (Too)','Trois (Tree)','Quatre (Fower)','Ci
 
 /* ====== Rendu de l'aide / pense-bête ====== */
 let HTAB='help',RTAB='vhf';
+const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
+const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
+const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
+const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route']];
+function helpHtml(HT,RT){
+  let h='';
+  if(HT==='help'){
+    const hd=(HELP_ACC=>HELP_ACC.map(([t,ps],i)=>`<details class="card hcard hacc"${i===0?' style="grid-column:1/-1"':''}${i===0||WIDE_HELP()?' open':''}><summary><b>${esc2(X(t))}</b></summary>${ps.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</details>`))(HELP);
+    h=hd[0]+'<div class="mut" style="margin:10px 4px 4px">'+tr('En détail')+'</div>'+hd.slice(1).join('')+'<div class="mut" style="margin:10px 4px 4px">'+X(['Schémas annotés','Geannoteerde schema\'s','Annotated diagrams','Kommentierte Schemata','Esquemas anotados'])+'</div>'+visHelp();
+  }else if(HT==='resp'){
+    h=`<div class="card hcard warn"><b>${tr('Navigation responsable')}</b>${RESP.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</div>`;
+  }else if(RT==='vhf'){
+    h=sec2('Appel de détresse VHF (MAYDAY)',`<ol>${VHF_STEPS.map(s=>`<li>${esc2(X(s))}</li>`).join('')}</ol>`)
+     +VHF_OTHER.map(([t,p])=>`<div class="card hcard"><b>${esc2(X(t))}</b><p>${esc2(X(p))}</p></div>`).join('')
+     +sec2('Canaux VHF',`<table class="rt">${VHF_CH.map(r=>`<tr><td class="k">${esc2(r[0])}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table>`)
+     +sec2('Numéros utiles',`<table class="rt">${VHF_NUM.map(r=>`<tr><td>${esc2(X(r.slice(0,5)))}</td><td class="k">${esc2(r[5])}</td></tr>`).join('')}</table><p class="mut">${esc2(X(VHF_NOTE))}</p>`)
+     +sec2('Alphabet phonétique',`<div class="otan">${OTAN.map((w,i)=>`<span><b>${w[0]}</b> ${w}</span>`).join('')}</div><div class="otan">${OTAN_N.map((w,i)=>`<span><b>${i}</b> ${w}</span>`).join('')}</div>`);
+  }else if(PB[RT]){
+    h=pbHtml(RT);
+  }else if(RT==='flag'){
+    h=sec2('Pavillons du code international',`<div class="flags">${FLAGS.map(([L,n,svg,m])=>`<div class="fg">${svg||`<div class="fl nofl">${L}</div>`}<div><b>${L}</b> ${n}<span>${esc2(X(m))}</span></div></div>`).join('')}</div><p class="mut">${esc2(X(FLAG_NOTE))}</p>`);
+
+  }
+  return h;
+}
+function renderHelp(){
+  const q=hsActive();
+  $('#v-help').classList.toggle('hsq',q);
+  $('#helpQ').placeholder=X(HSTX.ph);$('#helpQ').setAttribute('aria-label',X(HSTX.ph));
+  const chip=(k,l)=>`<button class="hc${!q&&HTAB===k?' on':''}" data-ht="${k}">${l}</button>`;
+  $('#helpTabs').innerHTML=(HQ&&!q?`<button class="hc" data-hsback>← ${X(HSTX.res)}</button>`:'')+chip('fav','★ '+X(HSTX.fav))+HELP_TABS.map(([k,l])=>chip(k,tr(l))).join('');
+  $('#helpSubs').innerHTML=!q&&HTAB==='ref'?HELP_SUBS.map(([k,l])=>`<button class="hc${RTAB===k?' on':''}" data-rt="${k}">${tr(l)}</button>`).join(''):'';
+  if(q)$('#helpBody').innerHTML=hsResults();
+  else if(HTAB==='fav')$('#helpBody').innerHTML=hsFavView();
+  else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB);hsDecorate($('#helpBody'),HTAB,RTAB)}
+}
+/* @@AIDE-RECHERCHE : recherche et favoris. L'index est tiré du rendu lui-même (langue courante) : aucun contenu recopié, aucun réseau. */
+const HSTX={ /* [fr,nl,en,de,es] */
+  ph:['Chercher dans l’aide','Zoeken in de hulp','Search the help','Hilfe durchsuchen','Buscar en la ayuda'],
+  fav:['Mes favoris','Mijn favorieten','My favourites','Meine Favoriten','Mis favoritos'],
+  res:['Résultats','Resultaten','Results','Ergebnisse','Resultados'],
+  none:['Aucun résultat. Essaie un mot plus court ou un autre mot.','Geen resultaten. Probeer een korter of ander woord.','No results. Try a shorter word or another word.','Keine Treffer. Versuche ein kürzeres oder anderes Wort.','Sin resultados. Prueba con una palabra más corta u otra palabra.'],
+  nofav:['Aucun favori. Touche l’étoile ☆ d’une rubrique ou d’une fiche pour la retrouver ici.','Nog geen favorieten. Tik op de ster ☆ van een rubriek of fiche om ze hier terug te vinden.','No favourites yet. Tap the star ☆ on a section or card to find it here.','Noch keine Favoriten. Tippe auf den Stern ☆ eines Abschnitts oder einer Karte, um ihn hier wiederzufinden.','Aún no hay favoritos. Toca la estrella ☆ de una sección o ficha para encontrarla aquí.'],
+  add:['Ajouter aux favoris','Aan favorieten toevoegen','Add to favourites','Zu Favoriten hinzufügen','Añadir a favoritos'],
+  del:['Retirer des favoris','Uit favorieten verwijderen','Remove from favourites','Aus Favoriten entfernen','Quitar de favoritos']};
+let HQ='',HSOPEN=false,HSI=null,HSIL='';
+const hsActive=()=>!!HQ.trim()&&!HSOPEN;
+const hsFavs=()=>Array.isArray(cfg.helpFav)?cfg.helpFav:[];
+/* clés stables, indépendantes de la langue : tirées des titres français des sources */
+function hsDecorate(root,HT,RT,noStar){
+  const all=s=>[...root.querySelectorAll(s)];
+  const set=(els,f)=>els.forEach((e,i)=>e.dataset.fk=f(i));
+  if(HT==='help')set(all('details.hacc'),i=>i<HELP.length?'h:'+HELP[i][0][0]:'v:'+VIS[i-HELP.length][0][0]);
+  else if(HT==='resp')set(all('.card'),()=>'resp');
+  else if(RT==='vhf'){const k=['steps',...VHF_OTHER.map(o=>o[0][0]),'ch','num','alpha'];set(all('.card'),i=>'vhf:'+k[i])}
+  else if(PB[RT]){const l=all('.pbf[data-id]');set(l,i=>l[i].dataset.id)}
+  else{set(all('.card'),()=>'sec:'+RT);
+    if(RT==='flag')set(all('.fg'),i=>'flag:'+FLAGS[i][0])}
+  if(noStar)return;
+  all('[data-fk]').forEach(e=>{if(e.dataset.fk==='snd:legend')return;
+    const b=hsStar(e.dataset.fk);
+    if(e.tagName==='DETAILS')e.querySelector('summary').prepend(b);
+    else if(e.matches('.it,.fg'))e.append(b);
+    else e.prepend(b)});
+}
+function hsStar(k){
+  const on=hsFavs().includes(k),b=document.createElement('button');
+  b.type='button';b.className='hfav';b.dataset.fav=k;b.textContent=on?'★':'☆';
+  b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',X(on?HSTX.del:HSTX.add));
+  return b}
+function hsNorm(s){
+  let n='';const map=[];
+  for(let i=0;i<s.length;){const c=String.fromCodePoint(s.codePointAt(i));
+    const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[’‘]/g,"'").replace(/\s/g,' ');
+    for(const d of f){n+=d;map.push(i)}i+=c.length}
+  map.push(s.length);return{n,map}}
+const hsWords=()=>hsNorm(HQ).n.split(' ').filter(Boolean);
+/* intervalles [début,fin[ (dans le texte d'origine) à surligner */
+function hsRanges(s,words){
+  const{n,map}=hsNorm(s),r=[];
+  words.forEach(w=>{for(let i=n.indexOf(w);i>=0;i=n.indexOf(w,i+w.length))r.push([map[i],map[i+w.length-1]+1])});
+  r.sort((a,b)=>a[0]-b[0]);const o=[];r.forEach(x=>{const l=o[o.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else o.push(x)});return o}
+function hsMark(s,words,from,to){
+  from=from||0;to=to==null?s.length:to;let h='',p=from;
+  hsRanges(s,words).forEach(([a,b])=>{if(b<=from||a>=to)return;a=Math.max(a,from);b=Math.min(b,to);h+=esc(s.slice(p,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';p=b});
+  return h+esc(s.slice(p,to))}
+const hsTextNodes=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);return a};
+function hsIndex(){
+  if(HSI&&HSIL===I18N.lang)return HSI;
+  HSI=[];HSIL=I18N.lang;
+  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Pense-bête')+' · '+tr(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
+  pages.forEach(([tab,sub,label])=>{
+    const t=document.createElement('template');t.innerHTML=helpHtml(tab,sub);const root=t.content;
+    hsDecorate(root,tab,sub,true);
+    root.querySelectorAll('[data-fk]').forEach(e=>{
+      const c=e.cloneNode(true);
+      /* les schémas des règles (.rdw) ne sont écrits qu'en français : indexés en français seulement */
+      c.querySelectorAll('[data-fk],svg'+(HSIL==='fr'?'':',.rdw')).forEach(x=>x.remove());
+      let h=c.querySelector('b'),title=h?h.textContent:label;
+      if(e.matches('.fg')){const d=h.parentNode.cloneNode(true);d.querySelectorAll('span').forEach(x=>x.remove());title=d.textContent;h=h.parentNode;[...h.childNodes].forEach(x=>{if(x.nodeName!=='SPAN')x.remove()})}
+      else if(h)h.remove();
+      const text=hsTextNodes(c).map(n=>n.data).join(' ').replace(/\s+/g,' ').trim();
+      HSI.push({k:e.dataset.fk,tab,sub,label,title:title.trim(),text})})});
+  return HSI}
+function hsSnippet(u,words){
+  const r=hsRanges(u.text,words);let a=r.length?Math.max(0,r[0][0]-50):0,b=Math.min(u.text.length,a+150);
+  if(a>0){const i=u.text.indexOf(' ',a);if(i>0&&i<r[0][0])a=i+1}
+  return(a>0?'… ':'')+hsMark(u.text,words,a,b)+(b<u.text.length?' …':'')}
+function hsGroups(list){const g=new Map();list.forEach(u=>{if(!g.has(u.label))g.set(u.label,[]);g.get(u.label).push(u)});return[...g]}
+function hsResults(){
+  const words=hsWords();
+  const hit=hsIndex().filter(u=>{const n=hsNorm(u.label+' '+u.title+' '+u.text).n;return words.every(w=>n.includes(w))});
+  if(!hit.length)return`<div class="card hcard" id="hsNone"><p>${esc(X(HSTX.none))}</p></div>`;
+  const inTitle=u=>words.some(w=>hsNorm(u.title).n.includes(w));
+  return hsGroups(hit).sort((a,b)=>b[1].some(inTitle)-a[1].some(inTitle)).map(([label,l])=>`<div class="card hcard hsg"><b>${esc(label)}</b>${l.map(u=>`<button type="button" class="hres" data-hk="${esc(u.k)}"><b>${hsMark(u.title,words)}</b><span>${hsSnippet(u,words)}</span></button>`).join('')}</div>`).join('')}
+function hsFavView(){
+  const F=hsFavs(),list=hsIndex().filter(u=>F.includes(u.k));
+  if(!list.length)return`<div class="card hcard" id="hsNoFav"><p>${esc(X(HSTX.nofav))}</p></div>`;
+  return hsGroups(list).map(([label,l])=>`<div class="card hcard hsg"><b>${esc(label)}</b>${l.map(u=>`<div class="hfrow"><button type="button" class="hres" data-hk="${esc(u.k)}"><b>${esc(u.title)}</b></button>${hsStar(u.k).outerHTML}</div>`).join('')}</div>`).join('')}
+function hsOpen(k){
+  const u=hsIndex().find(x=>x.k===k);if(!u)return;
+  const words=hsActive()?hsWords():[];
+  HTAB=u.tab;if(u.sub)RTAB=u.sub;HSOPEN=!!HQ;renderHelp();
+  const el=[...$$('#helpBody [data-fk]')].find(e=>e.dataset.fk===k);if(!el)return;
+  if(el.tagName==='DETAILS')el.open=true;
+  if(el.classList.contains('pbf'))pbShow(el,true);
+  if(words.length)hsTextNodes(el).forEach(n=>{const p=n.parentElement;if(p.closest('svg,.hfav,.rdw'))return;
+    if(el!==p.closest('[data-fk]'))return;
+    if(!hsRanges(n.data,words).length)return;
+    const s=document.createElement('span');s.innerHTML=hsMark(n.data,words);n.replaceWith(...s.childNodes)});
+  el.classList.add('hhit');el.scrollIntoView({block:'start'})}
+function hsReset(){HQ='';HSOPEN=false;const i=$('#helpQ');if(i)i.value=''}
+$('#helpQ').addEventListener('input',e=>{HQ=e.target.value;HSOPEN=false;renderHelp()});
+$('#helpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#v-help').addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]');
+  if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fav,F=hsFavs();
+    cfg.helpFav=F.includes(k)?F.filter(x=>x!==k):[...F,k];saveCfg();
+    if(HTAB==='fav'&&!hsActive())renderHelp();else f.replaceWith(hsStar(k));return}
+  const r=e.target.closest('[data-hk]');if(r){hsOpen(r.dataset.hk);return}
+  if(e.target.closest('[data-hsback]')){HSOPEN=false;renderHelp();window.scrollTo(0,0)}
+});
+/* @@AIDE-RECHERCHE-FIN */
 /* @@PENSE-BETE-2 : fiches illustrées du pense-bête (une fiche = un dessin, quelques mots, une source, un statut de relecture).
    Tout est dessiné ici et hors ligne. Textes [fr,nl,en,de,es]. */
 const PB_STAT=[['Pas encore relue','Nog niet nagelezen','Not yet reviewed','Noch nicht geprüft','Aún sin revisar'],
@@ -20343,7 +20491,7 @@ const pbFlagC=(x,y,w=34,h=26)=>`<g>${['b','w','r','w','b'].map((c,i)=>`<rect x="
  const ln=(d,c='#1a0000')=>`<path d="${d}" stroke="${c}" stroke-width="2" fill="none"/>`;
  const G=(id,cl,x2=0,y2=1)=>`<linearGradient id="pbg-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${cl.map(([o,c])=>`<stop offset="${o}" class="pbs-${c}"/>`).join('')}</linearGradient>`;
  const sky=G('dsky',[[0,'k1'],[1,'k2']])+G('dsea',[[0,'m1'],[.35,'m2'],[1,'m3']])+G('nsky',[[0,'n1'],[1,'n2']])+G('nsea',[[0,'n3'],[1,'n4']])+'<radialGradient id="pbg-sun"><stop offset="0" class="pbs-s1"/><stop offset="1" class="pbs-s2"/></radialGradient>';
- document.body.insertAdjacentHTML('beforeend',`<svg id="pbDefs" class="rvi" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">${rvDefs('pbb')}<defs>${sky}${P('r','#c0392b',ln('M-2 6L6 -2M2 10L10 2'))}${P('g','#8a2a20',ln('M0 0L8 8M8 0L0 8'))}${P('y','#ff9a85','<circle cx="3" cy="3" r="2" fill="#4a0b05"/>')}${P('o','#e0634f',ln('M0 4H8'))}${P('b','#6e1c14',ln('M4 0V8','#ff8c75'))}</defs></svg>`)})();
+ document.body.insertAdjacentHTML('beforeend',`<svg id="pbDefs" class="rvi" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">${rvDefs('pbb')}<defs><marker id="pbar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="pbs-ar"/></marker>${sky}${P('r','#c0392b',ln('M-2 6L6 -2M2 10L10 2'))}${P('g','#8a2a20',ln('M0 0L8 8M8 0L0 8'))}${P('y','#ff9a85','<circle cx="3" cy="3" r="2" fill="#4a0b05"/>')}${P('o','#e0634f',ln('M0 4H8'))}${P('b','#6e1c14',ln('M4 0V8','#ff8c75'))}</defs></svg>`)})();
 /* --- interface : grille de tuiles, fiche en feuille (étroit) ou à droite (large) --- */
 function pbHtml(rub){
   const L=PB[rub];
@@ -20556,182 +20704,101 @@ pbBu(10,{h:[['y',1]],top:['x'],lc:'y',r:'FLY',col:'y'},{html:pbRh(['Y',['feu jau
 pbBu(11,{v:['b','y','b','y','b','y'],top:['cross'],wreck:1,col:'by'},{p:[BUOYS[11][1],['Un danger nouveau peut aussi être signalé par une marque latérale, cardinale ou de danger isolé, parfois doublée.','Een nieuw gevaar kan ook met een laterale, kardinale of geïsoleerd-gevaarmarkering worden aangegeven, soms dubbel.','A new danger may also be marked with a lateral, cardinal or isolated danger mark, sometimes duplicated.','Eine neue Gefahr kann auch mit Lateral-, Kardinal- oder Einzelgefahrenzeichen bezeichnet sein, teils doppelt.','Un peligro nuevo también puede señalarse con marca lateral, cardinal o de peligro aislado, a veces duplicada.']],
   html:pbRh(['Al.Bu Y',['bleu 1 s, noir 0,5 s, jaune 1 s, noir 0,5 s.','blauw 1 s, donker 0,5 s, geel 1 s, donker 0,5 s.','blue 1 s, dark 0.5 s, yellow 1 s, dark 0.5 s.','Blau 1 s, dunkel 0,5 s, Gelb 1 s, dunkel 0,5 s.','azul 1 s, oscuro 0,5 s, amarillo 1 s, oscuro 0,5 s.']]),src:pbSOth('§ 2.6 marquage d’urgence des épaves','§ 2.6 emergency wreck marking buoy','§ 2.6 noodwrakton','§ 2.6 Wrack-Notbezeichnungstonne','§ 2.6 boya de emergencia para naufragios')})
 ];
+/* --- lot 3 : feux et marques, sons, règles de barre et de route (RIPAM / COLREG) --- */
+const pbR=p=>['RIPAM, '+p[0],'BVA (COLREG), '+p[1],'COLREG, '+p[2],'KVR (COLREG), '+p[3],'RIPA (COLREG), '+p[4]];
+const pbRg=n=>pbR([(/[ ,]/.test(n)?'règles ':'règle ')+n,(/[ ,]/.test(n)?'voorschriften ':'voorschrift ')+n,(/[ ,]/.test(n)?'rules ':'rule ')+n,(/[ ,]/.test(n)?'Regeln ':'Regel ')+n,(/[ ,]/.test(n)?'reglas ':'regla ')+n]);
+/* un feu : couleur, secteur (m tête de mât 225°, s tribord et p bâbord 112,5°, st poupe 135°, a tout l’horizon), hauteur, position avant(+1)/arrière(-1) */
+const PBSEC={m:[-112.5,112.5,62],s:[0,112.5,48],p:[-112.5,0,48],st:[112.5,247.5,48],a:[0,360,26]};
+const PBSIDE=[['p','r',1,.1],['s','g',1,.1]],PBSTERN=['st','w',1,-1],PBMAST=['m','w',3,.35],PBWAY=[...PBSIDE,PBSTERN];
+const pbPt=(cx,cy,a,r)=>[(cx+Math.sin(a*Math.PI/180)*r).toFixed(1),(cy-Math.cos(a*Math.PI/180)*r).toFixed(1)];
+function pbSectors(L,cx,cy){
+ const wedge=(k,c)=>{const[a,b,r]=PBSEC[k];if(k==='a')return`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PBC[c][0]}" stroke-width="5" class="pb-ring"/>`;
+  const[x0,y0]=pbPt(cx,cy,a,r),[x1,y1]=pbPt(cx,cy,b,r);return`<path ${pbF(c)} fill-opacity=".55" d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x1} ${y1}Z"/>`};
+ const seen=[],o=L.slice().sort((a,b)=>PBSEC[b[0]][2]-PBSEC[a[0]][2]).filter(l=>{const k=l[0]+l[1];return seen.includes(k)?false:seen.push(k)});
+ let ring=0;
+ return o.map(([k,c])=>{if(k!=='a')return wedge(k,c);const r=30-7*ring++;return`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PBC[c][0]}" stroke-width="5" class="pb-ring"/>`}).join('')
+  +pbPlan(cx,cy,0,'motor',.55)
+  +o.filter(l=>l[0]!=='a').map(([k,c])=>{const a={m:45,s:80,p:-80,st:180}[k],[x,y]=pbPt(cx,cy,a,PBSEC[k][2]-11);return pbL(+x,+y+5,c)}).join('')}
+/* ce que l’on voit : vue 0 = de face, 90 = par le travers tribord, 180 = de l’arrière */
+function pbSeen(L,v){return L.filter(([k])=>k==='a'||(k==='m'&&v<=90)||((k==='s')&&v<=90)||(k==='p'&&v===0)||(k==='st'&&v===180))}
+function pbView(L,v,x,y,lab){
+ const hull=v===90?`<path d="M${x+8} ${y+78}H${x+86}L${x+94} ${y+70}H${x+10}Z" class="pb-sil"/>`:`<path d="M${x+38} ${y+69}H${x+66}L${x+60} ${y+80}H${x+44}Z" class="pb-sil"/>`;
+ const lamps=pbSeen(L,v).map(([k,c,h,pos])=>{let px=x+52;if(v===0){if(k==='p')px+=17;if(k==='s')px-=17}else if(v===90)px+=pos*32;const py=y+68-h*12+(h===1?2:0);
+   return`<circle cx="${px}" cy="${py}" r="9" fill="${PBC[c][0]}" opacity=".25" class="pc-h"/><circle cx="${px}" cy="${py}" r="5" ${pbF(c)}/><text class="pbL pbLs" x="${px+11}" y="${py+4}" text-anchor="middle">${X(PBC[c][2])}</text>`}).join('');
+ return`<rect x="${x}" y="${y}" width="104" height="96" fill="url(#pbg-nsky)" stroke="#31506e"/><path fill="url(#pbg-nsea)" d="M${x} ${y+76}h104v20h-104Z"/>${hull}${lamps}${pbTx(x+52,y+92,lab,'pbtws')}`}
+const pbShape=(t,x,y)=>({ball:`<circle cx="${x}" cy="${y}" r="9" class="pb-ink"/>`,up:`<path class="pb-ink" d="M${x-10} ${y+9}H${x+10}L${x} ${y-9}Z"/>`,dn:`<path class="pb-ink" d="M${x-10} ${y-9}H${x+10}L${x} ${y+9}Z"/>`,dia:`<path class="pb-ink" d="M${x} ${y-11}L${x+10} ${y}L${x} ${y+11}L${x-10} ${y}Z"/>`,cyl:`<rect x="${x-9}" y="${y-13}" width="18" height="26" class="pb-ink"/>`})[t];
+const PBV=[['De face','Van voren','From ahead','Von vorn','De frente'],['Côté tribord','Stuurboordzij','Starboard side','Steuerbordseite','Costado de estribor'],['De l’arrière','Van achteren','From astern','Von achtern','Desde popa']];
+const PBSHT=['Marques de jour','Dagmerken','Day shapes','Signalkörper','Marcas de día'],PBNONE=['aucune obligatoire','geen verplicht','none required','keine vorgeschrieben','ninguna obligatoria'],PBTOP=['Secteurs, vu de dessus','Sectoren, van boven','Arcs, seen from above','Sektoren, von oben','Sectores, desde arriba'];
+function pbLights(L,sh){
+ const n=(sh||[]).length,gap=n>2?26:sh&&sh[0]==='dn'&&sh[1]==='up'?18:30;
+ const day=`<rect x="164" y="6" width="150" height="124" fill="url(#pbg-dsky)"/>${pbTx(239,22,X(PBSHT))}`+(n?`<path class="pb-mast" d="M239 30V124"/>`+sh.map((s,i)=>pbShape(s,239,44+i*gap)).join(''):pbTx(239,80,X(PBNONE)));
+ return pbSvg(`<rect x="6" y="6" width="152" height="124" fill="url(#pbg-dsea)"/>${pbSectors(L,82,72)}${pbTx(82,20,X(PBTOP),'pbtws')}${day}`+[0,90,180].map((v,i)=>pbView(L,v,4+i*104,136,X(PBV[i]))).join(''),'320 236')}
+const LT=i=>LIGHTS[i][0];
+const pbLi=(id,t,L,sh,p,rg,more)=>Object.assign({id:'light:'+id,t,p,svg:()=>pbLights(L,sh),src:pbRg(rg),c:[...new Set(L.map(l=>l[1]))].join('')},more);
+const pbOld=(i,L,sh,rg,extra,more)=>pbLi(LIGHTS[i][0][0],LIGHTS[i][0],L,sh,[LIGHTS[i][1],...(extra||[])],rg,more);
+const pbMotor=[PBMAST,...PBWAY],RR=(h,pos=0)=>['a','r',h,pos],AW=(h,pos=0)=>['a','w',h,pos];
+PB.light=[
+{id:'sec:light',q:0,t:['Les quatre secteurs','De vier sectoren','The four arcs','Die vier Sektoren','Los cuatro sectores'],c:'wrg',
+ svg:()=>pbSvg(`<rect width="320" height="236" fill="url(#pbg-dsea)"/>`+[['m','w'],['p','r'],['s','g'],['st','w']].map(([k,c],i)=>{const x=i%2?240:80,y=i<2?64:178;return pbSectors([[k,c]],x,y)+pbTx(x+(i%2?58:-58),y-42,{m:'225°',p:'112,5°',s:'112,5°',st:'135°'}[k],'pbtws')}).join(''),'320 236'),
+ p:[['Tête de mât (blanc) : 225°, de l’avant jusqu’à 22,5° sur l’arrière du travers, des deux bords.','Toplicht (wit): 225°, van recht vooruit tot 22,5° achterlijker dan dwars, aan beide zijden.','Masthead light (white): 225°, from right ahead to 22.5° abaft the beam on each side.','Topplicht (weiß): 225°, von voraus bis 22,5° achterlicher als querab, beidseits.','Luz de tope (blanca): 225°, desde la proa hasta 22,5° a popa del través, a ambas bandas.'],
+  ['Côtés : vert à tribord, rouge à bâbord, 112,5° chacun. Poupe (blanc) : 135°.','Boordlichten: groen stuurboord, rood bakboord, elk 112,5°. Heklicht (wit): 135°.','Sidelights: green to starboard, red to port, 112.5° each. Sternlight (white): 135°.','Seitenlichter: grün Steuerbord, rot Backbord, je 112,5°. Hecklicht (weiß): 135°.','Costados: verde a estribor, roja a babor, 112,5° cada una. Alcance (blanca): 135°.'],
+  ['Portée minimale pour un bateau de moins de 12 m : tête de mât 2 milles, côtés 1 mille, poupe et feux tout horizon 2 milles. De 12 à moins de 20 m : 3, 2 et 2.','Minimale zichtbaarheid onder 12 m: toplicht 2 mijl, boordlichten 1 mijl, hek- en rondschijnende lichten 2 mijl. Van 12 tot 20 m: 3, 2 en 2.','Minimum range under 12 m: masthead 2 miles, sidelights 1 mile, stern and all-round 2 miles. From 12 to under 20 m: 3, 2 and 2.','Mindesttragweite unter 12 m: Topplicht 2 sm, Seitenlichter 1 sm, Heck- und Rundumlicht 2 sm. Von 12 bis unter 20 m: 3, 2 und 2.','Alcance mínimo con menos de 12 m: tope 2 millas, costados 1 milla, alcance y todo horizonte 2. De 12 a menos de 20 m: 3, 2 y 2.']],src:pbRg('21, 22')},
+pbOld(1,PBWAY,[],'25',[['Sous 20 m, les feux de côté et de poupe peuvent être réunis dans un fanal en tête de mât. Sinon, en option : rouge sur vert en tête de mât, jamais avec ce fanal.','Onder 20 m mogen boord- en heklichten in één lantaarn in de masttop. Of als optie rood boven groen in de top, nooit samen met die lantaarn.','Under 20 m the sidelights and sternlight may be combined in one masthead lantern. Optionally red over green at the masthead, never with that lantern.','Unter 20 m dürfen Seiten- und Hecklicht in einer Dreifarbenlaterne im Masttopp vereint sein. Wahlweise Rot über Grün im Topp, nie zusammen mit dieser Laterne.','Con menos de 20 m, costados y alcance pueden ir en un farol en el tope. Opcional: rojo sobre verde en el tope, nunca con ese farol.']]),
+pbLi('voile-moteur',['Voile et moteur','Zeil en motor','Sail and engine','Segel und Motor','Vela y motor'],pbMotor,['dn'],[['Voiles hissées mais moteur embrayé : tu es un navire à moteur. Feux d’un moteur ; de jour, un cône pointe en bas, à l’avant.','Zeilen op maar motor ingeschakeld: je bent een motorschip. Motorlichten; overdag een kegel met de punt omlaag, voor.','Sails up but engine driving: you are a power-driven vessel. Power lights; by day a cone, apex down, forward.','Segel gesetzt, aber Motor eingekuppelt: du bist ein Maschinenfahrzeug. Maschinenlichter; tags ein Kegel, Spitze unten, vorn.','Velas izadas pero con motor embragado: eres un buque de propulsión mecánica. Luces de motor; de día un cono con el vértice abajo, a proa.']],'3, 25'),
+pbOld(0,pbMotor,[],'23',[['Sous 12 m : un feu blanc tout horizon et les feux de côté suffisent. Sous 7 m et 7 nœuds au plus : le feu blanc tout horizon (et les côtés si possible).','Onder 12 m volstaan een wit rondschijnend licht en boordlichten. Onder 7 m en hoogstens 7 knopen: het witte rondschijnende licht (en zo mogelijk boordlichten).','Under 12 m an all-round white light and sidelights are enough. Under 7 m and 7 knots at most: the all-round white light (and sidelights if practicable).','Unter 12 m genügen ein weißes Rundumlicht und Seitenlichter. Unter 7 m und höchstens 7 Knoten: das weiße Rundumlicht (wenn möglich Seitenlichter).','Con menos de 12 m bastan una luz blanca todo horizonte y las de costado. Menos de 7 m y máximo 7 nudos: la blanca todo horizonte (y costados si es posible).']]),
+pbLi('moteur-50',['Moteur de 50 m et plus','Motorschip van 50 m en meer','Power-driven, 50 m and over','Maschinenfahrzeug ab 50 m','Buque a motor de 50 m o más'],[PBMAST,['m','w',4,-.6],...PBWAY],[],[['Deux feux de tête de mât, le second plus haut et en arrière : leur écart montre où il va.','Twee toplichten, het tweede hoger en naar achteren: hun stand toont zijn koers.','Two masthead lights, the second higher and abaft: their line shows where it is heading.','Zwei Topplichter, das zweite höher und achterlicher: ihre Lage zeigt den Kurs.','Dos luces de tope, la segunda más alta y a popa: su alineación muestra hacia dónde va.']],'23'),
+pbLi('remorquage',['Remorquage','Slepen','Towing','Schleppen','Remolque'],[['m','w',3,.35],['m','w',4,.35],...PBSIDE,PBSTERN,['st','y',2,-1]],['dia'],[['Deux feux de tête superposés (trois si le convoi dépasse 200 m), feux de côté, poupe, et un feu jaune de remorquage au-dessus. Le losange de jour : convoi de plus de 200 m. Ne passe jamais entre les deux.','Twee toplichten boven elkaar (drie als de sleep langer is dan 200 m), boordlichten, heklicht en daarboven een geel sleeplicht. De ruit overdag: sleep langer dan 200 m. Nooit ertussen varen.','Two masthead lights in a vertical line (three if the tow exceeds 200 m), sidelights, sternlight and a yellow towing light above it. The diamond by day: tow over 200 m. Never pass between.','Zwei Topplichter übereinander (drei, wenn der Schleppzug über 200 m ist), Seiten- und Hecklicht, darüber ein gelbes Schlepplicht. Rhombus am Tag: Schleppzug über 200 m. Nie dazwischen fahren.','Dos luces de tope en vertical (tres si el remolque supera 200 m), costados, alcance y encima una amarilla de remolque. El rombo de día: remolque de más de 200 m. Nunca pases entre ambos.']],'24'),
+pbOld(5,[['a','g',3,0],AW(2),...PBWAY],['dn','up'],'26',[['De jour : deux cônes réunis par les pointes. Feux de côté et de poupe seulement s’il avance sur l’eau.','Overdag: twee kegels met de punten naar elkaar. Boord- en heklicht alleen bij vaart door het water.','By day: two cones apexes together. Sidelights and sternlight only when making way.','Am Tag: zwei Kegel, Spitzen zueinander. Seiten- und Hecklicht nur bei Fahrt durchs Wasser.','De día: dos conos unidos por los vértices. Costados y alcance solo con arrancada.']]),
+pbLi('peche',['Pêche (autre que le chalut)','Vissen (niet trawlen)','Fishing (other than trawling)','Fischen (ohne Schleppnetz)','Pesca (no de arrastre)'],[RR(3),AW(2),...PBWAY],['dn','up'],[['Rouge sur blanc, tout horizon. Engins à plus de 150 m : un feu blanc (de jour un cône pointe en haut) de leur côté.','Rood boven wit, rondom. Vistuig verder dan 150 m: een wit licht (overdag kegel punt omhoog) aan die kant.','Red over white, all-round. Gear out more than 150 m: a white light (by day a cone apex up) on that side.','Rot über Weiß, rundum. Gerät weiter als 150 m: ein weißes Licht (tags Kegel Spitze oben) zu dieser Seite.','Rojo sobre blanco, todo horizonte. Aparejo a más de 150 m: una luz blanca (de día cono hacia arriba) en esa dirección.']],'26'),
+pbOld(3,[RR(4),RR(3),...PBWAY],['ball','ball'],'27'),
+pbOld(4,[RR(4),AW(3),RR(2),['m','w',4,.55],...PBWAY],['ball','dia','ball'],'27'),
+pbOld(6,[['a','r',4,-.35],['a','r',3,-.35],['a','r',2,-.35],PBMAST,...PBWAY],['cyl'],'28'),
+pbOld(8,[AW(4),RR(3),...PBWAY],[],'29',[['Au mouillage, il ajoute son feu de mouillage.','Voor anker voert hij ook het ankerlicht.','At anchor he also shows the anchor light.','Vor Anker führt er zusätzlich das Ankerlicht.','Fondeado añade la luz de fondeo.']]),
+pbOld(2,[AW(2,.8)],['ball'],'30',[['À partir de 50 m, un second feu blanc plus bas à l’arrière. Sous 7 m, pas d’obligation hors d’un chenal étroit, d’un mouillage ou d’une zone fréquentée.','Vanaf 50 m een tweede, lager wit licht achter. Onder 7 m niet verplicht buiten nauwe vaarwaters, ankerplaatsen en druk vaarwater.','From 50 m, a second, lower white light aft. Under 7 m not required away from narrow channels, anchorages and busy waters.','Ab 50 m ein zweites, niedrigeres weißes Licht achtern. Unter 7 m nicht vorgeschrieben abseits von engen Fahrwassern, Ankerplätzen und Verkehrswegen.','Desde 50 m, una segunda luz blanca más baja a popa. Menos de 7 m: no obligatoria fuera de canales angostos, fondeaderos y zonas de paso.']]),
+pbOld(7,[AW(2,.8),RR(4),RR(3)],['ball','ball','ball'],'30',[['Sous 12 m, les deux feux rouges et les trois boules ne sont pas obligatoires.','Onder 12 m zijn de twee rode lichten en drie bollen niet verplicht.','Under 12 m the two red lights and three balls are not required.','Unter 12 m sind die zwei roten Lichter und drei Bälle nicht vorgeschrieben.','Con menos de 12 m no son obligatorias las dos luces rojas ni las tres bolas.']]),
+pbOld(9,[AW(1)],[],'25')
+];
+/* sons : un bloc court = 1 s, un bloc long = 4 à 6 s (règle 32) */
+const PBSNDT=[['1 bref','1 kort','1 short','1 kurz','1 corta']];
+function pbSound(sym,every){
+ const s=sym.replace(/\(.*\)/,'').replace('🔔','').trim(),bell=sym.includes('🔔');let x=14,o='';
+ if(bell){o=`<path class="pb-ink" d="M140 92q2 -52 20 -52t20 52Z"/><circle class="pb-ink" cx="160" cy="98" r="7"/>`+pbArcs(190,62,3)+pbArcs(130,62,3,-1)+pbTx(160,128,'≈ 5 s')}
+ else{const t=[...s].filter(c=>c==='●'||c==='▬');const W=t.reduce((a,c)=>a+(c==='▬'?70:22)+10,-10);const k=Math.min(1,292/W);x=(320-W*k)/2;
+  t.forEach(c=>{const w=(c==='▬'?70:22)*k;o+=`<rect class="pb-ink" x="${x}" y="58" width="${w}" height="34" rx="9"/>`+pbTx(x+w/2,112,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*k})}
+ return pbSvg(`<rect width="320" height="150" fill="url(#pbg-dsky)"/>`+o+(every?pbTx(160,30,'⟳ ≤ '+every):''),'320 150')}
+const PBEV2=['Toutes les 2 minutes au plus.','Ten hoogste om de 2 minuten.','At intervals of not more than 2 minutes.','Höchstens alle 2 Minuten.','A intervalos de 2 minutos como máximo.'];
+const pbSn=(k,sym,txt,rg,every,extra)=>({id:'snd:'+k,t:txt,svg:()=>pbSound(sym,every),p:extra||[],src:pbRg(rg)});
+PB.snd=[
+{id:'snd:man',q:0,t:['Sons de manœuvre (en vue)','Manoeuvreseinen (in zicht)','Manoeuvring signals (in sight)','Manöversignale (in Sicht)','Señales de maniobra (a la vista)'],svg:()=>pbSound('● ▬'),
+ p:[SND_LEGEND,['Entre navires en vue. Un feu blanc tout horizon peut doubler 1, 2 ou 3 sons par autant d’éclats.','Tussen schepen in zicht. Een wit rondschijnend licht mag 1, 2 of 3 stoten met evenveel flitsen aanvullen.','Between vessels in sight. An all-round white light may supplement 1, 2 or 3 blasts with as many flashes.','Zwischen Fahrzeugen in Sicht. Ein weißes Rundumlicht darf 1, 2 oder 3 Töne durch ebenso viele Blitze ergänzen.','Entre buques a la vista. Una luz blanca todo horizonte puede acompañar 1, 2 o 3 pitadas con igual número de destellos.']],src:pbRg('32, 34')},
+...SND_MAN.map((r,i)=>pbSn('m'+i,r[0],r.slice(1),i===7?'34 e':i===3?'34 d':i>3?'34 c':'34 a')),
+{id:'snd:fog',q:0,t:['Sons par visibilité réduite','Seinen bij beperkt zicht','Signals in restricted visibility','Signale bei verminderter Sicht','Señales con visibilidad reducida'],svg:()=>pbSound('▬ ● ●',X(['2 min','2 min','2 min','2 min','2 min'])),
+ p:[SND_NOTE,['Sous 12 m, ces signaux ne sont pas obligatoires, mais il faut alors un autre signal sonore efficace toutes les 2 minutes au plus.','Onder 12 m zijn deze seinen niet verplicht, maar dan wel een ander doeltreffend geluidssein, minstens om de 2 minuten.','Under 12 m these signals are not compulsory, but then another efficient sound signal at least every 2 minutes is.','Unter 12 m sind diese Signale nicht vorgeschrieben, dann aber mindestens alle 2 Minuten ein anderes wirksames Schallsignal.','Con menos de 12 m no son obligatorias, pero entonces hay que emitir otra señal acústica eficaz al menos cada 2 minutos.']],src:pbRg('35')},
+...SND_FOG.map((r,i)=>pbSn('f'+i,r[0],r.slice(1),'35',i<4?'2 min':'1 min',i<4?[PBEV2]:[]))
+];
+/* --- règles de barre et de route : schémas vus de dessus --- */
+const pbTag=(x,y,t,c)=>{const s=X(t),w=s.length*6.6+14,xx=Math.max(3,Math.min(317-w,x-w/2));return`<rect class="pb-panel" x="${xx}" y="${y-13}" width="${w}" height="19" rx="9"/><text class="pbtg${c?' pbtg-'+c:''}" x="${xx+w/2}" y="${y+1}" text-anchor="middle">${esc2(s)}</text>`};
+const pbTrk=d=>`<path class="pb-trk" d="${d}" marker-end="url(#pbar)"/>`;
+const pbWind=(x,y)=>`<path class="pb-wind" d="M${x} ${y}v30" marker-end="url(#pbar)"/>`+pbTag(x+34,y+12,['Vent','Wind','Wind','Wind','Viento']);
+const pbTop=b=>()=>pbSvg(`<rect width="320" height="200" fill="url(#pbg-dsea)"/>${b()}`,'320 200');
+const PBG=['manœuvre','wijkt','gives way','weicht aus','maniobra'],PBS=['garde son cap','houdt koers','stands on','hält Kurs','mantiene rumbo'];
+const PBDG={
+ 'Règle 5':()=>pbPlan(160,108,0,'sail')+[34,58,82].map(r=>`<circle cx="160" cy="108" r="${r}" class="pb-trk"/>`).join('')+pbTag(160,20,['Voir','Kijken','Look','Sehen','Ver'])+pbTag(52,110,['Écouter','Luisteren','Listen','Hören','Escuchar'])+pbTag(268,110,['Radar, AIS','Radar, AIS','Radar, AIS','Radar, AIS','Radar, AIS']),
+ 'Règles 6, 7, 8':()=>`<path class="pb-trk" d="M50 168L270 70M110 168L270 97M170 168L270 123"/>`+[50,110].map(x=>pbPlan(x,168,90,'motor',.55)).join('')+pbPlan(170,168,90,'motor',.7)+[70,97].map(y=>pbPlan(270,y,180,'motor',.55)).join('')+pbPlan(270,123,180,'motor',.7)+pbTag(150,24,['Relèvement constant = risque','Constante peiling = gevaar','Steady bearing = risk','Stehende Peilung = Gefahr','Demora constante = riesgo']),
+ 'Règle 9':()=>`<path class="pb-edge2" d="M90 0V200M230 0V200"/>`+pbPlan(202,150,0,'motor',.8)+pbPlan(118,48,180,'sail',.8,1)+pbTrk('M202 122V40')+pbTrk('M118 76V158')+pbTag(160,190,['Chacun à tribord','Ieder stuurboordwal','Keep to starboard','Rechts fahren','Cada uno a estribor']),
+ 'Règle 10':()=>`<rect y="42" width="320" height="34" class="pb-lane"/><rect y="118" width="320" height="34" class="pb-lane"/><rect y="84" width="320" height="26" class="pb-zone"/>`+pbTrk('M40 59H130')+pbTrk('M270 135H180')+pbPlan(224,176,0,'sail',.6)+pbTrk('M224 156V20')+pbTag(84,97,['Zone de séparation','Scheidingszone','Separation zone','Trennzone','Zona de separación'])+pbTag(110,184,['Traverse à 90°','Kruis haaks','Cross at 90°','Im rechten Winkel','Cruza a 90°']),
+ 'Règle 12':()=>pbWind(160,6)+pbPlan(235,130,-45,'sail',1,-1)+pbPlan(85,130,45,'sail',1,1)+pbTrk('M214 109L176 71')+pbTrk('M106 109L144 71')+pbTag(245,169,PBS,'ok')+pbTag(75,169,PBG,'bad')+pbTag(245,190,['Tribord amures','Stuurboordshalzen','Starboard tack','Steuerbordbug','Amurado a estribor'])+pbTag(75,190,['Bâbord amures','Bakboordshalzen','Port tack','Backbordbug','Amurado a babor']),
+ 'Règle 13':()=>`<path class="pb-zone" d="M160 70L98 132A88 88 0 0 0 222 132Z"/>`+pbPlan(160,60,0,'sail')+pbPlan(160,166,0,'motor')+pbTrk('M160 138C160 112 218 112 218 70S185 16 172 10')+pbTag(80,60,PBS,'ok')+pbTag(76,172,PBG,'bad')+pbTag(262,160,['135° arrière','135° achter','135° astern','135° achtern','135° a popa']),
+ 'Règle 14':()=>pbPlan(160,162,0,'motor')+pbPlan(160,38,180,'motor')+pbTrk('M160 132C160 112 205 112 205 80V24')+pbTrk('M160 68C160 88 115 88 115 120V178')+pbTag(62,100,['Chacun vire à tribord','Beide naar stuurboord','Both turn to starboard','Beide nach Steuerbord','Ambos a estribor']),
+ 'Règle 15':()=>pbPlan(120,164,0,'motor')+pbPlan(240,66,-90,'motor')+pbTrk('M120 134C122 108 190 120 272 100V26')+pbTrk('M208 66H40')+pbTag(68,160,PBG,'bad')+pbTag(110,40,PBS,'ok'),
+ 'Règle 18':()=>[['Non maître de sa manœuvre','Manoeuvreeronbekwaam','Not under command','Manövrierunfähig','Sin gobierno'],['Manœuvre restreinte','Beperkt manoeuvreerbaar','Restricted manoeuvrability','Manövrierbehindert','Maniobra restringida'],['En pêche','Vissend','Fishing','Fischend','Pescando'],['Voilier','Zeilschip','Sailing vessel','Segelfahrzeug','Velero'],['Moteur','Motorschip','Power-driven','Maschinenfahrzeug','Motor']].map((t,i)=>`<rect x="${20+i*10}" y="${12+i*33}" width="${280-i*20}" height="28" rx="8" class="pb-panel"/>`+pbTx(160,31+i*33,(i+1)+'. '+esc2(X(t)))).join('')+`<path class="pb-trk" d="M12 184V22" marker-end="url(#pbar)"/>`,
+ 'Règle 19':()=>pbPlan(160,130,0,'sail')+pbTrk('M160 96V50')+[40,70,100,160].map((y,i)=>`<path class="pb-fog" d="M${i%2?0:30} ${y}h${i%2?290:290}"/>`).join('')+`<path class="pb-trk" d="M90 120A70 70 0 0 1 230 120"/>`+pbTag(160,24,['Ralentis, écoute','Vaar langzaam, luister','Slow down, listen','Langsam, horchen','Reduce, escucha']),
+ 'Règle 2':()=>pbPlan(160,100,0,'sail',1.5)+`<circle cx="160" cy="100" r="66" class="pb-trk"/>`+pbTag(160,190,['Le chef de bord reste responsable','De schipper blijft verantwoordelijk','The skipper stays responsible','Der Skipper bleibt verantwortlich','El patrón sigue siendo responsable'])};
+const PBRN={'Règle 5':'5','Règles 6, 7, 8':'6, 7, 8','Règle 9':'9','Règle 10':'10','Règle 12':'12','Règle 13':'13','Règle 14':'14, 8','Règle 15':'15, 16, 17','Règle 18':'18','Règle 19':'19','Règle 2':'2'};
+PB.rule=[{id:'sec:rule',q:0,t:['Qui s’écarte ?','Wie wijkt?','Who keeps clear?','Wer weicht aus?','¿Quién maniobra?'],svg:pbTop(PBDG['Règle 18']),
+ p:[['Celui qui doit s’écarter le fait tôt et franchement (règle 16). L’autre garde cap et vitesse, mais manœuvre si le premier ne le fait pas (règle 17).','Wie moet wijken doet dat vroeg en duidelijk (16). De ander houdt koers en vaart, maar handelt als de eerste niets doet (17).','The give-way vessel acts early and boldly (rule 16). The other keeps course and speed, but acts if the first does not (rule 17).','Der Ausweichpflichtige handelt früh und deutlich (16). Der andere hält Kurs und Fahrt, handelt aber, wenn der erste nichts tut (17).','Quien cede el paso actúa pronto y con decisión (16). El otro mantiene rumbo y velocidad, pero maniobra si el primero no lo hace (17).']],src:pbRg('16, 17, 18')},
+ ...RULES.map(([t,p])=>{const k=t[0].split(' ·')[0];return{id:'rule:'+t[0],t,p:[p],svg:pbTop(PBDG[k]),src:pbRg(PBRN[k])}})];
 /* @@PENSE-BETE-2-FIN */
-const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
-const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
-const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
-const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route']];
-function helpHtml(HT,RT){
-  let h='';
-  if(HT==='help'){
-    const hd=(HELP_ACC=>HELP_ACC.map(([t,ps],i)=>`<details class="card hcard hacc"${i===0?' style="grid-column:1/-1"':''}${i===0||WIDE_HELP()?' open':''}><summary><b>${esc2(X(t))}</b></summary>${ps.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</details>`))(HELP);
-    h=hd[0]+'<div class="mut" style="margin:10px 4px 4px">'+tr('En détail')+'</div>'+hd.slice(1).join('')+'<div class="mut" style="margin:10px 4px 4px">'+X(['Schémas annotés','Geannoteerde schema\'s','Annotated diagrams','Kommentierte Schemata','Esquemas anotados'])+'</div>'+visHelp();
-  }else if(HT==='resp'){
-    h=`<div class="card hcard warn"><b>${tr('Navigation responsable')}</b>${RESP.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</div>`;
-  }else if(RT==='vhf'){
-    h=sec2('Appel de détresse VHF (MAYDAY)',`<ol>${VHF_STEPS.map(s=>`<li>${esc2(X(s))}</li>`).join('')}</ol>`)
-     +VHF_OTHER.map(([t,p])=>`<div class="card hcard"><b>${esc2(X(t))}</b><p>${esc2(X(p))}</p></div>`).join('')
-     +sec2('Canaux VHF',`<table class="rt">${VHF_CH.map(r=>`<tr><td class="k">${esc2(r[0])}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table>`)
-     +sec2('Numéros utiles',`<table class="rt">${VHF_NUM.map(r=>`<tr><td>${esc2(X(r.slice(0,5)))}</td><td class="k">${esc2(r[5])}</td></tr>`).join('')}</table><p class="mut">${esc2(X(VHF_NOTE))}</p>`)
-     +sec2('Alphabet phonétique',`<div class="otan">${OTAN.map((w,i)=>`<span><b>${w[0]}</b> ${w}</span>`).join('')}</div><div class="otan">${OTAN_N.map((w,i)=>`<span><b>${i}</b> ${w}</span>`).join('')}</div>`);
-  }else if(RT==='dis'){
-    h=pbHtml('dis');
-  }else if(RT==='buoy'){
-    h=pbHtml('buoy');
-  }else if(RT==='light'){
-    h=sec2('Feux et marques de jour (règles 20 à 31)',LIGHTS.map(([svg,n,d])=>`<div class="it">${svg}<div><b>${esc2(X(n))}</b><p>${esc2(X(d))}</p></div></div>`).join(''));
-  }else if(RT==='snd'){
-    h=`<p class="mut" style="margin:6px 4px">${esc2(X(SND_LEGEND))}</p>`
-     +sec2('Manœuvres et dépassement (règle 34)',`<table class="rt">${SND_MAN.map(r=>`<tr><td class="k snd">${r[0]}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table>`)
-     +sec2('Visibilité réduite (règle 35)',`<table class="rt">${SND_FOG.map(r=>`<tr><td class="k snd">${r[0]}</td><td>${esc2(X(r.slice(1)))}</td></tr>`).join('')}</table><p class="mut">${esc2(X(SND_NOTE))}</p>`);
-  }else if(RT==='flag'){
-    h=sec2('Pavillons du code international',`<div class="flags">${FLAGS.map(([L,n,svg,m])=>`<div class="fg">${svg||`<div class="fl nofl">${L}</div>`}<div><b>${L}</b> ${n}<span>${esc2(X(m))}</span></div></div>`).join('')}</div><p class="mut">${esc2(X(FLAG_NOTE))}</p>`);
-  }else{
-    h=sec2('Règles de route (RIPAM / COLREG)',RULES.map(([t,p])=>`<div class="rl"><b>${esc2(X(t))}</b>${(RDG[t[0].split(' ·')[0]]||[]).map(g=>`<div class="rdw">${g}</div>`).join('')}<p>${esc2(X(p))}</p></div>`).join(''));
-  }
-  return h;
-}
-function renderHelp(){
-  const q=hsActive();
-  $('#v-help').classList.toggle('hsq',q);
-  $('#helpQ').placeholder=X(HSTX.ph);$('#helpQ').setAttribute('aria-label',X(HSTX.ph));
-  const chip=(k,l)=>`<button class="hc${!q&&HTAB===k?' on':''}" data-ht="${k}">${l}</button>`;
-  $('#helpTabs').innerHTML=(HQ&&!q?`<button class="hc" data-hsback>← ${X(HSTX.res)}</button>`:'')+chip('fav','★ '+X(HSTX.fav))+HELP_TABS.map(([k,l])=>chip(k,tr(l))).join('');
-  $('#helpSubs').innerHTML=!q&&HTAB==='ref'?HELP_SUBS.map(([k,l])=>`<button class="hc${RTAB===k?' on':''}" data-rt="${k}">${tr(l)}</button>`).join(''):'';
-  if(q)$('#helpBody').innerHTML=hsResults();
-  else if(HTAB==='fav')$('#helpBody').innerHTML=hsFavView();
-  else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB);hsDecorate($('#helpBody'),HTAB,RTAB)}
-}
-/* @@AIDE-RECHERCHE : recherche et favoris. L'index est tiré du rendu lui-même (langue courante) : aucun contenu recopié, aucun réseau. */
-const HSTX={ /* [fr,nl,en,de,es] */
-  ph:['Chercher dans l’aide','Zoeken in de hulp','Search the help','Hilfe durchsuchen','Buscar en la ayuda'],
-  fav:['Mes favoris','Mijn favorieten','My favourites','Meine Favoriten','Mis favoritos'],
-  res:['Résultats','Resultaten','Results','Ergebnisse','Resultados'],
-  none:['Aucun résultat. Essaie un mot plus court ou un autre mot.','Geen resultaten. Probeer een korter of ander woord.','No results. Try a shorter word or another word.','Keine Treffer. Versuche ein kürzeres oder anderes Wort.','Sin resultados. Prueba con una palabra más corta u otra palabra.'],
-  nofav:['Aucun favori. Touche l’étoile ☆ d’une rubrique ou d’une fiche pour la retrouver ici.','Nog geen favorieten. Tik op de ster ☆ van een rubriek of fiche om ze hier terug te vinden.','No favourites yet. Tap the star ☆ on a section or card to find it here.','Noch keine Favoriten. Tippe auf den Stern ☆ eines Abschnitts oder einer Karte, um ihn hier wiederzufinden.','Aún no hay favoritos. Toca la estrella ☆ de una sección o ficha para encontrarla aquí.'],
-  add:['Ajouter aux favoris','Aan favorieten toevoegen','Add to favourites','Zu Favoriten hinzufügen','Añadir a favoritos'],
-  del:['Retirer des favoris','Uit favorieten verwijderen','Remove from favourites','Aus Favoriten entfernen','Quitar de favoritos']};
-let HQ='',HSOPEN=false,HSI=null,HSIL='';
-const hsActive=()=>!!HQ.trim()&&!HSOPEN;
-const hsFavs=()=>Array.isArray(cfg.helpFav)?cfg.helpFav:[];
-/* clés stables, indépendantes de la langue : tirées des titres français des sources */
-function hsDecorate(root,HT,RT,noStar){
-  const all=s=>[...root.querySelectorAll(s)];
-  const set=(els,f)=>els.forEach((e,i)=>e.dataset.fk=f(i));
-  if(HT==='help')set(all('details.hacc'),i=>i<HELP.length?'h:'+HELP[i][0][0]:'v:'+VIS[i-HELP.length][0][0]);
-  else if(HT==='resp')set(all('.card'),()=>'resp');
-  else if(RT==='vhf'){const k=['steps',...VHF_OTHER.map(o=>o[0][0]),'ch','num','alpha'];set(all('.card'),i=>'vhf:'+k[i])}
-  else if(PB[RT]){const l=all('.pbf[data-id]');set(l,i=>l[i].dataset.id)}
-  else if(RT==='snd'){set(all('.card'),i=>'snd:'+(i?'fog':'man'));const p=root.querySelector('p.mut');if(p)p.dataset.fk='snd:legend'}
-  else{set(all('.card'),()=>'sec:'+RT);
-    if(RT==='light')set(all('.it'),i=>'light:'+LIGHTS[i][1][0]);
-    else if(RT==='flag')set(all('.fg'),i=>'flag:'+FLAGS[i][0]);
-    else if(RT==='rule')set(all('.rl'),i=>'rule:'+RULES[i][0][0])}
-  if(noStar)return;
-  all('[data-fk]').forEach(e=>{if(e.dataset.fk==='snd:legend')return;
-    const b=hsStar(e.dataset.fk);
-    if(e.tagName==='DETAILS')e.querySelector('summary').prepend(b);
-    else if(e.matches('.it,.fg'))e.append(b);
-    else e.prepend(b)});
-}
-function hsStar(k){
-  const on=hsFavs().includes(k),b=document.createElement('button');
-  b.type='button';b.className='hfav';b.dataset.fav=k;b.textContent=on?'★':'☆';
-  b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',X(on?HSTX.del:HSTX.add));
-  return b}
-function hsNorm(s){
-  let n='';const map=[];
-  for(let i=0;i<s.length;){const c=String.fromCodePoint(s.codePointAt(i));
-    const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[’‘]/g,"'").replace(/\s/g,' ');
-    for(const d of f){n+=d;map.push(i)}i+=c.length}
-  map.push(s.length);return{n,map}}
-const hsWords=()=>hsNorm(HQ).n.split(' ').filter(Boolean);
-/* intervalles [début,fin[ (dans le texte d'origine) à surligner */
-function hsRanges(s,words){
-  const{n,map}=hsNorm(s),r=[];
-  words.forEach(w=>{for(let i=n.indexOf(w);i>=0;i=n.indexOf(w,i+w.length))r.push([map[i],map[i+w.length-1]+1])});
-  r.sort((a,b)=>a[0]-b[0]);const o=[];r.forEach(x=>{const l=o[o.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else o.push(x)});return o}
-function hsMark(s,words,from,to){
-  from=from||0;to=to==null?s.length:to;let h='',p=from;
-  hsRanges(s,words).forEach(([a,b])=>{if(b<=from||a>=to)return;a=Math.max(a,from);b=Math.min(b,to);h+=esc(s.slice(p,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';p=b});
-  return h+esc(s.slice(p,to))}
-const hsTextNodes=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);return a};
-function hsIndex(){
-  if(HSI&&HSIL===I18N.lang)return HSI;
-  HSI=[];HSIL=I18N.lang;
-  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Pense-bête')+' · '+tr(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
-  pages.forEach(([tab,sub,label])=>{
-    const t=document.createElement('template');t.innerHTML=helpHtml(tab,sub);const root=t.content;
-    hsDecorate(root,tab,sub,true);
-    root.querySelectorAll('[data-fk]').forEach(e=>{
-      const c=e.cloneNode(true);
-      /* les schémas des règles (.rdw) ne sont écrits qu'en français : indexés en français seulement */
-      c.querySelectorAll('[data-fk],svg'+(HSIL==='fr'?'':',.rdw')).forEach(x=>x.remove());
-      let h=c.querySelector('b'),title=h?h.textContent:label;
-      if(e.matches('.fg')){const d=h.parentNode.cloneNode(true);d.querySelectorAll('span').forEach(x=>x.remove());title=d.textContent;h=h.parentNode;[...h.childNodes].forEach(x=>{if(x.nodeName!=='SPAN')x.remove()})}
-      else if(h)h.remove();
-      const text=hsTextNodes(c).map(n=>n.data).join(' ').replace(/\s+/g,' ').trim();
-      HSI.push({k:e.dataset.fk,tab,sub,label,title:title.trim(),text})})});
-  return HSI}
-function hsSnippet(u,words){
-  const r=hsRanges(u.text,words);let a=r.length?Math.max(0,r[0][0]-50):0,b=Math.min(u.text.length,a+150);
-  if(a>0){const i=u.text.indexOf(' ',a);if(i>0&&i<r[0][0])a=i+1}
-  return(a>0?'… ':'')+hsMark(u.text,words,a,b)+(b<u.text.length?' …':'')}
-function hsGroups(list){const g=new Map();list.forEach(u=>{if(!g.has(u.label))g.set(u.label,[]);g.get(u.label).push(u)});return[...g]}
-function hsResults(){
-  const words=hsWords();
-  const hit=hsIndex().filter(u=>{const n=hsNorm(u.label+' '+u.title+' '+u.text).n;return words.every(w=>n.includes(w))});
-  if(!hit.length)return`<div class="card hcard" id="hsNone"><p>${esc(X(HSTX.none))}</p></div>`;
-  const inTitle=u=>words.some(w=>hsNorm(u.title).n.includes(w));
-  return hsGroups(hit).sort((a,b)=>b[1].some(inTitle)-a[1].some(inTitle)).map(([label,l])=>`<div class="card hcard hsg"><b>${esc(label)}</b>${l.map(u=>`<button type="button" class="hres" data-hk="${esc(u.k)}"><b>${hsMark(u.title,words)}</b><span>${hsSnippet(u,words)}</span></button>`).join('')}</div>`).join('')}
-function hsFavView(){
-  const F=hsFavs(),list=hsIndex().filter(u=>F.includes(u.k));
-  if(!list.length)return`<div class="card hcard" id="hsNoFav"><p>${esc(X(HSTX.nofav))}</p></div>`;
-  return hsGroups(list).map(([label,l])=>`<div class="card hcard hsg"><b>${esc(label)}</b>${l.map(u=>`<div class="hfrow"><button type="button" class="hres" data-hk="${esc(u.k)}"><b>${esc(u.title)}</b></button>${hsStar(u.k).outerHTML}</div>`).join('')}</div>`).join('')}
-function hsOpen(k){
-  const u=hsIndex().find(x=>x.k===k);if(!u)return;
-  const words=hsActive()?hsWords():[];
-  HTAB=u.tab;if(u.sub)RTAB=u.sub;HSOPEN=!!HQ;renderHelp();
-  const el=[...$$('#helpBody [data-fk]')].find(e=>e.dataset.fk===k);if(!el)return;
-  if(el.tagName==='DETAILS')el.open=true;
-  if(el.classList.contains('pbf'))pbShow(el,true);
-  if(words.length)hsTextNodes(el).forEach(n=>{const p=n.parentElement;if(p.closest('svg,.hfav,.rdw'))return;
-    if(el!==p.closest('[data-fk]'))return;
-    if(!hsRanges(n.data,words).length)return;
-    const s=document.createElement('span');s.innerHTML=hsMark(n.data,words);n.replaceWith(...s.childNodes)});
-  el.classList.add('hhit');el.scrollIntoView({block:'start'})}
-function hsReset(){HQ='';HSOPEN=false;const i=$('#helpQ');if(i)i.value=''}
-$('#helpQ').addEventListener('input',e=>{HQ=e.target.value;HSOPEN=false;renderHelp()});
-$('#helpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
-$('#v-help').addEventListener('click',e=>{
-  const f=e.target.closest('[data-fav]');
-  if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fav,F=hsFavs();
-    cfg.helpFav=F.includes(k)?F.filter(x=>x!==k):[...F,k];saveCfg();
-    if(HTAB==='fav'&&!hsActive())renderHelp();else f.replaceWith(hsStar(k));return}
-  const r=e.target.closest('[data-hk]');if(r){hsOpen(r.dataset.hk);return}
-  if(e.target.closest('[data-hsback]')){HSOPEN=false;renderHelp();window.scrollTo(0,0)}
-});
-/* @@AIDE-RECHERCHE-FIN */
-/* --- Schémas des règles de route --- */
-const RDc={give:'var(--bad)',stand:'var(--ok)',n:'var(--mut)'};
-const rdBoat=(x,y,rot,col,sail,tack)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 -15C7 -7 7 8 4.5 14L-4.5 14C-7 8 -7 -7 0 -15Z" fill="${col}" stroke="var(--tx)" stroke-width="1"/>${sail?`<path d="M0 -9Q${tack>0?-9:9} 0 0 10Z" fill="var(--card)" stroke="var(--tx)" stroke-width=".9"/>`:`<rect x="-3" y="-3" width="6" height="7" rx="1" fill="var(--card)" opacity=".8"/>`}</g>`;
-const rdT=(x,y,t,col,anc)=>`<text x="${x}" y="${y}" text-anchor="${anc||'middle'}" style="font:600 11px system-ui;fill:${col||'var(--tx)'}">${t}</text>`;
-const rdP=(d,col)=>`<path d="${d}" fill="none" stroke="${col||'var(--tx)'}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#rdA)"/>`;
-const rdWrap=b=>`<svg class="rdg" viewBox="0 0 300 150" role="img"><defs><marker id="rdA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--tx)"/></marker></defs>${b}</svg>`;
-const rdWind=(x,y)=>`<g transform="translate(${x} ${y+8})"><path d="M0 0V26" stroke="var(--wind)" stroke-width="3" marker-end="url(#rdA)"/>${rdT(0,-3,'Vent','var(--wind)')}</g>`;
-const RDG={
- 'Règles 6, 7, 8':[rdWrap(`<path d="M50 120L200 50M100 120L200 73M150 120L200 97" stroke="var(--mut)" stroke-dasharray="3 3"/>${rdBoat(50,120,90,'var(--mut)')}${rdBoat(100,120,90,'var(--mut)')}${rdBoat(150,120,90,RDc.give)}${rdBoat(200,50,180,'var(--mut)')}${rdBoat(200,73,180,'var(--mut)')}${rdBoat(200,97,180,RDc.stand)}${rdP('M165 120H196',RDc.give)}${rdT(150,18,'Relèvement constant = risque d\'abordage','var(--bad)')}${rdT(150,142,'Les relèvements restent parallèles')}`)],
- 'Règle 9':[rdWrap(`<path d="M80 5V145M220 5V145" stroke="var(--mut)" stroke-width="2" stroke-dasharray="8 6"/>${rdBoat(195,110,0,RDc.n)}${rdBoat(105,40,180,RDc.n)}${rdP('M195 85V30',RDc.n)}${rdP('M105 65V120',RDc.n)}${rdT(150,76,'Chacun reste','var(--tx)')}${rdT(150,90,'à tribord du chenal','var(--tx)')}`)],
- 'Règle 10':[rdWrap(`<rect x="0" y="40" width="300" height="25" fill="var(--card)" stroke="var(--line)"/><rect x="0" y="85" width="300" height="25" fill="var(--card)" stroke="var(--line)"/><rect x="0" y="65" width="300" height="20" fill="var(--line)" opacity=".5"/><path d="M40 52H120M260 97H180" stroke="var(--mut)" stroke-width="3" marker-end="url(#rdA)"/>${rdBoat(220,130,0,RDc.stand)}${rdP('M220 113V20',RDc.stand)}${rdT(70,34,'Voie')}${rdT(205,142,'Traverse à 90°',RDc.stand,'end')}${rdT(150,79,'Zone de séparation','var(--mut)')}`)],
- 'Règle 12':[rdWrap(`${rdWind(150,8)}${rdBoat(205,100,-45,RDc.stand,1,-1)}${rdBoat(95,100,45,RDc.give,1,1)}${rdP('M205 85L175 55',RDc.stand)}${rdP('M95 85L125 55',RDc.give)}${rdT(235,130,'Tribord amures',RDc.stand)}${rdT(65,130,'Bâbord amures',RDc.give)}${rdT(150,142,'Bâbord amures cède la route à tribord amures','var(--tx)')}`),
-  rdWrap(`${rdWind(150,8)}${rdBoat(80,62,90,RDc.give,1,1)}${rdBoat(120,108,90,RDc.stand,1,1)}${rdP('M100 62H180',RDc.give)}${rdP('M140 108H220',RDc.stand)}${rdT(292,58,'Au vent : manœuvre',RDc.give,'end')}${rdT(292,132,'Sous le vent : privilégié',RDc.stand,'end')}${rdT(150,146,'Même bord : le bateau au vent cède la route')}`.replace('y="146"','y="147"'))],
- 'Règle 13':[rdWrap(`${rdBoat(150,60,0,RDc.stand)}${rdBoat(150,125,0,RDc.give)}${rdP('M150 105C150 80 195 90 195 55S160 20 150 15',RDc.give)}${rdT(220,62,'Dépassé :','var(--ok)','start').replace('x="220"','x="168"').replace('y="62"','y="64"')}${rdT(168,76,'garde son cap','var(--ok)','start')}${rdT(105,125,'Dépasse :',RDc.give,'end')}${rdT(105,138,'reste à l\'écart',RDc.give,'end')}`)],
- 'Règle 14':[rdWrap(`${rdBoat(150,122,0,RDc.n)}${rdBoat(150,28,180,RDc.n)}${rdP('M150 100V84Q150 70 186 62V22',RDc.n)}${rdP('M150 50V66Q150 80 114 88V128',RDc.n)}${rdT(235,75,'Chacun vire','var(--tx)').replace('x="235"','x="245"')}${rdT(245,89,'à tribord','var(--tx)')}${rdT(55,75,'Passage','var(--mut)')}${rdT(55,89,'bâbord / bâbord','var(--mut)')}`)],
- 'Règle 15':[rdWrap(`${rdBoat(150,122,0,RDc.give)}${rdBoat(200,62,-90,RDc.stand)}${rdP('M150 100C150 92 180 96 240 88L240 22',RDc.give)}${rdP('M178 62H60',RDc.stand)}${rdT(8,112,'Doit manœuvrer',RDc.give,'start')}${rdT(8,126,'(l\'autre est à tribord)',RDc.give,'start')}${rdT(110,48,'Garde son cap',RDc.stand)}`)],
-};
-const RD18=[['Navire non maître de sa manœuvre','🚩'],['Capacité de manœuvre restreinte','⚠'],['Contraint par son tirant d\'eau','⚓'],['Navire engagé dans la pêche','🎣'],['Voilier','⛵'],['Navire à moteur','🚤']];
-RDG['Règle 18']=[`<div class="rdl">${RD18.map(([t,i],k)=>`<div class="rdr" style="margin-left:${k*6}px;background:color-mix(in srgb,var(--acc) ${100-k*16}%,var(--card));color:${k<3?'var(--on-acc)':'var(--tx)'}"><span>${i}</span><b>${t}</b></div>`).join('')}<div class="rdn">⬇ Chaque catégorie laisse la route libre à celles du dessus</div></div>`];
-
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-ht],[data-rt]');if(!t)return;
   if(t.dataset.ht){HTAB=t.dataset.ht}else{HTAB='ref';RTAB=t.dataset.rt}

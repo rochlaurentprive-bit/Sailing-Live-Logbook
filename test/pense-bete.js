@@ -23,6 +23,14 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   await P.emulateMedia({ reducedMotion: 'reduce' });
   ok(await P.evaluate(() => getComputedStyle(document.querySelector('[data-r]')).animationName === 'none'), 'animations réduites : feu fixe, rythme écrit');
   await P.emulateMedia({ reducedMotion: 'no-preference' });
+  /* lot 3 : secteurs (règle 21) et composition des feux (règles 23 à 30) */
+  const sec = await P.evaluate(() => Object.fromEntries(Object.entries(PBSEC).map(([k, v]) => [k, v[1] - v[0]])));
+  ok(sec.m === 225 && sec.s === 112.5 && sec.p === 112.5 && sec.st === 135 && sec.a === 360, 'secteurs 225°, 112,5°, 112,5°, 135°, 360°');
+  const seen = await P.evaluate(() => { const L = [['m', 'w'], ['p', 'r'], ['s', 'g'], ['st', 'w']]; return [0, 90, 180].map(v => pbSeen(L, v).map(l => l[0]).join()); });
+  ok(seen.join('|') === 'm,p,s|m,s|st', 'de face, côté tribord, arrière : les bons feux');
+  await P.evaluate(() => openHelp('ref', 'light'));
+  const nb = await P.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pbf[data-id^="light:"]')].map(a => { const v = a.querySelector('.pbdraw svg'); return [a.dataset.id.slice(6), [...v.querySelectorAll('text.pbLs')].length]; })));
+  ok(nb['Voilier en route'] === 4 && nb['Au mouillage'] === 3 && nb['remorquage'] === 9, 'voilier, mouillage, remorquage : nombre de feux vus sous les trois angles');
   for (const lang of ['fr', 'nl', 'en', 'de', 'es']) for (const theme of ['day', 'night', 'red']) {
     const bad = await P.evaluate(([lang, theme]) => {
       I18N.lang = lang; document.documentElement.dataset.theme = theme; const out = [];
