@@ -310,6 +310,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbsc{position:relative;display:block;width:100%;background:#24567a;border-radius:8px;overflow:hidden}[data-theme=night] .pbsc{background:#0c1a2c}[data-theme=red] .pbsc{background:#1a0302}
 .pbsc>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}.pbsc>svg{position:absolute;inset:0;margin:0;width:100%;height:100%}
 .pbdraw .pbsc{margin:6px auto;border-radius:10px;max-width:calc(46vh*16/9)}.pbdraw .pbsc>svg{margin:0;max-height:none}
+/* de nuit, la scène est sombre : repères clairs sur fonds sombres */
+[data-theme=night] .pbsc .pb-panel{fill:#0e1a2be6;stroke:#a9c3dd}[data-theme=night] .pbsc :is(.pbtx,.pbbf){fill:#e6f0fa}[data-theme=night] .pbsc .pb-ink{fill:#dce8f4}[data-theme=night] .pbsc :is(.pb-line,.pb-wave,.pb-mast){stroke:#dce8f4}
 .pbqb{margin-top:10px}
 .pbdraw svg{display:block;width:100%;height:auto;max-height:52vh;border-radius:10px;margin:6px 0}
 .pbf p{font-size:15px;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
@@ -20820,11 +20822,11 @@ vec3 sky(vec3 d){float e=max(d.y,0.),a=d.x/max(d.z,.2);
  vec3 lo=mix(vec3(.77,.87,.95),vec3(.60,.65,.69),Q.w),hi=mix(vec3(.27,.53,.84),vec3(.24,.30,.38),Q.w);
  if(R.x>.5){lo=mix(vec3(.17,.27,.40),vec3(.13,.17,.23),Q.w);hi=vec3(.012,.035,.085);}
  vec3 c=mix(lo,hi,smoothstep(0.,.17,e));
- float sx=(a-.2)*2.6,sun=exp(-sx*sx-e*e*60.);if(R.x<.5)c+=vec3(.20,.13,.0)*sun*(1.-Q.w);
+ float sx=(a-.075)*2.6,sun=exp(-sx*sx-e*e*60.);if(R.x<.5)c+=vec3(.20,.13,.0)*sun*(1.-Q.w);
  float n=fbm(vec2(a*5.+tm*.02*(1.+Q.w*4.),e*28./(1.+e*2.))),cov=smoothstep(.72-R.y*.34,.95-R.y*.3,n)*R.y*smoothstep(.005,.06,e);
  vec3 cc=R.x>.5?vec3(.10,.15,.23):mix(vec3(.99,.98,.97),mix(vec3(.62,.66,.70),vec3(.20,.23,.28),smoothstep(.45,.85,fbm(vec2(a*9.,e*40.)))),Q.w);
  c=mix(c,cc,cov*.9);
- if(R.x>.5){vec2 m=vec2(a-.19,e-.085);float r=length(m);c+=vec3(.55,.66,.85)*(exp(-r*r*900.)*.35+(1.-smoothstep(.011,.0135,r)))*(1.-Q.w*.8);
+ if(R.x>.5){vec2 m=vec2(a-.075,e-.085);float r=length(m);c+=vec3(.55,.66,.85)*(exp(-r*r*900.)*.35+(1.-smoothstep(.011,.0135,r)))*(1.-Q.w*.8);
   vec2 g=vec2(a,e)*170.;c+=vec3(.8,.87,1.)*step(.985,hash(floor(g)))*(1.-smoothstep(.1,.3,length(fract(g)-.5)))*smoothstep(.02,.07,e)*(1.-cov)*(1.-Q.w);}
  return c;}
 void main(){
@@ -20847,7 +20849,7 @@ void main(){
  g+=(vec2(noise(q+vec2(.25,0.))-n0,noise(q+vec2(0.,.25))-n0)*near+vec2(noise(q*.31+vec2(5.25,5.))-m0,noise(q*.31+vec2(5.,5.25))-m0)*clamp(2.-fy*.35,0.,1.))*P.w*4.;
  vec3 N=normalize(vec3(-g.x,1.,-g.y)),V=-nd,Rf=reflect(nd,N);Rf.y=abs(Rf.y);
  float cv=max(dot(N,V),.03),F=.03+.97*pow(1.-cv,4.);
- vec3 L=normalize(vec3(.35,.55,.62));if(R.x>.5)L=normalize(vec3(.19,.12,1.));
+ vec3 L=normalize(vec3(.35,.55,.62));if(R.x>.5)L=normalize(vec3(.075,.12,1.));
  float crest=clamp(h/max(P.y,.1)*.7+.35,0.,1.);
  vec3 body=mix(vec3(.012,.135,.235),vec3(.035,.105,.135),Q.w)+mix(vec3(.01,.27,.30),vec3(.04,.17,.17),Q.w)*crest*crest*(.4+.6*cv);
  body*=.75+.45*max(dot(N,L),0.);if(R.x>.5)body*=.3;
@@ -20935,14 +20937,14 @@ function softSea(S){
       put(a,(y*w+x)*4,mix3(c,n?[26,38,59]:mix3([252,250,247],[96,105,118],g),cov),255)}}
   const cap=CAP[S.f],stk=STK[S.f];
   for(let x=0;x<w;x++){const ax=(x*k-S.vw/2)/FOC;let top=h;
-    for(let z=max(6,FOC*(S.camH-S.A*1.3)/(S.vh-S.hy+6));top>(S.hy-1)/k&&z<2500;z*=1.022){
+    for(let z=max(6,FOC*(S.camH-S.A*1.3)/(S.vh-S.hy+6));top>(S.hy-1)/k&&z<2500;z*=1.011){
       const px=ax*z,h0=height(S,px,z),sy=Math.ceil((S.hy+FOC*(S.camH-h0)/z)/k);if(sy>=top)continue;
       const e=max(.2,z*k/FOC),gx=(height(S,px+e,z)-h0)/e,gz=(height(S,px,z+e)-h0)/e,al=px*wx+z*wz,ac=-px*wz+z*wx;
       const rip=RIP[S.f]*2.2,nx=-gx-(noise(al*1.5,ac)-.5)*rip,nz=-gz-(noise(al,ac*1.3+7)-.5)*rip,nl=hypot(nx,1,nz),vl=hypot(ax,(S.camH-h0)/z,1);
       const cv=max(.03,(-nx*ax+(S.camH-h0)/z-nz)/(nl*vl)),Fr=min(.82,.03+.97*pow(1-cv,4)),crest=min(1,max(0,h0/max(S.A,.1)*.7+.35));
       const lit=max(0,(nx*.38+.6+nz*.68)/nl);
       const deep=mix3([3,34,60],[9,27,34],g),sub=mix3([3,69,77],[10,43,43],g),body=deep.map((v,i)=>(v+sub[i]*crest*crest)*(.75+.45*lit)*(n?.3:1));
-      let c=mix3(body,skyAt(max(0,-2*nz/nl*cv+.03)),Fr);
+      const sk=skyAt(max(.01,-2*nz/nl*cv+.05));let c=mix3(body,n?sk:[sk[0]*.82,sk[1]*.86,sk[2]*.9],Fr*.92);
       let foam=0;
       if(cap)for(let i=0;i<3;i++){const W=S.W[i],kk=hypot(W[0],W[1]),th=W[0]*px+W[1]*z+W[3]+1.3*sin((px*W[1]-z*W[0])*.37+WP[i]*3.1),m=th-PI/2+PI,id=Math.floor(m/(2*PI)),dd=m-id*2*PI-PI,len=2*PI/kk,acr=(px*W[1]-z*W[0])/kk;
         const v=noise(acr/(len*.32)+id*3.7,id*17.31+i*5)+(noise(acr/(len*.08),id*7)-.5)*.22,on=step3(1.02-cap*(i?.52:.66),1.16-cap*(i?.46:.6),v),rg=(noise(al*.9*(14/len+.25),ac*1.9*(14/len+.25))-.5)*.9;
@@ -21342,7 +21344,7 @@ PB.dis=[
  p:[['Pour être repéré d’un aéronef : une toile orange avec un carré et un cercle noirs, ou un autre symbole approprié.','Om vanuit de lucht gezien te worden: oranje doek met zwart vierkant en cirkel, of een ander passend symbool.','To be identified from the air: orange canvas with a black square and circle, or another appropriate symbol.','Zur Erkennung aus der Luft: oranges Tuch mit schwarzem Quadrat und Kreis oder ein anderes passendes Symbol.','Para ser identificado desde el aire: lona naranja con un cuadrado y un círculo negros, u otro símbolo adecuado.']],
  src:pbA4('§ 3')},
 {id:'dis:colorant',t:['Colorant dans l’eau','Kleurstof in het water','Dye marker','Wasserfärbemittel','Colorante en el agua'],
- svg:()=>pbScene(pbScB(170,122,.8,48),`<path fill="#9be04a" class="pb-dye" d="M20 132q30 -36 92 -26q52 -22 112 0q76 2 72 28q-40 30 -108 18q-60 18 -108 0q-52 6 -60 -20Z"/>`),
+ svg:()=>pbScene(pbScB(170,108,.8,48),`<path transform="translate(0 18)" fill="#9be04a" fill-opacity=".62" class="pb-dye" d="M20 132q30 -36 92 -26q52 -22 112 0q76 2 72 28q-40 30 -108 18q-60 18 -108 0q-52 6 -60 -20Z"/>`),
  p:[['Un produit qui colore la mer autour de toi, pour être repéré du ciel. L’annexe ne fixe pas la couleur.','Een middel dat de zee om je heen kleurt, om vanuit de lucht gezien te worden. De bijlage schrijft geen kleur voor.','A dye that colours the sea around you, to be spotted from the air. The annex does not set a colour.','Ein Mittel, das das Wasser um dich färbt, zur Ortung aus der Luft. Die Anlage schreibt keine Farbe vor.','Un producto que tiñe el mar a tu alrededor para ser visto desde el aire. El anexo no fija el color.']],
  src:pbA4('§ 3')}
 ];
