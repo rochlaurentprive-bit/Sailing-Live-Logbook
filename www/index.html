@@ -32906,7 +32906,7 @@ window.ESCALES=ESCALES;
 #ncPan{position:absolute;left:0;right:0;bottom:0;z-index:7;margin:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:64%;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.35);pointer-events:auto}
 #ncPan.fold .ncmb{display:none}
 .ncmh{display:flex;gap:8px;align-items:center}.ncmh b{flex:1;font-size:16px;min-width:0}.ncmh .b{flex:none;width:44px;min-height:44px;margin:0;padding:0}
-.ncmn{font-size:12.5px;margin:6px 0}.ncmt{display:flex;gap:6px;margin:6px 0}.ncmt .hc{flex:1;min-height:44px}
+.ncmn{font-size:12.5px;margin:6px 0}.ncmt{display:flex;gap:6px;margin:6px 0}.ncmt .hc{flex:1;min-height:44px}.ncmt .hc[aria-selected=true]{font-weight:700;box-shadow:inset 0 -3px 0 var(--acc);border-color:var(--acc)}
 .ncml{margin:6px 0;padding:0;list-style:none;counter-reset:l}.ncml li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
 .ncml li::before{counter-increment:l;content:counter(l);flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--tx);text-align:center;font:700 12px/18px system-ui;box-sizing:border-box}
 .ncml li span{flex:1;min-width:0;overflow-wrap:anywhere}.ncml .b{flex:none;width:44px;min-height:44px;margin:0;padding:0}
@@ -33007,7 +33007,7 @@ function rose(x,y,R=46){
   return`<g class="nc-rose"><circle class="nc-ms2" cx="${x}" cy="${y}" r="${R}"/><circle class="nc-ms2" cx="${x}" cy="${y}" r="${Ri}"/><path class="nc-ms" d="${t1}"/><path class="nc-ms2" d="${t2}"/><path class="nc-ms2" d="${m1}"/>${tx}`
    +`<path class="nc-m" d="M${x} ${y-R-1}l-2.6 6.5h5.2Z"/><path class="nc-ms2" d="M${x} ${y-R+5.5}V${y+R-5.5}M${x-R+5.5} ${y}H${x+R-5.5}"/>`
    +`<path class="nc-ms" d="M${r1(x-ms*(Ri-6))} ${r1(y-mc*(Ri-6))}L${r1(x+ms*(Ri+9))} ${r1(y+mc*(Ri+9))}l${r1(-ms*6-mc*2.4)} ${r1(-mc*6+ms*2.4)}"/>`
-   +`<text class="nc-mt" x="${x+1}" y="${y-7}">3°10′W 2026</text><text class="nc-mt" x="${x+1}" y="${y+12}">(8′E)</text></g>`}
+   +`<text class="nc-mt" style="text-anchor:end" x="${x-4}" y="${y-7}">3°10′W</text><text class="nc-mt" style="text-anchor:start" x="${x+4}" y="${y-7}">2026</text><text class="nc-mt" style="text-anchor:start" x="${x+4}" y="${y+12}">(8′E)</text></g>`}
 /* la carte entière, dessinée une fois (par langue) et réutilisée par toutes les fiches */
 const TXC={title:['CARTE FICTIVE','FICTIEVE KAART','FICTIONAL CHART','FIKTIVE KARTE','CARTA FICTICIA'],bay:['Baie des Courlis','Wulpenbaai','Curlew Bay','Brachvogelbucht','Bahía de los Zarapitos'],
  scale:['Échelle 1 : 50 000','Schaal 1 : 50 000','Scale 1 : 50 000','Maßstab 1 : 50 000','Escala 1 : 50 000'],snd:['Sondes en mètres','Diepten in meters','Depths in metres','Tiefen in Metern','Sondas en metros'],
