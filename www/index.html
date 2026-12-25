@@ -492,6 +492,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .mobStage{display:block;width:100%}.mobStage>.pbsc{display:block;position:relative;width:100%;border-radius:10px;overflow:hidden}
 .mobStage>.pbsc>canvas{display:block;width:100%;height:100%}.mobStage>.pbsc>svg{position:absolute;inset:0;width:100%;height:100%;margin:0;max-height:none}
 .pbt .mobStage{pointer-events:none}.pbdraw .mobStage>.pbsc{margin:6px 0}
+.pbsc .mobOmbre .c{fill:rgba(232,244,255,.34);stroke:#fff;stroke-width:1.1;stroke-opacity:.85}.pbsc .mobOmbre .v{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round}.pbsc .mobOmbre .g{stroke-width:1.3;stroke-opacity:.9}
+[data-theme=red] .pbsc .mobOmbre .c{fill:rgba(255,110,90,.3);stroke:#ff8a75}[data-theme=red] .pbsc .mobOmbre .v{fill:none;stroke:#ff8a75}
 .pbsc .mobN circle{fill:#fff;stroke:#0b2236;stroke-width:1.5}.pbsc .mobN text{font:800 11px system-ui;fill:#0b2236;text-anchor:middle}.pbsc .mobN.on circle{fill:#ffd23f}
 .pbsc .mobCible{fill:none;stroke:#ffd23f;stroke-width:2}.pbsc .mobVent path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .pbsc .mobTx{font:700 12px system-ui;fill:#fff;stroke:#0b2236;stroke-width:3;paint-order:stroke}
@@ -22868,6 +22870,8 @@ const MOBA={
 /* chemin : courbe lisse (Catmull-Rom) échantillonnée, avec la longueur parcourue */
 function mobPath(A){
  if(A.pt)return A.pt;
+ /* à la fin, la personne est le long du bord, à hauteur du milieu (côté bâbord du bateau), loin de l'arrière et de l'hélice */
+ const fin=A.st[A.st.length-1],h=fin.hd*Math.PI/180;fin.p[fin.p.length-1]=[A.man[1][0]+2.4*Math.cos(h),A.man[1][1]-2.4*Math.sin(h)];
  const P=[A.b],ix=[0];A.st.forEach(s=>{P.push(...s.p);ix.push(P.length-1)});
  const at=i=>P[Math.max(0,Math.min(P.length-1,i))],seg=[];
  for(let i=0;i<P.length-1;i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2),l=[b];
@@ -22903,15 +22907,39 @@ function mobTow(key,p){
  return out}
 /* ---- la scène : la mer et le voilier de la scène marine, pilotés image par image ---- */
 /* les fiches sans animation : bateaux [x, y, cap, voilure], personne [x, y], caméra */
+const mobEq=(pos,o={})=>Object.assign({type:'equipier',bateau:0,pos,couleur:[212,48,40]},o);
+const mobMat=(x,y,feu)=>[{type:'personne',x,y},{type:'bouee',x:x+1.3,y:y-.3},{type:'perche',x:x-1.6,y:y+.7}];
+/* cap d'un équipier, relatif au bateau, vers un point du monde */
+const mobVers=(b,q)=>(Math.atan2(q[0]-b.x,q[1]-b.y)*180/Math.PI-b.cap+720)%360;
 const MOBV={
- first:{force:4,boats:[[0,0,95,1]],man:[-9,-3],cam:{type:'troisquarts',cible:[-3,0],distance:27,az:28,site:20}},
- near:{force:4,boats:[[-11,0,92,.3],[11,-9,92,.3]],man:[[-11,-4.5],[11,-4.5]],tags:['A','B'],cam:{type:'dessus',cible:[0,-4],champ:44}},
- hoist:{force:3,boats:[[0,0,90,0]],man:[-1,-3],cam:{type:'rapproche',cible:0,vue:'travers',cote:'tribord',distance:15}},
- cradle:{force:3,boats:[[0,0,90,0]],man:[0,-2.6],cam:{type:'rapproche',cible:0,vue:'travers',cote:'tribord',distance:11}},
- stern:{force:3,boats:[[0,0,90,0]],man:[-7,0],cam:{type:'rapproche',cible:0,vue:'arriere',az:60,distance:14}},
- alone:{force:5,boats:[[0,0,90,1]],cam:{type:'rapproche',cible:0,vue:'cockpit',distance:13}},
- fall:{force:5,boats:[[14,12,70,1]],man:[0,0],cam:{type:'troisquarts',cible:[1,1],distance:19,az:35,site:13,hauteur:1}},
- ships:{force:3,boats:[],man:[[-22,-8],[0,-8],[22,-8]],cam:{type:'dessus',cible:[0,2],champ:68}}};
+ first:{force:4,boats:[[0,0,95,1]],tags:[],cam:{type:'troisquarts',cible:[-5,-.6],distance:25,az:58,site:24,hauteur:1.6},
+  objets:[{type:'personne',x:-10.5,y:-1.6},{type:'perche',x:-12,y:-.6},{type:'bouee',x:-8.2,y:-1.6,h:1.1},
+   mobEq([-4.3,.8,1.1],{bras:'montre',cap:178}),mobEq([-3.6,-.9,1.1],{bras:'leve',cap:185,couleur:[40,110,190]}),mobEq([-2.4,0,.8],{pose:'assis',bras:'barre',couleur:[60,130,90]})],
+  nums:[[{bateau:0,pos:[-3.6,-.9,3.6]},1],[[-8.2,-1.6,1.9],2],[{bateau:0,pos:[-4.3,.8,3.6]},3],[{bateau:0,pos:[-1.8,0,2.8]},4],[[-12,-.6,3.6],2]]},
+ near:{force:4,boats:[[-9,0,92,.3],[9,-9,92,.3]],tags:['A','B'],cam:{type:'dessus',cible:[0,-4],champ:33,site:62},
+  objets:[{type:'personne',x:-9,y:-4.6},{type:'personne',x:9,y:-4.4},mobEq([-.5,1.2,1.2],{bras:'tire',cap:90}),mobEq([-.5,-1.2,1.2],{bateau:1,bras:'tire',cap:270}),
+   {type:'ligne',a:{bateau:0,pos:[-.2,1.6,1.9]},b:[-9,-4.4,.4],mou:.5,largeur:.18},{type:'ligne',a:{bateau:1,pos:[-.2,-1.6,1.9]},b:[9,-4.6,.4],mou:.5,largeur:.18},
+   {type:'zone',bateau:0,pos:[-5.2,0,0],rayon:2.2},{type:'zone',bateau:1,pos:[-5.2,0,0],rayon:2.2}]},
+ hoist:{force:3,boats:[[0,0,90,0]],man:[0,-2.7],cam:{type:'rapproche',cible:0,vue:'travers',cote:'tribord',distance:17,site:14,hauteur:3},
+  objets:[{type:'personne',x:0,y:-2.7,bras:0},{type:'elingue',x:0,y:-2.7,h:.35},{type:'ligne',a:{bateau:0,pos:[.9,.1,9]},b:[0,-2.7,.5],largeur:.09},
+   {type:'ligne',a:{bateau:0,pos:[.9,.1,9]},b:{bateau:0,pos:[-2.6,.9,1.6]},largeur:.07},mobEq([-3,.8,1.1],{bras:'tire',cap:0}),mobEq([.6,1.1,1.2],{pose:'accroupi',bras:'montre',cap:90,couleur:[40,110,190]})],
+  nums:[[[.9,-2.9,.3],1],[{bateau:0,pos:[.6,1.8,5]},2],[{bateau:0,pos:[-3.4,.9,3]},3]]},
+ cradle:{force:2,boats:[[0,0,90,0]],cam:{type:'rapproche',cible:0,vue:'travers',cote:'tribord',distance:14,site:40,hauteur:1},
+  objets:[{type:'berceau',bateau:0,pos:[0,1.55,0],cote:1},{type:'personne',x:0,y:-2.8,h:.25,bras:0,lampe:0},{type:'ligne',a:{bateau:0,pos:[.9,.1,9]},b:{bateau:0,pos:[0,3,.2]},largeur:.12},
+   mobEq([-2.8,.7,1.1],{bras:'tire'}),mobEq([1.8,1,1.2],{pose:'accroupi',bras:'tire',cap:90,couleur:[40,110,190]})],
+  nums:[[{bateau:0,pos:[-1.6,2,1]},1],[{bateau:0,pos:[.2,3.4,0]},2],[{bateau:0,pos:[-2.8,.7,3.2]},3]]},
+ stern:{force:3,boats:[[0,0,90,0]],cam:{type:'rapproche',cible:0,vue:'arriere',az:52,distance:19,site:22},
+  objets:[{type:'echelle',bateau:0,pos:[-5.1,0,1.1]},{type:'personne',x:-6.4,y:0,bras:0},{type:'radeau',x:-11,y:2.5},{type:'annexe',x:-5,y:6,cap:70},mobEq([-4.3,.8,1.1],{pose:'accroupi',bras:'tire',cap:180})],
+  nums:[[[-6,0,2.2],1],[{bateau:0,pos:[-5.6,-1.4,1]},2],[[-11,2.5,2.2],3]]},
+ alone:{force:5,boats:[[0,0,90,.5]],cam:{type:'rapproche',cible:0,vue:'cockpit',distance:15,site:44},
+  objets:[{type:'ligne',a:{bateau:0,pos:[-4,1.4,1.3]},b:{bateau:0,pos:[4,1.1,1.35]},couleur:[255,190,30],largeur:.16},{type:'ligne',a:{bateau:0,pos:[-4,-1.4,1.3]},b:{bateau:0,pos:[4,-1.1,1.35]},couleur:[255,190,30],largeur:.16},
+   mobEq([-3,0,.8],{pose:'assis',bras:'barre',couleur:[60,130,90]}),mobEq([.4,1.05,1.2],{pose:'accroupi',bras:'tire'}),{type:'ligne',a:{bateau:0,pos:[.4,1.05,2]},b:{bateau:0,pos:[-.6,1.3,1.3]},mou:.25,couleur:[235,240,245],largeur:.08}],
+  nums:[[{bateau:0,pos:[3.2,1.4,1.6]},1],[{bateau:0,pos:[-.8,2,1.4]},2],[{bateau:0,pos:[.4,1,3.2]},3],[{bateau:0,pos:[-3,-.4,3]},4]]},
+ fall:{force:5,boats:[[13,11,65,1]],man:[0,0],cam:{type:'troisquarts',cible:[0,0],distance:11,az:40,site:17,hauteur:.7},
+  objets:[{type:'personne',x:0,y:0,bras:1},{type:'feu',x:.3,y:0,h:.7,periode:1.2,rayon:.5}],
+  nums:[[[0,0,1.9],1],[[-1.1,.2,.4],2],[[.9,-.5,.1],3]]},
+ ships:{force:3,boats:[],tags:['Williamson','Anderson','Scharnow'],man:[[-22,-8],[0,-8],[22,-8]],cam:{type:'dessus',cible:[0,2],champ:68,site:80},
+  objets:[{type:'personne',x:-22,y:-8},{type:'personne',x:0,y:-8},{type:'personne',x:22,y:-8}]}};
 /* trois giratoires de navires à moteur : [angle, rayon] ou longueur droite (mètres) */
 const mobShip=(x,y,c)=>{const pts=[[x,y]];let h=0;const go=d=>{x+=Math.sin(h*Math.PI/180)*d;y+=Math.cos(h*Math.PI/180)*d;pts.push([x,y])};
  c.forEach(q=>{if(typeof q==='number')return go(q);const n=Math.ceil(Math.abs(q[0])/8),d=q[0]/n;for(let i=0;i<n;i++){h+=d/2;go(Math.abs(d)*Math.PI/180*q[1]);h+=d/2}});return pts};
@@ -22920,31 +22948,72 @@ function mobFrame(A){
  if(!A.cadre){const pts=mobPath(A).flatMap(o=>o.pts).concat(A.man),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   A.cadre={cible:[(x0+x1)/2,(y0+y1)/2],champ:Math.max(34,(x1-x0)+14,(y1-y0)*1.3+14)}}
  return A.cadre}
+/* la trace : sillage d'écume, large près du bateau, qui s'efface vers l'arrière ; la route à venir en fin pointillé clair.
+   Posée sur la houle. o.x, o.y : un point très loin devant la caméra, pour être dessinée sous les bateaux. */
+PBSC.objet('mobsillage',(o,x)=>{
+ const d=[];let L=0;o.points.forEach((q,i)=>{if(!i)return;const a=o.points[i-1],l=Math.hypot(q[0]-a[0],q[1]-a[1]),m=Math.ceil(l/.8);
+  for(let j=i>1?1:0;j<=m;j++){const u=j/(m||1);d.push([a[0]+(q[0]-a[0])*u,a[1]+(q[1]-a[1])*u,L+l*u])}L+=l});
+ if(d.length<2)return;
+ const fait=o.fait??L,W=(u,v,h=.06)=>[u,x.houle(u,v)+h,v],passe=d.filter(q=>q[2]<=fait);
+ const bords=passe.map((a,i)=>{const b=passe[Math.min(i+1,passe.length-1)],z=passe[Math.max(i-1,0)],dx=b[0]-z[0],dy=b[1]-z[1],l=Math.hypot(dx,dy)||1,age=Math.min(1,(fait-a[2])/(o.duree||60)),
+   demi=(.35+1.35*Math.pow(1-age,1.6))*(1+.16*Math.sin(a[2]*2.3-x.t*3));
+  return{age,a:a[2],w:[1,-1].map(s=>W(a[0]-dy/l*demi*s,a[1]+dx/l*demi*s))}});
+ const n=bords.length;
+ if(n>1)x.dessin(bords.flatMap(b=>b.w),(c,p)=>{c.save();const rvb=x.nuit?'170,198,232':'236,249,255';
+  /* par tronçons d'un seul tenant : pas de joints visibles entre les petits segments */
+  for(let i=0;i<n-1;i+=7){const j=Math.min(n-1,i+7),age=bords[j].age,al=Math.max(.16,.95*Math.pow(1-age,1.2));
+   for(const[k,f]of[[1,.5],[.45,.9]]){const at=(m,s)=>{const u=p[2*m+s],v=p[2*m+1-s];return[(u[0]+v[0])/2+(u[0]-v[0])/2*k,(u[1]+v[1])/2+(u[1]-v[1])/2*k]};
+    c.fillStyle='rgba('+rvb+','+(al*f).toFixed(3)+')';c.beginPath();for(let m=i;m<=j;m++){const v=at(m,0);m>i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1])}for(let m=j;m>=i;m--){const v=at(m,1);c.lineTo(v[0],v[1])}c.closePath();c.fill()}}
+  c.restore()});
+ let proche=fait+1.4;const pts=[];d.forEach(q=>{if(q[2]>=proche){pts.push(W(q[0],q[1],.12));proche=q[2]+1.5}});
+ if(pts.length)x.dessin(pts,(c,p)=>{c.save();c.fillStyle=x.nuit?'rgba(200,222,250,.85)':'rgba(255,255,255,.82)';p.forEach(v=>{c.beginPath();c.arc(v[0],v[1],Math.max(1,.17*v[2]),0,2*Math.PI);c.fill()});c.restore()})});
+const mobTrace=(points,fait,az,duree)=>({type:'mobsillage',points,fait,duree,x:Math.sin(az*Math.PI/180)*4000,y:Math.cos(az*Math.PI/180)*4000});
+/* la caméra « près du bord » : le bateau et la personne ensemble dans l'image, vus depuis au-delà d'elle ; en fin de manœuvre, gros plan */
+function mobCamBord(a,fin){
+ const man=a.man,dx=a.x-man[0],dy=a.y-man[1],s=Math.hypot(dx,dy),w=Math.max(0,Math.min(1,(s-4)/9)),m=.5*(1-fin),
+  base=Math.atan2(dx,dy)*180/Math.PI,az=mobTurn(28,(base+50*Math.sin((a.hd-base)*Math.PI/180)+360)%360,w);
+ return{type:'troisquarts',cible:[a.x+(man[0]-a.x)*m,a.y+(man[1]-a.y)*m],
+  distance:Math.max(32,s*.95+23)*(1-fin)+27*fin,site:28+4*fin,az:mobTurn(az,a.hd+68,fin),hauteur:2.5}}
 /* l'état de la scène : ce que le moteur dessine, et les repères à poser par-dessus */
 function mobEtat(key,p,vue,temps){
  const A=MOBA[key];
- if(!A){const V=MOBV[key],men=!V.man?[]:typeof V.man[0]==='number'?[V.man]:V.man;
-  return{etat:{force:V.force,vent:0,temps,camera:V.cam,bateaux:V.boats.map(b=>Object.assign({x:b[0],y:b[1],cap:b[2]},b[3]===0?{gv:'affalee',genois:'roule'}:b[3]<1?{gv:'fasseye',genois:'roule'}:{gv:'reglee',genois:'regle'})),
-    route:key==='ships'?mobShips().map(points=>({points,couleur:'#ffffff',largeur:.6})):[]},men,tags:V.tags||(key==='ships'?['Williamson','Anderson','Scharnow']:[]),nums:[]}}
+ if(!A){const V=MOBV[key];
+  return{etat:{force:V.force,vent:0,temps,camera:V.cam,bateaux:V.boats.map(b=>Object.assign({x:b[0],y:b[1],cap:b[2],panneau:false},b[3]===0?{gv:'affalee',genois:'roule'}:b[3]<1?{gv:'fasseye',genois:'roule'}:{gv:'reglee',genois:'regle'})),objets:(V.objets||[]).concat(key==='ships'?mobShips().map(points=>mobTrace(points,undefined,0,120)):[])},men:V.man?(typeof V.man[0]==='number'?[V.man]:V.man):[],tags:V.tags||[],nums:[],reperes:V.nums||[],anneau:key==='ships'}}
  const a=mobAt(key,p),S=mobPath(A),all=[A.b].concat(S.flatMap(o=>o.pts)),F=mobFrame(A),
   sail=s=>Object.assign({toile:1,gv:{a:'reglee',x:'axe',c:'fasseye',b:'affalee'}[s.m],genois:{a:'regle',k:'contre',f:'fasseye',r:'roule'}[s.j]},s.s?{spi:{u:'porte',f:'fasseye',n:'affale'}[s.s]}:{});
  const total=S.reduce((t,o)=>t+o.L,0),done=S.slice(0,a.i).reduce((t,o)=>t+o.L,0)+(p>0?a.f*S[a.i].L:0);
  const barre=p>0&&a.moving?Math.max(-1,Math.min(1,(((mobAt(key,Math.min(S.length,p+.04)).hd-a.hd+540)%360)-180)/8)):0;
- const bateaux=[Object.assign({id:'moi',x:a.x,y:a.y,cap:a.hd,barre},sail(a.s))],nums=[];
+ const bateaux=[Object.assign({id:'moi',x:a.x,y:a.y,cap:a.hd,barre,panneau:false},sail(a.s))],nums=[],ombres=[];
  S.forEach((o,k)=>{const q=o.pts[o.pts.length-1];nums.push([q[0],q[1],k+1]);
-  if(vue==='dessus'&&k!==a.i)bateaux.push(Object.assign({x:q[0],y:q[1],cap:o.h1,alpha:.3},sail(A.st[k])))});
- const tow=mobTow(key,p);
- return{etat:{force:4,vent:0,temps,camera:vue==='dessus'?{type:'dessus',cible:F.cible,champ:F.champ,site:72}:{type:'troisquarts',cible:0,distance:44,site:22,az:28},bateaux,
-   route:[{points:all,couleur:'#ffffff',tirets:1,largeur:.25,opacite:.55},{points:all,jusqu:done/total,longueur:total*.8,largeur:.9}]
-    .concat(tow.length>1?[{points:tow,couleur:'#ffd23f',largeur:.3}]:[])},men:[a.man],tags:[],nums,k:Math.ceil(p-1e-6)}}
+  if(vue==='dessus'&&k!==a.i&&Math.hypot(q[0]-a.x,q[1]-a.y)>6)ombres.push({x:q[0],y:q[1],cap:o.h1,s:A.st[k]})});
+ const tow=mobTow(key,p),fin=a.i===A.st.length-1&&p>0?Math.min(1,a.f*1.3):0;
+ const boat=bateaux[0],man=a.man,moteur=a.s.e!=null&&a.i===A.st.length-1,
+  objets=mobMat(man[0],man[1]).concat([mobEq([-3,-.35,.8],{pose:'assis',bras:'barre',couleur:[60,130,90]}),mobEq([-3.9,.9,1.1],{bras:'montre',cap:mobVers(boat,man)})],
+   moteur?[{type:'zone',bateau:0,pos:[-5.2,0,0],rayon:1.8}]:[],A.tow&&tow.length>1?[{type:'elingue',x:tow[0][0],y:tow[0][1]},{type:'ligne',points:[[a.x-Math.sin(a.hd*Math.PI/180)*5,a.y-Math.cos(a.hd*Math.PI/180)*5]].concat(tow.slice().reverse()),couleur:[246,200,40],largeur:.12}]:[]);
+ const camera=vue==='dessus'?{type:'dessus',cible:F.cible,champ:F.champ,site:72}:mobCamBord(a,fin);
+ objets.push(mobTrace(all,p>0?done:0,camera.az||0));
+ return{etat:{force:4,vent:0,temps,camera,bateaux,objets},men:[a.man],tags:[],nums,ombres,reperes:[],
+  anneau:vue==='dessus'||Math.hypot(a.x-a.man[0],a.y-a.man[1])>8,k:Math.ceil(p-1e-6)}}
+/* les positions des autres étapes : silhouette claire et translucide (coque, grand-voile, génois du bon bord), numéro collé dessus */
+function mobOmbre(P,o){
+ const h=o.cap*Math.PI/180,W=(av,tb)=>{const q=P([o.x+Math.sin(h)*av+Math.cos(h)*tb,o.y+Math.cos(h)*av-Math.sin(h)*tb,.6]);return q[0].toFixed(1)+' '+q[1].toFixed(1)},
+  rel=((360-o.cap)%360+540)%360-180,cote=rel>0?-1:1,au=Math.abs(rel),m=o.s.m,j=o.s.j,
+  bome=(m==='x'?3:m==='c'?Math.min(80,180-au):Math.max(4,Math.min(80,(au-28)*.56)))*Math.PI/180,gb=j==='k'?-cote:cote;
+ return`<g class="mobOmbre"><path class="c" d="M${W(5.1,0)}C${W(3,1.3)} ${W(0,1.8)} ${W(-5.1,1.45)}L${W(-5.1,-1.45)}C${W(0,-1.8)} ${W(3,-1.3)} ${W(5.1,0)}Z"/>${
+  m==='b'?'':`<path class="v" d="M${W(.9,0)}L${W(.9-4.2*Math.cos(bome),cote*4.2*Math.sin(bome))}"/>`}${
+  j==='r'?'':`<path class="v g" d="M${W(5,0)}Q${W(2.4,gb*2.4)} ${W(-.2,gb*(j==='k'?1.6:2.1))}"/>`}</g>`}
 /* le calque net : vent, numéros d'étape, repère de la personne (les objets en volume sont dessinés par la scène) */
 function mobCalque(sc,o,key){
  const P=q=>sc.project(q),c=o.etat.camera,cible=Array.isArray(c.cible)?c.cible:[o.etat.bateaux[c.cible||0].x,o.etat.bateaux[c.cible||0].y];
  const f=v=>v.toFixed(1),a=P([cible[0],cible[1],0]),b=P([cible[0],cible[1]-6,0]),an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,W=key==='hoist'||key==='cradle'||key==='alone'?'':
   `<g class="mobVent" transform="translate(28 32) rotate(${f(an)})"><path d="M-16 0H12M4 -7L14 0L4 7"/></g><text class="mobTx" x="50" y="20">${esc(X(MOBT.wind))}</text>`;
- let s=W;
- o.nums.forEach(([x,y,n])=>{if(c.type!=='dessus'&&n!==o.k+1)return;const q=P([x,y,.2]),cur=n===o.k,dx=cur?-19:0,dy=cur?-19:-12;s+=`<g class="mobN${cur?' on':''}"><circle cx="${q[0]+dx}" cy="${q[1]+dy}" r="8.5"/><text x="${q[0]+dx}" y="${q[1]+dy+3.7}">${n}</text></g>`});
- o.men.forEach((m,i)=>{const q=P([m[0],m[1],.3]);s+=`<circle class="mobCible" cx="${q[0]}" cy="${q[1]}" r="7"/>`;if(o.tags[i])s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+22)}" text-anchor="middle">${o.tags[i]}</text>`});
+ let s=W+(o.ombres||[]).map(b=>mobOmbre(P,b)).join('');
+ const pris=[];o.nums.forEach(([x,y,n])=>{if(c.type!=='dessus'&&n!==o.k+1)return;const q=P([x,y,.2]),cur=n===o.k;let dx=cur?-19:0,dy=cur?-19:0;
+  /* deux numéros ne se recouvrent pas */
+  for(let i=0;i<4&&pris.some(u=>Math.hypot(u[0]-q[0]-dx,u[1]-q[1]-dy)<17);i++){dx+=i%2?0:18;dy+=i%2?-18:0}pris.push([q[0]+dx,q[1]+dy]);s+=`<g class="mobN${cur?' on':''}"><circle cx="${q[0]+dx}" cy="${q[1]+dy}" r="8.5"/><text x="${q[0]+dx}" y="${q[1]+dy+3.7}">${n}</text></g>`});
+ o.men.forEach((m,i)=>{const q=P([m[0],m[1],.3]);if(o.anneau)s+=`<circle class="mobCible" cx="${q[0]}" cy="${q[1]}" r="10"/>`;if(o.tags[i])s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+22)}" text-anchor="middle">${o.tags[i]}</text>`});
+ o.tags.forEach((t,i)=>{if(o.men.length)return;const m=o.etat.bateaux[i],q=P([m.x,m.y,0]);s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+30)}" text-anchor="middle">${t}</text>`});
+ o.reperes.forEach(([w,n])=>{const q=P(w);s+=`<g class="mobN"><circle cx="${q[0]}" cy="${q[1]}" r="9"/><text x="${q[0]}" y="${q[1]+3.7}">${n}</text></g>`});
  sc.calque.innerHTML=s}
 /* le cadre d'une scène dans une fiche ou une tuile ; monté quand il devient visible */
 const MOBH=236;
