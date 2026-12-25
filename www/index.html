@@ -21462,8 +21462,11 @@ const pbgChart=(body,h=200)=>pbgDraw(h,g=>pbgSeaTop(g,h,20,null,120)+body(g));
 function pbgWeather(h,body,o={}){return pbgDraw(h,g=>{
  const hz=o.hz??h-44,night=o.night;let b=pbgSky(g,hz+4,night);
  if(!night&&!o.grey)b+=`<ellipse cx="256" cy="${hz}" rx="110" ry="${hz*.4}" fill="${g.rad([[0,'sunc',.6],[1,'sunc',0]])}"/>`;
- b+=`<path class="pbg-far" d="M0 ${hz}Q22 ${hz-11} 46 ${hz-7}T96 ${hz}ZM236 ${hz}Q264 ${hz-15} 288 ${hz-9}T320 ${hz-13}V${hz}Z"/>`+pbgSeaSide(g,hz,h,night,0,320,{glx:night?262:256});
+ /* calque « mer » à part (horizon lointain et eau) : on peut le retirer ou le remplacer sans toucher au ciel ni aux nuages */
+ b+=`<g class="pbg-mer" data-calque="mer"><path class="pbg-far" d="M0 ${hz}Q22 ${hz-11} 46 ${hz-7}T96 ${hz}ZM236 ${hz}Q264 ${hz-15} 288 ${hz-9}T320 ${hz-13}V${hz}Z"/>`+pbgSeaSide(g,hz,h,night,0,320,{glx:night?262:256})+`</g>`;
  return b+body(g,hz)})}
+/* le voilier, lui aussi dans son calque */
+const pbgVoilier=b=>`<g class="pbg-voilier" data-calque="voilier">${b}</g>`;
 /* ---- règles de barre ---- */
 function pbgRule18(){
  const T=[['Non maître de sa manœuvre','Manoeuvreeronbekwaam','Not under command','Manövrierunfähig','Sin gobierno'],['Manœuvre restreinte','Beperkt manoeuvreerbaar','Restricted manoeuvrability','Manövrierbehindert','Maniobra restringida'],['En pêche','Vissend','Fishing','Fischend','Pescando'],['Voilier','Zeilschip','Sailing vessel','Segelfahrzeug','Velero'],['Moteur','Motorschip','Power-driven','Maschinenfahrzeug','Motor']];
@@ -21623,10 +21626,10 @@ function pbgFront(warm){return pbgWeather(232,(g,hz)=>{
  b+=`<path class="${warm?'pb-warm':'pb-cold'}" d="${slope}"/>`+pbgArrow(g,warm?24:316,142,warm?82:258,142,10,'u',{lift:0});
  return b+pbTag(warm?84:246,194,warm?['Air chaud qui arrive','Warme lucht komt','Warm air arriving','Warmluft kommt','Llega aire cálido']:['Air froid qui arrive','Koude lucht komt','Cold air arriving','Kaltluft kommt','Llega aire frío'])
   +pbTag(160,220,warm?['Baromètre ↓ puis stable','Barometer ↓ dan stabiel','Barometer ↓ then steady','Barometer ↓ dann stabil','Barómetro ↓ y luego estable']:['Baromètre ↓ puis saut ↑','Barometer ↓ dan sprong ↑','Barometer ↓ then jumps ↑','Barometer ↓ dann Sprung ↑','Barómetro ↓ y salto ↑'])},{hz:188})}
-function pbgCirrus(){return pbgWeather(180,g=>pbgCl(g,'ci',90,40,1.4)+pbgCl(g,'ci',220,60,1.2)+pbBoatS(150,156))}
-function pbgHalo(){return pbgWeather(180,g=>`<circle cx="160" cy="62" r="52" fill="${g.rad([[0,'sunc',.1],[.66,'sunc',.05],[.76,'sunc',.9],[.86,'sun',.3],[1,'sun',0]])}"/><circle cx="160" cy="62" r="40" class="pbg-halo"/>`+pbgSun(g,160,62)+pbgCl(g,'cs',80,54,1.3)+pbgCl(g,'cs',240,70,1.3)+pbBoatS(250,156),{grey:1})}
-function pbgAlto(){return pbgWeather(180,g=>pbgCl(g,'ac',80,52,1.3)+pbgCl(g,'ac',220,42,1.3)+pbgCl(g,'ac',170,86)+pbBoatS(90,156))}
-function pbgCunimb(){return pbgWeather(200,(g,hz)=>`<rect width="320" height="${hz}" fill="${g.lin([[0,'dc2',.45],[1,'dc2',.08]])}"/>`+pbgRain(g,108,150,104,34,11)+pbgCl(g,'cb',150,128,1.5)+pbBoatS(280,176,.4),{grey:1})}
+function pbgCirrus(){return pbgWeather(180,g=>pbgCl(g,'ci',90,40,1.4)+pbgCl(g,'ci',220,60,1.2)+pbgVoilier(pbBoatS(150,156)))}
+function pbgHalo(){return pbgWeather(180,g=>`<circle cx="160" cy="62" r="52" fill="${g.rad([[0,'sunc',.1],[.66,'sunc',.05],[.76,'sunc',.9],[.86,'sun',.3],[1,'sun',0]])}"/><circle cx="160" cy="62" r="40" class="pbg-halo"/>`+pbgSun(g,160,62)+pbgCl(g,'cs',80,54,1.3)+pbgCl(g,'cs',240,70,1.3)+pbgVoilier(pbBoatS(250,156)),{grey:1})}
+function pbgAlto(){return pbgWeather(180,g=>pbgCl(g,'ac',80,52,1.3)+pbgCl(g,'ac',220,42,1.3)+pbgCl(g,'ac',170,86)+pbgVoilier(pbBoatS(90,156)))}
+function pbgCunimb(){return pbgWeather(200,(g,hz)=>`<rect width="320" height="${hz}" fill="${g.lin([[0,'dc2',.45],[1,'dc2',.08]])}"/>`+pbgRain(g,108,150,104,34,11)+pbgCl(g,'cb',150,128,1.5)+pbgVoilier(pbBoatS(280,176,.4)),{grey:1})}
 function pbgBaro(){return pbgDraw(190,g=>{
  const {lin,rad}=g,c=(r,f,x='')=>`<circle cx="160" cy="104" r="${r}" fill="${f}"${x}/>`;
  let b=`<rect width="320" height="190" fill="${lin([[0,'k1'],[1,'k2']])}"/><ellipse cx="166" cy="112" rx="82" ry="80" class="pbg-cast"/>`
@@ -21637,17 +21640,17 @@ function pbgBaro(){return pbgDraw(190,g=>{
  b+=`<path d="${nd}" transform="translate(3 4)" class="pbg-cast"/><path d="${nd}" class="pbg-needle"/>`+c(8,lin([[0,'br1'],[1,'br3']],0,0,1,1),' class="pbg-hl"')
   +`<path class="pbg-glint" d="M104 76A62 62 0 0 1 150 43"/>`+pbTx(160,142,'hPa / 3 h');
  return b+pbTag(52,30,['↓ vite : mauvais','↓ snel: slecht','↓ fast: bad','↓ rasch: schlecht','↓ rápido: malo'])})}
-function pbgAdvection(){return pbgWeather(180,g=>pbgMist(g,[[60,110,100,15],[230,128,110,14]])+pbBoatS(84,156,.45,{heel:.03,fill:.4})
+function pbgAdvection(){return pbgWeather(180,g=>pbgMist(g,[[60,110,100,15],[230,128,110,14]])+pbgVoilier(pbBoatS(84,156,.45,{heel:.03,fill:.4}))
  +pbgMist(g,[[110,142,120,13],[250,150,90,12],[40,158,80,10]])+pbgArrow(g,300,64,190,64,11,'u',{lift:0})
  +pbTag(84,36,['Air doux et humide','Zachte vochtige lucht','Mild, moist air','Milde, feuchte Luft','Aire templado y húmedo'])+pbTag(160,172,['Mer plus froide','Koudere zee','Colder sea','Kältere See','Mar más frío']),{grey:1})}
 function pbgRayon(){return pbgWeather(180,g=>{const {lin}=g;
  let b=pbgMoon(g,262,34)+`<path fill="${lin([[0,'veg2'],[1,'veg3']])}" d="M0 154V126Q14 118 30 116Q62 100 92 104Q122 112 144 148Q92 158 0 154Z"/><path fill="${lin([[0,'veg1',.55],[1,'veg1',0]])}" d="M14 121Q62 100 100 107Q68 108 50 120Q34 130 8 134Z"/><path class="pbg-surf2" d="M0 154Q92 158 144 148"/>`
   +[[34,122,.8],[46,119,1],[59,115,.75],[82,114,.9],[96,118,.7]].map(([x,y,s])=>pbgPine(x,y,s)).join('');
- return b+pbgMist(g,[[70,138,90,13],[150,150,100,12],[60,158,90,10]])+pbBoatS(262,156,.45,{heel:0,fill:0,still:1})+pbgMist(g,[[220,164,90,9]])+pbTag(96,86,['Terre refroidie, ciel clair','Afgekoeld land, heldere lucht','Cooled land, clear sky','Ausgekühltes Land, klar','Tierra fría, cielo despejado'])},{night:true})}
+ return b+pbgMist(g,[[70,138,90,13],[150,150,100,12],[60,158,90,10]])+pbgVoilier(pbBoatS(262,156,.45,{heel:0,fill:0,still:1}))+pbgMist(g,[[220,164,90,9]])+pbTag(96,86,['Terre refroidie, ciel clair','Afgekoeld land, heldere lucht','Cooled land, clear sky','Ausgekühltes Land, klar','Tierra fría, cielo despejado'])},{night:true})}
 function pbgGrain(){return pbgWeather(200,g=>{
  const bolt='M208 134l16 24h-12l10 22';
  return`<rect width="320" height="156" fill="${g.lin([[0,'dc3',.6],[.7,'dc2',.4],[1,'dc2',.1]])}"/>`+pbgRain(g,184,142,92,48,11)+pbgCl(g,'cb',224,124,1.3)
-  +`<path class="pbg-boltg" d="${bolt}"/><path class="pbg-bolt" d="${bolt}"/>`+pbgArrow(g,150,140,80,140,13,'w',{lift:0})+pbBoatS(48,176,.42,{heel:.3,sail:.55})},{grey:1})}
+  +`<path class="pbg-boltg" d="${bolt}"/><path class="pbg-bolt" d="${bolt}"/>`+pbgArrow(g,150,140,80,140,13,'w',{lift:0})+pbgVoilier(pbBoatS(48,176,.42,{heel:.3,sail:.55}))},{grey:1})}
 /* une colonne en volume : face, côté, dessus */
 function pbgBlock(g,x,y,w,h,c,crest){
  const {lin}=g;return`<ellipse cx="${pbgF(x+w*.7)}" cy="${pbgF(y+h+1)}" rx="${pbgF(w*.75)}" ry="3.5" class="pbg-cast"/><path d="M${x+w} ${pbgF(y)}l5 -5v${pbgF(h)}l-5 5Z" fill="${lin([[0,c[1]],[1,c[2]]])}"/><rect x="${x}" y="${pbgF(y)}" width="${w}" height="${pbgF(h)}" fill="${lin([[0,c[0]],[1,c[1]]])}"/><path d="M${x} ${pbgF(y)}l5 -5h${w}l-5 5Z" style="fill:var(--g-${c[3]})"/>`
@@ -21657,7 +21660,7 @@ function pbgHoule(){return pbgDraw(190,g=>{const {lin}=g;
  b+=[[.1,'≤0,1'],[.5,'0,5'],[1.25,'1,25'],[2.5,'2,5'],[4,'4'],[6,'6'],[9,'9'],[14,'14']].map(([h,l],i)=>{const H=Math.sqrt(h)*36;return pbgBlock(g,14+i*37,160-H,28,H,['s0','s2','s3','hi'],true)+pbTx(29+i*37,151-H,l)+pbTx(29+i*37,180,i+1)}).join('');
  return b+pbTx(160,18,'m')})}
 function pbgVisi(){return pbgWeather(180,g=>[0,1,2,3].map(i=>{const x=40+i*80;
- return`<g opacity="${[1,.75,.45,.18][i]}">${pbBoat(x,142,.34)}</g>`+(i?`<g opacity="${[0,.35,.6,.75][i]}">${pbgMist(g,[[x,112,44,22],[x+6,136,42,18]])}</g>`:'')+pbTag(x,160,[['> 5 M','> 5 M','> 5 M','> 5 sm','> 5 M'],['2–5 M','2–5 M','2–5 M','2–5 sm','2–5 M'],['0,5–2 M','0,5–2 M','0.5–2 M','0,5–2 sm','0,5–2 M'],['< 0,5 M','< 0,5 M','< 0.5 M','< 0,5 sm','< 0,5 M']][i])}).join(''),{hz:100})}
+ return pbgVoilier(`<g opacity="${[1,.75,.45,.18][i]}">${pbBoat(x,142,.34)}</g>`)+(i?`<g opacity="${[0,.35,.6,.75][i]}">${pbgMist(g,[[x,112,44,22],[x+6,136,42,18]])}</g>`:'')+pbTag(x,160,[['> 5 M','> 5 M','> 5 M','> 5 sm','> 5 M'],['2–5 M','2–5 M','2–5 M','2–5 sm','2–5 M'],['0,5–2 M','0,5–2 M','0.5–2 M','0,5–2 sm','0,5–2 M'],['< 0,5 M','< 0,5 M','< 0.5 M','< 0,5 sm','< 0,5 M']][i])}).join(''),{hz:100})}
 function pbgAvis(){return pbgDraw(180,g=>{const {lin}=g;
  let b=`<rect width="320" height="180" fill="${lin([[0,'k1'],[1,'k2']])}"/><path d="M6 156H314L320 164H0Z" fill="${lin([[0,'sand1'],[1,'sand2']])}"/>`;
  b+=[7,8,9,10,11,12].map((f,i)=>pbgBlock(g,16+i*50,140-i*18,40,20+i*18,f>7?['bad1','bad2','bad3','bad0']:['s0','s2','s3','hi'])+pbTx(37+i*50,130-i*18,f)).join('');
