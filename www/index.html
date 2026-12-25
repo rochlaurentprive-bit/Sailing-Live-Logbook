@@ -21326,6 +21326,8 @@ function pbSpec(o){
 const pbMer=(o={},calque='')=>{const sp=pbSpec(o);
   return pbScene(sp,calque+PBSC.lamps(sp).map(l=>`<g data-l="${l.k},${l.c},${l.lv}"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="2.8" ${pbF(l.c)}/><text class="pbL pbLs" x="${(l.x+9).toFixed(1)}" y="${(l.y-5).toFixed(1)}" text-anchor="middle">${X(PBC[l.c][2])}</text></g>`).join(''))};
 PBSC.mount=(el,o,calque)=>{el.innerHTML=pbMer(o,calque);PBSC.watch(el);return el.firstElementChild};
+/* ancienne forme (pbFond, { nuit, bateau }) : traduite, pour ce qui l'emploie déjà */
+const pbFond=(o={},svg='')=>{const b=o.bateau;return pbMer(Object.assign({},o,o.nuit?{heure:'nuit'}:{},b?{objets:[{type:'voilier',x:b.x??160,y:b.y??150,gite:(b.gite??.1)*180/Math.PI,amure:b.amure,voilure:b.toile}],oeil:((b.y??150)-(o.horizon??92))/(8.2*(b.echelle??1))}:{},{horizon:o.horizon??92}),svg)};
 /* @@PENSE-BETE-2 : fiches illustrées du pense-bête (une fiche = un dessin, quelques mots, une source, un statut de relecture).
    Tout est dessiné ici et hors ligne. Textes [fr,nl,en,de,es]. */
 const PB_STAT=[['Pas encore relue','Nog niet nagelezen','Not yet reviewed','Noch nicht geprüft','Aún sin revisar'],
