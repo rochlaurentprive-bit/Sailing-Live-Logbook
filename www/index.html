@@ -3402,7 +3402,8 @@ const I18N=(()=>{
      et lus seulement pour la langue choisie. Clé = empreinte du texte français ; une chaîne absente du bloc s'affiche en anglais.
      Les blocs sont produits par tools/i18n/i18n.js (ne pas les modifier à la main).
      nr / nrs : mention « traduction automatique, pas encore relue » (longue / courte) ; go : « Continuer » ; rep : « Signaler une erreur de traduction » ;
-     stay : « Rester en … » ; al : autres codes du système ramenés à cette langue ; cv : conventions d'affichage (absentes : celles de l'anglais). */
+     stay : « Rester en … » ; al : autres codes du système ramenés à cette langue ; cv : conventions d'affichage (absentes : celles de l'anglais) ;
+     pdf : ligne affichée quand un PDF est produit en anglais (les PDF écrits à la main sont en Helvetica / WinAnsi, sans cet alphabet). */
   const LANGS={
    fr:{n:'Français',loc:'fr-FR',stay:'Rester en français'},
    nl:{n:'Nederlands',loc:'nl-NL',stay:'In het Nederlands blijven'},
@@ -3419,7 +3420,7 @@ const I18N=(()=>{
        nr:'Konekäännös, jota kieltä äidinkielenään puhuva ei ole vielä tarkistanut. Virheet ovat mahdollisia, myös merenkulkusanastossa.'},
    it:{n:'Italiano',loc:'it-IT',x:1,stay:'Resta in italiano',go:'Continua',rep:'Segnala un errore di traduzione',nrs:'Traduzione automatica, non riletta',
        nr:'Traduzione automatica, non ancora riletta da una persona madrelingua. Sono possibili errori, anche nei termini nautici.'},
-   el:{n:'Ελληνικά',loc:'el-GR',x:1,stay:'Παραμονή στα ελληνικά',go:'Συνέχεια',rep:'Αναφορά λάθους μετάφρασης',nrs:'Αυτόματη μετάφραση, χωρίς έλεγχο',
+   el:{n:'Ελληνικά',loc:'el-GR',x:1,pdf:'Το PDF είναι στα αγγλικά: η γραμματοσειρά του δεν έχει ελληνικά γράμματα.',stay:'Παραμονή στα ελληνικά',go:'Συνέχεια',rep:'Αναφορά λάθους μετάφρασης',nrs:'Αυτόματη μετάφραση, χωρίς έλεγχο',
        nr:'Αυτόματη μετάφραση, που δεν έχει ακόμη ελεγχθεί από φυσικό ομιλητή της γλώσσας. Ενδέχεται να υπάρχουν λάθη, ακόμη και στους ναυτικούς όρους.'},
    pt:{n:'Português',loc:'pt-PT',x:1,stay:'Manter o português',go:'Continuar',rep:'Comunicar um erro de tradução',nrs:'Tradução automática, não revista',
        nr:'Tradução automática, ainda não revista por uma pessoa de língua materna. Podem existir erros, incluindo nos termos náuticos.'}
@@ -8395,11 +8396,14 @@ Traduction automatique, pas encore relue par une personne dont c’est la langue
   return{NAMES,LANGS,BASE:['fr','nl','en','de','es'],get lang(){return lang},get ext(){return ext},get auto(){return auto},setLang,tr,tx,start,sys,LOC:()=>LOCS[lang],
     cv:k=>{const c=LANGS[lang].cv;return c?c[k]:undefined},     // convention d'affichage de la langue ajoutée courante (undefined : faire comme en anglais)
     nb:l=>LANGS[l]&&LANGS[l].x?pack(l).m.size:-1,               // nombre de chaînes du bloc d'une langue ajoutée
+    as(l,fn){const o=lang;if(o===l||!NAMES[l])return fn();use(l);CA.clear();try{return fn()}finally{use(o);CA.clear()}},   // exécute fn (synchrone) dans une autre langue, sans toucher à l'écran
     sync(){onMut(mo.takeRecords());flush()},                    // traduit tout de suite les changements en attente (tests, captures)
     set spy(f){SPY=f}};                                          // crochet des outils et des tests : (genre, français, anglais, trouvé)
 })();
 const tr=I18N.tr,LOC=()=>I18N.LOC();
 /* @@LANGUES : points cardinaux d'une langue ajoutée (convention « card » : 'N NE E SE S SW W NW'), à défaut ceux de l'anglais ; null pour une langue de base */
+/* @@LANGUES : PDF écrits à la main (Helvetica, WinAnsi). Pour une langue dont l'alphabet n'y est pas (grec), les libellés du PDF sont en anglais et une ligne le dit. */
+const pdfLatin=fn=>{const n=I18N.LANGS[I18N.lang].pdf;if(!n)return fn();try{return I18N.as('en',fn)}finally{try{toast(n)}catch(e){}}};
 const CARDX=()=>I18N.ext?(I18N.cv('card')||'N NE E SE S SW W NW').split(' '):null;
 /* phrase à valeurs : TF('… {1} …',v) ; les libellés français servent de clés du dictionnaire */
 const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(fr));
@@ -10685,7 +10689,7 @@ async function showTrip(id){
   $('#tCsv').onclick=()=>download(t.name+'.csv',toCSV(t),'text/csv');
   $('#tLog').onclick=()=>download(t.name+'-journal.csv',toLogCSV(t),'text/csv');
   $('#tXlsx').onclick=()=>downloadBin(t.name+'.xlsx',buildXlsx(t),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  $('#tPdf').onclick=()=>downloadBin(t.name+'.pdf',buildPdf(t),'application/pdf');
+  $('#tPdf').onclick=()=>downloadBin(t.name+'.pdf',pdfLatin(()=>buildPdf(t)),'application/pdf');
   $('#tPrint').onclick=()=>print();
   $('#tAdd').onclick=()=>addManualEntry(t);
   fuTripBind(t);
@@ -13335,7 +13339,7 @@ function enExport(kind){
   if(kind==='csv'){
     const h='periode;production_wh;solaire_wh;alternateur_wh;quai_wh;consommation_wh;bilan_wh;charge_mini_pct;navigation_h;moteur_h;nebulosite_pct';
     download(name+'.csv',h+'\n'+rows.map(r=>[r.l,r.prod,r.sol,r.alt,r.shore,r.cons,r.prod-r.cons,r.soc,r.nav,r.mot,r.cl].map(v=>v==null?'':(typeof v==='number'?+v.toFixed(2):v)).join(';')).join('\n'),'text/csv');return}
-  downloadBin(name+'.pdf',enPdf(L.p,rows),'application/pdf');
+  downloadBin(name+'.pdf',pdfLatin(()=>enPdf(L.p,enRows())),'application/pdf');
 }
 function enPdf(p,rows){
   const PW=842,PH=595,M=30,pages=[];let cs,y;const newPage=()=>{cs=[];pages.push(cs);y=PH-M};
@@ -32582,7 +32586,7 @@ const FORMAL=(()=>{
     const un=$('#fmUnl');if(un)un.onclick=()=>CRYUI.ask().then(ok=>{if(ok)paint()});
     $$('#fmBody [data-up]').forEach(e=>e.onchange=()=>{IDENT.setUse(e.dataset.up,e.value);paint()});
     const gd=$('#fmGoDocs');if(gd)gd.onclick=()=>go('docs');$$('#fmGoCrew').forEach(b=>b.onclick=()=>IDENT.crewOpen());
-    const pdf=$('#fmPdf');if(pdf)pdf.onclick=()=>downloadBin('liste-equipage-'+P.from+'-'+P.to+'.pdf',pdfCrew(P),'application/pdf');
+    const pdf=$('#fmPdf');if(pdf)pdf.onclick=()=>downloadBin('liste-equipage-'+P.from+'-'+P.to+'.pdf',pdfLatin(()=>pdfCrew(P)),'application/pdf');
     const pr=$('#fmPrint');if(pr)pr.onclick=()=>{let e=document.getElementById('fmPrint');if(!e){e=document.createElement('div');e.id='fmPrint';document.body.appendChild(e)}e.innerHTML=printHtml(P);setTimeout(()=>{window.print()},50)};
     $$('#fmBody [data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast(tr('Copié'))}catch(e){}});
     $$('#fmBody [data-fx]').forEach(a=>a.onclick=e=>{e.preventDefault();go('set');const g=$('#identBox');if(g)g.open=true});
@@ -33881,7 +33885,7 @@ const ESCALES=(()=>{
       if(d.open)edit(d.open);else if(d.map)onMap([byId(d.map)]);else if('new'in d)edit(null)
       else if('allmap'in d)onMap(E);
       else if(d.x==='xls')downloadBin('escales.xlsx',xlsxPack(sheets(sorted())),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      else if(d.x==='pdf')downloadBin('escales.pdf',pdf(),'application/pdf')};
+      else if(d.x==='pdf')downloadBin('escales.pdf',pdfLatin(pdf),'application/pdf')};
     /* un trajet ouvert d'ailleurs (statistiques, carburant) ramène sur la liste des trajets */
     new MutationObserver(()=>{if(!$('#tripDetail').classList.contains('hide'))show(false)}).observe($('#tripDetail'),{attributes:true,attributeFilter:['class']});
     GOX.push(v=>{if(v==='trips')render()});

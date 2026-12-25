@@ -4,8 +4,12 @@
    NODE_PATH=$(npm root -g) node tools/i18n/i18n.js <commande>
 
    extraire                         catalogue de toutes les chaînes traduisibles -> tools/i18n/catalogue/source.jsonl (français, anglais, contexte)
-   lots <langue> [--taille 180]     chaînes manquantes de la langue, en lots par module -> tools/i18n/lots/<langue>/NNN-module.jsonl
+   lots <langue> [--taille 120] [--car 9000]   chaînes manquantes de la langue, en lots par module -> tools/i18n/lots/<langue>/NNN-module.jsonl
                 [--radio]           inclut le vocabulaire des messages radio (jamais traduit sans source officielle)
+                [--force]           régénère même si des lots traduits existent déjà (les numéros de lots peuvent changer)
+   controler <langue> [fichiers…]   CONTRÔLE SEUL, n'écrit rien : mêmes refus et avertissements qu'« injecter ». Sans fichier : tous les lots de
+                                    tools/i18n/lots/<langue>/traduit/, avec l'état de chaque lot (complet, incomplet, à faire). Pour les traducteurs.
+   chercher <langue> <texte>        traductions déjà retenues (fichier de la langue et lots traduits) pour un texte français ou anglais
    injecter <langue> <fichiers…>    contrôle des lots traduits ({"id","t"[,"src"]} par ligne), fusion dans tools/i18n/traductions/<langue>.tsv, blocs reconstruits
                 [--strict]          les avertissements (longueur, texte resté en français) deviennent des refus
    construire                       reconstruit les blocs inertes de www/index.html depuis tools/i18n/traductions/*.tsv
@@ -14,7 +18,7 @@
    Les cinq langues de base (fr, nl, en, de, es) ne passent pas par cet outil : elles restent dans la table RAW et les tuples du code. */
 const fs = require('fs'), path = require('path'), L = require('./lib');
 const [, , cmd, ...args] = process.argv, opt = n => args.includes('--' + n), val = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const libres = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--taille'].includes(args[i - 1])));
+const libres = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--taille', '--car'].includes(args[i - 1])));
 const dir = (...p) => path.join(__dirname, ...p);
 const langue = l => { if (!L.AJOUT.includes(l)) { console.error('Langue attendue : ' + L.AJOUT.join(', ')); process.exit(2); } return l; };
 
@@ -63,6 +67,23 @@ function blocs(html, cat) {
 }
 const construire = cat => { const html = L.lire(), neuf = blocs(html, cat || L.catalogue(html)); if (neuf !== html) fs.writeFileSync(L.HTML, neuf); return neuf.length - html.length; };
 
+/* Examen de lots traduits : même jugement pour « controler » (n'écrit rien) et « injecter ». */
+function examiner(l, fichiers, cat, strict) {
+  const parId = new Map(cat.map(e => [e.id, e])), acceptees = new Map(), msg = []; let refus = 0, av = 0;
+  for (const f of fichiers) { const vus = new Set();
+    for (const [i, ligne] of fs.readFileSync(f, 'utf8').split('\n').entries()) {
+      if (!ligne.trim()) continue; const ou = path.basename(f) + ':' + (i + 1); let o;
+      try { o = JSON.parse(ligne); } catch (e) { msg.push(`REFUS ${ou} JSON illisible (une ligne = un objet {"id":"…","t":"…"})`); refus++; continue; }
+      const e = parId.get(o.id); if (!e) { msg.push(`REFUS ${ou} identifiant inconnu « ${o.id} »`); refus++; continue; }
+      if (vus.has(o.id)) { msg.push(`REFUS ${ou} ${o.id} en double dans le lot`); refus++; continue; } vus.add(o.id);
+      const c = controle(e, o.t, l, o.src), bloquants = [...c.err, ...(strict ? c.avert : [])];
+      if (bloquants.length) { msg.push(`REFUS ${ou} ${o.id} « ${e.fr.slice(0, 50)} » : ${bloquants.join(' ; ')}`); refus++; continue; }
+      if (c.avert.length) { av++; msg.push(`avert. ${ou} ${o.id} « ${e.fr.slice(0, 50)} » -> « ${String(o.t).slice(0, 50)} » : ${c.avert.join(' ; ')}`); }
+      acceptees.set(o.id, o.t);
+    } }
+  return { acceptees, refus, av, msg };
+}
+
 const cmds = {
   extraire() {
     const cat = L.catalogue(); fs.mkdirSync(dir('catalogue'), { recursive: true });
@@ -73,29 +94,48 @@ const cmds = {
     console.log('-> tools/i18n/catalogue/source.jsonl');
   },
   lots() {
-    const l = langue(libres[0]), cat = L.catalogue(), trad = L.lireTrad(l), taille = +val('taille', 180), d = dir('lots', l);
-    fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true });
+    const l = langue(libres[0]), cat = L.catalogue(), trad = L.lireTrad(l), taille = +val('taille', 120), car = +val('car', 9000), d = dir('lots', l), dt = path.join(d, 'traduit');
+    if (fs.existsSync(dt) && fs.readdirSync(dt).some(f => f.endsWith('.jsonl')) && !opt('force')) { console.error(`${l} : des lots traduits existent déjà dans ${dt}. Les lots ne sont pas régénérés (leurs numéros changeraient) ; --force pour passer outre.`); process.exit(2); }
+    fs.mkdirSync(dt, { recursive: true }); for (const f of fs.readdirSync(d)) if (/^\d{3}-.*\.jsonl$/.test(f)) fs.unlinkSync(path.join(d, f));
     const manq = cat.filter(e => !trad.has(e.id) && (opt('radio') || regle(e) !== 'radio')), par = new Map();
     for (const e of manq) { const k = e.ctx || 'divers'; if (!par.has(k)) par.set(k, []); par.get(k).push(e); }
     let n = 0; const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'divers';
-    for (const [k, es] of [...par].sort((a, b) => a[1][0].ligne - b[1][0].ligne)) for (let i = 0; i < es.length; i += taille) {
-      n++; fs.writeFileSync(path.join(d, String(n).padStart(3, '0') + '-' + slug(k) + '.jsonl'), es.slice(i, i + taille).map(e => JSON.stringify({ id: e.id, fr: e.fr, en: e.en, ctx: e.ctx, max: maxLen(e), regle: regle(e) || undefined })).join('\n') + '\n');
+    const ecrit = (k, es) => { n++; fs.writeFileSync(path.join(d, String(n).padStart(3, '0') + '-' + slug(k) + '.jsonl'), es.map(e => JSON.stringify({ id: e.id, fr: e.fr, en: e.en, ctx: e.ctx, max: maxLen(e), regle: regle(e) || undefined })).join('\n') + '\n'); };
+    for (const [k, es] of [...par].sort((a, b) => a[1][0].ligne - b[1][0].ligne)) { let lot = [], c = 0;   // un lot : au plus « taille » chaînes et « car » caractères de français
+      for (const e of es) { if (lot.length && (lot.length >= taille || c + e.fr.length > car)) { ecrit(k, lot); lot = []; c = 0; } lot.push(e); c += e.fr.length; }
+      if (lot.length) ecrit(k, lot); }
+    console.log(`${l} : ${manq.length} chaînes à traduire (${Math.round(manq.reduce((s, e) => s + e.fr.length, 0) / 1000)} milliers de caractères de français) en ${n} lots -> tools/i18n/lots/${l}/ ; déjà traduites : ${cat.filter(e => trad.has(e.id)).length} sur ${cat.length}`);
+  },
+  controler() {
+    const l = langue(libres[0]), cat = L.catalogue(), d = dir('lots', l), dt = path.join(d, 'traduit'); let fichiers = libres.slice(1), mauvais = 0;
+    const tous = !fichiers.length; if (tous) fichiers = fs.existsSync(dt) ? fs.readdirSync(dt).filter(f => f.endsWith('.jsonl')).sort().map(f => path.join(dt, f)) : [];
+    const lotsSrc = fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d{3}-.*\.jsonl$/.test(f)).sort() : [], faits = new Set(fichiers.map(f => path.basename(f))); let complets = 0;
+    for (const f of fichiers) {
+      const r = examiner(l, [f], cat, opt('strict')), nom = path.basename(f), src = path.join(d, nom); let manque = [], trop = [];
+      if (fs.existsSync(src)) { const ids = fs.readFileSync(src, 'utf8').split('\n').filter(Boolean).map(x => JSON.parse(x).id); manque = ids.filter(i => !r.acceptees.has(i)); trop = [...r.acceptees.keys()].filter(i => !ids.includes(i)); }
+      else r.msg.push(`avert. ${nom} : aucun lot source de ce nom dans ${d} (le nom du fichier traduit doit être celui du lot)`);
+      const parId = new Map(cat.map(e => [e.id, e])), copie = [...r.acceptees].filter(([i, t]) => { const e = parId.get(i); return t === e.en && e.fr !== e.en && /\p{L}{5}/u.test(e.en) && !regle(e); }).length;
+      const paresse = r.acceptees.size >= 10 && copie > r.acceptees.size * 0.3;   // un lot qui recopie l'anglais n'est pas une traduction
+      const bon = !r.refus && !manque.length && !trop.length && !paresse; if (bon) complets++; else mauvais++;
+      console.log(`${bon ? 'OK      ' : 'À REVOIR'} ${nom} : ${r.acceptees.size} acceptées, ${r.refus} refusées, ${r.av} avertissements` + (copie ? `, ${copie} recopiées de l'anglais${paresse ? ' (trop : plus de 30 % du lot)' : ''}` : '') + (manque.length ? `, ${manque.length} chaînes du lot sans traduction acceptée (${manque.slice(0, 6).join(' ')}${manque.length > 6 ? ' …' : ''})` : '') + (trop.length ? `, ${trop.length} identifiants étrangers au lot` : ''));
+      r.msg.forEach(m => console.log('   ' + m));
     }
-    console.log(`${l} : ${manq.length} chaînes à traduire en ${n} lots -> tools/i18n/lots/${l}/ (déjà traduites : ${cat.filter(e => trad.has(e.id)).length} sur ${cat.length})`);
+    if (tous) { const reste = lotsSrc.filter(f => !faits.has(f)); console.log(`${l} : ${complets} lots complets, ${mauvais} à revoir, ${reste.length} à faire sur ${lotsSrc.length}` + (reste.length ? ` (prochain : ${reste[0]})` : '')); if (reste.length) mauvais++; }
+    if (mauvais) process.exitCode = 1;
+  },
+  chercher() {
+    const l = langue(libres[0]), q = libres.slice(1).join(' ').toLowerCase(), cat = L.catalogue(), trad = L.lireTrad(l), dt = dir('lots', l, 'traduit'), lot = new Map();
+    if (fs.existsSync(dt)) for (const f of fs.readdirSync(dt).filter(f => f.endsWith('.jsonl'))) for (const x of fs.readFileSync(path.join(dt, f), 'utf8').split('\n')) { try { const o = JSON.parse(x); if (o && o.id && typeof o.t === 'string') lot.set(o.id, o.t); } catch (e) {} }
+    const hits = cat.filter(e => e.fr.toLowerCase().includes(q) || e.en.toLowerCase().includes(q)).sort((a, b) => a.fr.length - b.fr.length).slice(0, 25);
+    for (const e of hits) console.log(`${e.id}\t${e.fr.slice(0, 70)}\t${e.en.slice(0, 70)}\t${trad.get(e.id) ?? lot.get(e.id) ?? '(pas encore traduit)'}`);
+    if (!hits.length) console.log('aucune chaîne du catalogue ne contient ce texte');
   },
   injecter() {
-    const l = langue(libres[0]), cat = L.catalogue(), parId = new Map(cat.map(e => [e.id, e])), trad = L.lireTrad(l); let ok = 0, refus = 0, av = 0;
-    for (const f of libres.slice(1)) for (const [i, ligne] of fs.readFileSync(f, 'utf8').split('\n').entries()) {
-      if (!ligne.trim()) continue; let o; try { o = JSON.parse(ligne); } catch (e) { console.log(`REFUS ${f}:${i + 1} JSON illisible`); refus++; continue; }
-      const e = parId.get(o.id); if (!e) { console.log(`REFUS ${f}:${i + 1} identifiant inconnu ${o.id}`); refus++; continue; }
-      const c = controle(e, o.t, l, o.src);
-      if (c.err.length || (opt('strict') && c.avert.length)) { console.log(`REFUS ${f}:${i + 1} ${o.id} « ${e.fr.slice(0, 50)} » : ${[...c.err, ...(opt('strict') ? c.avert : [])].join(' ; ')}`); refus++; continue; }
-      if (c.avert.length) { av++; console.log(`avert. ${o.id} « ${e.fr.slice(0, 50)} » -> « ${String(o.t).slice(0, 50)} » : ${c.avert.join(' ; ')}`); }
-      trad.set(o.id, o.t); ok++;
-    }
+    const l = langue(libres[0]), cat = L.catalogue(), trad = L.lireTrad(l), r = examiner(l, libres.slice(1), cat, opt('strict'));
+    r.msg.forEach(m => console.log(m)); for (const [id, t] of r.acceptees) trad.set(id, t);
     L.ecrireTrad(l, trad, cat); const d = construire(cat);
-    console.log(`${l} : ${ok} traductions acceptées (${av} avec avertissement), ${refus} refusées ; ${trad.size} au total ; www/index.html ${d >= 0 ? '+' : ''}${d} caractères`);
-    if (refus) process.exitCode = 1;
+    console.log(`${l} : ${r.acceptees.size} traductions acceptées (${r.av} avec avertissement), ${r.refus} refusées ; ${trad.size} au total ; www/index.html ${d >= 0 ? '+' : ''}${d} caractères`);
+    if (r.refus) process.exitCode = 1;
   },
   construire() { const d = construire(); console.log(`blocs reconstruits : www/index.html ${d >= 0 ? '+' : ''}${d} caractères`); },
   verifier() {
@@ -120,6 +160,6 @@ const cmds = {
 };
 module.exports = { controle, regle, maxLen, bloc, blocs };
 if (require.main === module) {
-  if (!cmds[cmd]) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 15).join('\n')); process.exit(cmd ? 2 : 0); }
+  if (!cmds[cmd]) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 20).join('\n')); process.exit(cmd ? 2 : 0); }
   cmds[cmd]();
 }
