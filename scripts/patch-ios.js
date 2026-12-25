@@ -35,6 +35,7 @@ const want = {
   NSLocationWhenInUseUsageDescription: 'NOROHE uses your position to show the boat on the chart, record your trips and fetch the weather for where you are.',
   NSLocationAlwaysAndWhenInUseUsageDescription: 'NOROHE keeps using your position while you are connected to the boat, so that the trip keeps being recorded when the screen is locked.',
   NSBluetoothAlwaysUsageDescription: 'NOROHE listens to the Bluetooth broadcasts of your own sensors (Ruuvi, Victron Energy) to show temperature, humidity and battery values.',
+  NSMicrophoneUsageDescription: 'NOROHE listens to the sound around you to recognise a vessel’s sound signal (fog horn, whistle blasts). The sound is analysed on the device; it is neither recorded nor sent.',
   NSCameraUsageDescription: 'NOROHE uses the camera when you choose to add a photo to your logbook, notes or documents.',
   NSPhotoLibraryUsageDescription: 'NOROHE reads the photos you choose, to add them to your logbook, notes or documents.',
   NSPhotoLibraryAddUsageDescription: 'NOROHE saves a photo to your library when you ask it to.',
