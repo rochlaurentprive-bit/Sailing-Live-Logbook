@@ -68,6 +68,8 @@ def relief(prof):
 RAMPE = np.array([-6, 0, 0.2, 2, 5, 10, 20, 50, 200, 2000], "float32")
 TONS = np.array([(176, 196, 166), (150, 196, 178), (38, 128, 190), (56, 158, 208), (100, 192, 222),
                  (146, 216, 232), (190, 233, 240), (218, 242, 246), (176, 214, 236), (120, 172, 214)], "float32")
+# courbes bathymétriques (m), chiffrées sur la carte
+COURBES = np.array([2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 3000, 4000, 5000], "float32")
 TERRE = {"standard": (246, 233, 186), "moderne": (244, 240, 230)}
 
 def sonde(d, x, y, val, police, petite, style):
@@ -86,6 +88,19 @@ def sonde(d, x, y, val, police, petite, style):
     if val <= -0.05:
         d.line([(x0, y + 6), (x0 + w1, y + 6)], fill=(12, 40, 62, 255))
 
+def chiffres(d, trait, niv, police):
+    """Écrit la profondeur sur les courbes : au plus une étiquette par quart de tuile."""
+    for cy in (64, 192):
+        for cx in (64, 192):
+            ys, xs = np.nonzero(trait[cy - 44:cy + 44, cx - 44:cx + 44] & (niv[cy - 44:cy + 44, cx - 44:cx + 44] >= 2))
+            if len(ys) < 12:
+                continue
+            i = int(np.argmin((ys - 44) ** 2 + (xs - 44) ** 2))
+            x, y = cx - 44 + int(xs[i]), cy - 44 + int(ys[i])
+            val = int(COURBES[int(niv[y, x]) - 2])  # niv 1 = trait 0 m, niv 2 = 2 m…
+            d.text((x, y), str(val), font=police, anchor="mm", fill=(20, 60, 110, 255),
+                   stroke_width=2, stroke_fill=(255, 255, 255, 235))
+
 def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard", terre=None):
     o, s, e, n = bbox
     h, w = prof.shape
@@ -93,6 +108,7 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
     mb = MBTiles(chemin, nom, bbox, zmin, zmax, attribution, overlay=False)
     police = ImageFont.truetype("DejaVuSans-Oblique.ttf", 11)
     petite = ImageFont.truetype("DejaVuSans-Oblique.ttf", 8)
+    cote = ImageFont.truetype("DejaVuSans-Oblique.ttf", 10)
     seuils = np.array([t[0] for t in TEINTES[:-1]])
     palette = np.array([t[1] for t in TEINTES], "uint8")
     ombre = relief(prof) if style == "moderne" else None
@@ -120,7 +136,9 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
                 classe = np.searchsorted(seuils, np.nan_to_num(v), side="right")
                 rgba = np.zeros((256, 256, 4), "uint8")
                 c = classe[1:, 1:]
-                trait = ((c != classe[:-1, 1:]) | (c != classe[1:, :-1])) & plein[1:, 1:]
+                niv = np.searchsorted(np.concatenate(([0], COURBES)), np.nan_to_num(v), side="right")
+                ici, haut_, gauche = niv[1:, 1:], niv[:-1, 1:], niv[1:, :-1]
+                trait = ((ici != haut_) | (ici != gauche)) & plein[1:, 1:]
                 rgba[..., 3] = np.where(plein[1:, 1:], 255, 0)
                 if style == "moderne":
                     val = np.nan_to_num(v[1:, 1:])
@@ -132,11 +150,11 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
                           + ombre[np.ix_(y1[1:], x0[1:])] * (1 - ax[:, 1:]) * ay[1:]
                           + ombre[np.ix_(y1[1:], x1[1:])] * ax[:, 1:] * ay[1:])
                     rgb += om[..., None] * 34
-                    rgb[trait] = rgb[trait] * 0.45 + 255 * 0.55
+                    rgb[trait] = rgb[trait] * 0.3 + 255 * 0.7
                     rgba[..., :3] = np.clip(rgb, 0, 255)
                 else:
                     rgba[..., :3] = palette[c]
-                    rgba[trait, :3] = (70, 120, 160)
+                    rgba[trait, :3] = (38, 88, 138)
                 sec = np.zeros((256, 256), bool)
                 if terre is not None:  # trait de côte OSM
                     th, tw = terre.shape
@@ -156,6 +174,9 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard
                         for px in range(32, 256, 64):
                             if plein[py + 1, px + 1] and not sec[py, px]:
                                 sonde(d, px, py, float(v[py + 1, px + 1]), police, petite, style)
+                if z >= (10 if zmax >= 11 else zmax - 1):
+                    cote_niv = np.where(ici != haut_, np.maximum(ici, haut_), np.maximum(ici, gauche))
+                    chiffres(ImageDraw.Draw(image), trait & ~sec, cote_niv, cote)
                 mb.ajoute(z, tx, ty, image, reduire=style == "standard")
         print("zoom", z, "tuiles", mb.n, flush=True)
     mb.ferme()

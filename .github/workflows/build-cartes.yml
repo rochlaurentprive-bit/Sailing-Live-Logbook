@@ -29,11 +29,13 @@ jobs:
     needs: essai
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      STYLES: standard
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        region: [5-allemagne-nord, 6-allemagne-baltique, 7-eaux-interieures-nl]  # les zones 1 à 4 sont publiées
+        region: [1-bretagne, 2-manche, 3-belgique-zelande, 4-pays-bas, 5-allemagne-nord, 6-allemagne-baltique, 7-eaux-interieures-nl]
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
@@ -56,6 +58,8 @@ jobs:
           gh release upload cartes-marines-v2 sortie/*.mbtiles cartes/LICENCE-CARTES.md --clobber
   fond-nl:
     needs: essai
+    env:
+      STYLES: standard
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
