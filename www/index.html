@@ -32378,8 +32378,8 @@ window.ESCALES=ESCALES;
 .ncs-k1{stop-color:#f0c4a0}.ncs-k2{stop-color:#c08a64}.ncs-r1{stop-color:#ffe36a}.ncs-r2{stop-color:#e9b521}.ncs-r3{stop-color:#9a7410}
 [data-theme=night] .ncs-k1{stop-color:#b9977c}[data-theme=night] .ncs-k2{stop-color:#7d5a41}[data-theme=night] .ncs-r1{stop-color:#c9b24f}[data-theme=night] .ncs-r2{stop-color:#a07c14}[data-theme=night] .ncs-r3{stop-color:#5e470a}
 [data-theme=red] .ncs-k1{stop-color:#8e352c}[data-theme=red] .ncs-k2{stop-color:#4a100b}[data-theme=red] .ncs-r1{stop-color:#c25648}[data-theme=red] .ncs-r2{stop-color:#7a2a20}[data-theme=red] .ncs-r3{stop-color:#3a0b07}
-.nc .nc-fing{fill:none;stroke:#000;stroke-opacity:.28;stroke-width:1.1;stroke-linecap:round}.nc .nc-ol2{stroke:#000;stroke-opacity:.45;stroke-width:.8;stroke-linejoin:round}.nc .nc-rubh{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.5}
-.nc .nc-hbw{fill:#0f1a1f;stroke:#000;stroke-width:1}.nc .nc-hbk{fill:none;stroke:#bff3d0;stroke-width:1}.nc .nc-hbt{font:700 9px system-ui;fill:#bff3d0;text-anchor:middle}.nc .nc-hbl{fill:none;stroke:#ff5d4a;stroke-width:1.6}
+.nc .nc-nail{fill:#ffe9da;opacity:.75}[data-theme=night] .nc .nc-nail{fill:#d9c3b3}[data-theme=red] .nc .nc-nail{fill:#c25648}.nc .nc-hbs{fill:#22292e;stroke:#000;stroke-width:.6}[data-theme=red] .nc .nc-hbs{fill:#1a0403;stroke:#ff8c75}.nc .nc-fing{fill:none;stroke:#000;stroke-opacity:.28;stroke-width:1.1;stroke-linecap:round}.nc .nc-ol2{stroke:#000;stroke-opacity:.45;stroke-width:.8;stroke-linejoin:round}.nc .nc-rubh{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.5}
+.nc .nc-hbw{fill:#0f1a1f;stroke:#000;stroke-width:1}.nc .nc-hbk{fill:none;stroke:#bff3d0;stroke-width:1}.nc .nc-hbt{font:700 10.5px system-ui;fill:#bff3d0;text-anchor:middle}.nc .nc-hbl{fill:none;stroke:#ff5d4a;stroke-width:1.6}
 [data-theme=red] .nc .nc-hbw{fill:#120302;stroke:#ff8c75}[data-theme=red] .nc :is(.nc-hbk){stroke:#ffa593}[data-theme=red] .nc .nc-hbt{fill:#ffa593}[data-theme=red] .nc .nc-hbl{stroke:#ffd0c8}
 .nc .nc-insf{fill:none;stroke:#1d2b38;stroke-width:1.6}[data-theme=night] .nc .nc-insf{stroke:#a9c3dd}[data-theme=red] .nc .nc-insf{stroke:#ff8c75}
 .ncd{display:block;position:relative}.ncv{display:block}.ncv[hidden]{display:none}.pbt .ncd>svg,.pbt .ncv .pbsc{border-radius:8px}
@@ -32831,24 +32831,24 @@ M.derive={V:()=>view(150,206,1.3,-3,200,.52),
 /* ---------- C. se situer sans GPS ---------- */
 /* le compas de relèvement tenu à la main, au premier plan d'une vue depuis le bord : boîtier caoutchouc, fenêtre de lecture, trait de visée */
 function hbc(x,y,val,o=1){
-  let tk='',tx='';const v0=Math.round(val/10)*10;
-  for(let a=v0-20;a<=v0+20;a+=5){const dx=(a-val)*2.1;if(abs(dx)>25)continue;tk+=`M${r1(x+dx)} ${y-26}v${a%10?3:5}`;if(a%10===0)tx+=`<text class="nc-hbt" x="${r1(x+dx)}" y="${y-12.5}">${String(n360(a)).padStart(3,'0')}</text>`}
-  const id='nch'+(++UID);
-  return`<g class="nc"${op(o)}><path class="nc-cast" d="M${x-58} ${y+50}Q${x-66} ${y+6} ${x-30} ${y-8}H${x+34}Q${x+66} ${y+8} ${x+60} ${y+50}Z" transform="translate(4 5)"/>`
-   +`<path fill="url(#ncg-skin)" class="nc-ol2" d="M${x-64} ${y+60}Q${x-70} ${y+22} ${x-46} ${y+8}Q${x-30} ${y+2} ${x-24} ${y+16}L${x+26} ${y+16}Q${x+34} ${y} ${x+50} ${y+10}Q${x+70} ${y+26} ${x+62} ${y+60}Z"/>`
-   +`<path fill="url(#ncg-rub)" class="nc-ol2" d="M${x-38} ${y+26}Q${x-44} ${y-30} ${x} ${y-34}Q${x+44} ${y-30} ${x+38} ${y+26}Q${x} ${y+38} ${x-38} ${y+26}Z"/><path class="nc-rubh" d="M${x-31} ${y-14}Q${x-24} ${y-29} ${x-2} ${y-30}"/>`
-   +`<path class="nc-fing" d="M${x-45} ${y+14}q8 3 14 -1M${x-46} ${y+21}q9 3 16 -1M${x-44} ${y+28}q8 2 13 -1M${x+33} ${y+18}q7 3 14 0M${x+32} ${y+25}q8 3 16 0M${x+34} ${y+31}q7 2 12 0"/>`
-   +`<clipPath id="${id}"><rect x="${x-25}" y="${y-27}" width="50" height="20" rx="4"/></clipPath><rect class="nc-hbw" x="${x-25}" y="${y-27}" width="50" height="20" rx="4"/><g clip-path="url(#${id})"><path class="nc-hbk" d="${tk}"/>${tx}</g><path class="nc-hbl" d="M${x} ${y-29}v24"/>`
-   +`<path fill="url(#ncg-skin)" class="nc-ol2" d="M${x-46} ${y+10}Q${x-52} ${y+30} ${x-34} ${y+34}Q${x-22} ${y+32} ${x-26} ${y+12}Q${x-34} ${y+2} ${x-46} ${y+10}Z"/><path fill="url(#ncg-skin)" class="nc-ol2" d="M${x+30} ${y+14}Q${x+24} ${y+34} ${x+40} ${y+36}Q${x+56} ${y+32} ${x+50} ${y+12}Q${x+40} ${y+4} ${x+30} ${y+14}Z"/></g>`}
+  let tk='',tx='';const v0=Math.round(val/10)*10,id='nch'+(++UID);
+  for(let a=v0-20;a<=v0+20;a+=5){const dx=(a-val)*2.6;if(abs(dx)>30)continue;tk+=`M${r1(x+dx)} ${y-13}v${a%10?3.5:6}`;if(a%10===0)tx+=`<text class="nc-hbt" x="${r1(x+dx)}" y="${y+5.5}">${String(n360(a)).padStart(3,'0')}</text>`}
+  /* un bout de doigt : phalange arrondie, ongle, ombre portée sur le boîtier */
+  const doigt=(px,py,rot,l=20,w=13)=>`<g transform="translate(${px} ${py}) rotate(${rot})"><path class="nc-cast" d="M${-l} ${-w/2+3}H2a${w/2} ${w/2} 0 0 1 0 ${w}H${-l}Z" transform="translate(1.5 2.5)"/><path fill="url(#ncg-skin)" class="nc-ol2" d="M${-l} ${-w/2}H2a${w/2} ${w/2} 0 0 1 0 ${w}H${-l}Z"/><path class="nc-nail" d="M-3 ${-w/2+2.6}H2.4a${w/2-2.6} ${w/2-2.6} 0 0 1 0 ${w-5.2}H-3Q-5 0 -3 ${-w/2+2.6}Z"/><path class="nc-fing" d="M-12 ${-w/2+2}q-2 ${w/2-2} 0 ${w-4}"/></g>`;
+  return`<g class="nc"${op(o)}><path class="nc-cast" d="M${x-70} 206Q${x-80} ${y-2} ${x-38} ${y-24}Q${x} ${y-38} ${x+38} ${y-24}Q${x+80} ${y-2} ${x+70} 206Z" transform="translate(5 6)"/>`
+   +`<path fill="url(#ncg-rub)" class="nc-ol2" d="M${x-68} 206Q${x-76} ${y-4} ${x-36} ${y-25}Q${x} ${y-38} ${x+36} ${y-25}Q${x+76} ${y-4} ${x+68} 206Z"/><path class="nc-rubh" d="M${x-56} ${y+10}Q${x-52} ${y-12} ${x-26} ${y-24}"/>`
+   +`<path class="nc-hbs" d="M${x-11} ${y-31}h22l-3 9h-16Z"/><path class="nc-hbl" style="stroke-width:1" d="M${x} ${y-31}v9"/>`
+   +`<clipPath id="${id}"><rect x="${x-31}" y="${y-15}" width="62" height="26" rx="5"/></clipPath><rect class="nc-hbw" x="${x-31}" y="${y-15}" width="62" height="26" rx="5"/><g clip-path="url(#${id})"><path class="nc-hbk" d="${tk}"/>${tx}</g><path class="nc-hbl" d="M${x} ${y-17}v30"/><path class="nc-rubh" style="stroke-width:1.2;opacity:.35" d="M${x-27} ${y-12}h54"/>`
+   +doigt(x-52,y+22,24)+doigt(x-56,y+38,16)+doigt(x-57,y+54,8)+doigt(x+54,y+30,150,24,15)+`</g>`}
 /* un extrait de la carte fictive en médaillon, dans une vue depuis le bord */
 function inset(x,y,w,h,cx,cy,sc,ink=''){const id='nci'+(++UID);
   return`<g class="nc"><rect class="nc-cast" x="${x+3}" y="${y+4}" width="${w}" height="${h}" rx="6"/><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></clipPath><g clip-path="url(#${id})"><g class="nc-c" transform="translate(${r1(x+w/2-cx*sc)} ${r1(y+h/2-cy*sc)}) scale(${sc})"><rect class="nc-sheet" x="-26" y="-26" width="652" height="472"/><use href="#ncChart"/>${ink}</g></g><rect class="nc-insf" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`}
 const NMM=1852;
 /* décor des vues du bord : la pointe et son phare, la côte basse, deux amers. Distances rapprochées et dessin grossi pour rester lisible à l'écran :
    seuls les relèvements comptent ici. Les éclats sont calés pour que le feu soit allumé sur l'image fixe (temps = 3 s). */
-function decor(z,g=2.6){return[{type:'cote',releve:z+5,distance:3500,largeur:9000,hauteur:15,profil:'basse',graine:5,grossi:g},
-   {type:'clocher',releve:z-15,distance:3900,hauteur:30,grossi:g},{type:'chateau',releve:z+17,distance:3700,hauteur:32,grossi:g},
-   {type:'phare',releve:z,distance:3000,hauteur:20,grossi:g,feu:'w',rythme:{periode:15,eclats:[[2.7,.6],[4.7,.6],[6.7,.6]]},portee:12}]}
+function decor(z,g=2.6){return[{type:'cote',releve:z+2,distance:3350,largeur:8200,hauteur:22,profil:'falaise',graine:5,grossi:g},
+   {type:'clocher',releve:z-7.5,distance:3500,hauteur:42,grossi:g},{type:'chateau',releve:z+8.5,distance:3450,hauteur:46,grossi:g},
+   {type:'phare',releve:z,distance:3000,hauteur:34,grossi:g,feu:'w',rythme:{periode:15,eclats:[[2.7,.6],[4.7,.6],[6.7,.6]]},portee:12}]}
 /* --- relever un amer (vue du bord) --- */
 M.relever={steps:[
   [['Repère l’amer deux fois : en vrai, et sur la carte. Ici le phare de la pointe.','Herken het punt twee keer: in het echt en in de kaart. Hier de vuurtoren op de kaap.','Identify the mark twice: by eye, and on the chart. Here the lighthouse on the point.','Die Landmarke zweimal erkennen: in der Natur und in der Karte. Hier der Leuchtturm auf der Huk.','Identifica la marca dos veces: a la vista y en la carta. Aquí el faro de la punta.'],2400],
@@ -32857,12 +32857,12 @@ M.relever={steps:[
   [['Avant de tracer, ajoute la déclinaison (ici 3° Ouest : − 3°) : 007° vrai.','Tel vóór het tekenen de variatie op (hier 3° West: − 3°): 007° waar.','Before plotting, add the variation (here 3° West: − 3°): 007° true.','Vor dem Zeichnen die Missweisung addieren (hier 3° West: − 3°): 007° rechtweisend.','Antes de trazar, suma la declinación (aquí 3° Oeste: − 3°): 007° verdadero.'],2600]],
  bord(s){
   const z=7.6,zc=10,zv=7,fin=s>=4,zoom=fin?1:ph(s,1,.1,.7),wob=fin||s>=3?0:s<1?0:(1-ph(s,2,0,.75))*7*sin(s*23),val=zc+wob,g=lerp(3.2,2.4,zoom);
-  return{etat:{force:3,temps:3+s*2.5,visibilite:60000,camera:{type:'bord',cap:z+lerp(7,0,zoom),oeil:2.2,champ:lerp(46,22,zoom),horizon:92},objets:decor(z,g)},
-   calque(sc){const P=sc.viser({releve:z,distance:3000,hauteur:10*g});let h='<g class="nc">';
+  return{etat:{force:3,temps:3+s*2.5,visibilite:60000,camera:{type:'bord',cap:z+lerp(7,0,zoom),oeil:2.2,champ:lerp(46,22,zoom),horizon:lerp(92,76,zoom)},objets:decor(z,g)},
+   calque(sc){const P=sc.viser({releve:z,distance:3000,hauteur:17*g});let h='<g class="nc">';
     if(s<1||fin)h+=`<circle class="nc-hlr" cx="${P.x}" cy="${P.y}" r="17"${op(fin?1:ph(s,0,.2,.6))}/>`;
-    if(s>1||fin)h+=`<path class="nc-lead" d="M160 136L${P.x} ${r1(P.y+12)}"${op(fin?1:ph(s,1,.5,.9))}/>`;
-    h+='</g>';if(s>1||fin)h+=hbc(160,172,val,fin?1:ph(s,1,0,.4));
-    h+='<g class="nc">'+(s>2||fin?`<g${op(fin?1:ph(s,2,.6,.9))}>${tag(258,150,d3(zc)+' C',{hl:s<3})}</g>`:'')+(s>3||fin?`<g${op(fin?1:ph(s,3,.3,.7))}>${tag(258,172,d3(zv)+' V',{hl:1})}</g>`:'')+'</g>';
+    if(s>1||fin)h+=`<path class="nc-lead" d="M160 116L${P.x} ${r1(P.y+20)}"${op(fin?1:ph(s,1,.5,.9))}/>`;
+    h+='</g>';if(s>1||fin)h+=hbc(160,152,val,fin?1:ph(s,1,0,.4));
+    h+='<g class="nc">'+(s>2||fin?`<g${op(fin?1:ph(s,2,.6,.9))}>${tag(270,112,d3(zc)+' C',{hl:s<3})}</g>`:'')+(s>3||fin?`<g${op(fin?1:ph(s,3,.3,.7))}>${tag(270,134,d3(zv)+' V',{hl:1})}</g>`:'')+'</g>';
     return h}}}};
 
 /* --- point par trois relèvements --- */
