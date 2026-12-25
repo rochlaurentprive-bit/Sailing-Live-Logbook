@@ -22850,16 +22850,17 @@ function mobFrame(A){
 function mobEtat(key,p,vue,temps){
  const A=MOBA[key];
  if(!A){const V=MOBV[key],men=!V.man?[]:typeof V.man[0]==='number'?[V.man]:V.man;
-  return{etat:{force:V.force,vent:0,temps,camera:V.cam,bateaux:V.boats.map(b=>({x:b[0],y:b[1],cap:b[2],toile:b[3]})),
+  return{etat:{force:V.force,vent:0,temps,camera:V.cam,bateaux:V.boats.map(b=>Object.assign({x:b[0],y:b[1],cap:b[2]},b[3]===0?{gv:'affalee',genois:'roule'}:b[3]<1?{gv:'fasseye',genois:'roule'}:{gv:'reglee',genois:'regle'})),
     route:key==='ships'?mobShips().map(points=>({points,couleur:'#ffffff',largeur:.6})):[]},men,tags:V.tags||(key==='ships'?['Williamson','Anderson','Scharnow']:[]),nums:[]}}
  const a=mobAt(key,p),S=mobPath(A),all=[A.b].concat(S.flatMap(o=>o.pts)),F=mobFrame(A),
-  sail=s=>({toile:s.m==='b'&&s.j==='r'?0:s.j==='r'?.55:1,main:s.m,genois:s.j,spi:s.s||null});
+  sail=s=>Object.assign({toile:1,gv:{a:'reglee',x:'axe',c:'fasseye',b:'affalee'}[s.m],genois:{a:'regle',k:'contre',f:'fasseye',r:'roule'}[s.j]},s.s?{spi:{u:'porte',f:'fasseye',n:'affale'}[s.s]}:{});
  const total=S.reduce((t,o)=>t+o.L,0),done=S.slice(0,a.i).reduce((t,o)=>t+o.L,0)+(p>0?a.f*S[a.i].L:0);
- const bateaux=[Object.assign({id:'moi',x:a.x,y:a.y,cap:a.hd},sail(a.s))],nums=[];
+ const barre=p>0&&a.moving?Math.max(-1,Math.min(1,(((mobAt(key,Math.min(S.length,p+.04)).hd-a.hd+540)%360)-180)/8)):0;
+ const bateaux=[Object.assign({id:'moi',x:a.x,y:a.y,cap:a.hd,barre},sail(a.s))],nums=[];
  S.forEach((o,k)=>{const q=o.pts[o.pts.length-1];nums.push([q[0],q[1],k+1]);
   if(vue==='dessus'&&k!==a.i)bateaux.push(Object.assign({x:q[0],y:q[1],cap:o.h1,alpha:.3},sail(A.st[k])))});
  const tow=mobTow(key,p);
- return{etat:{force:4,vent:0,temps,camera:vue==='dessus'?{type:'dessus',cible:F.cible,champ:F.champ}:{type:'troisquarts',cible:0,distance:34,site:19,az:28},bateaux,
+ return{etat:{force:4,vent:0,temps,camera:vue==='dessus'?{type:'dessus',cible:F.cible,champ:F.champ,site:72}:{type:'troisquarts',cible:0,distance:44,site:22,az:28},bateaux,
    route:[{points:all,couleur:'#ffffff',tirets:1,largeur:.25,opacite:.55},{points:all,jusqu:done/total,longueur:total*.8,largeur:.9}]
     .concat(tow.length>1?[{points:tow,couleur:'#ffd23f',largeur:.3}]:[])},men:[a.man],tags:[],nums,k:Math.ceil(p-1e-6)}}
 /* le calque net : vent, numéros d'étape, repère de la personne (les objets en volume sont dessinés par la scène) */
@@ -22868,7 +22869,7 @@ function mobCalque(sc,o,key){
  const f=v=>v.toFixed(1),a=P([cible[0],cible[1],0]),b=P([cible[0],cible[1]-6,0]),an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,W=key==='hoist'||key==='cradle'||key==='alone'?'':
   `<g class="mobVent" transform="translate(28 32) rotate(${f(an)})"><path d="M-16 0H12M4 -7L14 0L4 7"/></g><text class="mobTx" x="50" y="20">${esc(X(MOBT.wind))}</text>`;
  let s=W;
- o.nums.forEach(([x,y,n])=>{const q=P([x,y,.2]);s+=`<g class="mobN${n===o.k?' on':''}"><circle cx="${q[0]}" cy="${q[1]-12}" r="8.5"/><text x="${q[0]}" y="${q[1]-8.3}">${n}</text></g>`});
+ o.nums.forEach(([x,y,n])=>{if(c.type!=='dessus'&&n!==o.k+1)return;const q=P([x,y,.2]),cur=n===o.k,dx=cur?-19:0,dy=cur?-19:-12;s+=`<g class="mobN${cur?' on':''}"><circle cx="${q[0]+dx}" cy="${q[1]+dy}" r="8.5"/><text x="${q[0]+dx}" y="${q[1]+dy+3.7}">${n}</text></g>`});
  o.men.forEach((m,i)=>{const q=P([m[0],m[1],.3]);s+=`<circle class="mobCible" cx="${q[0]}" cy="${q[1]}" r="7"/>`;if(o.tags[i])s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+22)}" text-anchor="middle">${o.tags[i]}</text>`});
  sc.calque.innerHTML=s}
 /* le cadre d'une scène dans une fiche ou une tuile ; monté quand il devient visible */
