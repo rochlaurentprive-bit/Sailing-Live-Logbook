@@ -64,6 +64,8 @@ function app1(o) {
 async function mk(b, w, h, theme, look, cfgx) {
   const c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', acceptDownloads: true, hasTouch: w < 800 });
   await c.addInitScript(([cfg, th]) => { localStorage.setItem('cfg', JSON.stringify(cfg)); localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); localStorage.setItem('theme', th); }, [Object.assign({ src: 'ydwg', ydHost: '127.0.0.1', ydPort: 9, lang: 'fr', look: look || 'relief' }, cfgx || {}), theme || 'night']);
+  /* fonds de carte externes coupés : sans en-tête CORS ils « teintent » le canevas et la lecture des pixels échoue là où le réseau est ouvert */
+  await c.route(/^https?:\/\/(tile\.openstreetmap\.org|tiles\.openseamap\.org)\//, r => r.abort());
   const p = await c.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.goto(URL); await p.waitForTimeout(1500);

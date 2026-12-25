@@ -57,7 +57,7 @@ function fakeServer() {
 
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-  const mk = async (w, h, cfg, dpr) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr || 1, hasTouch: w < 1000 }); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|tile|ERR_/.test(m.text())) errs.push('console: ' + m.text()) });
+  const mk = async (w, h, cfg, dpr) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr || 1, hasTouch: w < 1000 }); /* fonds de carte externes coupés : sans en-tête CORS ils « teintent » le canevas et la lecture des pixels échoue là où le réseau est ouvert */ await p.route(/^https?:\/\/(tile\.openstreetmap\.org|tiles\.openseamap\.org)\//, r => r.abort()); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|tile|ERR_/.test(m.text())) errs.push('console: ' + m.text()) });
     await p.addInitScript(c => { localStorage.setItem('ackResp', '1'); localStorage.setItem('piInit', '1'); localStorage.setItem('cfg', JSON.stringify(c)) }, Object.assign({ src: 'demo', look: 'relief', lang: 'fr' }, cfg || {}));
     await p.goto(URL_APP); await pause(1800); return [p, errs] };
   const open = async p => { await p.evaluate(() => go('radar')); await pause(900) };
