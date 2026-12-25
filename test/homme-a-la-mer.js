@@ -51,6 +51,27 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   ok(await P.locator('#helpBody [data-mobp="play"]').count() === 0 && await P.locator('#helpBody .mobSteps li').count() > 20, 'animations réduites : pas de lecture, étapes écrites');
   await P.emulateMedia({ reducedMotion: 'no-preference' });
 
+  /* les scènes : montées, objets connus, deux caméras, personne et bateau dans l'image à chaque étape */
+  await P.evaluate(() => openHelp('ref', 'mob')); await P.click('[data-pbo="mob:quick"]'); await pause(600);
+  ok(await P.evaluate(() => !!document.querySelector('.pbf.on .mobStage .pbsc canvas') && document.querySelector('.pbf.on .mobStage').dataset.ok === '1'), 'scène marine montée');
+  await P.click('.pbf.on [data-mobvue="bord"]'); await pause(300);
+  ok(await P.evaluate(() => document.querySelector('.pbf.on').dataset.vue === 'bord'), 'caméra « près du bord »');
+  await P.click('.pbf.on [data-mobvue="dessus"]');
+  const hors = await P.evaluate(() => {
+    const out = [], sc = document.querySelector('.pbf.on .mobStage')._sc;
+    for (const k of Object.keys(MOBA)) for (const vue of ['dessus', 'bord']) for (let p = 0; p <= MOBA[k].st.length; p++) {
+      const e = mobEtat(k, p, vue, 3); sc.draw(e.etat); const b = e.etat.bateaux[0];
+      for (const [nom, q] of [['personne', [e.men[0][0], e.men[0][1], .3]], ['bateau', [b.x, b.y, 1]]]) {
+        const [x, y] = sc.project(q); if (!(x > 0 && x < 320 && y > 0 && y < MOBH)) out.push(`${k} ${vue} ${p} ${nom}`);
+      }
+    }
+    return out;
+  });
+  ok(!hors.length, 'personne et bateau dans l’image : ' + (hors.slice(0, 6).join(', ') || 'partout'));
+  const tous = await P.evaluate(() => { const out = []; for (const f of PB.mob) { const a = document.querySelector(`.pbf[data-id="${f.id}"]`); pbShow(a);
+    for (const el of a.querySelectorAll('.mobStage')) { mobDessine(el, a._p || 0, 3); if (!el.querySelector('canvas') || !el.querySelector('svg')) out.push(f.id); } } pbClose(); return out; });
+  ok(!tous.length, 'chaque fiche a sa scène ' + tous.join(', '));
+
   /* liens : VHF, écran MOB, assistant de manœuvre, recherche */
   await P.evaluate(() => openHelp('ref', 'mob')); await P.click('[data-pbo="mob:first"]'); await P.click('[data-mobvhf="mayday"]'); await pause(300);
   ok(await P.evaluate(() => document.querySelector('#v-vhf').classList.contains('on') && VHF.get().type === 'mayday' && VHF.get().nature === 'mob'), 'message MAYDAY homme à la mer');

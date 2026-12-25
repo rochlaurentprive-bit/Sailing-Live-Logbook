@@ -23268,10 +23268,13 @@ PBSC.objet('mobsillage',(o,x)=>{
 const mobTrace=(points,fait,az,duree)=>({type:'mobsillage',points,fait,duree,x:Math.sin(az*Math.PI/180)*4000,y:Math.cos(az*Math.PI/180)*4000});
 /* la caméra « près du bord » : le bateau et la personne ensemble dans l'image, vus depuis au-delà d'elle ; en fin de manœuvre, gros plan */
 function mobCamBord(a,fin){
- const man=a.man,dx=a.x-man[0],dy=a.y-man[1],s=Math.hypot(dx,dy),w=Math.max(0,Math.min(1,(s-4)/9)),m=.5*(1-fin),
+ const man=a.man,dx=a.x-man[0],dy=a.y-man[1],s=Math.hypot(dx,dy),w=Math.max(0,Math.min(1,(s-4)/9));
+ /* le gros plan ne commence qu'une fois le bateau proche : la personne reste dans l'image */
+ fin*=Math.max(0,Math.min(1,(13-s)/8));
+ const m=.56*(1-fin),
   base=Math.atan2(dx,dy)*180/Math.PI,az=mobTurn(28,(base+50*Math.sin((a.hd-base)*Math.PI/180)+360)%360,w);
  return{type:'troisquarts',cible:[a.x+(man[0]-a.x)*m,a.y+(man[1]-a.y)*m],
-  distance:Math.max(32,s*.95+23)*(1-fin)+27*fin,site:28+4*fin,az:mobTurn(az,a.hd+68,fin),hauteur:2.5}}
+  distance:Math.max(34,s*1.3+22)*(1-fin)+27*fin,site:28+4*fin,az:mobTurn(az,a.hd+68,fin),hauteur:2.5}}
 /* l'état de la scène : ce que le moteur dessine, et les repères à poser par-dessus */
 function mobEtat(key,p,vue,temps){
  const A=MOBA[key];
