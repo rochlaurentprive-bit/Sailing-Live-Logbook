@@ -3161,6 +3161,7 @@ h2,h3,h4{font-weight:800!important}
       <button type="button" class="b sec" id="mbtAdd">Ajouter un fichier</button><input type="file" id="mbtFile" class="hide">
       <div class="mut" id="mbtMsg" role="status" aria-live="polite"></div>
       <div id="mbtPi"></div><div id="mbtList"></div>
+      <div id="mbtStyleRow" class="hide"><label for="mbtStyle">Style des cartes NOROHE</label><select id="mbtStyle"><option value="standard">Standard</option><option value="moderne">Moderne</option></select></div>
       <div id="mbtModeRow" class="hide"><label for="mbtMode">Affichage de mes cartes</label><select id="mbtMode"><option value="over">Par-dessus OpenStreetMap quand il y a Internet</option><option value="replace">À la place d'OpenStreetMap dans la zone couverte</option></select></div></div>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapSea" checked style="width:auto"> Balises et feux marins (OpenSeaMap)</label>
     <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mapDepth" style="width:auto"> Profondeurs d'eau en couleur (EMODnet) · touche la carte pour lire la profondeur</label>
@@ -4310,6 +4311,9 @@ Ajouter un fichier|Bestand toevoegen|Add a file|Datei hinzufügen|Añadir un arc
 Affichage de mes cartes|Weergave van mijn kaarten|How my charts are shown|Anzeige meiner Karten|Cómo se muestran mis mapas
 Par-dessus OpenStreetMap quand il y a Internet|Over OpenStreetMap wanneer er internet is|On top of OpenStreetMap when online|Über OpenStreetMap, wenn Internet da ist|Sobre OpenStreetMap cuando hay Internet
 À la place d'OpenStreetMap dans la zone couverte|In plaats van OpenStreetMap in het gedekte gebied|Instead of OpenStreetMap in the covered area|Anstelle von OpenStreetMap im abgedeckten Gebiet|En lugar de OpenStreetMap en la zona cubierta
+Style des cartes NOROHE|Stijl van de NOROHE-kaarten|NOROHE chart style|Stil der NOROHE-Karten|Estilo de los mapas NOROHE
+Moderne|Modern|Modern|Modern|Moderno
+Port de plaisance|Jachthaven|Marina|Yachthafen|Puerto deportivo
 Aucune carte ajoutée.|Geen kaart toegevoegd.|No chart added.|Keine Karte hinzugefügt.|Ningún mapa añadido.
 Carte ajoutée.|Kaart toegevoegd.|Chart added.|Karte hinzugefügt.|Mapa añadido.
 Lecture du fichier…|Bestand lezen…|Reading the file…|Datei wird gelesen…|Leyendo el archivo…
@@ -11037,7 +11041,11 @@ async function mbtOpen(source){
   const b=String(meta.bounds||'').split(',').map(Number),bounds=b.length===4&&b.every(Number.isFinite)&&b[0]<b[2]&&b[1]<b[3]?b:null;
   const xyz=String(meta.scheme||'').toLowerCase()==='xyz';
   const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&copy;/gi,'©').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim().slice(0,200);
-  return{name:plain(meta.name),attribution:plain(meta.attribution),bounds,minz,maxz,size:source.size,stats:db_.stats,
+  /* cartes NOROHE : table « objets » (fiches au toucher), lue une seule fois, au premier toucher */
+  const ot=db_.table('objets');let objs=null;
+  const objects=!ot||!['lat','lon','tags'].every(c=>ot.cols.includes(c))?null:()=>objs||(objs=(async()=>{const l=[];
+    await db_.scan(ot.root,(r,id)=>{const o=db_.colsOf(ot,r,id);if(Number.isFinite(o.lat)&&Number.isFinite(o.lon))l.push({lat:o.lat,lon:o.lon,tags:String(o.tags||'{}'),geo:o.geometrie||null})});return l})().catch(e=>{objs=null;throw e}));
+  return{name:plain(meta.name),attribution:plain(meta.attribution),bounds,minz,maxz,size:source.size,stats:db_.stats,overlay:String(meta.type||'')==='overlay',objects,
     /* x, y au découpage habituel du web (y vers le sud) ; MBTiles compte les lignes depuis le sud (TMS) */
     async tile(z,x,y){const d=await get(z,x,xyz?y:2**z-1-y);if(!d||!d.length)return null;const type=kind(d);return type?new Blob([d],{type}):null}}
 }
@@ -11100,23 +11108,30 @@ const MBT=(()=>{
   const msg=(t,bad)=>{const m=$('#mbtMsg');if(m){m.textContent=t;m.style.color=bad?'var(--bad)':''}};
   const fail=x=>msg(tr('Fichier refusé :')+' '+tr(x&&x.message||String(x)),true);
   /* ----- dessin ----- */
-  const act=()=>list.filter(e=>e.visible);
+  /* cartes NOROHE en deux styles (« … (standard) » / « … (moderne) ») : un seul est dessiné ; ordre : fonds, zones, dangers, balises */
+  const STYLED=/[ ,(]+(standard|moderne)\)\s*$/i;
+  const style=()=>localStorage.getItem('mbtStyle')==='moderne'?'moderne':'standard';
+  const styleOf=e=>(STYLED.exec(e.name)||[])[1]?.toLowerCase();
+  const baseOf=e=>e.name.replace(STYLED,'');
+  const rankOf=e=>!styleOf(e)?0:/^profondeurs.*NAP/i.test(e.name)?2:/^profondeurs/i.test(e.name)?1:/^zones/i.test(e.name)?3:/^dangers/i.test(e.name)?4:5;
+  const act=()=>{const v=list.filter(e=>e.visible),want=style(),have=new Set(v.filter(e=>styleOf(e)===want).map(baseOf));
+    return v.filter(e=>!styleOf(e)||styleOf(e)===want||!have.has(baseOf(e))).sort((a,b)=>rankOf(a)-rankOf(b))};
   const inside=(e,w,s,x,n)=>!!e.bounds&&w>=e.bounds[0]&&x<=e.bounds[2]&&s>=e.bounds[1]&&n<=e.bounds[3];
   const meets=(e,w,s,x,n)=>!e.bounds||!(x<e.bounds[0]||w>e.bounds[2]||n<e.bounds[1]||s>e.bounds[3]);
   /* « à la place d'OpenStreetMap » : inutile de demander une tuile OSM entièrement couverte */
   function covers(z,x,y){
     if(mode()!=='replace')return false;const w=unx(x*256,z),e_=unx((x+1)*256,z),n=uny(y*256,z),s=uny((y+1)*256,z);
-    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&z>=e.minz&&inside(e,w,s,e_,n)})}
+    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&!o.map.overlay&&z>=e.minz&&inside(e,w,s,e_,n)})}
   /* le relief des fonds est un voile translucide pensé pour OpenStreetMap : posé sur une carte fournie, il la délave. On ne le dessine donc pas là où une carte fournie couvre toute la tuile (dans les deux modes d'affichage). */
   function hides(z,x,y){
     const w=unx(x*256,z),e_=unx((x+1)*256,z),n=uny(y*256,z),s=uny((y+1)*256,z);
-    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&z>=e.minz-2&&inside(e,w,s,e_,n)})}
+    return act().some(e=>{const o=open.get(e.key);return o&&o.map&&!o.map.overlay&&z>=e.minz-2&&inside(e,w,s,e_,n)})}
   function tileOf(e,o,z,x,y){
     const k=e.key+'/'+z+'/'+x+'/'+y;let t=tiles.get(k);
     if(t){tiles.delete(k);tiles.set(k,t);return t}
     if(busy.size>=12)return null;
     t={img:null,ok:false};tiles.set(k,t);busy.add(k);
-    if(tiles.size>300){const old=tiles.keys().next().value;tiles.delete(old)}
+    if(tiles.size>600){const old=tiles.keys().next().value;tiles.delete(old)}
     const done=()=>{busy.delete(k);scheduleDraw()};
     o.map.tile(z,x,y).then(b=>{if(!b)return done();const u=URL.createObjectURL(b),img=new Image();
       img.onload=()=>{t.img=img;t.ok=true;URL.revokeObjectURL(u);done()};img.onerror=()=>{URL.revokeObjectURL(u);done()};img.src=u})
@@ -11141,6 +11156,26 @@ const MBT=(()=>{
     }
   }
   const credits=shown=>shown.map(e=>esc(e.attribution||e.name));
+  /* ----- objets des cartes NOROHE autour d'un point (hors ligne) ----- */
+  const objMaps=()=>act().filter(e=>{const o=open.get(e.key);return o&&o.map&&o.map.objects});
+  const hasObjects=()=>{act().forEach(ready);return objMaps().length>0};
+  async function objectsAt(lat,lon,R){
+    const kx=111320*Math.cos(lat*D2R),ky=111320,found=new Map();
+    for(const e of objMaps()){
+      if(!meets(e,lon-R/kx,lat-R/ky,lon+R/kx,lat+R/ky))continue;
+      for(const o of await open.get(e.key).map.objects()){
+        let d=Math.hypot((o.lat-lat)*ky,(o.lon-lon)*kx);
+        if(o.geo&&d>R){   // ligne ou zone : distance au trait, sinon « à l'intérieur »
+          let lines=[];try{lines=JSON.parse(o.geo)}catch(x){}
+          for(const l of lines){let inside_=false;
+            for(let i=1;i<l.length;i++){const ax=(l[i-1][0]-lon)*kx,ay=(l[i-1][1]-lat)*ky,bx=(l[i][0]-lon)*kx,by=(l[i][1]-lat)*ky,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
+              d=Math.min(d,Math.hypot(ax+t*dx,ay+t*dy));if((ay>0)!==(by>0)&&ax-ay*dx/dy>0)inside_=!inside_}
+            if(inside_&&l.length>3&&l[0][0]===l[l.length-1][0]&&l[0][1]===l[l.length-1][1])d=Math.min(d,R)}
+        }
+        if(d<=R&&!found.has(o.tags))found.set(o.tags,{...o,dist:d});
+      }
+    }
+    return[...found.values()].sort((a,b)=>a.dist-b.dist).slice(0,4)}
   /* ----- liste dans les réglages ----- */
   const sizeTxt=n=>{const fr=I18N.lang==='fr',[v,u]=n>=1073741824?[(n/1073741824).toFixed(1),fr?'Go':'GB']:n>=1048576?[(n/1048576).toFixed(n<10485760?1:0),fr?'Mo':'MB']:[Math.max(1,Math.round(n/1024)),fr?'Ko':'KB'];return v+' '+u};
   const zone=b=>b?fmtPos((b[1]+b[3])/2,(b[0]+b[2])/2).split('  ').join(' ')+' · '+Math.abs(b[2]-b[0]).toFixed(1)+'° × '+Math.abs(b[3]-b[1]).toFixed(1)+'°':tr('zone non indiquée');
@@ -11150,11 +11185,13 @@ const MBT=(()=>{
       return `<div class="mbtRow" data-k="${e.key}"><label class="ckrow"><input type="checkbox" class="mbtVis"${e.visible?' checked':''} style="width:auto" aria-label="${esc(tr('Afficher sur la carte'))}"> <b data-notr>${esc(e.name)}</b></label>
       <div class="mut" data-notr>${esc(zone(e.bounds))} · zoom ${e.minz}–${e.maxz} · ${sizeTxt(e.size)}</div>${err||e.kind==='session'?`<div class="mbtWarn">${esc(tr(e.kind==='session'&&!files.has(e.key)?'Ce navigateur ne garde pas un si gros fichier : ajoute-le à nouveau.':e.kind==='session'?'Gardée jusqu’à la fermeture de l’appli : ce navigateur ne garde pas un si gros fichier.':err||''))}</div>`:''}
       <div class="row">${err&&e.kind==='handle'?`<button type="button" class="b sec mbtAgain">${esc(tr('Autoriser à nouveau'))}</button>`:''}<button type="button" class="b sec mbtGo">${esc(tr('Voir sur la carte'))}</button><button type="button" class="b sec mbtDel">${esc(tr('Supprimer'))}</button></div></div>`}).join('')||`<div class="mut">${esc(tr('Aucune carte ajoutée.'))}</div>`;
-    $('#mbtModeRow').classList.toggle('hide',!list.length)}
+    $('#mbtModeRow').classList.toggle('hide',!list.length);
+    $('#mbtStyleRow').classList.toggle('hide',!list.some(styleOf))}
   function init(){
     const L=$('#mbtList');if(!L)return;
     $('#mbtAdd').onclick=pick;
     $('#mbtFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;msg('Lecture du fichier…');try{await addFile(f);msg('Carte ajoutée.')}catch(x){fail(x)}};
+    $('#mbtStyle').value=style();$('#mbtStyle').onchange=ev=>{localStorage.setItem('mbtStyle',ev.target.value);act().forEach(ready);scheduleDraw()};
     $('#mbtMode').value=mode();$('#mbtMode').onchange=ev=>{localStorage.setItem('mbtMode',ev.target.value);scheduleDraw()};
     L.addEventListener('change',ev=>{const r=ev.target.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;e.visible=ev.target.checked;save();if(e.visible){forget(e.key);ready(e)}scheduleDraw()});
     L.addEventListener('click',async ev=>{const b=ev.target.closest('button'),r=b&&b.closest('.mbtRow'),e=r&&list.find(x=>x.key===r.dataset.k);if(!e)return;
@@ -11170,7 +11207,7 @@ const MBT=(()=>{
       box.innerHTML=l.map(f=>`<button type="button" class="b sec" data-f="${esc(f.name)}" data-s="${+f.size}" data-notr>＋ ${esc(f.name)} · ${sizeTxt(+f.size)}</button>`).join('');
       box.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const e={kind:'pi',id:b.dataset.f,size:+b.dataset.s,key:''};msg('Lecture du fichier…');
         try{await add(await sourceOf(e),{kind:'pi',id:e.id,file:e.id});msg('Carte ajoutée.')}catch(x){fail(x)}}}catch(e){}}
-  return{init,inView,draw,covers,hides,credits,addFile,remove,ui,get list(){return list},state:k=>open.get(k)}
+  return{init,inView,draw,covers,hides,credits,hasObjects,objectsAt,addFile,remove,ui,get list(){return list},state:k=>open.get(k)}
 })();
 const MAPSRC={
   osm:{u:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,max:19},
@@ -11358,7 +11395,7 @@ function renderMap(){
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&phTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&aisTap(x,y)){}
     else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&FX.layer!=='none'&&fxTap(x,y)){}   // une couche météo active : le toucher donne ses valeurs (sinon, objets marins / profondeur ci-dessous)
-    else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&($('#mapDepth').checked||$('#mapSea').checked))mapObjTap(x,y);
+    else if(!WPE.on&&ok&&tap&&!tap.moved&&ptrs.size===1&&($('#mapDepth').checked||$('#mapSea').checked||MBT.hasObjects()))mapObjTap(x,y);
     tap=null;ptrs.delete(e.pointerId);last=0;
   };
   c.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)};
@@ -26362,7 +26399,7 @@ function seaLight(t,pre){
 }
 function seaDescribe(el){
   const t=el.tags||{},ty=t['seamark:type'],L=[],pre='seamark:'+ty+':',get=k=>t[pre+k];
-  const tn=SEA_T[ty]?tr(SEA_T[ty]):String(ty||'').replace(/_/g,' ');
+  const tn=SEA_T[ty]?tr(SEA_T[ty]):!ty&&t.leisure==='marina'?tr('Port de plaisance'):!ty&&(t.waterway==='lock_gate'||t.lock==='yes')?tr('Écluse / porte'):String(ty||'').replace(/_/g,' ');
   const name=t['seamark:name']||t.name;
   L.push([tn,name&&name!==tn?'« '+name+' »':''].filter(Boolean).join(' '));
   const cat=get('category');if(cat)L.push(tr('Catégorie')+' : '+sv(cat));
@@ -26370,7 +26407,7 @@ function seaDescribe(el){
   const sh=get('shape');if(sh)L.push(tr('Forme')+' : '+sv(sh));
   const tm=t['seamark:topmark:shape'];if(tm)L.push(tr('Voyant')+' : '+sv(tm)+(t['seamark:topmark:colour']?', '+sv(t['seamark:topmark:colour']):''));
   const wl=get('water_level');if(wl)L.push(tr('Niveau')+' : '+sv(wl));
-  const dp=get('depth')||get('valsou');if(dp)L.push(tr('Profondeur')+' : '+dp+' m');
+  const dp=get('depth')||get('valsou')||t.depth;if(dp)L.push(tr('Profondeur')+' : '+dp+' m');
   const ex=get('exhibition_condition');if(ex)L.push(ex.replace(/_/g,' '));
   const lights=[seaLight(t,'seamark:light:'),seaLight(t,'seamark:light:1:'),seaLight(t,'seamark:light:2:')].filter(Boolean);lights.forEach(l=>L.push('💡 '+l));
   if(t['seamark:radar_reflector:']||t['seamark:radar_reflector'])L.push(tr('Réflecteur radar'));
@@ -26418,16 +26455,24 @@ function seaBubble(x,y,html,ms){
   clearTimeout(SMK.tm);SMK.tm=setTimeout(seaHide,ms||15000);
 }
 function seaHide(){const p=$('#seaPop');if(p)p.hidden=true;SMK.hl=null;SMK.tok++;clearTimeout(SMK.tm);scheduleDraw()}
+function seaShow(x,y,r){
+      SMK.hl={lat:r[0].lat,lon:r[0].lon};
+      seaBubble(x,y,r.map((d,i)=>`<div style="${i?'margin-top:6px;padding-top:6px;border-top:1px solid var(--line)':''}"><b>${esc(d.lines[0])}</b>${d.lines.slice(1).map(l=>'<div>'+esc(l)+'</div>').join('')}<div class="mut" style="font-size:11px">${fmtPos(d.lat,d.lon)} · ${Math.round(d.dist)} m</div></div>`).join(''),15000);scheduleDraw();
+}
 async function mapObjTap(x,y){
   const g=toGeo(x,y),tok=++SMK.tok;
+  if(MBT.hasObjects()){   // cartes NOROHE de l'utilisateur : fiches lues dans le fichier, sans Internet
+    const mpp=156543.03*Math.cos(g.lat*D2R)/2**MV.z,R=Math.min(3000,Math.max(15,30*mpp));
+    let l=[];try{l=await MBT.objectsAt(g.lat,g.lon,R)}catch(e){}
+    if(tok!==SMK.tok)return;
+    if(l.length){seaShow(x,y,l.map(o=>{let t={};try{t=JSON.parse(o.tags)}catch(e){}return{...seaDescribe({tags:t,lat:o.lat,lon:o.lon}),dist:o.dist}}));return}
+    if(!$('#mapSea').checked&&!$('#mapDepth').checked){seaBubble(x,y,tr('Aucun objet marin ici (bouée, balise, épave…). Zoome et touche plus près.'),4500);return}
+  }
   if($('#mapSea').checked){
     seaBubble(x,y,'⏳ '+tr('Recherche…'),30000);
     let r=[];try{r=await seaQuery(g,x,y)}catch(e){if(tok===SMK.tok)seaBubble(x,y,tr('Infos indisponibles (hors ligne ?)')+(e&&e.codes?' ['+e.codes.join(', ')+']':''),5000);return}
     if(tok!==SMK.tok)return;
-    if(r.length){
-      SMK.hl={lat:r[0].lat,lon:r[0].lon};
-      seaBubble(x,y,r.map((d,i)=>`<div style="${i?'margin-top:6px;padding-top:6px;border-top:1px solid var(--line)':''}"><b>${esc(d.lines[0])}</b>${d.lines.slice(1).map(l=>'<div>'+esc(l)+'</div>').join('')}<div class="mut" style="font-size:11px">${fmtPos(d.lat,d.lon)} · ${Math.round(d.dist)} m</div></div>`).join(''),15000);scheduleDraw();return;
-    }
+    if(r.length){seaShow(x,y,r);return}
     if(!$('#mapDepth').checked){seaBubble(x,y,tr('Aucun objet marin ici (bouée, balise, épave…). Zoome et touche plus près.'),4500);return}
     seaHide();
   }
