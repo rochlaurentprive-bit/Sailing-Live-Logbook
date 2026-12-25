@@ -37,6 +37,7 @@ async function ouvrir(browser, url, lang, o = {}) {
 
 /* Relevé des textes sous une racine : nœuds de texte, attributs traduits, options. Fonction exécutée dans la page. */
 const RELEVE = sel => {
+  try { I18N.sync && I18N.sync(); } catch (e) {}   // la traduction du DOM est différée d'une image : on la force avant de lire
   const out = [], seen = new Set(), ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
   const add = (k, s) => { s = String(s).replace(/\s+/g, ' ').trim(); if (!s || !/\p{L}/u.test(s)) return; const key = k + '\u0001' + s; if (seen.has(key)) return; seen.add(key); out.push([k, s]); };
   for (const root of document.querySelectorAll(sel)) {

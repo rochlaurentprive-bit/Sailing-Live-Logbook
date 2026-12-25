@@ -8371,10 +8371,11 @@ Traduction automatique, pas encore relue par une personne dont c’est la langue
   let pend=new Set(),sched=false;
   const flush=()=>{sched=false;const p=pend;pend=new Set();p.forEach(n=>{if(n.isConnected)walk(n)})};
   const queue=n=>{pend.add(n);if(!sched){sched=true;requestAnimationFrame(flush)}};
-  const mo=new MutationObserver(ms=>{for(const m of ms){
+  const onMut=ms=>{for(const m of ms){
     if(m.type==='childList')m.addedNodes.forEach(n=>queue(n));
     else if(m.type==='characterData')queue(m.target);
-    else if(m.type==='attributes')queue(m.target)}});
+    else if(m.type==='attributes')queue(m.target)}};
+  const mo=new MutationObserver(onMut);
   function start(){mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});walk(document.body)}
   function setLang(l){
     if(!NAMES[l])l='fr';use(l);auto=false;CA.clear();document.documentElement.lang=l;
@@ -8394,6 +8395,7 @@ Traduction automatique, pas encore relue par une personne dont c’est la langue
   return{NAMES,LANGS,BASE:['fr','nl','en','de','es'],get lang(){return lang},get ext(){return ext},get auto(){return auto},setLang,tr,tx,start,sys,LOC:()=>LOCS[lang],
     cv:k=>{const c=LANGS[lang].cv;return c?c[k]:undefined},     // convention d'affichage de la langue ajoutée courante (undefined : faire comme en anglais)
     nb:l=>LANGS[l]&&LANGS[l].x?pack(l).m.size:-1,               // nombre de chaînes du bloc d'une langue ajoutée
+    sync(){onMut(mo.takeRecords());flush()},                    // traduit tout de suite les changements en attente (tests, captures)
     set spy(f){SPY=f}};                                          // crochet des outils et des tests : (genre, français, anglais, trouvé)
 })();
 const tr=I18N.tr,LOC=()=>I18N.LOC();
