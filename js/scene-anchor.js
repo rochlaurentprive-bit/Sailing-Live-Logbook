@@ -185,7 +185,8 @@
       cut(g, t, W, Hh, top, c, narrow);
 
       var lp = P(LIMIT * 0.62, 0, LIMIT * 0.78);
-      tag.style.transform = 'translate(' + lp[0].toFixed(0) + 'px,' + (lp[1] - 4).toFixed(0) + 'px) translate(-50%,-100%)';
+      var half = tag.offsetWidth / 2 + 4;   // the label stays inside the frame, however long its translation
+      tag.style.transform = 'translate(' + Math.max(half, Math.min(stage.clientWidth - half, lp[0])).toFixed(0) + 'px,' + (lp[1] - 4).toFixed(0) + 'px) translate(-50%,-100%)';
       stage.classList.toggle('alarm', alarm);
       txt(dist, Math.round(away) + ' m / ' + LIMIT + ' m');
     }

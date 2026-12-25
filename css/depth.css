@@ -245,3 +245,13 @@
 /* AIS scene on a phone: the inset shows the alarm on the chart, close enough to read, instead of the whole screen shrunk */
 @media (max-width:600px){.ais3d .mini{width:60%;aspect-ratio:420/310;border-radius:14px;overflow:hidden;right:2%;bottom:2%}
 .ais3d .mini img{inset:auto;left:0;top:-81%;width:100%;height:auto;border-radius:0}}
+/* logbook scene: the columns may shrink below their longest word (Greek, Finnish, Portuguese on a phone) */
+.log3d{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.log3d>*,.log3d .sheet *{min-width:0}
+.log3d .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.log3d .sheet{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:860px){.log3d{grid-template-columns:minmax(0,1fr)}}
+/* phone: the six logbook figures on two columns, so that long labels fit; a long name on a climate pin takes two lines */
+@media (max-width:520px){.log3d .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.log3d .tiles small{display:block;overflow-wrap:anywhere}
+  :lang(el) .cpin .card span{white-space:normal}}
+@media (max-width:520px){:lang(el) .log3d .tiles small{font-size:.66rem;letter-spacing:0;hyphens:auto}}
