@@ -8,7 +8,7 @@ zones = os.environ.get("ZONES", "regions.json")
 cfg = json.load(open(os.path.join(ici, zones)))[region]
 bbox = cfg["bbox"]
 os.makedirs(sortie, exist_ok=True)
-STYLES = ("standard", "moderne")
+STYLES = os.environ.get("STYLES", "standard").split()  # « standard moderne » pour les deux
 
 def chemin(calque, style):
     return os.path.join(sortie, f"{region}_{calque}_{style}.mbtiles")

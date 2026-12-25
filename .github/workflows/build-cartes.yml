@@ -1,5 +1,8 @@
 name: Cartes marines (MBTiles)
 on:
+  push:
+    branches: [cartes-marines]
+    paths: ['.github/workflows/build-cartes.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,7 +33,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        region: [1-bretagne, 2-manche, 3-belgique-zelande, 4-pays-bas, 5-allemagne-nord, 6-allemagne-baltique, 7-eaux-interieures-nl]
+        region: [5-allemagne-nord, 6-allemagne-baltique, 7-eaux-interieures-nl]  # les zones 1 à 4 sont publiées
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core

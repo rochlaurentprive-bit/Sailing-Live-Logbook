@@ -38,13 +38,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ZONES: zones-monde.json
+      STYLES: standard
     steps:
       - uses: actions/checkout@v4
       - id: deja
         name: Déjà publiée ?
         run: |
-          n=$(gh release view cartes-monde -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -c "^${{ matrix.zone }}_\(standard\|moderne\)\.norohe\.mbtiles$" || true)
-          echo "oui=$([ "$n" = 2 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+          n=$(gh release view cartes-monde -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -c "^${{ matrix.zone }}_standard\.norohe\.mbtiles$" || true)
+          echo "oui=$([ "$n" = 1 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
       - if: steps.deja.outputs.oui != '1'
         run: |
           sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
@@ -62,7 +63,7 @@ jobs:
           sys.path.insert(0, '.github/scripts')
           from paquets import paquet
           z = '${{ matrix.zone }}'
-          for style in ('standard', 'moderne'):
+          for style in ('standard',):
               parts = [f for c in ('profondeurs', 'zones', 'dangers', 'balises')
                        for f in glob.glob(f'sortie/{z}_{c}_{style}.mbtiles')]
               out = f'{z}_{style}.norohe.mbtiles'
