@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1316" id="metaTheme">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* Démo du site (demo.norohe.com ; en test local : ?sitedemo=1). Calculé une fois, avant toute lecture de la configuration. Jamais sur Android ni Mac. */window.SITE_DEMO=(function(){try{var h=location.hostname,q=new URLSearchParams(location.search),on=(location.protocol==='https:'&&h==='demo.norohe.com')||((h==='localhost'||h==='127.0.0.1')&&!window.Capacitor&&!window.carnetMac&&q.get('sitedemo')==='1'),l=q.get('lang');if(on&&/^(fr|en|nl|de|es)$/.test(l||'')){var c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}return on}catch(e){return false}})();</script>
+<script>/* Démo du site (demo.norohe.com ; en test local : ?sitedemo=1). Calculé une fois, avant toute lecture de la configuration. Jamais sur Android ni Mac. */window.SITE_DEMO=(function(){try{var h=location.hostname,q=new URLSearchParams(location.search),on=(location.protocol==='https:'&&h==='demo.norohe.com')||((h==='localhost'||h==='127.0.0.1')&&!window.Capacitor&&!window.carnetMac&&q.get('sitedemo')==='1'),l=q.get('lang');if(on&&/^[a-z]{2}$/.test(l||'')){var c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}return on}catch(e){return false}})();</script>
 <script>try{if((JSON.parse(localStorage.getItem('cfg')||'{}').look||'relief')!=='classic')document.documentElement.classList.add('lk-relief')}catch(e){document.documentElement.classList.add('lk-relief')};(function(){var t0=Date.now(),n=0;window.addEventListener('error',function(e){if(/^ResizeObserver loop/.test((e&&e.message)||''))return;/* avis sans gravité du navigateur (une mise en page reportée à l'image suivante), pas une erreur de l'appli */if(Date.now()-t0>20000||n++>2)return;var show=function(){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;border-radius:12px;font:600 13px system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.5)';b.textContent='Erreur au démarrage (envoie une capture de ce message) :';(document.body||document.documentElement).appendChild(b)}b.textContent+='\n'+(e.message||'erreur')+' · ligne '+(e.lineno||'?')+':'+(e.colno||'?')};if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})})()</script>
 <title>NOROHE</title>
 <style>
@@ -3341,11 +3341,41 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 </div></div>
 <button id="navShow" class="navfab" aria-label="Déployer le menu" hidden>☰ ›</button>
 
+<!-- @@I18N-BLOCS-DEBUT : langues ajoutées, blocs inertes générés par tools/i18n/i18n.js (ne pas modifier à la main) -->
+<!-- @@I18N-BLOCS-FIN -->
 <script>
-/* ====== Internationalisation (FR, NL, EN, DE, ES) ====== */
+/* ====== Internationalisation (FR, NL, EN, DE, ES + langues ajoutées) ====== */
 const I18N=(()=>{
-  const NAMES={fr:'Français',nl:'Nederlands',en:'English',de:'Deutsch',es:'Español'};
-  const IX={nl:0,en:1,de:2,es:3},LOCS={fr:'fr-FR',nl:'nl-NL',en:'en-GB',de:'de-DE',es:'es-ES'};
+  /* @@LANGUES : LISTE UNIQUE DES LANGUES. Tout en découle : noms, formats, sélecteur, détection, messages.
+     Langues « de base » (fr, nl, en, de, es) : table RAW ci-dessous et tuples [fr,nl,en,de,es] des modules, inchangés.
+     Langues « ajoutées » (x:1) : traductions rangées dans des blocs inertes <script type="text/plain" id="i18n-xx"> placés AVANT ce script
+     et lus seulement pour la langue choisie. Clé = empreinte du texte français ; une chaîne absente du bloc s'affiche en anglais.
+     Les blocs sont produits par tools/i18n/i18n.js (ne pas les modifier à la main).
+     nr / nrs : mention « traduction automatique, pas encore relue » (longue / courte) ; go : « Continuer » ; rep : « Signaler une erreur de traduction » ;
+     stay : « Rester en … » ; al : autres codes du système ramenés à cette langue ; cv : conventions d'affichage (absentes : celles de l'anglais). */
+  const LANGS={
+   fr:{n:'Français',loc:'fr-FR',stay:'Rester en français'},
+   nl:{n:'Nederlands',loc:'nl-NL',stay:'In het Nederlands blijven'},
+   en:{n:'English',loc:'en-GB',stay:'Stay in English'},
+   de:{n:'Deutsch',loc:'de-DE',stay:'Bei Deutsch bleiben'},
+   es:{n:'Español',loc:'es-ES',stay:'Seguir en español'},
+   da:{n:'Dansk',loc:'da-DK',x:1,stay:'Bliv ved dansk',go:'Fortsæt',rep:'Meld en oversættelsesfejl',nrs:'Maskinoversat, ikke gennemlæst',
+       nr:'Maskinoversættelse, endnu ikke gennemlæst af en person med dansk som modersmål. Der kan forekomme fejl, også i de maritime udtryk.'},
+   sv:{n:'Svenska',loc:'sv-SE',x:1,stay:'Behåll svenska',go:'Fortsätt',rep:'Rapportera ett översättningsfel',nrs:'Maskinöversatt, inte granskad',
+       nr:'Maskinöversättning, ännu inte granskad av någon med svenska som modersmål. Fel kan förekomma, även i sjötermerna.'},
+   nb:{n:'Norsk bokmål',loc:'nb-NO',x:1,al:['no','nn'],stay:'Behold norsk',go:'Fortsett',rep:'Meld en oversettelsesfeil',nrs:'Maskinoversatt, ikke gjennomlest',
+       nr:'Maskinoversettelse, ennå ikke gjennomlest av en person med norsk som morsmål. Feil kan forekomme, også i de maritime uttrykkene.'},
+   fi:{n:'Suomi',loc:'fi-FI',x:1,stay:'Pysy suomen kielessä',go:'Jatka',rep:'Ilmoita käännösvirheestä',nrs:'Konekäännös, ei tarkistettu',
+       nr:'Konekäännös, jota suomea äidinkielenään puhuva ei ole vielä tarkistanut. Virheet ovat mahdollisia, myös merenkulkusanastossa.'},
+   it:{n:'Italiano',loc:'it-IT',x:1,stay:'Resta in italiano',go:'Continua',rep:'Segnala un errore di traduzione',nrs:'Traduzione automatica, non riletta',
+       nr:'Traduzione automatica, non ancora riletta da una persona di madrelingua italiana. Sono possibili errori, anche nei termini nautici.'},
+   el:{n:'Ελληνικά',loc:'el-GR',x:1,stay:'Παραμονή στα ελληνικά',go:'Συνέχεια',rep:'Αναφορά λάθους μετάφρασης',nrs:'Αυτόματη μετάφραση, χωρίς έλεγχο',
+       nr:'Αυτόματη μετάφραση, που δεν έχει ακόμη ελεγχθεί από φυσικό ομιλητή της ελληνικής. Ενδέχεται να υπάρχουν λάθη, ακόμη και στους ναυτικούς όρους.'},
+   pt:{n:'Português',loc:'pt-PT',x:1,stay:'Manter o português',go:'Continuar',rep:'Comunicar um erro de tradução',nrs:'Tradução automática, não revista',
+       nr:'Tradução automática, ainda não revista por uma pessoa de língua materna portuguesa. Podem existir erros, incluindo nos termos náuticos.'}
+  };
+  const NAMES={},LOCS={};for(const k in LANGS){NAMES[k]=LANGS[k].n;LOCS[k]=LANGS[k].loc}
+  const IX={nl:0,en:1,de:2,es:3};
   const RAW=`Direct|Live|Live|Live|En vivo
 Tableau de bord|Dashboard|Dashboard|Dashboard|Panel
 Fluidité de l'affichage|Vloeiendheid van de weergave|Display smoothness|Flüssigkeit der Anzeige|Fluidez de la pantalla
@@ -8186,18 +8216,56 @@ Analyse d’huile : aucun intervalle dans le manuel, voir avec le concessionnair
 `;
   const EX=new Map(),PAT=[];
   RAW.split('\n').forEach(l=>{const a=l.split('|');if(a.length!==5)return;const fr=a[0],t=a.slice(1);
-    if(/\{\d\}/.test(fr)){const parts=fr.split(/\{\d\}/).map(x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&'));PAT.push([new RegExp('^'+parts.join('(.+?)')+'$'),t,fr.length])}
+    if(/\{\d\}/.test(fr)){const parts=fr.split(/\{\d\}/).map(x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&'));PAT.push([new RegExp('^'+parts.join('(.+?)')+'$'),t,fr.length,fr])}
     else if(!EX.has(fr))EX.set(fr,t)});
   PAT.sort((a,b)=>b[2]-a[2]);
   let lang='fr';
+  /* --- @@LANGUES : langues ajoutées. Le bloc inerte de la langue est lu une seule fois, à la demande ; les autres blocs ne sont jamais lus. --- */
+  const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AMB='¤';
+  /* empreinte d'une clé française (36 bits) : LA MÊME fonction que dans tools/i18n/lib.js */
+  const HK=s=>{let a=0x811c9dc5,b=0x9e3779b1;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,0x01000193);b=Math.imul(b^c,0x85ebca6b);b=(b<<13)|(b>>>19)}return(a>>>0)*16+((b>>>0)&15)};
+  const PKS={};let ext=false,PK=null,PKP=[],SPY=null;
+  const unesc=s=>s.indexOf('\\')<0?s:s.replace(/\\(\\|n)/g,(m,c)=>c==='n'?'\n':'\\');
+  function pack(l){
+    if(PKS[l])return PKS[l];const m=new Map(),pp=[];
+    try{const e=document.getElementById('i18n-'+l),t=e?e.textContent:'',n=t.length;let i=0;
+      while(i<n){let j=t.indexOf('\n',i);if(j<0)j=n;
+        if(j-i>6){
+          if(t.charCodeAt(i)===126){const s=unesc(t.slice(i+1,j)),k=s.indexOf('|');   // « ~motif français|traduction » : phrases à valeurs des modules
+            if(k>0){const parts=s.slice(0,k).split(/\{\d\}/).map(x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&'));pp.push([new RegExp('^'+parts.join('(.+?)')+'$'),s.slice(k+1)])}}
+          else{let h=0;for(let q=0;q<6;q++)h=h*64+A64.indexOf(t[i+q]);m.set(h,unesc(t.slice(i+6,j)))}}
+        i=j+1}
+    }catch(e){}
+    return PKS[l]={m,pp};
+  }
+  const use=l=>{lang=l;ext=!!LANGS[l].x;if(ext){const p=pack(l);PK=p.m;PKP=p.pp}else{PK=null;PKP=[]}};
+  /* clé française -> langue ajoutée courante, ou undefined ; « en » départage un texte français qui a deux sens */
+  const xraw=(fr,en)=>{let r=PK.get(HK(fr));if(r===AMB)r=PK.get(HK(fr+'\u0001'+en));return r};
+  const xget=(fr,en)=>{const r=xraw(fr,en);if(SPY)SPY('raw',fr,en,r!==undefined);return r===undefined?en:r};
+  /* tuple de module -> langue courante. en / fr : rang de l'anglais et du français dans le tuple (2 et 0 pour [fr,nl,en,de,es] ; 1 et 0 pour le module VHF).
+     Langue de base : rang habituel. Langue ajoutée : bloc de la langue, clé = texte français ; à défaut l'anglais, jamais une case vide. */
+  const O2={fr:0,nl:1,en:2,de:3,es:4},O1={fr:0,en:1,nl:2,de:3,es:4},TXC=new WeakMap();
+  function tx(a,en,fr){
+    if(!a)return a;en=en==null?2:en;fr=fr||0;
+    const E=a[en]!=null&&a[en]!==''?a[en]:a[fr];
+    if(!ext){const v=a[(en===1?O1:O2)[lang]];return v!=null&&v!==''?v:E}
+    const F=a[fr];if(typeof F!=='string'||typeof E!=='string'||!F)return E;
+    const c=TXC.get(a);if(c&&c.l===lang&&c.f===F)return c.r;
+    let r=xraw(F,E);
+    if(r===undefined&&F.includes(' · ')){   // « 4 · Jolie brise » : morceaux traduits un à un, tous ou rien
+      const o=F.split(' · ').map(x=>/[A-Za-zÀ-ÿ]/.test(x)?PK.get(HK(x.trim())):x);if(o.every(x=>x!==undefined&&x!==AMB))r=o.join(' · ')}
+    if(r===undefined)for(const [re,t] of PKP){const m=re.exec(F);if(m){r=t;m.slice(1).forEach((v,i)=>{const w=PK.get(HK(v.trim()));r=r.split('{'+(i+1)+'}').join(w===undefined||w===AMB?v:w)});break}}
+    if(SPY)SPY('tuple',F,E,r!==undefined);
+    if(r===undefined)r=E;TXC.set(a,{l:lang,f:F,r});return r;
+  }
   const fin=(s)=>s.replace(/«\s?/g,'“').replace(/\s?»/g,'”');
   const unit=s=>lang==='fr'?s:s.replace(/\bnds\b/g,lang==='es'?'nd':'kn');
   function look(t,k,d){
-    if(EX.has(t))return EX.get(t)[k];
+    if(EX.has(t))return ext?xget(t,EX.get(t)[1]):EX.get(t)[k];
     if(d<2&&t.includes(' · ')){const segs=t.split(' · ');let hit=false;
       const out=segs.map(x=>{const r=look(x.trim(),k,d+1);if(r===null)return unit(x);hit=true;return r});
       if(hit)return out.join(' · ')}
-    for(const [re,tt] of PAT){const m=re.exec(t);if(m){let r=tt[k];
+    for(const [re,tt,,pf] of PAT){const m=re.exec(t);if(m){let r=ext?xget(pf,tt[1]):tt[k];
       m.slice(1).forEach((c,i)=>{const cr=look(c.trim(),k,d+1);r=r.split('{'+(i+1)+'}').join(cr===null?unit(c):cr)});return r}}
     return null;
   }
@@ -8254,20 +8322,27 @@ Analyse d’huile : aucun intervalle dans le manuel, voir avec le concessionnair
     else if(m.type==='attributes')queue(m.target)}});
   function start(){mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});walk(document.body)}
   function setLang(l){
-    if(!NAMES[l])l='fr';lang=l;CA.clear();document.documentElement.lang=l;
+    if(!NAMES[l])l='fr';use(l);CA.clear();document.documentElement.lang=l;
     try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}catch(e){}
     walk(document.body);
     document.title='NOROHE';
     window.dispatchEvent(new Event('langchange'));
   }
   const detect=()=>{try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');if(NAMES[c.lang])return c.lang}catch(e){}
-    const n=(navigator.language||'fr').slice(0,2).toLowerCase();return NAMES[n]?n:'en'};
-  lang=detect();document.documentElement.lang=lang;
+    return sys()};
+  /* langue du système si l'appli l'a, sinon l'anglais */
+  const sys=()=>{let n=String(navigator.language||'fr').toLowerCase().split(/[-_]/)[0];for(const k in LANGS)if((LANGS[k].al||[]).includes(n))n=k;return NAMES[n]?n:'en'};
+  use(detect());document.documentElement.lang=lang;
   /* alert / confirm / prompt traduits */
   ['alert','confirm','prompt'].forEach(f=>{const o=window[f].bind(window);window[f]=(m,...r)=>o(tr(String(m)),...r)});
-  return{NAMES,get lang(){return lang},setLang,tr,start,LOC:()=>LOCS[lang]};
+  return{NAMES,LANGS,BASE:['fr','nl','en','de','es'],get lang(){return lang},get ext(){return ext},setLang,tr,tx,start,sys,LOC:()=>LOCS[lang],
+    cv:k=>{const c=LANGS[lang].cv;return c?c[k]:undefined},     // convention d'affichage de la langue ajoutée courante (undefined : faire comme en anglais)
+    nb:l=>LANGS[l]&&LANGS[l].x?pack(l).m.size:-1,               // nombre de chaînes du bloc d'une langue ajoutée
+    set spy(f){SPY=f}};                                          // crochet des outils et des tests : (genre, français, anglais, trouvé)
 })();
 const tr=I18N.tr,LOC=()=>I18N.LOC();
+/* @@LANGUES : points cardinaux d'une langue ajoutée (convention « card » : 'N NE E SE S SW W NW'), à défaut ceux de l'anglais ; null pour une langue de base */
+const CARDX=()=>I18N.ext?(I18N.cv('card')||'N NE E SE S SW W NW').split(' '):null;
 /* phrase à valeurs : TF('… {1} …',v) ; les libellés français servent de clés du dictionnaire */
 const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(fr));
 
@@ -8428,7 +8503,7 @@ function decl(){
   if(m==='man')return U()||none('aucune valeur saisie');
   return N()||M()||U()||none('aucune source disponible');
 }
-const hrFmtD=v=>{if(v==null)return '--';const L=I18N.lang;return Math.abs(v).toFixed(1).replace('.',L==='en'?'.':',')+'° '+(v>=0?(L==='nl'||L==='de'?'O':'E'):(L==='fr'||L==='es'?'O':'W'))};
+const hrFmtD=v=>{if(v==null)return '--';const L=I18N.lang,cx=CARDX();return Math.abs(v).toFixed(1).replace('.',L==='en'?'.':',')+'° '+(cx?cx[v>=0?2:6]:v>=0?(L==='nl'||L==='de'?'O':'E'):(L==='fr'||L==='es'?'O':'W'))};
 /* cap reçu → { tru (cap vrai ou magnétique non corrigé), unc, mag } */
 function hrConv(raw,type){const d=decl();
   if(type==='T')return{tru:hrN(raw),unc:false,mag:d.v!=null?hrN(raw-d.v):null};
@@ -9457,7 +9532,7 @@ function mkWind(root){
     const h=hdgNow();
     q('svg').classList.toggle('stale',!fresh('aws')&&!fresh('tws'));
     q('.dSogV').textContent=fresh('sog')?num(D.sog):'--';
-    const WLt=({fr:['V','A'],en:['T','A'],nl:['W','S'],de:['W','S'],es:['R','A']})[I18N.lang]||['V','A'];
+    const WLt=({fr:['V','A'],en:['T','A'],nl:['W','S'],de:['W','S'],es:['R','A']})[I18N.lang]||(I18N.ext?I18N.cv('wl')||['T','A']:['V','A']);
     const nd=(s,ok,ang,L,lt)=>{const e=q(s);e.setAttribute('opacity',ok?1:0);if(ok){e.style.transform=`rotate(${ang}deg)`;e.querySelectorAll('.lt').forEach(t=>{t.textContent=lt;t.setAttribute('transform',`rotate(${(-ang).toFixed(1)} 150 ${t.dataset.cy||L})`)})}};
     nd('.dAw',fresh('awa'),D.awa,48,WLt[1]);nd('.dTw',fresh('twa'),D.twa,46,WLt[0]);
     {const mk=[fresh('awa')?D.awa:null,fresh('twa')?D.twa:null].filter(x=>x!=null);root.querySelectorAll('text[data-a]').forEach(t=>{const a=+t.dataset.a,hit=mk.some(m=>Math.abs(((m-a+540)%360)-180)<14);if(t.__h!==hit){t.__h=hit;t.classList.toggle('dodge',hit)}})}
@@ -9572,8 +9647,8 @@ const SEA={raw:null,lat:0,lon:0,at:0,busy:false,err:'',trains:[],lbl:'',src:'',o
 const CARD8=['N','NE','E','SE','S','SO','O','NO'];
 const CARDL={en:['N','NE','E','SE','S','SW','W','NW'],nl:['N','NO','O','ZO','Z','ZW','W','NW'],de:['N','NO','O','SO','S','SW','W','NW'],es:CARD8};
 // en nl/de, « O » et « SO » désignent l'est : le caractère invisible évite qu'ils soient retraduits comme l'ouest français
-const card=d=>{const L=I18N.lang,c=(CARDL[L]||CARD8)[Math.round(((d%360)+360)%360/45)%8];return(L==='nl'||L==='de')&&/^(O|SO|NO)$/.test(c)?c+'\u2060':c};
-const WEST=()=>I18N.lang==='fr'||I18N.lang==='es'?'O':'W';
+const card=d=>{const L=I18N.lang,c=(CARDL[L]||CARDX()||CARD8)[Math.round(((d%360)+360)%360/45)%8];return(L==='nl'||L==='de')&&/^(O|SO|NO)$/.test(c)?c+'\u2060':c};
+const WEST=()=>I18N.ext?CARDX()[6]:I18N.lang==='fr'||I18N.lang==='es'?'O':'W';
 function seaPick(){
   const tn=[];let lbl='';
   if(SEA.src==='demo'){
@@ -12271,7 +12346,7 @@ const X={
   srcZ:['Zéro des cartes d’après : {1}.','Kaartpeil volgens: {1}.','Chart datum according to: {1}.','Seekartennull nach: {1}.','Cero de cartas según: {1}.']
 };
 const IX={fr:0,nl:1,en:2,de:3,es:4};
-const T=(k,...a)=>{let s=X[k][IX[I18N.lang]??2];a.forEach((v,i)=>{s=s.split('{'+(i+1)+'}').join(v)});return s};
+const T=(k,...a)=>{let s=I18N.ext?I18N.tx(X[k]):X[k][IX[I18N.lang]??2];a.forEach((v,i)=>{s=s.split('{'+(i+1)+'}').join(v)});return s};
 const num=(v,d=1)=>v.toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
 const m=(v,d=1)=>num(v,d)+' m';
 const hm=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
@@ -13626,7 +13701,7 @@ const PNX=(()=>{
   const demo=()=>cfg.src==='demo',KEY=()=>demo()?'pnxDemo':'pnx';
   const BOAT_DEF={loa:null,mast:null,boomH:1.7,boomA:0,boomL:null,tw:null,bim:true,bimOpen:true,bimS:null,bimL:null,bimW:null,bimP:null,hood:true,hoodUp:true};
   const nf=(v,d=0)=>v==null||!isFinite(v)?'--':Number(v).toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
-  const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60)%24,M=m%60,L=I18N.lang;return L==='en'||L==='es'?String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'):H+(L==='de'?':':L==='nl'?'.':' h ')+String(M).padStart(2,'0')+(L==='de'?' Uhr':L==='nl'?' u':'')};
+  const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60)%24,M=m%60,L=I18N.lang;return L==='en'||L==='es'||I18N.ext?String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'):H+(L==='de'?':':L==='nl'?'.':' h ')+String(M).padStart(2,'0')+(L==='de'?' Uhr':L==='nl'?' u':'')};
 
   /* ---------- données enregistrées ---------- */
   function data(){
@@ -14581,7 +14656,7 @@ const PNX=(()=>{
     const ring=a=>proj([Math.sin(a)*R,0,Math.cos(a)*R]);
     g.strokeStyle=T(190,224,248,.28);g.lineWidth=dpr;g.beginPath();for(let i=0;i<=72;i++){const q=ring(i*5*RAD);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();
     g.font=`700 ${12*dpr}px system-ui`;g.textAlign='center';g.textBaseline='middle';
-    ({fr:'NESO',nl:'NOZW',en:'NESW',de:'NOSW',es:'NESO'}[I18N.lang]||'NESW').split('').forEach((c,i)=>{const q=ring((i*90-hd)*RAD);g.fillStyle=i===0?T(255,140,117):T(214,234,250,.8);g.fillText(c,q[0],q[1])});
+    (I18N.ext?[0,2,4,6].map(i=>CARDX()[i]):({fr:'NESO',nl:'NOZW',en:'NESW',de:'NOSW',es:'NESO'}[I18N.lang]||'NESW').split('')).forEach((c,i)=>{const q=ring((i*90-hd)*RAD);g.fillStyle=i===0?T(255,140,117):T(214,234,250,.8);g.fillText(c,q[0],q[1])});
     const VS=sceneVoisins(B);
     /* ombre du bateau sur l'eau */
     if(sp.el>2){g.save();g.beginPath();for(let i=0;i<72;i++){const q=proj([Math.sin(i*5*RAD)*R,0,Math.cos(i*5*RAD)*R]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.clip();g.beginPath();
@@ -20623,7 +20698,7 @@ return api})();
 /* @@/BOARDS-JS */
 /* ====== Aide, navigation responsable, pense-bête (5 langues) ====== */
 const LI={fr:0,nl:1,en:2,de:3,es:4};
-const X=a=>a[LI[I18N.lang]]||a[2];                // tuple [fr,nl,en,de,es] -> langue courante
+const X=a=>I18N.ext?I18N.tx(a):a[LI[I18N.lang]]||a[2];                // tuple [fr,nl,en,de,es] -> langue courante (langue ajoutée : bloc de la langue, sinon anglais)
 const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const HELP=[
  [["Nouveautés de la version 4.0 : NOROHE", "Nieuw in versie 4.0: NOROHE", "What's new in version 4.0: NOROHE", "Neu in Version 4.0: NOROHE", "Novedades de la versión 4.0: NOROHE"],
@@ -24390,7 +24465,7 @@ recUI();
     g.fillStyle=cs.card;g.strokeStyle=cs.line;g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(.5,.5,W-1,H-1,12):g.rect(.5,.5,W-1,H-1);g.fill();g.stroke();
     g.save();g.beginPath();g.rect(2,2,W-4,H-4);g.clip();
     if(cur==null){g.fillStyle=cs.mut;g.font='600 14px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('cap --',W/2,H/2);g.restore();return}
-    const span=110,ppd=W/span,L=(CARD[(cfg.lang||'fr')]||CARD.fr);
+    const span=110,ppd=W/span,L=I18N.ext?[0,2,4,6].map(i=>CARDX()[i]):(CARD[(cfg.lang||'fr')]||CARD.fr);
     const x0=Math.floor((cur-span/2)/5)*5;
     g.textAlign='center';
     for(let a=x0;a<=cur+span/2+5;a+=5){
@@ -27585,7 +27660,7 @@ const NS='http://www.w3.org/2000/svg';
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
 const fmt=(v,d)=>v==null?'--':(Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0)).toFixed(d||0);
 const deg3=v=>v==null?'--':String(Math.round(((v%360)+360)%360)%360).padStart(3,'0');
-const CARD=()=>({fr:'N E S O',nl:'N O Z W',en:'N E S W',de:'N O S W',es:'N E S O'}[I18N.lang]||'N E S W').split(' ');
+const CARD=()=>I18N.ext?[0,2,4,6].map(i=>CARDX()[i]):({fr:'N E S O',nl:'N O Z W',en:'N E S W',de:'N O S W',es:'N E S O'}[I18N.lang]||'N E S W').split(' ');
 /* ---------- construction de l'écran ---------- */
 const ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5M6.3 6.3l3.2 3.2M14.5 14.5l3.2 3.2M17.7 6.3l-3.2 3.2M9.5 14.5l-3.2 3.2"/></svg>';
 const ring=()=>'<span class="apled" aria-hidden="true"><svg class="apr" viewBox="0 0 36 36"><circle class="rb" cx="18" cy="18" r="15"/><circle class="rf" cx="18" cy="18" r="15" pathLength="100"/></svg><i class="led"></i></span>';
@@ -31261,7 +31336,7 @@ const VHF=(()=>{
     Object.assign(ST,o)}}catch(e){}
   ST.v=2;
   const save=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
-  const ML=()=>LG.includes(ST.lang)?ST.lang:(LG.includes(I18N.lang)?I18N.lang:'fr');
+  const ML=()=>LG.includes(ST.lang)?ST.lang:(LG.includes(I18N.lang)?I18N.lang:I18N.ext?'en':'fr');
   /* alphabet d'épellation UIT et chiffres */
   const AL={A:'ALFA',B:'BRAVO',C:'CHARLIE',D:'DELTA',E:'ECHO',F:'FOXTROT',G:'GOLF',H:'HOTEL',I:'INDIA',J:'JULIETT',K:'KILO',L:'LIMA',M:'MIKE',N:'NOVEMBER',O:'OSCAR',P:'PAPA',Q:'QUEBEC',R:'ROMEO',S:'SIERRA',T:'TANGO',U:'UNIFORM',V:'VICTOR',W:'WHISKY',X:'X-RAY',Y:'YANKEE',Z:'ZULU'};
   const DG={en:['ZERO','WUN','TOO','TREE','FOWER','FIFE','SIX','SEVEN','AIT','NINER'],fr:['ZÉRO','UN','DEUX','TROIS','QUATRE','CINQ','SIX','SEPT','HUIT','NEUF'],nl:['NUL','EEN','TWEE','DRIE','VIER','VIJF','ZES','ZEVEN','ACHT','NEGEN'],de:['NULL','EINS','ZWEI','DREI','VIER','FÜNF','SECHS','SIEBEN','ACHT','NEUN'],es:['CERO','UNO','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE']};
@@ -31422,10 +31497,10 @@ const VHF=(()=>{
   const stepHtml=(s,i,sp)=>s.k==='asn'?`<div class="vstep"><div class="vasn"><div class="vh" style="color:var(--warn)">${esc(tr(s.title))}</div>${s.plain?'<ul style="margin:6px 0 0;padding-left:18px">'+s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')+'</ul>':'<ol>'+s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')+'</ol>'}</div></div>`
     :`<div class="vstep"><div class="vh"><i>${i}</i>${esc(tr(s.title))}</div><div data-notr="1">${s.lines.map(l=>lnHtml(l,sp)).join('')}</div></div>`;
   const cap=t=>t.charAt(0)+t.slice(1).toLocaleLowerCase();
-  const UL=()=>LI[I18N.lang]||0;
+  const UL=()=>I18N.ext?1:LI[I18N.lang]||0,UT=o=>I18N.ext?I18N.tx(o,1):o[UL()];   // libellé d'écran tiré du vocabulaire [fr,en,nl,de,es]
   const NONE=k=>k?'':`<option value="" selected disabled>${esc(X(TXPICK))}</option>`;
-  const NATOPT=()=>NONE(ST.nature)+NAT.map(k=>`<option value="${k}"${ST.nature===k?' selected':''}>${esc(cap(V.nat[k][UL()]))}</option>`).join('');
-  const ASOPT=()=>NONE(ST.assist)+ASS.map(k=>`<option value="${k}"${ST.assist===k?' selected':''}>${esc(cap(V.as[k][UL()]))}</option>`).join('');
+  const NATOPT=()=>NONE(ST.nature)+NAT.map(k=>`<option value="${k}"${ST.nature===k?' selected':''}>${esc(cap(UT(V.nat[k])))}</option>`).join('');
+  const ASOPT=()=>NONE(ST.assist)+ASS.map(k=>`<option value="${k}"${ST.assist===k?' selected':''}>${esc(cap(UT(V.as[k])))}</option>`).join('');
   const fld=(k,lab,ph,w)=>`<div${w?' style="grid-column:1/-1"':''}><label for="vf_${k}">${tr(lab)}</label><input id="vf_${k}" data-vf="${k}" autocomplete="off" placeholder="${esc(tr(ph||''))}" value="${esc(ST[k]||'')}"></div>`;
   const opts=()=>{const t=ST.type,o=[];
     o.push(`<div><label for="vf_lang">${tr('Langue du message')}</label><select id="vf_lang" data-vf="lang">${LG.map(c=>`<option value="${c}"${ML()===c?' selected':''}>${I18N.NAMES[c]}</option>`).join('')}</select></div>`);
@@ -31498,7 +31573,7 @@ const VHF=(()=>{
     back:['Précédent','Vorige','Back','Zurück','Anterior'],close:['Fermer','Sluiten','Close','Schließen','Cerrar'],
     why:['Tu as répondu « Je ne sais pas » : par prudence, l’appli prépare le MAYDAY (détresse). S’il n’y a pas de danger grave et immédiat, choisis PAN PAN.','Je antwoordde “Ik weet het niet”: uit voorzichtigheid bereidt de app het MAYDAY-bericht (nood) voor. Is er geen ernstig en onmiddellijk gevaar, kies dan PAN PAN.','You answered “I don’t know”: to be on the safe side, the app prepares the MAYDAY (distress) message. If there is no grave and imminent danger, choose PAN PAN.','Du hast „Ich weiß es nicht“ geantwortet: vorsichtshalber bereitet die App die MAYDAY-Meldung (Seenot) vor. Besteht keine ernste und unmittelbare Gefahr, wähle PAN PAN.','Has respondido «No lo sé»: por prudencia, la app prepara el MAYDAY (socorro). Si no hay peligro grave e inminente, elige PAN PAN.']};
   const HZL={haz1:'Objet à la dérive',haz2:'Bouée ou feu éteint',haz3:'Autre danger'};
-  const lab=o=>I18N.lang==='de'?o[LI.de]:cap(o[UL()]);   // l'allemand garde ses majuscules
+  const lab=o=>I18N.lang==='de'?o[LI.de]:cap(UT(o));   // l'allemand garde ses majuscules
   let why=false,TREE=null;
   const whyHtml=c=>why&&ST.type==='mayday'?`<div class="mbwarn ${c||''}">${esc(X(TX.why))}</div>`:'';
   const goBar=()=>`<div class="vgo"><button type="button" class="b" id="vTreeBtn" data-go-t="">${esc(X(TX.go))}</button><button type="button" class="b sec" data-go-t="med">${esc(X(TX.medc))}<br><small>PAN PAN</small></button><button type="button" class="b sec" data-go-t="tow">${esc(X(TX.towc))}<br><small>PAN PAN</small></button></div><div class="mbwarn vmemo">${esc(X(TX.memo))}</div>`;
@@ -31536,7 +31611,7 @@ const VHF=(()=>{
     paint()}
   /* mode lecture : sous (ou à côté de) chaque ligne à dire, le même texte dans la langue de l'interface, quand il diffère */
   function biHtml(s,i,sp){
-    const ui=LG.includes(I18N.lang)?I18N.lang:'fr',T2=compose(null,{lang:ui})[i];
+    const ui=LG.includes(I18N.lang)?I18N.lang:I18N.ext?'en':'fr',T2=compose(null,{lang:ui})[i];
     return s.lines.map((ln,j)=>{
       let t=T2&&T2.lines&&T2.lines[j]?lineTxt(T2.lines[j]):'';
       /* seule formule anglaise du message qui a déjà sa traduction dans l'appli : l'annulation */
@@ -32173,7 +32248,7 @@ try{HELP.push([["Documents de bord (scans, photos, échéances)", "Boorddocument
 /* @@FORMAL : aide à la préparation des formalités d'immigration et de douane. L'appli ne soumet rien et ne se connecte à aucun service. Sources officielles consultées le 2026-12-20 (voir FORMAL.DATA). */
 const FORMAL=(()=>{
   const LI={fr:0,nl:1,en:2,de:3,es:4};
-  const L=()=>LI[I18N.lang]||0;
+  const L=()=>I18N.ext?2:LI[I18N.lang]||0,LX=a=>I18N.ext?I18N.tx(a):a[L()];
   const VER='2026-12-20';
   /* ===== TABLE DES PHRASES (fr, nl, en, de, es) ; {1} {2} = paramètres ===== */
   const PH={
@@ -32204,7 +32279,7 @@ const FORMAL=(()=>{
    crew_ne:['Équipiers qui ne sont pas citoyens de l’UE : un visa ou une autorisation peut être nécessaire selon la nationalité et le pays ; à vérifier auprès de l’autorité d’immigration du pays d’arrivée avant le départ.','Opstappers die geen EU-burger zijn: afhankelijk van nationaliteit en land kan een visum of toestemming nodig zijn; vóór vertrek navragen bij de immigratiedienst van het land van aankomst.','Crew who are not EU citizens: a visa or authorisation may be needed depending on nationality and country; check with the immigration authority of the arrival country before departure.','Crewmitglieder ohne EU-Staatsangehörigkeit: je nach Nationalität und Land kann ein Visum oder eine Genehmigung nötig sein; vor der Abfahrt bei der Einwanderungsbehörde des Ankunftslands prüfen.','Tripulantes que no son ciudadanos de la UE: puede hacer falta visado o autorización según la nacionalidad y el país; consultar a la autoridad de inmigración del país de llegada antes de salir.'],
    docs_std:['Documents usuellement demandés : acte de francisation ou certificat d’enregistrement, assurance, licence radio, preuve de statut TVA / UE du bateau, passeport ou carte d’identité de chaque personne à bord, brevets (ICC, SRC). La liste exacte dépend du pays : à confirmer auprès de l’autorité.','Gewoonlijk gevraagde documenten: registratiebewijs, verzekering, radiolicentie, bewijs van btw-/EU-status van het schip, paspoort of identiteitskaart van elke opvarende, brevetten (ICC, SRC). De exacte lijst hangt van het land af: te bevestigen bij de autoriteit.','Documents usually requested: registration certificate, insurance, radio licence, proof of the boat’s VAT / EU status, passport or ID card of everyone on board, certificates (ICC, SRC). The exact list depends on the country: confirm with the authority.','Üblicherweise verlangte Unterlagen: Registrierungsnachweis, Versicherung, Funkzulassung, Nachweis des MwSt-/EU-Status des Bootes, Pass oder Ausweis jeder Person an Bord, Befähigungsnachweise (ICC, SRC). Die genaue Liste hängt vom Land ab: bei der Behörde bestätigen.','Documentos que suelen pedirse: certificado de registro, seguro, licencia de radio, prueba del estatus de IVA / UE del barco, pasaporte o DNI de cada persona a bordo, titulaciones (ICC, SRC). La lista exacta depende del país: confirmar con la autoridad.'],
    gen_all:['Pays non répertorié : l’appli n’a pas de fiche pour « {1} ». Check-list générique : renseigne-toi auprès de la douane, de la police des frontières et de la capitainerie du premier port ; vérifie si le pays est dans Schengen et dans l’UE, les visas ou autorisations nécessaires, les ports d’entrée, le pavillon Q, le statut TVA du bateau et les animaux. Les sites Noonsite ou des associations nautiques peuvent servir à recouper.','Niet-opgenomen land: de app heeft geen fiche voor {1}. Algemene checklist: informeer bij douane, grenspolitie en havenmeester van de eerste haven; controleer of het land in Schengen en de EU ligt, welke visa of toestemmingen nodig zijn, de havens van binnenkomst, de Q-vlag, de btw-status van het schip en dieren. Noonsite of watersportverenigingen kunnen ter controle dienen.','Country not listed: the app has no sheet for {1}. Generic checklist: ask customs, the border police and the harbour office of the first port; check whether the country is in Schengen and the EU, the visas or authorisations needed, ports of entry, the Q flag, the boat’s VAT status and animals. Noonsite or sailing associations can be used to cross-check.','Land nicht erfasst: die App hat kein Blatt für {1}. Allgemeine Checkliste: beim Zoll, der Grenzpolizei und dem Hafenamt des ersten Hafens erkundigen; prüfen, ob das Land zu Schengen und zur EU gehört, welche Visa oder Genehmigungen nötig sind, Einreisehäfen, Q-Flagge, MwSt-Status des Bootes und Tiere. Noonsite oder Seglerverbände eignen sich zum Gegenprüfen.','País no incluido: la app no tiene ficha de {1}. Lista genérica: infórmate en la aduana, la policía de fronteras y la capitanía del primer puerto; comprueba si el país está en Schengen y en la UE, los visados o autorizaciones necesarios, los puertos de entrada, la bandera Q, el estatus de IVA del barco y los animales. Noonsite o las asociaciones náuticas sirven para contrastar.']};
-  const ph=(id,p)=>{let t=(PH[id]||[id])[L()];(p||[]).forEach((v,i)=>{t=t.split('{'+(i+1)+'}').join(v)});return t};
+  const ph=(id,p)=>{let t=LX(PH[id]||[id]);(p||[]).forEach((v,i)=>{t=t.split('{'+(i+1)+'}').join(v)});return t};
   /* ===== TABLE DES PAYS : une seule table à mettre à jour ===== */
   const NM=(a,b,c,d,e)=>[a,b,c,d,e];
   const DATA={
@@ -32237,7 +32312,7 @@ const FORMAL=(()=>{
   let ST={from:'BE',to:'GB',date:'',tab:'chk',tick:{}};
   try{Object.assign(ST,JSON.parse(localStorage.getItem('fmSet')||'{}'))}catch(e){}
   const save=()=>{try{localStorage.setItem('fmSet',JSON.stringify(ST))}catch(e){}};
-  const cn=id=>DATA[id]?DATA[id].n[L()]:(id==='XX'?(ST.toName||tr('Autre pays')):id);
+  const cn=id=>DATA[id]?LX(DATA[id].n):(id==='XX'?(ST.toName||tr('Autre pays')):id);
   /* ===== construction de la check-list pour un couple de pays ===== */
   const CHK=new Set(['sch_int','pc_other','gen_cust','q_chk','eu_status','de_zoll','no_cust','ie_rev','be_decl','crew_ne','courtesy','uk_eta','je_eta','docs_std','gen_all']);
   const cnx=id=>id==='XX'?(ST[(id===ST.from&&'fromName')||'toName']||tr('pays choisi')):cn(id);
@@ -32458,7 +32533,7 @@ const QUARTS=(()=>{
     short:['{1} sur {2}','{1} van {2}','{1} of {2}','{1} von {2}','{1} de {2}']
   };
   const IX={fr:0,nl:1,en:2,de:3,es:4};
-  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),TX[k][IX[I18N.lang]||0]);
+  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),I18N.ext?I18N.tx(TX[k]):TX[k][IX[I18N.lang]||0]);
   const H=3600e3,MAXS=240;
   let Q=null;try{Q=JSON.parse(localStorage.getItem('quarts'))}catch(e){}
   const save=()=>{try{Q?localStorage.setItem('quarts',JSON.stringify(Q)):localStorage.removeItem('quarts')}catch(e){}};
@@ -33382,7 +33457,7 @@ const ESCALES=(()=>{
     stCard:['Escales de la période','Aanlegplaatsen in de periode','Stopovers in the period','Häfen im Zeitraum','Escalas del periodo'],noteT:['Escale : {1}, {2}','Aanlegplaats: {1}, {2}','Stopover: {1}, {2}','Hafen: {1}, {2}','Escala: {1}, {2}']
   };
   const IX={fr:0,nl:1,en:2,de:3,es:4};
-  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),TX[k][IX[I18N.lang]||0]);
+  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),I18N.ext?I18N.tx(TX[k]):TX[k][IX[I18N.lang]||0]);
   const TYPES=['port','mouillage','bouee','quai'],DEFSTOP=60,DEFR=0.2;
   const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
   const jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){try{logErr('escales : '+e.message)}catch(_){}}};
@@ -35212,7 +35287,7 @@ html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:no
    Unité des schémas : la longueur du bateau. (x, y) = centre du bateau, cap en degrés depuis +x, positif vers +y (voir schema.md).
    Stockage : localStorage « mnv » = {boat, seuils, scenes} ; longueur, tirant d'eau et transmission sont ceux déjà connus de l'appli. */
 const MNV=(()=>{
-  const LG={fr:0,nl:1,en:2,de:3,es:4},li=()=>LG[I18N.lang]??0;
+  const LG={fr:0,nl:1,en:2,de:3,es:4},li=()=>I18N.ext?2:LG[I18N.lang]??0,lx=a=>I18N.ext?I18N.tx(a):a[li()];
   /* ---------- données (générées depuis bibliotheque.json) ---------- */
   const ANIM_FAM='ABCDEFGH';   // familles dont les schémas animés sont faits
   const DATA={s:[
@@ -35893,7 +35968,7 @@ const MNV=(()=>{
 {"id":"H01","t":604,"f":605,"st2":606,"r":"place","c":{"o":[["place.amarrage","=","ancre"],["equipage",">=",2]],"f":[["vent.classe","<=",1]],"d":[["vent.relatif","dans",["pousse","ecarte"]]],"x":[["vent.classe",">",2]]},"pre":[607,608],"prep":[560,609],"q":2,"dep":[0.2,4.5,90],"am":{"an":[614,"avant",0,4.0],"a1":[402,"arriere",-0.3,0],"a2":[343,"arriere",0.3,0]},"st":[[0,4.0,90,[],11,8,9,610],[0,2.5,90,["an"],43,8,16,611],[0,1.2,90,["an"],43,8,16,612],[0,0.62,90,["an","a1","a2"],11,8,16,613]],"why":615,"att":[616],"err":[617,618],"rate":619,"alt":"C13","sa":[],"rq":[],"pb":[["cylindrique","deux","toute","voisin",null,"deux","b",0,0],["tableau","tableau","tableau","quai",1,"tableau","n",0,0]],"pbr":"n","diff":3,"conf":1,"rel":"n"}],
   refus:{"R1":620,"R2":621,"R3":622,"R4":623,"R5":624,"R6":625,"R7":626,"R8":627,"R9":628},
   franche:{"32":["Embrayer en avant lente contre la garde, barre franche légèrement vers le large : le bateau se colle au quai.","Langzaam vooruit tegen de spring inschakelen, helmstok iets naar de wal: de boot komt tegen de kade.","Engage slow ahead against the spring, tiller slightly towards the quay: the boat comes in alongside.","Langsam voraus in die Spring eindampfen, Pinne leicht zum Kai: Das Boot legt sich an.","Dar avante poca contra el spring, caña ligeramente hacia el muelle: el barco se pega al muelle."],"36":["Barre franche vers le large : l'arrière s'écarte","Helmstok van de wal af: het achterschip gaat van de kade af","Tiller away from the quay: the stern swings away","Pinne vom Kai weg: Das Heck dreht ab","Caña hacia fuera: la popa se separa"],"45":["Amarre tournée, avant lente barre franche vers le large : l'avant se rapproche.","Lijn vast, langzaam vooruit met de helmstok van de wal af: de boeg komt naar de kade.","Line made fast, slow ahead with the tiller away from the quay: the bow comes in.","Leine fest, langsam voraus mit Pinne vom Kai weg: Der Bug kommt heran.","Amarra firme, avante poca con la caña hacia fuera: la proa se acerca."],"63":["Avant qu'il soit trop tard, embrayer en avant barre franche vers le quai pour s'écarter.","Voor het te laat is vooruit inschakelen, helmstok naar de wal, en weg.","Before it is too late, engage ahead with the tiller towards the quay and pull clear.","Bevor es zu spät ist: voraus, Pinne zum Kai, und freikommen.","Antes de que sea tarde, dar avante con la caña hacia el muelle y apartarse."],"118":["Avant très lente, barre franche vers le quai : l'arrière rentre dans la place.","Heel langzaam vooruit, helmstok naar de wal: het achterschip komt de plek in.","Dead slow ahead, tiller towards the quay: the stern comes into the gap.","Ganz langsam voraus, Pinne zum Kai: Das Heck schwenkt in die Lücke.","Avante muy poca, caña hacia el muelle: la popa entra en el hueco."],"168":["Avant lente, barre franche vers le large : l'arrière s'écarte.","Langzaam vooruit, helmstok van de wal af: het achterschip komt los.","Slow ahead, tiller away from the quay: the stern moves out.","Langsam voraus, Pinne vom Kai weg: Das Heck dreht ab.","Avante poca, caña hacia fuera: la popa se abre."],"186":["L'arrière, près du quai, se rapproche si l'on pousse fort la barre franche vers le quai.","Het achterschip, bij de kade, komt dichterbij als men de helmstok hard naar de wal duwt.","The stern, close to the quay, moves in if you push the tiller hard towards the quay.","Das kainahe Heck nähert sich, wenn man die Pinne stark zum Kai drückt.","La popa, junto al muelle, se acerca si se mete mucha caña hacia el muelle."],"187":["Pousser la barre franche vers le quai trop tôt","De helmstok te vroeg naar de wal duwen","Pushing the tiller towards the quay too early","Die Pinne zu früh zum Kai drücken","Meter caña hacia el muelle demasiado pronto"],"195":["Avant sur garde, barre franche vers le large ; augmenter les gaz progressivement.","Vooruit in de spring, helmstok van de wal af; geleidelijk meer gas.","Ahead on the spring, tiller away from the quay; increase throttle gradually.","Vorwärts in die Spring, Pinne vom Kai weg; Gas allmählich erhöhen.","Avante sobre el spring, caña hacia fuera; subir gas progresivamente."],"233":["Avant très lente contre cette amarre, barre franche vers le catway : le bateau s'aligne et s'arrête.","Zeer langzaam vooruit tegen die lijn, helmstok naar de vingersteiger: de boot komt recht en stil.","Dead slow ahead against that line, tiller towards the finger: the boat lines up and stops.","Ganz langsam in diese Leine eindampfen, Pinne zum Steg: Das Boot richtet sich aus und steht.","Avante muy poca contra esa amarra, caña hacia el finger: el barco se alinea y se detiene."],"523":["Barre franche à fond à l'opposé du côté de la rotation, coup franc en avant.","Helmstok hard weg van de draaikant, een stevige stoot vooruit.","Tiller hard over away from the side of the turn, a firm burst ahead.","Pinne hart von der Drehseite weg, kräftiger Schub voraus.","Caña a la banda contraria al giro, golpe franco avante."],"540":["Repasser en avant, barre franche à l'opposé du côté de la rotation.","Weer vooruit, helmstok weg van de draaikant.","Back to ahead, tiller away from the side of the turn.","Wieder voraus, Pinne von der Drehseite weg.","Volver a dar avante, caña a la banda contraria al giro."]}};
-  const S=i=>i==null||i<0?'':DATA.s[i][li()];
+  const S=i=>i==null||i<0?'':lx(DATA.s[i]);
   const M=DATA.m,BY=Object.fromEntries(M.map(m=>[m.id,m]));
   const ANIM=new Set(M.filter(m=>ANIM_FAM.includes(m.id[0])).map(m=>m.id));   // une manœuvre sans animation n'est pas proposée
 
@@ -36243,7 +36318,7 @@ const MNV=(()=>{
     nsp:["Je ne sais pas","Weet ik niet","I don’t know","Weiß ich nicht","No lo sé"],
     hommeMer:["Homme à la mer","Man overboord","Man overboard","Mann über Bord","Hombre al agua"]
   };
-  const L=(k,...a)=>{const t=TX[k];if(!t)return k;return a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),t[li()]??t[0])};
+  const L=(k,...a)=>{const t=TX[k];if(!t)return k;return a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),lx(t)??t[0])};
   const E=(k,...a)=>esc(L(k,...a));
 
   /* ---------- données enregistrées ---------- */
@@ -36772,7 +36847,7 @@ const MNV=(()=>{
   const FRANCHE={'vers le large':'k_quai','vers le quai':'k_large',"vers l'intérieur":'k_ext',"à l'opposé du catway":'k_catway','vers le vent':'k_vent','corriger vers le vent':'k_vent','vers le côté dégagé':'k_degage','à fond côté rotation':'k_rotf','vers la rotation':'k_rot'};
   const DOUTE={'A05:0':1};
   /* phrases d'une manœuvre qui nomment un côté de barre : réécrites pour la barre franche */
-  const G=i=>boat().helm==='franche'&&DATA.franche[i]?DATA.franche[i][li()]:S(i);
+  const G=i=>boat().helm==='franche'&&DATA.franche[i]?lx(DATA.franche[i]):S(i);
   function geste(m,i){
     const h=boat().helm,v=m.st[i][5],nom=h==='franche'?L('h_franche'):h==='roue'?L('g_roue'):L('barre');
     if(h&&DOUTE[m.id+':'+i])return L('barre')+' : '+S(v)+' '+L('confirmer');
