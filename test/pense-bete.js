@@ -67,6 +67,13 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   await P.keyboard.press('Escape');
   await P.click('[data-pbo="dis:mayday"]'); await P.click('.pbf[data-id="dis:mayday"] [data-vhfopen]'); await pause(400);
   ok(await P.evaluate(() => document.querySelector('#v-vhf').classList.contains('on')), 'le bouton ouvre le message VHF');
+  /* chaque fiche de feux montre exactement les feux de sa table, sous les trois angles */
+  const feux = await P.evaluate(() => PB.light.filter(f => f.L).map(f => { const d = document.createElement('div'); d.innerHTML = f.svg();
+    const vu = [...d.querySelectorAll('[data-l]')].map(g => g.dataset.l).sort(), du = [0, 90, 180].flatMap(v => pbSeen(f.L, v).map(([k, c, h]) => [k, c, h, v].join())).sort();
+    const coul = [...d.querySelectorAll('[data-l]')].every(g => g.querySelector('circle:nth-child(2)').classList.contains('pc-' + g.dataset.l.split(',')[1]));
+    return vu.join(';') === du.join(';') && coul ? '' : f.id; }));
+  ok(feux.length === 14, `${feux.length} fiches de feux contrôlées`);
+  ok(feux.every(x => !x), 'feux affichés = feux de la table (couleur, secteur, hauteur, vue) ' + feux.filter(Boolean).join(', '));
   /* lot 6 : les exemples se recalculent ; les règles empiriques portent leur limite */
   await P.evaluate(() => openHelp('ref', 'maree'));
   const out = async id => (await P.textContent(`.pbf[data-id="maree:${id}"] .pbout`)).replace(/\s+/g, ' ');
