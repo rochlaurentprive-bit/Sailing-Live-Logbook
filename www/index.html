@@ -315,6 +315,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbv{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pbv .b{flex:1 1 30%;min-height:44px;margin:0;padding:6px 8px;font-size:13px;width:auto}.pbv [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px;font-weight:700}.pbv-t{font-size:13px;margin:8px 0 0}
 .pbtop{position:relative}.pbtop .pbsc{display:block;margin:6px 0;border-radius:10px}.pbo{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #eaf6ff;background:#0b1a2ecc;color:#eaf6ff;display:grid;place-items:center;padding:0;cursor:pointer}.pbo svg{width:24px;height:24px}.pbo[aria-pressed=true]{background:#eaf6ff;color:#0b1a2e}
 .pbo0{left:50%;top:13%}.pbo90{left:82.5%;top:50%}.pbo180{left:50%;top:87%}.pbo270{left:17.5%;top:50%}[data-theme=red] .pbo{border-color:#c8402f;color:#e0503c;background:#180402}[data-theme=red] .pbo[aria-pressed=true]{background:#c8402f;color:#120201}
+/* en rouge, rien d'autre que du rouge : halos, faisceaux et reflets (la couleur se lit à la lettre et au motif) */
+[data-theme=red] .pbs :is(.pb-rf,.pb-star,.pb-ray){stroke:#c8402f}[data-theme=red] :is([id^=pbbm-],[id^=pbhl-]) stop{stop-color:#c8402f}[data-theme=red] .pbs [data-r] circle:first-child{fill:url(#pbhl-red)!important;opacity:.7}
+.pbs .pb-star{fill:none;stroke-width:.8;opacity:.6;stroke-linecap:round}.pbf.on .pb-shim{animation:pbShim 1.9s ease-in-out infinite}@keyframes pbShim{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2.5px)}}
 .pbs .pb-rf2{stroke-width:3;opacity:.9}
 .pbf.on .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}@keyframes pbBob{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(1px)}}.pbs .pb-pole{fill:none;stroke:#8aa3c4;stroke-width:.7;opacity:.55}.pbs .pb-cable{fill:none;stroke:#8aa3c4;stroke-width:.9}[data-theme=red] .pbs :is(.pb-pole,.pb-cable){stroke:#7a2a20}
 /* de nuit, la scène est sombre : repères clairs sur fonds sombres */
@@ -11507,7 +11510,7 @@ function fxOpenWind(){
 
 
 const MU=()=>{try{return I18N.lang==='fr'?'Mo':'MB'}catch(e){return 'Mo'}};   // unité affichée : « Mo » en français seulement
-const APP_VERSION='4.0',APP_BUILD='40.3-o';
+const APP_VERSION='4.0',APP_BUILD='40.3-p';
 /* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
 const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
@@ -21304,7 +21307,7 @@ const GLOW={w:'255,244,214',r:'255,54,44',g:'40,232,140',y:'255,198,40',b:'60,13
 /* les feux visibles depuis la caméra, et leur place à l'écran (repère de la scène) : la même liste pour l'image et pour le calque SVG */
 function lamps(sp){
   const vw=sp.vw||320,vh=sp.vh||180,q={r:[0,0,vw,vh],hy:sp.hy,ch:sp.ch},out=[];
-  for(const o of sp.lu||[]){
+  for(const[i,o]of(sp.lu||[]).entries()){
     const[hl,hb]=dims(o.t),O=place({vw,vh},o),g=o.g||1,
      rel=Math.atan2(-O.X*O.fz+O.Z*O.fx,-O.X*O.fx-O.Z*O.fz)*180/PI,a=abs(rel); /* gisement de l'observateur, + = à tribord du navire */
     for(const[k,c,lv,pos]of o.L){
@@ -21313,7 +21316,7 @@ function lamps(sp){
       let[x,y]=sp.top?[(o.x??vw/2)+(O.world(p)[0]-O.X)*o.ppm,(o.y??vh/2)-(O.world(p)[2]-O.Z)*o.ppm]:project(q,o,p);
       const wy=sp.top?y:project(q,o,wp)[1];
       while(out.some(l=>hypot(l.x-x,l.y-y)<8))x+=9;
-      out.push({k,c,lv,x,y,wy,dk:sp.top||lv===1||o.t==='voilier'?0:project(q,o,[p[0],SHIPS[o.t][2],0])[1]})}}
+      out.push({k,c,lv,x,y,wy,i,dk:sp.top||lv===1||o.t==='voilier'?0:project(q,o,[p[0],SHIPS[o.t][2],0])[1]})}}
   return out}
 function drawLamps(g,S,sp,k){
   const L=lamps(sp);if(!L.length)return;
@@ -21775,7 +21778,7 @@ function pbSpec(o){
   return sp}
 /* le calque : les feux allumés (lettre et motif pour le thème rouge), puis les repères de l'appelant */
 const pbMer=(o={},calque='')=>{const sp=pbSpec(o);
-  return pbScene(sp,calque+PBSC.lamps(sp).map(l=>`<g data-l="${l.k},${l.c},${l.lv}${sp.vue==null?'':','+sp.vue}"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="2.8" ${pbF(l.c)}/><text class="pbL pbLs" x="${(l.x+9).toFixed(1)}" y="${(l.y-5).toFixed(1)}" text-anchor="middle">${X(PBC[l.c][2])}</text></g>`).join(''))};
+  return pbScene(sp,calque+PBSC.lamps(sp).map(l=>`<g data-${(sp.tow||[]).some(t=>t[1]===l.i)?'lt':'l'}="${l.k},${l.c},${l.lv}${sp.vue==null?'':','+sp.vue}"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="2.8" ${pbF(l.c)}/><text class="pbL pbLs" x="${(l.x+9).toFixed(1)}" y="${(l.y-5).toFixed(1)}" text-anchor="middle">${X(PBC[l.c][2])}</text></g>`).join(''))};
 PBSC.mount=(el,o,calque)=>{if(!o||o.scene)return PBSC.live(el,o||{});el.innerHTML=pbMer(o,calque);PBSC.watch(el);return el.firstElementChild};
 /* ancienne forme (pbFond, { nuit, bateau }) : traduite, pour ce qui l'emploie déjà */
 const pbFond=(o={},svg='')=>{const b=o.bateau;return pbMer(Object.assign({},o,o.nuit?{heure:'nuit'}:{},b?{objets:[{type:'voilier',x:b.x??160,y:b.y??150,gite:(b.gite??.1)*180/Math.PI,amure:b.amure,voilure:b.toile}],oeil:((b.y??150)-(o.horizon??92))/(8.2*(b.echelle??1))}:{},{horizon:o.horizon??92}),svg)};
@@ -21856,7 +21859,7 @@ const pbFlagC=(x,y,w=34,h=26)=>`<g>${['b','w','r','w','b'].map((c,i)=>`<rect x="
 function pbHtml(rub){
   const L=PB[rub];
   const tile=(f,i)=>`<button type="button" class="pbt${i?'':' sel'}" data-pbo="${esc(f.id)}">${f.svg()}<span>${esc(X(f.t))}</span></button>`;
-  const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.ctl===true?pbVues(f):''}${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
+  const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.big?f.big():f.svg()}</div>${f.ctl===true?pbVues(f):''}${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
   return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button>${rub==='snd'?`<button type="button" class="b sec pbqb" data-pbear>${esc(X(PBSONT.ear))}</button>`:''}${rub==='meteo'?`<button type="button" class="b sec pbqb" data-pbnq>${esc(X(pbNuT.quiz))}</button>`:''}</div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
 /* depuis la recherche ou les favoris (inline), la fiche reste dans la page : « ← Résultats » reste accessible */
 function pbShow(el,inline){
@@ -21997,7 +22000,8 @@ const PBR={
   if(end<r.per)f+=`${pc(end,r.per)}{opacity:.06}100%{opacity:.06}`;
   css+=`@keyframes pbk-${k}{${f}}.pbfl-${k}{animation:pbk-${k} ${r.per}s step-end infinite}`}
  const s=document.createElement('style');s.id='pbRhythms';s.textContent=css;document.head.appendChild(s)})();
-const pbLamp=(x,y,c,r)=>`<g class="pbfl-${r}" data-r="${r}"><circle cx="${x}" cy="${y}" r="20" fill="${PBC[c][0]}" opacity=".28" class="pc-h"/><circle cx="${x}" cy="${y}" r="9" ${pbF(c)}/>${pbL(x,y+5,c)}</g>`;
+const pbHalo=c=>{if(!document.getElementById('pbhl-'+c))document.getElementById('pbDefs').insertAdjacentHTML('beforeend',`<radialGradient id="pbhl-${c}"><stop offset="0" stop-color="${PBC[c][0]}" stop-opacity="1"/><stop offset=".18" stop-color="${PBC[c][0]}" stop-opacity=".55"/><stop offset="1" stop-color="${PBC[c][0]}" stop-opacity="0"/></radialGradient>`);return`url(#pbhl-${c})`};
+const pbLamp=(x,y,c,r)=>(pbHalo('r'),document.getElementById('pbhl-red')||document.getElementById('pbDefs').insertAdjacentHTML('beforeend','<radialGradient id="pbhl-red"><stop offset="0" stop-opacity="1"/><stop offset=".2" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>'),`<g class="pbfl-${r}" data-r="${r}"><circle cx="${x}" cy="${y}" r="26" fill="${pbHalo(c)}" class="pc-h"/><circle cx="${x}" cy="${y}" r="4.6" ${pbF(c)}/><path class="pb-star" stroke="${PBC[c][0]}" d="M${x-28} ${y}h56M${x} ${y-19}v38M${x-9} ${y-9}l18 18M${x+9} ${y-9}l-18 18"/>${pbL(x+17,y-7,c)}</g>`);
 function pbStrip(r,c,x,y,w,h=9){const R=PBR[r];return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#7d93a8" stroke-width=".7"/>`+R.on.map(([a,b])=>`<rect x="${x+a/R.per*w}" y="${y}" width="${Math.max(2,(b-a)/R.per*w)}" height="${h}" ${pbF(c)}/>`).join('')}
 const pbRh=(t,r)=>()=>`<p class="pbrh"><b>${esc(t[0])}</b> : ${esc(X(t[1]))}</p>${r&&PBR[r].ill?`<p class="mut pbill">${esc(X(PBT.ill))}</p>`:''}`;
 const pbB=i=>['AISM R1001 éd. 2.0, '+i[0],'IALA R1001 Ed. 2.0, '+i[2],'IALA R1001 Ed. 2.0, '+i[1],'IALA R1001 Ed. 2.0, '+i[3],'IALA R1001 ed. 2.0, '+i[4]];
@@ -22007,7 +22011,7 @@ const pbSLat=pbB(['§ 2.1 marques latérales','§ 2.1 lateral marks','§ 2.1 lat
 const pbRegB=['Région B (Amériques, Japon, Corée, Philippines) : couleurs inversées, mêmes formes.','Regio B (Amerika, Japan, Korea, Filipijnen): kleuren omgekeerd, zelfde vormen.','Region B (Americas, Japan, Korea, Philippines): colours reversed, same shapes.','Region B (Amerika, Japan, Korea, Philippinen): Farben vertauscht, gleiche Formen.','Región B (América, Japón, Corea, Filipinas): colores invertidos, mismas formas.'];
 const pbBox=()=>`<p class="pbbox">${esc(X(pbRegB))}</p>`;
 /* les noms et descriptions existants (BUOYS) restent la référence : leurs titres français servent de clés de favoris */
-const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark3(o),c:o.col},more);
+const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark3(o),big:()=>pbMarkBig(o),c:o.col},more);
 const pbLR={bab:{shape:'can',h:[['r',1]],top:['can','r'],lc:'r',r:'FL1',col:'r'},trib:{shape:'cone',h:[['g',1]],top:['cone','g'],lc:'g',r:'FL1',col:'g'},
  pt:{shape:'can',h:[['r',1],['g',1],['r',1]],top:['can','r'],lc:'r',r:'FL21',col:'rg'},pb:{shape:'cone',h:[['g',1.4],['r',1],['g',1]],top:['cone','g'],lc:'g',r:'FL21',col:'gr'}};
 const pbCd={n:{h:[['k',1],['y',1]],top:['n'],lc:'w',r:'Q',col:'kyw'},e:{h:[['k',1],['y',1],['k',1]],top:['e'],lc:'w',r:'Q3',col:'kyw'},s:{h:[['y',1],['k',1]],top:['s'],lc:'w',r:'Q6',col:'ykw'},w:{h:[['y',1],['k',1],['y',1]],top:['w'],lc:'w',r:'Q9',col:'ykw'}};
@@ -22073,7 +22077,9 @@ function pbFeu(L,sh,id,v=0,jour=false){
  if(jour){if(sh.length)a.marques=sh}else a.feux=L;
  const objets=[a];
  if(tow){const w=v===90?1:v===270?-1:0;a.x=160+w*62;a.remorque=1;
-   objets.push({type:'barge',cap,x:w?160-w*82:v?104:176,y:w?y:v?182:145,marques:jour?['dia']:undefined})}
+   objets.push({type:'barge',cap,x:w?160-w*82:v?104:160,y:w?y:v?182:134,marques:jour?['dia']:undefined,
+     /* règle 24 (e) : le remorqué porte ses feux de côté et son feu de poupe */
+     feux:jour?undefined:[...PBSIDE,PBSTERN]})}
  const none=jour&&!sh.length?pbTx(160,30,X(PBSHT)+' : '+X(PBNONE),'pbtws'):'';
  return pbMer({lisible:false,heure:jour?'jour':'nuit',force:2,hauteur:200,horizon:hy,oeil:ch,nuages:jour?.25:.15,vue:v,objets},none+pbTx(10,192,X(jour?PBT.day:PBPOS[v]),'pbtw','start'))}
 /* des faisceaux de lumière posés sur l'eau, centrés sur le navire vu de dessus (étrave vers le haut) */
@@ -22140,6 +22146,16 @@ function pbMark3(o){
  const strip=o.wreck?pbStrip('WB','b',176,162,110,8)+PBR.WY.on.map(([a,b])=>`<rect x="${176+a/3*110}" y="162" width="${(b-a)/3*110}" height="8" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,176,162,110);
  return pbScene({p:[Object.assign({r:[0,0,160,180],jour:1,cl:.2},sc),Object.assign({r:[160,0,160,180],n:1,nm:1,cl:.1},sc)]},
   day+`<g opacity=".42">${pbBuoy3(240,146,o)}</g>`+R+pbTx(168,16,X(PBT.night),'pbtw','start')+L+strip+pbTx(312,170,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end')+'<path stroke="#7d93a8" d="M160 0V180"/>')}
+/* la fiche ouverte : deux grandes scènes, de jour puis de nuit, le feu à son rythme et son reflet qui s'étire sur l'eau */
+function pbMarkBig(o){
+ const H=(o.shape||'pillar')==='pillar'?64:52,k=1.3,x=160,
+   lettres=(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(218,92+i*22,c)).join('');
+ const jour=pbScene({f:2,hy:96,ch:9,vh:180,jour:1,cl:.25},`<g opacity=".2" transform="translate(0 306) scale(1 -1)">${pbBuoy3(x,153,o,k)}</g>`+pbBuoy3(x,151,o,k)+pbTx(8,18,X(PBT.day),'pbtx','start')+lettres);
+ const ly=+(156-k*(H+20)).toFixed(1),feux=o.wreck?[[x-13,'b','WB'],[x+13,'y','WY']]:[[x,o.lc,o.r]];
+ const reflet=feux.map(([u,c,r])=>`<g class="pbfl-${r}"><path class="pb-rf pb-rf2 pb-shim" stroke="${PBC[c][0]}" d="M${u-5} 161h10M${u-11} 166h16M${u-3} 171h15M${u-13} 177h11M${u-1} 182h9M${u-8} 188h13M${u+2} 195h5"/></g>`).join('');
+ const bande=o.wreck?pbStrip('WB','b',70,203,180,9)+PBR.WY.on.map(([a,b])=>`<rect x="${70+a/3*180}" y="203" width="${(b-a)/3*180}" height="9" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,70,203,180);
+ const nuit=pbScene({f:2,hy:96,ch:9,vh:220,n:1,nm:1,li:0,cl:.12},`<g opacity=".4">${pbBuoy3(x,156,o,k)}</g>`+reflet+pbTx(8,18,X(PBT.night),'pbtw','start')+feux.map(([u,c,r])=>pbLamp(u,ly,c,r)).join('')+bande+pbTx(312,212,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end'));
+ return jour+nuit}
 /* le sens du balisage : deux chenaux vus de dessus, A et B, avec le bateau qui entre */
 function pbChannel3(){
  const side=(x0,l,rev)=>`<path class="pb-trk" d="M${x0+l[0]} 16V150M${x0+l[1]} 16V150"/>`+[44,94,144].map(y=>pbBuoy3(x0+l[0],y,{shape:rev?'cone':'can',h:[[rev?'g':'r',1]],top:[rev?'cone':'can',rev?'g':'r']},.34)+pbBuoy3(x0+l[1],y,{shape:rev?'can':'cone',h:[[rev?'r':'g',1]],top:[rev?'can':'cone',rev?'r':'g']},.34)).join('');
@@ -22165,7 +22181,7 @@ pbOld(1,PBWAY,[],'25',[['Sous 20 m, les feux de côté et de poupe peuvent être
 pbLi('voile-moteur',['Voile et moteur','Zeil en motor','Sail and engine','Segel und Motor','Vela y motor'],pbMotor,['dn'],[['Voiles hissées mais moteur embrayé : tu es un navire à moteur. Feux d’un moteur ; de jour, un cône pointe en bas, à l’avant.','Zeilen op maar motor ingeschakeld: je bent een motorschip. Motorlichten; overdag een kegel met de punt omlaag, voor.','Sails up but engine driving: you are a power-driven vessel. Power lights; by day a cone, apex down, forward.','Segel gesetzt, aber Motor eingekuppelt: du bist ein Maschinenfahrzeug. Maschinenlichter; tags ein Kegel, Spitze unten, vorn.','Velas izadas pero con motor embragado: eres un buque de propulsión mecánica. Luces de motor; de día un cono con el vértice abajo, a proa.']],'3, 25'),
 pbOld(0,pbMotor,[],'23',[['Sous 12 m : un feu blanc tout horizon et les feux de côté suffisent. Sous 7 m et 7 nœuds au plus : le feu blanc tout horizon (et les côtés si possible).','Onder 12 m volstaan een wit rondschijnend licht en boordlichten. Onder 7 m en hoogstens 7 knopen: het witte rondschijnende licht (en zo mogelijk boordlichten).','Under 12 m an all-round white light and sidelights are enough. Under 7 m and 7 knots at most: the all-round white light (and sidelights if practicable).','Unter 12 m genügen ein weißes Rundumlicht und Seitenlichter. Unter 7 m und höchstens 7 Knoten: das weiße Rundumlicht (wenn möglich Seitenlichter).','Con menos de 12 m bastan una luz blanca todo horizonte y las de costado. Menos de 7 m y máximo 7 nudos: la blanca todo horizonte (y costados si es posible).']]),
 pbLi('moteur-50',['Moteur de 50 m et plus','Motorschip van 50 m en meer','Power-driven, 50 m and over','Maschinenfahrzeug ab 50 m','Buque a motor de 50 m o más'],[PBMAST,['m','w',4,-.6],...PBWAY],[],[['Deux feux de tête de mât, le second plus haut et en arrière : leur écart montre où il va.','Twee toplichten, het tweede hoger en naar achteren: hun stand toont zijn koers.','Two masthead lights, the second higher and abaft: their line shows where it is heading.','Zwei Topplichter, das zweite höher und achterlicher: ihre Lage zeigt den Kurs.','Dos luces de tope, la segunda más alta y a popa: su alineación muestra hacia dónde va.']],'23'),
-pbLi('remorquage',['Remorquage','Slepen','Towing','Schleppen','Remolque'],[['m','w',3,.35],['m','w',4,.35],...PBSIDE,PBSTERN,['st','y',2,-1]],['dia'],[['Deux feux de tête superposés (trois si le convoi dépasse 200 m), feux de côté, poupe, et un feu jaune de remorquage au-dessus. Le losange de jour : convoi de plus de 200 m. Ne passe jamais entre les deux.','Twee toplichten boven elkaar (drie als de sleep langer is dan 200 m), boordlichten, heklicht en daarboven een geel sleeplicht. De ruit overdag: sleep langer dan 200 m. Nooit ertussen varen.','Two masthead lights in a vertical line (three if the tow exceeds 200 m), sidelights, sternlight and a yellow towing light above it. The diamond by day: tow over 200 m. Never pass between.','Zwei Topplichter übereinander (drei, wenn der Schleppzug über 200 m ist), Seiten- und Hecklicht, darüber ein gelbes Schlepplicht. Rhombus am Tag: Schleppzug über 200 m. Nie dazwischen fahren.','Dos luces de tope en vertical (tres si el remolque supera 200 m), costados, alcance y encima una amarilla de remolque. El rombo de día: remolque de más de 200 m. Nunca pases entre ambos.']],'24'),
+pbLi('remorquage',['Remorquage','Slepen','Towing','Schleppen','Remolque'],[['m','w',3,.35],['m','w',4,.35],...PBSIDE,PBSTERN,['st','y',2,-1]],['dia'],[['Deux feux de tête superposés (trois si le convoi dépasse 200 m), feux de côté, poupe, et un feu jaune de remorquage au-dessus. Le losange de jour : convoi de plus de 200 m. Ne passe jamais entre les deux.','Twee toplichten boven elkaar (drie als de sleep langer is dan 200 m), boordlichten, heklicht en daarboven een geel sleeplicht. De ruit overdag: sleep langer dan 200 m. Nooit ertussen varen.','Two masthead lights in a vertical line (three if the tow exceeds 200 m), sidelights, sternlight and a yellow towing light above it. The diamond by day: tow over 200 m. Never pass between.','Zwei Topplichter übereinander (drei, wenn der Schleppzug über 200 m ist), Seiten- und Hecklicht, darüber ein gelbes Schlepplicht. Rhombus am Tag: Schleppzug über 200 m. Nie dazwischen fahren.','Dos luces de tope en vertical (tres si el remolque supera 200 m), costados, alcance y encima una amarilla de remolque. El rombo de día: remolque de más de 200 m. Nunca pases entre ambos.'],['Le remorqué porte ses propres feux : les feux de côté et le feu de poupe (et le losange au-delà de 200 m).','Het gesleepte voert zijn eigen lichten: boordlichten en heklicht (en de ruit boven 200 m).','The vessel being towed shows its own lights: sidelights and a sternlight (and the diamond over 200 m).','Das geschleppte Fahrzeug führt eigene Lichter: Seitenlichter und Hecklicht (und über 200 m den Rhombus).','El remolcado lleva sus propias luces: de costado y de alcance (y el rombo si supera 200 m).']],'24'),
 pbOld(5,[['a','g',3,0],AW(2),...PBWAY],['dn','up'],'26',[['De jour : deux cônes réunis par les pointes. Feux de côté et de poupe seulement s’il avance sur l’eau.','Overdag: twee kegels met de punten naar elkaar. Boord- en heklicht alleen bij vaart door het water.','By day: two cones apexes together. Sidelights and sternlight only when making way.','Am Tag: zwei Kegel, Spitzen zueinander. Seiten- und Hecklicht nur bei Fahrt durchs Wasser.','De día: dos conos unidos por los vértices. Costados y alcance solo con arrancada.']]),
 pbLi('peche',['Pêche (autre que le chalut)','Vissen (niet trawlen)','Fishing (other than trawling)','Fischen (ohne Schleppnetz)','Pesca (no de arrastre)'],[RR(3),AW(2),...PBWAY],['dn','up'],[['Rouge sur blanc, tout horizon. Engins à plus de 150 m : un feu blanc (de jour un cône pointe en haut) de leur côté.','Rood boven wit, rondom. Vistuig verder dan 150 m: een wit licht (overdag kegel punt omhoog) aan die kant.','Red over white, all-round. Gear out more than 150 m: a white light (by day a cone apex up) on that side.','Rot über Weiß, rundum. Gerät weiter als 150 m: ein weißes Licht (tags Kegel Spitze oben) zu dieser Seite.','Rojo sobre blanco, todo horizonte. Aparejo a más de 150 m: una luz blanca (de día cono hacia arriba) en esa dirección.']],'26'),
 pbOld(3,[RR(4),RR(3),...PBWAY],['ball','ball'],'27'),
