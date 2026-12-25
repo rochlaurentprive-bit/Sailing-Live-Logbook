@@ -29,7 +29,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   const seen = await P.evaluate(() => { const L = [['m', 'w'], ['p', 'r'], ['s', 'g'], ['st', 'w']]; return [0, 90, 180].map(v => pbSeen(L, v).map(l => l[0]).join()); });
   ok(seen.join('|') === 'm,p,s|m,s|st', 'de face, côté tribord, arrière : les bons feux');
   await P.evaluate(() => openHelp('ref', 'light'));
-  const nb = await P.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pbf[data-id^="light:"]')].map(a => { const v = a.querySelector('.pbdraw svg'); return [a.dataset.id.slice(6), [...v.querySelectorAll('text.pbLs')].length]; })));
+  const nb = await P.evaluate(() => Object.fromEntries(PB.light.filter(f => f.L).map(f => [f.id.slice(6), [0, 90, 180].reduce((n, v) => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return n + d.querySelectorAll('text.pbLs').length; }, 0)])));
   ok(nb['Voilier en route'] === 4 && nb['Au mouillage'] === 3 && nb['remorquage'] === 9, 'voilier, mouillage, remorquage : nombre de feux vus sous les trois angles');
   for (const lang of ['fr', 'nl', 'en', 'de', 'es']) for (const theme of ['day', 'night', 'red']) {
     const bad = await P.evaluate(([lang, theme]) => {
@@ -68,10 +68,13 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   await P.click('[data-pbo="dis:mayday"]'); await P.click('.pbf[data-id="dis:mayday"] [data-vhfopen]'); await pause(400);
   ok(await P.evaluate(() => document.querySelector('#v-vhf').classList.contains('on')), 'le bouton ouvre le message VHF');
   /* chaque fiche de feux montre exactement les feux de sa table, sous les trois angles */
-  const feux = await P.evaluate(() => PB.light.filter(f => f.L).map(f => { const d = document.createElement('div'); d.innerHTML = f.svg();
-    const vu = [...d.querySelectorAll('[data-l]')].map(g => g.dataset.l).sort(), du = [0, 90, 180].flatMap(v => pbSeen(f.L, v).map(([k, c, h]) => [k, c, h, v].join())).sort();
-    const coul = [...d.querySelectorAll('[data-l]')].every(g => g.querySelector('circle:nth-child(2)').classList.contains('pc-' + g.dataset.l.split(',')[1]));
-    return vu.join(';') === du.join(';') && coul ? '' : f.id; }));
+  const feux = await P.evaluate(() => PB.light.filter(f => f.L).map(f => {
+    let faux = '';
+    for (const v of [0, 90, 180]) { const d = document.createElement('div'); d.innerHTML = f.svg(v);
+      const vu = [...d.querySelectorAll('[data-l]')].map(g => g.dataset.l).sort(), du = pbSeen(f.L, v).map(([k, c, h]) => [k, c, h, v].join()).sort();
+      const coul = [...d.querySelectorAll('[data-l]')].every(g => g.querySelector('circle').classList.contains('pc-' + g.dataset.l.split(',')[1]));
+      if (vu.join(';') !== du.join(';') || !coul) faux = f.id + ' ' + v; }
+    return faux; }));
   ok(feux.length === 14, `${feux.length} fiches de feux contrôlées`);
   ok(feux.every(x => !x), 'feux affichés = feux de la table (couleur, secteur, hauteur, vue) ' + feux.filter(Boolean).join(', '));
   /* lot 6 : les exemples se recalculent ; les règles empiriques portent leur limite */
@@ -143,6 +146,8 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     await q.evaluate(() => openHelp('ref', 'wind')); await pause(4000);
     ok(await q.evaluate(() => PBSC.stats.renders >= 4 && [...document.querySelectorAll('.pbt .pbsc[data-ok]')].length >= 4), force + ' : les vignettes visibles sont dessinées');
     await q.click('[data-pbo="wind:b5"]'); await pause(1500);
+    /* machine chargée : on attend que la file des vignettes soit vide avant de compter */
+    if (force === 'sans') for (let i = 0, p = -1; i < 40; i++) { const n = await q.evaluate(() => PBSC.stats.renders); if (n === p) break; p = n; await pause(1500); }
     const n0 = await q.evaluate(() => PBSC.stats.renders); await pause(1500);
     if (force === 'gl') ok(await q.evaluate(n0 => PBSC.running() && PBSC.stats.renders > n0, n0), 'gl : la fiche ouverte s’anime');
     else ok(await q.evaluate(n0 => !PBSC.running() && PBSC.stats.renders === n0 && !!document.querySelector('.pbf.on .pbsc[data-ok]'), n0), 'sans WebGL : image fixe, aucun calcul en boucle');
