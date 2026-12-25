@@ -20918,7 +20918,17 @@ $('#v-help').addEventListener('click',e=>{
    Plus un objet est bas sous l'horizon, plus il est près (donc grand). Le premier voilier reçoit l'écume, le reflet et la houle devant la coque.
    Ex. : pbMer({force:4,camera:'travers',objets:[{type:'voilier',x:160,y:140,vitesse:1,gite:12}]}, '<path class="pb-trk" d="..."/>')
          pbMer({force:2,heure:'nuit',camera:'face',objets:[{type:'moteur',x:160,y:150,feux:L}]})
-   Vignettes fixes et en cache, seule la fiche ouverte (.pbf) s'anime ; sans WebGL, image fixe en 2D ; le thème rouge est appliqué à l'image. */
+   Vignettes fixes et en cache, seule la fiche ouverte (.pbf) s'anime ; sans WebGL, image fixe en 2D ; le thème rouge est appliqué à l'image.
+
+   SCÈNE PILOTÉE image par image (manœuvres) : const sc = PBSC.mount(el) (ou PBSC.mount(el,{scene:1,hauteur:220})) ; sc.draw(etat) ; sc.calque = le <svg> (repère 320 x hauteur) à remplir par l'appelant.
+   Repère monde en mètres : x vers l'est, y vers le nord ; caps et vent au compas (vent = d'où il vient, 0 = nord).
+   etat = { force, temps (s), vent, nuit, camera, bateaux:[...], route, objets:[...] }
+   camera = { type:'dessus', cible, champ (largeur vue en m, 46) } | { type:'troisquarts', cible, distance (30) } | { type:'rapproche', cible, vue:'cockpit'|'arriere'|'travers', cote:'tribord'|'babord', distance }
+            cible = indice (ou id) d'un bateau qu'on suit, ou [x, y] fixe ; az, site, hauteur permettent d'imposer l'angle.
+   bateau = { id, x, y, cap 0..360, gite (degrés, + = tribord ; absent : déduite du vent), bome (degrés, + = tribord ; absent : réglée sur le vent), toile 0..1, alpha (< 1 : fantôme), taille }
+   route = { points:[[x,y],...], jusqu:0..1 (part révélée), longueur (m sur lesquels le sillage s'efface), couleur, tirets, largeur (m) } ou une liste de routes.
+   sc.project([x,y]) ou sc.project([x,y,hauteur]) ou sc.project({bateau:0,pos:[avant,tribord,haut]}) → [x, y] sur le calque, après draw.
+   Sans WebGL : la mer est calculée en 2D et figée, les bateaux bougent. Animations réduites : mer figée. Thèmes jour, nuit, rouge. */
 const PBSC=(()=>{
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,max=Math.max,min=Math.min,abs=Math.abs,pow=Math.pow,hypot=Math.hypot,FOC=600,HDG=.62;
 /* par force : creux et longueur dessinés (m), cambrure, rides, part de crêtes qui déferlent, traînées, visibilité (m), ciel chargé, allure */
@@ -20931,7 +20941,7 @@ const WR=[1,.71,.53,.37,.26,.17,.11],WA=[.5,.3,.22,.15,.1,.065,.042],WO=[0,.34,-
 function scene(sp,w,h,t){
   const f=sp.f||0,vw=sp.vw||320,vh=sp.vh||180,tk=sp.tk||-1,hdg=sp.hdg??-tk*HDG,ppm=8.2*(sp.s||1),boat=sp.s>0;
   const hy=sp.hy??72,y=sp.y??150,x=sp.x??160,camH=sp.ch||(boat?max(5,(y-hy)/ppm):9),Z=boat?FOC*camH/(y-hy):1e4,X=(x-vw/2)*Z/FOC;
-  const wd=Math.atan2(.56,tk*.83),L=LW[f]*(sp.lk||1),A=HW[f]/2*1.15,W=[];
+  const wd=sp.wd??Math.atan2(.56,tk*.83),L=LW[f]*(sp.lk||1),A=HW[f]/2*1.15,W=[];
   for(let i=0;i<7;i++){const k=2*PI/(L*WR[i]),a=wd+WO[i];W.push([cos(a)*k,sin(a)*k,A*WA[i]*(f?1:0),WP[i]-t*Math.sqrt(9.81*k)*.8])}
   return{sp,f,vw,vh,w,h,t,tk,hdg,ppm,boat,hy,camH,X,Z,wd,L,A,W,sharp:SH[f],fx:sin(hdg),fz:cos(hdg),night:sp.n?(sp.nm?2:1):0,top:sp.top?1:0,gry:GRY[f],vis:sp.br?95:VIS[f],cl:sp.cl??min(1,.35+GRY[f]*.8)}
 }
@@ -21030,6 +21040,21 @@ void main(){
  col+=(hash(px*7.)-.5)/110.;
  gl_FragColor=vec4(col,1.);}`;
 
+/* la même eau vue d'une caméra quelconque (scènes pilotées) : seuls le rayon et le ciel changent */
+const FSW=FS.slice(0,FS.indexOf('void main(){'))+`uniform vec3 E,Rt,Up,Fw;uniform float foc,near;
+vec3 skyw(vec3 d){vec2 h=normalize(Fw.xz+Up.xz*.0001);return sky(vec3(d.x*h.y-d.z*h.x,d.y,max(dot(d.xz,h),.2)));}
+void main(){
+ vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res*vb;
+ vec3 rd=Fw+Rt*((px.x-vb.x*.5)/foc)+Up*((vb.y*.5-px.y)/foc),nd=normalize(rd);
+ vec3 hz=skyw(normalize(vec3(nd.x,.004,nd.z)));
+ float hm=P.y*1.3+.05,dn=-nd.y;
+ if(rd.y>-.0006){gl_FragColor=vec4(mix(skyw(nd),hz,exp(-max(nd.y,0.)*90.)*Q.w),1.);return;}
+ float s0=max(.1,(E.y-hm)/-rd.y),s1=min((E.y+hm)/-rd.y,s0+900.),a=s0,b=s1,cell=vb.x/res.x/foc,t=E.y/-rd.y;
+ for(int i=1;i<=44;i++){float k=float(i)/44.,z=mix(s0,s1,k*k);if(E.y+rd.y*z<H(E.xz+rd.xz*z,z*cell)){b=z;break;}a=z;}
+ if(b<s1){for(int i=0;i<5;i++){float m=.5*(a+b);if(E.y+rd.y*m<H(E.xz+rd.xz*m,m*cell))b=m;else a=m;}t=b;}
+ vec2 p=E.xz+rd.xz*t;float Z=t*length(rd),lx=0.,lz=0.;
+`+FS.slice(FS.indexOf(' float fp=Z*cell')).replace(/sky\(Rf\)/g,'skyw(Rf)').replace('max(Z-30.,0.)','max(Z-near,0.)');
+
 /* ---------- un seul contexte WebGL, hors écran ---------- */
 let glc=null,gl=null,loc={},tried=false,lost=false;const stats={contexts:0,renders:0,mode:'',last:0};
 const sw=n=>/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n);
@@ -21040,21 +21065,29 @@ function init(){
     /* un GL émulé par le processeur est bien plus lent que le dessin 2D */
     if(!window.__forceGL&&sw(String(gl.getParameter(d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER)))){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();gl=null}}
   if(gl&&!build())gl=null;
-  if(gl){glc.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;refresh()});glc.addEventListener('webglcontextrestored',()=>{lost=!build();refresh()})}
+  if(gl)buildW();
+  if(gl){glc.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;refresh()});glc.addEventListener('webglcontextrestored',()=>{lost=!build();if(!lost)buildW();refresh()})}
   stats.mode=gl?'webgl':'2d';
 }
 function build(){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))return o;console.warn('mer',gl.getShaderInfoLog(o));return null};
   const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f)return false;
   const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;
-  gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  prog=p;gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   for(const n of['W','C','B','P','Q','R','res','vb','wd','front','tm','top'])loc[n]=gl.getUniformLocation(p,n==='W'?'W[0]':n);return true;
+}
+let prog=null,progW=null;const locW={};
+function buildW(){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))return o;console.warn('mer',gl.getShaderInfoLog(o));return null};
+  const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FSW);progW=null;if(!v||!f)return;
+  const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;progW=p;
+  for(const n of['W','B','P','Q','R','res','vb','wd','front','tm','top','E','Rt','Up','Fw','foc','near'])locW[n]=gl.getUniformLocation(p,n==='W'?'W[0]':n);
 }
 const WB=new Float32Array(28);
 function glSea(g,S,front){
   if(glc.width<S.w||glc.height<S.h){glc.width=max(glc.width,S.w);glc.height=max(glc.height,S.h)}
-  gl.viewport(0,0,S.w,S.h);S.W.forEach((w,i)=>WB.set(w,i*4));gl.uniform4fv(loc.W,WB);
+  gl.useProgram(prog);gl.viewport(0,0,S.w,S.h);S.W.forEach((w,i)=>WB.set(w,i*4));gl.uniform4fv(loc.W,WB);
   gl.uniform4f(loc.C,FOC,S.vw/2,S.hy,S.camH);gl.uniform4f(loc.B,S.X,S.Z,S.fx,S.fz);gl.uniform4f(loc.P,S.L,S.A,S.sharp,RIP[S.f]);
   gl.uniform4f(loc.Q,CAP[S.f],STK[S.f],S.vis,S.gry);gl.uniform4f(loc.R,S.night,S.cl,S.boat?SPD[S.f]:0,S.boat?1:0);
   gl.uniform2f(loc.res,S.w,S.h);gl.uniform2f(loc.vb,S.vw,S.vh);gl.uniform2f(loc.wd,cos(S.wd),sin(S.wd));gl.uniform1f(loc.front,front?1:0);gl.uniform1f(loc.tm,S.t%600);gl.uniform1f(loc.top,S.top);
@@ -21123,6 +21156,7 @@ let ROWS=null;
 function rows(){if(ROWS)return ROWS;ROWS=COLS.concat([0]).map(()=>[]);for(let i=0;i<=N;i++){const u=1-pow(1-i/N,1.25),h=sheer(u),d=draft(u);[h,h-.09,h*.84,h*.66,h*.5,.34,.2,.02,d*.45,d*.8,d].forEach((y,j)=>ROWS[j].push(hullPt(u,y,1)))}return ROWS}
 /* la pose du bateau à cet instant : position, gîte (vers le côté sous le vent), tangage et pilonnement suivant la vague */
 function pose(S){
+  if(S.O)return S.O;
   const h=(a,b)=>height(S,S.X+S.fx*a+S.fz*b,S.Z+S.fz*a-S.fx*b),c=h(0,0),fw=h(4.2,0),af=h(-4.2,0);
   /* gîte négative = vers bâbord, donc sous le vent quand le vent vient de tribord */
   const heel=S.tk*((S.sp.heel||0)+(S.f>1?.016*sin(S.t*1.3):0)),pitch=max(-.16,min(.16,Math.atan2(fw-af,8.4)*.7)),Y=(c*2+fw+af)/4;
@@ -21180,24 +21214,25 @@ function drawBoat(c,S,O){
     const top=[],steel=rgb([215,228,240],1);for(let n=0;n<=6;n++){const u=.03+n*.14,a=hullPt(u,sheer(u),s),b=[a[0],a[1]+.62,a[2]*.97];rod(a,b,.035,steel);top.push(b)}
     top.push([BOW+.02,sheer(1)+.68,s*.12]);for(let n=0;n<top.length-1;n++)rod(top[n],top[n+1],.03,steel);
     rod([-4.55,1.12,s*1.45],[-4.95,3,s*1.2],.09,steel,2)}
-  const pv=[[-5.45,3,1.25],[-4.45,3.1,1.25],[-4.45,3.1,-1.25],[-5.45,3,-1.25]].map(P);add(pv,()=>{fil(pv,rgb([26,60,116],1));line(pv.concat([pv[0]]),max(.6,.05*px),rgb(WHITE,.9))});
+  const pv=[[-5.45,3,1.25],[-4.45,3.1,1.25],[-4.45,3.1,-1.25],[-5.45,3,-1.25]].map(P);if(S.sp.panneau!==false)add(pv,()=>{fil(pv,rgb([26,60,116],1));line(pv.concat([pv[0]]),max(.6,.05*px),rgb(WHITE,.9))});
   /* gréement */
   const mc=rgb([228,236,244],.92),wire=S.night?'rgba(150,175,210,.6)':'rgba(48,66,88,.75)';
   rod([MAST,deckY(MAST),0],[MAST,HEAD,0],.2,mc,8);rod(TACK,HOUND,.025,wire,6);rod([-5,1.2,0],[MAST,HEAD,0],.022,wire,6);
   for(const s of[-1,1]){rod([MAST,7.4,0],[MAST-.25,7.4,s*1.05],.06,mc);rod([MAST,11.2,0],[MAST-.2,11.2,s*.72],.05,mc);
     rod([.95,deckY(.95),s*1.6],[MAST-.25,7.4,s*1.05],.02,wire,3);rod([MAST-.25,7.4,s*1.05],[MAST-.2,11.2,s*.72],.02,wire,2);rod([MAST-.2,11.2,s*.72],HOUND,.02,wire)}
-  const swing=p=>{const dx=p[0]-MAST,a=ease*tk;return[MAST+dx*cos(a)+p[2]*sin(a),p[1],-dx*sin(a)+p[2]*cos(a)]};
+  const boom=S.sp.bome??ease*tk,bs=S.sp.bome==null?tk:max(-1,min(1,boom/.14));
+  const swing=p=>{const dx=p[0]-MAST,a=boom;return[MAST+dx*cos(a)+p[2]*sin(a),p[1],-dx*sin(a)+p[2]*cos(a)]};
   rod([MAST,BOOM,0],sr?swing([MAST-4.1,BOOM,0]):[MAST-4.1,BOOM,0],.17,mc,5);
   if(sr){
     const SR=12,SC=6,cut=1-sr,flap=S.f?.02+S.f*.004:0;
     /* grand-voile arisée : on ne garde que le haut de la voile, descendu sur la bôme */
     const main=(u,v)=>{const U=cut+u*sr,luff=[MAST-.12,BOOM+.12+u*sr*11.95,0],le=[lerp(MAST-4.08,MAST-.42,U)-.5*pow(sin(PI*U*.93),.9),BOOM+.02+u*sr*12.05,0],q=swing(mix(luff,le,v));
-      q[2]+=tk*sin(PI*pow(v,.78))*(.62-.26*U)*sin(PI*min(1,U*.92+.08))*fill+tk*v*U*.45*fill+flap*v*v*sin(t*7-v*5+u*11)+(1-fill)*.05*sin(u*9+v*3)*sin(PI*v);return q};
+      q[2]+=bs*sin(PI*pow(v,.78))*(.62-.26*U)*sin(PI*min(1,U*.92+.08))*fill+bs*v*U*.45*fill+flap*v*v*sin(t*7-v*5+u*11)+(1-fill)*.05*sin(u*9+v*3)*sin(PI*v);return q};
     /* génois enroulé sur l'étai : la largeur diminue, la hauteur reste */
-    const jib=(u,v)=>{const luff=mix(TACK,HOUND,.025+u*.955),cl=[lerp(2.6,CLEW[0],fill),CLEW[1],tk*(.3+1.6*ease)*fill],le=mix(cl,HOUND,u*.98);le[0]+=.16*sin(PI*u);const p=mix(luff,le,v*(.12+.88*sr));
-      p[2]+=tk*sin(PI*pow(v,.72))*(.66-.3*u)*sin(PI*min(1,u*.86+.09))*fill*sr+flap*v*v*sin(t*8-v*6+u*9)+(1-fill)*.05*sin(u*7+v*3)*sin(PI*v);p[1]-=.2*sin(PI*v)*pow(1-u,5);return p};
+    const jib=(u,v)=>{const luff=mix(TACK,HOUND,.025+u*.955),cl=[lerp(2.6,CLEW[0],fill),CLEW[1],bs*(.3+1.6*abs(boom))*fill],le=mix(cl,HOUND,u*.98);le[0]+=.16*sin(PI*u);const p=mix(luff,le,v*(.12+.88*sr));
+      p[2]+=bs*sin(PI*pow(v,.72))*(.66-.3*u)*sin(PI*min(1,u*.86+.09))*fill*sr+flap*v*v*sin(t*8-v*6+u*9)+(1-fill)*.05*sin(u*7+v*3)*sin(PI*v);p[1]-=.2*sin(PI*v)*pow(1-u,5);return p};
     for(const[fn,col,strip]of[[main,WHITE,0],[jib,[230,238,247],1]])for(let i=0;i<SR;i++)for(let j=0;j<SC;j++){
-      const a=fn(i/SR,j/SC),b=fn(i/SR,(j+1)/SC),d=fn((i+1)/SR,(j+1)/SC),e=fn((i+1)/SR,j/SC),q=[P(a),P(b),P(d),P(e)],l=lit(a,b,e,[a[0],a[1],a[2]-tk*3]);
+      const a=fn(i/SR,j/SC),b=fn(i/SR,(j+1)/SC),d=fn((i+1)/SR,(j+1)/SC),e=fn((i+1)/SR,j/SC),q=[P(a),P(b),P(d),P(e)],l=lit(a,b,e,[a[0],a[1],a[2]-(bs<0?-3:3)]);
       const fc=rgb(strip&&(j===SC-1||!i)?ORANGE:col,.6+.46*l);add(q,()=>{seal(q,fc);if(i&&i%3===0)line([q[0],q[1]],.8,'rgba(60,80,112,.35)')})}
   }else{
     /* à sec de toile : grand-voile dans son sac sur la bôme, génois roulé */
@@ -21205,6 +21240,7 @@ function drawBoat(c,S,O){
     for(let i=0;i<9;i++){const a=sec(i),b=sec(i+1);for(let j=0;j<4;j++)face(a[j],b[j],b[j+1],a[j+1],[40,92,144],[(a[0][0]+b[0][0])/2,BOOM,0],1.15)}
     for(let i=0;i<14;i++){const a=mix(TACK,HOUND,.03+i/14*.9),b=mix(TACK,HOUND,.03+(i+1)/14*.9),w=.24-.13*i/14;rod(a,b,w,rgb(WHITE,.9));rod(mix(a,b,.15),mix(a,b,.55),w*.95,rgb([40,92,144],1.1))}
   }
+  if(S.sp.extra)S.sp.extra(add);
   items.sort((a,b)=>b[0]-a[0]).forEach(i=>i[1]());
   c.restore();
 }
@@ -21378,6 +21414,134 @@ function render(cv,sp,theme,t){
   stats.renders++;
 }
 
+/* ---------- LA SCÈNE PILOTÉE : PBSC.mount(el) puis draw(etat). Repère monde en mètres (x vers l'est, y vers le nord), caps au compas ---------- */
+const RAD=PI/180,rel180=a=>((a%360)+540)%360-180;
+/* la caméra : la cible, l'azimut (compas), la plongée (site), la distance et la focale (repère 320 de large) */
+function camera(e,vh){
+  const c=e.camera||{},type=c.type||'troisquarts',boats=e.bateaux||[],
+   quoi=c.cible??0,b=typeof quoi==='number'?boats[quoi]:typeof quoi==='string'?boats.find(x=>x.id===quoi):null,
+   pt=Array.isArray(quoi)?[quoi[0],quoi[2]??0,quoi[1]]:b?[b.x||0,0,b.y||0]:[0,0,0],cap=b?b.cap||0:0;
+  let az,site,dist,foc,t=pt;
+  if(type==='dessus'){foc=900;site=60;az=0;dist=c.distance||(c.champ||46)*foc/320}
+  else if(type==='rapproche'){foc=420;const vue=c.vue||'cockpit',cote=c.cote==='babord'?-1:1,
+      at=vue==='travers'?[0,2.6]:vue==='arriere'?[-3.6,1.6]:[-2.9,1.5],f=[sin(cap*RAD),cos(cap*RAD)];
+    t=[pt[0]+f[0]*at[0],at[1],pt[2]+f[1]*at[0]];dist=c.distance||(vue==='travers'?14:vue==='arriere'?11:10);
+    az=vue==='travers'?cap-90*cote:vue==='arriere'?cap:cap-34*cote;site=vue==='travers'?10:vue==='arriere'?18:34}
+  else{foc=520;site=17;az=20;dist=c.distance||40;t=[pt[0],5.2,pt[2]]}
+  if(c.az!=null)az=c.az;if(c.site!=null)site=c.site;if(c.hauteur!=null)t=[t[0],c.hauteur,t[2]];
+  const a=az*RAD,p=max(1,min(89,site))*RAD,F=[sin(a)*cos(p),-sin(p),cos(a)*cos(p)],R=[cos(a),0,-sin(a)],U=[sin(a)*sin(p),cos(p),cos(a)*sin(p)],
+   E=[t[0]-F[0]*dist,max(1.2,t[1]-F[1]*dist),t[2]-F[2]*dist];
+  return{E,F,R,U,foc,dist,vw:320,vh,type,hy:vh/2-foc*Math.tan(p)}}
+/* un point du monde [x, hauteur, y] vers le repère de la scène : [X, Y, unités par mètre, profondeur] */
+function see(C,w){
+  const dx=w[0]-C.E[0],dy=w[1]-C.E[1],dz=w[2]-C.E[2],z=max(.3,dx*C.F[0]+dy*C.F[1]+dz*C.F[2]),s=C.foc/z;
+  return[C.vw/2+(dx*C.R[0]+dz*C.R[2])*s,C.vh/2-(dx*C.U[0]+dy*C.U[1]+dz*C.U[2])*s,s,z]}
+/* la pose d'un bateau à l'instant : gîte, tangage, pilonnement ; world(local), local = [avant, haut, tribord] en mètres */
+function boatPose(S,b){
+  const g=b.taille||1,a0=(b.cap||0)*RAD,fx=sin(a0),fz=cos(a0),h=(a,o)=>height(S,(b.x||0)+fx*a+fz*o,(b.y||0)+fz*a-fx*o),
+   c=h(0,0),fw=h(4.2,0),af=h(-4.2,0),Y=(c*2+fw+af)/4-.14*g;
+  const heel=(b.gite??0)*RAD+(S.f>1?.014*sin(S.t*1.3+(b.x||0)*.1):0),pitch=max(-.14,min(.14,Math.atan2(fw-af,8.4)*.6));
+  const cr=cos(heel),sr=sin(heel),cp=cos(pitch),sp=sin(pitch);
+  const world=q=>{const y=(q[1]*cr-q[2]*sr)*g,z=(q[1]*sr+q[2]*cr)*g,x=q[0]*g*cp-y*sp;return[(b.x||0)+fx*x+fz*z,Y+q[0]*g*sp+y*cp,(b.y||0)+fz*x-fx*z]};
+  return{world,fx,fz,heel,Y}}
+/* ce qui est sous l'eau reste à la surface : la coque s'arrête à sa flottaison, sous n'importe quel angle */
+function boatO(S,C,b,k){
+  const q=boatPose(S,b),g=b.taille||1,P=p=>{const w=q.world(p);if(w[1]<q.Y+.4){const h=height(S,w[0],w[2]);if(w[1]<h)w[1]=h}const v=see(C,w);return[v[0]*k,v[1]*k,v[2]*k*g,v[3]]};
+  return Object.assign(q,{P,near:(C.E[0]-(b.x||0))*q.fz-(C.E[2]-(b.y||0))*q.fx>0?1:-1,cam:w=>{const v=see(C,w);return[v[0]*k,v[1]*k,v[2]*k,v[3]]}})}
+/* l'allure déduite du cap et du vent (rel > 0 : vent de tribord). Bôme et gîte varient sans saut au virement comme à l'empannage */
+function trim(e,b,f){
+  const rel=rel180((e.vent||0)-(b.cap||0)),a=abs(rel),side=rel>0?-1:1,
+   ang=max(2,min(80,(a-28)*.56))*min(1,(180-a)/16),
+   gite=-sin(rel*RAD)*min(1,f/5.5)*21*(a<30?a/30:1);
+  return{rel,tk:side,bome:b.bome??side*ang,gite:b.gite??gite}}
+function drawHull(c,S,b,O,extra){
+  const tr=b._tr,wl=[];
+  /* le liseré d'écume autour de la flottaison */
+  for(const s of[1,-1]){const row=[];for(let i=0;i<=12;i++){const w=O.world(hullPt(i/12,.06,s));w[1]=height(S,w[0],w[2])+.02;row.push(O.cam(w))}wl.push(...(s>0?row:row.reverse()))}
+  c.save();c.lineJoin='round';c.beginPath();wl.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.strokeStyle=S.night?'rgba(150,180,215,.35)':'rgba(240,250,255,.6)';c.lineWidth=max(1.2,.5*wl[0][2]);c.stroke();c.restore();
+  drawBoat(c,Object.assign({},S,{O,tk:tr.tk,sp:Object.assign({panneau:!b._pres},b,{bome:tr.bome*RAD,sail:b.toile??1,fill:b.remplissage??(abs(tr.rel)<28?.05:1),extra,dim:b.dim??1})}),O)}
+/* une ligne du monde posée sur l'eau : le sillage d'une route */
+function drawTrack(g,S,C,r,k){
+  const pts=r.points||r;if(pts.length<2)return;
+  const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const L=len[len.length-1],end=L*(r.jusqu??1),fade=r.longueur||max(L,1),dense=[];
+  for(let i=1;i<pts.length;i++){const n=max(1,Math.ceil((len[i]-len[i-1])/1.2));for(let j=(i>1?1:0);j<=n;j++){const u=j/n,d=len[i-1]+(len[i]-len[i-1])*u;if(d>end+.01)break;
+      dense.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*u,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*u,d])}}
+  /* un ruban posé sur l'eau : les deux bords, point par point */
+  const bords=dense.map((a,i)=>{const b=dense[min(i+1,dense.length-1)],z=dense[max(i-1,0)],dx=b[0]-z[0],dy=b[1]-z[1],l=hypot(dx,dy)||1,age=min(1,(end-a[2])/fade),
+      demi=r.couleur?(r.largeur||.35)/2:((r.largeur||.7)+age*1.8)/2,h=height(S,a[0],a[1])+.04;
+    return[1,-1].map(s=>see(C,[a[0]-dy/l*demi*s,h,a[1]+dx/l*demi*s]))});
+  g.save();
+  for(let i=1;i<dense.length;i++){const b=dense[i],age=min(1,(end-b[2])/fade),n=noise(b[2]*.55-S.t*1.5,i*.3),[p0,p1]=bords[i-1],[q0,q1]=bords[i];
+    if(r.couleur){if(r.tirets&&Math.floor(b[2]/2)%2)continue;g.fillStyle=r.couleur;g.globalAlpha=r.opacite??.9}
+    else g.fillStyle='rgba('+(S.night?'150,180,218':'232,247,255')+','+max(0,(.7-.62*age)*(.75+n*.45))+')';
+    g.beginPath();g.moveTo(p0[0]*k,p0[1]*k);g.lineTo(q0[0]*k,q0[1]*k);g.lineTo(q1[0]*k,q1[1]*k);g.lineTo(p1[0]*k,p1[1]*k);g.closePath();g.fill()}
+  g.restore()}
+/* la mer sans WebGL pour une caméra quelconque : le plan d'eau calculé point par point, à petite taille */
+function softSeaW(S,C){
+  const w=min(S.w,230),h=Math.round(w*S.vh/S.vw),k=S.vw/w,im=new ImageData(w,h),d=im.data,n=S.night,g=S.gry,
+   lo=n?mix3([43,69,102],[33,43,59],g):mix3([196,222,242],[153,166,176],g),hi=n?[3,9,22]:mix3([69,135,214],[61,77,97],g),wx=cos(S.wd),wz=sin(S.wd),cap=CAP[S.f];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x*k-S.vw/2)/C.foc,v=(S.vh/2-y*k)/C.foc,rx=C.F[0]+C.R[0]*u+C.U[0]*v,ry=C.F[1]+C.U[1]*v,rz=C.F[2]+C.R[2]*u+C.U[2]*v,i=(y*w+x)*4;let c;
+    if(ry>-.002)c=mix3(lo,hi,step3(0,.17,max(0,ry)));
+    else{const t=C.E[1]/-ry,px=C.E[0]+rx*t,pz=C.E[2]+rz*t,e=max(.3,t*k/C.foc),h0=height(S,px,pz),gx=(height(S,px+e,pz)-h0)/e,gz=(height(S,px,pz+e)-h0)/e,
+        al=px*wx+pz*wz,ac=-px*wz+pz*wx,rip=RIP[S.f]*2,nx=-gx-(noise(al*1.5,ac)-.5)*rip,nz=-gz-(noise(al,ac*1.3+7)-.5)*rip,nl=hypot(nx,1,nz),vl=hypot(rx,ry,rz),
+        cv=max(.03,-(nx*rx+ry+nz*rz)/(nl*vl)),Fr=min(.8,.03+.97*pow(1-cv,4)),lit=max(0,(nx*.38+.6+nz*.68)/nl),crest=min(1,max(0,h0/max(S.A,.1)*.7+.35));
+      const deep=mix3([4,42,72],[9,30,38],g),sub=mix3([4,80,90],[10,46,46],g);c=deep.map((q,j)=>(q+sub[j]*crest*crest)*(.55+.75*lit)*(n?.3:1));c=mix3(c,lo,Fr);
+      if(cap){const f=step3(1.05-cap*.55,1.2-cap*.45,noise(al*.16,ac*.5)*.7+noise(al*.6,ac*1.4)*.3+.22*crest);c=mix3(c,n?[92,112,140]:[236,245,250],f*.9)}
+      c=mix3(c,lo,min(.9,1-Math.exp(-max(t*vl-C.dist-30,0)/S.vis)))}
+    d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
+  c2=c2||document.createElement('canvas');c2.width=w;c2.height=h;c2.getContext('2d').putImageData(im,0,0)}
+const routes=r=>!r?[]:r.points?[r]:!r.length?[]:typeof r[0][0]==='number'?[r]:r;
+function worldState(e,vh,w,theme){
+  const f=max(0,min(12,Math.round(e.force??4))),v=(e.vent||0)*RAD,night=theme!=='day'||e.nuit?1:0,
+   S=scene({f,vw:320,vh,wd:Math.atan2(-cos(v),-sin(v)),n:night,nm:1},w,Math.round(w*vh/320),reduced()?3:(e.temps??0));
+  S.A*=.8;S.W.forEach(q=>q[2]*=.8);return S}
+function renderWorld(cv,inst,e){
+  init();const theme=document.documentElement.dataset.theme||'day',red=theme==='red',g=cv.getContext('2d'),w=cv.width,h=cv.height,soft=!gl||lost||!progW,
+   S=worldState(e,inst.vh,w,theme),C=camera(e,inst.vh),k=w/320;
+  if(soft)S.t=3;
+  inst.C=C;inst.S=S;S.hy=C.hy;g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  if(!soft){
+    if(glc.width<w||glc.height<h){glc.width=max(glc.width,w);glc.height=max(glc.height,h)}
+    gl.useProgram(progW);gl.viewport(0,0,w,h);S.W.forEach((q,i)=>WB.set(q,i*4));const L=locW,v3=(u,a)=>gl.uniform3f(u,a[0],a[1],a[2]);gl.uniform4fv(L.W,WB);
+    gl.uniform4f(L.B,0,0,0,1);gl.uniform4f(L.P,S.L,S.A,S.sharp,RIP[S.f]);gl.uniform4f(L.Q,CAP[S.f],STK[S.f],S.vis,S.gry);gl.uniform4f(L.R,S.night?2:0,S.cl,0,0);
+    gl.uniform2f(L.res,w,h);gl.uniform2f(L.vb,320,inst.vh);gl.uniform2f(L.wd,cos(S.wd),sin(S.wd));gl.uniform1f(L.front,0);gl.uniform1f(L.tm,S.t%600);gl.uniform1f(L.top,0);
+    v3(L.E,C.E);v3(L.Rt,C.R);v3(L.Up,C.U);v3(L.Fw,C.F);gl.uniform1f(L.foc,C.foc);gl.uniform1f(L.near,C.dist+30);gl.drawArrays(gl.TRIANGLES,0,3);
+    g.drawImage(glc,0,glc.height-h,w,h,0,0,w,h)}
+  else{const key=[S.f,S.wd,S.night,w,h,C.E,C.F,C.foc].map(String).join();
+    if(inst.sea!==key){softSeaW(S,C);inst.seac=inst.seac||document.createElement('canvas');inst.seac.width=c2.width;inst.seac.height=c2.height;inst.seac.getContext('2d').drawImage(c2,0,0);inst.sea=key}
+    g.drawImage(inst.seac,0,0,w,h)}
+  /* une route { points } , une liste de points, ou une liste de routes */
+  for(const r of routes(e.route))drawTrack(g,S,C,r,k);
+  drawItems(g,S,C,e,inst,k);
+  if(red){g.globalCompositeOperation='saturation';g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='multiply';g.fillStyle='#d2180c';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
+  stats.renders++}
+function drawItems(g,S,C,e,inst,k){
+  const bs=(e.bateaux||[]).map(b=>{const tr=trim(e,b,S.f);return Object.assign({},b,{_tr:tr,gite:tr.gite,_pres:C.type==='rapproche'})});
+  inst.poses=bs.map(b=>boatPose(S,b));
+  const list=bs.map((b,i)=>({z:see(C,[b.x||0,1,b.y||0])[3],fn:()=>{const O=boatO(S,C,b,k);
+    if(b.alpha<1){layer=layer||document.createElement('canvas');layer.width=S.w;layer.height=S.h;drawHull(layer.getContext('2d'),S,b,O);g.save();g.globalAlpha=b.alpha;g.drawImage(layer,0,0);g.restore()}
+    else drawHull(g,S,b,O)}}));
+  list.sort((a,b)=>b.z-a.z).forEach(i=>i.fn())}
+/* monter une scène pilotée dans un élément : { draw(etat), project(point), calque (le <svg>), el, redessine(), detruit() } */
+const lives=new Set();
+function live(el,opt={}){
+  const vh=opt.hauteur||220;el.innerHTML=`<span class="pbsc pbsc-v" style="aspect-ratio:320/${vh}"><canvas></canvas><svg class="pbs rvi" viewBox="0 0 320 ${vh}" aria-hidden="true"></svg></span>`;
+  const box=el.firstElementChild,cv=box.firstElementChild,inst={el,vh,calque:cv.nextElementSibling,etat:null,q:1,
+    draw(e){inst.etat=e;init();const r=box.getBoundingClientRect(),d=min(1.6,devicePixelRatio||1),base=min(gl?760:460,(r.width||320)*d),w=Math.round(base*inst.q),h=Math.round(w*vh/320);
+      if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+      const t0=performance.now();renderWorld(cv,inst,e);stats.last=performance.now()-t0;
+      /* un appareil qui peine : image plus petite */
+      if(stats.last>55)inst.q=max(.5,inst.q*.9);else if(stats.last<20)inst.q=min(1,inst.q*1.05);box.dataset.ok=document.documentElement.dataset.theme||'day';return inst},
+    /* point du monde [x, y] ou [x, y, hauteur], ou { bateau: i, pos: [avant, tribord, haut] } → [x, y] dans le repère du calque */
+    project(p){if(!inst.C)return[0,0];let w;
+      if(Array.isArray(p))w=[p[0],p[2]??height(inst.S,p[0],p[1]),p[1]];
+      else{const q=inst.poses[p.bateau||0],a=p.pos||[0,0,0];w=q.world([a[0],a[2],a[1]])}
+      const v=see(inst.C,w);return[+v[0].toFixed(1),+v[1].toFixed(1)]},
+    redessine(){if(inst.etat)inst.draw(inst.etat)},detruit(){lives.delete(inst);el.innerHTML=''}};
+  for(const x of lives)if(!x.el.isConnected||x.el===el)lives.delete(x);
+  lives.add(inst);return inst}
+
 /* ---------- les fiches à l'écran : rendu à la demande, cache, et animation de la seule fiche ouverte ---------- */
 const cache=new Map(),seen=new Set(),queue=[];let io=null,busy=false,anim=0,prev=0;
 const theme=()=>document.documentElement.dataset.theme||'day',spec=el=>JSON.parse(el.dataset.scene);
@@ -21391,7 +21555,7 @@ function paint(el){
   const cv=el.firstElementChild;cv.width=w;cv.height=h;cv.getContext('2d').drawImage(c,0,0);el.dataset.ok=th;
 }
 function pump(){if(busy)return;busy=true;requestAnimationFrame(function step(){const t0=performance.now();while(queue.length&&performance.now()-t0<14)paint(queue.shift());if(queue.length)requestAnimationFrame(step);else{busy=false;wake()}})}
-const openOne=()=>[...seen].find(el=>el.isConnected&&el.closest('.pbf')&&el.getClientRects().length&&!el.dataset.fixe);
+const openOne=()=>[...seen].find(el=>el.isConnected&&el.dataset.scene&&el.closest('.pbf')&&el.getClientRects().length&&!el.dataset.fixe);
 function wake(){
   /* sans WebGL, chaque image coûte au processeur : image fixe */
   if(anim||stats.mode!=='webgl'||reduced()||document.hidden||!openOne())return;
@@ -21405,16 +21569,16 @@ function wake(){
       const t0=performance.now();if(cv.width!==cw){cv.width=cw;cv.height=Math.round(h*k)}render(cv,sp,theme(),t);stats.last=performance.now()-t0}
     anim=requestAnimationFrame(tick)})
 }
-function refresh(){cache.clear();for(const el of seen){if(!el.isConnected){seen.delete(el);continue}if(el.getClientRects().length)queue.push(el)}pump()}
+function refresh(){cache.clear();for(const i of lives){if(!i.el.isConnected)lives.delete(i);else{i.sea=null;i.redessine()}}for(const el of seen){if(!el.isConnected){seen.delete(el);continue}if(el.getClientRects().length)queue.push(el)}pump()}
 function watch(root){
   if(!io)io=new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){seen.add(el);if(el.dataset.ok!==theme())queue.push(el)}else seen.delete(el)}pump()},{rootMargin:'120px'});
-  root.querySelectorAll('.pbsc:not([data-w])').forEach(el=>{el.dataset.w=1;io.observe(el)});
+  root.querySelectorAll('.pbsc[data-scene]:not([data-w])').forEach(el=>{el.dataset.w=1;io.observe(el)});
 }
 {const host=document.getElementById('v-help');
   if(host){new MutationObserver(()=>watch(host)).observe(host,{childList:true,subtree:true});watch(host)}
-  new MutationObserver(()=>{if(seen.size)refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(()=>{if(seen.size||lives.size)refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   document.addEventListener('visibilitychange',wake)}
-return{stats,render,still,project,lamps,SHIPS,watch,running:()=>!!anim,
+return{stats,render,still,project,lamps,SHIPS,watch,live,running:()=>!!anim,
   /* pour les tests : la flottaison, la bôme, le mât et la gîte, calculés par la géométrie même du dessin */
   probe(sp){const S=scene(sp,320,sp.vh||180,still(sp)),O=pose(S),wl=waterline(S,O),a=(S.f?.14+.02*S.f:.06)*S.tk;
     return{waterline:wl.map(p=>[p[0],p[1]]),deck:O.P([MAST,deckY(MAST),0]).slice(0,2),hullLow:O.P([0,draft(.5),0]).slice(0,2),
@@ -21448,7 +21612,7 @@ function pbSpec(o){
 /* le calque : les feux allumés (lettre et motif pour le thème rouge), puis les repères de l'appelant */
 const pbMer=(o={},calque='')=>{const sp=pbSpec(o);
   return pbScene(sp,calque+PBSC.lamps(sp).map(l=>`<g data-l="${l.k},${l.c},${l.lv}"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="2.8" ${pbF(l.c)}/><text class="pbL pbLs" x="${(l.x+9).toFixed(1)}" y="${(l.y-5).toFixed(1)}" text-anchor="middle">${X(PBC[l.c][2])}</text></g>`).join(''))};
-PBSC.mount=(el,o,calque)=>{el.innerHTML=pbMer(o,calque);PBSC.watch(el);return el.firstElementChild};
+PBSC.mount=(el,o,calque)=>{if(!o||o.scene)return PBSC.live(el,o||{});el.innerHTML=pbMer(o,calque);PBSC.watch(el);return el.firstElementChild};
 /* ancienne forme (pbFond, { nuit, bateau }) : traduite, pour ce qui l'emploie déjà */
 const pbFond=(o={},svg='')=>{const b=o.bateau;return pbMer(Object.assign({},o,o.nuit?{heure:'nuit'}:{},b?{objets:[{type:'voilier',x:b.x??160,y:b.y??150,gite:(b.gite??.1)*180/Math.PI,amure:b.amure,voilure:b.toile}],oeil:((b.y??150)-(o.horizon??92))/(8.2*(b.echelle??1))}:{},{horizon:o.horizon??92}),svg)};
 /* @@PENSE-BETE-2 : fiches illustrées du pense-bête (une fiche = un dessin, quelques mots, une source, un statut de relecture).
