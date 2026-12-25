@@ -311,6 +311,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbsc>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}.pbsc>svg{position:absolute;inset:0;margin:0;width:100%;height:100%;max-height:none}
 .pbdraw .pbsc{margin:6px auto;border-radius:10px;max-width:calc(46vh*16/9)}.pbdraw .pbsc>svg{margin:0;max-height:none}
 .pbs .pb-rf{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.6}.pbs .pb-lap{fill:none;stroke:#eaf6ff;stroke-width:1.4;stroke-linecap:round;opacity:.65}
+.pbs .pb-rf2{stroke-width:3;opacity:.9}
 .pbf.on .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}@keyframes pbBob{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(1px)}}.pbs .pb-pole{fill:none;stroke:#8aa3c4;stroke-width:.7;opacity:.55}.pbs .pb-cable{fill:none;stroke:#8aa3c4;stroke-width:.9}[data-theme=red] .pbs :is(.pb-pole,.pb-cable){stroke:#7a2a20}
 /* de nuit, la scène est sombre : repères clairs sur fonds sombres */
 [data-theme=night] .pbsc .pb-panel{fill:#0e1a2be6;stroke:#a9c3dd}[data-theme=night] .pbsc :is(.pbtx,.pbbf,.pbtg){fill:#e6f0fa}[data-theme=night] .pbsc .pb-ink{fill:#dce8f4}[data-theme=night] .pbsc :is(.pb-line,.pb-wave,.pb-mast){stroke:#dce8f4}
@@ -21199,7 +21200,7 @@ function watch(root){
   if(host){new MutationObserver(()=>watch(host)).observe(host,{childList:true,subtree:true});watch(host)}
   new MutationObserver(()=>{if(seen.size)refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   document.addEventListener('visibilitychange',wake)}
-return{stats,render,still,project,SHIPS,running:()=>!!anim,
+return{stats,render,still,project,SHIPS,watch,running:()=>!!anim,
   /* pour les tests : la flottaison, la bôme, le mât et la gîte, calculés par la géométrie même du dessin */
   probe(sp){const S=scene(sp,320,sp.vh||180,still(sp)),O=pose(S),wl=waterline(S,O),a=(S.f?.14+.02*S.f:.06)*S.tk;
     return{waterline:wl.map(p=>[p[0],p[1]]),deck:O.P([MAST,deckY(MAST),0]).slice(0,2),hullLow:O.P([0,draft(.5),0]).slice(0,2),
@@ -21208,6 +21209,13 @@ return{stats,render,still,project,SHIPS,running:()=>!!anim,
 /* une scène marine sous son SVG : sp = force, horizon, bateau (x, y, échelle), gîte, toile… ; body = les repères dessinés par-dessus */
 const pbScene=(sp,body='')=>{const vh=sp.vh||180,b=sp.s>0;
   return`<span class="pbsc" style="aspect-ratio:320/${vh}"${sp.p?' data-fixe="1"':''} data-scene='${JSON.stringify(sp)}'${b?` data-tack="${sp.tk||-1}" data-heel="${sp.heel||0}" data-sail="${sp.sail??1}"`:''}><canvas></canvas><svg class="pbs rvi" viewBox="0 0 320 ${vh}" aria-hidden="true">${body}</svg></span>`};
+/* Poser la mer derrière un dessin (pour les autres fiches). o = { force 0..12, horizon, hauteur (du cadre, 180 par défaut ; largeur 320), nuit,
+   nuages 0..1, bateau : false ou { x, y (flottaison), echelle, gite (radians), amure -1|1, toile 0..1 } }. svg = le calque transparent, dans le même repère.
+   pbFond(o, svg) rend le texte HTML à retourner par f.svg() ; PBSC.mount(conteneur, o, svg) le pose dans un élément, où qu'il soit.
+   Le thème suit l'appli ; vignettes fixes en cache, seule une fiche ouverte (.pbf) s'anime. */
+const pbFond=(o={},svg='')=>{const b=o.bateau;return pbScene(Object.assign({f:o.force??3,hy:o.horizon??92,vh:o.hauteur??180,n:o.nuit?1:0},o.nuages==null?{}:{cl:o.nuages},
+  b?{x:b.x??160,y:b.y??150,s:b.echelle??1,heel:b.gite??.1,tk:b.amure??-1,sail:b.toile??1}:{}),svg)};
+PBSC.mount=(el,o,svg)=>{el.innerHTML=pbFond(o,svg);PBSC.watch(el);return el.firstElementChild};
 /* @@PENSE-BETE-2 : fiches illustrées du pense-bête (une fiche = un dessin, quelques mots, une source, un statut de relecture).
    Tout est dessiné ici et hors ligne. Textes [fr,nl,en,de,es]. */
 const PB_STAT=[['Pas encore relue','Nog niet nagelezen','Not yet reviewed','Noch nicht geprüft','Aún sin revisar'],
@@ -21542,10 +21550,10 @@ function pbBuoy3(x,y,o,s=1){
   n:()=>cn(T-7,1)+cn(T-23,1),s:()=>cn(T-7,0)+cn(T-23,0),e:()=>cn(T-7,0)+cn(T-23,1),w:()=>cn(T-7,1)+cn(T-23,0),
   x:()=>`<path d="M-9 ${T-18}L9 ${T}M9 ${T-18}L-9 ${T}" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`,
   cross:()=>`<path d="M0 ${T-22}V${T}M-10 ${T-11}H10" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`}[t[0]];
- const body=(top?`<path class="pb-mast" d="M0 ${-H}V${T-2}"/>`:'')+b+`<path fill="url(#pbg-cyl)" d="${o.v?ring(0,1):ring(0,1)}"/>`+cap+fl+(top?top():'');
+ const body=(top?`<path class="pb-mast" d="M0 ${-H}V${T-2}"/>`:'')+b+`<path fill="url(#pbg-cyl)" d="${ring(0,1)}"/>`+cap+fl+(top?top():'');
  return`<g transform="translate(${x} ${y}) scale(${s})"><g class="pb-bob">${body}</g><path class="pb-lap" d="M-26 4q9 5 26 4q17 1 26 -4M-32 10h14M16 11h18"/></g>`}
 /* reflet du feu : clignote avec lui (même animation) */
-const pbGlint=(x,c,r,y=151)=>`<g class="pbfl-${r}"><path class="pb-rf" stroke="${PBC[c][0]}" d="M${x-4} ${y}h8M${x-9} ${y+5}h13M${x-2} ${y+10}h11M${x-7} ${y+16}h9M${x} ${y+22}h5"/></g>`;
+const pbGlint=(x,c,r,y=151)=>`<g class="pbfl-${r}"><path class="pb-rf pb-rf2" stroke="${PBC[c][0]}" d="M${x-4} ${y}h8M${x-9} ${y+5}h13M${x-2} ${y+10}h11M${x-7} ${y+16}h9M${x} ${y+22}h5"/></g>`;
 function pbMark3(o){
  const sc={f:2,hy:92,ch:9};
  const letters=(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(128,100+i*20,c)).join('');
