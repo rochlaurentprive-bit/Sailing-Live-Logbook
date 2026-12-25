@@ -4,6 +4,7 @@ on:
     branches: [cartes-marines]
     paths: ['cartes/zones-monde.json', '.github/workflows/build-monde.yml']
   workflow_dispatch:
+# style standard seul pour le moment ; courbes bathymétriques chiffrées
 permissions:
   contents: write
 concurrency:
@@ -49,7 +50,7 @@ jobs:
       - if: steps.deja.outputs.oui != '1'
         run: |
           sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
-          pip install -q numpy pillow requests tifffile imagecodecs pyshp
+          pip install -q numpy pillow requests tifffile imagecodecs pyshp pyproj
           mkdir -p "$RUNNER_TEMP/cote" && cd "$RUNNER_TEMP/cote"
           curl -sSfL --retry 4 -o cote.zip https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip
           unzip -q cote.zip

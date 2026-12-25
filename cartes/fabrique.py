@@ -1,6 +1,6 @@
 """python fabrique.py <region> <dossier> [land_polygons.shp] : crée les MBTiles d'une région."""
 import json, os, sys
-import bathy, seamarks, terre
+import bathy, lacs, seamarks, terre
 
 ici = os.path.dirname(os.path.abspath(__file__))
 region, sortie = sys.argv[1], sys.argv[2]
@@ -17,6 +17,8 @@ if cfg.get("bathy", True):
     k = cfg.get("grossier", 1)
     prof = bathy.grille(bbox, k)
     masque = terre.masque(bbox, prof.shape, sys.argv[3], plans_d_eau=k == 1)
+    if k == 1:
+        prof = lacs.applique(bbox, prof)
     for style in STYLES:
         bathy.rendu(prof, bbox, chemin("profondeurs", style), f"Profondeurs {region} (LAT, {style})",
                     "EMODnet Bathymetry Consortium (CC BY 4.0) · © OpenStreetMap contributors",

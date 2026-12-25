@@ -1,5 +1,5 @@
 """python fond_nl.py <dossier> : fonds des eaux néerlandaises (Rijkswaterstaat, réf. NAP)."""
-import io, json, os, re, sys, time
+import io, json, math, os, re, sys, time
 import numpy as np, requests, tifffile
 from pyproj import Transformer
 import bathy
@@ -22,9 +22,10 @@ def requete(url, params):
         time.sleep(10 * (essai + 1))
     return None
 
-def mosaique():
+def mosaique(emprise=(0.0, 300000.0, 300000.0, 625000.0)):
     """Grille RD (EPSG:28992) couvrant les Pays-Bas, altitude en m NAP."""
-    x0, y0, x1, y1 = 0.0, 300000.0, 300000.0, 625000.0
+    x0, y0 = [math.floor(v / RES) * RES for v in emprise[:2]]
+    x1, y1 = [math.ceil(v / RES) * RES for v in emprise[2:]]
     g = np.full((int((y1 - y0) / RES), int((x1 - x0) / RES)), np.nan, "float32")
     for service, couche in SOURCES:
         url = BASE.format(service)
