@@ -29,7 +29,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   const seen = await P.evaluate(() => { const L = [['m', 'w'], ['p', 'r'], ['s', 'g'], ['st', 'w']]; return [0, 90, 180].map(v => pbSeen(L, v).map(l => l[0]).join()); });
   ok(seen.join('|') === 'm,p,s|m,s|st', 'de face, côté tribord, arrière : les bons feux');
   await P.evaluate(() => openHelp('ref', 'light'));
-  const nb = await P.evaluate(() => Object.fromEntries(PB.light.filter(f => f.L).map(f => [f.id.slice(6), [0, 90, 180].reduce((n, v) => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return n + d.querySelectorAll('text.pbLs').length; }, 0)])));
+  const nb = await P.evaluate(() => Object.fromEntries(PB.light.filter(f => f.L).map(f => [f.id.slice(6), [0, 90, 180].reduce((n, v) => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return n + d.querySelectorAll('[data-l] text.pbLs').length; }, 0)])));
   ok(nb['Voilier en route'] === 4 && nb['Au mouillage'] === 3 && nb['remorquage'] === 9, 'voilier, mouillage, remorquage : nombre de feux vus sous les trois angles');
   for (const lang of ['fr', 'nl', 'en', 'de', 'es']) for (const theme of ['day', 'night', 'red']) {
     const bad = await P.evaluate(([lang, theme]) => {
@@ -77,6 +77,9 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     return faux; }));
   ok(feux.length === 14, `${feux.length} fiches de feux contrôlées`);
   ok(feux.every(x => !x), 'feux affichés = feux de la table (couleur, secteur, hauteur, vue) ' + feux.filter(Boolean).join(', '));
+  /* règle 24 (e) : le remorqué montre feux de côté et feu de poupe selon le point de vue */
+  const lt = await P.evaluate(() => { const f = PB.light.find(f => f.id === 'light:remorquage'); return [0, 90, 180, 270].map(v => { const d = document.createElement('div'); d.innerHTML = f.svg(v); return [...d.querySelectorAll('[data-lt]')].map(g => g.dataset.lt.split(',')[0]).sort().join(); }); });
+  ok(lt.join('|') === 'p,s|s|st|p', 'remorqué : feux de côté et de poupe ' + lt.join('|'));
   /* lot 6 : les exemples se recalculent ; les règles empiriques portent leur limite */
   await P.evaluate(() => openHelp('ref', 'maree'));
   const out = async id => (await P.textContent(`.pbf[data-id="maree:${id}"] .pbout`)).replace(/\s+/g, ' ');
@@ -147,8 +150,10 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     ok(await q.evaluate(() => PBSC.stats.renders >= 4 && [...document.querySelectorAll('.pbt .pbsc[data-ok]')].length >= 4), force + ' : les vignettes visibles sont dessinées');
     await q.click('[data-pbo="wind:b5"]'); await pause(1500);
     /* machine chargée : on attend que la file des vignettes soit vide avant de compter */
+    if (force === 'gl') await q.waitForFunction(() => PBSC.running(), null, { timeout: 60000 }).catch(() => {});
     if (force === 'sans') for (let i = 0, p = -1; i < 40; i++) { const n = await q.evaluate(() => PBSC.stats.renders); if (n === p) break; p = n; await pause(1500); }
     const n0 = await q.evaluate(() => PBSC.stats.renders); await pause(1500);
+    if (force === 'gl') await q.waitForFunction(n0 => PBSC.stats.renders > n0, n0, { timeout: 30000 }).catch(() => {});
     if (force === 'gl') ok(await q.evaluate(n0 => PBSC.running() && PBSC.stats.renders > n0, n0), 'gl : la fiche ouverte s’anime');
     else ok(await q.evaluate(n0 => !PBSC.running() && PBSC.stats.renders === n0 && !!document.querySelector('.pbf.on .pbsc[data-ok]'), n0), 'sans WebGL : image fixe, aucun calcul en boucle');
     const pix = await q.evaluate(() => { const c = document.querySelector('.pbf.on .pbsc canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 12) dark++; return dark / (d.length / 4); });
