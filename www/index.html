@@ -1227,6 +1227,15 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #enBox .pnx-ecran .pnx-r{min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 4px 10px 0}
  .lk-relief #enBox .pnx-r>*{flex:none}
 }
+/* panneaux : les voisins */
+#enBox .pnx-plan{display:block;width:100%;max-width:420px;height:auto;margin:6px auto;user-select:none;-webkit-user-select:none}
+#enBox .pnx-plan [data-vois]{cursor:pointer}
+#enBox .pnx-vreg{margin-top:6px}
+#enBox .pnx-vreg .pnx-seg{width:100%}
+#enBox .pnx-vreg .pnx-seg button{flex:1 1 0;min-width:0;min-height:44px;white-space:normal;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+#enBox .pnx-vl{display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.35;padding:0 0 6px}
+#enBox .pnx-vieux{padding:8px 10px!important;font-size:13px;border:1.5px solid var(--warn)}
+#enBox .pnx-s-vois summary small{display:block;font-weight:400}
 #enBox .pnx-hyp ul{margin:4px 0 4px 18px;padding:0;font-size:13px;line-height:1.45}
 /* panneaux, écran du quotidien : tête, conseil en une ligne, un curseur par panneau */
 #enBox .pnx-tete{display:flex;gap:6px;align-items:stretch;min-width:0}
@@ -6173,7 +6182,7 @@ Position du soleil calculée sur l’appareil d’après la date, l’heure et l
 Ciel clair théorique, puis rendement supposé de 80 % (température, sel, saleté, câbles, régulateur) tant que l’historique ne permet pas de le mesurer.|Theoretisch heldere hemel, daarna een aangenomen rendement van 80 % (temperatuur, zout, vuil, kabels, regelaar) zolang de geschiedenis het niet kan meten.|Theoretical clear sky, then an assumed efficiency of 80 % (temperature, salt, dirt, cables, controller) until the history can measure it.|Theoretisch klarer Himmel, dann ein angenommener Wirkungsgrad von 80 % (Temperatur, Salz, Schmutz, Kabel, Regler), bis die Aufzeichnung ihn messen kann.|Cielo despejado teórico y un rendimiento supuesto del 80 % (temperatura, sal, suciedad, cables, regulador) mientras el historial no permita medirlo.
 Les panneaux souples chauffent plus et vieillissent plus vite que les panneaux rigides : l’écart réel peut être bien plus grand.|Flexibele panelen worden warmer en verouderen sneller dan stijve: het werkelijke verschil kan veel groter zijn.|Flexible panels run hotter and age faster than rigid ones: the real gap can be much larger.|Flexible Paneele werden heißer und altern schneller als starre: Die tatsächliche Abweichung kann viel größer sein.|Los paneles flexibles se calientan más y envejecen antes que los rígidos: la diferencia real puede ser mucho mayor.
 Une petite ombre sur des cellules en série coûte plus que sa surface : le calcul retire deux fois la part à l’ombre.|Een kleine schaduw op cellen in serie kost meer dan haar oppervlak: de berekening trekt twee keer het beschaduwde deel af.|A small shadow on cells wired in series costs more than its area: the calculation removes twice the shaded share.|Ein kleiner Schatten auf in Reihe geschalteten Zellen kostet mehr als seine Fläche: Die Rechnung zieht den doppelten Schattenanteil ab.|Una pequeña sombra sobre celdas en serie cuesta más que su superficie: el cálculo resta dos veces la parte sombreada.
-Non pris en compte : gîte, roulis, courbure du panneau, haubans et cordages, voiles hissées, bateaux voisins, quai et relief.|Niet meegerekend: helling, rollen, kromming van het paneel, wanten en touwen, gehesen zeilen, buurboten, kade en reliëf.|Not taken into account: heel, rolling, panel curvature, shrouds and ropes, hoisted sails, neighbouring boats, quay and terrain.|Nicht berücksichtigt: Krängung, Rollen, Wölbung des Paneels, Wanten und Leinen, gesetzte Segel, Nachbarboote, Kai und Gelände.|No se tienen en cuenta: escora, balance, curvatura del panel, obenques y cabos, velas izadas, barcos vecinos, muelle y relieve.
+Non pris en compte : gîte, roulis, courbure du panneau, haubans et cordages, voiles hissées, relief, et les voisins non saisis.|Niet meegerekend: helling, rollen, kromming van het paneel, wanten en touwen, gehesen zeilen, reliëf en niet ingevoerde buren.|Not taken into account: heel, rolling, panel curvature, shrouds and ropes, hoisted sails, terrain, and neighbours you have not entered.|Nicht berücksichtigt: Krängung, Rollen, Wölbung des Paneels, Wanten und Leinen, gesetzte Segel, Gelände und nicht eingegebene Nachbarn.|No se tienen en cuenta: escora, balance, curvatura del panel, obenques y cabos, velas izadas, relieve y los vecinos no anotados.
 Une batterie presque pleine fait brider le régulateur : la mesure est alors plus basse que ce que les panneaux pourraient donner.|Bij een bijna volle accu knijpt de regelaar af: de meting is dan lager dan wat de panelen zouden kunnen geven.|A nearly full battery makes the controller throttle: the reading is then lower than what the panels could deliver.|Bei fast voller Batterie regelt der Laderegler ab: Der Messwert liegt dann unter dem, was die Paneele liefern könnten.|Con la batería casi llena el regulador limita: la medida es entonces menor de lo que los paneles podrían dar.
 Mesuré et attendu|Gemeten en verwacht|Measured and expected|Gemessen und erwartet|Medido y esperado
 Mesuré au régulateur (simulé en démo)|Gemeten aan de regelaar (gesimuleerd in demo)|Measured at the controller (simulated in demo)|Am Regler gemessen (in der Demo simuliert)|Medido en el regulador (simulado en la demo)
@@ -6345,6 +6354,40 @@ panneau {1} pendant|paneel {1} hangend|panel {1} hanging|Panel {1} hängend|pane
 panneau {1} à {2}°, face vers l’extérieur|paneel {1} op {2}°, naar buiten gericht|panel {1} at {2}°, facing outboard|Panel {1} auf {2}°, nach außen|panel {1} a {2}°, hacia fuera
 panneau {1} à {2}°, face vers l’intérieur|paneel {1} op {2}°, naar binnen gericht|panel {1} at {2}°, facing inboard|Panel {1} auf {2}°, nach innen|panel {1} a {2}°, hacia dentro
 À envisager : régler {1} panneaux|Te overwegen: {1} panelen bijstellen|To consider: adjust {1} panels|Zu erwägen: {1} Panels einstellen|A considerar: ajustar {1} paneles
+Voisins|Buren|Neighbours|Nachbarn|Vecinos
+à bâbord|aan bakboord|to port|an Backbord|a babor
+devant|voor|ahead|voraus|a proa
+derrière|achter|astern|achteraus|a popa
+voilier|zeilboot|sailing boat|Segelboot|velero
+bateau à moteur|motorboot|motorboat|Motorboot|barco a motor
+quai ou mur|kade of muur|quay or wall|Kai oder Mauer|muelle o muro
+personne autour|niemand in de buurt|nobody around|niemand ringsum|nadie alrededor
+Personne autour|Niemand in de buurt|Nobody around|Niemand ringsum|Nadie alrededor
+Les voisins autour du bateau, vus de dessus|De buren rond de boot, van bovenaf|Neighbours around the boat, seen from above|Die Nachbarn um das Boot, von oben|Los vecinos alrededor del barco, vistos desde arriba
+Régler : {1}|Instellen: {1}|Adjust: {1}|Einstellen: {1}|Ajustar: {1}
+Ajouter un voilier {1}|Zeilboot {1} toevoegen|Add a sailing boat {1}|Segelboot {1} hinzufügen|Añadir un velero {1}
+Le voisin {1}|De buur {1}|The neighbour {1}|Der Nachbar {1}|El vecino {1}
+Quai ou mur|Kade of muur|Quay or wall|Kai oder Mauer|Muelle o muro
+Hauteur au-dessus de l’eau|Hoogte boven water|Height above water|Höhe über Wasser|Altura sobre el agua
+Plus petit|Kleiner|Smaller|Kleiner|Más pequeño
+Comme le mien|Als de mijne|Like mine|Wie meins|Como el mío
+Plus grand|Groter|Larger|Größer|Más grande
+Toile|Doek|Canvas|Verdeck|Lona
+Bimini|Bimini|Bimini|Bimini|Bimini
+Mât (ordre de grandeur)|Mast (orde van grootte)|Mast (rough figure)|Mast (Größenordnung)|Mástil (orden de magnitud)
+Décalage vers l’étrave|Verschuiving naar voren|Offset towards the bow|Versatz zum Bug|Desplazamiento hacia proa
+Décalage vers tribord|Verschuiving naar stuurboord|Offset to starboard|Versatz nach Steuerbord|Desplazamiento a estribor
+Retirer ce voisin|Deze buur verwijderen|Remove this neighbour|Diesen Nachbarn entfernen|Quitar este vecino
+Le bateau a changé de place : les voisins saisis comptent toujours.|De boot is verplaatst: de ingevoerde buren tellen nog mee.|The boat has moved: the neighbours you entered still count.|Das Boot liegt woanders: die eingegebenen Nachbarn zählen noch.|El barco ha cambiado de sitio: los vecinos anotados siguen contando.
+Les garder|Behouden|Keep them|Behalten|Conservarlos
+Touche une place pour ajouter un voilier, touche-le de nouveau pour le régler.|Tik op een plek om een zeilboot toe te voegen, tik er nogmaals op om hem in te stellen.|Tap a spot to add a sailing boat, tap it again to adjust it.|Tippe auf einen Platz, um ein Segelboot hinzuzufügen, tippe erneut zum Einstellen.|Toca un sitio para añadir un velero, tócalo de nuevo para ajustarlo.
+Au port : voiliers de chaque côté|In de haven: zeilboten aan beide kanten|In harbour: sailing boats on both sides|Im Hafen: Segler auf beiden Seiten|En puerto: veleros a ambos lados
+Estimation : formes simplifiées et tailles approximatives. Un mât ne masque qu’une bande étroite.|Schatting: vereenvoudigde vormen en maten bij benadering. Een mast bedekt maar een smalle strook.|Estimate: simplified shapes and approximate sizes. A mast only hides a narrow strip.|Schätzung: vereinfachte Formen und ungefähre Maße. Ein Mast verdeckt nur einen schmalen Streifen.|Estimación: formas simplificadas y tamaños aproximados. Un mástil solo tapa una franja estrecha.
+Voisins : ombre probable sur le panneau {1}, {2}.|Buren: waarschijnlijk schaduw op paneel {1}, {2}.|Neighbours: likely shade on panel {1}, {2}.|Nachbarn: wahrscheinlich Schatten auf Panel {1}, {2}.|Vecinos: sombra probable en el panel {1}, {2}.
+À envisager : relever le panneau {1}, ou compter sur le panneau {2} pendant ce temps.|Te overwegen: paneel {1} omhoog zetten, of intussen op paneel {2} rekenen.|To consider: raise panel {1}, or rely on panel {2} meanwhile.|Zu erwägen: Panel {1} anheben oder solange auf Panel {2} setzen.|A considerar: levantar el panel {1}, o contar con el panel {2} mientras tanto.
+À envisager : relever le panneau {1}.|Te overwegen: paneel {1} omhoog zetten.|To consider: raise panel {1}.|Zu erwägen: Panel {1} anheben.|A considerar: levantar el panel {1}.
+Aujourd’hui, ciel clair, au cap actuel, avec les voisins|Vandaag, heldere lucht, huidige koers, met de buren|Today, clear sky, current heading, with neighbours|Heute, klarer Himmel, aktueller Kurs, mit Nachbarn|Hoy, cielo despejado, rumbo actual, con vecinos
+Ce que l’ombre des voisins retire aujourd’hui|Wat de schaduw van de buren vandaag kost|What the neighbours’ shade takes away today|Was der Schatten der Nachbarn heute kostet|Lo que la sombra de los vecinos resta hoy
 @@PANNEAUX-RAW-END
 Numéros utiles|Nuttige nummers|Useful numbers|Nützliche Nummern|Números útiles
 Alphabet phonétique|Spellingalfabet|Phonetic alphabet|Buchstabiertafel|Alfabeto fonético
@@ -13814,6 +13857,7 @@ const PNX=(()=>{
     const G=geometry(B),sv=sunVec(sp,hdg),S=clearSky(sp.el),others=[];
     for(const o of list)if(o!==p&&!replie(o,B))others.push(...quadTris(quad(o)));
     const q=quad(p,pos),cos=q.n[0]*sv[0]+q.n[1]*sv[1]+q.n[2]*sv[2],b=tiltOf(p,pos)*RAD;
+    const tv=cos>0?trisVoisins(B,p,q,sv):null;if(tv)for(const t of tv)others.push(t);   // les voisins comptent comme le mât ou le bimini
     const om=cos>0?shadeOf(p,pos,others,G,sv,ns||9,nt||4):null,f=om?om.f:0;
     const iam=cos>0.05?clamp(1-0.05*(1/cos-1),0,1):0,dir=S.dni*Math.max(0,cos)*iam,dif=S.dhi*(1+Math.cos(b))/2+S.ghi*0.06*(1-Math.cos(b))/2,k=p.wc/1000;
     return{w:k*(dir*(1-Math.min(1,2*f))+dif),lo:k*(dir*(f>0?0:1)+dif),hi:k*(dir*(1-f)+dif),cos,shade:f,night:false,cells:om&&om.cells};
@@ -13826,7 +13870,7 @@ const PNX=(()=>{
     return t;
   }
   function calc(t,pos,hdg,opt){
-    opt=opt||{};const D_=data(),list=D_.panels,B=boat(),P=position(),sp=sunPos(P.lat,P.lon,t);
+    opt=opt||{};const D_=data(),list=D_.panels,B=opt.sans?Object.assign(boat(),{vois:false}):boat(),P=position(),sp=sunPos(P.lat,P.lon,t);
     const hs=hdg==null?[0,45,90,135,180,225,270,315]:[hdg];
     const res=list.map(()=>({w:0,lo:0,hi:0,cos:0,shade:0,night:sp.el<=0.5}));let tw=0,tl=0,th=0;
     for(const h of hs){
@@ -13845,7 +13889,7 @@ const PNX=(()=>{
     const o=data();if(o.pos&&isFinite(o.pos.lat)&&isFinite(o.pos.lon))return{...o.pos,src:o.pos.man?'man':'last'};
     return null;
   }
-  const UI={view:null,install:false,sim:false,det:false,ouvert:{place:true},sel:null,hour:null,hdg:null,psi:-32,el:21,zoom:1,near:false,play:0,man:false,glisse3:null,annul:null,taille:false};
+  const UI={view:null,install:false,sim:false,det:false,ouvert:{place:true},sel:null,vsel:null,hour:null,hdg:null,psi:-32,el:21,zoom:1,near:false,play:0,man:false,glisse3:null,annul:null,taille:false};
   /* bord regardé dans la vue Profil (mémorisé) : 1 = vu de tribord, −1 = vu de bâbord */
   const sens2=()=>data().bord==='b'?-1:1,loinP=p=>p.x*sens2()<-0.1;
   const hdgLive=()=>{const h=hdgNow();return h==null||!isFinite(h)?null:(h+360)%360};
@@ -13869,20 +13913,21 @@ const PNX=(()=>{
   const cache=new Map();
   const posKey=pos=>data().panels.map(p=>(pos&&pos[p.id])??tiltOf(p)).join();
   /* Wh par ciel clair entre deux heures d'une journée, cap moyenné sur 8 directions (au mouillage le bateau évite) */
-  function hourly(day,pos){
+  function hourly(day,pos,sans,cap){
     const P=position();if(!P)return Array(24).fill(0);
-    const key='h'+enDay(day)+posKey(pos)+P.lat.toFixed(1)+P.lon.toFixed(1)+JSON.stringify(data().panels)+JSON.stringify(data().boat);let a=cache.get(key);if(a)return a;
-    a=[];for(let h=0;h<24;h++)a.push(calc(day+(h+.5)*3600e3,pos,null,{ns:6,nt:3}).w);
+    const vois=!sans&&voisinsOn(),hd=cap!=null?cap:vois&&hdgLive()!=null?Math.round(hdgLive()/10)*10:null;   // entre voisins le bateau n'évite pas : cap actuel
+    const key='h'+enDay(day)+posKey(pos)+P.lat.toFixed(1)+P.lon.toFixed(1)+JSON.stringify(data().panels)+JSON.stringify(data().boat)+(vois?JSON.stringify(voisins()):'')+(hd??'');let a=cache.get(key);if(a)return a;
+    a=[];for(let h=0;h<24;h++)a.push(calc(day+(h+.5)*3600e3,pos,hd,{ns:6,nt:3,sans}).w);
     cache.set(key,a);if(cache.size>60)cache.delete(cache.keys().next().value);return a;
   }
-  function dayClear(day,h0,h1,pos){const a=hourly(day,pos);let wh=0;for(let h=0;h<24;h++){const o=Math.max(0,Math.min(h+1,h1)-Math.max(h,h0));wh+=a[h]*o}return{wh,a}}
+  function dayClear(day,h0,h1,pos,sans,cap){const a=hourly(day,pos,sans,cap);let wh=0;for(let h=0;h<24;h++){const o=Math.max(0,Math.min(h+1,h1)-Math.max(h,h0));wh+=a[h]*o}return{wh,a}}
   /* rendement mesuré / calcul ciel clair sur l'historique (30 jours). Les heures où la batterie est pleine sont écartées (le régulateur bride alors). */
   async function history(){
     if(!position()||!data().panels.length)return null;
-    if(demo()){const days=[];for(let i=6;i>0;i--){const d=dayAdd(enMid(NOW()),-i),th=dayClear(d,0,24).wh,cl=[.15,.7,.3,.05,.85,.4][i%6];days.push({day:d,m:th*DEMO_EFF*cloudK(cl),th,cl})}return summary(days,true)}
+    if(demo()){const days=[];for(let i=6;i>0;i--){const d=dayAdd(enMid(NOW()),-i),th=dayClear(d,0,24,null,true).wh,cl=[.15,.7,.3,.05,.85,.4][i%6];days.push({day:d,m:th*DEMO_EFF*cloudK(cl),th,cl})}return summary(days,true)}
     const rs=await enLoad(NOW()-30*864e5,NOW()),days=[],cacheW=new Map();
     for(const r of rs){
-      if(r.day>=enMid(NOW()))continue;const wk=Math.floor(r.day/(7*864e5));let a=cacheW.get(wk);if(!a){a=hourly(r.day);cacheW.set(wk,a)}
+      if(r.day>=enMid(NOW()))continue;const wk=Math.floor(r.day/(7*864e5));let a=cacheW.get(wk);if(!a){a=hourly(r.day,null,true);cacheW.set(wk,a)}
       let m=0,th=0,cl=0,cn=0;
       r.h.forEach((k,h)=>{if(!k||k.dt<1800)return;if(k.socMax!=null&&k.socMax>=95)return;m+=k.sol;th+=a[h]*k.dt/3600;if(k.clN){cl+=k.cl/k.clN*a[h];cn+=a[h]}});
       if(th>50)days.push({day:r.day,m,th,cl:cn?cl/cn:null});
@@ -13954,10 +13999,204 @@ const PNX=(()=>{
     return out;
   }
 
+  /* ================== VOISINS (module panneaux-voisins) : les bateaux et le quai autour, et l'ombre qu'ils portent ==================
+     Formes simplifiées et tailles approximatives : une estimation. Ordres de grandeur retenus (non mesurés), L = longueur du voisin :
+     petit 0,75 × la nôtre, « comme le mien » 1 ×, grand 1,3 × ; voilier : largeur 0,32 L, franc-bord 0,095 L, mât 1,25 L au-dessus du pont ;
+     moteur : largeur 0,34 L, franc-bord 0,13 L, superstructure de 1,6 m ; quai, mur ou bâtiment : 3 m au-dessus de l'eau. Tout se corrige. */
+  const VCOTES=['bd','av','td','ar'],VTAILLE={p:0.75,m:1,g:1.3},VNOM={bd:'à bâbord',av:'devant',td:'à tribord',ar:'derrière'};
+  const VDIST={bd:0.6,td:0.6,av:2,ar:2};
+  const voisins=()=>data().voisins||{};
+  const voisinsOn=()=>VCOTES.some(k=>voisins()[k]);
+  const vDist=(k,v)=>v.dist!=null?v.dist:v.type==='mur'?1:VDIST[k],vHaut=v=>v.h!=null?v.h:3;
+  const nouveauVoisin=()=>({type:'voilier',taille:'m',abri:'capote'});
+  function bateauVoisin(B,v){
+    const m=v.type==='moteur',L=B.loa*(VTAILLE[v.taille]||1),beam=L*(m?0.34:0.32);
+    const b={loa:L,beam,fb:L*(m?0.13:0.095),tw:beam*(m?0.94:TABLEAU),mast:v.mast!=null?v.mast:v.taille==='m'?B.mast:Math.round(L*12.5)/10,
+      boomH:1.7,boomA:0,boomL:L*0.36,bim:!m&&v.abri==='bimini',bimOpen:true,bimS:1.9,hood:!m&&v.abri!=='aucun',hoodUp:true,bimL:L*(COCKPIT[1]-COCKPIT[0]),bimP:L*(COCKPIT[0]+COCKPIT[1])/2,vois:false};
+    b.bimW=halfAt(b,clamp(b.bimP/L,0,1))*RAIL*2;return b;
+  }
+  /* boîte à faces (superstructure, mur) : x0..x1, y0..y1, z0..z1, découpée en n tronçons le long de z (ou de x) */
+  function boite(F,k,x0,x1,y0,y1,z0,z1,n,enX){
+    n=n||1;
+    for(let i=0;i<n;i++){const a=enX?x0+(x1-x0)*i/n:x0,b=enX?x0+(x1-x0)*(i+1)/n:x1,c=enX?z0:z0+(z1-z0)*i/n,d=enX?z1:z0+(z1-z0)*(i+1)/n;
+      const f=(p,nn)=>F.push({k,p,n:nn,occ:true});
+      f([[a,y1,c],[b,y1,c],[b,y1,d],[a,y1,d]],[0,1,0]);
+      if(!enX||i===0)f([[a,y0,c],[a,y1,c],[a,y1,d],[a,y0,d]],[-1,0,0]);
+      if(!enX||i===n-1)f([[b,y0,c],[b,y1,c],[b,y1,d],[b,y0,d]],[1,0,0]);
+      if(enX||i===0)f([[a,y0,c],[b,y0,c],[b,y1,c],[a,y1,c]],[0,0,-1]);
+      if(enX||i===n-1)f([[a,y0,d],[b,y0,d],[b,y1,d],[a,y1,d]],[0,0,1])}
+  }
+  /* un voisin placé dans le repère de notre bateau : faces pour le dessin, triangles pour l'ombre, boîte englobante */
+  function placeVoisin(B,cote,v){
+    const enCote=cote==='bd'||cote==='td',s=cote==='bd'||cote==='ar'?-1:1,dist=vDist(cote,v);
+    let F=[],lines=[],Bn=null,coque=null,ox=0,oz=0,G0=null;
+    if(v.type==='mur'){const h=vHaut(v);
+      if(enCote){const a=s*(B.beam/2+dist),b=a+s*1.2;boite(F,'mur',Math.min(a,b),Math.max(a,b),0,h,-B.loa,B.loa,8)}
+      else{const a=s*(B.loa/2+dist),b=a+s*1.2;boite(F,'mur',-B.beam*2,B.beam*2,0,h,Math.min(a,b),Math.max(a,b),8,true)}
+    }else{
+      Bn=bateauVoisin(B,v);G0=geometry(Bn);coque=G0.coque;
+      if(v.type==='moteur'){
+        F=G0.F.filter(f=>f.k==='hull'||f.k==='stripe'||f.k==='deck');const L=Bn.loa,y=deckY(Bn,0.4),w=Bn.beam*0.34,C=G0.C,z=u=>zAt(Bn,u);
+        F.push({k:'teck',p:[[-Bn.beam*LARG,deckY(Bn,0.1)-0.05,z(0)],[Bn.beam*LARG,deckY(Bn,0.1)-0.05,z(0)],[Bn.beam*LARG,deckY(Bn,0.1)-0.05,C.z1],[-Bn.beam*LARG,deckY(Bn,0.1)-0.05,C.z1]],n:[0,1,0],occ:false});
+        boite(F,'cabin',-w,w,y-0.1,y+1.6,z(0.2),z(0.6),3);
+        boite(F,'glass',-w-0.02,w+0.02,y+0.75,y+1.25,z(0.24),z(0.6)+0.02,3);
+        boite(F,'cabin',-w*0.75,w*0.75,y+1.6,y+1.75,z(0.18),z(0.55),2);
+        F.push({k:'cabin',p:[[-w,y+1.6,z(0.6)],[w,y+1.6,z(0.6)],[w*0.6,y,z(0.6)+L*0.14],[-w*0.6,y,z(0.6)+L*0.14]],n:[0,0.7,0.7],occ:true,two:true});
+        lines=G0.lines.filter(l=>l.k==='inox'&&!l.roue);
+      }else{F=G0.F;lines=G0.lines.filter(l=>!l.roue)}
+      if(enCote){ox=s*(B.beam/2+dist+Bn.beam/2);oz=(zAt(B,0.56))-zAt(Bn,0.56)+(v.dec||0)}
+      else{oz=s*(B.loa/2+dist+Bn.loa/2);ox=v.dec||0}
+    }
+    const T=p=>[p[0]+ox,p[1],p[2]+oz];
+    F=F.map(f=>Object.assign({},f,{p:f.p.map(T),vois:true}));lines=lines.map(l=>Object.assign({},l,{a:T(l.a),b:T(l.b)}));
+    const tris=[],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+    for(const f of F){if(f.occ===false||f.k==='teck'||f.k==='deck'||f.k==='glass')continue;
+      for(let i=2;i<f.p.length;i++)tris.push(tri(f.p[0],f.p[i-1],f.p[i]));
+      for(const p of f.p)for(let j=0;j<3;j++){if(p[j]<min[j])min[j]=p[j];if(p[j]>max[j])max[j]=p[j]}}
+    const cen=[ox||(v.type==='mur'&&enCote?s*(B.beam/2+dist+0.6):0),1.5,oz||(v.type==='mur'&&!enCote?s*(B.loa/2+dist+0.6):0)];
+    return{cote,v,F,lines,tris,min,max,B:Bn,G0,coque,T,cen};
+  }
+  let sceneMemo={k:'',s:[]};
+  function sceneVoisins(B){
+    if(B.vois===false||!voisinsOn())return[];
+    const k=JSON.stringify(voisins())+[B.loa,B.beam,B.mast].join();
+    if(sceneMemo.k!==k)sceneMemo={k,s:VCOTES.filter(c=>voisins()[c]).map(c=>placeVoisin(B,c,voisins()[c]))};
+    return sceneMemo.s;
+  }
+  /* le rayon parti de o vers le soleil peut-il passer par la boîte du voisin (élargie de m) ? évite de tester tous ses triangles */
+  function vise(N,o,d,m){
+    let a=0,b=1e9;
+    for(let j=0;j<3;j++){const lo=N.min[j]-m,hi=N.max[j]+m;if(Math.abs(d[j])<1e-9){if(o[j]<lo||o[j]>hi)return false;continue}
+      let t0=(lo-o[j])/d[j],t1=(hi-o[j])/d[j];if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);if(a>b)return false}
+    return true;
+  }
+  function trisVoisins(B,p,q,sv){
+    const S=sceneVoisins(B);if(!S.length)return null;
+    const o=q.pt(.5,.5),m=Math.hypot(p.l,p.w)/2+0.05;return S.filter(N=>vise(N,o,sv,m)).flatMap(N=>N.tris);
+  }
+  /* --- dessin : les faces d'un voisin, peintes de la plus lointaine à la plus proche, en estompé (mêmes formes pour les trois vues en SVG) --- */
+  const VGRIS=[108,132,156],estompe=c=>c.map((v,i)=>v+(VGRIS[i]-v)*0.34);
+  function normale(f){const p=f.p,e=[0,1,2].map(i=>p[2][i]-p[0][i]),g=[0,1,2].map(i=>p[3%p.length][i]-p[1][i]);
+    let n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);
+    if(f.n&&n[0]*f.n[0]+n[1]*f.n[1]+n[2]*f.n[2]<0)n=n.map(v=>-v);return n}
+  /* coupe un polygone au cadre : rien du voisin ne dépasse de l'écran (un simple masque laisserait la page déborder) */
+  function coupe(q,[x0,y0,x1,y1]){
+    for(const[axe,lim,sg]of[[0,x0,1],[0,x1,-1],[1,y0,1],[1,y1,-1]]){const out=[];
+      for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],da=(a[axe]-lim)*sg,db=(b[axe]-lim)*sg;
+        if(da>=0)out.push(a);if(da*db<0){const t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+      q=out;if(!q.length)break}
+    return q;
+  }
+  function dessinVoisin(N,pr,vers,L,op,cadre){
+    cadre=cadre||[0,0,360,340];
+    const out=[],prof=p=>p[0]*vers[0]+p[1]*vers[1]+p[2]*vers[2],f1=v=>v.toFixed(1);
+    for(const f of N.F){let n=normale(f);if(!f.n&&prof(n)<0)n=n.map(v=>-v);if(prof(n)<=0.02){if(!f.two)continue;n=n.map(v=>-v)}
+      const k=0.56+0.45*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]),col=teinte(...estompe(MAT[f.k]).map(v=>v*k));
+      const q=coupe(f.p.map(pr),cadre);if(q.length<3)continue;
+      out.push([f.p.reduce((a,p)=>a+prof(p),0)/f.p.length+(f.k==='glass'?0.03:0),`<path d="${chemin(q)}" fill="${col}" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/>`])}
+    let h=out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+    for(const l of N.lines){const q=coupe([pr(l.a),pr(l.b)],cadre);if(q.length<2)continue;const a=q[0],b=q.reduce((m,v)=>Math.hypot(v[0]-a[0],v[1]-a[1])>Math.hypot(m[0]-a[0],m[1]-a[1])?v:m,q[1]);h+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${K('#A9BECD')}" stroke-width="${l.k==='rig'?0.8:1}" opacity=".75"/>`}
+    return`<g data-voisin="${N.cote}" opacity="${op}" pointer-events="none">${h}</g>`;
+  }
+  const dessinVoisins=(B,pr,vers,L,choix,op,cadre)=>sceneVoisins(B).filter(choix).sort((a,b)=>(a.cen[0]-b.cen[0])*vers[0]+(a.cen[2]-b.cen[2])*vers[2]).map(N=>dessinVoisin(N,pr,vers,L,op,cadre)).join('');
+  /* les cellules à l'ombre d'un panneau, sur les vues Dessus et Profil (seulement quand un voisin est là) */
+  function ombreCellules(r,q,pr){
+    if(!voisinsOn()||!r||!r.cells||!r.shade)return'';let d='';
+    for(let j=0;j<4;j++)for(let i=0;i<9;i++)if(r.cells[j*9+i])d+=chemin([q.pt(i/9,j/4),q.pt((i+1)/9,j/4),q.pt((i+1)/9,(j+1)/4),q.pt(i/9,(j+1)/4)].map(pr));
+    return d?`<path data-ombre="${Math.round(r.shade*100)}" d="${d}" fill="#000" opacity=".6" pointer-events="none"/>`:'';
+  }
+  /* --- ombres des voisins au fil de la journée : ce qu'ils ajoutent à ce que le bateau fait déjà --- */
+  let vaMemo={k:'',v:[]};
+  function ombresVoisins(){
+    const list=data().panels,P=position();if(!P||!voisinsOn()||!list.length)return[];
+    const B=boat(),hd=Math.round((hdgLive()??0)/2)*2,day=enMid(NOW()),h0=Math.ceil(hourNow()*4)/4,
+      k=JSON.stringify([voisins(),list,data().boat,hd,day,h0,P.lat.toFixed(2),P.lon.toFixed(2)]);
+    if(vaMemo.k===k)return vaMemo.v;
+    const sans=Object.assign({},B,{vois:false}),out=list.map(()=>[]);
+    for(let h=h0;h<=23.75;h+=0.25){const sp=sunPos(P.lat,P.lon,day+h*3600e3);if(sp.el<=3)continue;
+      list.forEach((p,i)=>{const a=panelW(p,null,sp,hd,list,B,6,3);if(a.cos<=0.15||a.shade<0.1)return;const b=panelW(p,null,sp,hd,list,sans,6,3);
+        if(a.shade-b.shade>=0.1){const s=out[i],l=s[s.length-1];if(l&&h-l[1]<=0.26)l[1]=h;else s.push([h,h])}})}
+    vaMemo={k,v:out};return out;
+  }
+  const creneaux=s=>s.slice(0,2).map(([x,y])=>hm(x)+' – '+hm(y+0.25)).join(', ');
+  function lignesVoisins(){
+    const list=data().panels,O=ombresVoisins();let h='',conseil='';
+    list.forEach((p,i)=>{if(!O[i]||!O[i].length)return;
+      h+=`<span class="pnx-shade">${TF('Voisins : ombre probable sur le panneau {1}, {2}.',p.n,creneaux(O[i]))}</span>`;
+      const libre=list.find((q,j)=>j!==i&&O[j]&&!O[j].some(([x,y])=>O[i].some(([a,b])=>x<=b&&y>=a)));
+      if(p.kind==='orient')conseil+=`<span class="mut pnx-small">${libre?TF('À envisager : relever le panneau {1}, ou compter sur le panneau {2} pendant ce temps.',p.n,libre.n):TF('À envisager : relever le panneau {1}.',p.n)}</span>`});
+    return[h,conseil];
+  }
+  /* --- la carte « Voisins » de l'écran du quotidien --- */
+  const nomVoisin=v=>tr(v.type==='mur'?'quai ou mur':v.type==='moteur'?'bateau à moteur':'voilier');
+  const resumeVoisins=()=>voisinsOn()?VCOTES.filter(k=>voisins()[k]).map(k=>nomVoisin(voisins()[k])+' '+tr(VNOM[k])).join(', '):tr('personne autour');
+  function planVoisins(){
+    const B=boat(),W=320,H=250,s=Math.min(16,60/B.beam),L=[-0.4,0.82,0.4],V=voisins();
+    /* plan vu de dessus, resserré : chaque voisin est ramené dans sa case, à l'échelle de sa forme */
+    const cases={bd:[8,70,86,110],av:[112,4,96,66],td:[226,70,86,110],ar:[112,180,96,66]};
+    const moi=()=>{const N={F:geometry(B).F,lines:geometry(B).lines.filter(l=>l.k==='inox'&&!l.roue),cote:'moi'};return dessinVoisin(N,p=>[160+p[0]*s,125-p[2]*s*0.66],[0,1,0],L,1)};
+    let h=`<svg class="pnx-plan" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(tr('Les voisins autour du bateau, vus de dessus'))}"><defs>${degrade('pnxEau',[[0,'#164C72'],[1,'#08233A']])}</defs><rect width="${W}" height="${H}" rx="16" fill="url(#pnxEau)"/><g transform="scale(.885 1)">${houle(30,52,5)}</g>`;
+    h+=moi();
+    for(const k of VCOTES){const[x,y,w,hh]=cases[k],v=V[k],sel=UI.vsel===k,cx=x+w/2,cy=y+hh/2;
+      let dessin='';
+      if(v){const N=placeVoisin(B,k,Object.assign({},v,{dist:v.type==='mur'?0:vDist(k,v),dec:0,mast:v.mast})),lg=k==='bd'||k==='td',
+          ech=v.type==='mur'?1:lg?Math.min((hh-8)/N.B.loa,(w-20)/N.B.beam):Math.min((hh-6)/(N.B.loa*0.55),(w-12)/N.B.beam),c=N.cen;
+        dessin=v.type==='mur'?`<rect x="${lg?cx-14:x+4}" y="${lg?y+4:cy-11}" width="${lg?28:w-8}" height="${lg?hh-8:22}" rx="4" fill="${K('#A0967F')}" stroke="${K('#D8CFB8')}"/>`+Array.from({length:4},(_,i)=>lg?`<line x1="${cx-14}" y1="${y+4+(i+1)*(hh-8)/5}" x2="${cx+14}" y2="${y+4+(i+1)*(hh-8)/5}" stroke="${K('#6E6656')}"/>`:`<line x1="${x+4+(i+1)*(w-8)/5}" y1="${cy-11}" x2="${x+4+(i+1)*(w-8)/5}" y2="${cy+11}" stroke="${K('#6E6656')}"/>`).join('')
+          :dessinVoisin(N,p=>[cx+(p[0]-c[0])*ech,cy-(p[2]-c[2])*ech],[0,1,0],L,1,[x+2,y+2,x+w-2,y+hh-2])}
+      h+=`<g data-vois="${k}" class="pnx-g" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${esc(v?TF('Régler : {1}',nomVoisin(v)+' '+tr(VNOM[k])):TF('Ajouter un voilier {1}',tr(VNOM[k])))}">
+        <rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" fill="${sel?'rgba(255,179,92,.16)':'transparent'}" stroke="${K(sel?'#FFB35C':'#8CC4EA')}" stroke-width="${sel?2.5:1}"${v?'':' stroke-dasharray="5 5"'}/>${dessin}${v?'':`<text x="${cx}" y="${cy+8}" text-anchor="middle" style="font:300 26px system-ui;fill:${K('#BFE0F8')}">+</text>`}</g>`}
+    return h+texte(8,16,'Étrave en haut')+'</svg>';
+  }
+  function reglageVoisin(){
+    const k=UI.vsel,v=voisins()[k];if(!v)return'';
+    const sg=(id,titre,choix,cur)=>`<div class="pnx-lig pnx-large"><span>${esc(tr(titre))}</span><div class="seg pnx-seg pnx-mini" role="group" aria-label="${esc(tr(titre))}">${choix.map(([x,l])=>`<button type="button" data-vset="${id}:${x}" class="${x===cur?'on':''}" aria-pressed="${x===cur}">${esc(tr(l))}</button>`).join('')}</div></div>`;
+    const nb=(id,titre,val,min,max,pas)=>`<label class="pnx-lig"><span>${esc(tr(titre))}</span><input type="number" inputmode="decimal" data-vn="${id}" value="${Math.round(val*100)/100}" min="${min}" max="${max}" step="${pas}"><i>m</i></label>`;
+    const B=boat(),mur=v.type==='mur',Bn=mur?null:bateauVoisin(B,v),cote=k==='bd'||k==='td';
+    return`<div class="pnx-f pnx-vreg"><b>${esc(TF('Le voisin {1}',tr(VNOM[k])))}</b>${sg('type','Type',[['voilier','Voilier'],['moteur','Moteur'],['mur','Quai ou mur']],v.type)}
+      ${mur?nb('h','Hauteur au-dessus de l’eau',vHaut(v),0.5,30,0.5):sg('taille','Taille',[['p','Plus petit'],['m','Comme le mien'],['g','Plus grand']],v.taille)}
+      ${nb('dist','Distance',vDist(k,v),0.2,30,0.1)}
+      ${v.type==='voilier'?sg('abri','Toile',[['aucun','Aucune'],['capote','Capote'],['bimini','Bimini']],v.abri)+nb('mast','Mât (ordre de grandeur)',Bn.mast,3,40,0.5):''}
+      ${mur?'':nb('dec',cote?'Décalage vers l’étrave':'Décalage vers tribord',v.dec||0,-10,10,0.5)}
+      <button type="button" class="b sec" data-vset="retirer:1">${esc(tr('Retirer ce voisin'))}</button></div>`;
+  }
+  const loinDes=()=>{const o=data(),P=position();if(!voisinsOn()||!o.voisinsPos||!P||P.src==='man')return false;
+    return Math.hypot((P.lat-o.voisinsPos.lat)*111,(P.lon-o.voisinsPos.lon)*111*Math.cos(P.lat*RAD))>0.4};
+  function carteVoisins(){
+    const rappel=loinDes()?`<div class="card pnx-vieux"><span>${esc(tr('Le bateau a changé de place : les voisins saisis comptent toujours.'))}</span><div class="pnx-btns"><button type="button" class="b sec" data-vact="garder">${esc(tr('Les garder'))}</button><button type="button" class="b sec" data-vact="vide">${esc(tr('Personne autour'))}</button></div></div>`:'';
+    return rappel+section('vois','Voisins',resumeVoisins(),`<div class="mut pnx-small">${esc(tr('Touche une place pour ajouter un voilier, touche-le de nouveau pour le régler.'))}</div>${planVoisins()}${reglageVoisin()}
+      <div class="pnx-btns"><button type="button" class="b sec" data-vact="port">${esc(tr('Au port : voiliers de chaque côté'))}</button><button type="button" class="b sec" data-vact="vide">${esc(tr('Personne autour'))}</button></div>
+      <div class="mut pnx-small">${esc(tr('Estimation : formes simplifiées et tailles approximatives. Un mât ne masque qu’une bande étroite.'))}</div>`);
+  }
+  function changeVoisins(f){
+    const o=data(),V=Object.assign({},o.voisins);f(V);
+    if(VCOTES.some(k=>V[k]))o.voisins=V;else delete o.voisins;
+    const P=position();if(o.voisins&&P&&P.src!=='man')o.voisinsPos={lat:P.lat,lon:P.lon};else if(!o.voisins)delete o.voisinsPos;
+    UI.ouvert.vois=true;save();redrawAll();refreshHist();
+  }
+  function clicVoisin(b){
+    if(b.dataset.vois){const k=b.dataset.vois;if(!voisins()[k]){UI.vsel=null;changeVoisins(V=>{V[k]=nouveauVoisin()})}else{UI.vsel=UI.vsel===k?null:k;redrawAll()}return}
+    if(b.dataset.vact){const a=b.dataset.vact;UI.vsel=null;
+      if(a==='vide')changeVoisins(V=>{for(const k of VCOTES)delete V[k]});else if(a==='port')changeVoisins(V=>{V.bd=nouveauVoisin();V.td=nouveauVoisin()});else changeVoisins(()=>{});return}
+    const[id,val]=b.dataset.vset.split(':'),k=UI.vsel;if(!voisins()[k])return;
+    if(id==='retirer'){UI.vsel=null;changeVoisins(V=>{delete V[k]})}else changeVoisins(V=>{V[k]=Object.assign({},V[k],{[id]:val});if(id==='taille')delete V[k].mast});
+  }
+  const VBORNES={dist:[0.2,30],dec:[-10,10],mast:[3,40],h:[0.5,30]};
+  function saisieVoisin(t){
+    const k=UI.vsel,c=t.dataset.vn,n=parseFloat(t.value);if(!voisins()[k])return;
+    changeVoisins(V=>{V[k]=Object.assign({},V[k]);if(isFinite(n))V[k][c]=clamp(n,...VBORNES[c]);else delete V[k][c]});
+  }
+  /* sauvegarde : ne reprendre que des valeurs attendues */
+  function importVoisins(o,n){
+    const V={};for(const k of VCOTES){const v=o.voisins&&o.voisins[k];if(!v||!['voilier','moteur','mur'].includes(v.type))continue;
+      const r={type:v.type,taille:VTAILLE[v.taille]?v.taille:'m',abri:['aucun','capote','bimini'].includes(v.abri)?v.abri:'capote'};
+      for(const c in VBORNES)if(typeof v[c]==='number'&&isFinite(v[c]))r[c]=clamp(v[c],...VBORNES[c]);V[k]=r}
+    if(Object.keys(V).length){n.voisins=V;const p=o.voisinsPos;if(p&&isFinite(p.lat)&&isFinite(p.lon))n.voisinsPos={lat:+p.lat,lon:+p.lon}}
+  }
+
   /* ================== dessin : vue de dessus et de profil (SVG) ================== */
   const S2=()=>{const B=boat();return{B,G:geometry(B)}};
-  function mapTop(B){const s=Math.min(300/(B.loa+0.7),300/(B.beam+2.4));return{s,X:x=>180+x*s,Y:z=>170-z*s,W:360,H:340}}
-  function mapSide(B,d){d=d||sens2();const s=330/(B.loa+0.9);return{s,d,Z:z=>180+d*z*s,Y:y=>270-y*s,W:360,H:340}}   // cadré sur la coque et les panneaux ; le haut du mât peut sortir du cadre
+  function mapTop(B){const V=voisins(),s=Math.min(300/(B.loa+0.7+(V.av||V.ar?7:0)),300/(B.beam+2.4));return{s,X:x=>180+x*s,Y:z=>170-z*s,W:360,H:340}}
+  function mapSide(B,d){d=d||sens2();const V=voisins(),s=330/(B.loa+0.9+(V.av||V.ar?7:0));return{s,d,Z:z=>180+d*z*s,Y:y=>270-y*s,W:360,H:340}}   // cadré sur la coque et les panneaux ; le haut du mât peut sortir du cadre
   const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   function panelState(p,r){
     if(r.night)return['nuit','var(--mut)'];
@@ -14022,6 +14261,7 @@ const PNX=(()=>{
       outline=bord(1),lx=L[0],lz=L[2],dx=-lx*9,dy=lz*9,sens=lx>=0?'x1="1" y1="0" x2="0" y2="0"':'x1="0" y1="0" x2="1" y2="0"',cw=B.beam*LARG;
     let h=`<defs>${degrade('pnxSea',[[0,'#0B2C48'],[0.55,'#0A2238'],[1,'#051422']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxPont',[[0,'#F4F6F4'],[0.45,'#DDE3E2'],[1,'#A9B7BD']],sens)}${degrade('pnxTeck',[[0,'#6E5131'],[0.35,'#A97F50'],[1,'#C79C6A']])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}</defs>`;
     h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSea)"/>${houle(34,46,7)}`;
+    h+=dessinVoisins(B,P,[0,1,0],L,()=>true,0.75);
     h+=`<path d="${chemin(outline)}" transform="translate(${(dx*1.8).toFixed(1)} ${(dy*1.8).toFixed(1)})" fill="${K('#DDE6EA')}" opacity=".08"/><path d="${chemin(outline)}" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})" fill="#000" opacity=".38"/>`;
     /* coque (liston), puis le pont en retrait */
     h+=`<path d="${chemin(outline)}" fill="${K('#7E94A2')}" stroke="${K('#EAF1F4')}" stroke-width="1.2"/><path d="${chemin(bord(0.955))}" fill="url(#pnxPont)"/><path d="${chemin(bord(0.9))}" fill="none" stroke="${K('#7F929D')}" stroke-width=".8" opacity=".8"/>`;
@@ -14035,7 +14275,7 @@ const PNX=(()=>{
     h+=`<circle cx="${M.X(0)}" cy="${M.Y(C.z0+(C.z1-C.z0)*0.3)}" r="${(cw*0.55*M.s).toFixed(1)}" fill="none" stroke="${K('#DCE6EC')}" stroke-width="2"/>`;
     /* ombres du rouf, des toiles et du gréement : celles que donne le soleil */
     if(L[1]>0.05){const y=deckY(B,0.3);let d='';
-      for(const t of G.tris){const a=t.a,b=[0,1,2].map(i=>a[i]+t.e1[i]),c=[0,1,2].map(i=>a[i]+t.e2[i]);if(Math.max(a[1],b[1],c[1])<y+0.25)continue;
+      for(const t of sceneVoisins(B).reduce((l,N)=>l.concat(N.tris),G.tris)){const a=t.a,b=[0,1,2].map(i=>a[i]+t.e1[i]),c=[0,1,2].map(i=>a[i]+t.e2[i]);if(Math.max(a[1],b[1],c[1])<y+0.25)continue;
         const q=[a,b,c].map(p=>{const k=Math.max(0,p[1]-y)/Math.max(L[1],0.25);return[M.X(p[0]-L[0]*k),M.Y(p[2]-L[2]*k)]});
         if((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0)q.reverse();d+=chemin(q)}
       h+=`<clipPath id="pnxDeck"><path d="${chemin(outline)}"/></clipPath><path d="${d}" clip-path="url(#pnxDeck)" fill="${K('#0A1D2E')}" opacity=".3"/>`}
@@ -14062,6 +14302,8 @@ const PNX=(()=>{
     const ligne=(x1,y1,x2,y2,col,ep,op)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="${ep}" stroke-linecap="round"${op!=null?` opacity="${op}"`:''}/>`;
     let h=`<defs>${degrade('pnxSky',[[0,'#04101D'],[1,'#16395A']])}${degrade('pnxSea',[[0,'#17547C'],[0.3,'#0D3557'],[1,'#061A2D']])}${grad('pnxBord',[[0,H('#FFFFFF')],[0.45,H('#EDF2F5')],[0.8,H('#B7C7D2')],[0.92,H('#A3BACA')],[1,H('#BBD6E8')]])}${grad('pnxBouts',[[0,'#000',0.22],[0.16,'#000',0],[0.72,'#000',0],[1,'#000',0.2]],'x1="0" y1="0" x2="1" y2="0"')}${degrade('pnxRouf',[[0,'#FFFFFF'],[1,'#B9C8D2']])}${degrade('pnxCell',[[0,'#3F7FD0'],[0.5,'#1E4E9A'],[1,'#10306A']],'x1="0" y1="0" x2="1" y2="1"')}${degrade('pnxToile',[[0,'#6485C4'],[0.45,'#34529A'],[1,'#1A2A52']])}${degrade('pnxMat',[[0,'#8FA1AE'],[0.4,'#F4F8FA'],[1,'#9DAEBA']],'x1="0" y1="0" x2="1" y2="0"')}${degrade('pnxBome',[[0,'#F4F8FA'],[1,'#8FA1AE']])}${degrade('pnxFond',[[0,'#8E3B33',0.85],[1,'#8E3B33',0]])}</defs>`;
     h+=`<rect width="${M.W}" height="${M.H}" rx="14" fill="url(#pnxSky)"/><rect y="${w}" width="${M.W}" height="${M.H-w}" fill="url(#pnxSea)"/>`;
+    const devant=N=>(N.cote==='bd'&&d<0)||(N.cote==='td'&&d>0),LV=[d*0.5,0.7,-0.4];
+    h+=dessinVoisins(B,P,[d,0,0],LV,N=>!devant(N),0.7);
     /* sous l'eau, à peine visibles : carène, quille et safran ; puis le reflet de la même silhouette */
     h+=`<g opacity=".55"><path d="M${f(X(0.02))} ${w}Q${f(X(0.2))} ${w+9} ${f(X(0.45))} ${w+13}Q${f(X(0.72))} ${w+13} ${f(X(0.9))} ${w}Z" fill="url(#pnxFond)"/><path d="M${f(X(0.42))} ${w+11}L${f(X(0.6))} ${w+11}L${f(X(0.52))} ${w+38}L${f(X(0.44))} ${w+38}Z" fill="url(#pnxFond)"/><path d="M${f(X(0.06))} ${w+4}L${f(X(0.12))} ${w+7}L${f(X(0.1))} ${w+29}L${f(X(0.07))} ${w+29}Z" fill="url(#pnxFond)"/></g>`;
     h+=`<path d="${chemin(hull.map(p=>[p[0],w+(w-p[1])*0.62]))}" fill="${K('#C8DAE6')}" opacity=".13"/><path d="M${f(M.Z(G.mz))} ${w+27}q3 8 -1 16t1 18" fill="none" stroke="${K('#C8DAE6')}" stroke-width="2" opacity=".16"/>`;
@@ -14107,6 +14349,7 @@ const PNX=(()=>{
     h+=inox.filter(l=>l.a[0]*d>0&&l.b[0]*d>0).map(l=>{const montant=Math.abs(l.a[2]-l.b[2])<0.01;return trait(l,K('#E3EDF2'),montant?1.2:0.7,montant?0.95:0.75)}).join('');
     for(const[u,v]of[[0.015,0.09],[0.985,0.9]]){const yh=D_(u)-LIFE*M.s,yv=D_(v)-LIFE*M.s;
       h+=`<path d="M${f(X(v))} ${f(D_(v))}L${f(X(v))} ${f(yv)}L${f(X(u))} ${f(yh-1.5)}L${f(X(u+(u<0.5?0.006:-0.012)))} ${f(D_(u))}" fill="none" stroke="${K('#F2F7FA')}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`}
+    h+=dessinVoisins(B,P,[d,0,0],LV,devant,0.2);
     return h;
   }
   /* ce qui bouge : ombres et panneaux, numéros, poignées, soleil, légendes */
@@ -14117,7 +14360,7 @@ const PNX=(()=>{
     for(const[p,i]of ordre(list)){const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),sel=UI.sel===p.id,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2',a=p.az*RAD;
       if(sp&&sp.el>3&&!(r&&r.plie))h+=`<path d="${chemin([[0,0],[1,0],[1,1],[0,1]].map(([s,t])=>{const v=q.pt(s,t),k=Math.max(0,v[1]-yp)/Math.max(L[1],0.25);return P([v[0]-L[0]*k,yp,v[2]-L[2]*k])}))}" fill="#000" opacity=".3" pointer-events="none"/>`;
       let port='';if(p.spot==='por')for(const s of[-0.4,0.4]){const[x2,y2]=P([p.x+s,0,zAt(B,0.03)]);port+=`<line x1="${M.X(p.x+s)}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`}
-      pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}${panneau2D(p,P,1,col,sel)}</g>`;
+      pan+=`<g data-pan="${p.id}" class="pnx-g" tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}${panneau2D(p,P,1,col,sel)}${ombreCellules(r,q,P)}</g>`;
       /* la pastille part à 45° de la direction du panneau, du côté qui ne gêne pas la poignée */
       const b=a+(Math.sin(a)>0?-45:45)*RAD;badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx+Math.sin(b)*40,cy-Math.cos(b)*40],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
       if(sel&&UI.taille){badges[i]=null;
@@ -14137,7 +14380,7 @@ const PNX=(()=>{
     for(const[p,i]of list.map((p,i)=>[p,i]).sort((a,b)=>loinP(b[0])-loinP(a[0])||(a[0].id===UI.sel)-(b[0].id===UI.sel))){
       const q=quad(p),mid=q.pt(.5,.5),[cx,cy]=P(mid),loin=loinP(p),sel=UI.sel===p.id&&!loin,r=c&&c.each[i],col=r?panelState(p,r)[1]:'#6BC4F2';
       let port='';if(p.spot==='por')for(const s of[-0.25,0.25])port+=`<line x1="${M.Z(p.z+s)}" y1="${cy}" x2="${M.Z(p.z+s*0.6)}" y2="${M.Y(deckY(B,0.02))}" stroke="${K('#D5E1E8')}" stroke-width="2" pointer-events="none"/>`;
-      const g=`<g data-pan="${p.id}" class="pnx-g"${loin?' data-loin="1"':''} tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}<g opacity="${loin?.65:1}">${panneau2D(p,P,0,col,sel,loin?'stroke-dasharray="6 4"':'',d)}</g></g>`;
+      const g=`<g data-pan="${p.id}" class="pnx-g"${loin?' data-loin="1"':''} tabindex="0" role="button" aria-label="${esc(TF('Panneau {1} : glisser pour le déplacer',p.n))}"><circle cx="${cx}" cy="${cy}" r="26" fill="transparent"/>${port}<g opacity="${loin?.65:1}">${panneau2D(p,P,0,col,sel,loin?'stroke-dasharray="6 4"':'',d)}${ombreCellules(r,q,P)}</g></g>`;
       if(loin)panLoin+=g;else pan+=g;
       /* la pastille du côté de la poupe : la poignée d'inclinaison occupe toujours le côté de l'étrave */
       badges[i]={id:p.id,n:p.n,col,sel,c:[cx,cy],at:[cx-44*d,cy+(loin?26:-30)],ang:p.kind==='flat'?null:Math.round(Math.abs(tiltOf(p)))};
@@ -14150,10 +14393,11 @@ const PNX=(()=>{
   /* ---------- vue de l'arrière, en relief : l'angle des panneaux de filière se lit et se règle tel qu'il est ----------
      Bâbord à gauche, tribord à droite (x, y du bateau). Format paysage ; le cadre (box) est élargi à la forme de la carte pour que le ciel et la mer la remplissent.
      La longueur est vue en bout : pour que les panneaux aient une face, leur longueur est rendue en perspective cavalière, vers l'extérieur et le haut. */
-  const mapArr=B=>{const s=Math.min(360/(B.beam+2.2),196/(cockpit(B).bimY+0.5));return{s,X:x=>180+x*s,Y:y=>200-y*s,W:360,H:220}};
+  const mapArr=B=>{const cote=sceneVoisins(B).filter(N=>N.cote==='bd'||N.cote==='td'),large=Math.min(9,Math.max(B.beam+2.2,...cote.map(N=>2*Math.abs(N.cen[0])+0.6)));const s=Math.min(360/large,196/(cockpit(B).bimY+0.5));return{s,X:x=>180+x*s,Y:y=>200-y*s,W:360,H:220}};
   const coteArr=p=>{const c=Math.sin(p.az*RAD);return p.kind==='orient'&&Math.abs(c)>0.5?Math.sign(c):0};   // 0 : panneau tourné vers l'étrave ou la poupe, son angle ne se lit pas ici
   const FUITE=[0.46,0.3];   // perspective cavalière de la longueur des panneaux
   function fondArr(B,M,box){
+    const prV=p=>[M.X(p[0]),M.Y(p[1])],LV=[-0.35,0.7,-0.62];
     const C=cockpit(B),bo=bome(B),{X,Y,s:e}=M,f=n=>n.toFixed(1),pont=deckY(B,0.02),tw=halfAt(B,0),bm=B.beam/2,sole=C.y-CREUX,hz=Y(1.15);
     const ligne=(x1,y1,x2,y2,col,ep,op)=>`<line x1="${f(X(x1))}" y1="${f(Y(y1))}" x2="${f(X(x2))}" y2="${f(Y(y2))}" stroke="${K(col)}" stroke-width="${ep}" stroke-linecap="round"${op!=null?` opacity="${op}"`:''}/>`;
     const tube=(d,ep)=>`<path d="${d}" fill="none" stroke="${K('#5E7787')}" stroke-width="${ep}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${K('#F1F7FA')}" stroke-width="${ep*0.45}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -14163,6 +14407,7 @@ const PNX=(()=>{
     /* ciel, horizon et mer */
     h+=`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${f(hz-box[1])}" fill="url(#arrCiel)"/><rect x="${box[0]}" y="${f(hz)}" width="${box[2]}" height="${f(box[1]+box[3]-hz)}" fill="url(#arrMer)"/><line x1="${box[0]}" y1="${f(hz)}" x2="${box[0]+box[2]}" y2="${f(hz)}" stroke="${K('#8CC4EA')}" stroke-width=".8" opacity=".45"/>`;
     for(let i=0;i<3;i++)h+=`<path d="M${box[0]} ${f(hz+9+i*17)}q22.5 ${(i%2?1:-1)*(3+i)} 45 0${'t45 0'.repeat(Math.max(0,Math.floor(box[2]/45)-1))}" fill="none" stroke="${K('#8CC4EA')}" stroke-width="1.2" opacity="${(0.08+0.02*i).toFixed(2)}"/>`;
+    h+=dessinVoisins(B,prV,[0,0,-1],LV,N=>N.cote!=='ar',0.82,[box[0],box[1],box[0]+box[2],box[1]+box[3]]);
     /* reflet de la coque */
     h+=`<g transform="translate(0 ${f(2*Y(-0.05))}) scale(1 -1)" opacity=".2"><path d="${coque(tw,pont)}" fill="${K('#E3EDF3')}"/></g>`+houle(Y(-0.05)+4,6,4);
     /* gréement : mât, haubans, pataras en patte d'oie */
@@ -14214,7 +14459,7 @@ const PNX=(()=>{
   let fondA={k:'',h:''};
   function dessusArr(c,box){
     const{B}=S2(),M=mapArr(B),list=data().panels,sp=c?c.sp:null,sv=sp?sunVec(sp,hdgUse()):null,f=n=>n.toFixed(1);
-    const key=[theme(),B.tw,B.beam,B.loa,B.fb,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimW,B.bimL,B.bimP,B.hood,B.hoodUp,box].join('|');
+    const key=[theme(),B.tw,B.beam,B.loa,B.fb,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimW,B.bimL,B.bimP,B.hood,B.hoodUp,box,JSON.stringify(voisins())].join('|');
     if(fondA.k!==key)fondA={k:key,h:fondArr(B,M,box)};
     /* soleil : sa direction, projetée dans le plan de la vue */
     let soleil=null,astre='';
@@ -14247,7 +14492,8 @@ const PNX=(()=>{
         poignees=sel?poignees+h_:h_+poignees}
     }
     const soleilTxt=sp?sp.el>0?TF('soleil à {1}° de haut',Math.round(sp.el)):tr('soleil couché'):'';
-    return fondA.h+astre+rayons+pan+pastilles(badges)+poignees+notes+texte(352,14,soleilTxt,'end',10)+(UI.hour!=null||UI.hdg!=null?texte(8,14,ligneHeure(),null,10):'')+texte(8,214,'Bâbord',null,10)+texte(352,214,'Tribord','end',10);
+    const derriere=dessinVoisins(B,p=>[M.X(p[0]),M.Y(p[1])],[0,0,-1],[-0.35,0.7,-0.62],N=>N.cote==='ar',0.16,[box[0],box[1],box[0]+box[2],box[1]+box[3]]);
+    return fondA.h+derriere+astre+rayons+pan+pastilles(badges)+poignees+notes+texte(352,14,soleilTxt,'end',10)+(UI.hour!=null||UI.hdg!=null?texte(8,14,ligneHeure(),null,10):'')+texte(8,214,'Bâbord',null,10)+texte(352,214,'Tribord','end',10);
   }
   /* le dessin peut être réduit (téléphone, commandes dessous) : les cibles gardent 44 px à l'écran */
   const echelle=()=>{const s=$('#pnxSvg'),m=s&&s.getScreenCTM();return m&&m.a>0?m.a:1};
@@ -14261,7 +14507,7 @@ const PNX=(()=>{
       if(!svg.dataset.box||!drag){const r=svg.getBoundingClientRect(),ar=r.width>0&&r.height>0?r.width/r.height:360/220,w=Math.round(Math.max(360,220*ar)),h=Math.round(Math.max(220,360/ar));svg.dataset.box=[Math.round((360-w)/2),Math.round((220-h)*0.6),w,h].join(' ');svg.setAttribute('viewBox',svg.dataset.box)}
       const box=svg.dataset.box.split(' ').map(Number);svg.querySelector('#pnxDyn').innerHTML=dessusArr(c,box);cibles(svg);return}
     const{B,G}=S2(),top=UI.view==='top',M=top?mapTop(B):mapSide(B),L=lumiere(c,hdgUse()),v=top?'top':'side',
-      key=[v,top?0:sens2(),theme(),L.map(x=>Math.round(x*16)).join(),B.tw,B.boomL,B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp].join('|');
+      key=[v,top?0:sens2(),theme(),L.map(x=>Math.round(x*16)).join(),B.tw,B.boomL,B.loa,B.mast,B.boomH,B.boomA,B.bim,B.bimOpen,B.bimS,B.bimL,B.bimW,B.bimP,B.hood,B.hoodUp,JSON.stringify(voisins())].join('|');
     if(!fonds[v]||fonds[v].k!==key){const d=sens2();fonds[v]={k:key,h:top?fondTop(B,G,M,L):d>0?fondSide(B,G,M,L,1):`<g transform="translate(360 0) scale(-1 1)">${fondSide(B,G,mapSide(B,1),[-L[0],L[1],L[2]],-1)}</g>`}}
     let svg=stage.querySelector('#pnxSvg');
     if(!svg||svg.dataset.k!==key){stage.innerHTML=`<svg id="pnxSvg" data-v="${v}" viewBox="0 0 ${M.W} ${M.H}" role="group" aria-label="${esc(tr(top?'Bateau vu de dessus avec les panneaux':'Bateau vu de profil avec les panneaux'))}"><g>${fonds[v].h}</g><g id="pnxDyn"></g></svg>`;svg=stage.querySelector('#pnxSvg');svg.dataset.k=key}
@@ -14269,7 +14515,7 @@ const PNX=(()=>{
   }
 
   /* ================== vue en volume (canevas, projection maison) ================== */
-  const MAT={hull:[238,243,246],stripe:[35,66,130],deck:[214,219,214],teck:[176,134,88],cabin:[232,238,242],glass:[24,44,70],toile:[34,54,104],mat:[215,222,228]};
+  const MAT={mur:[168,156,136],hull:[238,243,246],stripe:[35,66,130],deck:[214,219,214],teck:[176,134,88],cabin:[232,238,242],glass:[24,44,70],toile:[34,54,104],mat:[215,222,228]};
   /* la coque lissée : des virures d'un seul tenant, chacune remplie d'un dégradé qui suit la lumière le long du bordé
      (normales interpolées, sans facettes ni filtre), puis le tableau ouvert, le liston et la ligne d'eau */
   const VIRURE=[[150,62,52],null,null,[36,68,134],null,null],BLANC=[238,243,246];
@@ -14307,7 +14553,7 @@ const PNX=(()=>{
     }
   }
 
-  let memo={};
+  let memo={},calque3=null;
   function draw3(cv){
     const P=position();if(!cv||!P)return;
     const dpr=Math.min(2,window.devicePixelRatio||1),cw=cv.clientWidth||340,ch=cv.clientHeight||340,W=Math.round(cw*dpr),H=Math.round(ch*dpr);
@@ -14336,9 +14582,10 @@ const PNX=(()=>{
     g.strokeStyle=T(190,224,248,.28);g.lineWidth=dpr;g.beginPath();for(let i=0;i<=72;i++){const q=ring(i*5*RAD);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();
     g.font=`700 ${12*dpr}px system-ui`;g.textAlign='center';g.textBaseline='middle';
     ({fr:'NESO',nl:'NOZW',en:'NESW',de:'NOSW',es:'NESO'}[I18N.lang]||'NESW').split('').forEach((c,i)=>{const q=ring((i*90-hd)*RAD);g.fillStyle=i===0?T(255,140,117):T(214,234,250,.8);g.fillText(c,q[0],q[1])});
+    const VS=sceneVoisins(B);
     /* ombre du bateau sur l'eau */
     if(sp.el>2){g.save();g.beginPath();for(let i=0;i<72;i++){const q=proj([Math.sin(i*5*RAD)*R,0,Math.cos(i*5*RAD)*R]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.clip();g.beginPath();
-      for(const tt of G.tris){const a=tt.a,v=[a,[0,1,2].map(i=>a[i]+tt.e1[i]),[0,1,2].map(i=>a[i]+tt.e2[i])].map(p=>{const k=Math.max(0,p[1])/sv[1];return proj([p[0]-sv[0]*k,0,p[2]-sv[2]*k])});
+      for(const tt of VS.reduce((l,N)=>l.concat(N.tris),G.tris)){const a=tt.a,v=[a,[0,1,2].map(i=>a[i]+tt.e1[i]),[0,1,2].map(i=>a[i]+tt.e2[i])].map(p=>{const k=Math.max(0,p[1])/sv[1];return proj([p[0]-sv[0]*k,0,p[2]-sv[2]*k])});
         if((v[1][0]-v[0][0])*(v[2][1]-v[0][1])-(v[1][1]-v[0][1])*(v[2][0]-v[0][0])<0)v.reverse();g.moveTo(v[0][0],v[0][1]);g.lineTo(v[1][0],v[1][1]);g.lineTo(v[2][0],v[2][1]);g.closePath()}
       g.fillStyle=T(0,8,20,0.42*clamp(sp.el/10,0,1));g.fill();g.restore()}
     /* course du soleil de la journée */
@@ -14351,9 +14598,9 @@ const PNX=(()=>{
       g.fillStyle=T(255,246,216);g.beginPath();g.arc(sq[0],sq[1],9*dpr,0,7);g.fill()};
     drawArc(true);if(sq[2]>dist)drawSun();
     /* bateau, panneaux et gréement, du plus loin au plus proche */
-    const eye=[cen[0]-f[0]*dist,cen[1]-f[1]*dist,cen[2]-f[2]*dist],items=[],amb=0.44+0.22*dk,occ=G.tris.concat(...list.map(p=>quadTris(quad(p))));
+    const eye=[cen[0]-f[0]*dist,cen[1]-f[1]*dist,cen[2]-f[2]*dist],items=[],amb=0.44+0.22*dk,occ=G.tris.concat(...VS.map(N=>N.tris),...list.map(p=>quadTris(quad(p))));
     /* les ombres ne dépendent pas du point de vue : tourner ou zoomer ne les recalcule pas */
-    const cle=sv.join()+day+JSON.stringify(list)+B.bimOpen;if(UI.glisse3&&memo.G===G)memo.res=null;else if(memo.G!==G||memo.cle!==cle){memo={G,cle,sol:new Map(),res:null}}
+    const cle=sv.join()+day+JSON.stringify(list)+B.bimOpen+JSON.stringify(voisins());if(UI.glisse3&&memo.G===G)memo.res=null;else if(memo.G!==G||memo.cle!==cle){memo={G,cle,sol:new Map(),res:null}}
     memo.cen=cen;const vus=[];
     /* lumière du moment sur une couleur : or au ras de l'horizon, bleu la nuit et à l'ombre */
     const teint=(base,k,sh)=>{let col=base.map(v=>v*k);col=mix(col,[col[0]*1.15,col[1]*0.86,col[2]*0.64],gold*0.55*(sh?0:1));if(!day)col=mix(col,[20,36,66],0.35);return sh?mix(col,[18,34,66],0.22):col};
@@ -14372,7 +14619,7 @@ const PNX=(()=>{
     const res=memo.res||(memo.res=list.map(p=>panelW(p,null,sp,hd,list,B,9,4))),plies=list.some(p=>replie(p,B));
     list.forEach((p,i)=>{
       const q=quad(p),others=[];list.forEach(o=>{if(o!==p)others.push(...quadTris(quad(o)))});
-      const sh=day&&res[i].cos>0?(res[i].cells&&!plies?res[i]:shadeOf(p,null,others,G,sv,9,4)):null,mid=q.pt(.5,.5),front=(eye[0]-mid[0])*q.n[0]+(eye[1]-mid[1])*q.n[1]+(eye[2]-mid[2])*q.n[2]>0,lam=day?Math.max(0,res[i].cos):0,col=panelState(p,res[i])[1];
+      const sh=day&&res[i].cos>0?(res[i].cells&&!plies?res[i]:shadeOf(p,null,others.concat(...VS.map(N=>N.tris)),G,sv,9,4)):null,mid=q.pt(.5,.5),front=(eye[0]-mid[0])*q.n[0]+(eye[1]-mid[1])*q.n[1]+(eye[2]-mid[2])*q.n[2]>0,lam=day?Math.max(0,res[i].cos):0,col=panelState(p,res[i])[1];
       const edge=col.includes('bad')?T(255,107,92):col.includes('ok')?T(70,221,154):col.includes('warn')?T(255,179,92):T(127,163,188);
       for(let a=0;a<9;a++)for(let b=0;b<4;b++){
         const quadr=[q.pt(a/9,b/4),q.pt((a+1)/9,b/4),q.pt((a+1)/9,(b+1)/4),q.pt(a/9,(b+1)/4)].map(proj),shaded=sh&&sh.cells[b*9+a];
@@ -14394,6 +14641,20 @@ const PNX=(()=>{
     if(eye[1]>G.by){const bo=items.filter(it=>it.bo),ord=bo.filter(it=>it.esp).concat(bo.filter(it=>!it.esp));let k=0;items.forEach((it,i)=>{if(it.bo)items[i]=ord[k++]});   // la voile ferlée est posée sur la bôme
       let fin=-1;items.forEach((it,i)=>{if(it.bm)fin=i});if(fin>=0){const sous=items.slice(0,fin+1),dessus=sous.filter(it=>it.bo);items.splice(0,fin+1,...sous.filter(it=>!it.bo),...dessus)}}
     g.lineJoin='round';
+    /* les voisins : ceux qui sont plus loin que nous sous notre bateau, ceux qui sont devant par-dessus, en transparence */
+    const loinDeMoi=N=>Math.hypot(N.cen[0]-eye[0],N.cen[2]-eye[2]),moi=Math.hypot(eye[0],eye[2]),VT=VS.slice().sort((a,b)=>loinDeMoi(b)-loinDeMoi(a)),
+      /* dessiné d'abord opaque à part, puis posé d'un bloc : en transparence, les facettes ne se voient pas les unes à travers les autres */
+      voisin3=(N,alpha)=>{const dessus=g;if(!calque3)calque3=document.createElement('canvas');if(calque3.width!==W||calque3.height!==H){calque3.width=W;calque3.height=H}
+        {const g=calque3.getContext('2d');g.clearRect(0,0,W,H);g.lineJoin='round';const path=q=>{g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+        const tn=(base,k,sh)=>teint(estompe(base),k,sh);
+        if(N.coque)coque3(g,{C:N.G0.C,coque:N.coque},N.B,{proj:p=>proj(N.T(p)),eye:[eye[0]-N.T([0,0,0])[0],eye[1],eye[2]-N.T([0,0,0])[2]],sv,day,el:sp.el,teint:tn,rgb,LC,dpr,path});
+        const faces=[];for(const fc of N.F){if(fc.k==='hull'||fc.k==='stripe')continue;let n=normale(fc);const m=fc.p.reduce((s,v)=>[s[0]+v[0]/fc.p.length,s[1]+v[1]/fc.p.length,s[2]+v[2]/fc.p.length],[0,0,0]);
+          if((eye[0]-m[0])*n[0]+(eye[1]-m[1])*n[1]+(eye[2]-m[2])*n[2]<0){if(!fc.two&&fc.n)continue;n=n.map(v=>-v)}
+          const lam=day?Math.max(0,n[0]*sv[0]+n[1]*sv[1]+n[2]*sv[2]):0,q=fc.p.map(proj);faces.push({d:q.reduce((s,v)=>s+v[2],0)/q.length+(fc.k==='deck'?0.25:fc.k==='glass'?-0.1:0),q,c:rgb(teint(estompe(MAT[fc.k]),Math.min(1.05,amb+0.45*lam),false))})}
+        faces.sort((a,b)=>b.d-a.d);for(const it of faces){path(it.q);g.fillStyle=it.c;g.fill();g.strokeStyle=it.c;g.lineWidth=0.7*dpr;g.stroke()}
+        g.strokeStyle=LC.rig;g.lineWidth=dpr;g.beginPath();for(const l of N.lines){const a=proj(l.a),b=proj(l.b);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}
+        dessus.save();dessus.globalAlpha=alpha;dessus.drawImage(calque3,0,0);dessus.restore()};
+    VT.filter(N=>loinDeMoi(N)>=moi).forEach(N=>voisin3(N,0.9));
     coque3(g,G,B,{proj,eye,sv,day,el:sp.el,teint,rgb,LC,dpr,path});
     /* les traits et les dalles du pont qui se suivent avec la même couleur sont tracés d'un seul coup (même image, moins d'appels) */
     const suite=(a,b)=>b&&a.edge===b.edge&&a.lw===b.lw&&(a.line?!!b.line:b.lot&&a.fill===b.fill);
@@ -14403,6 +14664,7 @@ const PNX=(()=>{
       if(it.label){g.strokeStyle=it.edge;g.lineWidth=1.2*dpr;g.beginPath();g.moveTo(it.q[0][0],it.q[0][1]);g.lineTo(it.q[1][0],it.q[1][1]);g.stroke();g.fillStyle=T(6,21,35,.82);g.beginPath();g.arc(it.q[0][0],it.q[0][1],10*dpr,0,7);g.fill();g.strokeStyle=it.edge;g.lineWidth=2*dpr;g.stroke();g.fillStyle=T(255,255,255);g.font=`700 ${12*dpr}px system-ui`;g.fillText(it.label,it.q[0][0],it.q[0][1]);continue}
       path(it.q);if(it.fill){g.fillStyle=it.fill;g.fill()}g.strokeStyle=it.edge;g.lineWidth=(it.lw||0.8)*dpr;g.stroke();
     }
+    VT.filter(N=>loinDeMoi(N)<moi).forEach(N=>voisin3(N,0.3));
     /* rayon du soleil vers les panneaux */
     if(day){g.setLineDash([6*dpr,6*dpr]);g.lineWidth=1.6*dpr;list.forEach((p,i)=>{if(res[i].cos<=0.02||res[i].shade>=0.5)return;const c=proj(quad(p).pt(.5,.5)),gr=g.createLinearGradient(sq[0],sq[1],c[0],c[1]);gr.addColorStop(0,T(255,190,90,.9));gr.addColorStop(1,T(255,190,90,.15));g.strokeStyle=gr;g.beginPath();g.moveTo(sq[0],sq[1]);g.lineTo(c[0],c[1]);g.stroke()});g.setLineDash([])}
     drawArc(false);if(sq[2]<=dist)drawSun();
@@ -14448,7 +14710,7 @@ const PNX=(()=>{
   const ligneHtml=()=>`<button type="button" class="b sec pnx-heure" data-pnx="sim" aria-expanded="${UI.sim}" aria-controls="pnxCtl"><span id="pnxHeure">${esc(ligneHeure())}</span><i aria-hidden="true">${UI.sim?'▴':'▾'}</i></button>${UI.view==='3d'?`<button type="button" class="b sec pnx-rot" data-pnx="vue" aria-label="${esc(tr('Changer de vue'))}">⟳</button>`:''}`;
   /* le quotidien : le conseil, une ligne par panneau, bimini et capote ; le reste est replié */
   function quotidien(heure){
-    return`<div id="pnxColl"></div><div id="pnxAdv"></div><div id="pnxTiles" class="pnx-tiles"></div>${abri()}${heure}${section('mes','Mesuré et attendu','',`<div id="pnxMes"></div><div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div>`)}`;
+    return`<div id="pnxColl"></div><div id="pnxAdv"></div><div id="pnxTiles" class="pnx-tiles"></div>${abri()}${carteVoisins()}${heure}${section('mes','Mesuré et attendu','',`<div id="pnxMes"></div><div id="pnxLeg" class="mut pnx-small"></div><div id="pnxNote" class="mut pnx-small"></div>`)}`;
   }
   const section=(k,titre,resume,corps)=>`<details class="card pnx-sec pnx-s-${k}" data-sec="${k}"${UI.ouvert[k]?' open':''}><summary><span><b>${esc(tr(titre))}</b>${resume?`<small class="mut">${esc(resume)}</small>`:''}</span></summary>${corps}</details>`;
   /* ce qui se règle une fois */
@@ -14505,7 +14767,7 @@ const PNX=(()=>{
       <li>Ciel clair théorique, puis rendement supposé de 80 % (température, sel, saleté, câbles, régulateur) tant que l’historique ne permet pas de le mesurer.</li>
       <li>Les panneaux souples chauffent plus et vieillissent plus vite que les panneaux rigides : l’écart réel peut être bien plus grand.</li>
       <li>Une petite ombre sur des cellules en série coûte plus que sa surface : le calcul retire deux fois la part à l’ombre.</li>
-      <li>Non pris en compte : gîte, roulis, courbure du panneau, haubans et cordages, voiles hissées, bateaux voisins, quai et relief.</li>
+      <li>Non pris en compte : gîte, roulis, courbure du panneau, haubans et cordages, voiles hissées, relief, et les voisins non saisis.</li>
       <li>Une batterie presque pleine fait brider le régulateur : la mesure est alors plus basse que ce que les panneaux pourraient donner.</li></ul></details>`;
   }
   function ctl(){
@@ -14543,8 +14805,9 @@ const PNX=(()=>{
       if(meas.w>0&&sumE>0){m+=`<div class="mut pnx-small">${TF('Le régulateur ne mesure que le total, ici {1} W. La part de chaque panneau est une estimation par le calcul :',nf(meas.w))}</div>`+list.map((p,i)=>`<div class="pnx-kv"><span>${TF('Panneau {1}',p.n)} (${tr('estimation')})</span><b>≈ ${nf(meas.w*cnow.each[i].w/sumE)} W</b></div>`).join('')}
       if(soc!=null&&soc>=95&&!meas.demo)m+=`<div class="pnx-small" style="color:var(--warn)">Batterie presque pleine : le régulateur bride sans doute la production.</div>`;
     }else m+=`<div class="mut" style="margin:6px 0">Aucune mesure du régulateur solaire pour l’instant (Cerbo GX, Bluetooth Victron Energy ou Signal K). Le calcul reste disponible.</div><div class="pnx-kv"><span>${tr('Attendu par ciel clair')}</span><b>${nf(exp)} W</b></div>`;
-    const today=dayClear(enMid(NOW()),0,24).wh;
-    m+=`<div class="pnx-kv"><span>${tr('Aujourd’hui, ciel clair, tous caps confondus')}</span><b>${nf(today)} Wh</b></div>`;
+    const today=dayClear(enMid(NOW()),0,24).wh,vois=voisinsOn();
+    m+=`<div class="pnx-kv"><span>${tr(vois&&hdgLive()!=null?'Aujourd’hui, ciel clair, au cap actuel, avec les voisins':'Aujourd’hui, ciel clair, tous caps confondus')}</span><b>${nf(today)} Wh</b></div>`;
+    if(vois){const sans=dayClear(enMid(NOW()),0,24,null,true,hdgLive()==null?null:Math.round(hdgLive()/10)*10).wh;m+=`<div class="pnx-kv"><span>${tr('Ce que l’ombre des voisins retire aujourd’hui')}</span><b id="pnxVperte">≈ ${nf(Math.max(0,sans-today))} Wh</b></div>`}
     if(meas&&meas.y!=null)m+=`<div class="pnx-kv"><span>${tr(meas.demo?'Produit depuis minuit (simulé en démo)':'Produit depuis minuit (régulateur)')}</span><b>${nf(meas.y*1000)} Wh</b></div>`;
     if(hist&&hist.n){
       m+=`<hr><div class="pnx-kv"><span>${TF('Rendement sur {1} jours d’historique, nuages compris',hist.n)}</span><b>${nf(hist.all*100)} %</b></div>`;
@@ -14604,10 +14867,11 @@ const PNX=(()=>{
       if(list.some(p=>p.wire==='par')&&list.length>1)h+=`<span class="mut pnx-small">${tr('En parallèle, un panneau à l’ombre ne bride pas les autres.')}</span>`;
     }
     if(plat&&!plat.no)h+=`<span class="pnx-shade">${TF(plat.live?'La production mesurée plafonne près de la limite du régulateur (≈ {1} W) depuis plusieurs minutes.':'La production mesurée a touché la limite du régulateur (≈ {1} W) pendant {2} heures sur 30 jours.',nf(plat.lim),plat.hrs||'')}</span>`;
-    el.innerHTML=card(h?`<details class="pnx-plus"${UI.det?' open':''}><summary><b class="pnx-adv">${court}</b><i aria-hidden="true"></i></summary><div>${h}</div></details>`:`<b class="pnx-adv">${court}</b>`,'pnx-advc','border-color:var(--acc)');
+    const[vl,vc]=a.night?['','']:lignesVoisins();if(vc)h=vc+h;
+    el.innerHTML=card((h?`<details class="pnx-plus"${UI.det?' open':''}><summary><b class="pnx-adv">${court}</b><i aria-hidden="true"></i></summary><div>${h}</div></details>`:`<b class="pnx-adv">${court}</b>`)+(vl?`<div class="pnx-vl">${vl}</div>`:''),'pnx-advc','border-color:var(--acc)');
   }
   async function refreshHist(force){
-    const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az,p.l,p.w]));
+    const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az,p.l,p.w]))+JSON.stringify(voisins());
     if(!force&&k===histKey&&Date.now()-histAt<5*60e3)return;histKey=k;histAt=Date.now();
     try{hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
     upd();
@@ -14732,7 +14996,7 @@ const PNX=(()=>{
     const n={panels,boat:boatO,regs,bord:o.bord==='b'?'b':'t'};
     if(typeof o.rail==='number'&&isFinite(o.rail))n.rail=o.rail;
     if(o.pos&&isFinite(o.pos.lat)&&isFinite(o.pos.lon))n.pos={lat:+o.pos.lat,lon:+o.pos.lon,man:!!o.pos.man};
-    cfg.pnx=n;saveCfg();cache.clear();
+    importVoisins(o,n);cfg.pnx=n;saveCfg();cache.clear();
   }
 
   /* ---------- interactions ---------- */
@@ -14740,7 +15004,7 @@ const PNX=(()=>{
   const panel=id=>data().panels.find(p=>p.id===id);
   function redrawAll(){return garde(renderEnergy)}
   /* le redessin ne fait pas remonter la colonne des réglages */
-  const garde=async f=>{const r=$('#enBox .pnx-r'),y=r?r.scrollTop:0,a=document.activeElement,cle=a&&a.closest&&a.closest('#enBox .pnx')?['pv','bord','geste','abri','psel','pnx'].map(k=>a.dataset[k]?`#enBox [data-${k}="${a.dataset[k]}"]`:'').find(x=>x):'';
+  const garde=async f=>{const r=$('#enBox .pnx-r'),y=r?r.scrollTop:0,a=document.activeElement,cle=a&&a.closest&&a.closest('#enBox .pnx')?['pv','bord','geste','abri','psel','pnx','vois','vact','vset','vn'].map(k=>a.dataset[k]?`#enBox [data-${k}="${a.dataset[k]}"]`:'').find(x=>x):'';
     await f();const n=$('#enBox .pnx-r');if(n&&y)n.scrollTop=y;if(cle){const e=$(cle);if(e)e.focus({preventScroll:true})}};   // le clavier ne perd pas sa place
   function apply(p,key,v){
     const n=parseFloat(v);
@@ -14893,8 +15157,9 @@ const PNX=(()=>{
     $('#pnxCtl').innerHTML=ctl();
   }
   function onClick(e){
-    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep],#enBox .pnx [data-abri],#enBox .pnx [data-bord],#enBox .pnx [data-num],#enBox .pnx [data-geste]');if(!b)return;
+    const b=e.target.closest&&e.target.closest('#enBox .pnx [data-pnx],#enBox .pnx [data-pv],#enBox .pnx [data-psel],#enBox .pnx [data-ppos],#enBox .pnx [data-pstep],#enBox .pnx [data-abri],#enBox .pnx [data-bord],#enBox .pnx [data-num],#enBox .pnx [data-geste],#enBox .pnx [data-vois],#enBox .pnx [data-vact],#enBox .pnx [data-vset]');if(!b)return;
     const d=data();
+    if(b.dataset.vois||b.dataset.vact||b.dataset.vset){clicVoisin(b);return}
     if(b.dataset.abri){const[k,v]=b.dataset.abri.split(':'),o=d.boat;
       if(k==='bim'){o.bim=v!=='aucun';if(o.bim)o.bimOpen=v==='ouvert'}else{o.hood=v!=='aucune';if(o.hood)o.hoodUp=v==='levee'}
       save();redrawAll();return}
@@ -14930,6 +15195,7 @@ const PNX=(()=>{
     const t=e.target;if(!t.closest||!t.closest('#enBox .pnx'))return;
     if(t.dataset.pang){const p=panel(t.dataset.pang);if(p){setAngle(p,90-t.value);save();upd();refreshHist()}return}
     if(t.id==='pnxHour'||t.id==='pnxHdg'){upd();return}
+    if(t.dataset.vn){saisieVoisin(t);return}
     if(t.dataset.nv){const p=panel(UI.sel);if(p&&regle(p,t.dataset.nv,parseFloat(t.value))){save();upd();refreshHist()}else{t.blur();champsNum()}return}
     if(t.dataset.pf){const p=panel(UI.sel);if(p){apply(p,t.dataset.pf,t.value);save();redrawAll()}}
     else if(t.dataset.pb){const o=data().boat,k=t.dataset.pb;if(t.type==='checkbox')o[k]=t.checked;else{const n=parseFloat(t.value),R={loa:[5,24],mast:[5,35],tw:[1,8],boomH:[0.6,3],boomL:[1,9],boomA:[-90,90],bimS:[1.2,2.8],bimL:[0.5,8],bimW:[0.5,6],bimP:[0,24]}[k];if(isFinite(n))o[k]=clamp(n,R[0],R[1]);else delete o[k]}
@@ -14945,6 +15211,12 @@ const PNX=(()=>{
     ['touchmove','touchend'].forEach(n=>root.addEventListener(n,e=>{if(e.target.closest('#pnxSvg,#pnxCv,#pnxMan,input[type=range]'))e.stopPropagation()}));
     root.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.sec)UI.ouvert[t.dataset.sec]=t.open;else if(t.classList&&t.classList.contains('pnx-plus'))UI.det=t.open},true);
     root.addEventListener('click',onClick);root.addEventListener('input',onInput);root.addEventListener('change',onChange);
+    let long=0,fait=false;const lache=()=>{clearTimeout(long);long=0};
+    root.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-vois]');fait=false;if(!g||!voisins()[g.dataset.vois])return;
+      long=setTimeout(()=>{fait=true;UI.vsel=null;changeVoisins(V=>{delete V[g.dataset.vois]})},650)});
+    ['pointerup','pointercancel','pointerleave','pointermove'].forEach(n=>root.addEventListener(n,e=>{if(n!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>3)lache()}));
+    root.addEventListener('click',e=>{if(fait){fait=false;e.stopImmediatePropagation()}},true);
+    root.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('[data-vois]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();clicVoisin(g)}});
     root.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('[data-pan]');if(!g)return;const k={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!k)return;e.preventDefault();const p=panel(g.dataset.pan),v=g.closest('svg').dataset.v,side=v==='side';if(!UI.install||v==='arr')return;
       if(surFiliere(p)){const long=side?k[0]:k[1],trav=side?k[1]:k[0],champ=long?'long':side?'y':'x',n=NUM.find(x=>x[0]===champ);
         if(regle(p,champ,r2(n[3](p,boat())+(long?long*(side?sens2():1):trav)*0.1))){save();upd('view')}const f=$(`#pnxSvg [data-pan="${p.id}"]`);if(f)f.focus();return}
@@ -14963,7 +15235,7 @@ const PNX=(()=>{
   window.addEventListener('langchange',()=>{if(EN.sub==='pan'||EN.sub==='pas')if($('#v-energy').classList.contains('on'))setTimeout(renderEnergy,0)});
   window.addEventListener('resize',()=>{if(visible()&&UI.view==='3d')soon()});
 
-  return{get ecran(){return ecran},view,bind,data,boat,mapArr,exportBackup,importBackup,chocs,calc,panelW,geometry,cockpit,halfAt,bome,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay};
+  return{get ecran(){return ecran},view,bind,data,boat,mapArr,exportBackup,importBackup,chocs,calc,panelW,geometry,cockpit,halfAt,bome,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay,sceneVoisins,ombresVoisins,mapTop};
 })();
 
 /* ====== MOUILLAGE SUR PLUSIEURS JOURS (Énergie › Passage) : charge des batteries sur 3 jours, verdict et conseil de recharge. Tout est estimation. ====== */
