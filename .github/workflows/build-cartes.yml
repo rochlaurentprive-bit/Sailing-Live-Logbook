@@ -1,0 +1,51 @@
+name: Cartes marines (MBTiles)
+on:
+  push:
+    branches: [cartes-marines]
+    paths: ['cartes/**', '.github/workflows/build-cartes.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cartes-marines
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
+      - run: pip install -q numpy pillow requests tifffile imagecodecs
+      - run: cd cartes && python test_hors_ligne.py
+      - name: Sonder les services Rijkswaterstaat (profondeurs intérieures)
+        continue-on-error: true
+        run: |
+          for c in bodemhoogte_20mtr bodemhoogte_1mtr bodemhoogte_ijsselmeergebied; do
+            echo "== $c"
+            curl -s -m 60 "https://geo.rijkswaterstaat.nl/services/ogc/gdr/$c/ows?service=WCS&request=GetCapabilities&version=2.0.1" \
+              | grep -oE '<(wcs:CoverageId|ows:ExceptionText)>[^<]+' | tail -8 || true
+          done
+  cartes:
+    needs: essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        region: [1-bretagne, 2-manche, 3-belgique-zelande, 4-pays-bas, 5-allemagne-nord, 6-allemagne-baltique, 7-eaux-interieures-nl]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
+      - run: pip install -q numpy pillow requests tifffile imagecodecs
+      - run: python cartes/fabrique.py ${{ matrix.region }} sortie
+      - run: ls -lh sortie
+      - name: Publier dans la release « cartes-marines »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cartes-marines >/dev/null 2>&1 || gh release create cartes-marines \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines MBTiles" \
+            --notes "Cartes indicatives, ne remplacent pas les cartes officielles. Profondeurs : EMODnet Bathymetry Consortium (réf. LAT). Balisage : © OpenStreetMap contributors (ODbL) / OpenSeaMap." \
+            || gh release view cartes-marines >/dev/null
+          gh release upload cartes-marines sortie/*.mbtiles --clobber
