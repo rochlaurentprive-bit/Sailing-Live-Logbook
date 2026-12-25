@@ -306,6 +306,15 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbt{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:96px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font:600 12.5px/1.25 system-ui;cursor:pointer;overflow-wrap:anywhere;hyphens:auto;box-shadow:var(--rl-sh,none)}
 .pbt.sel{border-color:var(--acc);outline:1px solid var(--acc)}
 .pbt svg{width:100%;height:auto;border-radius:8px;display:block}
+/* @@SCENE-MARINE : canevas sous le SVG des repères */
+.pbsc{position:relative;display:block;width:100%;background:#24567a;border-radius:8px;overflow:hidden}[data-theme=night] .pbsc{background:#0c1a2c}[data-theme=red] .pbsc{background:#1a0302}
+.pbsc>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}.pbsc>svg{position:absolute;inset:0;margin:0;width:100%;height:100%;max-height:none}
+.pbdraw .pbsc{margin:6px auto;border-radius:10px;max-width:calc(46vh*16/9)}.pbdraw .pbsc>svg{margin:0;max-height:none}
+.pbs .pb-rf{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.6}.pbs .pb-lap{fill:none;stroke:#eaf6ff;stroke-width:1.4;stroke-linecap:round;opacity:.65}
+.pbs .pb-rf2{stroke-width:3;opacity:.9}
+.pbf.on .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}@keyframes pbBob{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(1px)}}.pbs .pb-pole{fill:none;stroke:#8aa3c4;stroke-width:.7;opacity:.55}.pbs .pb-cable{fill:none;stroke:#8aa3c4;stroke-width:.9}[data-theme=red] .pbs :is(.pb-pole,.pb-cable){stroke:#7a2a20}
+/* de nuit, la scène est sombre : repères clairs sur fonds sombres */
+[data-theme=night] .pbsc .pb-panel{fill:#0e1a2be6;stroke:#a9c3dd}[data-theme=night] .pbsc :is(.pbtx,.pbbf,.pbtg){fill:#e6f0fa}[data-theme=night] .pbsc .pb-ink{fill:#dce8f4}[data-theme=night] .pbsc :is(.pb-line,.pb-wave,.pb-mast){stroke:#dce8f4}
 .pbqb{margin-top:10px}
 .pbdraw svg{display:block;width:100%;height:auto;max-height:52vh;border-radius:10px;margin:6px 0}
 .pbf p{font-size:15px;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
@@ -20836,6 +20845,441 @@ $('#v-help').addEventListener('click',e=>{
   if(e.target.closest('[data-hsback]')){HSOPEN=false;renderHelp();window.scrollTo(0,0)}
 });
 /* @@AIDE-RECHERCHE-FIN */
+/* @@SCENE-MARINE : la mer (WebGL écrit à la main, repli sur canevas 2D) et le voilier en 3D, repris des scènes du site (sea.js, boat.js).
+   Une scène est un canevas sous un SVG net (flèches, numéros, marques). Rien n'est créé tant qu'aucune fiche ne se montre.
+   Un seul contexte WebGL, hors écran ; chaque vignette est rendue une fois puis gardée ; seule la fiche ouverte s'anime.
+   Repère : mètres, X à droite, Y vers le haut, Z vers le large ; caméra en (0, H, 0), horizontale, horizon décentré. */
+const PBSC=(()=>{
+const PI=Math.PI,sin=Math.sin,cos=Math.cos,max=Math.max,min=Math.min,abs=Math.abs,pow=Math.pow,hypot=Math.hypot,FOC=600,HDG=.62;
+/* par force : creux et longueur dessinés (m), cambrure, rides, part de crêtes qui déferlent, traînées, visibilité (m), ciel chargé, allure */
+const HW=[0,.08,.25,.6,1,1.7,2.4,3.1,3.9,4.6,5.4,6.2,6.8],LW=[8,3,5,9,13,19,25,30,36,42,48,54,60],SH=[1,1,1.1,1.3,1.4,1.5,1.6,1.7,1.8,1.9,1.9,2,2],
+ RIP=[0,.022,.07,.09,.11,.13,.15,.16,.17,.18,.2,.21,.22],CAP=[0,0,0,.44,.5,.56,.68,.76,.84,.9,.95,.98,1],STK=[0,0,0,0,0,0,.08,.42,.68,.8,.9,.96,1],
+ VIS=[4000,4000,4000,3500,3000,2600,2000,1500,1000,800,600,450,300],GRY=[0,0,0,.05,.1,.18,.35,.5,.66,.78,.88,.95,1],SPD=[0,.15,.4,.65,.8,1,1,1,.8,.7,.35,.35,.35];
+/* sept houles : longueur, amplitude (parts de la principale), écart au lit du vent, phase */
+const WR=[1,.71,.53,.37,.26,.17,.11],WA=[.5,.3,.22,.15,.1,.065,.042],WO=[0,.34,-.27,.6,-.5,.2,-.8],WP=[0,1.7,4.1,2.6,5.3,.9,3.3];
+/* tout ce qui décrit un instant d'une scène */
+function scene(sp,w,h,t){
+  const f=sp.f||0,vw=sp.vw||320,vh=sp.vh||180,tk=sp.tk||-1,hdg=-tk*HDG,ppm=8.2*(sp.s||1),boat=sp.s>0;
+  const hy=sp.hy??72,y=sp.y??150,x=sp.x??160,camH=sp.ch||(boat?max(5,(y-hy)/ppm):9),Z=boat?FOC*camH/(y-hy):1e4,X=(x-vw/2)*Z/FOC;
+  const wd=Math.atan2(.56,tk*.83),L=LW[f]*(sp.lk||1),A=HW[f]/2*1.15,W=[];
+  for(let i=0;i<7;i++){const k=2*PI/(L*WR[i]),a=wd+WO[i];W.push([cos(a)*k,sin(a)*k,A*WA[i]*(f?1:0),WP[i]-t*Math.sqrt(9.81*k)*.8])}
+  return{sp,f,vw,vh,w,h,t,tk,hdg,ppm,boat,hy,camH,X,Z,wd,L,A,W,sharp:SH[f],fx:sin(hdg),fz:cos(hdg),night:sp.n?(sp.nm?2:1):0,top:sp.top?1:0,gry:GRY[f],vis:VIS[f],cl:sp.cl??min(1,.35+GRY[f]*.8)}
+}
+/* hauteur de l'eau : la même formule que dans le shader ; la mer est un peu calmée près du bateau pour qu'on le voie */
+function damp(S,x,z){if(!S.boat)return 1;const dx=x-S.X,dz=(z-S.Z)*(z<S.Z?.45:1),d=min(1,max(0,(hypot(dx,dz)-5)/22));return .42+.58*d*d*(3-2*d)}
+function height(S,x,z){let h=0;for(let i=0;i<7;i++){const w=S.W[i],th=w[0]*x+w[1]*z+w[3]+1.3*sin((x*w[1]-z*w[0])*.37+WP[i]*3.1),u=.5+.5*sin(th);h+=w[2]*(2*pow(u,S.sharp)-.85)}return h*damp(S,x,z)}
+
+/* ---------- le shader ---------- */
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec4 W[7],C,B,P,Q,R;uniform vec2 res,vb,wd;uniform float front,tm,top;
+/* C : focale, cx, horizon, hauteur d'oeil. B : bateau X, Z, avant. P : longueur, amplitude, cambrure, rides. Q : deferlement, trainees, visibilite, ciel charge. R : nuit, nuages, sillage, bateau present */
+float hash(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),u.x),u.y);}
+float fbm(vec2 p){return .55*noise(p)+.3*noise(p*2.17+3.1)+.15*noise(p*4.6+1.7);}
+float damp(vec2 q){if(R.w<.5)return 1.;vec2 d=q-B.xy;if(d.y<0.)d.y*=.45;return .42+.58*smoothstep(0.,1.,(length(d)-5.)/22.);}
+float phs(int i){return i==0?0.:i==1?1.7:i==2?4.1:i==3?2.6:i==4?5.3:i==5?.9:3.3;}
+float ph(vec4 w,float o,vec2 q){return dot(w.xy,q)+w.w+1.3*sin((q.x*w.y-q.y*w.x)*.37+o*3.1);}
+float H(vec2 q,float fp){float h=0.;for(int i=0;i<7;i++){vec4 w=W[i];float keep=clamp(6.283/length(w.xy)/(fp*4.)-.5,0.,1.);h+=w.z*keep*(2.*pow(.5+.5*sin(ph(w,phs(i),q)),P.z)-.85);}return h*damp(q);}
+vec3 sky(vec3 d){float e=max(d.y,0.),a=d.x/max(d.z,.2);
+ vec3 lo=mix(vec3(.77,.87,.95),vec3(.60,.65,.69),Q.w),hi=mix(vec3(.27,.53,.84),vec3(.24,.30,.38),Q.w);
+ if(R.x>.5){lo=mix(vec3(.17,.27,.40),vec3(.13,.17,.23),Q.w);hi=vec3(.012,.035,.085);}
+ vec3 c=mix(lo,hi,smoothstep(0.,.17,e));
+ float sx=(a-.075)*2.6,sun=exp(-sx*sx-e*e*60.);if(R.x<.5)c+=vec3(.20,.13,.0)*sun*(1.-Q.w);
+ float n=fbm(vec2(a*5.+tm*.02*(1.+Q.w*4.),e*28./(1.+e*2.))),cov=smoothstep(.72-R.y*.34,.95-R.y*.3,n)*R.y*smoothstep(.005,.06,e);
+ vec3 cc=R.x>.5?vec3(.10,.15,.23):mix(vec3(.99,.98,.97),mix(vec3(.62,.66,.70),vec3(.20,.23,.28),smoothstep(.45,.85,fbm(vec2(a*9.,e*40.)))),Q.w);
+ c=mix(c,cc,cov*.9);
+ if(R.x>.5&&R.x<1.5){vec2 m=vec2(a-.075,e-.085);float r=length(m);c+=vec3(.55,.66,.85)*(exp(-r*r*900.)*.35+(1.-smoothstep(.011,.0135,r)))*(1.-Q.w*.8);
+  vec2 g=vec2(a,e)*170.;c+=vec3(.8,.87,1.)*step(.985,hash(floor(g)))*(1.-smoothstep(.1,.3,length(fract(g)-.5)))*smoothstep(.02,.07,e)*(1.-cov)*(1.-Q.w);}
+ return c;}
+void main(){
+ vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res*vb;
+ if(top>.5){vec2 q=(px-vb*.5)*.42;float a0=H(q,.3),ax=H(q+vec2(.5,0.),.3),ay=H(q+vec2(0.,.5),.3),n0=noise(q*1.3);
+  vec2 g=vec2(ax-a0,ay-a0)*2.2+vec2(noise(q*1.3+vec2(.3,0.))-n0,noise(q*1.3+vec2(0.,.3))-n0)*.9;vec3 n=normalize(vec3(-g.x,1.,-g.y));
+  vec3 c=mix(vec3(.05,.25,.38),vec3(.09,.38,.50),clamp(n.x*1.6+n.z+.35,0.,1.));c+=pow(max(dot(n,normalize(vec3(-.3,1.,.25))),0.),60.)*.16;
+  if(R.x>.5)c*=vec3(.17,.22,.34);gl_FragColor=vec4(c*(1.-.35*length((px-vb*.5)/vb)),1.);return;}
+ vec3 rd=vec3((px.x-C.y)/C.x,(C.z-px.y)/C.x,1.),nd=normalize(rd);
+ vec3 hz=sky(vec3(nd.x,.004,nd.z));
+ float hm=P.y*1.3+.05,dn=-rd.y;
+ if(dn<=.0006){if(front>.5){gl_FragColor=vec4(0.);return;}vec3 c=sky(nd);c=mix(c,hz,exp(-max(nd.y,0.)*90.)*Q.w);gl_FragColor=vec4(c,1.);return;}
+ float z0=max(6.,(C.w-hm)/dn),z1=min((C.w+hm)/dn,z0+900.),Z=C.w/dn,a=z0,b=z1,cell=vb.x/res.x/C.x;
+ for(int i=1;i<=44;i++){float s=float(i)/44.,z=mix(z0,z1,s*s);float y=C.w+rd.y*z;if(y<H(vec2(rd.x*z,z),z*cell)){b=z;break;}a=z;}
+ if(b<z1){for(int i=0;i<5;i++){float m=.5*(a+b);if(C.w+rd.y*m<H(vec2(rd.x*m,m),m*cell))b=m;else a=m;}Z=b;}
+ vec2 p=vec2(rd.x*Z,Z),d=p-B.xy;float lx=dot(d,B.zw),lz=dot(d,vec2(B.w,-B.z));
+ if(front>.5){float side=lz*sign(dot(B.xy,vec2(-B.w,B.z)));if(!(Z<B.y+5.&&(side>2.||lx<-5.7))){gl_FragColor=vec4(0.);return;}}
+ float fp=Z*cell,fy=fp/max(sqrt(dn),.05),e=max(.12,fp);
+ float h=H(p,fy),hx=H(p+vec2(e,0.),fy),hz2=H(p+vec2(0.,e),fy);
+ vec2 g=vec2(hx-h,hz2-h)/e,al=vec2(dot(p,wd),dot(p,vec2(-wd.y,wd.x)));
+ /* rides et clapot */
+ float near=clamp(1.4-fy*.9,0.,1.);vec2 q=al*vec2(1.5,.9)-vec2(tm*2.,0.);
+ float n0=noise(q),m0=noise(q*.31+5.);
+ g+=(vec2(noise(q+vec2(.25,0.))-n0,noise(q+vec2(0.,.25))-n0)*near+vec2(noise(q*.31+vec2(5.25,5.))-m0,noise(q*.31+vec2(5.,5.25))-m0)*clamp(2.-fy*.35,0.,1.))*P.w*4.;
+ vec3 N=normalize(vec3(-g.x,1.,-g.y)),V=-nd,Rf=reflect(nd,N);Rf.y=abs(Rf.y);
+ float cv=max(dot(N,V),.03),F=.03+.97*pow(1.-cv,4.);
+ vec3 L=normalize(vec3(.35,.55,.62));if(R.x>.5)L=normalize(vec3(.075,.12,1.));
+ float crest=clamp(h/max(P.y,.1)*.7+.35,0.,1.);
+ vec3 body=mix(vec3(.012,.135,.235),vec3(.035,.105,.135),Q.w)+mix(vec3(.01,.27,.30),vec3(.04,.17,.17),Q.w)*crest*crest*(.4+.6*cv);
+ body*=.75+.45*max(dot(N,L),0.);if(R.x>.5)body*=.3;
+ vec3 col=mix(body,sky(Rf)*(R.x>.5?1.:.88),clamp(F,0.,.82));
+ float sp=max(dot(Rf,L),0.);col+=(R.x>.5?vec3(.75,.84,1.):vec3(1.,.95,.82))*(R.x>1.5?.25:1.)*(pow(sp,260.)*(R.x>.5?1.6:.9)+pow(sp,30.)*(R.x>.5?.16:.07))*(1.-Q.w*.75);
+ /* ecume : deferlantes le long des cretes (front court, traine au vent), dentelle, trainees couchees dans le lit du vent */
+ float lace=.5*(1.-abs(noise(al*vec2(1.3,2.1)+noise(al*.7)*2.)*2.-1.))+.5*(1.-abs(noise(al*vec2(3.3,4.7)+9.)*2.-1.));
+ lace=mix(.62,lace,clamp(1.6-fy*1.1,0.,1.));
+ float grain=noise(al*vec2(2.1,4.3));
+ float foam=0.;
+ if(Q.x>0.)for(int i=0;i<3;i++){vec4 w=W[i];float k=length(w.xy),th=ph(w,phs(i),p),dd=mod(th-1.5708+3.14159,6.28318)-3.14159,id=floor((th-1.5708+3.14159)/6.28318);
+  float across=(p.x*w.y-p.y*w.x)/k,len=6.283/k;
+  float n=noise(vec2(across/(len*.32)+id*3.7,id*17.31+float(i)*5.));n+=(noise(vec2(across/(len*.08),id*7.))-.5)*.22;
+  float on=smoothstep(1.02-Q.x*(i==0?.66:.52),1.16-Q.x*(i==0?.6:.46),n);
+  float ragged=(noise(al*vec2(.9,1.9)*(14./len+.25))-.5)*.9;
+  float sh=dd>0.?1.-smoothstep(.12,.5+Q.x*.55,dd+ragged*.5):exp((dd+ragged)*mix(3.2,1.1,Q.x));
+  foam=max(foam,sh*on*smoothstep(-.1,.5,crest)*(i==0?1.:.85));}
+ float fa=clamp(foam*1.9-(1.-lace)*(1.15-foam*.8)+(grain-.5)*.35*foam,0.,1.);
+ if(Q.y>0.){float wob=noise(al*vec2(.09,.05))*3.;
+  float s1=noise(vec2(al.x*.045-tm*.4,al.y*.55+wob)),s2=noise(vec2(al.x*.11-tm,al.y*1.5+wob*2.));
+  float st=smoothstep(.74-Q.y*.2,.97-Q.y*.14,s1*.65+s2*.45)*(.45+.55*lace);
+  st=mix(st,Q.y*.22,clamp(fy*.45-.5,0.,1.));
+  fa=max(fa,st*Q.y*.92);
+  float bl=smoothstep(.95-Q.y*.45,1.15-Q.y*.4,fbm(al*vec2(.035,.11)+vec2(-tm*.3,0.))+.25*crest)*smoothstep(.6,1.,Q.y);
+  fa=max(fa,bl*(.55+.45*lace));}
+ /* le bateau dans l'eau : moustache d'etrave, eau le long de la coque, sillage */
+ if(R.w>.5&&R.z>0.){float u=clamp((lx+5.1)/10.2,0.,1.),bm=u<.4?1.5+.25*sin(u*3.93):1.75*max(0.,1.-pow((u-.4)/.6,2.3));
+  float tx=noise(vec2(lx*2.6+tm*6.,lz*3.3))*.6+noise(vec2(lx*7.+tm*14.,lz*8.))*.4,dz=abs(lz)-bm;
+  float hull=step(-5.6,lx)*step(lx,5.5)*(1.-smoothstep(0.,.5+R.z*.5,abs(dz)));
+  vec2 st=vec2((lx-4.3)/1.7,dz/1.1);float bow=exp(-dot(st,st))*1.4;
+  float aft=-5.-lx,wk=0.;if(aft>0.){float wdt=1.1+aft*.14;wk=smoothstep(wdt,wdt*.2,abs(lz))*exp(-aft/(6.+R.z*12.))+exp(-pow((abs(lz)-1.3-aft*.34)/(.25+aft*.03),2.))*exp(-aft/14.)*.8;}
+  fa=max(fa,clamp((hull*.8+bow+wk)*R.z*smoothstep(.22,.75,tx)*1.7,0.,1.));}
+ vec3 fc=mix(vec3(.60,.72,.80),vec3(.99,1.,1.),clamp(dot(N,L)*.9+lace*.45-.1,0.,1.));
+ fc=mix(fc,fc*vec3(.82,.86,.9),Q.w*.5);if(R.x>.5)fc*=vec3(.36,.45,.6);
+ col=mix(col,fc,fa*.96);
+ float fog=1.-exp(-max(Z-30.,0.)/Q.z);col=mix(col,hz,clamp(fog,0.,.96));
+ col+=(hash(px*7.)-.5)/110.;
+ gl_FragColor=vec4(col,1.);}`;
+
+/* ---------- un seul contexte WebGL, hors écran ---------- */
+let glc=null,gl=null,loc={},tried=false,lost=false;const stats={contexts:0,renders:0,mode:'',last:0};
+const sw=n=>/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n);
+function init(){
+  if(tried)return;tried=true;
+  try{glc=document.createElement('canvas');gl=glc.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:!window.__forceGL})}catch(e){gl=null}
+  if(gl){stats.contexts++;const d=gl.getExtension('WEBGL_debug_renderer_info');
+    /* un GL émulé par le processeur est bien plus lent que le dessin 2D */
+    if(!window.__forceGL&&sw(String(gl.getParameter(d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER)))){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();gl=null}}
+  if(gl&&!build())gl=null;
+  if(gl){glc.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;refresh()});glc.addEventListener('webglcontextrestored',()=>{lost=!build();refresh()})}
+  stats.mode=gl?'webgl':'2d';
+}
+function build(){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))return o;console.warn('mer',gl.getShaderInfoLog(o));return null};
+  const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f)return false;
+  const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;
+  gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  for(const n of['W','C','B','P','Q','R','res','vb','wd','front','tm','top'])loc[n]=gl.getUniformLocation(p,n==='W'?'W[0]':n);return true;
+}
+const WB=new Float32Array(28);
+function glSea(g,S,front){
+  if(glc.width<S.w||glc.height<S.h){glc.width=max(glc.width,S.w);glc.height=max(glc.height,S.h)}
+  gl.viewport(0,0,S.w,S.h);S.W.forEach((w,i)=>WB.set(w,i*4));gl.uniform4fv(loc.W,WB);
+  gl.uniform4f(loc.C,FOC,S.vw/2,S.hy,S.camH);gl.uniform4f(loc.B,S.X,S.Z,S.fx,S.fz);gl.uniform4f(loc.P,S.L,S.A,S.sharp,RIP[S.f]);
+  gl.uniform4f(loc.Q,CAP[S.f],STK[S.f],S.vis,S.gry);gl.uniform4f(loc.R,S.night,S.cl,S.boat?SPD[S.f]:0,S.boat?1:0);
+  gl.uniform2f(loc.res,S.w,S.h);gl.uniform2f(loc.vb,S.vw,S.vh);gl.uniform2f(loc.wd,cos(S.wd),sin(S.wd));gl.uniform1f(loc.front,front?1:0);gl.uniform1f(loc.tm,S.t%600);gl.uniform1f(loc.top,S.top);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  g.drawImage(glc,0,glc.height-S.h,S.w,S.h,0,0,S.w,S.h);
+}
+
+/* ---------- repli sans WebGL : la même mer, colonne par colonne, sur un canevas 2D à demi-résolution ---------- */
+const fract=v=>v-Math.floor(v);
+function hash(x,y){x=fract(x*.1031);y=fract(y*.1137);const d=x*(y+19.19)+y*(x+19.19);x+=d;y+=d;return fract((x+y)*x)}
+function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const step3=(a,b,v)=>{const t=min(1,max(0,(v-a)/(b-a)));return t*t*(3-2*t)},mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+let c2=null,c2f=null;
+function softSea(S){
+  const petit=S.w<300,w=petit?Math.round(S.w*.8):min(S.w,420),h=Math.round(w*S.vh/S.vw),k=S.vw/w,A=new ImageData(w,h),F=new ImageData(w,h),a=A.data,fr=F.data,g=S.gry,n=S.night;
+  const put=(d,i,c,al)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=al};
+  if(S.top){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const qx=(x*k-S.vw/2)*.42,qy=(y*k-S.vh/2)*.42,m=noise(qx*.5+3,qy*.8)*.7+noise(qx*1.6,qy*1.9)*.3,v=(1-.35*hypot((x*k-S.vw/2)/S.vw,(y*k-S.vh/2)/S.vh));
+      put(a,(y*w+x)*4,mix3([13,64,97],[23,97,127],m).map((c,i)=>c*v*(n?[.17,.22,.34][i]:1)),255)}
+    c2=c2||document.createElement('canvas');c2.width=w;c2.height=h;c2.getContext('2d').putImageData(A,0,0);return}
+  const lo=n?mix3([43,69,102],[33,43,59],g):mix3([196,222,242],[153,166,176],g),hi=n?[3,9,22]:mix3([69,135,214],[61,77,97],g);
+  const skyAt=e=>mix3(lo,hi,step3(0,.17,e)),hz=skyAt(.004),wx=cos(S.wd),wz=sin(S.wd),side=Math.sign(-S.X*S.fz+S.Z*S.fx)||1;
+  for(let y=0;y<h;y++){const e=max(0,(S.hy-y*k)/FOC),c=skyAt(e),cy=S.cl*(n?.3:.9);
+    for(let x=0;x<w;x++){const ax=(x*k-S.vw/2)/FOC,v=noise(ax*5+9,e*28)*.6+noise(ax*11,e*60)*.4,cov=step3(.72-S.cl*.3,.95-S.cl*.3,v)*cy*step3(.005,.06,e);
+      put(a,(y*w+x)*4,mix3(c,n?[26,38,59]:mix3([252,250,247],[96,105,118],g),cov),255)}}
+  const cap=CAP[S.f],stk=STK[S.f];
+  for(let x=0;x<w;x++){const ax=(x*k-S.vw/2)/FOC;let top=h;
+    for(let z=max(6,FOC*(S.camH-S.A*1.3)/(S.vh-S.hy+6));top>(S.hy-1)/k&&z<2500;z*=petit?1.024:1.013){
+      const px=ax*z,h0=height(S,px,z),sy=Math.ceil((S.hy+FOC*(S.camH-h0)/z)/k);if(sy>=top)continue;
+      const e=max(.2,z*k/FOC),gx=(height(S,px+e,z)-h0)/e,gz=(height(S,px,z+e)-h0)/e,al=px*wx+z*wz,ac=-px*wz+z*wx;
+      const rip=RIP[S.f]*2.2,nx=-gx-(noise(al*1.5,ac)-.5)*rip,nz=-gz-(noise(al,ac*1.3+7)-.5)*rip,nl=hypot(nx,1,nz),vl=hypot(ax,(S.camH-h0)/z,1);
+      const cv=max(.03,(-nx*ax+(S.camH-h0)/z-nz)/(nl*vl)),Fr=min(.82,.03+.97*pow(1-cv,4)),crest=min(1,max(0,h0/max(S.A,.1)*.7+.35));
+      const lit=max(0,(nx*.38+.6+nz*.68)/nl);
+      const deep=mix3([3,34,60],[9,27,34],g),sub=mix3([3,69,77],[10,43,43],g),body=deep.map((v,i)=>(v+sub[i]*crest*crest)*(.75+.45*lit)*(n?.3:1));
+      const sk=skyAt(max(.01,-2*nz/nl*cv+.05));let c=mix3(body,n?sk:[sk[0]*.82,sk[1]*.86,sk[2]*.9],Fr*.92);
+      let foam=0;
+      if(cap)for(let i=0;i<3;i++){const W=S.W[i],kk=hypot(W[0],W[1]),th=W[0]*px+W[1]*z+W[3]+1.3*sin((px*W[1]-z*W[0])*.37+WP[i]*3.1),m=th-PI/2+PI,id=Math.floor(m/(2*PI)),dd=m-id*2*PI-PI,len=2*PI/kk,acr=(px*W[1]-z*W[0])/kk;
+        const v=noise(acr/(len*.32)+id*3.7,id*17.31+i*5)+(noise(acr/(len*.08),id*7)-.5)*.22,on=step3(1.02-cap*(i?.52:.66),1.16-cap*(i?.46:.6),v),rg=(noise(al*.9*(14/len+.25),ac*1.9*(14/len+.25))-.5)*.9;
+        const sh=dd>0?1-step3(.12,.5+cap*.55,dd+rg*.5):Math.exp((dd+rg)*(3.2-2.1*cap));foam=max(foam,sh*on*step3(-.1,.5,crest)*(i?.85:1))}
+      const lace=.5*(1-abs(noise(al*1.3,ac*2.1)*2-1))+.5*(1-abs(noise(al*3.3+9,ac*4.7)*2-1));
+      let fa=min(1,max(0,foam*1.9-(1-lace)*(1.15-foam*.8)));
+      if(stk){const st=step3(.74-stk*.2,.97-stk*.14,noise(al*.045,ac*.55+noise(al*.09,ac*.05)*3)*.65+noise(al*.11,ac*1.5)*.45);fa=max(fa,st*stk*.9*(.45+.55*lace));
+        fa=max(fa,step3(.95-stk*.45,1.15-stk*.4,noise(al*.035,ac*.11)*.7+noise(al*.08,ac*.23)*.3+.25*crest)*step3(.6,1,stk)*(.55+.45*lace))}
+      const lx=(px-S.X)*S.fx+(z-S.Z)*S.fz,lz=(px-S.X)*S.fz-(z-S.Z)*S.fx;
+      if(S.boat&&SPD[S.f]&&abs(lx)<30&&abs(lz)<14){const u=min(1,max(0,(lx+5.1)/10.2)),bm=u<.4?1.5+.25*sin(u*3.93):1.75*max(0,1-pow((u-.4)/.6,2.3)),dz=abs(lz)-bm,sp=SPD[S.f],af=-5-lx;
+        let v=(lx>-5.6&&lx<5.5?1-step3(0,.5+sp*.5,abs(dz)):0)*.8+Math.exp(-(((lx-4.3)/1.7)**2+(dz/1.1)**2))*1.4;if(af>0){const wd=1.1+af*.14;v+=(1-step3(wd*.2,wd,abs(lz)))*Math.exp(-af/(6+sp*12))}
+        fa=max(fa,min(1,v*sp*step3(.22,.75,noise(lx*2.6,lz*3.3)*.6+noise(lx*7,lz*8)*.4)*1.7))}
+      let fc=mix3([153,184,204],[252,255,255],min(1,max(0,lit*.9+lace*.45-.1)));if(n)fc=[fc[0]*.36,fc[1]*.45,fc[2]*.6];
+      c=mix3(c,fc,fa*.96);c=mix3(c,hz,min(.96,1-Math.exp(-max(z-30,0)/S.vis)));
+      const front=S.boat&&z<S.Z+5&&(lz*side>2||lx<-5.7);
+      for(let y=max(sy,0);y<top&&y<h;y++){const i=(y*w+x)*4;put(a,i,c,255);if(front)put(fr,i,c,255)}
+      top=sy}}
+  const cv=c=>{c=c||document.createElement('canvas');c.width=w;c.height=h;return c};
+  c2=cv(c2);c2.getContext('2d').putImageData(A,0,0);c2f=cv(c2f);c2f.getContext('2d').putImageData(F,0,0);
+}
+
+/* ---------- le voilier (le modèle de boat.js : mètres, x vers l'étrave, y depuis la flottaison, z vers tribord) ---------- */
+const STERN=-5.1,BOW=5.1,MAST=1.35,BOOM=2.9,HEAD=15.15,TACK=[5,1.52,0],HOUND=[MAST+.12,13.75,0],CLEW=[.72,2.42,-1.5];
+const clamp=v=>v<0?0:v>1?1:v,lerp=(a,b,p)=>a+(b-a)*p,mix=(a,b,p)=>[lerp(a[0],b[0],p),lerp(a[1],b[1],p),lerp(a[2],b[2],p)];
+const unit=v=>{const l=hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},LIGHT=unit([-.45,.72,-.52]);
+const beam=u=>u<.4?1.5+.25*sin(u/.4*PI/2):1.75*max(0,1-pow((u-.4)/.6,2.3)),sheer=u=>1.1+.24*u*u;
+const draft=u=>.07-.56*pow(max(0,sin(PI*min(1,u*.86+.06))),.75)-.1*pow(u,6),uOf=x=>clamp((x-STERN)/(BOW-STERN)),deckY=x=>sheer(uOf(x))-.01;
+function hullPt(u,y,s){const h=sheer(u),f=clamp((h-y)/(h-draft(u))),half=beam(u)*pow(max(0,1-pow(f,3.4)),.44)*(1-.24*f*pow(u,4));return[STERN+u*(BOW-STERN)-f*.2*pow(u,8)+f*.28*pow(1-u,12),y,s*half]}
+const WHITE=[238,244,250],RAIL=[152,168,186],ORANGE=[242,134,32],NAVY=[26,62,102],ANTI=[126,44,50],COLS=[RAIL,WHITE,WHITE,WHITE,WHITE,ORANGE,NAVY,ANTI,ANTI,ANTI];
+const roofH=u=>(.5-.2*u)*pow(max(0,1-u*u*u),.8)+.015,roofW=u=>1.18-.72*u*u,N=26;
+let ROWS=null;
+function rows(){if(ROWS)return ROWS;ROWS=COLS.concat([0]).map(()=>[]);for(let i=0;i<=N;i++){const u=1-pow(1-i/N,1.25),h=sheer(u),d=draft(u);[h,h-.09,h*.84,h*.66,h*.5,.34,.2,.02,d*.45,d*.8,d].forEach((y,j)=>ROWS[j].push(hullPt(u,y,1)))}return ROWS}
+/* la pose du bateau à cet instant : position, gîte (vers le côté sous le vent), tangage et pilonnement suivant la vague */
+function pose(S){
+  const h=(a,b)=>height(S,S.X+S.fx*a+S.fz*b,S.Z+S.fz*a-S.fx*b),c=h(0,0),fw=h(4.2,0),af=h(-4.2,0);
+  /* gîte négative = vers bâbord, donc sous le vent quand le vent vient de tribord */
+  const heel=S.tk*((S.sp.heel||0)+(S.f>1?.016*sin(S.t*1.3):0)),pitch=max(-.16,min(.16,Math.atan2(fw-af,8.4)*.7)),Y=(c*2+fw+af)/4;
+  const cr=cos(heel),sr=sin(heel),cp=cos(pitch),sp=sin(pitch);
+  const world=p=>{const y=p[1]*cr-p[2]*sr,z=p[1]*sr+p[2]*cr,x=p[0]*cp-y*sp;return[S.X+S.fx*x+S.fz*z,Y+p[0]*sp+y*cp,S.Z+S.fz*x-S.fx*z]};
+  const k=S.w/S.vw,cam=w=>{const s=FOC/w[2];return[(S.vw/2+w[0]*s)*k,(S.hy+(S.camH-w[1])*s)*k,s*k,w[2]]};
+  return{world,cam,P:p=>cam(world(p)),heel,near:-S.X*S.fz+S.Z*S.fx>0?1:-1}
+}
+/* la ligne de flottaison vue à l'écran : là où la coque gîtée coupe l'eau, station par station */
+function waterline(S,O){
+  const at=(u,s)=>{let a=draft(u),b=sheer(u);for(let i=0;i<12;i++){const y=(a+b)/2,w=O.world(hullPt(u,y,s));if(w[1]>height(S,w[0],w[2]))b=y;else a=y}return O.P(hullPt(u,b,s))};
+  const pts=[at(0,-O.near)];for(const u of[0,.06,.14,.24,.34,.44,.54,.64,.74,.83,.91,.96,1])pts.push(at(u,O.near));
+  return pts[0][0]<=pts[pts.length-1][0]?pts:pts.reverse()
+}
+function drawBoat(c,S,O){
+  const P=O.P,world=O.world,sr=S.sp.sail??1,fill=S.sp.fill??1,tk=S.tk,t=S.t,ease=S.f?.14+.02*S.f:.06;
+  const dm=S.sp.dim??1,tint=S.night?[.46*(dm<1?dm*2:1),.56*(dm<1?dm*2:1),.78*(dm<1?dm*2:1)]:[1-S.gry*.16,1-S.gry*.12,1-S.gry*.06];
+  const rgb=(col,l,a)=>'rgba('+min(255,col[0]*l*tint[0]|0)+','+min(255,col[1]*l*tint[1]|0)+','+min(255,col[2]*l*tint[2]|0)+','+(a??1)+')';
+  const lit=(a,b,d,inside)=>{const A=world(a),B=world(b),C=world(d),I=world(inside),ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
+    let n=unit([uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx]);if(n[0]*(A[0]-I[0])+n[1]*(A[1]-I[1])+n[2]*(A[2]-I[2])<0)n=[-n[0],-n[1],-n[2]];
+    return .64+.5*max(0,n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2])+.14*max(0,n[1])};
+  const path=(p,close)=>{c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);if(close)c.closePath()};
+  const fil=(p,col)=>{path(p,true);c.fillStyle=col;c.fill()},seal=(p,col)=>{fil(p,col);c.strokeStyle=col;c.lineWidth=.7;c.stroke()},line=(p,w,col)=>{path(p);c.lineWidth=w;c.strokeStyle=col;c.stroke()};
+  const area=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0),depth=p=>p.reduce((s,a)=>s+a[3],0)/p.length;
+  const px=P([0,0,0])[2],port=p=>[p[0],p[1],-p[2]],R=rows();
+  c.save();c.lineJoin=c.lineCap='round';
+  /* coque */
+  const faces=[];
+  for(let s=1;s>=-1;s-=2)for(let j=0;j<COLS.length;j++)for(let i=0;i<N;i++){
+    let a=R[j][i],b=R[j][i+1],d=R[j+1][i+1],e=R[j+1][i];if(s<0){a=port(a);b=port(b);d=port(d);e=port(e)}
+    const q=[P(a),P(b),P(d),P(e)];if(area(q)*s<0)continue;
+    faces.push([depth(q),q,rgb(COLS[j],lit(a,s>0?b:e,s>0?e:b,[(a[0]+b[0])/2,.5,0]))])}
+  faces.sort((a,b)=>b[0]-a[0]).forEach(f=>seal(f[1],f[2]));
+  const tr=R.map(r=>r[0]),trq=tr.map(P).concat(tr.map(port).reverse().map(P));
+  if(area(trq)>0){seal(trq,rgb(WHITE,.8));const pa=tr.slice(1,7).map(q=>[q[0],q[1],q[2]*.8]),sc=pa.map(P).concat(pa.map(port).reverse().map(P));fil(sc,rgb([214,225,238],1));line(sc.concat([sc[0]]),max(.6,.03*px),'rgba(70,96,128,.7)')}
+  /* hublots de coque */
+  if(px>3.5)for(const w of[[-3.95,-2.75],[-1.75,.15],[.85,2.35]]){const q=(x,m)=>{const u=uOf(x);return P(hullPt(u,sheer(u)*m,O.near*1.015))},md=(w[0]+w[1])/2;
+    fil([q(w[0],.57),q(md,.57),q(w[1],.57),q(w[1]+.1,.74),q(md,.74),q(w[0]+.02,.74)],'#08182a')}
+  /* pont et cockpit */
+  const dk=R[0],dl=dk.map(port),up=lit([0,1.2,0],[1,1.2,0],[0,1.2,1],[0,0,0]);
+  fil(dk.concat(dl.slice().reverse()).map(P),rgb([196,210,224],up*.94));
+  line(dk.map(P),max(.7,.07*px),rgb(WHITE,1));line(dl.map(P),max(.7,.07*px),rgb(WHITE,1));
+  const well=[[-4.9,1.15,1.3],[-1.75,1.15,1.18],[-1.75,1.15,-1.18],[-4.9,1.15,-1.3]].map(P);fil(well,rgb([142,106,74],up*.9));line(well.concat([well[0]]),max(.6,.1*px),rgb(WHITE,.95));
+  /* tout ce qui est posé sur le pont, du plus loin au plus près */
+  const items=[],add=(q,fn,bias)=>items.push([depth(q)+(bias||0),fn]);
+  const face=(a,b,d,e,col,inside,gain)=>{const q=[P(a),P(b),P(d),P(e)],fc=rgb(col,lit(a,b,e,inside)*(gain||1));add(q,()=>seal(q,fc))};
+  const rod=(a,b,w,col,n=1)=>{for(let i=0;i<n;i++){const q=[P(mix(a,b,i/n)),P(mix(a,b,(i+1)/n))];add(q,()=>line(q,max(.55,w*px),col))}};
+  const AC=[[1,0],[.95,.55],[.82,.9],[.5,1.04],[0,1.1],[-.5,1.04],[-.82,.9],[-.95,.55],[-1,0]],rp=(i,q)=>{const u=i/10,x=-1.6+u*5;return[x,deckY(x)+q[1]*roofH(u),q[0]*roofW(u)*(u>.97?.5:1)]};
+  for(let i=0;i<10;i++)for(let j=0;j<8;j++)face(rp(i,AC[j]),rp(i+1,AC[j]),rp(i+1,AC[j+1]),rp(i,AC[j+1]),WHITE,[-1.6+(i+.5)*.5,.7,0],1.02);
+  face(rp(0,AC[0]),rp(0,AC[2]),rp(0,AC[6]),rp(0,AC[8]),[70,92,120],[0,1,0]);
+  const lo=[],hi=[];for(let i=0;i<=8;i++){const x=-1.25+i*.46,u=(x+1.6)/5,m=.3+.5*sin(PI*clamp(.12+i/10));lo.push(P([x,deckY(x)+roofH(u)*.3,O.near*roofW(u)*1.02]));hi.push(P([x-.06,deckY(x)+roofH(u)*m,O.near*roofW(u)*.95]))}
+  const win=lo.concat(hi.reverse());add(win,()=>fil(win,S.night?'#ffb85c':'#0b2238'),-.75);
+  for(const s of[-1,1]){const wh=[],cy=[-3.95,2.02,s*.82];for(let a=0;a<=14;a++)wh.push(P([cy[0],cy[1]+.52*sin(a/14*2*PI),cy[2]+.52*cos(a/14*2*PI)]));
+    rod([-3.86,1.15,s*.82],cy,.16,rgb([188,204,220],1));add(wh,()=>line(wh,max(.6,.08*px),rgb([66,78,96],1)));
+    const top=[],steel=rgb([215,228,240],1);for(let n=0;n<=6;n++){const u=.03+n*.14,a=hullPt(u,sheer(u),s),b=[a[0],a[1]+.62,a[2]*.97];rod(a,b,.035,steel);top.push(b)}
+    top.push([BOW+.02,sheer(1)+.68,s*.12]);for(let n=0;n<top.length-1;n++)rod(top[n],top[n+1],.03,steel);
+    rod([-4.55,1.12,s*1.45],[-4.95,3,s*1.2],.09,steel,2)}
+  const pv=[[-5.45,3,1.25],[-4.45,3.1,1.25],[-4.45,3.1,-1.25],[-5.45,3,-1.25]].map(P);add(pv,()=>{fil(pv,rgb([26,60,116],1));line(pv.concat([pv[0]]),max(.6,.05*px),rgb(WHITE,.9))});
+  /* gréement */
+  const mc=rgb([228,236,244],.92),wire=S.night?'rgba(150,175,210,.6)':'rgba(48,66,88,.75)';
+  rod([MAST,deckY(MAST),0],[MAST,HEAD,0],.2,mc,8);rod(TACK,HOUND,.025,wire,6);rod([-5,1.2,0],[MAST,HEAD,0],.022,wire,6);
+  for(const s of[-1,1]){rod([MAST,7.4,0],[MAST-.25,7.4,s*1.05],.06,mc);rod([MAST,11.2,0],[MAST-.2,11.2,s*.72],.05,mc);
+    rod([.95,deckY(.95),s*1.6],[MAST-.25,7.4,s*1.05],.02,wire,3);rod([MAST-.25,7.4,s*1.05],[MAST-.2,11.2,s*.72],.02,wire,2);rod([MAST-.2,11.2,s*.72],HOUND,.02,wire)}
+  const swing=p=>{const dx=p[0]-MAST,a=ease*tk;return[MAST+dx*cos(a)+p[2]*sin(a),p[1],-dx*sin(a)+p[2]*cos(a)]};
+  rod([MAST,BOOM,0],sr?swing([MAST-4.1,BOOM,0]):[MAST-4.1,BOOM,0],.17,mc,5);
+  if(sr){
+    const SR=12,SC=6,cut=1-sr,flap=S.f?.02+S.f*.004:0;
+    /* grand-voile arisée : on ne garde que le haut de la voile, descendu sur la bôme */
+    const main=(u,v)=>{const U=cut+u*sr,luff=[MAST-.12,BOOM+.12+u*sr*11.95,0],le=[lerp(MAST-4.08,MAST-.42,U)-.5*pow(sin(PI*U*.93),.9),BOOM+.02+u*sr*12.05,0],q=swing(mix(luff,le,v));
+      q[2]+=tk*sin(PI*pow(v,.78))*(.62-.26*U)*sin(PI*min(1,U*.92+.08))*fill+tk*v*U*.45*fill+flap*v*v*sin(t*7-v*5+u*11)+(1-fill)*.05*sin(u*9+v*3)*sin(PI*v);return q};
+    /* génois enroulé sur l'étai : la largeur diminue, la hauteur reste */
+    const jib=(u,v)=>{const luff=mix(TACK,HOUND,.025+u*.955),cl=[lerp(2.6,CLEW[0],fill),CLEW[1],tk*(.3+1.6*ease)*fill],le=mix(cl,HOUND,u*.98);le[0]+=.16*sin(PI*u);const p=mix(luff,le,v*(.12+.88*sr));
+      p[2]+=tk*sin(PI*pow(v,.72))*(.66-.3*u)*sin(PI*min(1,u*.86+.09))*fill*sr+flap*v*v*sin(t*8-v*6+u*9)+(1-fill)*.05*sin(u*7+v*3)*sin(PI*v);p[1]-=.2*sin(PI*v)*pow(1-u,5);return p};
+    for(const[fn,col,strip]of[[main,WHITE,0],[jib,[230,238,247],1]])for(let i=0;i<SR;i++)for(let j=0;j<SC;j++){
+      const a=fn(i/SR,j/SC),b=fn(i/SR,(j+1)/SC),d=fn((i+1)/SR,(j+1)/SC),e=fn((i+1)/SR,j/SC),q=[P(a),P(b),P(d),P(e)],l=lit(a,b,e,[a[0],a[1],a[2]-tk*3]);
+      const fc=rgb(strip&&(j===SC-1||!i)?ORANGE:col,.6+.46*l);add(q,()=>{seal(q,fc);if(i&&i%3===0)line([q[0],q[1]],.8,'rgba(60,80,112,.35)')})}
+  }else{
+    /* à sec de toile : grand-voile dans son sac sur la bôme, génois roulé */
+    const sec=n=>{const v=n/9,x=MAST-.15-v*3.95,r=.34-.17*v+.02*sin(v*17);return[[x,BOOM-.02,r*.8],[x,BOOM+r*.75,r*.7],[x,BOOM+r*1.35,0],[x,BOOM+r*.75,-r*.7],[x,BOOM-.02,-r*.8]]};
+    for(let i=0;i<9;i++){const a=sec(i),b=sec(i+1);for(let j=0;j<4;j++)face(a[j],b[j],b[j+1],a[j+1],[40,92,144],[(a[0][0]+b[0][0])/2,BOOM,0],1.15)}
+    for(let i=0;i<14;i++){const a=mix(TACK,HOUND,.03+i/14*.9),b=mix(TACK,HOUND,.03+(i+1)/14*.9),w=.24-.13*i/14;rod(a,b,w,rgb(WHITE,.9));rod(mix(a,b,.15),mix(a,b,.55),w*.95,rgb([40,92,144],1.1))}
+  }
+  items.sort((a,b)=>b[0]-a[0]).forEach(i=>i[1]());
+  c.restore();
+}
+
+/* ---------- les navires des feux et marques : volumes simples, le même modèle vu de face, du travers, de l'arrière ou de dessus ----------
+   [longueur, largeur, franc-bord, couleur de coque, superstructures [x0,x1,y0,y1,demi-largeur,couleur], espars [x0,y0,z0,x1,y1,z1,épaisseur]] ; x et z en parts de demi-longueur et demi-largeur */
+const W_=[214,222,230],G_=[92,110,130],D_=[52,62,76],R_=[150,54,44],B_=[36,74,120],O_=[214,108,34],J_=[206,164,52];
+const SHIPS={
+ moteur:[20,6,2,B_,[[-.8,-.4,2,4.6,.75,W_],[-.74,-.5,4.6,6,.6,W_],[-.2,.55,2,2.5,.7,G_]],[]],
+ grand:[30,6.4,2.4,D_,[[-.88,-.66,2.4,7,.8,W_],[-.84,-.72,7,8.2,.5,O_],[-.56,-.3,2.4,4.6,.82,R_],[-.26,0,2.4,5.4,.82,B_],[.04,.3,2.4,4.6,.82,J_],[.34,.6,2.4,4,.82,G_]],[]],
+ remorqueur:[13,5.6,1.7,R_,[[-.1,.5,1.7,4,.7,W_],[.05,.35,4,5.4,.55,W_]],[]],
+ barge:[14,5.6,1.4,D_,[[-.75,-.1,1.4,2.8,.8,R_],[.02,.7,1.4,2.8,.8,B_]],[]],
+ chalutier:[18,6,2,B_,[[.1,.55,2,4.8,.72,W_],[.18,.45,4.8,6,.55,W_]],[[-.85,2,.8,-.75,6.4,.5,.28],[-.85,2,-.8,-.75,6.4,-.5,.28],[-.75,6.4,.5,-.75,6.4,-.5,.28],[-.75,6.4,0,-1.35,.2,0,.07],[-.62,2,0,-.62,3.2,0,1.3]]],
+ pecheur:[15,5.4,1.8,O_,[[-.55,-.05,1.8,4.4,.7,W_]],[[.15,1.8,.7,.7,6.5,2.3,.16],[.15,1.8,-.7,.7,6.5,-2.3,.16],[.7,6.5,2.3,.9,0,2.6,.05],[.45,1.8,0,.45,2.6,0,1.1]]],
+ nuc:[24,6.4,2.4,R_,[[-.86,-.55,2.4,6.4,.8,W_],[-.8,-.66,6.4,7.6,.4,D_]],[[-.2,2.4,0,-.2,3.4,0,.9],[.3,2.4,0,.3,3.4,0,.9]]],
+ travaux:[20,8,1.6,J_,[[-.8,-.45,1.6,4.4,.6,W_],[.05,.4,1.6,2.8,.4,D_]],[[.22,2.8,0,.85,9,0,.4],[.85,9,0,1.02,3,0,.07],[.22,2.8,0,.3,7,0,.2]]],
+ petrolier:[30,7.4,1.3,D_,[[-.88,-.64,1.3,6.2,.78,W_],[-.82,-.72,6.2,7.4,.35,R_]],[[-.55,1.9,0,.82,1.9,0,.5],[-.1,1.3,0,-.1,2.8,0,.3],[.35,1.3,0,.35,2.8,0,.3]]],
+ pilote:[11,4,1.3,O_,[[-.25,.4,1.3,3.3,.72,W_],[-.15,.25,3.3,4,.55,D_]],[]],
+ mouille:[22,6,2.2,B_,[[-.85,-.52,2.2,5.6,.78,W_],[-.76,-.62,5.6,6.6,.4,O_]],[[.92,2,0,1.3,0,0,.14]]],
+ echoue:[22,6,2.2,D_,[[-.85,-.52,2.2,5.6,.78,W_],[-.76,-.62,5.6,6.6,.4,R_]],[]]};
+/* repère d'un navire posé en (x, z=600/ppm), cap hdg */
+const place=(S,sh)=>{const Z=FOC/sh.ppm,X=((sh.x??S.vw/2)-S.vw/2)/sh.ppm,fx=sin(sh.h),fz=cos(sh.h);return{X,Z,world:p=>[X+fx*p[0]+fz*p[2],p[1],Z+fz*p[0]-fx*p[2]]}};
+function drawShip(c,S,sh){
+  const O=place(S,sh),k=S.w/S.vw,top=S.top,dim=S.night?(sh.dim??.2):1;
+  const cam=w=>top?[((sh.x??S.vw/2)+(w[0]-O.X)*sh.ppm)*k,((sh.y??S.vh/2)-(w[2]-O.Z)*sh.ppm)*k,sh.ppm*k,-w[1]]:[(S.vw/2+w[0]*FOC/w[2])*k,(S.hy+(S.camH-w[1])*FOC/w[2])*k,FOC/w[2]*k,w[2]];
+  if(sh.t==='voilier'){drawBoat(c,Object.assign({},S,{tk:-1,t:0,night:S.night,gry:0,sp:{sail:sh.sail??1,fill:1,dim}}),{P:p=>cam(O.world(p)),world:O.world,near:-O.X*cos(sh.h)+O.Z*sin(sh.h)>0?1:-1});return}
+  const M=SHIPS[sh.t],hl=M[0]/2,hb=M[1]/2,D=M[2],items=[];
+  const rgb=(col,l)=>'rgb('+min(255,col[0]*l*dim|0)+','+min(255,col[1]*l*dim|0)+','+min(255,col[2]*l*(S.night?dim*1.35:1)|0)+')';
+  const poly=(pts,col,bias)=>{const q=pts.map(p=>cam(O.world(p)));items.push([q.reduce((a,p)=>a+p[3],0)/q.length+(bias||0),()=>{c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=col;c.fill();c.lineWidth=.8;c.strokeStyle=S.night?'rgba(125,155,195,.34)':col;c.stroke()}])};
+  /* coque : contour du pont, muraille légèrement rentrante à la flottaison */
+  const O1=[[-1,.86],[-.6,1],[.45,1],[.75,.74],[1.08,0]],ring=O1.concat(O1.slice(0,-1).reverse().map(p=>[p[0],-p[1]])),deck=ring.map(p=>[p[0]*hl,D*(p[0]>.6?1.18:1),p[1]*hb]),foot=ring.map(p=>[p[0]*hl*.94,0,p[1]*hb*.88]);
+  ring.forEach((p,i)=>{const j=(i+1)%ring.length,n=[deck[j][2]-deck[i][2],deck[i][0]-deck[j][0]],l=hypot(n[0],n[1])||1,s=Math.sign(n[0]*(deck[i][0]+deck[j][0])+n[1]*(deck[i][2]+deck[j][2]))||1;
+    poly([foot[i],foot[j],deck[j],deck[i]],rgb(M[3],.75+.4*max(0,s*n[1]/l)))});
+  poly(deck,rgb([150,162,176],1),top?0:.3);
+  for(const b of M[4]){const[x0,x1,y0,y1,z,col]=b,P=(x,y,s)=>[x*hl,y,s*z*hb];
+    for(const s of[1,-1])poly([P(x0,y0,s),P(x1,y0,s),P(x1,y1,s),P(x0,y1,s)],rgb(col,s>0?1.02:.8));
+    for(const x of[x0,x1])poly([P(x,y0,1),P(x,y0,-1),P(x,y1,-1),P(x,y1,1)],rgb(col,.9));
+    poly([P(x0,y1,1),P(x1,y1,1),P(x1,y1,-1),P(x0,y1,-1)],rgb(col,1.14),top?-.1:0);
+    if(col===W_&&!top&&S.hy<y1*99)for(const s of[1,-1])poly([P(x0+.02,y1-(y1-y0)*.45,s*1.02),P(x1-.02,y1-(y1-y0)*.45,s*1.02),P(x1-.02,y1-(y1-y0)*.16,s*1.02),P(x0+.02,y1-(y1-y0)*.16,s*1.02)],S.night?'#0a1019':'#12304c',-.05)}
+  for(const e of M[5]){const a=cam(O.world([e[0]*hl,e[1],e[2]])),b=cam(O.world([e[3]*hl,e[4],e[5]]));items.push([(a[3]+b[3])/2,()=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineCap='round';c.lineWidth=max(.8,e[6]*a[2]);c.strokeStyle=S.night?'rgb(34,46,66)':'rgb(70,84,102)';c.stroke()}])}
+  c.save();c.lineJoin='round';items.sort((a,b)=>b[0]-a[0]).forEach(i=>i[1]());
+  /* échoué : la coque posée sur le rocher */
+  if(sh.t==='echoue'&&!top){const p=[[-.9,-.4],[-.45,1],[-.1,.45],[.3,1.25],[.75,.6],[1.15,-.4]].map(q=>cam(O.world([q[0]*hl,q[1],-0])));c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=S.night?'#161b24':'#6d6252';c.fill()}
+  c.restore();
+}
+/* la place à l'écran d'un point d'un navire (pour les feux et marques dessinés en SVG par-dessus) */
+const project=(q,sh,p)=>{const S={vw:q.r[2],vh:q.r[3]},w=place(S,sh).world(p),s=FOC/w[2];return[q.r[0]+S.vw/2+w[0]*s,q.r[1]+q.hy+(q.ch-w[1])*s]};
+
+/* ---------- composition d'une image ---------- */
+let layer=null;
+/* instant figé : celui où le bateau est le mieux posé et le moins caché par la vague d'avant */
+const STILL={};
+function still(sp){
+  const key=JSON.stringify(sp);if(key in STILL)return STILL[key];
+  const S=scene(sp,320,sp.vh||180,0);if(!S.boat||S.f<2)return STILL[key]=3;let best=3,sc=1e9;
+  for(let t=3;t<15;t+=.5){const s=scene(sp,320,S.vh,t),c=height(s,s.X,s.Z);let v=abs(c)*.6+abs(height(s,s.X+s.fx*4,s.Z+s.fz*4)-height(s,s.X-s.fx*4,s.Z-s.fz*4));
+    for(const d of[7,12,18,25])v+=max(0,height(s,s.X*(1-d/s.Z),s.Z-d)-c-.9)*.8;if(v<sc){sc=v;best=t}}
+  return STILL[key]=best
+}
+function render(cv,sp,theme,t){
+  init();
+  if(sp.p){const g=cv.getContext('2d'),k=cv.width/320;g.fillStyle=theme==='day'?'#e8f1f7':theme==='red'?'#120201':'#08111d';g.fillRect(0,0,cv.width,cv.height);
+    for(const q of sp.p){const c=document.createElement('canvas'),r=q.r;c.width=max(8,Math.round(r[2]*k));c.height=max(8,Math.round(r[3]*k));render(c,Object.assign({vw:r[2],vh:r[3]},q),theme,t);g.drawImage(c,r[0]*k,r[1]*k,r[2]*k,r[3]*k)}return}
+  const w=cv.width,h=cv.height,red=theme==='red',S=scene((red||theme==='night')&&!sp.jour?Object.assign({},sp,{n:1}):sp,w,h,t),g=cv.getContext('2d'),useGl=gl&&!lost;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  if(useGl)glSea(g,S,false);else{softSea(S);g.drawImage(c2,0,0,w,h)}
+  if(S.boat){
+    const O=pose(S),wl=waterline(S,O),a=wl[0],b=wl[wl.length-1];
+    layer=layer||document.createElement('canvas');layer.width=w;layer.height=h;const c=layer.getContext('2d');
+    drawBoat(c,S,O);
+    /* coupe au-dessus (d>0) ou au-dessous de la flottaison */
+    const clip=d=>{g.save();g.beginPath();g.moveTo(-9,d>0?-9:h+9);g.lineTo(w+9,d>0?-9:h+9);g.lineTo(w+9,b[1]);for(let i=wl.length-1;i>=0;i--)g.lineTo(wl[i][0],wl[i][1]);g.lineTo(-9,a[1]);g.closePath();g.clip()};
+    clip(1);g.drawImage(layer,0,0);g.restore();
+    /* un liseré d'eau claire à la flottaison */
+    if(S.f){g.strokeStyle=S.night?'rgba(150,180,215,.55)':'rgba(240,250,255,.85)';g.lineWidth=max(.7,w/420);g.setLineDash([w/45,w/110,w/90,w/160]);g.lineDashOffset=-t*20;g.beginPath();g.moveTo(a[0],a[1]);for(const p of wl)g.lineTo(p[0],p[1]);g.stroke();g.setLineDash([])}
+    if(S.f>2){if(useGl)glSea(g,S,true);else g.drawImage(c2f,0,0,w,h)}
+    /* reflet : net par calme plat, brisé en lanières dès que l'eau se ride */
+    if(S.f<3){const y0=O.cam([S.X,0,S.Z])[1],n=S.f?46:1,sl=(h-y0)/n;clip(-1);g.globalAlpha=[.5,.3,.16][S.f];
+      for(let i=0;i<n;i++){const off=S.f?sin(i*2.1+t*3)*(1+i*.09)*S.f*w/640:0;g.save();g.translate(off,2*y0);g.scale(1,-1);g.drawImage(layer,0,y0-(i+1)*sl,w,sl,0,y0-(i+1)*sl,w,sl+.5);g.restore()}g.restore();g.globalAlpha=1}
+  }
+  for(const sh of sp.sh||[])drawShip(g,S,sh);
+  /* embruns arrachés aux crêtes et voile, aux grandes forces */
+  if(S.f>=8){const n=(S.f-7)*(S.f-7)*14+60,k=w/320,wx=cos(S.wd);g.lineCap='round';
+    for(let i=0;i<n;i++){const d=hash(i,1),y=(S.hy-3+pow(hash(i,2),1.4)*(S.vh-S.hy))*k,x=fract(hash(i,3)+t*.2*wx*(.4+d))*w,cl=noise(x/k*.04,y/k*.09);if(cl<.45)continue;
+      g.strokeStyle='rgba('+(S.night?'150,175,210':'236,244,250')+','+(.1+.35*d*(cl-.45)*2)+')';g.lineWidth=(.5+d)*k*.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+wx*(4+16*d)*k*(S.f-6)/3,y+(1+2*d)*k);g.stroke()}
+    const v=g.createLinearGradient(0,(S.hy-40)*k,0,(S.hy+50)*k),a=(S.f-7)*.075,col=S.night?'70,86,112':'196,208,216';v.addColorStop(0,'rgba('+col+',0)');v.addColorStop(.45,'rgba('+col+','+a+')');v.addColorStop(1,'rgba('+col+',0)');g.fillStyle=v;g.fillRect(0,0,w,h)}
+  /* thème rouge : la même image en nuances de rouge sombre */
+  if(red){g.globalCompositeOperation='saturation';g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='multiply';g.fillStyle='#d2180c';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
+  /* une vignette « de jour » reste un jour, assombri, dans les thèmes de nuit */
+  if(sp.jour&&theme!=='day'){g.globalCompositeOperation='multiply';g.fillStyle=red?'#707070':'#465670';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
+  stats.renders++;
+}
+
+/* ---------- les fiches à l'écran : rendu à la demande, cache, et animation de la seule fiche ouverte ---------- */
+const cache=new Map(),seen=new Set(),queue=[];let io=null,busy=false,anim=0,prev=0;
+const theme=()=>document.documentElement.dataset.theme||'day',spec=el=>JSON.parse(el.dataset.scene);
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const size=(el,big)=>{const r=el.getBoundingClientRect(),d=min(big?1.6:2,devicePixelRatio||1),w=Math.round(min(big?760:420,r.width*d));return[w,Math.round(w*(spec(el).vh||180)/320)]};
+function paint(el){
+  if(!el.isConnected||!el.getBoundingClientRect().width)return;
+  const sp=spec(el),[w,h]=size(el,!!el.closest('.pbf')),th=theme(),key=th+'|'+w+'|'+el.dataset.scene;
+  let c=cache.get(key);
+  if(!c){const t0=performance.now();c=document.createElement('canvas');c.width=w;c.height=h;render(c,sp,th,still(sp));cache.set(key,c);if(cache.size>60)cache.delete(cache.keys().next().value);stats.last=performance.now()-t0}
+  const cv=el.firstElementChild;cv.width=w;cv.height=h;cv.getContext('2d').drawImage(c,0,0);el.dataset.ok=th;
+}
+function pump(){if(busy)return;busy=true;requestAnimationFrame(function step(){const t0=performance.now();while(queue.length&&performance.now()-t0<14)paint(queue.shift());if(queue.length)requestAnimationFrame(step);else{busy=false;wake()}})}
+const openOne=()=>[...seen].find(el=>el.isConnected&&el.closest('.pbf')&&el.getClientRects().length&&!el.dataset.fixe);
+function wake(){
+  /* sans WebGL, chaque image coûte au processeur : image fixe */
+  if(anim||stats.mode!=='webgl'||reduced()||document.hidden||!openOne())return;
+  prev=0;anim=requestAnimationFrame(function tick(now){
+    const el=openOne();if(!el||document.hidden||reduced()){anim=0;return}
+    if(!prev)prev=now;const dt=now-prev;
+    /* au plus une image toutes les 50 ms, moins souvent si l'appareil peine : jamais plus du tiers du temps */
+    if(dt>=max(50,stats.last*3)){prev=now;if(stats.last>70)el.dataset.q=max(.5,(+el.dataset.q||1)*.85);
+      const sp=spec(el),[w,h]=size(el,true),cv=el.firstElementChild,k=+el.dataset.q||1,cw=Math.round(w*k);
+      if(el.dataset.t===undefined)el.dataset.t=still(sp);const t=+el.dataset.t+min(dt,200)/1000;el.dataset.t=t;
+      const t0=performance.now();if(cv.width!==cw){cv.width=cw;cv.height=Math.round(h*k)}render(cv,sp,theme(),t);stats.last=performance.now()-t0}
+    anim=requestAnimationFrame(tick)})
+}
+function refresh(){cache.clear();for(const el of seen){if(!el.isConnected){seen.delete(el);continue}if(el.getClientRects().length)queue.push(el)}pump()}
+function watch(root){
+  if(!io)io=new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){seen.add(el);if(el.dataset.ok!==theme())queue.push(el)}else seen.delete(el)}pump()},{rootMargin:'120px'});
+  root.querySelectorAll('.pbsc:not([data-w])').forEach(el=>{el.dataset.w=1;io.observe(el)});
+}
+{const host=document.getElementById('v-help');
+  if(host){new MutationObserver(()=>watch(host)).observe(host,{childList:true,subtree:true});watch(host)}
+  new MutationObserver(()=>{if(seen.size)refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  document.addEventListener('visibilitychange',wake)}
+return{stats,render,still,project,SHIPS,watch,running:()=>!!anim,
+  /* pour les tests : la flottaison, la bôme, le mât et la gîte, calculés par la géométrie même du dessin */
+  probe(sp){const S=scene(sp,320,sp.vh||180,still(sp)),O=pose(S),wl=waterline(S,O),a=(S.f?.14+.02*S.f:.06)*S.tk;
+    return{waterline:wl.map(p=>[p[0],p[1]]),deck:O.P([MAST,deckY(MAST),0]).slice(0,2),hullLow:O.P([0,draft(.5),0]).slice(0,2),
+      tk:S.tk,boomZ:4.1*sin(a),heel:O.heel}}}
+})();
+/* une scène marine sous son SVG : sp = force, horizon, bateau (x, y, échelle), gîte, toile… ; body = les repères dessinés par-dessus */
+const pbScene=(sp,body='')=>{const vh=sp.vh||180,b=sp.s>0;
+  return`<span class="pbsc" style="aspect-ratio:320/${vh}"${sp.p?' data-fixe="1"':''} data-scene='${JSON.stringify(sp)}'${b?` data-tack="${sp.tk||-1}" data-heel="${sp.heel||0}" data-sail="${sp.sail??1}"`:''}><canvas></canvas><svg class="pbs rvi" viewBox="0 0 320 ${vh}" aria-hidden="true">${body}</svg></span>`};
+/* Poser la mer derrière un dessin (pour les autres fiches). o = { force 0..12, horizon, hauteur (du cadre, 180 par défaut ; largeur 320), nuit,
+   nuages 0..1, bateau : false ou { x, y (flottaison), echelle, gite (radians), amure -1|1, toile 0..1 } }. svg = le calque transparent, dans le même repère.
+   pbFond(o, svg) rend le texte HTML à retourner par f.svg() ; PBSC.mount(conteneur, o, svg) le pose dans un élément, où qu'il soit.
+   Le thème suit l'appli ; vignettes fixes en cache, seule une fiche ouverte (.pbf) s'anime. */
+const pbFond=(o={},svg='')=>{const b=o.bateau;return pbScene(Object.assign({f:o.force??3,hy:o.horizon??92,vh:o.hauteur??180,n:o.nuit?1:0},o.nuages==null?{}:{cl:o.nuages},
+  b?{x:b.x??160,y:b.y??150,s:b.echelle??1,heel:b.gite??.1,tk:b.amure??-1,sail:b.toile??1}:{}),svg)};
+PBSC.mount=(el,o,svg)=>{el.innerHTML=pbFond(o,svg);PBSC.watch(el);return el.firstElementChild};
 /* @@PENSE-BETE-2 : fiches illustrées du pense-bête (une fiche = un dessin, quelques mots, une source, un statut de relecture).
    Tout est dessiné ici et hors ligne. Textes [fr,nl,en,de,es]. */
 const PB_STAT=[['Pas encore relue','Nog niet nagelezen','Not yet reviewed','Noch nicht geprüft','Aún sin revisar'],
@@ -20942,7 +21386,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pbClose()});
 /* --- lot 1 : signaux de détresse (RIPAM / COLREG, annexe IV ; texte de l’OMI, rés. A.1004(25)) --- */
 const pbA4=p=>['RIPAM, annexe IV, '+p,'BVA (COLREG), bijlage IV, '+p,'COLREG, Annex IV, '+p,'KVR (COLREG), Anlage IV, '+p,'RIPA (COLREG), anexo IV, '+p];
-const pbD=(body,extra)=>pbSvg(pbSea()+pbBoat(96,148,1,extra||'')+body);
+const pbScB=(x,y,s,hy,o)=>Object.assign({f:3,x,y,s,hy,heel:.1},o);
+const pbD=(body,extra)=>pbScene(pbScB(96,148,1,92),(extra?`<g transform="translate(96 148)">${extra}</g>`:'')+body);
 const pbVhfBtn=(type,t)=>()=>`<button type="button" class="b" data-vhfopen="${type}">${esc(X(t))}</button>`;
 const pbMay=['Préparer mon message MAYDAY','Mijn MAYDAY-bericht voorbereiden','Prepare my MAYDAY message','Meine MAYDAY-Meldung vorbereiten','Preparar mi mensaje MAYDAY'];
 const pbRelay=['Préparer un MAYDAY RELAY','Een MAYDAY RELAY voorbereiden','Prepare a MAYDAY RELAY','Ein MAYDAY RELAY vorbereiten','Preparar un MAYDAY RELAY'];
@@ -20959,7 +21404,7 @@ PB.dis=[
   ['Il est interdit de les employer pour autre chose, ou d’employer un signal qu’on pourrait confondre avec eux.','Ze voor iets anders gebruiken is verboden, net als seinen die ermee verward kunnen worden.','Using them for anything else, or using signals that could be confused with them, is prohibited.','Sie für anderes zu verwenden oder verwechselbare Signale zu geben, ist verboten.','Está prohibido usarlas para otra cosa, o usar señales que puedan confundirse con ellas.']],
  src:pbA4('§ 1–3')},
 {id:'dis:voir',q:0,t:['Tu en vois ou en entends un','Je ziet of hoort er een','You see or hear one','Du siehst oder hörst eines','Ves u oyes una'],
- svg:()=>pbSvg(pbSea(92)+pbBoat(62,152,.8)+pbBurst(268,34,'r',14)+pbL(268,62,'r')+`<path class="pb-line" stroke-dasharray="7 6" d="M76 86L252 40"/>`+[['1',118,108],['2',168,108],['3',218,108],['4',268,108]].map(([n,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="17"/>${pbTx(x,y+5,n)}`).join('')),
+ svg:()=>pbScene(pbScB(62,152,.8,92),pbBurst(268,34,'r',14)+pbL(268,62,'r')+`<path class="pb-line" stroke-dasharray="7 6" d="M76 86L252 40"/>`+[['1',118,108],['2',168,108],['3',218,108],['4',268,108]].map(([n,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="17"/>${pbTx(x,y+5,n)}`).join('')),
  p:[['1. Note : heure, ta position, direction (relèvement), couleur et nombre.','1. Noteer: tijd, je positie, richting (peiling), kleur en aantal.','1. Note: time, your position, direction (bearing), colour and number.','1. Notiere: Uhrzeit, eigene Position, Richtung (Peilung), Farbe und Anzahl.','1. Anota: hora, tu posición, dirección (demora), color y número.'],
   ['2. Préviens les secours : VHF 16 ou 112.','2. Waarschuw de hulpdiensten: VHF 16 of 112.','2. Alert rescue services: VHF 16 or 112.','2. Alarmiere die Rettung: UKW 16 oder 112.','2. Avisa a salvamento: VHF 16 o 112.'],
   ['3. À la radio : n’émets rien qui gêne, veille le 16. Appel ASN sans accusé de réception après environ 5 minutes et tu peux aider : accuse réception en phonie sur le 16, et relaie.','3. Op de radio: stoor niet, luister uit op 16. DSC-oproep na circa 5 minuten niet bevestigd en je kunt helpen: bevestig mondeling op 16 en geef door.','3. On the radio: send nothing that interferes, keep watch on 16. DSC alert still unacknowledged after about 5 minutes and you can help: acknowledge by voice on 16, and relay.','3. Funk: nicht stören, Kanal 16 abhören. DSC-Alarm nach etwa 5 Minuten unbestätigt und du kannst helfen: mündlich auf 16 bestätigen und weiterleiten.','3. En la radio: no interfieras, escucha el 16. Si la llamada LSD sigue sin acuse tras unos 5 minutos y puedes ayudar: acusa recibo por voz en el 16 y retransmite.'],
@@ -20979,7 +21424,7 @@ PB.dis=[
  p:[['Signal de jour : il montre ta position et le sens du vent aux sauveteurs.','Dagsein: toont je positie en de windrichting aan de redders.','A daytime signal: it shows rescuers your position and the wind direction.','Tagsignal: zeigt den Rettern deine Position und die Windrichtung.','Señal de día: muestra a los rescatadores tu posición y la dirección del viento.']],
  src:pbA4('§ 1 j')},
 {id:'dis:bras',t:['Bras levés et abaissés','Armen op en neer','Arms raised and lowered','Arme heben und senken','Subir y bajar los brazos'],
- svg:()=>pbSvg(pbSea(92)+pbBoat(130,152,1)+`<g transform="translate(236 130) scale(1.7)">${pbPerson(0,0)}<g opacity=".35"><path class="pb-line" d="M-22 -46L0 -26L22 -46"/></g><path class="pb-line" d="M-22 -8L0 -26L22 -8"/></g>`+[196,276].map(x=>`<path class="pb-line" d="M${x} 62V108M${x-7} 70L${x} 61l7 9M${x-7} 100L${x} 109l7 -9"/>`).join('')),
+ svg:()=>pbScene(pbScB(130,152,1,92),`<g transform="translate(236 130) scale(1.7)">${pbPerson(0,0)}<g opacity=".35"><path class="pb-line" d="M-22 -46L0 -26L22 -46"/></g><path class="pb-line" d="M-22 -8L0 -26L22 -8"/></g>`+[196,276].map(x=>`<path class="pb-line" d="M${x} 62V108M${x-7} 70L${x} 61l7 9M${x-7} 100L${x} 109l7 -9"/>`).join('')),
  p:[['Bras tendus de chaque côté, lever et abaisser lentement, plusieurs fois.','Armen gestrekt opzij, langzaam en herhaaldelijk op en neer.','Arms outstretched to each side, slowly raised and lowered, again and again.','Arme seitlich ausgestreckt, langsam und wiederholt heben und senken.','Brazos extendidos a los lados, subir y bajar despacio y varias veces.'],
   ['Ce n’est pas un bonjour : ne salue pas un autre bateau comme ça.','Dit is geen groet: zwaai zo niet naar een andere boot.','It is not a greeting: never wave to another boat like this.','Das ist kein Gruß: so winkt man keinem anderen Boot.','No es un saludo: no saludes así a otro barco.']],
  src:pbA4('§ 1 k')},
@@ -21024,15 +21469,15 @@ PB.dis=[
  p:[['Signaux approuvés transmis par des systèmes radio, dont les répondeurs radar (SART) des engins de survie : une ligne de points sur l’écran radar.','Goedgekeurde seinen via radiosystemen, waaronder radartransponders (SART) van reddingsmiddelen: een rij stippen op het radarscherm.','Approved signals sent by radio systems, including survival craft radar transponders (SART): a line of dots on the radar screen.','Zugelassene Signale über Funksysteme, auch Radartransponder (SART) der Rettungsmittel: eine Punktreihe auf dem Radarschirm.','Señales aprobadas por sistemas de radio, incluidos los respondedores radar (SART) de las balsas: una fila de puntos en la pantalla.']],
  src:pbA4('§ 1 o')},
 {id:'dis:flammes',c:'o',t:['Flammes sur le bateau','Vlammen op het schip','Flames on the vessel','Flammen an Bord','Llamas en el barco'],
- svg:()=>pbSvg(pbSea(92)+pbBoat(140,150,1.05)+`<rect class="pb-ink" x="200" y="114" width="28" height="24" rx="3"/><path ${pbF('o')} d="M214 114q-26 -12 -8 -36q0 14 8 14q-6 -26 14 -44q-2 24 12 34q12 22 -10 32Z"/><path ${pbF('y')} d="M216 112q-12 -8 -2 -22q4 12 10 8q10 8 0 14Z"/>`+pbL(252,84,'o')),
+ svg:()=>pbScene(pbScB(140,150,1.05,92),`<rect class="pb-ink" x="200" y="114" width="28" height="24" rx="3"/><path ${pbF('o')} d="M214 114q-26 -12 -8 -36q0 14 8 14q-6 -26 14 -44q-2 24 12 34q12 22 -10 32Z"/><path ${pbF('y')} d="M216 112q-12 -8 -2 -22q4 12 10 8q10 8 0 14Z"/>`+pbL(252,84,'o')),
  p:[['Flammes visibles à bord, comme un baril de goudron ou d’huile qui brûle (signal ancien, à connaître pour le reconnaître).','Vlammen aan boord, zoals een brandend vat teer of olie (oud sein, ken het om het te herkennen).','Flames on the vessel, as from a burning tar or oil barrel (an old signal: know it to recognise it).','Flammen an Bord, etwa aus einem brennenden Teer- oder Ölfass (altes Zeichen, zum Erkennen).','Llamas a bordo, como de un barril de alquitrán o aceite ardiendo (señal antigua, para reconocerla).']],
  src:pbA4('§ 1 h')},
 {id:'dis:toile',c:'ok',t:['Toile orange, carré et cercle noirs','Oranje doek, zwart vierkant en cirkel','Orange canvas, black square and circle','Oranges Tuch, schwarzes Quadrat und Kreis','Lona naranja, cuadrado y círculo negros'],
- svg:()=>pbSvg(pbSea(84)+pbBoat(236,160,1)+`<rect x="24" y="96" width="120" height="68" ${pbF('o')} class="pb-edge"/><rect x="42" y="112" width="34" height="34" ${pbF('k')}/><circle cx="112" cy="129" r="18" ${pbF('k')}/><path class="pb-ink" d="M150 34l44 -6l22 -18h9l-10 18l30 0l9 -11h7l-4 15l4 15h-7l-9 -11h-30l10 18h-9l-22 -18l-44 -6Z"/>`+pbL(132,110,'o')),
+ svg:()=>pbScene(pbScB(236,160,1,84),`<rect x="24" y="96" width="120" height="68" ${pbF('o')} class="pb-edge"/><rect x="42" y="112" width="34" height="34" ${pbF('k')}/><circle cx="112" cy="129" r="18" ${pbF('k')}/><path class="pb-ink" d="M150 34l44 -6l22 -18h9l-10 18l30 0l9 -11h7l-4 15l4 15h-7l-9 -11h-30l10 18h-9l-22 -18l-44 -6Z"/>`+pbL(132,110,'o')),
  p:[['Pour être repéré d’un aéronef : une toile orange avec un carré et un cercle noirs, ou un autre symbole approprié.','Om vanuit de lucht gezien te worden: oranje doek met zwart vierkant en cirkel, of een ander passend symbool.','To be identified from the air: orange canvas with a black square and circle, or another appropriate symbol.','Zur Erkennung aus der Luft: oranges Tuch mit schwarzem Quadrat und Kreis oder ein anderes passendes Symbol.','Para ser identificado desde el aire: lona naranja con un cuadrado y un círculo negros, u otro símbolo adecuado.']],
  src:pbA4('§ 3')},
 {id:'dis:colorant',t:['Colorant dans l’eau','Kleurstof in het water','Dye marker','Wasserfärbemittel','Colorante en el agua'],
- svg:()=>pbSvg(pbSea(48)+`<path fill="#9be04a" class="pb-dye" d="M20 132q30 -36 92 -26q52 -22 112 0q76 2 72 28q-40 30 -108 18q-60 18 -108 0q-52 6 -60 -20Z"/>`+pbBoat(170,122,.8)),
+ svg:()=>pbScene(pbScB(170,108,.8,48),`<path transform="translate(0 18)" fill="#9be04a" fill-opacity=".62" class="pb-dye" d="M20 132q30 -36 92 -26q52 -22 112 0q76 2 72 28q-40 30 -108 18q-60 18 -108 0q-52 6 -60 -20Z"/>`),
  p:[['Un produit qui colore la mer autour de toi, pour être repéré du ciel. L’annexe ne fixe pas la couleur.','Een middel dat de zee om je heen kleurt, om vanuit de lucht gezien te worden. De bijlage schrijft geen kleur voor.','A dye that colours the sea around you, to be spotted from the air. The annex does not set a colour.','Ein Mittel, das das Wasser um dich färbt, zur Ortung aus der Luft. Die Anlage schreibt keine Farbe vor.','Un producto que tiñe el mar a tu alrededor para ser visto desde el aire. El anexo no fija el color.']],
  src:pbA4('§ 3')}
 ];
@@ -21053,32 +21498,8 @@ const PBR={
   if(end<r.per)f+=`${pc(end,r.per)}{opacity:.06}100%{opacity:.06}`;
   css+=`@keyframes pbk-${k}{${f}}.pbfl-${k}{animation:pbk-${k} ${r.per}s step-end infinite}`}
  const s=document.createElement('style');s.id='pbRhythms';s.textContent=css;document.head.appendChild(s)})();
-/* la bouée paramétrée. shape : can, cone, pillar ; h : bandes de haut en bas ; v : bandes verticales ; top : voyant */
-function pbBuoy(x,y,o,s=1){
- const sh=o.shape||'pillar',H=sh==='pillar'?66:52,W=sh==='pillar'?22:36;
- const wAt=t=>sh==='cone'?4+(W-4)*t:W,yAt=t=>-H+H*t;
- const slice=(t0,t1,c)=>`<path ${pbF(c)} d="M${-wAt(t0)/2} ${yAt(t0)}H${wAt(t0)/2}L${wAt(t1)/2} ${yAt(t1)}H${-wAt(t1)/2}Z"/>`;
- let b='';
- if(o.v)b=o.v.map((c,i)=>`<rect x="${-W/2+i*W/o.v.length}" y="${-H}" width="${W/o.v.length}" height="${H}" ${pbF(c)}/>`).join('');
- else{let t=0;const tot=o.h.reduce((a,c)=>a+c[1],0);o.h.forEach(([c,n])=>{b+=slice(t,t+n/tot,c);t+=n/tot})}
- const shade=`<path fill="#fff" opacity=".25" d="M${-wAt(0)/2} ${-H}l${wAt(0)*.28} 0L${-wAt(1)*.2} 0H${-wAt(1)/2}Z"/><path fill="none" class="pb-edge" d="M${-wAt(0)/2} ${-H}H${wAt(0)/2}L${wAt(1)/2} 0H${-wAt(1)/2}Z"/>`;
- const t=o.top||[],cn=(cy,up)=>`<path ${pbF('k')} d="M-10 ${cy+(up?7:-7)}H10L0 ${cy+(up?-7:7)}Z"/>`,T=-H-6;
- const top={can:()=>`<rect x="-8" y="${T-15}" width="16" height="15" ${pbF(t[1])}/>`,
-  cone:()=>`<path ${pbF(t[1])} d="M-10 ${T}H10L0 ${T-18}Z"/>`,
-  ball:()=>`<circle cx="0" cy="${T-10}" r="9" ${pbF(t[1])}/>`,
-  balls:()=>`<circle cx="0" cy="${T-7}" r="7" ${pbF('k')}/><circle cx="0" cy="${T-23}" r="7" ${pbF('k')}/>`,
-  n:()=>cn(T-7,1)+cn(T-23,1),s:()=>cn(T-7,0)+cn(T-23,0),e:()=>cn(T-7,0)+cn(T-23,1),w:()=>cn(T-7,1)+cn(T-23,0),
-  x:()=>`<path d="M-9 ${T-18}L9 ${T}M9 ${T-18}L-9 ${T}" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`,
-  cross:()=>`<path d="M0 ${T-22}V${T}M-10 ${T-11}H10" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`}[t[0]];
- return`<g transform="translate(${x} ${y}) scale(${s})">${top?`<path class="pb-mast" d="M0 ${-H}V${-H-8}"/>`+top():''}${b}${shade}<ellipse cx="0" cy="1" rx="${W*.75}" ry="5" class="pb-ink"/></g>`}
 const pbLamp=(x,y,c,r)=>`<g class="pbfl-${r}" data-r="${r}"><circle cx="${x}" cy="${y}" r="20" fill="${PBC[c][0]}" opacity=".28" class="pc-h"/><circle cx="${x}" cy="${y}" r="9" ${pbF(c)}/>${pbL(x,y+5,c)}</g>`;
 function pbStrip(r,c,x,y,w,h=9){const R=PBR[r];return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#7d93a8" stroke-width=".7"/>`+R.on.map(([a,b])=>`<rect x="${x+a/R.per*w}" y="${y}" width="${Math.max(2,(b-a)/R.per*w)}" height="${h}" ${pbF(c)}/>`).join('')}
-/* jour à gauche, nuit à droite avec le feu au bon rythme */
-function pbMark(o){
- const day=pbSea(112,0,160)+pbBuoy(80,146,o)+pbTx(8,16,X(PBT.day),'pbtx','start')+(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(128,100+i*20,c)).join('');
- const L=o.wreck?pbLamp(226,62,'b','WB')+pbLamp(254,62,'y','WY'):pbLamp(240,62,o.lc,o.r);
- const strip=o.wreck?pbStrip('WB','b',176,160,110,8)+PBR.WY.on.map(([a,b])=>`<rect x="${176+a/3*110}" y="160" width="${(b-a)/3*110}" height="8" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,176,160,110);
- return pbSvg(day+pbSea(112,160,160,180,1)+`<g opacity=".28">${pbBuoy(240,146,o)}</g>`+pbTx(168,16,X(PBT.night),'pbtw','start')+L+strip+pbTx(312,169,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end'))}
 const pbRh=(t,r)=>()=>`<p class="pbrh"><b>${esc(t[0])}</b> : ${esc(X(t[1]))}</p>${r&&PBR[r].ill?`<p class="mut pbill">${esc(X(PBT.ill))}</p>`:''}`;
 const pbB=i=>['AISM R1001 éd. 2.0, '+i[0],'IALA R1001 Ed. 2.0, '+i[2],'IALA R1001 Ed. 2.0, '+i[1],'IALA R1001 Ed. 2.0, '+i[3],'IALA R1001 ed. 2.0, '+i[4]];
 const pbSLat=pbB(['§ 2.1 marques latérales','§ 2.1 lateral marks','§ 2.1 laterale markering','§ 2.1 Lateralzeichen','§ 2.1 marcas laterales']),
@@ -21087,19 +21508,12 @@ const pbSLat=pbB(['§ 2.1 marques latérales','§ 2.1 lateral marks','§ 2.1 lat
 const pbRegB=['Région B (Amériques, Japon, Corée, Philippines) : couleurs inversées, mêmes formes.','Regio B (Amerika, Japan, Korea, Filipijnen): kleuren omgekeerd, zelfde vormen.','Region B (Americas, Japan, Korea, Philippines): colours reversed, same shapes.','Region B (Amerika, Japan, Korea, Philippinen): Farben vertauscht, gleiche Formen.','Región B (América, Japón, Corea, Filipinas): colores invertidos, mismas formas.'];
 const pbBox=()=>`<p class="pbbox">${esc(X(pbRegB))}</p>`;
 /* les noms et descriptions existants (BUOYS) restent la référence : leurs titres français servent de clés de favoris */
-const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark(o),c:o.col},more);
+const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark3(o),c:o.col},more);
 const pbLR={bab:{shape:'can',h:[['r',1]],top:['can','r'],lc:'r',r:'FL1',col:'r'},trib:{shape:'cone',h:[['g',1]],top:['cone','g'],lc:'g',r:'FL1',col:'g'},
  pt:{shape:'can',h:[['r',1],['g',1],['r',1]],top:['can','r'],lc:'r',r:'FL21',col:'rg'},pb:{shape:'cone',h:[['g',1.4],['r',1],['g',1]],top:['cone','g'],lc:'g',r:'FL21',col:'gr'}};
 const pbCd={n:{h:[['k',1],['y',1]],top:['n'],lc:'w',r:'Q',col:'kyw'},e:{h:[['k',1],['y',1],['k',1]],top:['e'],lc:'w',r:'Q3',col:'kyw'},s:{h:[['y',1],['k',1]],top:['s'],lc:'w',r:'Q6',col:'ykw'},w:{h:[['y',1],['k',1],['y',1]],top:['w'],lc:'w',r:'Q9',col:'ykw'}};
-/* vue en plan d’un chenal, en venant du large (du bas vers le haut) */
-function pbChannel(){
- const side=(x0,l,r,lab)=>`<path class="pb-line" stroke-dasharray="5 6" d="M${x0+l[0]} 20V150M${x0+l[1]} 20V150"/>`+[35,85,135].map(y=>pbBuoy(x0+l[0],y,{shape:r?'cone':'can',h:[[r?'g':'r',1]]},.34)+pbBuoy(x0+l[1],y,{shape:r?'can':'cone',h:[[r?'r':'g',1]]},.34)).join('');
- return pbSvg(`<rect width="320" height="180" fill="url(#pbg-dsky)"/>`+side(0,[55,165],false)+`${pbPlan(110,108,0,'sail')}<path class="pb-line" d="M110 172V140M101 150l9 -11l9 11"/>`+[[55,'r'],[165,'g']].map(([x,c])=>pbL(x+22,90,c)).join('')+`<path class="pb-edge" d="M206 4V176"/>`+side(206,[24,90],true)+pbTx(263,174,'B','pbtx')+pbTx(14,174,'A','pbtx')+pbL(246,90,'g')+pbL(280,90,'r'))}
-function pbCompass(){
- const at=[['n',160,62,'12'],['e',268,118,'3'],['s',160,176,'6'],['w',52,118,'9']];
- return pbSvg(`<rect width="320" height="200" fill="url(#pbg-dsky)"/><circle cx="160" cy="100" r="24" class="pb-panel"/><path class="pb-line" d="M149 89l22 22M171 89l-22 22"/>`+at.map(([k,x,y])=>pbBuoy(x,y,pbCd[k],.46)).join('')+[['12',126,26],['3',302,96],['6',126,152],['9',18,96]].map(([t,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="13"/>`+pbTx(x,y+5,t)).join('')+pbL(186,40,'y')+pbL(186,60,'k'),'320 200')}
 PB.buoy=[
-{id:'sec:buoy',q:0,t:['Sens du balisage (région A)','Betonningsrichting (regio A)','Direction of buoyage (region A)','Betonnungsrichtung (Region A)','Sentido del balizamiento (región A)'],svg:pbChannel,c:'rg',
+{id:'sec:buoy',q:0,t:['Sens du balisage (région A)','Betonningsrichting (regio A)','Direction of buoyage (region A)','Betonnungsrichtung (Region A)','Sentido del balizamiento (región A)'],svg:pbChannel3,c:'rg',
  p:[['En venant du large vers le port : rouge à bâbord (à gauche), vert à tribord (à droite).','Van zee naar de haven: rood aan bakboord (links), groen aan stuurboord (rechts).','Coming from seaward into harbour: red to port (left), green to starboard (right).','Von See in den Hafen: Rot an Backbord (links), Grün an Steuerbord (rechts).','Entrando desde la mar: rojo a babor (izquierda), verde a estribor (derecha).'],
   ['Le sens conventionnel est celui de l’arrivée du large, ou celui fixé par l’autorité (en principe dans le sens des aiguilles d’une montre autour des terres). Il est indiqué sur les cartes et documents nautiques.','De conventionele richting is die van zee komend, of door de overheid vastgesteld (in principe met de klok mee rond landmassa’s). Ze staat op kaarten en in nautische documenten.','The conventional direction is that of approach from seaward, or set by the authority (in principle clockwise round land masses). It is shown on charts and nautical publications.','Die Richtung ist die von See kommend oder behördlich festgelegt (grundsätzlich im Uhrzeigersinn um Landmassen). Sie steht in Karten und nautischen Unterlagen.','El sentido convencional es el de llegada desde la mar, o el fijado por la autoridad (en principio, en sentido horario alrededor de las tierras). Figura en cartas y publicaciones.'],
   BUOY_NOTE],html:pbBox,src:pbSLat},
@@ -21107,7 +21521,7 @@ pbBu(0,pbLR.bab,{html:()=>pbRh(['R',['feu rouge, tout rythme sauf Fl(2+1). Exemp
 pbBu(1,pbLR.trib,{html:()=>pbRh(['G',['feu vert, tout rythme sauf Fl(2+1). Exemple animé : un éclat.','groen licht, elk ritme behalve Fl(2+1). Voorbeeld: één flits.','green light, any rhythm except Fl(2+1). Example shown: single flash.','grünes Licht, jede Kennung außer Fl(2+1). Beispiel: ein Blitz.','luz verde, cualquier ritmo salvo Fl(2+1). Ejemplo: un destello.']],'FL1')()+pbBox(),src:pbSLat}),
 pbBu(2,pbLR.pt,{html:()=>pbRh(['Fl(2+1) R',['deux éclats rouges puis un.','twee rode flitsen, dan één.','two red flashes, then one.','zwei rote Blitze, dann einer.','dos destellos rojos y luego uno.']],'FL21')()+pbBox(),src:pbSLat}),
 pbBu(3,pbLR.pb,{html:()=>pbRh(['Fl(2+1) G',['deux éclats verts puis un.','twee groene flitsen, dan één.','two green flashes, then one.','zwei grüne Blitze, dann einer.','dos destellos verdes y luego uno.']],'FL21')()+pbBox(),src:pbSLat}),
-{id:'buoy:card',q:0,t:['Les quatre cardinales','De vier kardinalen','The four cardinals','Die vier Kardinalzeichen','Las cuatro cardinales'],svg:pbCompass,c:'yk',
+{id:'buoy:card',q:0,t:['Les quatre cardinales','De vier kardinalen','The four cardinals','Die vier Kardinalzeichen','Las cuatro cardinales'],svg:pbCompass3,c:'yk',
  p:[['Passe du côté qui porte son nom : au nord de la cardinale Nord, etc.','Vaar aan de kant die de naam zegt: ten noorden van de noordtonne enz.','Pass on the side it is named for: north of the North mark, and so on.','Passiere auf der namengebenden Seite: nördlich der Nordtonne usw.','Pasa por el lado de su nombre: al norte de la cardinal Norte, etc.'],
   ['Mémo horloge : E = 3 h (3 scintillements), S = 6 h (6 + un long), O = 9 h (9), N = 12 h (sans arrêt).','Klok-ezelsbrug: O = 3 uur (3 flikkeringen), Z = 6 uur (6 + lang), W = 9 uur (9), N = 12 uur (doorlopend).','Clock memory aid: E = 3 o’clock (3 flashes), S = 6 (6 + one long), W = 9 (9), N = 12 (non-stop).','Uhr-Merkhilfe: O = 3 Uhr (3 Funkel), S = 6 Uhr (6 + Blink), W = 9 Uhr (9), N = 12 Uhr (ununterbrochen).','Truco del reloj: E = las 3 (3 centelleos), S = las 6 (6 + uno largo), O = las 9 (9), N = las 12 (sin parar).'],
   ['Les pointes des cônes montrent où est le noir.','De punten van de kegels wijzen naar het zwart.','The cone points show where the black is.','Die Kegelspitzen zeigen, wo das Schwarz ist.','Las puntas de los conos indican dónde está el negro.']],src:pbSCar},
@@ -21138,25 +21552,100 @@ function pbSectors(L,cx,cy){
   +o.filter(l=>l[0]!=='a').map(([k,c])=>{const a={m:45,s:80,p:-80,st:180}[k],[x,y]=pbPt(cx,cy,a,PBSEC[k][2]-11);return pbL(+x,+y+5,c)}).join('')}
 /* ce que l’on voit : vue 0 = de face, 90 = par le travers tribord, 180 = de l’arrière */
 function pbSeen(L,v){return L.filter(([k])=>k==='a'||(k==='m'&&v<=90)||((k==='s')&&v<=90)||(k==='p'&&v===0)||(k==='st'&&v===180))}
-function pbView(L,v,x,y,lab){
- const hull=v===90?`<path d="M${x+8} ${y+78}H${x+86}L${x+94} ${y+70}H${x+10}Z" class="pb-sil"/>`:`<path d="M${x+38} ${y+69}H${x+66}L${x+60} ${y+80}H${x+44}Z" class="pb-sil"/>`;
- const lamps=pbSeen(L,v).map(([k,c,h,pos])=>{let px=x+52;if(v===0){if(k==='p')px+=17;if(k==='s')px-=17}else if(v===90)px+=pos*32;const py=y+68-h*12+(h===1?2:0);
-   return`<circle cx="${px}" cy="${py}" r="9" fill="${PBC[c][0]}" opacity=".25" class="pc-h"/><circle cx="${px}" cy="${py}" r="5" ${pbF(c)}/><text class="pbL pbLs" x="${px+11}" y="${py+4}" text-anchor="middle">${X(PBC[c][2])}</text>`}).join('');
- return`<rect x="${x}" y="${y}" width="104" height="96" fill="url(#pbg-nsky)" stroke="#31506e"/><path fill="url(#pbg-nsea)" d="M${x} ${y+76}h104v20h-104Z"/>${hull}${lamps}${pbTx(x+52,y+92,lab,'pbtws')}`}
 const pbShape=(t,x,y)=>({ball:`<circle cx="${x}" cy="${y}" r="9" class="pb-ink"/>`,up:`<path class="pb-ink" d="M${x-10} ${y+9}H${x+10}L${x} ${y-9}Z"/>`,dn:`<path class="pb-ink" d="M${x-10} ${y-9}H${x+10}L${x} ${y+9}Z"/>`,dia:`<path class="pb-ink" d="M${x} ${y-11}L${x+10} ${y}L${x} ${y+11}L${x-10} ${y}Z"/>`,cyl:`<rect x="${x-9}" y="${y-13}" width="18" height="26" class="pb-ink"/>`})[t];
 const PBV=[['De face','Van voren','From ahead','Von vorn','De frente'],['Côté tribord','Stuurboordzij','Starboard side','Steuerbordseite','Costado de estribor'],['De l’arrière','Van achteren','From astern','Von achtern','Desde popa']];
 const PBSHT=['Marques de jour','Dagmerken','Day shapes','Signalkörper','Marcas de día'],PBNONE=['aucune obligatoire','geen verplicht','none required','keine vorgeschrieben','ninguna obligatoria'],PBTOP=['Secteurs, vu de dessus','Sectoren, van boven','Arcs, seen from above','Sektoren, von oben','Sectores, desde arriba'];
-function pbLights(L,sh){
+/* @@SCENE-MARINE-FEUX : les feux et marques des navires sur la mer. Les feux (couleur, secteur, hauteur, place) et les marques viennent de la table de la fiche, inchangée. */
+const PBTYPE={'sec':'moteur','voile':'voilier','voile-moteur':'voilier','moteur':'moteur','moteur-50':'grand','remorquage':'remorqueur','chalutier':'chalutier','peche':'pecheur','nuc':'nuc','ram':'travaux','tirant':'petrolier','pilote':'pilote','mouillage':'mouille','echoue':'echoue','petit':'voilier'};
+function pbType(L){
+ const h=L.map(l=>l.join()).join('|'),a=c=>L.filter(l=>l[0]==='a'&&l[1]===c).length,has=(k,c)=>L.some(l=>l[0]===k&&(!c||l[1]===c));
+ if(!has('p')&&!has('s'))return a('r')?'echoue':L[0][2]<2?'petit':'mouillage';
+ if(has('st','y'))return'remorquage';if(a('g'))return'chalutier';
+ if(!has('m'))return a('r')&&a('w')?(L.some(l=>l[0]==='a'&&l[1]==='w'&&l[2]>3)?'pilote':'peche'):a('r')?'nuc':a('w')?'pilote':'voile';
+ if(a('r')===3)return'tirant';if(a('r')&&a('w'))return'ram';
+ return L.filter(l=>l[0]==='m').length>1?'moteur-50':'moteur'}
+function pbLightsSea(L,sh,type){
+ const key=type||pbType(L),t=PBTYPE[key],sail=t==='voilier',M=PBSC.SHIPS[t],hl=sail?5.1:M[0]/2,hb=sail?1.7:M[1]/2,tow=key==='remorquage';
  const n=(sh||[]).length,gap=n>2?26:sh&&sh[0]==='dn'&&sh[1]==='up'?18:30;
- const day=`<rect x="164" y="6" width="150" height="124" fill="url(#pbg-dsky)"/>${pbTx(239,22,X(PBSHT))}`+(n?`<path class="pb-mast" d="M239 30V124"/>`+sh.map((s,i)=>pbShape(s,239,44+i*gap)).join(''):pbTx(239,80,X(PBNONE)));
- return pbSvg(`<rect x="6" y="6" width="152" height="124" fill="url(#pbg-dsea)"/>${pbSectors(L,82,72)}${pbTx(82,20,X(PBTOP),'pbtws')}${day}`+[0,90,180].map((v,i)=>pbView(L,v,4+i*104,136,X(PBV[i]))).join(''),'320 236')}
+ /* navires posés : le remorqueur a son remorqué derrière lui */
+ const ships=(h,ppm,x,extra)=>{const a=Object.assign({t,h:+h.toFixed(3),ppm,x,dim:.27},extra,key==='petit'?{ppm:ppm*.72}:{},sail&&key!=='voile'&&key!=='petit'?{sail:.99}:{});
+  if(!tow)return[a];const d=(hl+13)*ppm,b=Object.assign({},a,{t:'barge',x:x-Math.sin(h)*d});return[Object.assign(a,{x:x+Math.sin(h)*7*ppm}),Object.assign(b,{x:b.x+Math.sin(h)*7*ppm})]};
+ /* vue de dessus */
+ const top={r:[6,6,152,124],top:1,f:1,hy:40,sh:ships(Math.PI*0,sail?3.4:48/(2*hl),76,{y:66,h:0})};
+ if(tow)top.sh=[{t:'remorqueur',h:0,ppm:2,x:76,y:66},{t:'barge',h:0,ppm:2,x:76,y:106}];
+ /* de jour : le navire sous ses marques */
+ const day={r:[164,6,150,124],jour:1,f:2,hy:84,ch:0,x:75,sh:null,cl:.25};const dp=sail?3.9:tow?3:108/(2*hl);day.ch=+((112-day.hy)/dp).toFixed(2);day.sh=ships(Math.PI/2+.0,dp,75,{dim:1});
+ /* de nuit : de face, du côté tribord, de l'arrière */
+ const views=[0,90,180].map(v=>{const h=[Math.PI,Math.PI/2,0][v/90],ppm=sail?3.7:tow?1.9:Math.min(3.8,82/(2*hl*1.05)),q={r:[4+v/90*104,136,104,96],f:2,n:1,nm:1,hy:50,cl:.1,ch:+(22/ppm).toFixed(2)};q.sh=ships(h,ppm,52);return{q,v,h,ppm,main:q.sh[0]}});
+ let lamps='',poles='';
+ /* la remorque, du remorqueur à l'avant du remorqué */
+ const cable=(q,a,b)=>{const p=PBSC.project(q,a,[-6.5,1.5,0]),r=PBSC.project(q,b,[7.3,1.3,0]);return`<path class="pb-cable" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0]+r[0])/2).toFixed(1)} ${(Math.max(p[1],r[1])+3).toFixed(1)} ${r[0].toFixed(1)} ${r[1].toFixed(1)}"/>`};
+ if(tow)poles+=cable(day,day.sh[0],day.sh[1])+cable(views[1].q,views[1].q.sh[0],views[1].q.sh[1])+'<path class="pb-cable" d="M76 75V95"/>';
+ for(const{q,v,h,ppm,main}of views){const seen=[],wy=q.r[1]+72,sc=main.ppm;
+  for(const[k,c,lv,pos]of pbSeen(L,v)){const up=(lv===1?10:lv*12-2)/ppm,z=k==='p'?-hb:k==='s'?hb:0;
+   const[px0,py0]=PBSC.project(q,main,[(pos||0)*hl*(sc/ppm),up*(ppm/sc),z*(sc/ppm)]);let px=px0,py=py0;
+   while(seen.some(s=>Math.hypot(s[0]-px,s[1]-py)<9))px+=10;seen.push([px,py]);
+   const x=px.toFixed(1),y=py.toFixed(1),ry=Math.min(q.r[1]+92,2*wy-py);
+   if(lv>1)poles+=`<path class="pb-pole" d="M${x} ${y}V${wy-6}"/>`;
+   lamps+=`<path class="pb-rf" stroke="${PBC[c][0]}" d="M${px-3} ${wy+3}h6M${px-5} ${(wy+3+ry)/2}h9M${px-2} ${ry}h5"/><g data-l="${k},${c},${lv},${v}"><circle cx="${x}" cy="${y}" r="8" fill="${PBC[c][0]}" opacity=".3" class="pc-h"/><circle cx="${x}" cy="${y}" r="3.6" ${pbF(c)}/><text class="pbL pbLs" x="${px+10}" y="${py+4}" text-anchor="middle">${X(PBC[c][2])}</text></g>`}}
+ const sectors=pbSectors(L,82,72).replace(/<g class="pb-plan"[\s\S]*?<\/g>/,'').replace(/fill-opacity="\.55"/g,'fill-opacity=".42"');
+ const shapes=n?`<path class="pb-mast" d="M239 30V108"/>`+sh.map((s,i)=>pbShape(s,239,44+i*gap)).join(''):pbTx(239,48,X(PBNONE));
+ return pbScene({vh:236,p:[top,day,...views.map(v=>v.q)]},sectors+pbTx(82,20,X(PBTOP),'pbtws')+pbTx(239,22,X(PBSHT))+shapes+poles+lamps+views.map(({v},i)=>`<rect x="${4+i*104}" y="136" width="104" height="96" fill="none" stroke="#31506e"/>${pbTx(56+i*104,228,X(PBV[i]),'pbtws')}`).join(''))}
+/* les quatre secteurs, chacun autour du navire vu de dessus */
+function pbFourArcs(){
+ const C=[['m','w'],['p','r'],['s','g'],['st','w']].map(([k,c],i)=>({k,c,x:i%2?240:80,y:i<2?64:178,i}));
+ return pbScene({vh:236,p:[{r:[0,0,320,236],top:1,f:1,hy:40,sh:C.map(q=>({t:'moteur',h:0,ppm:1.7,x:q.x,y:q.y}))}]},
+  C.map(({k,c,x,y,i})=>pbSectors([[k,c]],x,y).replace(/<g class="pb-plan"[\s\S]*?<\/g>/,'').replace(/fill-opacity="\.55"/,'fill-opacity=".45"')+pbTx(x+(i%2?58:-58),y-42,{m:'225°',p:'112,5°',s:'112,5°',st:'135°'}[k],'pbtws')).join(''))}
+/* @@SCENE-MARINE-BOUEES : les marques en volume sur la mer. Formes, bandes, voyants, couleurs et rythmes viennent de la fiche, inchangés. */
+document.getElementById('pbDefs').insertAdjacentHTML('beforeend','<linearGradient id="pbg-cyl"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".3" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>');
+function pbBuoy3(x,y,o,s=1){
+ const sh=o.shape||'pillar',H=sh==='pillar'?64:52,W=sh==='pillar'?22:36,n=v=>+v.toFixed(1);
+ const wAt=t=>sh==='cone'?6+(W-6)*t:W,yAt=t=>-H+H*t,E=w=>w*.2;
+ const ring=(t0,t1)=>{const a=wAt(t0)/2,b=wAt(t1)/2,u=yAt(t0),v=yAt(t1);return`M${n(-a)} ${n(u)}Q0 ${n(u+E(a*2))} ${n(a)} ${n(u)}L${n(b)} ${n(v)}Q0 ${n(v+E(b*2))} ${n(-b)} ${n(v)}Z`};
+ let b='';
+ if(o.v){const N=o.v.length;b=o.v.map((c,i)=>{const p=-W/2*Math.cos(Math.PI*i/N),q=-W/2*Math.cos(Math.PI*(i+1)/N),d=x=>E(W)*.5*(1-(2*x/W)**2);return`<path ${pbF(c)} d="M${n(p)} ${n(-H+d(p))}L${n(q)} ${n(-H+d(q))}V${n(d(q))}L${n(p)} ${n(d(p))}Z"/>`}).join('')}
+ else{let t=0;const tot=o.h.reduce((a,c)=>a+c[1],0);o.h.forEach(([c,k])=>{b+=`<path ${pbF(c)} d="${ring(t,t+k/tot)}"/>`;t+=k/tot})}
+ /* le flotteur, de la couleur du bas */
+ const low=o.v?o.v[0]:o.h[o.h.length-1][0],fl=sh==='pillar'?`<path ${pbF(low)} d="M-19 -9Q0 -2 19 -9V2Q0 10 -19 2Z"/><path fill="url(#pbg-cyl)" d="M-19 -9Q0 -2 19 -9V2Q0 10 -19 2Z"/><ellipse ${pbF(low)} cx="0" cy="-9" rx="19" ry="4"/><ellipse fill="#fff" opacity=".22" cx="0" cy="-9" rx="19" ry="4"/>`:'';
+ const a=wAt(0)/2,cap=`<ellipse ${pbF(o.v?o.v[0]:o.h[0][0])} cx="0" cy="${-H}" rx="${a}" ry="${n(a*.2)}"/><ellipse fill="#fff" opacity=".28" cx="0" cy="${-H}" rx="${a}" ry="${n(a*.2)}"/>`;
+ const t=o.top||[],cn=(cy,up)=>{const d=`M-11 ${cy+(up?7:-7)}Q0 ${cy+(up?11:-3)} 11 ${cy+(up?7:-7)}L0 ${cy+(up?-8:8)}Z`;return`<path ${pbF('k')} d="${d}"/><path fill="url(#pbg-cyl)" d="${d}"/>`},ball=(cy,r,c)=>`<circle cx="0" cy="${cy}" r="${r}" ${pbF(c)}/><circle cx="0" cy="${cy}" r="${r}" fill="url(#pbg-cyl)"/>`,T=-H-7;
+ const top={can:()=>{const d=`M-8 ${T-15}Q0 ${T-12} 8 ${T-15}V${T}Q0 ${T+3} -8 ${T}Z`;return`<path ${pbF(t[1])} d="${d}"/><path fill="url(#pbg-cyl)" d="${d}"/>`},
+  cone:()=>{const d=`M-10 ${T}Q0 ${T+4} 10 ${T}L0 ${T-19}Z`;return`<path ${pbF(t[1])} d="${d}"/><path fill="url(#pbg-cyl)" d="${d}"/>`},
+  ball:()=>ball(T-10,9,t[1]),balls:()=>ball(T-7,7,'k')+ball(T-23,7,'k'),
+  n:()=>cn(T-7,1)+cn(T-23,1),s:()=>cn(T-7,0)+cn(T-23,0),e:()=>cn(T-7,0)+cn(T-23,1),w:()=>cn(T-7,1)+cn(T-23,0),
+  x:()=>`<path d="M-9 ${T-18}L9 ${T}M9 ${T-18}L-9 ${T}" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`,
+  cross:()=>`<path d="M0 ${T-22}V${T}M-10 ${T-11}H10" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`}[t[0]];
+ const body=(top?`<path class="pb-mast" d="M0 ${-H}V${T-2}"/>`:'')+b+`<path fill="url(#pbg-cyl)" d="${ring(0,1)}"/>`+cap+fl+(top?top():'');
+ return`<g transform="translate(${x} ${y}) scale(${s})"><g class="pb-bob">${body}</g><path class="pb-lap" d="M-26 4q9 5 26 4q17 1 26 -4M-32 10h14M16 11h18"/></g>`}
+/* reflet du feu : clignote avec lui (même animation) */
+const pbGlint=(x,c,r,y=151)=>`<g class="pbfl-${r}"><path class="pb-rf pb-rf2" stroke="${PBC[c][0]}" d="M${x-4} ${y}h8M${x-9} ${y+5}h13M${x-2} ${y+10}h11M${x-7} ${y+16}h9M${x} ${y+22}h5"/></g>`;
+function pbMark3(o){
+ const sc={f:2,hy:92,ch:9};
+ const letters=(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(128,100+i*20,c)).join('');
+ const day=`<g opacity=".2" transform="translate(0 296) scale(1 -1)">${pbBuoy3(80,148,o)}</g>`+pbBuoy3(80,146,o)+pbTx(8,16,X(PBT.day),'pbtx','start')+letters;
+ const L=o.wreck?pbLamp(226,62,'b','WB')+pbLamp(254,62,'y','WY'):pbLamp(240,62,o.lc,o.r);
+ const R=o.wreck?pbGlint(231,'b','WB')+pbGlint(249,'y','WY'):pbGlint(240,o.lc,o.r);
+ const strip=o.wreck?pbStrip('WB','b',176,162,110,8)+PBR.WY.on.map(([a,b])=>`<rect x="${176+a/3*110}" y="162" width="${(b-a)/3*110}" height="8" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,176,162,110);
+ return pbScene({p:[Object.assign({r:[0,0,160,180],jour:1,cl:.2},sc),Object.assign({r:[160,0,160,180],n:1,nm:1,cl:.1},sc)]},
+  day+`<g opacity=".42">${pbBuoy3(240,146,o)}</g>`+R+pbTx(168,16,X(PBT.night),'pbtw','start')+L+strip+pbTx(312,170,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end')+'<path stroke="#7d93a8" d="M160 0V180"/>')}
+/* le sens du balisage : deux chenaux vus de dessus, A et B, avec le bateau qui entre */
+function pbChannel3(){
+ const side=(x0,l,rev)=>`<path class="pb-trk" d="M${x0+l[0]} 16V150M${x0+l[1]} 16V150"/>`+[44,94,144].map(y=>pbBuoy3(x0+l[0],y,{shape:rev?'cone':'can',h:[[rev?'g':'r',1]],top:[rev?'cone':'can',rev?'g':'r']},.34)+pbBuoy3(x0+l[1],y,{shape:rev?'can':'cone',h:[[rev?'r':'g',1]],top:[rev?'can':'cone',rev?'r':'g']},.34)).join('');
+ return pbScene({p:[{r:[0,0,320,180],top:1,f:1,hy:40,jour:1,sh:[{t:'voilier',h:0,ppm:3.6,x:110,y:104}]}]},
+  side(0,[55,165])+`<path class="pb-trk" d="M110 174V144M101 153l9 -11l9 11"/>`+[[55,'r'],[165,'g']].map(([x,c])=>pbL(x+22,90,c)).join('')+`<path class="pb-trk" d="M206 4V176"/>`+side(206,[24,90],true)+pbTx(263,174,'B','pbtw')+pbTx(14,174,'A','pbtw')+pbL(246,90,'g')+pbL(280,90,'r'))}
+/* les quatre cardinales autour du danger */
+function pbCompass3(){
+ const at=[['n',160,62,'12'],['e',268,120,'3'],['s',160,184,'6'],['w',52,120,'9']];
+ return pbScene({vh:200,p:[{r:[0,0,320,200],top:1,f:1,hy:40,jour:1}]},
+  `<ellipse cx="160" cy="112" rx="34" ry="17" fill="#cfeaf2" opacity=".35"/><path fill="#6f6355" d="M134 116l12 -14 9 5 8 -13 14 17 10 -2 -4 12q-24 9 -49 -5Z"/><path fill="#9a8c78" d="M146 102l9 5 8 -13 -2 20Z"/><path class="pb-trk" d="M150 101l20 20M170 101l-20 20"/>`
+  +at.map(([k,x,y])=>pbBuoy3(x,y,pbCd[k],.46)).join('')+[['12',126,26],['3',302,96],['6',126,160],['9',18,96]].map(([t,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="13"/>`+pbTx(x,y+5,t)).join('')+pbL(186,40,'y')+pbL(186,60,'k'))}
 const LT=i=>LIGHTS[i][0];
-const pbLi=(id,t,L,sh,p,rg,more)=>Object.assign({id:'light:'+id,t,p,svg:()=>pbLights(L,sh),src:pbRg(rg),c:[...new Set(L.map(l=>l[1]))].join('')},more);
+const pbLi=(id,t,L,sh,p,rg,more)=>Object.assign({id:'light:'+id,t,p,svg:()=>pbLightsSea(L,sh,id==='voile-moteur'?id:''),L,sh,src:pbRg(rg),c:[...new Set(L.map(l=>l[1]))].join('')},more);
 const pbOld=(i,L,sh,rg,extra,more)=>pbLi(LIGHTS[i][0][0],LIGHTS[i][0],L,sh,[LIGHTS[i][1],...(extra||[])],rg,more);
 const pbMotor=[PBMAST,...PBWAY],RR=(h,pos=0)=>['a','r',h,pos],AW=(h,pos=0)=>['a','w',h,pos];
 PB.light=[
 {id:'sec:light',q:0,t:['Les quatre secteurs','De vier sectoren','The four arcs','Die vier Sektoren','Los cuatro sectores'],c:'wrg',
- svg:()=>pbSvg(`<rect width="320" height="236" fill="url(#pbg-dsea)"/>`+[['m','w'],['p','r'],['s','g'],['st','w']].map(([k,c],i)=>{const x=i%2?240:80,y=i<2?64:178;return pbSectors([[k,c]],x,y)+pbTx(x+(i%2?58:-58),y-42,{m:'225°',p:'112,5°',s:'112,5°',st:'135°'}[k],'pbtws')}).join(''),'320 236'),
+ svg:pbFourArcs,
  p:[['Tête de mât (blanc) : 225°, de l’avant jusqu’à 22,5° sur l’arrière du travers, des deux bords.','Toplicht (wit): 225°, van recht vooruit tot 22,5° achterlijker dan dwars, aan beide zijden.','Masthead light (white): 225°, from right ahead to 22.5° abaft the beam on each side.','Topplicht (weiß): 225°, von voraus bis 22,5° achterlicher als querab, beidseits.','Luz de tope (blanca): 225°, desde la proa hasta 22,5° a popa del través, a ambas bandas.'],
   ['Côtés : vert à tribord, rouge à bâbord, 112,5° chacun. Poupe (blanc) : 135°.','Boordlichten: groen stuurboord, rood bakboord, elk 112,5°. Heklicht (wit): 135°.','Sidelights: green to starboard, red to port, 112.5° each. Sternlight (white): 135°.','Seitenlichter: grün Steuerbord, rot Backbord, je 112,5°. Hecklicht (weiß): 135°.','Costados: verde a estribor, roja a babor, 112,5° cada una. Alcance (blanca): 135°.'],
   ['Portée minimale pour un bateau de moins de 12 m : tête de mât 2 milles, côtés 1 mille, poupe et feux tout horizon 2 milles. De 12 à moins de 20 m : 3, 2 et 2.','Minimale zichtbaarheid onder 12 m: toplicht 2 mijl, boordlichten 1 mijl, hek- en rondschijnende lichten 2 mijl. Van 12 tot 20 m: 3, 2 en 2.','Minimum range under 12 m: masthead 2 miles, sidelights 1 mile, stern and all-round 2 miles. From 12 to under 20 m: 3, 2 and 2.','Mindesttragweite unter 12 m: Topplicht 2 sm, Seitenlichter 1 sm, Heck- und Rundumlicht 2 sm. Von 12 bis unter 20 m: 3, 2 und 2.','Alcance mínimo con menos de 12 m: tope 2 millas, costados 1 milla, alcance y todo horizonte 2. De 12 a menos de 20 m: 3, 2 y 2.']],src:pbRg('21, 22')},
@@ -21224,14 +21713,8 @@ const PBSAIL=[1,1,1,1,1,.78,.68,.55,.36,.3,0,0,0];
 /* gîte (radians), croissante et jamais proche du chavirage */
 const PBHEEL=[0,.04,.08,.12,.17,.22,.27,.31,.34,.37,.39,.41,.43];
 function pbBeauf(f){
- const yb=146,front=f>2?pbFrontSea(f,yb):'';
- return pbSvg(`${pbSea(72,0,320,180,0,f,{rows:f<2?[.04,.12,.25,.42,.62,.86]:[.04,.11,.22,.37,.56,.78]})}${pbBoat(168,yb,.9,{heel:PBHEEL[f],sail:PBSAIL[f],fill:f===0?0:f===1?.45:1,pitch:f<3?0:Math.min(.07,f*.007),still:f<2,mirror:f<2})}${front}`
-  +(f?pbArrow('M306 52H266',2+Math.min(3,f*.3)):'')+`<rect class="pb-panel" x="8" y="8" width="54" height="50" rx="10"/><text class="pbbf" x="35" y="46" text-anchor="middle">${f}</text><rect class="pb-panel" x="222" y="8" width="90" height="26" rx="8"/>${pbTx(267,26,pbKt(f)+' '+X(['nd','kn','kn','kn','kn']))}`)}
-/* une vague de premier plan qui passe devant le bas de la coque */
-function pbFrontSea(f,yb){const a=PBAMP[f]*.8,l=PBLEN[f],y=yb+7+a;let d=`M${-l*.55} ${y}`,c='';
- for(let x=-l*.55;x<320;x+=l){const cx=x+l*.36,cy=y-a;d+=`C${x+l*.18} ${y} ${cx-l*.08} ${cy} ${cx} ${cy}C${cx+l*.2} ${cy+a*.1} ${x+l*.72} ${y} ${x+l} ${y}`;
-  c+=f<4?`M${n1(cx-l*.1)} ${n1(cy+a*.12)}Q${n1(cx)} ${n1(cy-a*.06)} ${n1(cx+l*.2)} ${n1(cy+a*.2)}`:`M${n1(cx-l*.12)} ${n1(cy+a*.3)}Q${n1(cx-l*.08)} ${n1(cy-2)} ${n1(cx)} ${n1(cy-.6)}Q${n1(cx+l*.14)} ${n1(cy)} ${n1(cx+l*(.08+f*.018))} ${n1(cy+a*.35+2)}Q${n1(cx+l*.04)} ${n1(cy+a*.2+1)} ${n1(cx-l*.12)} ${n1(cy+a*.3)}Z`}
- return`<path class="pb-row" fill="url(#pbg-dsea)" d="${d}V180H-90Z"/><path class="${f<4?'pb-crest':'pb-white'}" d="${c}"/>`}
+ return pbScene({f,x:160,y:152,s:1,hy:74,heel:PBHEEL[f],sail:PBSAIL[f],fill:f===0?0:f===1?.45:1},
+  (f?pbArrow('M306 52H266',2+Math.min(3,f*.3)):'')+`<rect class="pb-panel" x="8" y="8" width="54" height="50" rx="10"/><text class="pbbf" x="35" y="46" text-anchor="middle">${f}</text><rect class="pb-panel" x="222" y="8" width="90" height="26" rx="8"/>${pbTx(267,26,pbKt(f)+' '+X(['nd','kn','kn','kn','kn']))}`)}
 const pbMF=['Météo-France, Guide marine','Météo-France, Guide marine (scheepsweergids)','Météo-France marine weather guide','Météo-France, Seewetterleitfaden','Météo-France, guía marina'];
 const pbS=(...a)=>[0,1,2,3,4].map(i=>a.map(s=>Array.isArray(s)?s[i]:s).join(' ; '));
 const PBBS=pbS(pbMF,['US National Weather Service, échelle de Beaufort','US National Weather Service, Beaufort','US National Weather Service, Beaufort scale','US National Weather Service, Beaufort-Skala','US National Weather Service, escala Beaufort'],['Met Office (hauteurs de vagues)','Met Office (golfhoogten)','Met Office (wave heights)','Met Office (Wellenhöhen)','Met Office (altura de olas)']);
@@ -21856,7 +22339,7 @@ const pbW=(id,t,svg,p,src,more)=>Object.assign({id:'wind:'+id,t,svg,p,src},more)
 const PBNOAA=['NOAA JetStream, brises de mer et de terre','NOAA JetStream, zee- en landwind','NOAA JetStream, sea and land breeze','NOAA JetStream, See- und Landwind','NOAA JetStream, brisas'];
 const PBFIG=['Météo Consult (Figaro Nautisme), pièges de la météo côtière','Météo Consult (Figaro Nautisme), kustweer','Météo Consult (Figaro Nautisme), coastal weather traps','Météo Consult (Figaro Nautisme), Küstenwetter','Météo Consult (Figaro Nautisme), meteorología costera'];
 PB.wind=[
-pbW('beaufort',['L’échelle de Beaufort','De schaal van Beaufort','The Beaufort scale','Die Beaufort-Skala','La escala Beaufort'],()=>pbSvg(`<rect width="320" height="180" fill="url(#pbg-dsky)"/>`+PBBN.map((n,f)=>`<rect x="${8+f*23.6}" y="${150-f*10}" width="20" height="${8+f*10}" rx="3" class="pb-bar${f>7?' pb-bar2':''}"/>`+pbTx(18+f*23.6,173,f)).join('')),
+pbW('beaufort',['L’échelle de Beaufort','De schaal van Beaufort','The Beaufort scale','Die Beaufort-Skala','La escala Beaufort'],()=>pbScene({f:5,hy:64},PBBN.map((n,f)=>`<rect x="${8+f*23.6}" y="${150-f*10}" width="20" height="${8+f*10}" rx="3" class="pb-bar${f>7?' pb-bar2':''}"/><circle class="pb-panel" cx="${18+f*23.6}" cy="168" r="9.5"/>`+pbTx(18+f*23.6,173,f)).join('')),
  [['Le dessin de la voilure est indicatif : chaque bateau réduit à son heure.','De getekende zeilvoering is indicatief: elke boot reeft op zijn eigen moment.','The sail plan drawn is only indicative: every boat reefs in its own time.','Die gezeichnete Segelfläche ist nur beispielhaft: jedes Boot refft zu seiner Zeit.','La vela dibujada es solo orientativa: cada barco reduce a su momento.'],['Force, vent moyen en nœuds. Les rafales vont bien au-delà.','Kracht, gemiddelde wind in knopen. Vlagen gaan er ruim overheen.','Force, mean wind in knots. Gusts go well beyond.','Stärke, mittlerer Wind in Knoten. Böen gehen weit darüber.','Fuerza, viento medio en nudos. Las rachas van mucho más allá.']],PBBS,{html:pbBftTable,q:0}),
 ...PBBN.map((n,f)=>pbW('b'+f,n.map((x,i)=>f+' · '+x),()=>pbBeauf(f),[PBSEA[f],[`${pbKt(f)} nœuds · ${PBKMH[f]} km/h · ${PBMS[f]} m/s`,`${pbKt(f)} knopen · ${PBKMH[f]} km/u · ${PBMS[f]} m/s`,`${pbKt(f)} knots · ${PBKMH[f]} km/h · ${PBMS[f].replace(/,/g,'.')} m/s`,`${pbKt(f)} Knoten · ${PBKMH[f]} km/h · ${PBMS[f]} m/s`,`${pbKt(f)} nudos · ${PBKMH[f]} km/h · ${PBMS[f]} m/s`],...(PBHS[f]?[[`Hauteur des vagues en pleine mer, à titre indicatif : environ ${PBHS[f]} m.`,`Golfhoogte op open zee, indicatief: ongeveer ${PBHS[f]} m.`,`Indicative open-sea wave height: about ${PBHS[f].replace(',','.')} m.`,`Richtwert der Wellenhöhe auf offener See: etwa ${PBHS[f]} m.`,`Altura orientativa de ola en mar abierto: unos ${PBHS[f]} m.`]]:[])],PBBS,{q:0})),
 pbW('apparent',['Vent réel, vent apparent','Ware wind, schijnbare wind','True wind, apparent wind','Wahrer und scheinbarer Wind','Viento real y aparente'],pbgApparent,
@@ -21873,7 +22356,7 @@ pbW('devent',['Dévent sous une côte haute','Luwte onder een hoge kust','Wind s
  [['Sous une falaise ou un relief : tourbillons et zones presque sans vent, puis une rafale violente en quelques secondes.','Onder een klif of heuvel: wervelingen en bijna windstille plekken, dan binnen seconden een zware vlaag.','Under a cliff or high ground: eddies and near-calm patches, then a violent gust within seconds.','Unter Steilküste oder Höhen: Wirbel und Flauten, dann in Sekunden eine heftige Bö.','Bajo un acantilado o relieve: remolinos y zonas casi en calma, y en segundos una racha violenta.']],PBFIG),
 pbW('buys-ballot',['Loi de Buys-Ballot','Wet van Buys Ballot','Buys Ballot’s law','Barisches Windgesetz','Ley de Buys-Ballot'],pbgBuys,
  [['Hémisphère nord : dos au vent, la basse pression est à ta gauche, la haute pression à ta droite.','Noordelijk halfrond: met de rug naar de wind ligt de lage druk links, de hoge druk rechts.','Northern hemisphere: with your back to the wind, low pressure is on your left, high on your right.','Nordhalbkugel: mit dem Rücken zum Wind liegt das Tief links, das Hoch rechts.','Hemisferio norte: de espaldas al viento, las bajas presiones quedan a tu izquierda y las altas a tu derecha.'],['Règle approchée : près du sol et sous les basses latitudes, l’angle n’est pas exact.','Vuistregel: aan de grond en op lage breedten klopt de hoek niet precies.','A rule of thumb: near the surface and at low latitudes the angle is not exact.','Faustregel: in Bodennähe und in niedrigen Breiten stimmt der Winkel nicht genau.','Regla aproximada: cerca de la superficie y en latitudes bajas el ángulo no es exacto.']],['Loi de Buys-Ballot, Wikipedia « Buys Ballot’s law »','Wet van Buys Ballot, Wikipedia „Buys Ballot’s law”','Buys Ballot’s law, Wikipedia','Barisches Windgesetz, Wikipedia „Buys Ballot’s law“','Ley de Buys-Ballot, Wikipedia «Buys Ballot’s law»']),
-pbW('contre-courant',['Vent contre courant','Wind tegen stroom','Wind against current','Wind gegen Strom','Viento contra corriente'],()=>pbSvg(pbSea(66,0,320,180,0,6,{len:52,rows:[.05,.14,.27,.45,.68]})+pbBoat(160,128,.62,{heel:.2,sail:PBSAIL[5],pitch:.1})+pbFrontSea(4,128)+pbArrow('M300 34H210',7)+pbArrow('M40 164H130',7)+pbTag(252,62,['Vent','Wind','Wind','Wind','Viento'])+pbTag(84,142,['Courant','Stroom','Current','Strom','Corriente'])),
+pbW('contre-courant',['Vent contre courant','Wind tegen stroom','Wind against current','Wind gegen Strom','Viento contra corriente'],()=>pbScene(pbScB(160,134,.66,66,{f:6,lk:.55,heel:.2,sail:PBSAIL[5]}),pbArrow('M300 34H210',7)+pbArrow('M40 164H130',7)+pbTag(252,62,['Vent','Wind','Wind','Wind','Viento'])+pbTag(84,142,['Courant','Stroom','Current','Strom','Corriente'])),
  [['Vent et courant opposés : la mer se creuse, devient courte et cassante, surtout dans un détroit ou un passage.','Wind tegen stroom: de zee wordt steil, kort en brekend, vooral in een zeegat of zeestraat.','Wind against current: the sea turns steep, short and breaking, especially in a strait or channel.','Wind gegen Strom: die See wird steil, kurz und brechend, besonders in Engen.','Viento contra corriente: la mar se vuelve corta, empinada y rompiente, sobre todo en estrechos.']],PBFIG)
 ];
 /* --- lot 5 : la météo --- */
