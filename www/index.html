@@ -502,6 +502,13 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs .pbg-wvh.w1{opacity:.45}.pbs .pbg-wvh.w2{opacity:.3}.pbs .pbg-wvh.w3{opacity:.18}
 [data-theme=red] .pbs .pbg-wv{stroke:var(--g-h0)}
 .pbs .pbg-churn{fill:var(--g-foam);opacity:.6;stroke:var(--g-foam);stroke-width:2;stroke-opacity:.35}
+.pbson-r{display:flex;flex-wrap:wrap;gap:8px}.pbson-r .pbson,.pbopt .pbson,.pbopt .b{width:auto;margin:4px 0;padding:0 14px}.pbson-n{font-size:13px;margin:2px 0 8px}
+.pbopt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.pbopt .b{min-height:44px}.pbq-s{font-weight:600}
+.pbstrip{display:flex;gap:6px;flex-basis:100%;align-items:center;min-height:30px}.pbstrip[hidden]{display:none}
+.pbstrip i{white-space:nowrap;min-width:36px;font-style:normal;font-size:12px;text-align:center;border-radius:8px;padding:5px 0;border:2px solid var(--acc);flex:0 0 36px}.pbstrip i.l{flex-basis:96px}.pbstrip i.c{flex-basis:80px}.pbstrip i.on{background:var(--acc);color:var(--bg)}
+.pbs .pbg-band{fill:#dcebf5}:root[data-theme=night] .pbs .pbg-band{fill:#14273f}:root[data-theme=night] .pbs [data-son] rect.pbg-hl{fill:#cfe0f5}
+:root[data-theme=red] .pbs .pbg-band{fill:#230a06}
+.pbs .pbg-lisere{display:none;fill:none;stroke-width:1.2;stroke-linejoin:round}:root[data-theme=night] .pbs .pbg-lisere{display:inline;stroke:#cfe0f5}:root[data-theme=red] .pbs .pbg-lisere{display:inline;stroke:#ff8a78}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -21475,7 +21482,7 @@ function pbHtml(rub){
   const L=PB[rub];
   const tile=(f,i)=>`<button type="button" class="pbt${i?'':' sel'}" data-pbo="${esc(f.id)}">${f.svg()}<span>${esc(X(f.t))}</span></button>`;
   const fiche=(f,i)=>`<article class="card hcard pbf${i?'':' on'}" data-id="${esc(f.id)}"><button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button><b>${esc(X(f.t))}</b><div class="pbdraw">${f.svg()}</div>${f.c?`<p class="pbred">${esc(X(PBT.cols))} : ${f.c.split('').map(c=>X(PBC[c][2])+' = '+X(PBC[c][1])).join(', ')}</p>`:''}${(f.p||[]).map(p=>`<p>${esc2(X(p))}</p>`).join('')}${f.html?f.html():''}<p class="pbsrc">${esc(X(PBT.src))} : ${esc(X(f.src))}<span class="pbrv" data-rv="${f.rv||0}">${esc(X(PB_STAT[f.rv||0]))}</span></p></article>`;
-  return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button></div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
+  return`<div class="pb" data-pb="${rub}"><div class="pbl"><p class="mut pbn">${esc(X(PBT.note))}</p><div class="pbg">${L.map(tile).join('')}</div><button type="button" class="b sec pbqb" data-pbq="${rub}">${esc(X(PBT.quiz))}</button>${rub==='snd'?`<button type="button" class="b sec pbqb" data-pbear>${esc(X(PBSONT.ear))}</button>`:''}</div><div class="pbd">${L.map(fiche).join('')}<article class="card hcard pbf pbquiz"></article></div></div>`}
 /* depuis la recherche ou les favoris (inline), la fiche reste dans la page : « ← Résultats » reste accessible */
 function pbShow(el,inline){
   const pb=el.closest('.pb');pb.querySelectorAll('.pbf').forEach(a=>a.classList.toggle('on',a===el));
@@ -22407,31 +22414,81 @@ const pbgVisMenu=pbgHv(g=>{let b=hvCard(g,10,12,280,38,19)+hvT(30,37,'‹',18,{w
   +hvCard(g,0,76,22,30,8)+hvT(11,97,'›',16,{w:400})+hvN(34,88,2)+hvCard(g,110,72,180,22,6)+hvT(120,87,'▾ ———',11,{a:'start',w:400})+hvCard(g,110,98,180,22,6)+hvT(120,113,'▸ ———',11,{a:'start',w:400})+hvN(100,83,3);
  b+=`<path d="M120 146h160" style="stroke:var(--g-h3);stroke-width:5;stroke-linecap:round;opacity:.45;fill:none"/>`+[120,173,227,280].map((x,i)=>`<circle cx="${x+1}" cy="148" r="${i==2?8:5}" class="pbg-cast"/><circle cx="${x}" cy="146" r="${i==2?8:5}" style="fill:${i==2?'var(--acc)':'var(--g-cd1)'};stroke:var(--mut)"/>`).join('');
  return b+hvN(100,146,4)});
-/* ---- lecteur des signaux sonores : rien ne joue sans appui ; son fabriqué sur place (aucun fichier) ----
-   Durées de la fiche : bref ≈ 1 s, prolongé 4 à 6 s (5 s ici), cloche ≈ 5 s ; 1 s de silence entre deux sons. */
-const PBSON={a:null,out:null,t:[],btn:null,
+/* ---- signaux sonores à l'oreille : rien ne joue sans appui ; tout est synthétisé sur place (Web Audio, aucun fichier) ----
+   Durées de la fiche : bref ≈ 1 s, prolongé 4 à 6 s (5 s ici), cloche ≈ 5 s ; 1 s de silence entre deux sons.
+   Le timbre suit le navire dessiné : grand navire (grave), petit navire à moteur (plus aigu), voilier (corne à gaz), cloche au mouillage. */
+const PBSV={m6:'grand',f3:'grand',fog:'gaz',f2:'gaz',f4:'cloche'};
+/* par timbre : fréquences (Hz), passe-bas, passe-haut, volume, attaque et extinction (s) */
+const PBSTIM={grand:{hz:[98,123.5,196.5],lp:620,g:.15,at:.22,ex:.4},
+ moyen:{hz:[220,277.2],lp:1500,g:.11,at:.08,ex:.18},
+ gaz:{hz:[440,554,559],lp:3200,hp:350,g:.07,at:.025,ex:.07}};
+const PBSON={a:null,out:null,sortie:null,t:[],btn:null,log:[],
  suite(sym){return sym.includes('🔔')?[['c',5]]:[...sym.replace(/\(.*\)/,'')].filter(c=>c==='●'||c==='▬').map(c=>[c==='●'?'b':'l',c==='●'?1:5])},
- /* corne grave : deux dents de scie voisines adoucies par un passe-bas */
- corne(t,d){const a=this.a,f=a.createBiquadFilter(),v=a.createGain();f.type='lowpass';f.frequency.value=650;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.16,t+.08);v.gain.setValueAtTime(.16,t+d-.12);v.gain.linearRampToValueAtTime(0,t+d);f.connect(v);v.connect(this.out);
-  for(const hz of[138,174]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=hz;o.connect(f);o.start(t);o.stop(t+d+.05)}},
- /* cloche frappée vite : partiels qui s'éteignent */
- cloche(t,d){const a=this.a;for(let k=0;k<d;k+=.25)for(const[hz,g]of[[784,.09],[1175,.05],[2110,.025]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=hz;v.gain.setValueAtTime(g,t+k);v.gain.exponentialRampToValueAtTime(.001,t+k+(k+.25<d?.45:1.1));o.connect(v);v.connect(this.out);o.start(t+k);o.stop(t+k+1.2)}},
- stop(){this.t.forEach(clearTimeout);this.t=[];if(this.out){try{this.out.disconnect()}catch(e){}this.out=null}
-  const b=this.btn;this.btn=null;if(!b)return;b.setAttribute('aria-pressed','false');b.querySelector('span').textContent=X(PBSONT.play);
+ /* la corne : attaque et extinction progressives, tenues dans la durée de la fiche */
+ corne(t,d,voix){const a=this.a,T=PBSTIM[voix]||PBSTIM.moyen,f=a.createBiquadFilter(),v=a.createGain();f.type='lowpass';f.frequency.value=T.lp;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(T.g,t+T.at);v.gain.setValueAtTime(T.g,t+d-T.ex);v.gain.linearRampToValueAtTime(0,t+d);
+  let entree=f;if(T.hp){const h=a.createBiquadFilter();h.type='highpass';h.frequency.value=T.hp;h.connect(f);entree=h}f.connect(v);v.connect(this.out);
+  T.hz.forEach(hz=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(hz*.97,t);o.frequency.linearRampToValueAtTime(hz,t+T.at);o.connect(entree);o.start(t);o.stop(t+d+.05)})},
+ /* cloche de mouillage : tintement rapide, partiels qui s'éteignent */
+ cloche(t,d){const a=this.a;for(let k=0;k<d;k+=.25)for(const[hz,g]of[[784,.09],[1175,.05],[2110,.025]]){const o=a.createOscillator(),v=a.createGain();o.frequency.value=hz;v.gain.setValueAtTime(0,t+k);v.gain.linearRampToValueAtTime(g,t+k+.006);v.gain.exponentialRampToValueAtTime(.001,t+k+(k+.25<d?.45:1.1));o.connect(v);v.connect(this.out);o.start(t+k);o.stop(t+k+1.2)}},
+ /* le contexte audio naît et se débloque dans le geste de l'utilisateur (iOS, WebView Android) ; léger écho sur l'eau */
+ ouvrir(){const A=window.AudioContext||window.webkitAudioContext,a=this.a=this.a||new A();if(a.state!=='running')a.resume();
+  const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);
+  const out=a.createGain(),dl=a.createDelay(1),fb=a.createGain(),lp=a.createBiquadFilter(),m=a.createGain();out.gain.value=.75;dl.delayTime.value=.23;fb.gain.value=.22;lp.type='lowpass';lp.frequency.value=1100;m.gain.value=.9;
+  out.connect(m);out.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(m);m.connect(a.destination);this.sortie=m;return out},
+ stop(){this.t.forEach(clearTimeout);this.t=[];if(this.out){try{this.out.disconnect();this.sortie.disconnect()}catch(e){}this.out=null}
+  const b=this.btn;this.btn=null;if(!b)return;b.setAttribute('aria-pressed','false');if(b.dataset.lib!=null)b.querySelector('span').textContent=b.dataset.lib;
   const c=b.closest('.pbf');if(c){c.classList.remove('pbs-on');c.querySelectorAll('[data-son]').forEach(e=>e.classList.remove('on'))}},
- jouer(b){const meme=this.btn===b;this.stop();if(meme)return;
-  const suite=this.suite(b.dataset.pbson),card=b.closest('.pbf');this.btn=b;b.setAttribute('aria-pressed','true');b.querySelector('span').textContent=X(PBSONT.stop);
-  /* sans audio (navigateur ancien, refus) : les lumières suivent quand même le rythme */
-  try{const A=window.AudioContext||window.webkitAudioContext;this.a=this.a||new A();if(this.a.state==='suspended')this.a.resume();this.out=this.a.createGain();this.out.gain.value=.8;this.out.connect(this.a.destination)}catch(e){this.out=null}
-  let at=.05;const pills=card?card.querySelectorAll('.pbdraw [data-son]'):[];
-  suite.forEach(([k,d],i)=>{if(this.out){const t=this.a.currentTime+at;if(k==='c')this.cloche(t,d);else this.corne(t,d)}
+ jouer(b,encore){const meme=this.btn===b;this.stop();if(meme&&!encore)return;
+  const suite=this.suite(b.dataset.pbson),card=b.closest('.pbf'),id=(card&&card.dataset.id||'').split(':')[1],voix=b.dataset.voix||PBSV[id]||'moyen';
+  this.btn=b;b.setAttribute('aria-pressed','true');const s=b.querySelector('span');if(b.dataset.lib==null)b.dataset.lib=s.textContent;s.textContent=X(PBSONT.stop);
+  /* sans audio (navigateur ancien, refus) : un mot, et les lumières suivent quand même le rythme */
+  try{this.out=this.ouvrir()}catch(e){this.out=null;const n=card&&card.querySelector('.pbson-n');if(n)n.textContent=X(PBSONT.non)}
+  this.log=[];let at=.05;const zone=b.closest('.pbopt')||card,pills=zone?zone.querySelectorAll('[data-son]'):[];
+  suite.forEach(([k,d],i)=>{if(this.out){const t=this.a.currentTime+at;if(k==='c')this.cloche(t,d);else this.corne(t,d,voix)}
+   this.log.push([k,d,k==='c'?'cloche':voix]);
    this.t.push(setTimeout(()=>{if(pills[i])pills[i].classList.add('on');if(card)card.classList.add('pbs-on')},at*1000),setTimeout(()=>{if(pills[i])pills[i].classList.remove('on');if(card)card.classList.remove('pbs-on')},(at+d)*1000));at+=d+1});
   this.t.push(setTimeout(()=>this.stop(),at*1000))}};
-const PBSONT={play:['Écouter','Beluisteren','Listen','Anhören','Escuchar'],stop:['Arrêter','Stoppen','Stop','Stopp','Parar']};
-function pbSonBtn(sym){return()=>`<button type="button" class="b sec pbson" data-pbson="${sym}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q5 6 0 12"/></svg><span>${X(PBSONT.play)}</span></button>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbson]');
- if(b)PBSON.jouer(b);else if(PBSON.btn&&e.target.closest&&e.target.closest('[data-pbx],[data-pbo],[data-ht],[data-rt],nav,[data-v],#helpBtn,[data-hsback]'))PBSON.stop()},true);
+const PBSONT={play:['Écouter','Beluisteren','Listen','Anhören','Escuchar'],stop:['Arrêter','Stoppen','Stop','Stopp','Parar'],rep:['Répéter','Herhalen','Repeat','Wiederholen','Repetir'],
+ mute:['Rien à entendre ? Le mode silencieux ou le volume des médias du téléphone peuvent en être la cause.','Niets te horen? Dat kan aan de stille modus of het mediavolume van de telefoon liggen.','Nothing to hear? The phone’s silent mode or media volume may be the reason.','Nichts zu hören? Das kann am Lautlosmodus oder an der Medienlautstärke des Telefons liegen.','¿No se oye nada? La causa puede ser el modo silencio o el volumen multimedia del teléfono.'],
+ non:['Le son n’est pas disponible sur cet appareil.','Geluid is niet beschikbaar op dit toestel.','Sound is not available on this device.','Ton ist auf diesem Gerät nicht verfügbar.','El sonido no está disponible en este dispositivo.'],
+ ear:['Me tester à l’oreille','Test op het gehoor','Test my ear','Mit dem Gehör testen','Ponme a prueba de oído'],
+ qm:['Que signifie ce signal ?','Wat betekent dit sein?','What does this signal mean?','Was bedeutet dieses Signal?','¿Qué significa esta señal?'],
+ qs:['Quel son correspond à ce sens ?','Welk geluid hoort bij deze betekenis?','Which sound matches this meaning?','Welcher Ton passt zu dieser Bedeutung?','¿Qué sonido corresponde a este significado?'],
+ voir:['Voir la portée','Toon de notenbalk','Show the pattern','Notenbild zeigen','Ver el patrón'],
+ son:['Son','Geluid','Sound','Ton','Sonido'],pick:['Choisir','Kiezen','Choose','Wählen','Elegir']};
+function pbSonB(sym,lib,voix){return`<button type="button" class="b sec pbson" data-pbson="${sym}"${voix?` data-voix="${voix}"`:''} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q5 6 0 12"/></svg><span>${lib}</span></button>`}
+function pbSonBtn(sym){return()=>`<div class="pbson-r">${pbSonB(sym,X(PBSONT.play))}<button type="button" class="b sec pbson" data-pbrep><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2-5M7 3v4h4"/></svg><span>${X(PBSONT.rep)}</span></button></div><p class="mut pbson-n">${X(PBSONT.mute)}</p>`}
+/* la suite dessinée : un pavé par son, qui s'allume quand il joue */
+function pbSonStrip(sym,cache){return`<div class="pbstrip"${cache?' hidden':''}>${PBSON.suite(sym).map(([k])=>`<i data-son class="${k}">${k==='c'?'🔔 5 s':k==='l'?'4–6 s':'1 s'}</i>`).join('')}</div>`}
+/* « à l'oreille » : un son puis quatre sens, ensuite un sens puis trois sons ; le score de la séance reste en mémoire, rien n'est enregistré */
+const PBEAR={ok:0,n:0,tour:0,last:null};
+function pbEar(box){
+ const L=PB.snd.filter(f=>f.q!==0),table=SND_MAN.concat(SND_FOG),sym=f=>table[L.indexOf(f)][0].replace(/\(.*\)/,'').trim(),
+  mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]),cle=f=>JSON.stringify(PBSON.suite(sym(f))),voix=f=>PBSV[f.id.split(':')[1]]||'moyen';
+ const good=mix(L.filter(f=>f.id!==PBEAR.last))[0],inv=PBEAR.tour++%2===1;PBEAR.last=good.id;
+ /* jamais deux réponses qui sonnent pareil */
+ const vus=new Set([cle(good)]),autres=mix(L).filter(f=>!vus.has(cle(f))&&vus.add(cle(f))).slice(0,inv?2:3),ch=mix([good,...autres]);
+ const voir=`<button type="button" class="b sec" data-pbevoir>${esc(X(PBSONT.voir))}</button>`;
+ box.dataset.good=good.id;
+ box.innerHTML=`<button type="button" class="pbx" data-pbx aria-label="${esc(X(PBT.close))}"></button>`+(inv
+  ?`<b>${esc(X(PBSONT.qs))}</b><p class="pbq-s">${esc(X(good.t))}</p><div class="pbqa">${ch.map((f,i)=>`<div class="pbopt">${pbSonB(sym(f),X(PBSONT.son)+' '+'ABC'[i],voix(good))}<button type="button" class="b sec" data-pbea="${f.id}">${esc(X(PBSONT.pick))} ${'ABC'[i]}</button>${pbSonStrip(sym(f),1)}</div>`).join('')}</div>${voir}`
+  :`<b>${esc(X(PBSONT.qm))}</b><div class="pbopt">${pbSonB(sym(good),X(PBSONT.play),voix(good))}${voir}${pbSonStrip(sym(good),1)}</div><div class="pbqa">${ch.map(f=>`<button type="button" class="b sec" data-pbea="${f.id}">${esc(X(f.t))}</button>`).join('')}</div>`)
+  +`<p class="mut pbson-n">${X(PBSONT.mute)}</p><p class="pbqr" role="status"></p><button type="button" class="b" data-pbear hidden>${esc(X(PBT.next))}</button>`}
+const pbClose0=pbClose;pbClose=function(){PBSON.stop();pbClose0()};
+document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);let t;
+ if(t=q('[data-pbson]')){PBSON.jouer(t);return}
+ if(t=q('[data-pbrep]')){PBSON.jouer(t.parentNode.querySelector('[data-pbson]'),true);return}
+ if(t=q('[data-pbevoir]')){t.closest('.pbquiz').querySelectorAll('.pbstrip').forEach(s=>s.hidden=false);t.hidden=true;return}
+ if(t=q('[data-pbear]')){PBSON.stop();const box=t.closest('.pb').querySelector('.pbquiz');pbEar(box);pbShow(box);return}
+ if(t=q('[data-pbea]')){PBSON.stop();const box=t.closest('.pbquiz'),good=box.dataset.good,win=t.dataset.pbea===good,f=PB.snd.find(f=>f.id===good);PBEAR.n++;if(win)PBEAR.ok++;
+  box.querySelectorAll('[data-pbea]').forEach(b=>{b.disabled=true;if(b.dataset.pbea===good)b.classList.add('good');else if(b===t)b.classList.add('bad')});
+  box.querySelectorAll('.pbstrip').forEach(s=>s.hidden=false);box.querySelectorAll('[data-pbevoir]').forEach(b=>b.hidden=true);
+  box.querySelector('.pbqr').textContent=(win?X(PBT.yes):X(PBT.no)+' '+X(f.t))+'  '+PBEAR.ok+' / '+PBEAR.n;box.querySelector('button[data-pbear]').hidden=false;return}
+ if(PBSON.btn&&q('[data-pbx],[data-pbo],[data-pbq],[data-ht],[data-rt],nav,[data-v],#helpBtn,[data-hsback]'))PBSON.stop()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')PBSON.stop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PBSON.stop()});
+window.addEventListener('pagehide',()=>PBSON.stop());
 /* le contenu d'un dessin, sans son <svg> : pour le poser sur la mer en volume (pbScene) */
 const pbgIn=h=>s=>{const t=pbgDraw(h,s);return t.slice(t.indexOf('>')+1,-6)};
 /* le scénario de chaque signal, tiré de la suite des sons : qui, quel mouvement, quelle vue.
@@ -22474,10 +22531,13 @@ function pbgSound(sym,every){
   if(id==='m6')b+=`<path class="pb-trk" d="M160 74V66"/>`;
   if(id==='m7')b+=`<path class="pb-trk" d="M160 66Q166 34 196 16" marker-end="url(#pbar)"/>`;
   if(bell)b+=`<path class="pbg-tow" style="opacity:.7" d="M140 88Q176 96 196 112"/>`;
+  /* de nuit et en rouge, un liseré garde les navires lisibles (vue de dessus) */
+  if(S.top)for(const[t,h,x,y,ppm]of S.n){const M=PBSC.SHIPS[t==='moteur-long'?'grand':t],l=M[0]*ppm/2,w=M[1]*ppm/2;
+   b+=`<path class="pbg-lisere" transform="translate(${x} ${y}) rotate(${Math.round(h*180/Math.PI)})" d="M0 ${pbgF(-l)}L${pbgF(w)} ${pbgF(-l+w*2)}V${pbgF(l)}H${pbgF(-w)}V${pbgF(-l+w*2)}Z"/>`}
   /* les ondes : des arcs de plus en plus grands, partant du navire qui émet */
   b+=`<g class="pbg-waves">`+[0,1,2,3].map(i=>{const r=12+i*15,d=`M${pbgF(S.ox+r*.8)} ${pbgF(S.oy-r*.6)}Q${pbgF(S.ox+r*1.25)} ${S.oy} ${pbgF(S.ox+r*.8)} ${pbgF(S.oy+r*.6)}`;return`<path class="pbg-wvh w${i}" d="${d}"/><path class="pbg-wv w${i}" d="${d}"/>`}).join('')+`</g>`;
   /* la portée */
-  b+=`<rect y="122" width="320" height="68" fill="${lin([[0,'k1'],[1,'k2']])}"/><path class="pbg-shine" d="M0 122.5H320"/><path class="pbg-staff" d="M10 150H310"/>`;
+  b+=`<rect class="pbg-band" y="122" width="320" height="68"/><path class="pbg-shine" d="M0 122.5H320"/><path class="pbg-staff" d="M10 150H310"/>`;
   if(bell)b+=`<g data-son><path fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl" d="M142 165q2 -38 18 -38t18 38Z"/><circle cx="160" cy="169" r="5" fill="${rad([[0,'br1'],[1,'br3']])}" class="pbg-hl"/><path class="pbg-shine" d="M148 160q2 -24 10 -29"/>`+pbArcs(186,138,3)+pbArcs(134,138,3,-1)+`</g>`+pbTx(160,186,'≈ 5 s');
   else{const W=t.reduce((a,c)=>a+(c==='▬'?70:22)+10,-10),sc=Math.min(1,292/W);let x=(320-W*sc)/2;
    t.forEach(c=>{const w=(c==='▬'?70:22)*sc;b+=`<g data-son><rect x="${pbgF(x+3)}" y="138" width="${pbgF(w)}" height="30" rx="9" class="pbg-cast"/><rect x="${pbgF(x)}" y="135" width="${pbgF(w)}" height="30" rx="9" fill="${lin([[0,'bl1'],[1,'bl2']])}" class="pbg-hl"/><path class="pbg-shine" d="M${pbgF(x+6)} 139h${pbgF(w-12)}"/></g>`+pbTx(pbgF(x+w/2),183,c==='▬'?(w>30?'4–6 s':'5'):'1 s');x+=w+10*sc})}
