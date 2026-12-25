@@ -58,7 +58,10 @@ AJUST = {'Unbounded': 'size-adjust:85%;', 'Manrope': 'font-feature-settings:"lig
 # Métriques verticales imposées aux polices embarquées : celles de Roboto (0,927 + 0,244 = 1,17).
 # « line-height:normal » donne ainsi la même hauteur qu'avec la police système d'Android, et aucun
 # bouton ni aucune ligne ne grandit (les métriques propres de Manrope donneraient 1,37).
-METR = 'ascent-override:92.7%;descent-override:24.4%;line-gap-override:0%'
+# Avec size-adjust, le navigateur applique ces pourcentages au corps ajusté : ils sont donc divisés par le facteur,
+# pour que la hauteur de ligne reste 1,17 fois le corps demandé.
+def metr(k=1.0): return 'ascent-override:%s%%;descent-override:%s%%;line-gap-override:0%%' % (('%.2f' % (92.7 / k)).rstrip('0').rstrip('.'), ('%.2f' % (24.4 / k)).rstrip('0').rstrip('.'))
+METR = metr()
 # Repli (le temps du chargement, ou pour un signe absent de Manrope) : Roboto agrandi de 4 %,
 # largeur moyenne mesurée de Manrope sur celle de Roboto (1,029 en 400, 1,065 en 700).
 REPLI = [
@@ -117,11 +120,11 @@ def bloc():
     poids = {}
     for fam, fic, wg, ur in FACES:
         d = open(os.path.join(SRC, fic), 'rb').read(); poids[fic] = len(d)
-        L.append("@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;%s%s;unicode-range:%s;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, wg, AJUST.get(fam, ''), METR, ur, b64(d)))
+        L.append("@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;%s%s;unicode-range:%s;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, wg, AJUST.get(fam, ''), metr(0.85) if fam == 'Unbounded' else METR, ur, b64(d)))
     ch = chiffres_tabulaires(); poids['manrope-chiffres (dérivé)'] = len(ch)
     L.append("@font-face{font-family:'Manrope Chiffres';font-style:normal;font-weight:%s;font-display:swap;%s;unicode-range:U+0030-0039;src:url(data:font/woff2;base64,%s) format('woff2')}" % (G_MANROPE, METR, b64(ch)))
     for wg, src in REPLI:
-        L.append("@font-face{font-family:'Manrope Repli';font-style:normal;font-weight:%s;size-adjust:104%%;%s;src:%s}" % (wg, METR, src))
+        L.append("@font-face{font-family:'Manrope Repli';font-style:normal;font-weight:%s;size-adjust:104%%;%s;src:%s}" % (wg, metr(1.04), src))
     L += ['/* Trois variables, et seulement elles, désignent les polices dans toute l’appli :',
           '   --f-txt texte courant, boutons, libellés ; --f-tit nom NOROHE et titres d’écran ; --num valeurs chiffrées',
           '   (même famille que le texte ; la chasse fixe des chiffres est demandée par « font-variant-numeric:tabular-nums » sur les valeurs d’instruments).',
