@@ -81,6 +81,24 @@ ipcMain.handle('boat:http', (e, h) => new Promise(res => {   // page du boîtier
   r.on('error', er => res({ ok: false, err: er.code || er.message }));
 }));
 
+// Micro (« Écouter autour de moi ») : accordé à la page de l'appli seule, en audio seul. Jamais la caméra, jamais une page tierce (cadre Windy…).
+// Les autres autorisations gardent le comportement d'Electron (inchangé : accordées).
+const appPage = u => String(u || '').startsWith('carnet://app');
+function microPermissions() {
+  const { session, systemPreferences } = require('electron');
+  const s = session.defaultSession;
+  s.setPermissionRequestHandler((wc, permission, done, d) => {
+    if (permission !== 'media') return done(true);
+    const types = (d && d.mediaTypes) || [];
+    const ok = !!win && wc === win.webContents && appPage(d && d.requestingUrl) && d.isMainFrame !== false && types.length > 0 && types.every(t => t === 'audio');
+    if (!ok) return done(false);
+    // macOS : sa propre fenêtre d'autorisation (texte NSMicrophoneUsageDescription)
+    if (process.platform === 'darwin') return void systemPreferences.askForMediaAccess('microphone').then(done, () => done(false));
+    done(true);
+  });
+  s.setPermissionCheckHandler((wc, permission, origin, d) => permission !== 'media' || (appPage(origin) && !!d && d.mediaType === 'audio'));
+}
+
 function createWindow() {
   win = new BrowserWindow({ width: 1200, height: 860, minWidth: 700, minHeight: 600, backgroundColor: '#0A1D2E', title: 'NOROHE',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
@@ -101,6 +119,7 @@ app.whenReady().then(() => {
     ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : [{ label: 'Fichier', submenu: [{ role: 'quit' }] }]), { role: 'editMenu' },
     { label: 'Affichage', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
     { role: 'windowMenu' }]));
+  microPermissions();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

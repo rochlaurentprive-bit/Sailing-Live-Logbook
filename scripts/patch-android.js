@@ -29,6 +29,10 @@ const perms = [
   'android.permission.ACCESS_COARSE_LOCATION',
   'android.permission.VIBRATE',   // retour haptique
   'android.permission.CAMERA',   // photos du carnet de bord
+  // « Écouter autour de moi » (getUserMedia audio) : Capacitor demande les DEUX à l'exécution (BridgeWebChromeClient.onPermissionRequest) ;
+  // si MODIFY_AUDIO_SETTINGS manque au manifeste, la demande revient refusée.
+  'android.permission.RECORD_AUDIO',
+  'android.permission.MODIFY_AUDIO_SETTINGS',
 ];
 const missing = perms.filter((p) => !m.includes(`"${p}"`));
 if (missing.length) {
@@ -47,6 +51,10 @@ if (!m.includes('"android.permission.BLUETOOTH_SCAN"')) {
 }
 if (!m.includes('android.hardware.camera')) {
   m = m.replace(/(\s*)<\/manifest>/, '\n    <uses-feature android:name="android.hardware.camera" android:required="false" />$1</manifest>');
+}
+// sans cette ligne, RECORD_AUDIO ferait masquer l'appli par Google Play sur les appareils sans micro
+if (!m.includes('"android.hardware.microphone"')) {
+  m = m.replace(/(\s*)<\/manifest>/, '\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />$1</manifest>');
 }
 if (!m.includes('usesCleartextTraffic')) {
   m = m.replace('<application', '<application android:usesCleartextTraffic="true"');
