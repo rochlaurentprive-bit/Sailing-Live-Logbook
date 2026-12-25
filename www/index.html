@@ -20928,7 +20928,7 @@ function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(
 const step3=(a,b,v)=>{const t=min(1,max(0,(v-a)/(b-a)));return t*t*(3-2*t)},mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 let c2=null,c2f=null;
 function softSea(S){
-  const w=min(S.w,420),h=Math.round(w*S.vh/S.vw),k=S.vw/w,A=new ImageData(w,h),F=new ImageData(w,h),a=A.data,fr=F.data,g=S.gry,n=S.night;
+  const petit=S.w<300,w=petit?Math.round(S.w*.8):min(S.w,420),h=Math.round(w*S.vh/S.vw),k=S.vw/w,A=new ImageData(w,h),F=new ImageData(w,h),a=A.data,fr=F.data,g=S.gry,n=S.night;
   const lo=n?mix3([43,69,102],[33,43,59],g):mix3([196,222,242],[153,166,176],g),hi=n?[3,9,22]:mix3([69,135,214],[61,77,97],g);
   const skyAt=e=>mix3(lo,hi,step3(0,.17,e)),hz=skyAt(.004),wx=cos(S.wd),wz=sin(S.wd),side=Math.sign(-S.X*S.fz+S.Z*S.fx)||1;
   const put=(d,i,c,al)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=al};
@@ -20937,7 +20937,7 @@ function softSea(S){
       put(a,(y*w+x)*4,mix3(c,n?[26,38,59]:mix3([252,250,247],[96,105,118],g),cov),255)}}
   const cap=CAP[S.f],stk=STK[S.f];
   for(let x=0;x<w;x++){const ax=(x*k-S.vw/2)/FOC;let top=h;
-    for(let z=max(6,FOC*(S.camH-S.A*1.3)/(S.vh-S.hy+6));top>(S.hy-1)/k&&z<2500;z*=1.011){
+    for(let z=max(6,FOC*(S.camH-S.A*1.3)/(S.vh-S.hy+6));top>(S.hy-1)/k&&z<2500;z*=petit?1.024:1.013){
       const px=ax*z,h0=height(S,px,z),sy=Math.ceil((S.hy+FOC*(S.camH-h0)/z)/k);if(sy>=top)continue;
       const e=max(.2,z*k/FOC),gx=(height(S,px+e,z)-h0)/e,gz=(height(S,px,z+e)-h0)/e,al=px*wx+z*wz,ac=-px*wz+z*wx;
       const rip=RIP[S.f]*2.2,nx=-gx-(noise(al*1.5,ac)-.5)*rip,nz=-gz-(noise(al,ac*1.3+7)-.5)*rip,nl=hypot(nx,1,nz),vl=hypot(ax,(S.camH-h0)/z,1);
@@ -21120,12 +21120,14 @@ function paint(el){
 function pump(){if(busy)return;busy=true;requestAnimationFrame(function step(){const t0=performance.now();while(queue.length&&performance.now()-t0<14)paint(queue.shift());if(queue.length)requestAnimationFrame(step);else{busy=false;wake()}})}
 const openOne=()=>[...seen].find(el=>el.isConnected&&el.closest('.pbf')&&el.getClientRects().length);
 function wake(){
-  if(anim||reduced()||document.hidden||!openOne())return;
+  /* sans WebGL, chaque image coûte au processeur : image fixe */
+  if(anim||stats.mode!=='webgl'||reduced()||document.hidden||!openOne())return;
   prev=0;anim=requestAnimationFrame(function tick(now){
     const el=openOne();if(!el||document.hidden||reduced()){anim=0;return}
     if(!prev)prev=now;const dt=now-prev;
     /* au plus une image toutes les 50 ms, moins souvent si l'appareil peine : jamais plus du tiers du temps */
-    if(dt>=max(50,stats.last*3)){prev=now;const sp=spec(el),[w,h]=size(el,true),cv=el.firstElementChild,k=stats.mode==='webgl'?1:.7,cw=Math.round(w*k);
+    if(dt>=max(50,stats.last*3)){prev=now;if(stats.last>70)el.dataset.q=max(.5,(+el.dataset.q||1)*.85);
+      const sp=spec(el),[w,h]=size(el,true),cv=el.firstElementChild,k=+el.dataset.q||1,cw=Math.round(w*k);
       if(el.dataset.t===undefined)el.dataset.t=still(sp);const t=+el.dataset.t+min(dt,200)/1000;el.dataset.t=t;
       const t0=performance.now();if(cv.width!==cw){cv.width=cw;cv.height=Math.round(h*k)}render(cv,sp,theme(),t);stats.last=performance.now()-t0}
     anim=requestAnimationFrame(tick)})
