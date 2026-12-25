@@ -29,7 +29,7 @@ def anneaux(segments):
         if len(a) > 3:
             yield a
 
-def masque(bbox, forme, shp):
+def masque(bbox, forme, shp, plans_d_eau=True):
     """uint8 (h, w) : 255 = terre. `forme` = taille de la grille des profondeurs, sur-échantillonnée 4×."""
     o, s, e, n = bbox
     h, w = forme[0] * 4, forme[1] * 4
@@ -45,7 +45,7 @@ def masque(bbox, forme, shp):
             aire = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:]))
             d.polygon(px(pts), fill=255 if aire < 0 else 0)  # horaire = contour extérieur
     q = f'rel["natural"="water"]({s},{o},{n},{e});out geom qt;'
-    eaux = overpass_q(q)
+    eaux = overpass_q(q) if plans_d_eau else []
     for rel in eaux:
         for role, encre in (("outer", 0), ("inner", 255)):
             segs = [[(p["lon"], p["lat"]) for p in m["geometry"] if p]

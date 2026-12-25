@@ -1,7 +1,7 @@
 """Regroupe les cartes d'une zone en un seul fichier par style : <zone>_<style>.norohe.mbtiles.
 Format : « NOROHEPK », longueur de l'index (4 octets, petit-boutiste), index JSON [{n,o,s}],
 puis les fichiers MBTiles tels quels (o compté depuis la fin de l'index). NOROHE les lit sans rien extraire."""
-import json, os, shutil, struct, subprocess, sys, tempfile, time
+import json, os, shutil, sqlite3, struct, subprocess, sys, tempfile, time
 
 ZONES = ['1-bretagne', '2-manche', '3-belgique-zelande', '4-pays-bas', '5-allemagne-nord',
          '6-allemagne-baltique', '7-eaux-interieures-nl']
@@ -9,7 +9,17 @@ CALQUES = ['profondeurs', 'profondeurs-NAP', 'zones', 'dangers', 'balises']
 RELEASE = 'cartes-marines-v2'
 
 
+def a_des_tuiles(f):
+    c = sqlite3.connect(f)
+    try:
+        return c.execute('select 1 from tiles limit 1').fetchone() is not None
+    finally:
+        c.close()
+
+
 def paquet(fichiers, sortie):
+    fichiers = [f for f in fichiers if a_des_tuiles(f)]  # un calque vide ferait refuser le paquet
+    assert fichiers, 'aucune tuile à regrouper'
     index, o = [], 0
     for f in fichiers:
         s = os.path.getsize(f)

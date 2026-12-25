@@ -1,0 +1,71 @@
+name: Cartes marines - autres zones (un fichier par zone)
+on:
+  push:
+    branches: [cartes-marines]
+    paths: ['cartes/zones-monde.json', '.github/workflows/build-monde.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cartes-monde
+  cancel-in-progress: false
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      zones: ${{ steps.z.outputs.zones }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: z
+        run: echo "zones=$(jq -c keys_unsorted cartes/zones-monde.json)" >> "$GITHUB_OUTPUT"
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cartes-monde >/dev/null 2>&1 || gh release create cartes-monde \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines NOROHE : autres zones" \
+            --notes-file cartes/LICENCE-CARTES.md
+          gh release upload cartes-monde cartes/LICENCE-CARTES.md --clobber
+  zone:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        zone: ${{ fromJSON(needs.liste.outputs.zones) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ZONES: zones-monde.json
+    steps:
+      - uses: actions/checkout@v4
+      - id: deja
+        name: Déjà publiée ?
+        run: |
+          n=$(gh release view cartes-monde -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -c "^${{ matrix.zone }}_\(standard\|moderne\)\.norohe\.mbtiles$" || true)
+          echo "oui=$([ "$n" = 2 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - if: steps.deja.outputs.oui != '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
+          pip install -q numpy pillow requests tifffile imagecodecs pyshp
+          mkdir -p "$RUNNER_TEMP/cote" && cd "$RUNNER_TEMP/cote"
+          curl -sSfL --retry 4 -o cote.zip https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip
+          unzip -q cote.zip
+      - if: steps.deja.outputs.oui != '1'
+        run: python cartes/fabrique.py ${{ matrix.zone }} sortie "$RUNNER_TEMP/cote/land-polygons-split-4326/land_polygons.shp"
+      - name: Regrouper et publier
+        if: steps.deja.outputs.oui != '1'
+        run: |
+          python3 - <<'PY'
+          import glob, os, subprocess, sys
+          sys.path.insert(0, '.github/scripts')
+          from paquets import paquet
+          z = '${{ matrix.zone }}'
+          for style in ('standard', 'moderne'):
+              parts = [f for c in ('profondeurs', 'zones', 'dangers', 'balises')
+                       for f in glob.glob(f'sortie/{z}_{c}_{style}.mbtiles')]
+              out = f'{z}_{style}.norohe.mbtiles'
+              paquet(parts, out)
+              subprocess.run(['gh', 'release', 'upload', 'cartes-monde', out, '--clobber'], check=True)
+          PY

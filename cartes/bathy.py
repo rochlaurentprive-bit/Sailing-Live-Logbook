@@ -24,19 +24,33 @@ def telecharge(params):
         time.sleep(10 * (essai + 1))
     raise SystemExit("EMODnet injoignable : " + str(params))
 
-def grille(bbox):
-    """Grille des profondeurs (positives vers le bas), nord en haut."""
+COUVERTURE = (-35.999, 15.001, 42.999, 89.999)  # emprise du modèle EMODnet
+
+def reduit(t, k):
+    """Moyenne par blocs k×k (vues d'ensemble)."""
+    h, w = t.shape[0] // k * k, t.shape[1] // k * k
+    return t[:h, :w].reshape(h // k, k, w // k, k).mean((1, 3))
+
+def grille(bbox, k=1):
+    """Grille des profondeurs (positives vers le bas), nord en haut ; k = facteur de réduction."""
     o, s, e, n = bbox
-    larg, haut = round((e - o) / PAS), round((n - s) / PAS)
+    pas = PAS * k
+    larg, haut = round((e - o) / pas), round((n - s) / pas)
     g = np.full((haut, larg), np.nan, "float32")
     for i in range(math.ceil(e - o)):
         for j in range(math.ceil(n - s)):
             a, b = o + i, min(o + i + 1, e)
             c, d = s + j, min(s + j + 1, n)
+            a, c = max(a, COUVERTURE[0]), max(c, COUVERTURE[1])
+            b, d = min(b, COUVERTURE[2]), min(d, COUVERTURE[3])
+            if a >= b or c >= d:
+                continue  # hors du modèle : pas de profondeur
             t = telecharge([("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"),
                             ("coverageid", "emodnet__mean"), ("format", "image/tiff"),
                             ("subset", f"Long({a},{b})"), ("subset", f"Lat({c},{d})")])
-            x0, y0 = round((a - o) / PAS), round((n - d) / PAS)
+            if k > 1:
+                t = reduit(t, k)
+            x0, y0 = round((a - o) / pas), round((n - d) / pas)
             h, w = min(t.shape[0], haut - y0), min(t.shape[1], larg - x0)
             g[y0:y0 + h, x0:x0 + w] = t[:h, :w]
     g[(g < -11000) | (g > 9000)] = np.nan
