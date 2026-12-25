@@ -63,7 +63,7 @@ const T = require('./_dh.js'); const { ok, pause } = T;
   ok(pendant.on, '« Écouter » : le micro écoute');
   ok(!reseau.length, 'aucune requête réseau pendant 6 s d’écoute ' + reseau.join(' '));
   /* le carnet du bateau (démo) continue de s'enregistrer : trajet et dernière position, rien d'autre et rien de sonore */
-  const autres = pendant.ecrits.filter(k => k !== 'idb:trips' && k !== 'ls:lastPos');
+  const autres = pendant.ecrits.filter(k => !['idb:trips', 'ls:lastPos', 'ls:wlBaro'].includes(k));   // wlBaro : historique périodique du baromètre (veille météo)
   ok(!autres.length && !pendant.rec, 'pendant l’écoute : aucun enregistreur, aucune écriture hors du trajet et de la dernière position ' + autres.join(' '));
   const code = require('fs').readFileSync(require('path').join(__dirname, '..', 'www', 'index.html'), 'utf8');
   const bloc = code.slice(code.indexOf('function pbDetecteur('), code.indexOf('function pbMicFiche('));
