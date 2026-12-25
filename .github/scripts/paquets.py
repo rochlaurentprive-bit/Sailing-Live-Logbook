@@ -51,6 +51,7 @@ def main():
             sortie = os.path.join(d, f'{zone}_standard.norohe.mbtiles')
             paquet([os.path.join(d, n) for n in parts], sortie)
             gh('release', 'upload', RELEASE, sortie, '-R', depot, '--clobber')
+            gh('release', 'upload', 'cartes-monde', sortie, '-R', depot, '--clobber')  # page sans couches séparées
             print('paquet', os.path.basename(sortie), parts, flush=True)
 
 
