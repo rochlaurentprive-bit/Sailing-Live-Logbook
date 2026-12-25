@@ -52,7 +52,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = m
   for (const th of ['night', 'day', 'red']) { ({ c, P } = await mk(1440, 900, th, 'fr')); await P.screenshot({ path: OUT + '/menu-1440x900-' + th + '.png' }); await c.close(); }
   ({ c, P } = await mk(1366, 1024, 'day', 'fr')); await P.screenshot({ path: OUT + '/menu-1366x1024-jour.png' }); await c.close();
   ({ c, P } = await mk(1366, 1024, 'night', 'fr', 'classic'));
-  const cl = await P.evaluate(() => ({ titles: document.querySelectorAll('#v-set>.sgt-m').length, icons: document.querySelectorAll('#v-set>details>summary .sgi svg').length, ds: document.querySelectorAll('#v-set>details').length }));
+  const cl = await P.evaluate(() => ({ titles: document.querySelectorAll('#v-set>.sgt-m').length, icons: document.querySelectorAll('#v-set>details.sg>summary .sgi svg').length, ds: document.querySelectorAll('#v-set>details.sg').length }));
   assert(cl.titles >= 6 && cl.icons === cl.ds); ok('apparence classique : titres de groupe et pictogrammes présents (' + cl.titles + ' titres)'); await P.screenshot({ path: OUT + '/menu-classique-1366.png' }); await c.close();
   /* ---- 5 langues ---- */
   const T = {};
