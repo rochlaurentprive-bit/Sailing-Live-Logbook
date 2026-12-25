@@ -5,16 +5,15 @@ import requests
 from PIL import Image, ImageDraw, ImageFont
 from commun import MBTiles, lon2x, lat2y
 from bathy import UA
+import moderne
 
 SERVEURS = ["https://overpass-api.de/api/interpreter",
             "https://overpass.private.coffee/api/interpreter",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 
-def overpass(bbox, niveau=0):
-    o, s, e, n = bbox
-    b = f"({s},{o},{n},{e})"
-    q = (f'[out:json][timeout:600][maxsize:536870912];(nwr["seamark:type"]{b};'
-         f'nwr["waterway"="lock_gate"]{b};nwr["lock"="yes"]{b};nwr["leisure"="marina"]{b};);out tags geom qt;')
+def overpass_q(q):
+    """Exécute une requête Overpass ; None si elle échoue partout."""
+    q = "[out:json][timeout:600][maxsize:536870912];" + q
     for essai in range(6):
         url = SERVEURS[essai % len(SERVEURS)]
         try:
@@ -29,13 +28,23 @@ def overpass(bbox, niveau=0):
         except (requests.RequestException, ValueError) as ex:
             print("Overpass", url, ex, file=sys.stderr)
         time.sleep(30 * (essai + 1))
-    if niveau < 2:  # zone trop lourde : on la coupe en quatre
-        mx, my = (o + e) / 2, (s + n) / 2
-        res = []
-        for c in ([o, s, mx, my], [mx, s, e, my], [o, my, mx, n], [mx, my, e, n]):
-            res += overpass(c, niveau + 1)
-        return res
-    raise SystemExit("Overpass injoignable")
+    raise SystemExit("Overpass injoignable : " + q[:200])
+
+def overpass(bbox, niveau=0):
+    o, s, e, n = bbox
+    b = f"({s},{o},{n},{e})"
+    q = (f'(nwr["seamark:type"]{b};nwr["waterway"="lock_gate"]{b};'
+         f'nwr["lock"="yes"]{b};nwr["leisure"="marina"]{b};);out tags geom qt;')
+    try:
+        return overpass_q(q)
+    except SystemExit:
+        if niveau >= 2:
+            raise
+    mx, my = (o + e) / 2, (s + n) / 2  # zone trop lourde : on la coupe en quatre
+    res = []
+    for c in ([o, s, mx, my], [mx, s, e, my], [o, my, mx, n], [mx, my, e, n]):
+        res += overpass(c, niveau + 1)
+    return res
 
 def charge(bbox):
     uniques = {(el["type"], el["id"]): el for el in overpass(bbox)}
@@ -198,9 +207,21 @@ def position(el):
         return None
     return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
 
+def fiches(db, objets):
+    """Table des objets, pour afficher leur fiche au toucher dans l'application (licence ODbL)."""
+    db.execute("CREATE TABLE objets(id TEXT PRIMARY KEY, lat REAL, lon REAL, type TEXT, nom TEXT, tags TEXT)")
+    for el in objets:
+        p, t = position(el), el["tags"]
+        if p:
+            db.execute("INSERT OR REPLACE INTO objets VALUES(?,?,?,?,?,?)",
+                       (f"{el['type']}/{el['id']}", p[1], p[0],
+                        t.get("seamark:type") or ("lock_gate" if t.get("waterway") == "lock_gate" else t.get("leisure", "")),
+                        t.get("seamark:name") or t.get("name", ""), json.dumps(t, ensure_ascii=False)))
+    db.execute("CREATE INDEX objets_pos ON objets(lat, lon)")
+
 ATTR = "© OpenStreetMap contributors (ODbL) / OpenSeaMap"
 
-def rendu(elements, nom_calque, bbox, chemin, nom, zmin=9, zmax=15):
+def rendu(elements, nom_calque, bbox, chemin, nom, zmin=9, zmax=15, style="standard"):
     mb = MBTiles(chemin, nom, bbox, zmin, zmax, ATTR)
     objets = [e for e in elements if calque(e.get("tags", {})) == nom_calque]
     print(nom_calque, ":", len(objets), "objets")
@@ -229,6 +250,9 @@ def rendu(elements, nom_calque, bbox, chemin, nom, zmin=9, zmax=15):
                 for ty in range(int((y - 30) // 256), int((y + 30) // 256) + 1):
                     points[tx, ty].append((x, y, tags))
         for tx, ty in sorted(set(points) | set(traits)):
+            if style == "moderne":
+                mb.ajoute(z, tx, ty, moderne.tuile(tx, ty, z, traits.get((tx, ty), []), points.get((tx, ty), [])), reduire=False)
+                continue
             image = Image.new("RGBA", (256, 256))
             d = ImageDraw.Draw(image)
             for px, c in traits.get((tx, ty), []):
@@ -237,4 +261,5 @@ def rendu(elements, nom_calque, bbox, chemin, nom, zmin=9, zmax=15):
                 dessine_point(d, x - tx * 256, y - ty * 256, tags, z)
             mb.ajoute(z, tx, ty, image)
         print("zoom", z, "tuiles", mb.n, flush=True)
+    fiches(mb.db, objets)
     mb.ferme()

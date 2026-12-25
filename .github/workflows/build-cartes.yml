@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
-      - run: pip install -q numpy pillow requests tifffile imagecodecs
+      - run: pip install -q numpy pillow requests tifffile imagecodecs pyshp
       - run: cd cartes && python test_hors_ligne.py
       - name: Sonder les services Rijkswaterstaat (profondeurs intérieures)
         continue-on-error: true
@@ -37,18 +37,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core
-      - run: pip install -q numpy pillow requests tifffile imagecodecs
-      - run: python cartes/fabrique.py ${{ matrix.region }} sortie
+      - run: pip install -q numpy pillow requests tifffile imagecodecs pyshp
+      - name: Trait de côte OpenStreetMap
+        run: |
+          mkdir -p "$RUNNER_TEMP/cote" && cd "$RUNNER_TEMP/cote"
+          curl -sSfL --retry 4 -o cote.zip https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip
+          unzip -q cote.zip
+      - run: python cartes/fabrique.py ${{ matrix.region }} sortie "$RUNNER_TEMP/cote/land-polygons-split-4326/land_polygons.shp"
       - run: ls -lh sortie
       - name: Publier dans la release « cartes-marines »
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view cartes-marines >/dev/null 2>&1 || gh release create cartes-marines \
-            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines MBTiles" \
-            --notes "Cartes indicatives, ne remplacent pas les cartes officielles. Profondeurs : EMODnet Bathymetry Consortium (réf. LAT). Balisage : © OpenStreetMap contributors (ODbL) / OpenSeaMap." \
-            || gh release view cartes-marines >/dev/null
-          gh release upload cartes-marines sortie/*.mbtiles --clobber
+          gh release view cartes-marines-v2 >/dev/null 2>&1 || gh release create cartes-marines-v2 \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines MBTiles (standard et moderne)" \
+            --notes-file cartes/LICENCE-CARTES.md \
+            || gh release view cartes-marines-v2 >/dev/null
+          gh release upload cartes-marines-v2 sortie/*.mbtiles cartes/LICENCE-CARTES.md --clobber
   fond-nl:
     needs: essai
     runs-on: ubuntu-latest
@@ -63,8 +68,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view cartes-marines >/dev/null 2>&1 || gh release create cartes-marines \
-            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines MBTiles" \
-            --notes "Cartes indicatives, ne remplacent pas les cartes officielles. Profondeurs : EMODnet Bathymetry Consortium (réf. LAT). Balisage : © OpenStreetMap contributors (ODbL) / OpenSeaMap." \
-            || gh release view cartes-marines >/dev/null
-          gh release upload cartes-marines sortie/*.mbtiles --clobber
+          gh release view cartes-marines-v2 >/dev/null 2>&1 || gh release create cartes-marines-v2 \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Cartes marines MBTiles (standard et moderne)" \
+            --notes-file cartes/LICENCE-CARTES.md \
+            || gh release view cartes-marines-v2 >/dev/null
+          gh release upload cartes-marines-v2 sortie/*.mbtiles cartes/LICENCE-CARTES.md --clobber

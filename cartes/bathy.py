@@ -45,7 +45,18 @@ def grille(bbox):
           (np.nanmin(prof), np.nanmax(prof), 100 * np.isfinite(prof).mean()))
     return prof
 
-def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12):
+def relief(prof):
+    """Ombrage doux (-1..1), lumière du nord-ouest."""
+    v = np.nan_to_num(prof)
+    gy, gx = np.gradient(v)
+    return np.clip((gx + gy) / (2.0 + np.abs(gx) + np.abs(gy)), -1, 1).astype("float32")
+
+RAMPE = np.array([-6, 0, 0.2, 2, 5, 10, 20, 50, 200, 2000], "float32")
+TONS = np.array([(176, 196, 166), (150, 196, 178), (38, 128, 190), (56, 158, 208), (100, 192, 222),
+                 (146, 216, 232), (190, 233, 240), (218, 242, 246), (176, 214, 236), (120, 172, 214)], "float32")
+TERRE = {"standard": (246, 233, 186), "moderne": (244, 240, 230)}
+
+def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12, style="standard", terre=None):
     o, s, e, n = bbox
     h, w = prof.shape
     pasx, pasy = (e - o) / w, (n - s) / h
@@ -53,6 +64,7 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12):
     police = ImageFont.truetype("DejaVuSans.ttf", 10)
     seuils = np.array([t[0] for t in TEINTES[:-1]])
     palette = np.array([t[1] for t in TEINTES], "uint8")
+    ombre = relief(prof) if style == "moderne" else None
     for z in range(zmin, zmax + 1):
         monde = 256 << z
         for tx in range(int(lon2x(o, z) // 256), int(lon2x(e, z) // 256) + 1):
@@ -77,21 +89,47 @@ def rendu(prof, bbox, chemin, nom, attribution, zmin=6, zmax=12):
                 classe = np.searchsorted(seuils, np.nan_to_num(v), side="right")
                 rgba = np.zeros((256, 256, 4), "uint8")
                 c = classe[1:, 1:]
-                rgba[..., :3] = palette[c]
-                rgba[..., 3] = np.where(plein[1:, 1:], 255, 0)
                 trait = ((c != classe[:-1, 1:]) | (c != classe[1:, :-1])) & plein[1:, 1:]
-                rgba[trait, :3] = (70, 120, 160)
+                rgba[..., 3] = np.where(plein[1:, 1:], 255, 0)
+                if style == "moderne":
+                    val = np.nan_to_num(v[1:, 1:])
+                    rgb = np.stack([np.interp(val, RAMPE, TONS[:, k]) for k in range(3)], -1)
+                    ix = np.clip(np.rint(fx[1:]), 0, w - 1).astype(int)
+                    iy = np.clip(np.rint(fy[1:]), 0, h - 1).astype(int)
+                    om = (ombre[np.ix_(y0[1:], x0[1:])] * (1 - ax[:, 1:]) * (1 - ay[1:])
+                          + ombre[np.ix_(y0[1:], x1[1:])] * ax[:, 1:] * (1 - ay[1:])
+                          + ombre[np.ix_(y1[1:], x0[1:])] * (1 - ax[:, 1:]) * ay[1:]
+                          + ombre[np.ix_(y1[1:], x1[1:])] * ax[:, 1:] * ay[1:])
+                    rgb += om[..., None] * 26
+                    rgb[trait] = rgb[trait] * 0.45 + 255 * 0.55
+                    rgba[..., :3] = np.clip(rgb, 0, 255)
+                else:
+                    rgba[..., :3] = palette[c]
+                    rgba[trait, :3] = (70, 120, 160)
+                sec = np.zeros((256, 256), bool)
+                if terre is not None:  # trait de côte OSM
+                    th, tw = terre.shape
+                    lon1 = lon - o
+                    jx = np.clip((lon1 / (e - o) * tw).astype(int), 0, tw - 1)
+                    jy = np.clip(((n - lat) / (n - s) * th).astype(int), 0, th - 1)
+                    sol = (terre[np.ix_(jy, jx)] > 0) & dedans
+                    sec = sol[1:, 1:]
+                    rgba[sec] = TERRE[style] + (255,)
+                    cote = (sol[1:, 1:] != sol[:-1, 1:]) | (sol[1:, 1:] != sol[1:, :-1])
+                    cote &= dedans[1:, 1:]
+                    rgba[cote] = ((90, 80, 60, 255) if style == "standard" else (58, 96, 110, 255))
                 image = Image.fromarray(rgba, "RGBA")
                 if z >= 11:  # sondes chiffrées
                     d = ImageDraw.Draw(image)
                     for py in range(32, 256, 64):
                         for px in range(32, 256, 64):
                             val = v[py + 1, px + 1]
-                            if plein[py + 1, px + 1]:
+                            if plein[py + 1, px + 1] and not sec[py, px]:
                                 texte = f"{val:.1f}" if abs(val) < 10 else f"{val:.0f}"
                                 if val < 0:
                                     texte = f"({-val:.1f})"  # hauteur qui découvre
-                                d.text((px, py), texte, font=police, fill=(40, 60, 80, 255), anchor="mm")
-                mb.ajoute(z, tx, ty, image)
+                                d.text((px, py), texte, font=police, anchor="mm", fill=(14, 44, 66, 255),
+                                       stroke_width=1 if style == "moderne" else 0, stroke_fill=(255, 255, 255, 150))
+                mb.ajoute(z, tx, ty, image, reduire=style == "standard")
         print("zoom", z, "tuiles", mb.n, flush=True)
     mb.ferme()

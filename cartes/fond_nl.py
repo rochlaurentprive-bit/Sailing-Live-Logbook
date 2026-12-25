@@ -85,8 +85,9 @@ def main(sortie):
     print("profondeurs NAP : min %.1f max %.1f, %.1f%% couvert" %
           (np.nanmin(prof), np.nanmax(prof), 100 * np.isfinite(prof).mean()))
     os.makedirs(sortie, exist_ok=True)
-    bathy.rendu(prof, bbox, os.path.join(sortie, "7-eaux-interieures-nl_profondeurs-NAP.mbtiles"),
-                "Profondeurs eaux néerlandaises (NAP)", "Rijkswaterstaat (CC0)", 8, 14)
+    for style in ("standard", "moderne"):
+        bathy.rendu(prof, bbox, os.path.join(sortie, f"7-eaux-interieures-nl_profondeurs-NAP_{style}.mbtiles"),
+                    f"Profondeurs eaux néerlandaises (NAP, {style})", "Rijkswaterstaat (CC0)", 8, 14, style=style)
 
 if __name__ == "__main__":
     main(sys.argv[1])

@@ -1,6 +1,7 @@
 # Cartes marines MBTiles (Bretagne → nord de l'Allemagne)
 
-Fabriquées par `.github/workflows/build-cartes.yml`, publiées dans la release **cartes-marines**.
+Fabriquées par `.github/workflows/build-cartes.yml`, publiées dans la release **cartes-marines-v2**, en deux styles : suffixe `_standard` ou `_moderne`.
+Licences : [LICENCE-CARTES.md](LICENCE-CARTES.md).
 
 | Fichier | Contenu | Zooms |
 |---|---|---|
@@ -10,5 +11,6 @@ Fabriquées par `.github/workflows/build-cartes.yml`, publiées dans la release 
 | `<région>_dangers.mbtiles` | épaves, roches, obstructions | 9–15 |
 | `<région>_zones.mbtiles` | chenaux, DST, zones réglementées, câbles, conduites | 9–15 |
 
+Les fichiers balises, dangers et zones contiennent aussi la table `objets(id, lat, lon, type, nom, tags)` pour les fiches.
 Images PNG 256 px ; les trois derniers calques sont transparents et se superposent au premier.
 **Indicatif seulement : ne remplace pas les cartes marines officielles.**

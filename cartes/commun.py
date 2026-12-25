@@ -23,11 +23,11 @@ class MBTiles:
         self.db.executemany("INSERT INTO metadata VALUES(?,?)", meta.items())
         self.n = 0
 
-    def ajoute(self, z, x, y, image):
+    def ajoute(self, z, x, y, image, reduire=True):
         if not image.getbbox():
             return
         tampon = io.BytesIO()
-        image.quantize(128, method=Image.Quantize.FASTOCTREE).save(tampon, "PNG")
+        (image.quantize(128, method=Image.Quantize.FASTOCTREE) if reduire else image).save(tampon, "PNG")
         self.db.execute("INSERT OR REPLACE INTO tiles VALUES(?,?,?,?)",
                         (z, x, (1 << z) - 1 - y, tampon.getvalue()))  # MBTiles = TMS
         self.n += 1
