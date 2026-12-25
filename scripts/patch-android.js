@@ -80,10 +80,10 @@ if (fs.existsSync(resSrc)) {
     }
   };
   walk(resSrc);
-  // les icônes adaptatives du modèle utilisent un fond défini ici
+  // les icônes adaptatives du modèle utilisent un fond défini ici : Marine de la charte de marque (#0A1D2E), sous le premier plan native/res/mipmap-*/ic_launcher_foreground.png
   const bg = path.join(appDir, 'res', 'values', 'ic_launcher_background.xml');
   fs.mkdirSync(path.dirname(bg), { recursive: true });
-  fs.writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A1316</color>\n</resources>\n');
+  fs.writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A1D2E</color>\n</resources>\n');
   console.log('icônes copiées');
 }
 
