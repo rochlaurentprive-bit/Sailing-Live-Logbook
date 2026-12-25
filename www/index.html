@@ -489,6 +489,14 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 [data-theme=red] .pbs .pbg-tow{stroke:var(--g-h0)}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 /* @@HOMME-A-LA-MER-CSS */
+.mobStage{display:block;width:100%}.mobStage>.pbsc{display:block;position:relative;width:100%;border-radius:10px;overflow:hidden}
+.mobStage>.pbsc>canvas{display:block;width:100%;height:100%}.mobStage>.pbsc>svg{position:absolute;inset:0;width:100%;height:100%;margin:0;max-height:none}
+.pbt .mobStage{pointer-events:none}.pbdraw .mobStage>.pbsc{margin:6px 0}
+.pbsc .mobN circle{fill:#fff;stroke:#0b2236;stroke-width:1.5}.pbsc .mobN text{font:800 11px system-ui;fill:#0b2236;text-anchor:middle}.pbsc .mobN.on circle{fill:#ffd23f}
+.pbsc .mobCible{fill:none;stroke:#ffd23f;stroke-width:2}.pbsc .mobVent path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.pbsc .mobTx{font:700 12px system-ui;fill:#fff;stroke:#0b2236;stroke-width:3;paint-order:stroke}
+[data-theme=red] .pbsc .mobN circle{fill:#1c0503;stroke:#ff8c75}[data-theme=red] .pbsc .mobN text{fill:#ff9a85}[data-theme=red] .pbsc .mobCible,[data-theme=red] .pbsc .mobVent path{stroke:#ff9a85}[data-theme=red] .pbsc .mobTx{fill:#ff9a85;stroke:#000}
+.pbf .mobCam{display:flex;margin:6px 0}.pbf .mobCam button{flex:1;min-height:44px}
 .pbf .mobCtl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .pbf .mobCtl button{flex:none;width:48px;height:48px;min-height:48px;border-radius:24px;padding:0;margin:0;display:flex;align-items:center;justify-content:center}
 .pbf .mobCtl button svg{width:20px;height:20px;fill:currentColor;margin:0}
@@ -22720,6 +22728,7 @@ const MOBT={
  ms:{a:['GV réglée','grootzeil getrimd','main trimmed','Groß getrimmt','mayor cazada'],x:['GV bordée dans l’axe','grootzeil strak midscheeps','main sheeted to centre','Groß mittschiffs dicht','mayor al centro'],c:['GV choquée','grootzeil gevierd','main eased','Groß gefiert','mayor amollada'],b:['GV affalée','grootzeil gestreken','main down','Groß geborgen','mayor arriada']},
  js:{a:['génois réglé','genua getrimd','genoa trimmed','Genua getrimmt','génova cazado'],k:['génois à contre','genua bak','genoa aback','Genua back','génova acuartelado'],f:['génois qui fasseye','genua klapperend','genoa flogging','Genua killt','génova flameando'],r:['génois roulé ou affalé','genua ingerold of gestreken','genoa furled or dropped','Genua gerollt oder geborgen','génova enrollado o arriado']},
  ss:{u:['spi porté','spinnaker op','spinnaker set','Spinnaker oben','spi izado'],f:['spi qui fasseye','spinnaker klappert','spinnaker flogging','Spinnaker killt','spi flameando'],n:['spi rentré','spinnaker binnen','spinnaker in','Spinnaker geborgen','spi recogido']},
+ top:['De dessus','Van boven','From above','Von oben','Desde arriba'],deck:['Près du bord','Vanaf dek','Close up','An Deck','De cerca'],
  mayday:['Message MAYDAY (homme à la mer)','MAYDAY-bericht (man overboord)','MAYDAY message (man overboard)','MAYDAY-Meldung (Mensch über Bord)','Mensaje MAYDAY (hombre al agua)'],
  med:['Demander un avis médical (PAN PAN)','Medisch advies vragen (PAN PAN)','Ask for medical advice (PAN PAN)','Funkärztliche Beratung (PAN PAN)','Pedir consejo médico (PAN PAN)']};
 const mobVhf=(k,l)=>`<button type="button" class="b" data-mobvhf="${k}">${esc(X(l))}</button>`;
@@ -22797,23 +22806,87 @@ function mobTow(key,p){
  const from=mobPath(A)[0].pts.length,pts=a.route.slice(from);let l=0;const out=[];
  for(let j=pts.length-1;j>=0&&l<A.tow;j--){if(out.length)l+=Math.hypot(pts[j][0]-out[0][0],pts[j][1]-out[0][1]);out.unshift(pts[j])}
  return out}
-/* ---- la scène ---- */
-/* le cadre d'une fiche : la mer de la scène marine. Le voilier, la personne et les objets y sont posés par mobSceneDraw. */
-function mobStage(key){
- const k=MOBA[key]?` data-mob="${key}"`:'';
- return`<div class="mobStage"${k} data-scene-mob="${key}">${typeof pbFond==='function'?pbFond({force:MOBF[key]??4,bateau:false}):pbSvg('')}</div>`}
-const MOBF={};
-/* point d'entrée unique du dessin d'un instant : rempli avec l'interface de la scène marine */
-let mobSceneDraw=(art,etat)=>{};
-/* ---- lecteur : mêmes commandes que l'assistant de manœuvre (lecture, pause, étape par étape), même manette ---- */
+/* ---- la scène : la mer et le voilier de la scène marine, pilotés image par image ---- */
+/* les fiches sans animation : bateaux [x, y, cap, voilure], personne [x, y], caméra */
+const MOBV={
+ first:{force:4,boats:[[0,0,95,1]],man:[-9,-3],cam:{type:'troisquarts',cible:[-3,0],distance:27,az:28,site:20}},
+ near:{force:4,boats:[[-11,0,92,.3],[11,-9,92,.3]],man:[[-11,-4.5],[11,-4.5]],tags:['A','B'],cam:{type:'dessus',cible:[0,-4],champ:44}},
+ hoist:{force:3,boats:[[0,0,90,0]],man:[-1,-3],cam:{type:'rapproche',cible:0,vue:'travers',cote:'tribord',distance:15}},
+ cradle:{force:3,boats:[[0,0,90,0]],man:[0,-2.6],cam:{type:'rapproche',cible:0,vue:'travers',cote:'tribord',distance:11}},
+ stern:{force:3,boats:[[0,0,90,0]],man:[-7,0],cam:{type:'rapproche',cible:0,vue:'arriere',az:60,distance:14}},
+ alone:{force:5,boats:[[0,0,90,1]],cam:{type:'rapproche',cible:0,vue:'cockpit',distance:13}},
+ fall:{force:5,boats:[[14,12,70,1]],man:[0,0],cam:{type:'troisquarts',cible:[1,1],distance:19,az:35,site:13,hauteur:1}},
+ ships:{force:3,boats:[],man:[[-22,-8],[0,-8],[22,-8]],cam:{type:'dessus',cible:[0,2],champ:68}}};
+/* trois giratoires de navires à moteur : [angle, rayon] ou longueur droite (mètres) */
+const mobShip=(x,y,c)=>{const pts=[[x,y]];let h=0;const go=d=>{x+=Math.sin(h*Math.PI/180)*d;y+=Math.cos(h*Math.PI/180)*d;pts.push([x,y])};
+ c.forEach(q=>{if(typeof q==='number')return go(q);const n=Math.ceil(Math.abs(q[0])/8),d=q[0]/n;for(let i=0;i<n;i++){h+=d/2;go(Math.abs(d)*Math.PI/180*q[1]);h+=d/2}});return pts};
+const mobShips=()=>[mobShip(-22,-15,[14,[60,4.3],[-240,4.3],9]),mobShip(0,-15,[7,[250,4.3],3]),mobShip(22,-15,[16,[240,4.3],[-60,4.3],7])];
+function mobFrame(A){
+ if(!A.cadre){const pts=mobPath(A).flatMap(o=>o.pts).concat(A.man),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  A.cadre={cible:[(x0+x1)/2,(y0+y1)/2],champ:Math.max(34,(x1-x0)+14,(y1-y0)*1.3+14)}}
+ return A.cadre}
+/* l'état de la scène : ce que le moteur dessine, et les repères à poser par-dessus */
+function mobEtat(key,p,vue,temps){
+ const A=MOBA[key];
+ if(!A){const V=MOBV[key],men=!V.man?[]:typeof V.man[0]==='number'?[V.man]:V.man;
+  return{etat:{force:V.force,vent:0,temps,camera:V.cam,bateaux:V.boats.map(b=>({x:b[0],y:b[1],cap:b[2],toile:b[3]})),
+    route:key==='ships'?mobShips().map(points=>({points,couleur:'#ffffff',largeur:.6})):[]},men,tags:V.tags||(key==='ships'?['Williamson','Anderson','Scharnow']:[]),nums:[]}}
+ const a=mobAt(key,p),S=mobPath(A),all=[A.b].concat(S.flatMap(o=>o.pts)),F=mobFrame(A),
+  sail=s=>({toile:s.m==='b'&&s.j==='r'?0:s.j==='r'?.55:1,main:s.m,genois:s.j,spi:s.s||null});
+ const total=S.reduce((t,o)=>t+o.L,0),done=S.slice(0,a.i).reduce((t,o)=>t+o.L,0)+(p>0?a.f*S[a.i].L:0);
+ const bateaux=[Object.assign({id:'moi',x:a.x,y:a.y,cap:a.hd},sail(a.s))],nums=[];
+ S.forEach((o,k)=>{const q=o.pts[o.pts.length-1];nums.push([q[0],q[1],k+1]);
+  if(vue==='dessus'&&k!==a.i)bateaux.push(Object.assign({x:q[0],y:q[1],cap:o.h1,alpha:.3},sail(A.st[k])))});
+ const tow=mobTow(key,p);
+ return{etat:{force:4,vent:0,temps,camera:vue==='dessus'?{type:'dessus',cible:F.cible,champ:F.champ}:{type:'troisquarts',cible:0,distance:34,site:19,az:28},bateaux,
+   route:[{points:all,couleur:'#ffffff',tirets:1,largeur:.25,opacite:.55},{points:all,jusqu:done/total,longueur:total*.8,largeur:.9}]
+    .concat(tow.length>1?[{points:tow,couleur:'#ffd23f',largeur:.3}]:[])},men:[a.man],tags:[],nums,k:Math.ceil(p-1e-6)}}
+/* le calque net : vent, numéros d'étape, repère de la personne (les objets en volume sont dessinés par la scène) */
+function mobCalque(sc,o,key){
+ const P=q=>sc.project(q),c=o.etat.camera,cible=Array.isArray(c.cible)?c.cible:[o.etat.bateaux[c.cible||0].x,o.etat.bateaux[c.cible||0].y];
+ const f=v=>v.toFixed(1),a=P([cible[0],cible[1],0]),b=P([cible[0],cible[1]-6,0]),an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,W=key==='hoist'||key==='cradle'||key==='alone'?'':
+  `<g class="mobVent" transform="translate(28 32) rotate(${f(an)})"><path d="M-16 0H12M4 -7L14 0L4 7"/></g><text class="mobTx" x="50" y="20">${esc(X(MOBT.wind))}</text>`;
+ let s=W;
+ o.nums.forEach(([x,y,n])=>{const q=P([x,y,.2]);s+=`<g class="mobN${n===o.k?' on':''}"><circle cx="${q[0]}" cy="${q[1]-12}" r="8.5"/><text x="${q[0]}" y="${q[1]-8.3}">${n}</text></g>`});
+ o.men.forEach((m,i)=>{const q=P([m[0],m[1],.3]);s+=`<circle class="mobCible" cx="${q[0]}" cy="${q[1]}" r="7"/>`;if(o.tags[i])s+=`<text class="mobTx" x="${q[0]}" y="${Math.min(sc.vh-6,q[1]+22)}" text-anchor="middle">${o.tags[i]}</text>`});
+ sc.calque.innerHTML=s}
+/* le cadre d'une scène dans une fiche ou une tuile ; monté quand il devient visible */
+const MOBH=236;
+function mobStage(key){return`<div class="mobStage" data-scene-mob="${key}"${MOBA[key]?` data-mob="${key}"`:''}>${pbSvg('',"320 "+MOBH)}</div>`}
+const mobVue=el=>el.closest('.pbf')?.dataset.vue||'dessus';
+function mobDessine(el,p,temps){
+ const key=el.dataset.sceneMob;
+ if(!el._sc||!el.firstElementChild?.classList.contains('pbsc'))el._sc=PBSC.live(el,{hauteur:MOBH});
+ const A=MOBA[key],o=mobEtat(key,el.closest('.pbf')&&!el.closest('.pbquiz')?p:A?A.st.length:0,mobVue(el),temps);
+ el._sc.draw(o.etat);mobCalque(el._sc,o,key);el.dataset.ok=1}
+{const host=document.getElementById('v-help');
+ if(host){const io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting&&el.getBoundingClientRect().width&&!el.dataset.ok){const art=el.closest('.pbf');mobDessine(el,art?._p||0,3);if(art)mobVeille(art)}else if(e.isIntersecting){const art=el.closest('.pbf');if(art)mobVeille(art)}}),{rootMargin:'100px'});
+  const see=()=>host.querySelectorAll('.mobStage:not([data-w])').forEach(el=>{el.dataset.w=1;io.observe(el)});
+  new MutationObserver(see).observe(host,{childList:true,subtree:true});see()}}
+/* la fiche ouverte : la mer vit, l'animation avance si on lit ; une seule boucle */
 const MOBP={raf:0,el:null};
+function mobVeille(art){
+ if(MOBP.el===art||!art.querySelector('.mobStage'))return;
+ cancelAnimationFrame(MOBP.raf);if(MOBP.el)MOBP.el._on=false;MOBP.el=art;art._t=art._t||3;let last=performance.now(),vu=last;
+ const tick=now=>{
+  if(MOBP.el!==art||!art.isConnected||!art.getClientRects().length){art._on=false;MOBP.el=null;return}
+  const dt=Math.max(0,Math.min(.1,(now-last)/1000));
+  if(art._on){last=now;
+   const n=MOBA[mobKey(art)].st.length;
+   if(art._hold>0)art._hold-=dt;else{const next=Math.floor(art._p+1e-6)+1;art._p=Math.min(next,art._p+dt/3);if(art._p>=next){art._hold=1;if(art._p>=n)art._on=false}}
+   art._t+=dt;mobPaint(art)}
+  else if(!mobReduced()&&!document.hidden&&now-vu>90&&PBSC.stats.mode==='webgl'){art._t+=Math.min(.2,(now-vu)/1000);vu=now;last=now;art.querySelectorAll('.mobStage').forEach(el=>mobDessine(el,art._p||0,art._t))}
+  else last=now;
+  MOBP.raf=requestAnimationFrame(tick)};
+ MOBP.raf=requestAnimationFrame(tick)}
+/* ---- lecteur : mêmes commandes que l'assistant de manœuvre (lecture, pause, étape par étape), même manette ---- */
 const mobReduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mobEng=e=>e==null?MOBT.en:e===1?MOBT.e1:e==='s'?MOBT.es:MOBT.e0;
 const mobSailTxt=s=>[MOBT.ms[s.m],MOBT.js[s.j]].concat(s.s?[MOBT.ss[s.s]]:[]).map(X).join(' · ');
 const mobKey=art=>art.querySelector('.mobStage[data-mob]').dataset.mob;
 function mobPaint(art){
  const key=mobKey(art),A=MOBA[key],n=A.st.length,p=art._p||0,a=mobAt(key,p),k=Math.ceil(p-1e-6);
- mobSceneDraw(art,Object.assign(a,{key,p,tow:mobTow(key,p)}));
+ mobDessine(art.querySelector('.mobStage[data-mob]'),p,art._t||3);
  art.querySelector('.mobBar i').style.width=100*p/n+'%';
  art.querySelector('output').textContent=k?X(MOBT.step)+' '+k+' / '+n:X(MOBT.start);
  art.querySelectorAll('.mobSteps li').forEach((li,i)=>li.classList.toggle('on',i+1===k));
@@ -22825,29 +22898,24 @@ function mobPaint(art){
   lv.querySelector('.bras').style.transform=`rotate(${d*40}deg)`;lv.querySelectorAll('[data-z]').forEach(z=>z.classList.toggle('on',z.dataset.z===String(d)));lv.dataset.pos=d}
  const b=art.querySelector('[data-mobp=play]'),want=art._on?'pause':'play';
  if(b&&b.dataset.i!==want){b.dataset.i=want;b.innerHTML=window.MNV?MNV.lecteur.ICO[want]:'▶';b.setAttribute('aria-label',X(MOBT[want]));b.title=X(MOBT[want])}}
-function mobStop(){cancelAnimationFrame(MOBP.raf);const el=MOBP.el;MOBP.el=null;if(el){el._on=false;if(el.isConnected)mobPaint(el)}}
-function mobRun(art){
- mobStop();const n=MOBA[mobKey(art)].st.length;
- if((art._p||0)>=n)art._p=0;art._on=true;art._p=art._p||0;MOBP.el=art;let last=performance.now(),hold=0;
- const tick=now=>{
-  if(MOBP.el!==art||!art.isConnected||!art.getClientRects().length){mobStop();return}
-  const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
-  if(hold>0)hold-=dt;else{const next=Math.floor(art._p+1e-6)+1;art._p=Math.min(next,art._p+dt/3);if(art._p>=next){hold=1;if(art._p>=n){mobStop();return}}}
-  mobPaint(art);MOBP.raf=requestAnimationFrame(tick)};
- mobPaint(art);MOBP.raf=requestAnimationFrame(tick)}
+function mobStop(){const el=MOBP.el;if(el&&el._on){el._on=false;mobPaint(el)}}
 document.addEventListener('click',e=>{
- const t=e.target.closest&&e.target.closest('[data-mobp],[data-mobvhf]');if(!t)return;
- if(t.dataset.mobvhf){pbClose();mobStop();if(t.dataset.mobvhf==='med'){VHF.open('panpan');VHF.treeOpen('med')}else VHF.open('mayday',{mob:true});return}
- const art=t.closest('.pbf'),a=t.dataset.mobp;if(!art)return;
- const n=MOBA[mobKey(art)].st.length,p=art._p||0;
- if(a==='play'){if(art._on)mobStop();else mobRun(art);return}
- mobStop();art._p=a==='prev'?Math.max(0,Math.ceil(p-1e-6)-1):a==='next'?Math.min(n,Math.floor(p+1e-6)+1):+a;mobPaint(art)});
+ const t=e.target.closest&&e.target.closest('[data-mobp],[data-mobvhf],[data-mobvue]');if(!t)return;
+ if(t.dataset.mobvhf){mobStop();pbClose();if(t.dataset.mobvhf==='med'){VHF.open('panpan');VHF.treeOpen('med')}else VHF.open('mayday',{mob:true});return}
+ const art=t.closest('.pbf');if(!art)return;
+ if(t.dataset.mobvue){art.dataset.vue=t.dataset.mobvue;art.querySelectorAll('[data-mobvue]').forEach(b=>{b.classList.toggle('on',b===t);b.setAttribute('aria-pressed',b===t)});mobPaint(art);return}
+ const a=t.dataset.mobp,n=MOBA[mobKey(art)].st.length,p=art._p||0;
+ if(a==='play'){const go=!art._on;if(go&&p>=n)art._p=0;art._p=art._p||0;art._hold=0;MOBP.el===art||mobVeille(art);art._on=go;mobPaint(art);return}
+ art._on=false;art._p=a==='prev'?Math.max(0,Math.ceil(p-1e-6)-1):a==='next'?Math.min(n,Math.floor(p+1e-6)+1):+a;mobPaint(art)});
 /* les commandes et la liste des étapes, sous la scène */
 function mobCtl(key){
  const A=MOBA[key],btn=(a,l,h)=>`<button type="button" class="b sec" data-mobp="${a}" aria-label="${esc(X(l))}" title="${esc(X(l))}">${h}</button>`,I=window.MNV?MNV.lecteur.ICO:{prev:'◀',next:'▶',play:'▶'},v=A.st[0];
- return`<div class="mobCtl">${btn('prev',MOBT.prev,I.prev)}${mobReduced()?'':`<button type="button" class="b" data-mobp="play" data-i="play" aria-label="${esc(X(MOBT.play))}" title="${esc(X(MOBT.play))}">${I.play}</button>`}${btn('next',MOBT.next,I.next)}<div class="mobBar"><i></i></div><output aria-live="polite">${esc(X(MOBT.start))}</output></div>`
+ return`<div class="mobCam seg" role="group"><button type="button" class="on" data-mobvue="dessus" aria-pressed="true">${esc(X(MOBT.top))}</button><button type="button" data-mobvue="bord" aria-pressed="false">${esc(X(MOBT.deck))}</button></div>`
+  +`<div class="mobCtl">${btn('prev',MOBT.prev,I.prev)}${mobReduced()?'':`<button type="button" class="b" data-mobp="play" data-i="play" aria-label="${esc(X(MOBT.play))}" title="${esc(X(MOBT.play))}">${I.play}</button>`}${btn('next',MOBT.next,I.next)}<div class="mobBar"><i></i></div><output aria-live="polite">${esc(X(MOBT.start))}</output></div>`
   +`<div class="mobCmd"><span class="mobLv" hidden></span><div><span class="mobSl">${esc(X(MOBT.sails)+' : '+mobSailTxt(v))}</span><span class="mobEn">${esc(X(MOBT.eng)+' : '+X(mobEng(v.e)))}</span></div></div>`
   +`<ol class="mobSteps">${A.st.map((s,i)=>`<li><button type="button" data-mobp="${i+1}">${i+1}</button><div>${esc(X(s.t))}<small>${esc(mobSailTxt(s))}${s.e!=null?' · '+esc(X(MOBT.eng)+' : '+X(mobEng(s.e))):''}</small></div></li>`).join('')}</ol>`}
+/* @@/HOMME-A-LA-MER-SCENE */
+
 /* texte de chaque étape : [fr,nl,en,de,es] */
 const mobTxt=(k,l)=>l.forEach((t,i)=>{MOBA[k].st[i].t=t});
 mobTxt('quick',[
