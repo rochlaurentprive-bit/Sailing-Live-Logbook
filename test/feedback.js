@@ -20,7 +20,7 @@ const SUPPORT = { fr: 'Soutenir le projet', nl: 'Het project steunen', en: 'Supp
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(U); await pause(2000);
     await p.evaluate(() => go('sugg')); await pause(500); return { c, p, asked };
   };
-  const want = (lang, pf, w) => `https://norohe.com/feedback?kind=bug&lang=${lang}&ctx=` + encodeURIComponent(`NOROHE 4.0 build 40.3-j · ${pf} · ${w} px`);
+  const want = (lang, pf, w) => `https://norohe.com/feedback?kind=bug&lang=${lang}&ctx=` + encodeURIComponent(`NOROHE 4.0 build 40.3-o · ${pf} · ${w} px`);
   for (const lang of Object.keys(LABEL)) {
     const { c, p, asked } = await mk(lang, 412);
     const a = p.locator('#sgSend');

@@ -146,6 +146,8 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     await q.evaluate(() => openHelp('ref', 'wind')); await pause(4000);
     ok(await q.evaluate(() => PBSC.stats.renders >= 4 && [...document.querySelectorAll('.pbt .pbsc[data-ok]')].length >= 4), force + ' : les vignettes visibles sont dessinées');
     await q.click('[data-pbo="wind:b5"]'); await pause(1500);
+    /* machine chargée : on attend que la file des vignettes soit vide avant de compter */
+    if (force === 'sans') for (let i = 0, p = -1; i < 40; i++) { const n = await q.evaluate(() => PBSC.stats.renders); if (n === p) break; p = n; await pause(1500); }
     const n0 = await q.evaluate(() => PBSC.stats.renders); await pause(1500);
     if (force === 'gl') ok(await q.evaluate(n0 => PBSC.running() && PBSC.stats.renders > n0, n0), 'gl : la fiche ouverte s’anime');
     else ok(await q.evaluate(n0 => !PBSC.running() && PBSC.stats.renders === n0 && !!document.querySelector('.pbf.on .pbsc[data-ok]'), n0), 'sans WebGL : image fixe, aucun calcul en boucle');
@@ -163,6 +165,24 @@ const T = require('./_dh.js'); const { ok, pause } = T;
     ok(!Q.errs.length, force + ' : aucune erreur JS ' + Q.errs.join(' | ')); await Q.stop();
   };
   await scene('sans'); await scene('gl');
+  /* signaux sonores : la suite jouée par chaque fiche = la suite de la table (nombre, ordre, durées), et rien sans appui */
+  const SONS = { man: 'b1 l5', m0: 'b1', m1: 'b1 b1', m2: 'b1 b1 b1', m3: 'b1 b1 b1 b1 b1', m4: 'l5 l5 b1', m5: 'l5 l5 b1 b1', m6: 'l5 b1 l5 b1', m7: 'l5', fog: 'l5 b1 b1', f0: 'l5', f1: 'l5 l5', f2: 'l5 b1 b1', f3: 'l5 b1 b1 b1', f4: 'c5' };
+  await P.evaluate(() => { pbClose(); openHelp('ref', 'snd'); }); await pause(300);
+  ok(await P.evaluate(() => PBSON.a === null && !PBSON.btn), 'sons : rien n’est créé ni joué sans appui');
+  const joue = {};
+  for (const k of Object.keys(SONS)) {
+    await P.evaluate(k => { pbClose(); pbShow(document.querySelector(`.pbf[data-id="snd:${k}"]`)); }, k);
+    await P.click('.pbf.on [data-pbson]');
+    joue[k] = await P.evaluate(() => PBSON.log.map(l => l[0] + l[1]).join(' ') + (document.querySelectorAll('.pbf.on [data-son]').length === PBSON.log.length ? '' : ' (pavés)'));
+  }
+  const faux = Object.keys(SONS).filter(k => joue[k] !== SONS[k]);
+  ok(!faux.length, 'sons : quinze suites jouées conformes à la table ' + faux.map(k => k + '=' + joue[k]).join(', '));
+  await P.click('.pbf.on [data-pbx]'); ok(await P.evaluate(() => !PBSON.btn), 'sons : la fiche fermée se tait');
+  await P.click('button.pbqb[data-pbear]'); await P.click('.pbf.on [data-pbea]');
+  ok(/\/ 1$/.test(await P.textContent('.pbf.on .pbqr')), 'à l’oreille : un son, quatre sens, score de séance');
+  await P.click('.pbf.on button[data-pbear]');
+  ok(await P.locator('.pbf.on [data-pbson]').count() === 3 && await P.locator('.pbf.on .pbstrip:visible').count() === 0, 'à l’oreille : un sens, trois sons à écouter');
+  await P.evaluate(() => pbClose());
   await P.setViewportSize({ width: 1280, height: 800 });
   await P.evaluate(() => openHelp('ref', 'dis')); await pause(300);
   ok(await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelector('.pbf.on').getBoundingClientRect().left > document.querySelector('.pbl').getBoundingClientRect().left), 'écran large : liste à gauche, fiche à droite, page sans défilement');
