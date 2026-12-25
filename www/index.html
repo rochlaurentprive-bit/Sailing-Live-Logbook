@@ -32384,6 +32384,23 @@ window.ESCALES=ESCALES;
 .nc .nc-insf{fill:none;stroke:#1d2b38;stroke-width:1.6}[data-theme=night] .nc .nc-insf{stroke:#a9c3dd}[data-theme=red] .nc .nc-insf{stroke:#ff8c75}
 .ncd{display:block;position:relative}.ncv{display:block}.ncv[hidden]{display:none}.pbt .ncd>svg,.pbt .ncv .pbsc{border-radius:8px}
 .ncest b{color:var(--nc-est)}
+/* mode « Naviguer sans GPS » de la carte */
+#ncPan{position:absolute;left:0;right:0;bottom:0;z-index:7;margin:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:64%;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.35);pointer-events:auto}
+#ncPan.fold .ncmb{display:none}
+.ncmh{display:flex;gap:8px;align-items:center}.ncmh b{flex:1;font-size:16px;min-width:0}.ncmh .b{flex:none;width:44px;min-height:44px;margin:0;padding:0}
+.ncmn{font-size:12.5px;margin:6px 0}.ncmt{display:flex;gap:6px;margin:6px 0}.ncmt .hc{flex:1;min-height:44px}
+.ncml{margin:6px 0;padding:0;list-style:none;counter-reset:l}.ncml li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ncml li::before{counter-increment:l;content:counter(l);flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--tx);text-align:center;font:700 12px/18px system-ui;box-sizing:border-box}
+.ncml li span{flex:1;min-width:0;overflow-wrap:anywhere}.ncml .b{flex:none;width:44px;min-height:44px;margin:0;padding:0}
+.ncmr{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ncmr .b{flex:1 1 auto;min-height:44px;margin:0}
+#ncPan .ncmb>.b{width:100%;min-height:48px;margin:6px 0}#ncPan .ncf .b{min-height:44px;margin:0;max-width:190px;overflow-wrap:anywhere;font-size:13px}
+.ncmm{border-left:3px solid var(--acc);padding:6px 8px;margin:6px 0;font-size:14px}.ncmpk{margin:6px 0;font-weight:600}
+.ncmest{border:2px dashed #7a3fb3;border-radius:10px;padding:8px 10px;margin:6px 0;font-variant-numeric:tabular-nums}.ncmest b{color:#7a3fb3}
+[data-theme=night] .ncmest{border-color:#c9a2ff}[data-theme=night] .ncmest b{color:#c9a2ff}[data-theme=red] .ncmest{border-color:#ffb4a6}[data-theme=red] .ncmest b{color:#ffb4a6}
+.ncminst{font-size:13px;border:1px dashed var(--mut);border-radius:8px;padding:4px 8px;margin:6px 0}
+@media(min-width:1000px){#ncPan{left:auto;right:calc(var(--bw,100px) + 24px);top:12px;bottom:auto;width:370px;max-height:calc(100% - 24px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}}
+#ncAsk{position:fixed;left:10px;right:10px;bottom:calc(var(--navr,64px) + env(safe-area-inset-bottom,0px) + 10px);z-index:64;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 14px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#ncAsk span{flex:1 1 160px}#ncAsk .b{min-height:44px;margin:0;width:auto}
 /* @@NAV-CARTE-CSS-FIN */
 </style>
 <script id="navc-js">
@@ -33427,6 +33444,206 @@ return{M,PL,CALC,geom,geo,brg,dist,fwd,along,view,scene,still,draw,estime,cts,sa
  seek(a,k,t=1){mount(a);const st=ST.get(a);if(!st)return;stop(a);st.idle=false;st.k=k;st.t=t;paint(a)},idle(a){const st=ST.get(a);if(st){stop(a);st.idle=true;paint(a)}},state:a=>ST.get(a),act}
 })();
 window.NAVC=NAVC;
+/*@@NC-PART:8*/
+/* @@NAV-CARTE-MODE : « Naviguer sans GPS » sur la carte de l'appli. Point par relèvements (droites, chapeau, point observé) et estime (point ESTIMÉ, cercle de doute).
+   Rien n'est activé tout seul : l'utilisateur ouvre le mode, ou accepte la proposition faite quand le GPS se tait. Une position estimée n'est jamais dessinée
+   comme la position GPS : carré violet en tirets, libellé « ESTIMÉE ». Tout reste sur l'appareil (localStorage « navc ») et part dans la sauvegarde JSON. Hors ligne. */
+const NAVMAP=(()=>{
+const RAD=Math.PI/180,sin=Math.sin,cos=Math.cos,hyp=Math.hypot,n360=a=>((a%360)+360)%360,q=s=>document.querySelector(s);
+const T_={ttl:['Naviguer sans GPS','Zonder gps navigeren','Navigate without GPS','Ohne GPS navigieren','Navegar sin GPS'],
+ note:['Aide au tracé : la carte officielle à jour et le jugement du chef de bord font foi. Une position estimée est une estimation.','Tekenhulp: de bijgewerkte officiële kaart en het oordeel van de schipper zijn bindend. Een gegiste positie is een schatting.','Plotting aid: the up-to-date official chart and the skipper’s judgement prevail. An estimated position is an estimate.','Zeichenhilfe: Maßgebend sind die aktuelle amtliche Karte und das Urteil des Schiffsführers. Ein geschätzter Ort ist eine Schätzung.','Ayuda de trazado: prevalecen la carta oficial al día y el criterio del patrón. Una situación estimada es una estimación.'],
+ tb:['Relèvements','Peilingen','Bearings','Peilungen','Demoras'],te:['Estime','Gegist bestek','Dead reckoning','Koppeln','Estima'],
+ fold:['Replier le panneau','Paneel inklappen','Fold the panel','Feld einklappen','Plegar el panel'],close:['Fermer','Sluiten','Close','Schließen','Cerrar'],
+ amer:['Amer','Peilobject','Mark','Peilobjekt','Marca'],pick:['Toucher l’amer sur la carte','Raak het object op de kaart aan','Touch the mark on the chart','Objekt in der Karte antippen','Toca la marca en la carta'],
+ picking:['Touche l’amer sur la carte…','Raak het object op de kaart aan…','Touch the mark on the chart…','Objekt in der Karte antippen…','Toca la marca en la carta…'],
+ brg:['Relèvement lu','Afgelezen peiling','Bearing read','Abgelesene Peilung','Demora leída'],ref:['Référence','Referentie','Reference','Bezug','Referencia'],C:['Compas','Kompas','Compass','Kompass','Aguja'],V:['Vrai','Waar','True','Rechtw.','Verdadero'],
+ dev:['Déviation','Deviatie','Deviation','Ablenkung','Desvío'],dec:['Déclinaison','Variatie','Variation','Missweisung','Declinación'],
+ add:['Tracer la droite','De lijn tekenen','Plot the line','Standlinie zeichnen','Trazar la línea'],need:['Choisis d’abord l’amer et saisis le relèvement.','Kies eerst het object en vul de peiling in.','First choose the mark and enter the bearing.','Zuerst Objekt wählen und Peilung eingeben.','Elige primero la marca e introduce la demora.'],
+ one:['Une droite : tu es quelque part dessus. Ajoute un second amer.','Eén lijn: je ligt er ergens op. Voeg een tweede object toe.','One line: you are somewhere on it. Add a second mark.','Eine Standlinie: du stehst irgendwo darauf. Zweites Objekt hinzufügen.','Una línea: estás en algún punto de ella. Añade otra marca.'],
+ two:['Point par 2 relèvements (aucun contrôle : ajoute un troisième amer si possible)','Positie uit 2 peilingen (geen controle: voeg zo mogelijk een derde toe)','Fix by 2 bearings (no check: add a third mark if you can)','Ort aus 2 Peilungen (keine Kontrolle: möglichst eine dritte hinzufügen)','Situación por 2 demoras (sin control: añade una tercera si puedes)'],
+ three:['Point par 3 relèvements, centre du chapeau','Positie uit 3 peilingen, midden van de hoed','Fix by 3 bearings, centre of the cocked hat','Ort aus 3 Peilungen, Mitte des Fehlerdreiecks','Situación por 3 demoras, centro del sombrero'],
+ hat:['Chapeau','Hoed','Cocked hat','Fehlerdreieck','Sombrero'],par:['Droites presque parallèles : pas de point fiable.','Lijnen bijna evenwijdig: geen betrouwbare positie.','Lines nearly parallel: no reliable fix.','Standlinien fast parallel: kein verlässlicher Ort.','Líneas casi paralelas: sin situación fiable.'],
+ save:['Enregistrer comme point observé','Opslaan als waargenomen positie','Save as observed fix','Als beobachteten Ort speichern','Guardar como situación observada'],clear:['Effacer les droites','Lijnen wissen','Clear the lines','Standlinien löschen','Borrar las líneas'],
+ saved:['Point observé enregistré','Waargenomen positie opgeslagen','Observed fix saved','Beobachteter Ort gespeichert','Situación observada guardada'],inlog:['et noté dans le journal du trajet','en genoteerd in het logboek van de tocht','and noted in the passage log','und im Logbuch der Fahrt notiert','y anotada en el diario de la travesía'],
+ obs:['Point observé','Waargenomen positie','Observed fix','Beobachteter Ort','Situación observada'],OBS:['OBS','WAARG.','FIX','BEOB.','OBS'],EST:['ESTIMÉE','GEGIST','ESTIMATED','GESCHÄTZT','ESTIMADA'],
+ from:['Départ de l’estime','Vertrekpunt van het bestek','Start of the reckoning','Ausgangsort','Salida de la estima'],sgps:['Dernier point GPS','Laatste gps-positie','Last GPS position','Letzte GPS-Position','Última posición GPS'],sobs:['Dernier point observé','Laatste waargenomen positie','Last observed fix','Letzter beobachteter Ort','Última situación observada'],sman:['Toucher la carte','De kaart aanraken','Touch the chart','Karte antippen','Tocar la carta'],
+ none:['Aucun point de départ : choisis-en un.','Geen vertrekpunt: kies er een.','No starting point: choose one.','Kein Ausgangsort: bitte wählen.','Sin punto de salida: elige uno.'],
+ src:{gps:['GPS','gps','GPS','GPS','GPS'],obs:['point observé','waargenomen','observed fix','beobachtet','observada'],man:['point saisi','ingevoerd punt','entered point','eingegebener Ort','punto introducido'],est:['point estimé','gegist','estimated','geschätzt','estimada']},
+ cap:['Cap','Koers','Course','Kurs','Rumbo'],vit:['Vitesse sur l’eau','Vaart door het water','Speed through water','Fahrt durchs Wasser','Velocidad por el agua'],der:['Dérive','Drift','Leeway','Abdrift','Abatimiento'],
+ bab:['Vent de bâbord','Wind van bakboord','Wind on port','Wind von Backbord','Viento por babor'],tri:['Vent de tribord','Wind van stuurboord','Wind on starboard','Wind von Steuerbord','Viento por estribor'],
+ cd:['Courant : porte au','Stroom: loopt naar','Stream: sets','Strom: setzt nach','Corriente: tira al'],ck:['Courant : vitesse','Stroom: snelheid','Stream: rate','Strom: Stärke','Corriente: intensidad'],
+ kp:['Doute : part de la distance','Twijfel: deel van de afstand','Doubt: share of the distance','Zweifel: Anteil der Distanz','Duda: parte de la distancia'],cu:['Doute : courant inconnu','Twijfel: onbekende stroom','Doubt: unknown stream','Zweifel: unbekannter Strom','Duda: corriente desconocida'],
+ inst:['Proposé par les instruments du bord','Voorgesteld door de boordinstrumenten','Suggested by the boat’s instruments','Von den Bordinstrumenten vorgeschlagen','Propuesto por los instrumentos de a bordo'],use:['Reprendre ces valeurs','Deze waarden overnemen','Use these values','Diese Werte übernehmen','Usar estos valores'],
+ hdgT:['cap vrai','ware koers','true heading','rechtw. Kurs','rumbo verdadero'],stw:['vitesse sur l’eau','vaart door het water','speed through water','Fahrt durchs Wasser','velocidad por el agua'],
+ start:['Démarrer l’estime','Het bestek starten','Start the reckoning','Koppeln starten','Iniciar la estima'],leg:['Nouveau cap ou nouvelle vitesse','Nieuwe koers of vaart','New course or speed','Neuer Kurs oder neue Fahrt','Nuevo rumbo o velocidad'],
+ log:['Noter dans le journal','In het logboek noteren','Note in the log','Im Logbuch notieren','Anotar en el diario'],stop:['Arrêter l’estime','Het bestek stoppen','Stop the reckoning','Koppeln beenden','Detener la estima'],
+ since:['depuis','sinds','for','seit','desde hace'],estpos:['Position ESTIMÉE','GEGISTE positie','ESTIMATED position','GESCHÄTZTER Ort','Situación ESTIMADA'],doubt:['doute','twijfel','doubt','Unsicherheit','duda'],
+ nolog:['Aucun trajet en cours : gardé dans ce mode et dans la sauvegarde.','Geen tocht bezig: bewaard in deze modus en in de back-up.','No passage in progress: kept in this mode and in the backup.','Keine Fahrt aktiv: in diesem Modus und in der Sicherung behalten.','Sin travesía en curso: guardado en este modo y en la copia.'],noted:['Noté dans le journal.','Genoteerd in het logboek.','Noted in the log.','Im Logbuch notiert.','Anotado en el diario.'],
+ ask:['Plus de position GPS depuis {1} min.','Geen gps-positie meer sinds {1} min.','No GPS position for {1} min.','Seit {1} min keine GPS-Position.','Sin posición GPS desde hace {1} min.'],open:['Naviguer à l’estime','Op gegist bestek varen','Navigate by dead reckoning','Koppelnavigation','Navegar a la estima'],later:['Plus tard','Later','Later','Später','Más tarde'],
+ recal:['Estime recalée sur le point observé.','Bestek gecorrigeerd op de waargenomen positie.','Reckoning updated to the observed fix.','Koppelort auf den beobachteten Ort berichtigt.','Estima corregida con la situación observada.'],
+ order:['ordre de grandeur','orde van grootte','order of magnitude','Größenordnung','orden de magnitud']};
+const KN=['nd','kn','kn','kn','kn'],NM=['M','M','M','sm','M'];
+let S={lops:[],fixes:[],dr:null,prm:{}},U_={open:false,fold:false,tab:'b',amer:null,msg:'',pick:null,asked:0};
+try{const o=JSON.parse(localStorage.getItem('navc')||'null');if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem('navc',JSON.stringify(S))}catch(e){}};
+const fp=p=>{const f=(v,a,b)=>{const x=Math.abs(v),d=Math.floor(x+1e-9),m=(x-d)*60;return d+'°'+m.toFixed(2).padStart(5,'0').replace('.',I18N.lang==='en'?'.':',')+'′ '+(v>=0?a:b)};return f(p.lat,'N','S')+' · '+f(p.lon,'E','W')};
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const d3=a=>String(Math.round(n360(a))%360).padStart(3,'0')+'°',num=v=>pbNum(v);
+const appDec=()=>{try{const d=decl();return d&&d.v!=null&&isFinite(d.v)?Math.round(d.v*10)/10:null}catch(e){return null}};
+/* relèvement vrai d'une droite : lu au compas → + déviation + déclinaison (Est positif) */
+const trueBrg=l=>n360(l.ref==='V'?l.brg:l.brg+(l.dev||0)+(l.dec||0));
+/* point par relèvements : plan local en milles autour du premier amer (carte à grande échelle) */
+function fix(lops){
+  if(lops.length<2)return null;const o=lops[0],k=cos(o.lat*RAD),xy=l=>[(l.lon-o.lon)*60*k,(l.lat-o.lat)*60],ll=p=>({lat:o.lat+p[1]/60,lon:o.lon+p[0]/60/k});
+  const L=lops.slice(0,3).map(l=>({p:xy(l),z:trueBrg(l)})),I=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],da=[sin(a.z*RAD),cos(a.z*RAD)],db=[sin(b.z*RAD),cos(b.z*RAD)],den=da[0]*db[1]-da[1]*db[0];
+    if(Math.abs(den)<.035)return{par:true};const t=((b.p[0]-a.p[0])*db[1]-(b.p[1]-a.p[1])*db[0])/den;I.push([a.p[0]+da[0]*t,a.p[1]+da[1]*t])}
+  if(I.length===1)return Object.assign(ll(I[0]),{n:2,hat:0,pts:[ll(I[0])]});
+  /* centre du chapeau : le point à égale distance des trois côtés (centre du cercle inscrit) */
+  const A=I[0],B=I[1],C=I[2],a=hyp(B[0]-C[0],B[1]-C[1]),b=hyp(A[0]-C[0],A[1]-C[1]),c=hyp(A[0]-B[0],A[1]-B[1]),s=a+b+c||1,c0=[(a*A[0]+b*B[0]+c*C[0])/s,(a*A[1]+b*B[1]+c*C[1])/s];
+  return Object.assign(ll(s>1e-9?c0:A),{n:3,hat:Math.max(a,b,c),pts:I.map(ll)})}
+/* estime en cours : position et doute à l'instant t */
+function drAt(t){const d=S.dr;if(!d)return null;const min=Math.max(0,(t-d.t0)/60000),r=NAVC.estime({cv:d.cv,vit:d.vit,min,der:d.der,am:d.am,cd:d.cd,ck:d.ck,kp:d.kp,cu:d.cu}),p=NAVC.sail(d.lat,d.lon,r.e,r.n);
+  return{lat:p.lat,lon:p.lon,unc:(d.unc0||0)+r.unc,min,r}}
+const lastGps=()=>{try{if(typeof D!=='undefined'&&D.lat!=null&&D.lon!=null&&T.lat)return{lat:D.lat,lon:D.lon,t:Date.now()-(NOW()-T.lat),tn:T.lat}}catch(e){}
+  try{const p=JSON.parse(localStorage.getItem('lastPos')||'null');if(p&&isFinite(p.lat))return{lat:p.lat,lon:p.lon,t:p.t,tn:NOW()-(Date.now()-p.t)}}catch(e){}return null};
+const toast=m=>{try{phToast(m)}catch(e){}};
+/* ---------- le panneau ---------- */
+const f=(k,lab,inner)=>`<label for="ncm-${k}">${esc(X(lab))}</label><span>${inner}</span>`;
+const inp=(k,v,u,step=1,max)=>`<input id="ncm-${k}" type="number" inputmode="decimal" data-m="${k}" value="${v??''}" step="${step}" min="0"${max?` max="${max}"`:''}><span class="ncu">${esc(Array.isArray(u)?X(u):u)}</span>`;
+const seg=(k,opts,v)=>`<span class="ncsg" role="group" data-m="${k}" data-val="${v}">${opts.map(([l,val])=>`<button type="button" data-v="${val}" aria-pressed="${String(val)===String(v)}">${esc(Array.isArray(l)?X(l):l)}</button>`).join('')}</span>`;
+const P0=()=>{const a=appDec();return Object.assign({ref:'C',dev:0,devs:1,dec:a==null?0:Math.abs(a),decs:a!=null&&a<0?-1:1,cap:'',capref:'V',vit:'',der:0,am:1,cd:0,ck:0,kp:5,cu:.5},S.prm)};
+function paneB(){
+  const p=P0(),F=fix(S.lops),A=U_.amer;let h='';
+  if(S.lops.length)h+=`<ol class="ncml">${S.lops.map((l,i)=>`<li><span>${esc(fp(l))}<br><b>${d3(l.brg)} ${l.ref}${l.ref==='C'?' → '+d3(trueBrg(l))+' V':''}</b> · ${hm(l.t)}</span><button type="button" class="b sec" data-ma="del" data-i="${i}" aria-label="${esc(X(T_.clear))} ${i+1}">✕</button></li>`).join('')}</ol>`;
+  if(S.lops.length<3){
+    const zv=p.brg!==''&&p.brg!=null&&isFinite(+p.brg)?(p.ref==='V'?+p.brg:n360(+p.brg+p.dev*p.devs+p.dec*p.decs)):null;
+    h+=`<div class="ncf">${f('amer',T_.amer,`<button type="button" class="b sec" id="ncm-amer" data-ma="pick">${esc(A?fp(A):X(T_.pick))}</button>`)}${f('brg',T_.brg,inp('brg',p.brg,'°',1,360))}${f('ref',T_.ref,seg('ref',[[T_.C,'C'],[T_.V,'V']],p.ref))}`
+     +(p.ref==='C'?f('dev',T_.dev,inp('dev',p.dev,'°',.5,90)+seg('devs',[['E',1],['W',-1]],p.devs))+f('dec',T_.dec,inp('dec',p.dec,'°',.1,180)+seg('decs',[['E',1],['W',-1]],p.decs)):'')+`</div>`
+     +(zv!=null&&p.ref==='C'?`<p class="ncfm">${d3(+p.brg)} ${sgn(p.dev*p.devs)} ${sgn(p.dec*p.decs)} = <b>${d3(zv)} V</b></p>`:'')
+     +`<button type="button" class="b" data-ma="add">${esc(X(T_.add))}</button>`}
+  if(F&&F.par)h+=`<p class="pbres pbko"><b>${esc(X(T_.par))}</b></p>`;
+  else if(F)h+=`<p class="pbres">${esc(X(F.n===3?T_.three:T_.two))} : <b>${esc(fp(F))}</b>${F.n===3?' · '+esc(X(T_.hat))+' '+num(F.hat)+' '+X(NM):''}</p><div class="ncmr"><button type="button" class="b${S.lops.length<3?' sec':''}" data-ma="save">${esc(X(T_.save))}</button></div>`;
+  else if(S.lops.length===1)h+=`<p class="mut">${esc(X(T_.one))}</p>`;
+  if(S.lops.length)h+=`<div class="ncmr"><button type="button" class="b sec" data-ma="clear">${esc(X(T_.clear))}</button></div>`;
+  return h}
+const sgn=v=>(v>=0?'+ ':'− ')+num(Math.abs(v))+'°';
+function inst(){try{const o={};if(fresh('hdg')&&!D.hdgUnc)o.hdg=D.hdg;if(fresh('stw')&&D.stw!=null)o.stw=D.stw;return o.hdg!=null||o.stw!=null?o:null}catch(e){return null}}
+function paneE(){
+  const p=P0(),d=S.dr,now=NOW();let h='';
+  if(d){const e=drAt(now),hh=Math.floor(e.min/60),mm=Math.round(e.min%60);
+    h+=`<p class="ncmest" role="status"><b>${esc(X(T_.EST))} ${hm(Date.now())}</b><br>${esc(fp(e))}<br>± ${num(e.unc)} ${X(NM)} (${esc(X(T_.order))}) · ${esc(X(T_.since))} ${hh?hh+' h ':''}${mm} min</p>`
+     +`<p class="ncfm">${esc(X(T_.from))} : ${esc(X(T_.src[d.src]||T_.src.man))} ${hm(Date.now()-(now-d.t0))} · ${d3(d.cv)} V · ${num(d.vit)} ${X(KN)}${d.ck?' · '+esc(X(T_.cd))+' '+d3(d.cd)+' '+num(d.ck)+' '+X(KN):''}</p>`}
+  else{const st=U_.start;h+=`<p class="ncfm">${esc(X(T_.from))} : ${st?esc(X(T_.src[st.src]))+' '+hm(st.t)+' · '+esc(fp(st)):esc(X(T_.none))}</p><div class="ncmr">${lastGps()?`<button type="button" class="b sec" data-ma="sgps">${esc(X(T_.sgps))}</button>`:''}${S.fixes.some(x=>x.kind==='obs')?`<button type="button" class="b sec" data-ma="sobs">${esc(X(T_.sobs))}</button>`:''}<button type="button" class="b sec" data-ma="sman">${esc(X(T_.sman))}</button></div>`}
+  const I=inst();if(I)h+=`<p class="ncminst">${esc(X(T_.inst))} : ${I.hdg!=null?esc(X(T_.hdgT))+' '+d3(I.hdg):''}${I.hdg!=null&&I.stw!=null?' · ':''}${I.stw!=null?esc(X(T_.stw))+' '+num(I.stw)+' '+X(KN):''} <button type="button" class="nclk" data-ma="inst">${esc(X(T_.use))}</button></p>`;
+  h+=`<div class="ncf">${f('cap',T_.cap,inp('cap',p.cap,'°',1,360)+seg('capref',[[T_.C,'C'],[T_.V,'V']],p.capref))}`
+   +(p.capref==='C'?f('dev',T_.dev,inp('dev',p.dev,'°',.5,90)+seg('devs',[['E',1],['W',-1]],p.devs))+f('dec',T_.dec,inp('dec',p.dec,'°',.1,180)+seg('decs',[['E',1],['W',-1]],p.decs)):'')
+   +f('vit',T_.vit,inp('vit',p.vit,KN,.1))+f('der',T_.der,inp('der',p.der,'°',1,45)+seg('am',[[T_.bab,1],[T_.tri,-1]],p.am))+f('cd',T_.cd,inp('cd',p.cd,'°',1,360))+f('ck',T_.ck,inp('ck',p.ck,KN,.1))
+   +f('kp',T_.kp,inp('kp',p.kp,'%',1,50))+f('cu',T_.cu,inp('cu',p.cu,KN,.1))+`</div>`;
+  h+=d?`<button type="button" class="b" data-ma="leg">${esc(X(T_.leg))}</button><div class="ncmr"><button type="button" class="b sec" data-ma="log">${esc(X(T_.log))}</button><button type="button" class="b sec" data-ma="stop">${esc(X(T_.stop))}</button></div>`
+    :`<button type="button" class="b" data-ma="start">${esc(X(T_.start))}</button>`;
+  return h}
+function render(){
+  let el=q('#ncPan');if(!el){el=document.createElement('div');el.id='ncPan';el.className='card';el.dataset.notr='';q('#mapStage').appendChild(el)}
+  el.classList.toggle('hide',!U_.open);el.classList.toggle('fold',U_.fold);const b=q('#mDr');if(b)b.setAttribute('aria-pressed',U_.open?'true':'false');
+  if(!U_.open){const k=q('#ncAsk');return}
+  el.innerHTML=`<div class="ncmh"><b>${esc(X(T_.ttl))}</b><button type="button" class="b sec" data-ma="fold" aria-expanded="${!U_.fold}" aria-label="${esc(X(T_.fold))}">${U_.fold?'▴':'▾'}</button><button type="button" class="b sec" data-ma="close" aria-label="${esc(X(T_.close))}">✕</button></div>`
+   +(U_.pick?`<p class="ncmpk" role="status">${esc(X(T_.picking))}</p>`:'')
+   +`<div class="ncmb"><p class="mut ncmn">${esc(X(T_.note))}</p><div class="seg ncmt" role="tablist">${[['b',T_.tb],['e',T_.te]].map(([k,t])=>`<button type="button" role="tab" class="hc${U_.tab===k?' on':''}" aria-selected="${U_.tab===k}" data-ma="tab" data-t="${k}">${esc(X(t))}</button>`).join('')}</div>`
+   +(U_.msg?`<p class="ncmm" role="status">${esc(U_.msg)}</p>`:'')+(U_.tab==='b'?paneB():paneE())+`</div>`}
+const redraw=()=>{try{scheduleDraw()}catch(e){}};
+function readPrm(){const el=q('#ncPan');if(!el)return;el.querySelectorAll('[data-m]').forEach(e=>{const k=e.dataset.m;if(e.tagName==='INPUT')S.prm[k]=e.value===''?'':+e.value;else{const v=e.dataset.val;S.prm[k]=isNaN(+v)?v:+v}});save()}
+function pickOn(what){U_.pick=what;U_.fold=true;render();PICK=g=>{const w=U_.pick;U_.pick=null;U_.fold=false;
+  if(w==='amer')U_.amer={lat:g.lat,lon:g.lon};else if(w==='start')U_.start={lat:g.lat,lon:g.lon,t:Date.now(),tn:NOW(),src:'man',unc0:0};render();redraw()};redraw()}
+function saveFix(){const F=fix(S.lops);if(!F||F.par)return;const x={id:'f'+Date.now().toString(36),t:Date.now(),tn:NOW(),kind:'obs',lat:F.lat,lon:F.lon,n:F.n,hat:+F.hat.toFixed(3),lops:S.lops.map(l=>({lat:l.lat,lon:l.lon,brg:l.brg,ref:l.ref,z:Math.round(trueBrg(l)*10)/10}))};
+  S.fixes.push(x);if(S.fixes.length>200)S.fixes.shift();let msg=X(T_.saved);
+  const note=X(T_.obs)+' ('+F.n+' '+X(T_.tb).toLowerCase()+') : '+fp(F)+(F.n===3?' · '+X(T_.hat)+' '+num(F.hat)+' '+X(NM):'');
+  try{if(typeof cur!=='undefined'&&cur){const e=addLog('event',note);if(e){e.nc={k:'obs',lat:F.lat,lon:F.lon};db.put('trips',cur)}msg+=' '+X(T_.inlog)}}catch(e){}
+  /* chaque nouveau point observé recale l'estime : elle repart de lui */
+  if(S.dr){S.dr=Object.assign({},S.dr,{t0:NOW(),lat:F.lat,lon:F.lon,src:'obs',unc0:F.n===3?F.hat/2:0});msg+='. '+X(T_.recal)}
+  S.lops=[];U_.amer=null;U_.msg=msg+'.';save();render();redraw()}
+function startDr(leg){readPrm();const p=P0();if(p.cap===''||p.vit===''||!(p.vit>=0)){U_.msg=X(T_.need);render();return}
+  const cv=n360(p.capref==='V'?+p.cap:+p.cap+p.dev*p.devs+p.dec*p.decs),prm={cv,vit:+p.vit,der:+p.der||0,am:p.am,cd:+p.cd||0,ck:+p.ck||0,kp:+p.kp||0,cu:+p.cu||0};
+  if(leg&&S.dr){const e=drAt(NOW());S.dr=Object.assign({t0:NOW(),lat:e.lat,lon:e.lon,src:'est',unc0:e.unc},prm);S.fixes.push({id:'e'+Date.now().toString(36),t:Date.now(),tn:NOW(),kind:'est',lat:e.lat,lon:e.lon,unc:+e.unc.toFixed(2)})}
+  else{const st=U_.start;if(!st){U_.msg=X(T_.none);render();return}S.dr=Object.assign({t0:st.tn,lat:st.lat,lon:st.lon,src:st.src,unc0:st.unc0||0},prm)}
+  U_.msg='';save();render();redraw()}
+function logEst(){const e=drAt(NOW());if(!e)return;const note=X(T_.estpos)+' : '+fp(e)+' · '+X(T_.doubt)+' ± '+num(e.unc)+' '+X(NM)+' ('+X(T_.order)+') · '+d3(S.dr.cv)+' V · '+num(S.dr.vit)+' '+X(KN);
+  S.fixes.push({id:'e'+Date.now().toString(36),t:Date.now(),tn:NOW(),kind:'est',lat:e.lat,lon:e.lon,unc:+e.unc.toFixed(2)});save();
+  try{if(typeof cur!=='undefined'&&cur){const x=addLog('event',note);if(x){x.nc={k:'est',lat:e.lat,lon:e.lon,unc:+e.unc.toFixed(2)};db.put('trips',cur)}U_.msg=X(T_.noted)}else U_.msg=X(T_.nolog)}catch(x){U_.msg=X(T_.nolog)}render();redraw()}
+function action(a,t){
+  if(a==='fold'){U_.fold=!U_.fold;render();return}if(a==='close'){open(false);return}if(a==='tab'){readPrm();U_.tab=t.dataset.t;U_.msg='';render();return}
+  if(a==='pick'){readPrm();pickOn('amer');return}if(a==='sman'){readPrm();pickOn('start');return}
+  if(a==='add'){readPrm();const p=P0();if(!U_.amer||p.brg===''||!(p.brg>=0&&p.brg<=360)){U_.msg=X(T_.need);render();return}
+    S.lops.push({lat:U_.amer.lat,lon:U_.amer.lon,brg:+p.brg,ref:p.ref,dev:p.dev*p.devs,dec:p.dec*p.decs,t:Date.now()});U_.amer=null;S.prm.brg='';U_.msg='';save();render();redraw();return}
+  if(a==='del'){S.lops.splice(+t.dataset.i,1);save();render();redraw();return}if(a==='clear'){S.lops=[];U_.amer=null;save();render();redraw();return}
+  if(a==='save'){saveFix();return}
+  if(a==='sgps'){const g=lastGps();if(g)U_.start={lat:g.lat,lon:g.lon,t:g.t,tn:g.tn,src:'gps',unc0:0};readPrm();render();redraw();return}
+  if(a==='sobs'){const o=[...S.fixes].reverse().find(x=>x.kind==='obs');if(o)U_.start={lat:o.lat,lon:o.lon,t:o.t,tn:o.tn||NOW()-(Date.now()-o.t),src:'obs',unc0:o.n===3?o.hat/2:0};readPrm();render();redraw();return}
+  if(a==='inst'){readPrm();const I=inst();if(I){if(I.hdg!=null){S.prm.cap=Math.round(I.hdg);S.prm.capref='V'}if(I.stw!=null)S.prm.vit=Math.round(I.stw*10)/10;save();render()}return}
+  if(a==='start'){startDr(false);return}if(a==='leg'){startDr(true);return}if(a==='log'){logEst();return}if(a==='stop'){S.dr=null;U_.start=null;save();render();redraw();return}}
+function open(v){U_.open=v!==false;U_.fold=false;U_.msg='';if(U_.open){try{if(!q('#v-map').classList.contains('on'))go('map')}catch(e){}
+    if(!S.dr&&!U_.start){const g=lastGps();if(g)U_.start={lat:g.lat,lon:g.lon,t:g.t,tn:g.tn,src:'gps',unc0:0}}}
+  else if(U_.pick){U_.pick=null;PICK=null}const k=q('#ncAsk');if(k)k.remove();render();redraw()}
+/* ---------- dessin sur la carte (crochet MAPX) ---------- */
+function draw(g,P,W,H){
+  if(!U_.open&&!S.dr)return;
+  const th=document.documentElement.dataset.theme||'day',red=th==='red',ink=red?'#ff9a85':th==='night'?'#e6f0fa':'#1d2b38',halo=red?'#1a0302':th==='night'?'#0b1622':'#ffffff',est=red?'#ffb4a6':th==='night'?'#c9a2ff':'#7a3fb3';
+  const pt=p=>P({lat:p.lat,lon:p.lon}),line=(a,b,col,w,dash)=>{g.setLineDash(dash||[]);g.lineCap='round';g.strokeStyle=halo;g.lineWidth=w+3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();g.setLineDash([])};
+  const label=(x,y,t,bg,fg)=>{g.font='700 12px system-ui';const w=g.measureText(t).width+12;x=Math.max(4,Math.min(W-w-4,x-w/2));g.fillStyle=bg;g.strokeStyle=halo;g.lineWidth=1.5;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,19,9);else g.rect(x,y,w,19);g.fill();g.stroke();g.fillStyle=fg;g.textBaseline='middle';g.fillText(t,x+6,y+10);g.textBaseline='alphabetic'};
+  g.save();
+  if(U_.open){
+    /* droites de relèvement : de l'amer vers le large, à l'opposé du relèvement */
+    S.lops.forEach((l,i)=>{const a=pt(l),z=n360(trueBrg(l)+180),e=NAVC.sail(l.lat,l.lon,25*sin(z*RAD),25*cos(z*RAD)),b=pt(e);line(a,b,ink,2.2);
+      g.fillStyle=halo;g.strokeStyle=ink;g.lineWidth=2.4;g.beginPath();g.arc(a[0],a[1],7,0,7);g.fill();g.stroke();g.fillStyle=ink;g.font='700 10px system-ui';g.textAlign='center';g.fillText(i+1,a[0],a[1]+3.5);g.textAlign='left'});
+    if(U_.amer){const a=pt(U_.amer);g.strokeStyle=est;g.lineWidth=2.5;g.setLineDash([4,3]);g.beginPath();g.arc(a[0],a[1],10,0,7);g.stroke();g.setLineDash([])}
+    const F=fix(S.lops);if(F&&!F.par){if(F.n===3){g.fillStyle=red?'rgba(255,154,133,.3)':'rgba(232,89,12,.28)';g.strokeStyle=red?'#ffb4a6':'#e8590c';g.lineWidth=1.5;g.beginPath();F.pts.forEach((p,i)=>{const c=pt(p);i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1])});g.closePath();g.fill();g.stroke()}
+      const c=pt(F);g.strokeStyle=halo;g.lineWidth=5;g.beginPath();g.arc(c[0],c[1],9,0,7);g.stroke();g.strokeStyle=ink;g.lineWidth=2.4;g.stroke();g.fillStyle=ink;g.beginPath();g.arc(c[0],c[1],2.2,0,7);g.fill()}
+    /* points observés déjà enregistrés */
+    S.fixes.slice(-12).forEach(x=>{if(x.kind!=='obs')return;const c=pt(x);if(c[0]<-20||c[1]<-20||c[0]>W+20||c[1]>H+20)return;g.strokeStyle=halo;g.lineWidth=5;g.beginPath();g.arc(c[0],c[1],8,0,7);g.stroke();g.strokeStyle=ink;g.lineWidth=2.2;g.stroke();g.fillStyle=ink;g.beginPath();g.arc(c[0],c[1],2,0,7);g.fill();label(c[0],c[1]-31,X(T_.OBS)+' '+hm(x.t),halo,ink)});
+    if(U_.start&&!S.dr){const c=pt(U_.start);g.strokeStyle=est;g.lineWidth=2.4;g.beginPath();g.arc(c[0],c[1],8,0,7);g.stroke();g.fillStyle=est;g.beginPath();g.arc(c[0],c[1],2,0,7);g.fill()}}
+  /* l'estime : trajet en tirets, cercle de doute, carré ESTIMÉE (jamais la forme ni la couleur de la position GPS) */
+  if(S.dr){const e=drAt(NOW()),a=pt(S.dr),c=pt(e),r=Math.abs(P({lat:e.lat+e.unc/60,lon:e.lon})[1]-c[1]);
+    line(a,c,est,2.2,[7,5]);g.strokeStyle=est;g.lineWidth=2;g.beginPath();g.arc(a[0],a[1],6,0,7);g.stroke();
+    g.fillStyle=red?'rgba(255,154,133,.14)':'rgba(122,63,179,.13)';g.strokeStyle=est;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.arc(c[0],c[1],Math.max(r,3),0,7);g.fill();g.stroke();g.setLineDash([]);
+    g.strokeStyle=halo;g.lineWidth=6;g.strokeRect(c[0]-9,c[1]-9,18,18);g.strokeStyle=est;g.lineWidth=2.8;g.strokeRect(c[0]-9,c[1]-9,18,18);g.fillStyle=est;g.beginPath();g.arc(c[0],c[1],2.4,0,7);g.fill();
+    label(c[0],c[1]+15,X(T_.EST)+' '+hm(Date.now())+' · ± '+num(e.unc)+' '+X(NM),est,red||th==='night'?'#1a0302':'#fff');NAVMAP._last={x:c[0],y:c[1],r,color:est}}
+  g.restore()}
+/* ---------- rythme : rafraîchir l'estime, proposer le mode quand le GPS se tait ---------- */
+let lastUp=0;
+function tick(){
+  const now=Date.now();
+  if(S.dr&&now-lastUp>15000){lastUp=now;if(U_.open&&U_.tab==='e'&&!U_.fold&&!q('#ncPan :focus'))render();try{if(q('#v-map').classList.contains('on'))scheduleDraw()}catch(e){}}
+  try{const lost=typeof T!=='undefined'&&T.lat&&NOW()-T.lat>60000,cool=now-U_.asked>30*60000;
+    if(!lost){const k=q('#ncAsk');if(k)k.remove();if(!lost&&U_.asked&&typeof T!=='undefined'&&T.lat&&NOW()-T.lat<15000)U_.asked=0;return}
+    if(U_.open||S.dr||!cool||q('#ncAsk'))return;const v=(document.querySelector('section.on')||{}).id;if(v!=='v-map'&&v!=='v-live')return;
+    U_.asked=now;const d=document.createElement('div');d.id='ncAsk';d.setAttribute('role','status');d.dataset.notr='';
+    d.innerHTML=`<span>${esc(X(T_.ask).replace('{1}',Math.round((NOW()-T.lat)/60000)))}</span><button type="button" class="b" data-ask="open">${esc(X(T_.open))}</button><button type="button" class="b sec" data-ask="no">${esc(X(T_.later))}</button>`;
+    document.body.appendChild(d);d.onclick=ev=>{const b=ev.target.closest('[data-ask]');if(!b)return;d.remove();if(b.dataset.ask==='open'){U_.tab='e';open(true)}}}catch(e){}}
+/* ---------- branchements ---------- */
+function init(){
+  const bt=q('#mapBtns');if(bt&&!q('#mDr')){const b=document.createElement('button');b.className='b sec';b.id='mDr';b.style.cssText='width:40px;padding:6px';b.setAttribute('aria-pressed','false');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>';
+    const lab=()=>{b.title=X(T_.ttl);b.setAttribute('aria-label',b.title)};lab();window.addEventListener('langchange',()=>{lab();if(U_.open)render()});
+    b.addEventListener('click',()=>open(!U_.open));bt.appendChild(b)}
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#ncPan [data-ma],#ncPan .ncsg button');if(!t)return;
+    if(t.dataset.ma){action(t.dataset.ma,t);return}const g=t.parentNode;g.dataset.val=t.dataset.v;readPrm();render()});
+  document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#ncPan')&&e.target.matches('[data-m]')){readPrm();render()}});
+  try{MAPX.push((g,P,W,H)=>{try{draw(g,P,W,H)}catch(e){try{logErr('nav carte : '+e.message)}catch(_){}}})}catch(e){}
+  try{AL.extra.push(()=>{try{tick()}catch(e){}})}catch(e){}
+  try{GOX.push(v=>{if(v!=='map'&&U_.pick){U_.pick=null;PICK=null;U_.fold=false;render()}})}catch(e){}
+  /* sauvegarde JSON : ajoutée au fichier au téléchargement ; restaurée à l'import */
+  try{const od=download;download=async function(name,txt,type){if(name==='carnet-sauvegarde.json'){try{const j=JSON.parse(txt);j.navc=exportBackup();txt=JSON.stringify(j)}catch(e){}}return od.call(this,name,txt,type)};
+    q('#bImport').addEventListener('change',async ev=>{const fl=ev.target.files&&ev.target.files[0];if(!fl)return;try{const j=JSON.parse(await fl.text());if(j.navc)importBackup(j.navc)}catch(e){}})}catch(e){}
+  if(S.dr)redraw()}
+const exportBackup=()=>({v:1,fixes:S.fixes,lops:S.lops,dr:S.dr});
+function importBackup(o){if(!o||typeof o!=='object')return;const ids=new Set(S.fixes.map(x=>x.id));(o.fixes||[]).forEach(x=>{if(x&&x.id&&isFinite(x.lat)&&isFinite(x.lon)&&!ids.has(x.id))S.fixes.push(x)});S.fixes.sort((a,b)=>a.t-b.t);
+  if(Array.isArray(o.lops)&&!S.lops.length)S.lops=o.lops.filter(l=>l&&isFinite(l.lat)&&isFinite(l.brg));if(o.dr&&!S.dr&&isFinite(o.dr.lat))S.dr=o.dr;save();if(U_.open)render();redraw()}
+init();
+return{open,fix,drAt,trueBrg,tick,draw,exportBackup,importBackup,state:()=>S,ui:()=>U_,action,render,
+ /* pour les tests : poser directement des droites ou une estime */
+ set(o){Object.assign(S,o);save();if(U_.open)render();redraw()}}
+})();
+window.NAVMAP=NAVMAP;
 </script><!-- @@NAV-CARTE-FIN -->
 <style id="mnv-css">
 /* @@MNV : aide aux manœuvres de port (styles) */
