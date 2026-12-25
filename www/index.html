@@ -512,6 +512,17 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbnu{display:block;position:relative;aspect-ratio:320/210;width:100%;border-radius:10px;overflow:hidden;background:var(--line)}.pbnu img{display:block;width:100%;height:100%}.pbnu svg{position:absolute;inset:0;width:100%;height:100%}.pbt [data-pbo]{pointer-events:none}
 .pbatlas{aspect-ratio:320/360}.pbatlas [data-pbo]{cursor:pointer}
 .pbfr{display:flex;align-items:center;gap:4px;overflow-x:auto}.pbfr button{flex:1 1 0;min-width:72px;background:none;border:2px solid transparent;border-radius:10px;padding:2px;color:inherit;font:inherit;font-size:12px}.pbfr button[aria-current]{border-color:var(--acc)}.pbfr i{font-style:normal;font-size:20px}
+.pbs .pbg-fw,.pbs .pbg-fc{fill:none;stroke-width:3.5}.pbs .pbg-fw{stroke:#d6262c}.pbs .pbg-fc{stroke:#1f5fbf}.pbs .pbg-sw{fill:#d6262c}.pbs .pbg-sc{fill:#1f5fbf}
+:root[data-theme=red] .pbs .pbg-fw,:root[data-theme=red] .pbs .pbg-fc{stroke:#ff9a85}:root[data-theme=red] .pbs .pbg-sw,:root[data-theme=red] .pbs .pbg-sc{fill:#ff9a85}
+.pbtl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.pbtlc{flex:0 0 132px;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px}.pbtlc .t{display:block;font-weight:600;min-height:34px;margin:4px 0}
+.pbtlc dl{margin:0}.pbtlc dt{color:var(--mut)}.pbtlc dd{margin:0 0 4px;display:flex;align-items:center;gap:4px;min-height:20px}.pbtlc dd svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pbbar{font:600 11px system-ui,sans-serif}.pbbar .pbbar-f{fill:var(--surf2)}.pbbar .pbbar-r{fill:var(--line);stroke:var(--mut);stroke-width:1.5}.pbbar .pbbar-c{fill:var(--card)}.pbbar .pbbar-t{stroke:var(--mut);stroke-width:1}.pbbar .pbbar-t.g{stroke:var(--tx);stroke-width:2}
+.pbbar .pbbar-u{fill:var(--mut)}.pbbar .pbbar-z{fill:none;stroke:var(--bad);stroke-width:3;opacity:.85}.pbbar .pbbar-n path{fill:var(--acc);stroke:var(--acc);stroke-width:1}.pbbar .pbbar-n .q{stroke-width:4;stroke-linecap:round}.pbbar .pbbar-h{fill:var(--tx)}
+.pbbar .pbbar-g{fill:none;stroke:var(--line);stroke-width:1}.pbbar .pbbar-l{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}.pbbar .pbbar-a{fill:var(--acc);opacity:.16}.pbbar .pbbar-p{fill:var(--acc)}
+.pbbar .pbbar-n{transform-origin:90px 95px;transform:rotate(-65deg)}
+.pbf.on .pbbar .pbbar-n{animation:pbbarN 4s ease-in-out infinite}.pbf.on .pbbar .pbbar-l{stroke-dasharray:100;animation:pbbarL 4s ease-in-out infinite}
+@keyframes pbbarN{0%,10%{transform:rotate(-20deg)}80%,100%{transform:rotate(-95deg)}}@keyframes pbbarL{0%,10%{stroke-dashoffset:100}80%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.pbf.on .pbbar .pbbar-n,.pbf.on .pbbar .pbbar-l{animation:none}}
 /* @@/PENSE-BETE-GRAPHISME-CSS */
 #ackModal{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}#ackModal .card{max-width:420px;margin:0}
 .ancSt[hidden]{display:none!important}
@@ -22223,39 +22234,11 @@ function pbgArc(cx,cy,r,a0,a1){
  const o=[],i=[];for(let k=0;k<=n;k++){const a=a0+(end-a0)*k/n,w=1+3.4*k/n;o.push(pt(a,r+w));i.unshift(pt(a,r-w))}
  const d='M'+o.join('L')+'L'+pt(end,r+9)+'L'+pt(a1,r)+'L'+pt(end,r-9)+'L'+i.join('L')+'Z';
  return`<path d="${d}" class="pbg-cast" transform="translate(2 3)"/><path d="${d}" class="pbg-arc"/>`}
-function pbgIsobares(){return pbgDraw(200,g=>{
- const {lin,rad}=g;let b=`<rect width="320" height="200" fill="${lin([[0,'map1'],[1,'map2']],0,0,1,1)}"/><path class="pbg-grat" d="M0 40Q160 30 320 40M0 104Q160 96 320 104M0 168Q160 162 320 168M46 0Q38 100 46 200M166 0V200M286 0Q294 100 286 200"/>`;
- /* le creux de la dépression s'assombrit, la bosse de l'anticyclone s'éclaire */
- b+=`<ellipse cx="82" cy="96" rx="82" ry="78" fill="${rad([[0,'s3',.6],[.6,'s1',.25],[1,'s1',0]])}"/><ellipse cx="252" cy="104" rx="76" ry="68" fill="${rad([[0,'sunc',.95],[.6,'sand1',.5],[1,'sand1',0]])}"/>`;
- const iso=(cx,cy,rx,ry)=>`<ellipse class="pbg-isosh" cx="${cx+1.5}" cy="${cy+2}" rx="${pbgF(rx)}" ry="${pbgF(ry)}"/><ellipse class="pbg-iso" cx="${cx}" cy="${cy}" rx="${pbgF(rx)}" ry="${pbgF(ry)}"/>`;
- b+=[14,26,38,54,72].map(r=>iso(82,96,r*1.05,r)).join('')+[30,66].map(r=>iso(252,104,r,r*.9)).join('');
- b+=pbgArc(82,96,46,0,-90)+pbgArc(82,96,46,180,90)+pbgArc(252,104,46,0,90)+pbgArc(252,104,46,180,270);
- return b+pbTx(82,103,X(['D','L','L','T','B']),'pbbf')+pbTx(252,114,X(['A','H','H','H','A']),'pbbf')+pbTag(82,188,['Serrées : vent fort','Dicht: harde wind','Close: strong wind','Eng: starker Wind','Juntas: viento fuerte'])+pbTag(252,188,['Écartées : faible','Ver: zwak','Wide: light','Weit: schwach','Separadas: flojo'])})}
 /* coupe d'un front : le coin d'air froid sous l'air chaud, les nuages le long de la pente */
-function pbgFront(warm){return pbgWeather(232,(g,hz)=>{
- const {lin}=g,slope=warm?'M40 172Q200 156 300 70':'M150 172Q168 106 250 76';
- const cold=warm?slope+'L320 68V188H40Z':slope+'Q284 66 320 62V188H150Z',hot=warm?'M0 188V30H320V68L300 70Q200 156 40 172V188Z':'M0 188V20H320V62Q284 66 250 76Q168 106 150 172V188Z';
- const cf=lin([[0,'cold',.3],[1,'cold',.65]]),hf=lin([[0,'heat',0],[1,'heat',.22]]);
- let b=`<path d="${hot}" fill="${hf}"/><path d="${cold}" fill="${cf}"/>`;
- b+=warm?pbgCl(g,'ci',276,34)+pbgCl(g,'cs',208,44,.8)+pbgCl(g,'as',140,58)+pbgRain(g,24,96,68,74,8)+pbgCl(g,'ns',62,86)
-   :pbgCl(g,'cu',44,100,.8)+pbgRain(g,124,120,66,60,8)+pbgCl(g,'cb',152,98,1.05)+pbgCl(g,'cu',272,84,.6);
- b+=`<path class="${warm?'pb-warm':'pb-cold'}" d="${slope}"/>`+pbgArrow(g,warm?24:316,142,warm?82:258,142,10,'u',{lift:0});
- return b+pbTag(warm?84:246,194,warm?['Air chaud qui arrive','Warme lucht komt','Warm air arriving','Warmluft kommt','Llega aire cálido']:['Air froid qui arrive','Koude lucht komt','Cold air arriving','Kaltluft kommt','Llega aire frío'])
-  +pbTag(160,220,warm?['Baromètre ↓ puis stable','Barometer ↓ dan stabiel','Barometer ↓ then steady','Barometer ↓ dann stabil','Barómetro ↓ y luego estable']:['Baromètre ↓ puis saut ↑','Barometer ↓ dan sprong ↑','Barometer ↓ then jumps ↑','Barometer ↓ dann Sprung ↑','Barómetro ↓ y salto ↑'])},{hz:188})}
 function pbgCirrus(){return pbgWeather(180,g=>pbgCl(g,'ci',90,40,1.4)+pbgCl(g,'ci',220,60,1.2)+pbgVoilier(pbBoatS(150,156)))}
 function pbgHalo(){return pbgWeather(180,g=>`<circle cx="160" cy="62" r="52" fill="${g.rad([[0,'sunc',.1],[.66,'sunc',.05],[.76,'sunc',.9],[.86,'sun',.3],[1,'sun',0]])}"/><circle cx="160" cy="62" r="40" class="pbg-halo"/>`+pbgSun(g,160,62)+pbgCl(g,'cs',80,54,1.3)+pbgCl(g,'cs',240,70,1.3)+pbgVoilier(pbBoatS(250,156)),{grey:1})}
 function pbgAlto(){return pbgWeather(180,g=>pbgCl(g,'ac',80,52,1.3)+pbgCl(g,'ac',220,42,1.3)+pbgCl(g,'ac',170,86)+pbgVoilier(pbBoatS(90,156)))}
 function pbgCunimb(){return pbgWeather(200,(g,hz)=>`<rect width="320" height="${hz}" fill="${g.lin([[0,'dc2',.45],[1,'dc2',.08]])}"/>`+pbgRain(g,108,150,104,34,11)+pbgCl(g,'cb',150,128,1.5)+pbgVoilier(pbBoatS(280,176,.4)),{grey:1})}
-function pbgBaro(){return pbgDraw(190,g=>{
- const {lin,rad}=g,c=(r,f,x='')=>`<circle cx="160" cy="104" r="${r}" fill="${f}"${x}/>`;
- let b=`<rect width="320" height="190" fill="${lin([[0,'k1'],[1,'k2']])}"/><ellipse cx="166" cy="112" rx="82" ry="80" class="pbg-cast"/>`
-  +c(82,lin([[0,'br1'],[.45,'br2'],[.7,'br1'],[1,'br3']],0,0,1,1),' class="pbg-hl"')+c(76,lin([[0,'br3'],[1,'br1']],0,0,1,1))+c(73,rad([[0,'face'],[.8,'face'],[1,'face2']]));
- let mi='';for(let i=0;i<=48;i++){const a=-120+i*5,[x0,y0]=pbPt(160,104,a,69),[x1,y1]=pbPt(160,104,a,72);mi+=`M${x0} ${y0}L${x1} ${y1}`}
- b+=`<path class="pbg-tick thin" d="${mi}"/>`+[...Array(13)].map((_,i)=>{const a=-120+i*20,[x0,y0]=pbPt(160,104,a,63),[x1,y1]=pbPt(160,104,a,72);return`<path class="pbg-tick" d="M${x0} ${y0}L${x1} ${y1}"/>`}).join('');
- const nd=`M${pbPt(160,104,-40,58).join(' ')}L${pbPt(160,104,50,5).join(' ')}L${pbPt(160,104,140,18).join(' ')}L${pbPt(160,104,-130,5).join(' ')}Z`;
- b+=`<path d="${nd}" transform="translate(3 4)" class="pbg-cast"/><path d="${nd}" class="pbg-needle"/>`+c(8,lin([[0,'br1'],[1,'br3']],0,0,1,1),' class="pbg-hl"')
-  +`<path class="pbg-glint" d="M104 76A62 62 0 0 1 150 43"/>`+pbTx(160,142,'hPa / 3 h');
- return b+pbTag(52,30,['↓ vite : mauvais','↓ snel: slecht','↓ fast: bad','↓ rasch: schlecht','↓ rápido: malo'])})}
 function pbgAdvection(){return pbgWeather(180,g=>pbgMist(g,[[60,110,100,15],[230,128,110,14]])+pbgVoilier(pbBoatS(84,156,.45,{heel:.03,fill:.4}))
  +pbgMist(g,[[110,142,120,13],[250,150,90,12],[40,158,80,10]])+pbgArrow(g,300,64,190,64,11,'u',{lift:0})
  +pbTag(84,36,['Air doux et humide','Zachte vochtige lucht','Mild, moist air','Milde, feuchte Luft','Aire templado y húmedo'])+pbTag(160,172,['Mer plus froide','Koudere zee','Colder sea','Kältere See','Mar más frío']),{grey:1})}
@@ -22547,6 +22530,7 @@ function pbgSound(sym,every){
   return b+(every?pbTag(264,24,['⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every,'⟳ ≤ '+every]):'')}))}
 /* ---- ciels peints : le nuage vu depuis le pont. La mer et le voilier sont ceux de la scène marine (PBSC.render, moteur inchangé) ;
    le ciel et les nuages sont calculés ici, point par point, sans aucune image. ---- */
+const PBIMG={};
 const PBNU={W:640,H:420,HY:264,cache:new Map(),file:[],occupe:false};
 const pbH2=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const pbN2=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*(3-2*a),v=b*b*(3-2*b);return(pbH2(i,j)*(1-u)+pbH2(i+1,j)*u)*(1-v)+(pbH2(i,j+1)*(1-u)+pbH2(i+1,j+1)*u)*v};
@@ -22654,7 +22638,7 @@ function pbCiel(kind,calque,label){return`<span class="pbnu" data-nu="${kind}"><
 {const host=document.getElementById('v-help');
  if(host){let io=null;const vus=new Set();
   const suite=()=>{if(PBNU.occupe||!PBNU.file.length)return;PBNU.occupe=true;setTimeout(()=>{const el=PBNU.file.shift(),t=pbTheme();
-    if(el&&el.isConnected){try{el.firstElementChild.src=el.dataset.nu==='atlas'?pbAtlasImg(t):pbPeindre(el.dataset.nu,t);el.dataset.ok=t}catch(e){console.error(e)}}PBNU.occupe=false;suite()},12)};
+    if(el&&el.isConnected){try{el.firstElementChild.src=PBIMG[el.dataset.nu]?PBIMG[el.dataset.nu](t):pbPeindre(el.dataset.nu,t);el.dataset.ok=t}catch(e){console.error(e)}}PBNU.occupe=false;suite()},12)};
   const voir=()=>{io=io||new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){vus.add(el);if(el.dataset.ok!==pbTheme()&&!PBNU.file.includes(el)){el.closest('.pbf')?PBNU.file.unshift(el):PBNU.file.push(el)}}else vus.delete(el)}suite()},{rootMargin:'160px'});
    host.querySelectorAll('.pbnu:not([data-w])').forEach(el=>{el.dataset.w=1;io.observe(el)})};
   new MutationObserver(voir).observe(host,{childList:true,subtree:true});voir();
@@ -22743,16 +22727,15 @@ const pbNuHtml=([id,,,rec,ann,veil,src,puis])=>()=>`<div class="pbnuf"><p><b>${e
 const pbNuNom=f=>{const g=PB.meteo.find(c=>c.id==='meteo:'+f[0]);return g?g.t:f[2]};
 /* l'atlas : la coupe de l'atmosphère, chaque genre à son étage, un voilier sur la mer pour l'échelle */
 const PBATLAS=[['cirrus',150,42],['cirrocumulus',228,66],['cirrostratus',96,78],['altocumulus',110,140],['altostratus',160,158],['nimbostratus',150,224],['stratocumulus',92,262],['stratus',172,288],['cumulus',232,268],['cumulonimbus',250,194]];
+/* pose un nuage (découpé dans sa peinture de ciel, bords fondus) dans une image plus grande */
+function pbPoser(D,W,H,kind,cx,cy,w,h,o){const P=PBPAINT[kind],[hx,hy,sw,sh]=o;PBSOL[0]=-600;PBSOL[1]=-600;
+ for(let y=Math.max(0,cy-h/2|0);y<Math.min(H,cy+h/2);y++)for(let x=Math.max(0,cx-w/2|0);x<Math.min(W,cx+w/2);x++){
+  const u=(x-cx)/(w/2),v=(y-cy)/(h/2),a=pbSs(1,.6,Math.abs(u))*pbSs(1,.6,Math.abs(v));if(a<=0)continue;
+  const i=(y*W+x)*4,c=[D[i],D[i+1],D[i+2]],k=c.slice();P.p(k,hx+(x-cx+w/2)/w*sw,hy+(y-cy+h/2)/h*sh);pbMx(c,k,a);D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2]}}
 function pbAtlasImg(theme){const k='atlas|'+theme;if(PBNU.cache.has(k))return PBNU.cache.get(k);
  const cv=document.createElement('canvas');cv.width=640;cv.height=720;const g=cv.getContext('2d');
  const d=g.createLinearGradient(0,0,0,640);d.addColorStop(0,'#1c3f78');d.addColorStop(.4,'#4a86c4');d.addColorStop(1,'#cfe4f2');g.fillStyle=d;g.fillRect(0,0,640,720);
- /* chaque nuage est découpé dans sa propre peinture de ciel, fondu sur les bords */
- const vig=(kind,cx,cy,w,h,sx,sy,sw,sh,op)=>new Promise(res=>res([kind,cx,cy,w,h,sx,sy,sw,sh,op]));
- const im=g.getImageData(0,0,640,720),D=im.data;
- const poser=(kind,cx,cy,w,h,o)=>{const P=PBPAINT[kind],[hx,hy,sw,sh]=o;PBSOL[0]=-500;PBSOL[1]=-500;
-  for(let y=Math.max(0,cy-h/2|0);y<Math.min(720,cy+h/2);y++)for(let x=Math.max(0,cx-w/2|0);x<Math.min(640,cx+w/2);x++){
-   const u=(x-cx)/(w/2),v=(y-cy)/(h/2),a=pbSs(1,.55,Math.hypot(u*u*u,v*v*v)**.34||0)*pbSs(1,.7,Math.abs(u))*pbSs(1,.7,Math.abs(v));if(a<=0)continue;
-   const i=(y*640+x)*4,c=[D[i],D[i+1],D[i+2]],k=c.slice();P.p(k,hx+(x-cx+w/2)/w*sw,hy+(y-cy+h/2)/h*sh);pbMx(c,k,a);D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2]}};
+ const im=g.getImageData(0,0,640,720),poser=(k,...a)=>pbPoser(im.data,640,720,k,...a);
  poser('ci',300,84,300,110,[60,20,520,170]);poser('cc',456,134,170,84,[120,60,330,150]);poser('cs',196,158,200,70,[300,40,300,110]);
  poser('ac',220,282,230,100,[80,20,360,170]);poser('as',400,318,240,80,[260,40,300,130]);
  poser('cb',552,372,210,430,[150,16,390,260]);poser('ns',300,450,250,90,[60,60,420,150]);
@@ -22764,6 +22747,7 @@ function pbAtlasImg(theme){const k='atlas|'+theme;if(PBNU.cache.has(k))return PB
  g.drawImage(m,0,200,640,220,0,618,640,102);
  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.setLineDash([9,7]);for(const y of[210,470]){g.beginPath();g.moveTo(0,y);g.lineTo(640,y);g.stroke()}
  pbTeinte(g,640,720,theme);const url=cv.toDataURL('image/jpeg',.9);PBNU.cache.set(k,url);return url}
+PBIMG.atlas=pbAtlasImg;
 /* l'étage moyen et l'étage élevé se recouvrent (5 à 7 km) : les limites dessinées sont indicatives */
 function pbAtlasSvg(){return`<span class="pbnu pbatlas" data-nu="atlas"><img alt="" width="320" height="360"><svg class="pbs rvi" viewBox="0 0 320 360">${[[pbNuT.haut,14],[pbNuT.moy,117],[pbNuT.bas,247]].map(([t,y])=>pbTag(84,y,t)).join('')}`
  +PBATLAS.map(([id,x,y])=>{const f=PBNU_F.find(f=>f[0]===id),n=X(pbNuNom(f)).replace(/ de beau temps| \(.*\)|Mooiweer-|Fair-weather |Schönwetter-| de buen tiempo/g,'').replace(/^./,c=>c.toUpperCase()),w=n.length*6.4+16,xx=Math.max(3,Math.min(317-w,x-w/2));
@@ -22778,6 +22762,7 @@ function pbAtlas(){
  /* brouillards, grain et visibilité : la mer de la scène, les repères par-dessus */
  const vent=(x0,y0,x1,y1)=>pbgIn(210)(g=>pbgArrow(g,x0,y0,x1,y1,11,'u',{lift:0,core:false}));
  const sur=(id,f)=>{const c=M.find(c=>c.id==='meteo:'+id);if(c)c.svg=f};
+ pbCoupes(sur);
  sur('brouillard-adv',()=>pbCiel('adv',vent(300,46,196,58)+pbTag(78,30,['Air doux et humide','Zachte vochtige lucht','Mild moist air','Milde feuchte Luft','Aire templado y húmedo'])+pbTag(96,192,['Mer plus froide','Kouder water','Colder sea','Kälteres Wasser','Mar más fría'])));
  sur('brouillard-ray',()=>pbCiel('ray',pbTag(86,54,['Terre refroidie, ciel clair','Afgekoeld land, heldere lucht','Cooled land, clear sky','Abgekühltes Land, klarer Himmel','Tierra enfriada, cielo despejado'])));
  sur('grain',()=>pbCiel('grain',vent(176,108,84,120)));
@@ -22797,6 +22782,81 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  /* la frise et l'atlas ouvrent une fiche */
  if(t=q('.pbfr [data-pbo], .pbatlas [data-pbo]')){if(t.closest('.pbt'))return;e.stopPropagation();const pb=t.closest('.pb'),a=pb&&[...pb.querySelectorAll('.pbf[data-id]')].find(a=>a.dataset.id===t.dataset.pbo);if(a)pbShow(a,pb.classList.contains('one'))}},true);
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.pbatlas [data-pbo]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+/* ---- fronts en coupe, frise « ce que tu vois passer », carte isobarique en relief, baromètre ---- */
+function pbImg(kind,h,svg){return`<span class="pbnu" data-nu="${kind}" style="aspect-ratio:320/${h}"><img alt="" width="320" height="${h}"><svg class="pbs rvi" viewBox="0 0 320 ${h}" aria-hidden="true">${svg}</svg></span>`}
+const pbToile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+/* la coupe : le ciel, les nuages à leur place le long de la pente, la mer de la scène et le voilier qui les voit venir */
+function pbCoupeImg(warm,theme){const k='coupe'+(warm?1:0)+theme;if(PBNU.cache.has(k))return PBNU.cache.get(k);
+ const[cv,g]=pbToile(640,440);let d=g.createLinearGradient(0,0,0,380);d.addColorStop(0,'#3b6cab');d.addColorStop(1,'#d3e4f0');g.fillStyle=d;g.fillRect(0,0,640,440);
+ const im=g.getImageData(0,0,640,440),poser=(k,...a)=>pbPoser(im.data,640,440,k,...a);
+ if(warm){poser('ci',530,70,240,120,[60,20,520,170]);poser('cs',400,100,230,100,[300,40,300,110]);poser('as',262,150,250,120,[260,40,300,130]);poser('ns',112,218,300,170,[60,60,420,150])}
+ else{poser('cb',296,196,330,370,[150,16,390,260]);poser('cu',552,186,190,110,[96,70,190,100])}
+ g.putImageData(im,0,0);
+ const[m,mg]=pbToile(640,420);PBSC.render(m,pbSpec({force:warm?3:5,heure:'jour',horizon:132,hauteur:210,nuages:.2,objets:[{type:'voilier',x:warm?290:40,y:167,taille:.5,cap:warm?100:260,amure:warm?-1:1,gite:8}]}),'day',7);
+ g.drawImage(m,0,222,640,150,0,362,640,78);
+ /* la pluie tombe jusqu'à la mer */
+ const[x0,x1]=warm?[40,200]:[230,350];for(let i=0;i<300;i++){const x=x0+pbH2(i,1)*(x1-x0),y=(warm?262:300)+pbH2(i,2)*100,l=12+pbH2(i,3)*26;g.strokeStyle=`rgba(70,96,130,${.2+pbH2(i,4)*.35})`;g.lineWidth=1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.3,y+l);g.stroke()}
+ pbTeinte(g,640,440,theme);const url=cv.toDataURL('image/jpeg',.9);PBNU.cache.set(k,url);return url}
+PBIMG['front-chaud']=t=>pbCoupeImg(true,t);PBIMG['front-froid']=t=>pbCoupeImg(false,t);
+function pbCoupe(warm){return pbImg(warm?'front-chaud':'front-froid',220,pbgIn(220)(g=>{const{lin}=g,
+ pente=warm?'M36 182Q196 162 312 58':'M150 182Q164 108 262 72',
+ froid=warm?pente+'L320 56V182Z':pente+'Q296 62 320 60V182Z',
+ chaud=warm?'M0 182V40H320V56Q200 160 36 182Z':'M0 182V30H320V60Q296 62 262 72Q164 108 150 182Z';
+ let b=`<path d="${chaud}" fill="${lin([[0,'heat',0],[1,'heat',.3]])}"/><path d="${froid}" fill="${lin([[0,'cold',.22],[1,'cold',.55]])}"/><path class="${warm?'pb-warm':'pb-cold'}" d="${pente}"/>`;
+ /* l'air chaud monte par-dessus le coin d'air froid ; l'air qui arrive pousse l'autre */
+ b+=warm?pbgArrow(g,66,168,188,128,12,'u',{lift:0,core:false}):pbgArrow(g,118,164,166,88,12,'u',{lift:0,core:false});
+ b+=pbgArrow(g,warm?10:314,116+(warm?18:36),warm?62:256,134+(warm?0:18),9,'v',{lift:0,core:false});
+ const n=(x,y,t)=>pbTag(x,y,[t,t,t,t,t]);
+ b+=warm?n(272,16,'Cirrus')+n(206,30,'Cirrostratus')+n(134,58,'Altostratus')+n(62,84,'Nimbostratus'):n(150,16,'Cumulonimbus')+n(276,108,'Cumulus');
+ return b+pbTag(warm?66:52,warm?148:146,['Air chaud','Warme lucht','Warm air','Warmluft','Aire cálido'])+pbTag(warm?250:262,warm?168:160,['Air froid','Koude lucht','Cold air','Kaltluft','Aire frío'])}))}
+/* la frise : ce que l'on voit passer au-dessus de soi, avant, pendant, après. Pas d'heures : la vitesse d'un front varie. */
+const PBFR={tt:['Ce que tu vois passer au-dessus de toi (fais glisser)','Wat je boven je ziet voorbijtrekken (veeg)','What you see pass overhead (swipe)','Was über dir durchzieht (wischen)','Lo que ves pasar sobre ti (desliza)'],
+ h:['Ordre des signes, sans heures : la vitesse d’un front varie.','Volgorde van de tekenen, zonder uren: de snelheid van een front wisselt.','Order of the signs, no hours: fronts move at varying speeds.','Reihenfolge der Zeichen, ohne Stunden: Fronten ziehen unterschiedlich schnell.','Orden de las señales, sin horas: la velocidad de un frente varía.'],
+ av:['Avant','Vooraf','Before','Davor','Antes'],pu:['Puis','Dan','Then','Dann','Luego'],pa:['Au passage','Bij passage','Passing','Durchzug','Al pasar'],ap:['Après','Daarna','After','Danach','Después'],
+ vt:['Vent','Wind','Wind','Wind','Viento'],bar:['Baro.','Baro.','Baro.','Baro.','Baró.'],vis:['Visibilité','Zicht','Visibility','Sicht','Visib.'],
+ tourne:['tourne à droite','ruimt','veers','dreht rechts','rola a la dcha.'],no:['souvent NO','vaak NW','often NW','oft NW','a menudo NO'],var:['change','draait','shifts','wechselt','cambia'],
+ baisse:['baisse','daalt','falls','fällt','baja'],stable:['stable','stabiel','steady','gleich','estable'],monte:['remonte','stijgt','rises','steigt','sube'],
+ degr:['se dégrade','slechter','worsens','schlechter','empeora'],mauv:['mauvaise','slecht','poor','schlecht','mala'],ecl:['éclaircies','opklaringen','clearing','Aufheiterung','claros'],bonne:['bonne hors averses','goed buiten buien','good except showers','gut außer Schauer','buena salvo chubascos'],
+ charge:['ciel qui se charge','betrekkende lucht','thickening sky','zunehmende Bewölkung','cielo que se cubre'],aver:['averses fortes, orages possibles, rafales','zware buien, mogelijk onweer, vlagen','heavy showers, possible thunder, gusts','kräftige Schauer, Gewitter möglich, Böen','chubascos fuertes, posibles tormentas, rachas'],
+ froid:['air plus froid','koudere lucht','colder air','kältere Luft','aire más frío'],doux:['temps plus doux','zachter','milder','milder','más templado'],pluie:['pluie durable','aanhoudende regen','lasting rain','Dauerregen','lluvia persistente']};
+/* [peinture, moment, texte ou genre, rotation de la flèche de vent (°), mot du vent, baro (-1 0 1), mot du baro, visibilité] */
+const PBFRS={1:[['ci','av','Cirrus',null,null,-1,'baisse',null],['cs','pu','Cirrostratus',null,null,-1,'baisse',null],['as','pu','Altostratus',null,null,-1,'baisse','degr'],['ns','pu','pluie',null,null,-1,'baisse','mauv'],['st','pa',null,45,'tourne',0,'stable',null],['cu','ap','doux',45,null,0,'stable','ecl']],
+ 0:[['sc','av','charge',null,null,-1,'baisse',null],['cb','pa','aver',null,'var',-1,'baisse',null],['cuc','ap','froid',45,'no',1,'monte','bonne']]};
+function pbFrise(warm){return`<p><b>${esc(X(PBFR.tt))}</b></p><div class="pbtl">${PBFRS[warm?1:0].map(([k,m,t,rot,mv,ba,mb,vi])=>{const texte=t?(PBFR[t]?X(PBFR[t]):t):'';
+ return`<div class="pbtlc"><b>${esc(X(PBFR[m]))}</b>${pbCiel(k)}<span class="t">${esc(texte)}</span><dl><dt>${esc(X(PBFR.vt))}</dt><dd>${mv?`<svg viewBox="0 0 24 24" aria-hidden="true"><path style="transform:rotate(${rot||0}deg);transform-origin:12px 12px" d="M4 12h14M13 6l6 6-6 6"/></svg>${esc(X(PBFR[mv]))}`:'–'}</dd><dt>${esc(X(PBFR.bar))}</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ba<0?'M5 6L18 18M18 9v9H9':ba>0?'M5 18L18 6M9 6h9v9':'M4 12h16M15 7l5 5-5 5'}"/></svg>${esc(X(PBFR[mb]))}</dd><dt>${esc(X(PBFR.vis))}</dt><dd>${vi?esc(X(PBFR[vi])):'–'}</dd></dl></div>`}).join('')}</div><p class="mut">${esc(X(PBFR.h))}</p>`}
+/* la carte : le champ de pression modelé en relief, les isobares tirées du champ lui-même */
+const pbPres=(x,y)=>{const g=(cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));return-7*g(196,172,150,140)+5*g(510,200,170,160)+(y-200)*.0016+(pbFb(x*.006,y*.006,3)-.5)*.5};
+function pbIsoImg(theme){const k='iso'+theme;if(PBNU.cache.has(k))return PBNU.cache.get(k);
+ const[cv,g]=pbToile(640,420),im=g.createImageData(640,420),D=im.data,R=[[-7,[92,128,176]],[-3.5,[136,176,206]],[0,[214,226,222]],[2.5,[236,222,182]],[5,[226,192,132]]];
+ for(let y=0,i=0;y<420;y++)for(let x=0;x<640;x++,i+=4){const p=pbPres(x,y),gx=(pbPres(x+1,y)-p),gy=(pbPres(x,y+1)-p);let j=0;while(j<R.length-2&&p>R[j+1][0])j++;const c=R[j][1].slice();pbMx(c,R[j+1][1],pbSs(R[j][0],R[j+1][0],p));
+  const l=Math.max(.62,Math.min(1.28,1+(gx*.62+gy*.78)*4.2));c[0]*=l;c[1]*=l;c[2]*=l;
+  const q=p*.95,f=Math.abs(q-Math.round(q)),dist=f/(Math.hypot(gx,gy)*.95+1e-6);if(dist<2)pbMx(c,[30,48,66],pbSs(2,.7,dist)*.85);
+  D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
+ g.putImageData(im,0,0);pbTeinte(g,640,420,theme);const url=cv.toDataURL('image/jpeg',.92);PBNU.cache.set(k,url);return url}
+PBIMG.iso=pbIsoImg;
+/* un front : la ligne et ses signes, pointés vers là où il avance */
+function pbFrontL(pts,warm,cote){const[a,c,b]=pts,P=t=>[(1-t)**2*a[0]+2*t*(1-t)*c[0]+t*t*b[0],(1-t)**2*a[1]+2*t*(1-t)*c[1]+t*t*b[1]];
+ let s=`<path class="${warm?'pbg-fw':'pbg-fc'}" d="M${a}Q${c} ${b}"/>`;
+ for(let i=1;i<6;i++){const t=(i-.35)/5.4,[x,y]=P(t),[x2,y2]=P(t+.02),an=Math.atan2(y2-y,x2-x)*180/Math.PI;
+  s+=`<path class="${warm?'pbg-sw':'pbg-sc'}" transform="translate(${pbgF(x)} ${pbgF(y)}) rotate(${pbgF(an)}) scale(1 ${cote})" d="${warm?'M-6 0A6 6 0 0 0 6 0Z':'M-6 0L0 -9L6 0Z'}"/>`}
+ return s}
+function pbgIsobares(){return pbImg('iso',210,pbgIn(210)(g=>{
+ /* le vent : à peu près le long des isobares, un peu rentrant vers la dépression (frottement), sortant de l'anticyclone */
+ let b='';const fleches=(cx,cy,r,sens,dev,angles)=>angles.map(a0=>{const a=a0*Math.PI/180,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),d=a+sens*(Math.PI/2+dev);return pbgArrow(g,x-Math.cos(d)*13,y-Math.sin(d)*13,x+Math.cos(d)*13,y+Math.sin(d)*13,7,'u',{lift:0,core:false})}).join('');
+ b+=fleches(98,86,46,-1,.3,[200,265,330,135])+fleches(255,100,44,1,-.3,[180,270,0,90]);
+ b+=pbFrontL([[104,92],[150,104],[188,150]],true,-1)+pbFrontL([[92,92],[70,140],[24,166]],false,-1);
+ return b+pbTx(98,93,X(['D','L','L','T','B']),'pbbf')+pbTx(255,107,X(['A','H','H','H','A']),'pbbf')
+  +pbTag(216,160,['Front chaud','Warmtefront','Warm front','Warmfront','Frente cálido'])+pbTag(58,188,['Front froid','Koufront','Cold front','Kaltfront','Frente frío'])
+  +pbTag(98,16,['Serrées : vent fort','Dicht: harde wind','Close: strong wind','Eng: starker Wind','Juntas: viento fuerte'])+pbTag(255,194,['Écartées : faible','Ver: zwak','Wide: light','Weit: schwach','Separadas: flojo'])}))}
+/* le baromètre, dans le style des instruments de l'appli : l'aiguille descend et la courbe des 3 heures se trace ; aucune valeur inventée */
+function pbgBaro(){return`<svg class="pbs rvi pbbar" viewBox="0 0 320 190" aria-hidden="true"><rect class="pbbar-f" width="320" height="190" rx="12"/><circle class="pbbar-r" cx="90" cy="95" r="76"/><circle class="pbbar-c" cx="90" cy="95" r="70"/>`
+ +[...Array(41)].map((_,i)=>{const a=-135+i*6.75,[x0,y0]=pbPt(90,95,a,i%5?61:56),[x1,y1]=pbPt(90,95,a,66);return`<path class="pbbar-t${i%5?'':' g'}" d="M${x0} ${y0}L${x1} ${y1}"/>`}).join('')
+ +`<path class="pbbar-z" d="M${pbPt(90,95,-20,48).join(' ')}A48 48 0 0 0 ${pbPt(90,95,-95,48).join(' ')}" marker-end="url(#pbar)"/><text class="pbbar-u" x="90" y="134" text-anchor="middle">hPa / 3 h</text><g class="pbbar-n"><path d="M87 100L90 36L93 100Z"/><path class="q" d="M90 95V116"/></g><circle class="pbbar-h" cx="90" cy="95" r="7"/>`
+ +`<g transform="translate(182 34)">${[0,40,80,120].map((x,i)=>`<path class="pbbar-g" d="M${x} 0V112"/><text class="pbbar-u" x="${x}" y="128" text-anchor="middle">${i-3?(i-3)+' h':'0'}</text>`).join('')}<path class="pbbar-g" d="M0 28H120M0 56H120M0 84H120M0 112H120"/><path class="pbbar-a" d="M0 24C22 28 30 34 40 38S66 52 80 62S104 84 120 98L120 112H0Z"/><path class="pbbar-l" pathLength="100" d="M0 24C22 28 30 34 40 38S66 52 80 62S104 84 120 98"/><circle class="pbbar-p" cx="120" cy="98" r="4.5"/></g>`
+ +pbTag(242,18,['↓ vite : mauvais','↓ snel: slecht','↓ fast: bad','↓ rasch: schlecht','↓ rápido: malo'])+`</svg>`}
+/* les trois fiches : le dessin change, le texte et les sources restent ; les fronts gagnent leur frise */
+function pbCoupes(sur){sur('isobares',pbgIsobares);sur('barometre',pbgBaro);
+ for(const[id,w]of[['chaud',true],['froid',false]]){sur(id,()=>pbCoupe(w));const c=PB.meteo.find(c=>c.id==='meteo:'+id);if(c)c.html=()=>pbFrise(w)}}
 /* @@/PENSE-BETE-GRAPHISME */
 const pbW=(id,t,svg,p,src,more)=>Object.assign({id:'wind:'+id,t,svg,p,src},more);
 const PBNOAA=['NOAA JetStream, brises de mer et de terre','NOAA JetStream, zee- en landwind','NOAA JetStream, sea and land breeze','NOAA JetStream, See- und Landwind','NOAA JetStream, brisas'];
