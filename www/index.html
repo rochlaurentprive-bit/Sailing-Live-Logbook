@@ -14473,7 +14473,7 @@ const PNX=(()=>{
     }
   }
 
-  let memo={};
+  let memo={},calque3=null;
   function draw3(cv){
     const P=position();if(!cv||!P)return;
     const dpr=Math.min(2,window.devicePixelRatio||1),cw=cv.clientWidth||340,ch=cv.clientHeight||340,W=Math.round(cw*dpr),H=Math.round(ch*dpr);
@@ -14563,13 +14563,17 @@ const PNX=(()=>{
     g.lineJoin='round';
     /* les voisins : ceux qui sont plus loin que nous sous notre bateau, ceux qui sont devant par-dessus, en transparence */
     const loinDeMoi=N=>Math.hypot(N.cen[0]-eye[0],N.cen[2]-eye[2]),moi=Math.hypot(eye[0],eye[2]),VT=VS.slice().sort((a,b)=>loinDeMoi(b)-loinDeMoi(a)),
-      voisin3=(N,alpha)=>{g.save();g.globalAlpha=alpha;const tn=(base,k,sh)=>teint(estompe(base),k,sh);
+      /* dessiné d'abord opaque à part, puis posé d'un bloc : en transparence, les facettes ne se voient pas les unes à travers les autres */
+      voisin3=(N,alpha)=>{const dessus=g;if(!calque3)calque3=document.createElement('canvas');if(calque3.width!==W||calque3.height!==H){calque3.width=W;calque3.height=H}
+        {const g=calque3.getContext('2d');g.clearRect(0,0,W,H);g.lineJoin='round';const path=q=>{g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+        const tn=(base,k,sh)=>teint(estompe(base),k,sh);
         if(N.coque)coque3(g,{C:N.G0.C,coque:N.coque},N.B,{proj:p=>proj(N.T(p)),eye:[eye[0]-N.T([0,0,0])[0],eye[1],eye[2]-N.T([0,0,0])[2]],sv,day,el:sp.el,teint:tn,rgb,LC,dpr,path});
         const faces=[];for(const fc of N.F){if(fc.k==='hull'||fc.k==='stripe')continue;let n=normale(fc);const m=fc.p.reduce((s,v)=>[s[0]+v[0]/fc.p.length,s[1]+v[1]/fc.p.length,s[2]+v[2]/fc.p.length],[0,0,0]);
           if((eye[0]-m[0])*n[0]+(eye[1]-m[1])*n[1]+(eye[2]-m[2])*n[2]<0){if(!fc.two&&fc.n)continue;n=n.map(v=>-v)}
           const lam=day?Math.max(0,n[0]*sv[0]+n[1]*sv[1]+n[2]*sv[2]):0,q=fc.p.map(proj);faces.push({d:q.reduce((s,v)=>s+v[2],0)/q.length+(fc.k==='deck'?0.25:fc.k==='glass'?-0.1:0),q,c:rgb(teint(estompe(MAT[fc.k]),Math.min(1.05,amb+0.45*lam),false))})}
         faces.sort((a,b)=>b.d-a.d);for(const it of faces){path(it.q);g.fillStyle=it.c;g.fill();g.strokeStyle=it.c;g.lineWidth=0.7*dpr;g.stroke()}
-        g.strokeStyle=LC.rig;g.lineWidth=dpr;g.beginPath();for(const l of N.lines){const a=proj(l.a),b=proj(l.b);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();g.restore()};
+        g.strokeStyle=LC.rig;g.lineWidth=dpr;g.beginPath();for(const l of N.lines){const a=proj(l.a),b=proj(l.b);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}
+        dessus.save();dessus.globalAlpha=alpha;dessus.drawImage(calque3,0,0);dessus.restore()};
     VT.filter(N=>loinDeMoi(N)>=moi).forEach(N=>voisin3(N,0.9));
     coque3(g,G,B,{proj,eye,sv,day,el:sp.el,teint,rgb,LC,dpr,path});
     /* les traits et les dalles du pont qui se suivent avec la même couleur sont tracés d'un seul coup (même image, moins d'appels) */
