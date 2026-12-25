@@ -695,14 +695,31 @@
       });
     }
 
+    /* the card the app shows when an AIS target is tapped on the chart (same lines, same order, same words). Demo target of the chart screen,
+       made-up MMSI. It draws away from our 6.1 kn: the range and bearing follow from its speed and course, and there is no closest approach. */
+    var AISW = { en: ['class', 'Cargo', 'Under way using engine', 'kn', 'hdg', '°T', 'bearing', 'Not closing'],
+      fr: ['classe', 'Cargo', 'En route au moteur', 'nds', 'cap', '°V', 'relèvement', 'Pas de rapprochement'],
+      nl: ['klasse', 'Vrachtschip', 'Varend onder motor', 'kn', 'koers', '°W', 'peiling', 'Geen nadering'],
+      de: ['Klasse', 'Frachter', 'Fahrt unter Motor', 'kn', 'Kurs', '°rw', 'Peilung', 'Keine Annäherung'],
+      es: ['clase', 'Carguero', 'En marcha a motor', 'nd', 'rumbo', '°V', 'demora', 'Sin aproximación'] };
+    function aisCard(t, lg, f) {
+      var w = AISW[lg] || AISW.en, s = REDUCE ? 0 : Math.floor(t % 45), sog = [11.2, 11.2, 11.3, 11.2, 11.1][Math.floor(s / 4) % 5], cog = 300 + [0, 0, 1, 0, -1][Math.floor(s / 5) % 5];
+      var x = .6 * sin(335 * PI / 180) + (11.2 * sin(300 * PI / 180) - 6.1 * sin(25 * PI / 180)) * s / 3600, y = .6 * cos(335 * PI / 180) + (11.2 * cos(300 * PI / 180) - 6.1 * cos(25 * PI / 180)) * s / 3600;
+      var rows = ['MMSI 123456789 · ' + w[0] + ' A', w[1] + ' · 90 m', w[2], f(sog, 1) + ' ' + w[3] + ' · ' + w[4] + ' ' + cog + w[5],
+        f(Math.hypot(x, y), 2) + ' NM · ' + w[6] + ' ' + Math.round((Math.atan2(x, y) * 180 / PI + 360) % 360) + w[5], w[7]];
+      return '<strong>CARGO NORDIC<i aria-hidden="true">☆</i></strong>' + rows.map(function (r) { return '<em>' + r + '</em>'; }).join('');
+    }
+
     function values(t) {
       var lg = document.documentElement.lang || 'en';
       function f(v, d) { var x = v.toFixed(d); return lg === 'en' ? x : x.replace('.', ','); }
       /* the very figures that are on the phone screens (sitetools/v2/hero-shots.js): they do not move */
-      var v = { wind: f(14.8, 1) + ' kn', depth: f(10, 1) + ' m', speed: f(6.1, 1) + ' kn', batt: f(13.13, 2) + ' V', cabin: f(19.4, 1) + ' °C', ais: '2' };
+      var v = { wind: f(14.8, 1) + ' kn', depth: f(10, 1) + ' m', speed: f(6.1, 1) + ' kn', batt: f(13.13, 2) + ' V', cabin: f(19.4, 1) + ' °C', ais: aisCard(t, lg, f) };
       ORDER.forEach(function (k) {
         var e = vals[k] || (vals[k] = chips[k] && chips[k].querySelector('[data-v]'));
-        if (!e || e.textContent === v[k]) return;
+        if (!e) return;
+        if (k === 'ais') { if (e.getAttribute('data-h') !== v.ais) { e.innerHTML = v.ais; e.setAttribute('data-h', v.ais); } return; }
+        if (e.textContent === v[k]) return;
         var first = e.textContent === '--'; e.textContent = v[k];
         if (!first && !REDUCE && e.animate) e.animate([{ transform: 'translateY(.35em)', opacity: .2, color: '#7fffc4' }, { transform: 'none', opacity: 1, color: '#7fffc4', offset: .4 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'ease-out' });
       });
