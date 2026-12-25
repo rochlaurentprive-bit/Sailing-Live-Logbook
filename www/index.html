@@ -281,7 +281,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .it{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.it svg{flex:none}.it p{margin:4px 0 0;font-size:14px}
 .bz{width:52px;height:84px}.lt{width:58px;height:58px}
 .flags .fg{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}.fg span{display:block;font-size:13px;color:var(--mut)}
-.fl{width:60px;height:40px;flex:none;border:1px solid var(--line)}.nofl{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--mut)}
+.fl{width:60px;height:40px;flex:none;border:1px solid var(--line)}.fl.flw{border:0;width:63px;height:43px}.flw-e{fill:none;stroke:var(--line);stroke-width:1}.nofl{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--mut)}
 .rl{padding:8px 0;border-bottom:1px solid var(--line)}
 /* @@AIDE-RECHERCHE-CSS : recherche et favoris de l'aide */
 #helpHead #helpQ{flex:1 1 190px;width:auto;min-width:0;min-height:44px;margin:0;box-sizing:border-box}
@@ -20680,7 +20680,10 @@ const SND_FOG=[
 const SND_NOTE=['Par visibilité réduite : vitesse de sécurité, feux allumés, veille radar/auditive, écoute les signaux avant le travers, et en cas de doute ralentis ou stoppe (règles 19 et 35).','Bij beperkt zicht: veilige snelheid, lichten aan, uitkijk met radar en gehoor, luister naar signalen vóór dwars, en bij twijfel vaart minderen of stoppen (regels 19 en 35).','In restricted visibility: safe speed, lights on, radar and sound look-out, listen for signals forward of the beam, and slow down or stop if in doubt (rules 19 and 35).','Bei verminderter Sicht: sichere Geschwindigkeit, Lichter an, Radar- und Hörausguck, Signale vorlicher als querab beachten, im Zweifel langsamer fahren oder stoppen (Regeln 19 und 35).','Con visibilidad reducida: velocidad de seguridad, luces encendidas, vigilancia radar y auditiva, atiende a las señales por la proa del través y, en caso de duda, reduce o para (reglas 19 y 35).'];
 /* --- Pavillons du code international --- */
 const R_='#d6262c',B_='#1f4fa8',Y_='#f2c500',W_='#fafafa',K_='#16181c';
-const fl=(inner,sw=false)=>`<svg viewBox="0 0 60 40" class="fl"><defs><clipPath id="c${sw?'s':'r'}"><path d="${sw?'M0 0H60L48 20L60 40H0Z':'M0 0H60V40H0Z'}"/></clipPath></defs><g clip-path="url(#c${sw?'s':'r'})">${inner}</g></svg>`;
+let PBG_FL=0;
+const fl=(inner,sw=false)=>{const k='flw'+(++PBG_FL),hi=sw?'L48 20L60 38.5':'V38.5',d=`M0 1.5q15 -3 30 0t30 0${hi}q-15 3 -30 0t-30 0Z`;
+ return`<svg viewBox="0 0 63 43" class="fl flw"><defs><clipPath id="${k}c"><path d="${d}"/></clipPath><linearGradient id="${k}g"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".2" stop-color="#fff" stop-opacity=".22"/><stop offset=".42" stop-color="#000" stop-opacity=".1"/><stop offset=".66" stop-color="#fff" stop-opacity=".16"/><stop offset=".86" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs>`
+  +`<path d="${d}" transform="translate(2.5 3)" fill="#000" opacity=".22"/><g clip-path="url(#${k}c)">${inner}<path d="${d}" fill="url(#${k}g)"/></g><path d="${d}" class="flw-e"/></svg>`};
 const rc=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const FLAGS=[
  ['A','Alfa',fl(rc(0,0,30,40,W_)+rc(30,0,30,40,B_),1),['Plongeur sous l\'eau : tiens-toi à distance et ralentis','Duiker in het water: houd afstand en vaar langzaam','Diver down: keep clear and slow down','Taucher unter Wasser: Abstand halten, langsam fahren','Buzo en el agua: mantente alejado y reduce']],
