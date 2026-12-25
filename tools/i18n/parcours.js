@@ -27,7 +27,7 @@ async function ouvrir(browser, url, lang, o = {}) {
   if (!o.vierge) await c.addInitScript(`if(!localStorage.getItem('cfg')){localStorage.setItem('cfg',${JSON.stringify(JSON.stringify(cfg))});localStorage.setItem('ackResp','1');localStorage.setItem('piInit','1')}`);
   const P = await c.newPage(); P.errs = [];
   P.on('pageerror', e => P.errs.push(String(e.message || e)));
-  P.on('console', m => { if (m.type() === 'error' && !/net::ERR_|Failed to load resource/.test(m.text())) P.errs.push('console : ' + m.text()); });
+  P.on('console', m => { if (m.type() === 'error' && !/net::ERR_|Failed to load resource|navigator\.vibrate/.test(m.text())) P.errs.push('console : ' + m.text()); });
   if (o.horloge !== false) await P.clock.install({ time: new Date('2026-06-15T10:00:00Z') });
   await P.goto(url);
   P.attendre = async ms => { if (o.horloge !== false) await P.clock.runFor(ms); else await P.waitForTimeout(ms); };

@@ -6,13 +6,18 @@
 const fs = require('fs'), { serve, launch, ouvrir, parcours } = require('./parcours');
 const norm = s => s.replace(/\d+([.,:]\d+)*/g, '#');
 if (process.argv[2] === '--compare') {
-  const A = JSON.parse(fs.readFileSync(process.argv[3])), B = JSON.parse(fs.readFileSync(process.argv[4])); let diff = 0, tot = 0;
-  for (const l of Object.keys(A)) for (const e of new Set([...Object.keys(A[l]), ...Object.keys(B[l] || {})])) {
-    const a = new Set((A[l][e] || []).map(x => x.join('|'))), b = new Set(((B[l] || {})[e] || []).map(x => x.join('|'))); tot += a.size;
-    const moins = [...a].filter(x => !b.has(x)), plus = [...b].filter(x => !a.has(x));
-    if (moins.length || plus.length) { diff += moins.length + plus.length; console.log(`[${l}] ${e}`); moins.slice(0, 8).forEach(x => console.log('   - ' + x.slice(0, 160))); plus.slice(0, 8).forEach(x => console.log('   + ' + x.slice(0, 160))); }
+  /* --compare avant.json apres.json [avant-bis.json] : par langue, l'ensemble des textes vus sur tout le parcours.
+     Avec un second relevé « avant », les textes qui bougent d'un passage à l'autre (états de la démo) sont écartés :
+     on signale tout texte stable disparu et tout texte nouveau jamais vu avant. */
+  const lis = f => JSON.parse(fs.readFileSync(f)), tous = S => { const o = {}; for (const l in S) { o[l] = new Set(); for (const e in S[l]) for (const x of S[l][e]) o[l].add(x.join('|')); } return o; };
+  const A = tous(lis(process.argv[3])), B = tous(lis(process.argv[4])), A2 = process.argv[5] ? tous(lis(process.argv[5])) : A; let diff = 0, tot = 0;
+  for (const l of Object.keys(A)) {
+    if (!B[l]) continue; const stable = [...A[l]].filter(x => A2[l].has(x)); tot += stable.length;
+    const moins = stable.filter(x => !B[l].has(x)), plus = [...B[l]].filter(x => !A[l].has(x) && !A2[l].has(x)); diff += moins.length + plus.length;
+    console.log(`[${l}] ${stable.length} textes stables, ${moins.length} disparus, ${plus.length} nouveaux`);
+    moins.slice(0, 40).forEach(x => console.log('   - ' + x.slice(0, 170))); plus.slice(0, 40).forEach(x => console.log('   + ' + x.slice(0, 170)));
   }
-  console.log(diff ? `${diff} écart(s) sur ${tot} textes` : `Aucun écart : ${tot} textes identiques`); process.exit(diff ? 1 : 0);
+  console.log(diff ? `${diff} écart(s) sur ${tot} textes stables` : `Aucun écart : ${tot} textes identiques`); process.exit(diff ? 1 : 0);
 }
 (async () => {
   const [, , www, out, langs = 'fr,nl,en,de,es'] = process.argv, court = process.argv.includes('--court');

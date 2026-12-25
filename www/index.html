@@ -2966,7 +2966,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
 </section>
 
 <section id="v-set">
-  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
+  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLangBtn">Langue</label><select id="sLang" style="display:none" aria-hidden="true" tabindex="-1"></select><button type="button" class="b sec" id="sLangBtn" aria-haspopup="dialog" data-notr><span></span><i aria-hidden="true">›</i></button><div class="mut" id="sLangNote" data-notr hidden></div><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
   <details class="sg" data-g="boat"><summary>Bateau et connexion</summary><div class="sgb ms">
     <div class="fs"><b class="fst">Bateau</b>
       <label for="sBoat">Nom du bateau</label><input id="sBoat" maxlength="40" autocomplete="off">
@@ -3294,7 +3294,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
     <div class="mut" style="margin-top:12px">Enregistre un journal technique (erreurs, connexions, données reçues, actions) pour m'aider à diagnostiquer un problème. Les clés Windy ne sont pas incluses. Lance l'enregistrement, reproduis le problème, arrête, puis partage le fichier.</div>
     <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="b" id="recGo">Enregistrer le log</button><button class="b sec hide" id="recShare">Partager / exporter le log</button><button class="b sec hide" id="recCopy">Copier le log</button><button class="b sec hide" id="recClear">Effacer le log</button></div>
     <div class="mut" id="recSt" style="margin-top:6px"></div></div></details>
-  <div id="aboutLinks" style="order:900;margin:14px 0 0;text-align:center"><a id="fbGo" href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--acc);text-decoration:underline">Signaler un problème ou proposer une idée</a></div>
+  <div id="aboutLinks" style="order:900;margin:14px 0 0;text-align:center"><div id="lgAbout" data-notr hidden><p class="mut"></p><button type="button" class="lgrep" id="lgRep"></button></div><a id="fbGo" href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--acc);text-decoration:underline">Signaler un problème ou proposer une idée</a></div>
   <div class="mut" id="appVer" data-notr style="margin:16px 4px 6px;text-align:center"></div>
 </section>
 
@@ -3313,7 +3313,7 @@ html:not(.lk-relief) #phPill{position:absolute;left:8px;top:8px;z-index:5}
   <div class="dgrid" id="dGrid"></div>
 </div>
 
-<div id="ackModal" class="hide"><div class="card"><b>Navigation responsable</b><p>Cette application est une aide à la navigation et au journal de bord. Elle ne remplace ni les cartes marines officielles à jour, ni la veille permanente, ni le respect du RIPAM. Le skipper reste seul responsable de son bateau.</p><div class="row" style="gap:8px"><button class="b" id="ackOk">J'ai compris</button><button class="b sec" id="ackMore">En savoir plus</button></div></div></div>
+<div id="ackModal" class="hide"><div class="card"><button type="button" class="lgrep" id="ackLang" data-notr style="float:right;margin:-10px -4px 0 8px"></button><b>Navigation responsable</b><p>Cette application est une aide à la navigation et au journal de bord. Elle ne remplace ni les cartes marines officielles à jour, ni la veille permanente, ni le respect du RIPAM. Le skipper reste seul responsable de son bateau.</p><div class="row" style="gap:8px"><button class="b" id="ackOk">J'ai compris</button><button class="b sec" id="ackMore">En savoir plus</button></div></div></div>
 <nav aria-label="Navigation">
   <span id="navHide" class="navhide" role="button" tabindex="0" aria-label="Replier le menu">‹</span>
   <button data-v="live" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l3.5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Direct</button>
@@ -3360,19 +3360,19 @@ const I18N=(()=>{
    de:{n:'Deutsch',loc:'de-DE',stay:'Bei Deutsch bleiben'},
    es:{n:'Español',loc:'es-ES',stay:'Seguir en español'},
    da:{n:'Dansk',loc:'da-DK',x:1,stay:'Bliv ved dansk',go:'Fortsæt',rep:'Meld en oversættelsesfejl',nrs:'Maskinoversat, ikke gennemlæst',
-       nr:'Maskinoversættelse, endnu ikke gennemlæst af en person med dansk som modersmål. Der kan forekomme fejl, også i de maritime udtryk.'},
+       nr:'Maskinoversættelse, endnu ikke gennemlæst af en person, der har sproget som modersmål. Der kan forekomme fejl, også i de maritime udtryk.'},
    sv:{n:'Svenska',loc:'sv-SE',x:1,stay:'Behåll svenska',go:'Fortsätt',rep:'Rapportera ett översättningsfel',nrs:'Maskinöversatt, inte granskad',
-       nr:'Maskinöversättning, ännu inte granskad av någon med svenska som modersmål. Fel kan förekomma, även i sjötermerna.'},
+       nr:'Maskinöversättning, ännu inte granskad av någon som har språket som modersmål. Fel kan förekomma, även i sjötermerna.'},
    nb:{n:'Norsk bokmål',loc:'nb-NO',x:1,al:['no','nn'],stay:'Behold norsk',go:'Fortsett',rep:'Meld en oversettelsesfeil',nrs:'Maskinoversatt, ikke gjennomlest',
-       nr:'Maskinoversettelse, ennå ikke gjennomlest av en person med norsk som morsmål. Feil kan forekomme, også i de maritime uttrykkene.'},
+       nr:'Maskinoversettelse, ennå ikke gjennomlest av en person som har språket som morsmål. Feil kan forekomme, også i de maritime uttrykkene.'},
    fi:{n:'Suomi',loc:'fi-FI',x:1,stay:'Pysy suomen kielessä',go:'Jatka',rep:'Ilmoita käännösvirheestä',nrs:'Konekäännös, ei tarkistettu',
-       nr:'Konekäännös, jota suomea äidinkielenään puhuva ei ole vielä tarkistanut. Virheet ovat mahdollisia, myös merenkulkusanastossa.'},
+       nr:'Konekäännös, jota kieltä äidinkielenään puhuva ei ole vielä tarkistanut. Virheet ovat mahdollisia, myös merenkulkusanastossa.'},
    it:{n:'Italiano',loc:'it-IT',x:1,stay:'Resta in italiano',go:'Continua',rep:'Segnala un errore di traduzione',nrs:'Traduzione automatica, non riletta',
-       nr:'Traduzione automatica, non ancora riletta da una persona di madrelingua italiana. Sono possibili errori, anche nei termini nautici.'},
+       nr:'Traduzione automatica, non ancora riletta da una persona madrelingua. Sono possibili errori, anche nei termini nautici.'},
    el:{n:'Ελληνικά',loc:'el-GR',x:1,stay:'Παραμονή στα ελληνικά',go:'Συνέχεια',rep:'Αναφορά λάθους μετάφρασης',nrs:'Αυτόματη μετάφραση, χωρίς έλεγχο',
-       nr:'Αυτόματη μετάφραση, που δεν έχει ακόμη ελεγχθεί από φυσικό ομιλητή της ελληνικής. Ενδέχεται να υπάρχουν λάθη, ακόμη και στους ναυτικούς όρους.'},
+       nr:'Αυτόματη μετάφραση, που δεν έχει ακόμη ελεγχθεί από φυσικό ομιλητή της γλώσσας. Ενδέχεται να υπάρχουν λάθη, ακόμη και στους ναυτικούς όρους.'},
    pt:{n:'Português',loc:'pt-PT',x:1,stay:'Manter o português',go:'Continuar',rep:'Comunicar um erro de tradução',nrs:'Tradução automática, não revista',
-       nr:'Tradução automática, ainda não revista por uma pessoa de língua materna portuguesa. Podem existir erros, incluindo nos termos náuticos.'}
+       nr:'Tradução automática, ainda não revista por uma pessoa de língua materna. Podem existir erros, incluindo nos termos náuticos.'}
   };
   const NAMES={},LOCS={};for(const k in LANGS){NAMES[k]=LANGS[k].n;LOCS[k]=LANGS[k].loc}
   const IX={nl:0,en:1,de:2,es:3};
@@ -8213,6 +8213,11 @@ Liquide VCS (jaune) : ne pas mélanger différents types.|VCS-koelvloeistof (gee
 Première révision après 20 à 50 h (ou 180 jours après la livraison, ou fin de la première saison) : vidange du filtre à gazole primaire, filtre à eau de mer, huile de transmission, filtre à air, liquide de refroidissement, courroies, bruits et fuites.|Eerste beurt na 20 tot 50 u (of 180 dagen na levering, of einde van het eerste seizoen): voorfilter aftappen, koelwaterfilter, transmissieolie, luchtfilter, koelvloeistof, riemen, geluiden en lekkages.|First service after 20 to 50 h (or 180 days after delivery, or end of the first season): drain primary fuel filter, raw-water strainer, transmission oil, air filter, coolant, belts, noises and leaks.|Erste Inspektion nach 20 bis 50 h (oder 180 Tage nach Lieferung bzw. Ende der ersten Saison): Vorfilter entwässern, Seewasserfilter, Getriebeöl, Luftfilter, Kühlmittel, Riemen, Geräusche und Lecks.|Primera revisión tras 20 a 50 h (o 180 días tras la entrega, o fin de la primera temporada): purga del filtro primario, filtro de agua de mar, aceite de transmisión, filtro de aire, refrigerante, correas, ruidos y fugas.
 Analyse d’huile : aucun intervalle dans le manuel, voir avec le concessionnaire.|Olieanalyse: geen interval in de handleiding, vraag de dealer.|Oil analysis: no interval in the manual, ask the dealer.|Ölanalyse: kein Intervall im Handbuch, beim Händler nachfragen.|Análisis de aceite: sin intervalo en el manual, consulta al concesionario.
 // @@/PLAN-ENTRETIEN-RAW
+@@LANGUES-RAW-START
+Choisir la langue|Taal kiezen|Choose the language|Sprache wählen|Elegir el idioma
+langue de l’appareil|taal van het toestel|device language|Gerätesprache|idioma del dispositivo
+Traduction automatique, pas encore relue par une personne dont c’est la langue. Des erreurs sont possibles, y compris dans le vocabulaire marin.|Automatische vertaling, nog niet nagelezen door iemand met deze taal als moedertaal. Fouten zijn mogelijk, ook in de zeiltermen.|Machine translation, not yet reviewed by a native speaker. Errors are possible, including in nautical terms.|Maschinelle Übersetzung, noch nicht von einer Person mit dieser Muttersprache gegengelesen. Fehler sind möglich, auch bei den nautischen Begriffen.|Traducción automática, aún no revisada por una persona nativa. Puede haber errores, también en los términos náuticos.
+@@LANGUES-RAW-END
 `;
   const EX=new Map(),PAT=[];
   RAW.split('\n').forEach(l=>{const a=l.split('|');if(a.length!==5)return;const fr=a[0],t=a.slice(1);
@@ -8322,20 +8327,21 @@ Analyse d’huile : aucun intervalle dans le manuel, voir avec le concessionnair
     else if(m.type==='attributes')queue(m.target)}});
   function start(){mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});walk(document.body)}
   function setLang(l){
-    if(!NAMES[l])l='fr';use(l);CA.clear();document.documentElement.lang=l;
+    if(!NAMES[l])l='fr';use(l);auto=false;CA.clear();document.documentElement.lang=l;
     try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}catch(e){}
     walk(document.body);
     document.title='NOROHE';
     window.dispatchEvent(new Event('langchange'));
   }
+  let auto=false;   // vrai tant que la langue vient du système (aucun choix enregistré)
   const detect=()=>{try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');if(NAMES[c.lang])return c.lang}catch(e){}
-    return sys()};
+    auto=true;return sys()};
   /* langue du système si l'appli l'a, sinon l'anglais */
   const sys=()=>{let n=String(navigator.language||'fr').toLowerCase().split(/[-_]/)[0];for(const k in LANGS)if((LANGS[k].al||[]).includes(n))n=k;return NAMES[n]?n:'en'};
   use(detect());document.documentElement.lang=lang;
   /* alert / confirm / prompt traduits */
   ['alert','confirm','prompt'].forEach(f=>{const o=window[f].bind(window);window[f]=(m,...r)=>o(tr(String(m)),...r)});
-  return{NAMES,LANGS,BASE:['fr','nl','en','de','es'],get lang(){return lang},get ext(){return ext},setLang,tr,tx,start,sys,LOC:()=>LOCS[lang],
+  return{NAMES,LANGS,BASE:['fr','nl','en','de','es'],get lang(){return lang},get ext(){return ext},get auto(){return auto},setLang,tr,tx,start,sys,LOC:()=>LOCS[lang],
     cv:k=>{const c=LANGS[lang].cv;return c?c[k]:undefined},     // convention d'affichage de la langue ajoutée courante (undefined : faire comme en anglais)
     nb:l=>LANGS[l]&&LANGS[l].x?pack(l).m.size:-1,               // nombre de chaînes du bloc d'une langue ajoutée
     set spy(f){SPY=f}};                                          // crochet des outils et des tests : (genre, français, anglais, trouvé)
@@ -33394,6 +33400,89 @@ html:not(.lk-relief) nav [data-v=sugg],.lk-relief nav [data-v=sugg]{display:none
   LOOK_MORE.push('sugg');
   GOX.push(v=>{if(v==='sugg'){said='';paint();moreMark(v)}});
   paint();
+})();
+</script>
+<!-- ====== @@LANGUES-UI : sélecteur de langue (liste unique I18N.LANGS), mention « traduction automatique pas encore relue », signalement d'une erreur de traduction ====== -->
+<style>
+/* @@LANGUES-CSS */
+#lgModal{z-index:60;align-items:center;padding:14px}
+#lgModal>div{border-radius:20px;width:min(540px,100%);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:16px}
+.lk-relief #lgModal>div{border-radius:26px}
+#lgBox h3{margin:0 0 10px;font-size:18px;line-height:1.3}
+#lgBox p{margin:0 0 8px;line-height:1.45}
+.lgl{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:560px){.lgl{grid-template-columns:1fr 1fr}}
+.lgi{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:48px;min-width:0;padding:6px 40px 6px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.lgi.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.lgi.on::after{content:"✓";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--acc);font-weight:700}
+.lgi small,.lgi em{font-size:12px;font-style:normal;color:var(--mut);line-height:1.25;overflow-wrap:anywhere}
+.lgrep{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;background:none;border:0;color:var(--acc);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.lga{gap:8px;margin-top:12px;flex-wrap:wrap}.lga .b{flex:1 1 140px;min-height:44px}
+#sLangBtn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:44px;text-align:left;font-weight:500}
+#sLangBtn i{font-style:normal;color:var(--mut)}
+#sLangNote{margin-top:4px}
+#lgAbout p{margin:0 auto;max-width:520px;font-size:12.5px;line-height:1.4}
+</style>
+<div id="lgModal" class="modal hide" role="dialog" aria-modal="true" data-notr="1"><div id="lgBox"></div></div>
+<script>
+(()=>{
+  const LS=I18N.LANGS,q=id=>document.getElementById(id),KEY='langAck',m=q('lgModal'),box=q('lgBox');
+  const NR='Traduction automatique, pas encore relue par une personne dont c’est la langue. Des erreurs sont possibles, y compris dans le vocabulaire marin.';
+  const ordre=Object.keys(LS).sort((a,b)=>LS[a].n.localeCompare(LS[b].n,'en'));   // chaque langue sous son propre nom, par ordre alphabétique
+  const ack=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const setAck=l=>{try{const a=ack();if(!a.includes(l)){a.push(l);localStorage.setItem(KEY,JSON.stringify(a))}}catch(e){}};
+  let vue='live',attente=null,premier=false,retour=null;
+  const apply=l=>{const s=q('sLang');s.value=l;s.dispatchEvent(new Event('change'))};
+  const open=()=>{retour=document.activeElement;m.classList.remove('hide');const f=box.querySelector('[aria-checked=true],[data-lgok]');if(f)f.focus()};
+  const close=()=>{m.classList.add('hide');attente=null;premier=false;if(retour&&retour.focus)try{retour.focus()}catch(e){}};
+  function liste(){
+    const sys=I18N.sys();attente=null;
+    box.innerHTML=`<h3 id="lgT">${esc(tr('Choisir la langue'))}</h3><div class="lgl" role="radiogroup" aria-labelledby="lgT">`+ordre.map(k=>{const L=LS[k],on=k===I18N.lang;
+      return`<button type="button" role="radio" aria-checked="${on}" class="lgi${on?' on':''}" data-lg="${k}"><span lang="${k}">${esc(L.n)}</span>${L.x?`<small lang="${k}">${esc(L.nrs)}</small>`:''}${k===sys?`<em>${esc(tr('langue de l’appareil'))}</em>`:''}</button>`}).join('')+'</div>'
+      +(I18N.ext?`<button type="button" class="lgrep" data-lgrep>${esc(LS[I18N.lang].rep)}</button>`:'')
+      +`<div class="row lga"><button type="button" class="b sec" data-lgx>${esc(tr('Fermer'))}</button></div>`;
+  }
+  /* message unique par langue ajoutée, au moment du choix (ou au premier lancement si c'est la langue de l'appareil) */
+  function avis(l,first){
+    attente=l;premier=!!first;const L=LS[l],cur=I18N.lang,autre=cur===l?'':LS[cur].x?LS[cur].nr:tr(NR);
+    box.innerHTML=`<h3 lang="${l}">${esc(L.n)}</h3><p lang="${l}">${esc(L.nr)}</p>`+(autre?`<p class="mut">${esc(autre)}</p>`:'')
+      +`<div class="row lga"><button type="button" class="b" data-lgok lang="${l}">${esc(L.go)}</button><button type="button" class="b sec" data-lgstay>${esc(first?LS.en.n:LS[cur].stay)}</button></div>`;
+  }
+  /* signaler une erreur de traduction : l'écran « Suggestions » existant, brouillon prérempli (langue, écran) ; rien ne part sans l'accord de l'utilisateur */
+  function signaler(){
+    const l=I18N.lang,L=LS[l],b=document.querySelector('nav [data-v="'+vue+'"],#moreSheet [data-go="'+vue+'"]'),t=q('sgText');
+    const tete=(L.rep||'Translation')+' · '+L.n+' ('+l+') · '+(b&&b.textContent.trim()?b.textContent.trim()+' ':'')+'('+vue+')';
+    go('sugg');if(!t)return;
+    if(!t.value.includes(' ('+l+') · ')){t.value=(tete+'\n'+t.value).slice(0,2000);t.dispatchEvent(new Event('input',{bubbles:true}))}
+    try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
+  }
+  m.addEventListener('click',e=>{
+    const t=e.target.closest('button');
+    if(e.target===m){if(!attente)close();return}
+    if(!t)return;const d=t.dataset;
+    if(d.lgx!=null)close();
+    else if(d.lg){const l=d.lg;if(l===I18N.lang){close();return}if(LS[l].x&&!ack().includes(l)){avis(l);box.querySelector('[data-lgok]').focus();return}apply(l);close()}
+    else if(d.lgok!=null){const l=attente;setAck(l);apply(l);close()}
+    else if(d.lgstay!=null){if(premier)apply('en');close()}
+    else if(d.lgrep!=null){close();signaler()}
+  });
+  m.addEventListener('keydown',e=>{if(e.key==='Escape'){if(attente&&!premier)liste();else if(!attente)close()}});
+  const peindre=()=>{
+    const l=I18N.lang,L=LS[l],b=q('sLangBtn'),n=q('sLangNote'),a=q('lgAbout'),k=q('ackLang');
+    if(b){b.firstElementChild.textContent=L.n;b.lang=l}
+    if(n){n.hidden=!L.x;n.textContent=L.x?L.nrs:'';n.lang=l}
+    if(a){a.hidden=!L.x;a.lang=l;a.firstElementChild.textContent=L.x?L.nr:'';q('lgRep').textContent=L.x?L.rep:''}
+    if(k){k.textContent=L.n+' ▾';k.lang=l}
+  };
+  q('sLangBtn').onclick=()=>{liste();open()};
+  if(q('ackLang'))q('ackLang').onclick=()=>{liste();open()};
+  q('lgRep').onclick=signaler;
+  GOX.push(v=>{if(v!=='set'&&v!=='sugg')vue=v});
+  window.addEventListener('langchange',()=>{peindre();if(!m.classList.contains('hide')&&!attente)liste()});
+  peindre();
+  /* premier lancement dans une langue ajoutée (langue de l'appareil) : le même message, une seule fois */
+  if(I18N.auto&&I18N.ext&&!ack().includes(I18N.lang)){avis(I18N.lang,true);open()}
+  window.LANGUI={open:()=>{liste();open()},close,signaler,ack};
 })();
 </script>
 <style id="escales-css">
