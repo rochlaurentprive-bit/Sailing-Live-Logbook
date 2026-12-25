@@ -310,7 +310,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbsc{position:relative;display:block;width:100%;background:#24567a;border-radius:8px;overflow:hidden}[data-theme=night] .pbsc{background:#0c1a2c}[data-theme=red] .pbsc{background:#1a0302}
 .pbsc>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}.pbsc>svg{position:absolute;inset:0;margin:0;width:100%;height:100%;max-height:none}
 .pbdraw .pbsc{margin:6px auto;border-radius:10px;max-width:calc(46vh*16/9)}.pbdraw .pbsc>svg{margin:0;max-height:none}
-.pbs .pb-rf{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.6}.pbs .pb-pole{fill:none;stroke:#8aa3c4;stroke-width:.7;opacity:.55}.pbs .pb-cable{fill:none;stroke:#8aa3c4;stroke-width:.9}[data-theme=red] .pbs :is(.pb-pole,.pb-cable){stroke:#7a2a20}
+.pbs .pb-rf{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.6}.pbs .pb-lap{fill:none;stroke:#eaf6ff;stroke-width:1.4;stroke-linecap:round;opacity:.65}
+.pbf.on .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}@keyframes pbBob{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(1px)}}.pbs .pb-pole{fill:none;stroke:#8aa3c4;stroke-width:.7;opacity:.55}.pbs .pb-cable{fill:none;stroke:#8aa3c4;stroke-width:.9}[data-theme=red] .pbs :is(.pb-pole,.pb-cable){stroke:#7a2a20}
 /* de nuit, la scène est sombre : repères clairs sur fonds sombres */
 [data-theme=night] .pbsc .pb-panel{fill:#0e1a2be6;stroke:#a9c3dd}[data-theme=night] .pbsc :is(.pbtx,.pbbf,.pbtg){fill:#e6f0fa}[data-theme=night] .pbsc .pb-ink{fill:#dce8f4}[data-theme=night] .pbsc :is(.pb-line,.pb-wave,.pb-mast){stroke:#dce8f4}
 .pbqb{margin-top:10px}
@@ -21424,32 +21425,8 @@ const PBR={
   if(end<r.per)f+=`${pc(end,r.per)}{opacity:.06}100%{opacity:.06}`;
   css+=`@keyframes pbk-${k}{${f}}.pbfl-${k}{animation:pbk-${k} ${r.per}s step-end infinite}`}
  const s=document.createElement('style');s.id='pbRhythms';s.textContent=css;document.head.appendChild(s)})();
-/* la bouée paramétrée. shape : can, cone, pillar ; h : bandes de haut en bas ; v : bandes verticales ; top : voyant */
-function pbBuoy(x,y,o,s=1){
- const sh=o.shape||'pillar',H=sh==='pillar'?66:52,W=sh==='pillar'?22:36;
- const wAt=t=>sh==='cone'?4+(W-4)*t:W,yAt=t=>-H+H*t;
- const slice=(t0,t1,c)=>`<path ${pbF(c)} d="M${-wAt(t0)/2} ${yAt(t0)}H${wAt(t0)/2}L${wAt(t1)/2} ${yAt(t1)}H${-wAt(t1)/2}Z"/>`;
- let b='';
- if(o.v)b=o.v.map((c,i)=>`<rect x="${-W/2+i*W/o.v.length}" y="${-H}" width="${W/o.v.length}" height="${H}" ${pbF(c)}/>`).join('');
- else{let t=0;const tot=o.h.reduce((a,c)=>a+c[1],0);o.h.forEach(([c,n])=>{b+=slice(t,t+n/tot,c);t+=n/tot})}
- const shade=`<path fill="#fff" opacity=".25" d="M${-wAt(0)/2} ${-H}l${wAt(0)*.28} 0L${-wAt(1)*.2} 0H${-wAt(1)/2}Z"/><path fill="none" class="pb-edge" d="M${-wAt(0)/2} ${-H}H${wAt(0)/2}L${wAt(1)/2} 0H${-wAt(1)/2}Z"/>`;
- const t=o.top||[],cn=(cy,up)=>`<path ${pbF('k')} d="M-10 ${cy+(up?7:-7)}H10L0 ${cy+(up?-7:7)}Z"/>`,T=-H-6;
- const top={can:()=>`<rect x="-8" y="${T-15}" width="16" height="15" ${pbF(t[1])}/>`,
-  cone:()=>`<path ${pbF(t[1])} d="M-10 ${T}H10L0 ${T-18}Z"/>`,
-  ball:()=>`<circle cx="0" cy="${T-10}" r="9" ${pbF(t[1])}/>`,
-  balls:()=>`<circle cx="0" cy="${T-7}" r="7" ${pbF('k')}/><circle cx="0" cy="${T-23}" r="7" ${pbF('k')}/>`,
-  n:()=>cn(T-7,1)+cn(T-23,1),s:()=>cn(T-7,0)+cn(T-23,0),e:()=>cn(T-7,0)+cn(T-23,1),w:()=>cn(T-7,1)+cn(T-23,0),
-  x:()=>`<path d="M-9 ${T-18}L9 ${T}M9 ${T-18}L-9 ${T}" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`,
-  cross:()=>`<path d="M0 ${T-22}V${T}M-10 ${T-11}H10" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`}[t[0]];
- return`<g transform="translate(${x} ${y}) scale(${s})">${top?`<path class="pb-mast" d="M0 ${-H}V${-H-8}"/>`+top():''}${b}${shade}<ellipse cx="0" cy="1" rx="${W*.75}" ry="5" class="pb-ink"/></g>`}
 const pbLamp=(x,y,c,r)=>`<g class="pbfl-${r}" data-r="${r}"><circle cx="${x}" cy="${y}" r="20" fill="${PBC[c][0]}" opacity=".28" class="pc-h"/><circle cx="${x}" cy="${y}" r="9" ${pbF(c)}/>${pbL(x,y+5,c)}</g>`;
 function pbStrip(r,c,x,y,w,h=9){const R=PBR[r];return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#7d93a8" stroke-width=".7"/>`+R.on.map(([a,b])=>`<rect x="${x+a/R.per*w}" y="${y}" width="${Math.max(2,(b-a)/R.per*w)}" height="${h}" ${pbF(c)}/>`).join('')}
-/* jour à gauche, nuit à droite avec le feu au bon rythme */
-function pbMark(o){
- const day=pbSea(112,0,160)+pbBuoy(80,146,o)+pbTx(8,16,X(PBT.day),'pbtx','start')+(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(128,100+i*20,c)).join('');
- const L=o.wreck?pbLamp(226,62,'b','WB')+pbLamp(254,62,'y','WY'):pbLamp(240,62,o.lc,o.r);
- const strip=o.wreck?pbStrip('WB','b',176,160,110,8)+PBR.WY.on.map(([a,b])=>`<rect x="${176+a/3*110}" y="160" width="${(b-a)/3*110}" height="8" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,176,160,110);
- return pbSvg(day+pbSea(112,160,160,180,1)+`<g opacity=".28">${pbBuoy(240,146,o)}</g>`+pbTx(168,16,X(PBT.night),'pbtw','start')+L+strip+pbTx(312,169,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end'))}
 const pbRh=(t,r)=>()=>`<p class="pbrh"><b>${esc(t[0])}</b> : ${esc(X(t[1]))}</p>${r&&PBR[r].ill?`<p class="mut pbill">${esc(X(PBT.ill))}</p>`:''}`;
 const pbB=i=>['AISM R1001 éd. 2.0, '+i[0],'IALA R1001 Ed. 2.0, '+i[2],'IALA R1001 Ed. 2.0, '+i[1],'IALA R1001 Ed. 2.0, '+i[3],'IALA R1001 ed. 2.0, '+i[4]];
 const pbSLat=pbB(['§ 2.1 marques latérales','§ 2.1 lateral marks','§ 2.1 laterale markering','§ 2.1 Lateralzeichen','§ 2.1 marcas laterales']),
@@ -21458,19 +21435,12 @@ const pbSLat=pbB(['§ 2.1 marques latérales','§ 2.1 lateral marks','§ 2.1 lat
 const pbRegB=['Région B (Amériques, Japon, Corée, Philippines) : couleurs inversées, mêmes formes.','Regio B (Amerika, Japan, Korea, Filipijnen): kleuren omgekeerd, zelfde vormen.','Region B (Americas, Japan, Korea, Philippines): colours reversed, same shapes.','Region B (Amerika, Japan, Korea, Philippinen): Farben vertauscht, gleiche Formen.','Región B (América, Japón, Corea, Filipinas): colores invertidos, mismas formas.'];
 const pbBox=()=>`<p class="pbbox">${esc(X(pbRegB))}</p>`;
 /* les noms et descriptions existants (BUOYS) restent la référence : leurs titres français servent de clés de favoris */
-const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark(o),c:o.col},more);
+const pbBu=(i,o,more)=>Object.assign({id:'buoy:'+BUOYS[i][0][0],t:BUOYS[i][0],p:[BUOYS[i][1]],svg:()=>pbMark3(o),c:o.col},more);
 const pbLR={bab:{shape:'can',h:[['r',1]],top:['can','r'],lc:'r',r:'FL1',col:'r'},trib:{shape:'cone',h:[['g',1]],top:['cone','g'],lc:'g',r:'FL1',col:'g'},
  pt:{shape:'can',h:[['r',1],['g',1],['r',1]],top:['can','r'],lc:'r',r:'FL21',col:'rg'},pb:{shape:'cone',h:[['g',1.4],['r',1],['g',1]],top:['cone','g'],lc:'g',r:'FL21',col:'gr'}};
 const pbCd={n:{h:[['k',1],['y',1]],top:['n'],lc:'w',r:'Q',col:'kyw'},e:{h:[['k',1],['y',1],['k',1]],top:['e'],lc:'w',r:'Q3',col:'kyw'},s:{h:[['y',1],['k',1]],top:['s'],lc:'w',r:'Q6',col:'ykw'},w:{h:[['y',1],['k',1],['y',1]],top:['w'],lc:'w',r:'Q9',col:'ykw'}};
-/* vue en plan d’un chenal, en venant du large (du bas vers le haut) */
-function pbChannel(){
- const side=(x0,l,r,lab)=>`<path class="pb-line" stroke-dasharray="5 6" d="M${x0+l[0]} 20V150M${x0+l[1]} 20V150"/>`+[35,85,135].map(y=>pbBuoy(x0+l[0],y,{shape:r?'cone':'can',h:[[r?'g':'r',1]]},.34)+pbBuoy(x0+l[1],y,{shape:r?'can':'cone',h:[[r?'r':'g',1]]},.34)).join('');
- return pbSvg(`<rect width="320" height="180" fill="url(#pbg-dsky)"/>`+side(0,[55,165],false)+`${pbPlan(110,108,0,'sail')}<path class="pb-line" d="M110 172V140M101 150l9 -11l9 11"/>`+[[55,'r'],[165,'g']].map(([x,c])=>pbL(x+22,90,c)).join('')+`<path class="pb-edge" d="M206 4V176"/>`+side(206,[24,90],true)+pbTx(263,174,'B','pbtx')+pbTx(14,174,'A','pbtx')+pbL(246,90,'g')+pbL(280,90,'r'))}
-function pbCompass(){
- const at=[['n',160,62,'12'],['e',268,118,'3'],['s',160,176,'6'],['w',52,118,'9']];
- return pbSvg(`<rect width="320" height="200" fill="url(#pbg-dsky)"/><circle cx="160" cy="100" r="24" class="pb-panel"/><path class="pb-line" d="M149 89l22 22M171 89l-22 22"/>`+at.map(([k,x,y])=>pbBuoy(x,y,pbCd[k],.46)).join('')+[['12',126,26],['3',302,96],['6',126,152],['9',18,96]].map(([t,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="13"/>`+pbTx(x,y+5,t)).join('')+pbL(186,40,'y')+pbL(186,60,'k'),'320 200')}
 PB.buoy=[
-{id:'sec:buoy',q:0,t:['Sens du balisage (région A)','Betonningsrichting (regio A)','Direction of buoyage (region A)','Betonnungsrichtung (Region A)','Sentido del balizamiento (región A)'],svg:pbChannel,c:'rg',
+{id:'sec:buoy',q:0,t:['Sens du balisage (région A)','Betonningsrichting (regio A)','Direction of buoyage (region A)','Betonnungsrichtung (Region A)','Sentido del balizamiento (región A)'],svg:pbChannel3,c:'rg',
  p:[['En venant du large vers le port : rouge à bâbord (à gauche), vert à tribord (à droite).','Van zee naar de haven: rood aan bakboord (links), groen aan stuurboord (rechts).','Coming from seaward into harbour: red to port (left), green to starboard (right).','Von See in den Hafen: Rot an Backbord (links), Grün an Steuerbord (rechts).','Entrando desde la mar: rojo a babor (izquierda), verde a estribor (derecha).'],
   ['Le sens conventionnel est celui de l’arrivée du large, ou celui fixé par l’autorité (en principe dans le sens des aiguilles d’une montre autour des terres). Il est indiqué sur les cartes et documents nautiques.','De conventionele richting is die van zee komend, of door de overheid vastgesteld (in principe met de klok mee rond landmassa’s). Ze staat op kaarten en in nautische documenten.','The conventional direction is that of approach from seaward, or set by the authority (in principle clockwise round land masses). It is shown on charts and nautical publications.','Die Richtung ist die von See kommend oder behördlich festgelegt (grundsätzlich im Uhrzeigersinn um Landmassen). Sie steht in Karten und nautischen Unterlagen.','El sentido convencional es el de llegada desde la mar, o el fijado por la autoridad (en principio, en sentido horario alrededor de las tierras). Figura en cartas y publicaciones.'],
   BUOY_NOTE],html:pbBox,src:pbSLat},
@@ -21478,7 +21448,7 @@ pbBu(0,pbLR.bab,{html:()=>pbRh(['R',['feu rouge, tout rythme sauf Fl(2+1). Exemp
 pbBu(1,pbLR.trib,{html:()=>pbRh(['G',['feu vert, tout rythme sauf Fl(2+1). Exemple animé : un éclat.','groen licht, elk ritme behalve Fl(2+1). Voorbeeld: één flits.','green light, any rhythm except Fl(2+1). Example shown: single flash.','grünes Licht, jede Kennung außer Fl(2+1). Beispiel: ein Blitz.','luz verde, cualquier ritmo salvo Fl(2+1). Ejemplo: un destello.']],'FL1')()+pbBox(),src:pbSLat}),
 pbBu(2,pbLR.pt,{html:()=>pbRh(['Fl(2+1) R',['deux éclats rouges puis un.','twee rode flitsen, dan één.','two red flashes, then one.','zwei rote Blitze, dann einer.','dos destellos rojos y luego uno.']],'FL21')()+pbBox(),src:pbSLat}),
 pbBu(3,pbLR.pb,{html:()=>pbRh(['Fl(2+1) G',['deux éclats verts puis un.','twee groene flitsen, dan één.','two green flashes, then one.','zwei grüne Blitze, dann einer.','dos destellos verdes y luego uno.']],'FL21')()+pbBox(),src:pbSLat}),
-{id:'buoy:card',q:0,t:['Les quatre cardinales','De vier kardinalen','The four cardinals','Die vier Kardinalzeichen','Las cuatro cardinales'],svg:pbCompass,c:'yk',
+{id:'buoy:card',q:0,t:['Les quatre cardinales','De vier kardinalen','The four cardinals','Die vier Kardinalzeichen','Las cuatro cardinales'],svg:pbCompass3,c:'yk',
  p:[['Passe du côté qui porte son nom : au nord de la cardinale Nord, etc.','Vaar aan de kant die de naam zegt: ten noorden van de noordtonne enz.','Pass on the side it is named for: north of the North mark, and so on.','Passiere auf der namengebenden Seite: nördlich der Nordtonne usw.','Pasa por el lado de su nombre: al norte de la cardinal Norte, etc.'],
   ['Mémo horloge : E = 3 h (3 scintillements), S = 6 h (6 + un long), O = 9 h (9), N = 12 h (sans arrêt).','Klok-ezelsbrug: O = 3 uur (3 flikkeringen), Z = 6 uur (6 + lang), W = 9 uur (9), N = 12 uur (doorlopend).','Clock memory aid: E = 3 o’clock (3 flashes), S = 6 (6 + one long), W = 9 (9), N = 12 (non-stop).','Uhr-Merkhilfe: O = 3 Uhr (3 Funkel), S = 6 Uhr (6 + Blink), W = 9 Uhr (9), N = 12 Uhr (ununterbrochen).','Truco del reloj: E = las 3 (3 centelleos), S = las 6 (6 + uno largo), O = las 9 (9), N = las 12 (sin parar).'],
   ['Les pointes des cônes montrent où est le noir.','De punten van de kegels wijzen naar het zwart.','The cone points show where the black is.','Die Kegelspitzen zeigen, wo das Schwarz ist.','Las puntas de los conos indican dónde está el negro.']],src:pbSCar},
@@ -21509,18 +21479,9 @@ function pbSectors(L,cx,cy){
   +o.filter(l=>l[0]!=='a').map(([k,c])=>{const a={m:45,s:80,p:-80,st:180}[k],[x,y]=pbPt(cx,cy,a,PBSEC[k][2]-11);return pbL(+x,+y+5,c)}).join('')}
 /* ce que l’on voit : vue 0 = de face, 90 = par le travers tribord, 180 = de l’arrière */
 function pbSeen(L,v){return L.filter(([k])=>k==='a'||(k==='m'&&v<=90)||((k==='s')&&v<=90)||(k==='p'&&v===0)||(k==='st'&&v===180))}
-function pbView(L,v,x,y,lab){
- const hull=v===90?`<path d="M${x+8} ${y+78}H${x+86}L${x+94} ${y+70}H${x+10}Z" class="pb-sil"/>`:`<path d="M${x+38} ${y+69}H${x+66}L${x+60} ${y+80}H${x+44}Z" class="pb-sil"/>`;
- const lamps=pbSeen(L,v).map(([k,c,h,pos])=>{let px=x+52;if(v===0){if(k==='p')px+=17;if(k==='s')px-=17}else if(v===90)px+=pos*32;const py=y+68-h*12+(h===1?2:0);
-   return`<circle cx="${px}" cy="${py}" r="9" fill="${PBC[c][0]}" opacity=".25" class="pc-h"/><circle cx="${px}" cy="${py}" r="5" ${pbF(c)}/><text class="pbL pbLs" x="${px+11}" y="${py+4}" text-anchor="middle">${X(PBC[c][2])}</text>`}).join('');
- return`<rect x="${x}" y="${y}" width="104" height="96" fill="url(#pbg-nsky)" stroke="#31506e"/><path fill="url(#pbg-nsea)" d="M${x} ${y+76}h104v20h-104Z"/>${hull}${lamps}${pbTx(x+52,y+92,lab,'pbtws')}`}
 const pbShape=(t,x,y)=>({ball:`<circle cx="${x}" cy="${y}" r="9" class="pb-ink"/>`,up:`<path class="pb-ink" d="M${x-10} ${y+9}H${x+10}L${x} ${y-9}Z"/>`,dn:`<path class="pb-ink" d="M${x-10} ${y-9}H${x+10}L${x} ${y+9}Z"/>`,dia:`<path class="pb-ink" d="M${x} ${y-11}L${x+10} ${y}L${x} ${y+11}L${x-10} ${y}Z"/>`,cyl:`<rect x="${x-9}" y="${y-13}" width="18" height="26" class="pb-ink"/>`})[t];
 const PBV=[['De face','Van voren','From ahead','Von vorn','De frente'],['Côté tribord','Stuurboordzij','Starboard side','Steuerbordseite','Costado de estribor'],['De l’arrière','Van achteren','From astern','Von achtern','Desde popa']];
 const PBSHT=['Marques de jour','Dagmerken','Day shapes','Signalkörper','Marcas de día'],PBNONE=['aucune obligatoire','geen verplicht','none required','keine vorgeschrieben','ninguna obligatoria'],PBTOP=['Secteurs, vu de dessus','Sectoren, van boven','Arcs, seen from above','Sektoren, von oben','Sectores, desde arriba'];
-function pbLights(L,sh){
- const n=(sh||[]).length,gap=n>2?26:sh&&sh[0]==='dn'&&sh[1]==='up'?18:30;
- const day=`<rect x="164" y="6" width="150" height="124" fill="url(#pbg-dsky)"/>${pbTx(239,22,X(PBSHT))}`+(n?`<path class="pb-mast" d="M239 30V124"/>`+sh.map((s,i)=>pbShape(s,239,44+i*gap)).join(''):pbTx(239,80,X(PBNONE)));
- return pbSvg(`<rect x="6" y="6" width="152" height="124" fill="url(#pbg-dsea)"/>${pbSectors(L,82,72)}${pbTx(82,20,X(PBTOP),'pbtws')}${day}`+[0,90,180].map((v,i)=>pbView(L,v,4+i*104,136,X(PBV[i]))).join(''),'320 236')}
 /* @@SCENE-MARINE-FEUX : les feux et marques des navires sur la mer. Les feux (couleur, secteur, hauteur, place) et les marques viennent de la table de la fiche, inchangée. */
 const PBTYPE={'sec':'moteur','voile':'voilier','voile-moteur':'voilier','moteur':'moteur','moteur-50':'grand','remorquage':'remorqueur','chalutier':'chalutier','peche':'pecheur','nuc':'nuc','ram':'travaux','tirant':'petrolier','pilote':'pilote','mouillage':'mouille','echoue':'echoue','petit':'voilier'};
 function pbType(L){
@@ -21562,6 +21523,49 @@ function pbFourArcs(){
  const C=[['m','w'],['p','r'],['s','g'],['st','w']].map(([k,c],i)=>({k,c,x:i%2?240:80,y:i<2?64:178,i}));
  return pbScene({vh:236,p:[{r:[0,0,320,236],top:1,f:1,hy:40,sh:C.map(q=>({t:'moteur',h:0,ppm:1.7,x:q.x,y:q.y}))}]},
   C.map(({k,c,x,y,i})=>pbSectors([[k,c]],x,y).replace(/<g class="pb-plan"[\s\S]*?<\/g>/,'').replace(/fill-opacity="\.55"/,'fill-opacity=".45"')+pbTx(x+(i%2?58:-58),y-42,{m:'225°',p:'112,5°',s:'112,5°',st:'135°'}[k],'pbtws')).join(''))}
+/* @@SCENE-MARINE-BOUEES : les marques en volume sur la mer. Formes, bandes, voyants, couleurs et rythmes viennent de la fiche, inchangés. */
+document.getElementById('pbDefs').insertAdjacentHTML('beforeend','<linearGradient id="pbg-cyl"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".3" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>');
+function pbBuoy3(x,y,o,s=1){
+ const sh=o.shape||'pillar',H=sh==='pillar'?64:52,W=sh==='pillar'?22:36,n=v=>+v.toFixed(1);
+ const wAt=t=>sh==='cone'?6+(W-6)*t:W,yAt=t=>-H+H*t,E=w=>w*.2;
+ const ring=(t0,t1)=>{const a=wAt(t0)/2,b=wAt(t1)/2,u=yAt(t0),v=yAt(t1);return`M${n(-a)} ${n(u)}Q0 ${n(u+E(a*2))} ${n(a)} ${n(u)}L${n(b)} ${n(v)}Q0 ${n(v+E(b*2))} ${n(-b)} ${n(v)}Z`};
+ let b='';
+ if(o.v){const N=o.v.length;b=o.v.map((c,i)=>{const p=-W/2*Math.cos(Math.PI*i/N),q=-W/2*Math.cos(Math.PI*(i+1)/N),d=x=>E(W)*.5*(1-(2*x/W)**2);return`<path ${pbF(c)} d="M${n(p)} ${n(-H+d(p))}L${n(q)} ${n(-H+d(q))}V${n(d(q))}L${n(p)} ${n(d(p))}Z"/>`}).join('')}
+ else{let t=0;const tot=o.h.reduce((a,c)=>a+c[1],0);o.h.forEach(([c,k])=>{b+=`<path ${pbF(c)} d="${ring(t,t+k/tot)}"/>`;t+=k/tot})}
+ /* le flotteur, de la couleur du bas */
+ const low=o.v?o.v[0]:o.h[o.h.length-1][0],fl=sh==='pillar'?`<path ${pbF(low)} d="M-19 -9Q0 -2 19 -9V2Q0 10 -19 2Z"/><path fill="url(#pbg-cyl)" d="M-19 -9Q0 -2 19 -9V2Q0 10 -19 2Z"/><ellipse ${pbF(low)} cx="0" cy="-9" rx="19" ry="4"/><ellipse fill="#fff" opacity=".22" cx="0" cy="-9" rx="19" ry="4"/>`:'';
+ const a=wAt(0)/2,cap=`<ellipse ${pbF(o.v?o.v[0]:o.h[0][0])} cx="0" cy="${-H}" rx="${a}" ry="${n(a*.2)}"/><ellipse fill="#fff" opacity=".28" cx="0" cy="${-H}" rx="${a}" ry="${n(a*.2)}"/>`;
+ const t=o.top||[],cn=(cy,up)=>{const d=`M-11 ${cy+(up?7:-7)}Q0 ${cy+(up?11:-3)} 11 ${cy+(up?7:-7)}L0 ${cy+(up?-8:8)}Z`;return`<path ${pbF('k')} d="${d}"/><path fill="url(#pbg-cyl)" d="${d}"/>`},ball=(cy,r,c)=>`<circle cx="0" cy="${cy}" r="${r}" ${pbF(c)}/><circle cx="0" cy="${cy}" r="${r}" fill="url(#pbg-cyl)"/>`,T=-H-7;
+ const top={can:()=>{const d=`M-8 ${T-15}Q0 ${T-12} 8 ${T-15}V${T}Q0 ${T+3} -8 ${T}Z`;return`<path ${pbF(t[1])} d="${d}"/><path fill="url(#pbg-cyl)" d="${d}"/>`},
+  cone:()=>{const d=`M-10 ${T}Q0 ${T+4} 10 ${T}L0 ${T-19}Z`;return`<path ${pbF(t[1])} d="${d}"/><path fill="url(#pbg-cyl)" d="${d}"/>`},
+  ball:()=>ball(T-10,9,t[1]),balls:()=>ball(T-7,7,'k')+ball(T-23,7,'k'),
+  n:()=>cn(T-7,1)+cn(T-23,1),s:()=>cn(T-7,0)+cn(T-23,0),e:()=>cn(T-7,0)+cn(T-23,1),w:()=>cn(T-7,1)+cn(T-23,0),
+  x:()=>`<path d="M-9 ${T-18}L9 ${T}M9 ${T-18}L-9 ${T}" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`,
+  cross:()=>`<path d="M0 ${T-22}V${T}M-10 ${T-11}H10" stroke="${PBC.y[0]}" stroke-width="5" fill="none" class="pb-ys"/>`}[t[0]];
+ const body=(top?`<path class="pb-mast" d="M0 ${-H}V${T-2}"/>`:'')+b+`<path fill="url(#pbg-cyl)" d="${o.v?ring(0,1):ring(0,1)}"/>`+cap+fl+(top?top():'');
+ return`<g transform="translate(${x} ${y}) scale(${s})"><g class="pb-bob">${body}</g><path class="pb-lap" d="M-26 4q9 5 26 4q17 1 26 -4M-32 10h14M16 11h18"/></g>`}
+/* reflet du feu : clignote avec lui (même animation) */
+const pbGlint=(x,c,r,y=151)=>`<g class="pbfl-${r}"><path class="pb-rf" stroke="${PBC[c][0]}" d="M${x-4} ${y}h8M${x-9} ${y+5}h13M${x-2} ${y+10}h11M${x-7} ${y+16}h9M${x} ${y+22}h5"/></g>`;
+function pbMark3(o){
+ const sc={f:2,hy:92,ch:9};
+ const letters=(o.h?[...new Set(o.h.map(c=>c[0]))]:[...new Set(o.v)]).map((c,i)=>pbL(128,100+i*20,c)).join('');
+ const day=`<g opacity=".2" transform="translate(0 296) scale(1 -1)">${pbBuoy3(80,148,o)}</g>`+pbBuoy3(80,146,o)+pbTx(8,16,X(PBT.day),'pbtx','start')+letters;
+ const L=o.wreck?pbLamp(226,62,'b','WB')+pbLamp(254,62,'y','WY'):pbLamp(240,62,o.lc,o.r);
+ const R=o.wreck?pbGlint(231,'b','WB')+pbGlint(249,'y','WY'):pbGlint(240,o.lc,o.r);
+ const strip=o.wreck?pbStrip('WB','b',176,162,110,8)+PBR.WY.on.map(([a,b])=>`<rect x="${176+a/3*110}" y="162" width="${(b-a)/3*110}" height="8" ${pbF('y')}/>`).join(''):pbStrip(o.r,o.lc,176,162,110);
+ return pbScene({p:[Object.assign({r:[0,0,160,180],jour:1,cl:.2},sc),Object.assign({r:[160,0,160,180],n:1,nm:1,cl:.1},sc)]},
+  day+`<g opacity=".42">${pbBuoy3(240,146,o)}</g>`+R+pbTx(168,16,X(PBT.night),'pbtw','start')+L+strip+pbTx(312,170,(o.wreck?3:PBR[o.r].per)+' s','pbtw','end')+'<path stroke="#7d93a8" d="M160 0V180"/>')}
+/* le sens du balisage : deux chenaux vus de dessus, A et B, avec le bateau qui entre */
+function pbChannel3(){
+ const side=(x0,l,rev)=>`<path class="pb-trk" d="M${x0+l[0]} 16V150M${x0+l[1]} 16V150"/>`+[44,94,144].map(y=>pbBuoy3(x0+l[0],y,{shape:rev?'cone':'can',h:[[rev?'g':'r',1]],top:[rev?'cone':'can',rev?'g':'r']},.34)+pbBuoy3(x0+l[1],y,{shape:rev?'can':'cone',h:[[rev?'r':'g',1]],top:[rev?'can':'cone',rev?'r':'g']},.34)).join('');
+ return pbScene({p:[{r:[0,0,320,180],top:1,f:1,hy:40,jour:1,sh:[{t:'voilier',h:0,ppm:3.6,x:110,y:104}]}]},
+  side(0,[55,165])+`<path class="pb-trk" d="M110 174V144M101 153l9 -11l9 11"/>`+[[55,'r'],[165,'g']].map(([x,c])=>pbL(x+22,90,c)).join('')+`<path class="pb-trk" d="M206 4V176"/>`+side(206,[24,90],true)+pbTx(263,174,'B','pbtw')+pbTx(14,174,'A','pbtw')+pbL(246,90,'g')+pbL(280,90,'r'))}
+/* les quatre cardinales autour du danger */
+function pbCompass3(){
+ const at=[['n',160,62,'12'],['e',268,120,'3'],['s',160,184,'6'],['w',52,120,'9']];
+ return pbScene({vh:200,p:[{r:[0,0,320,200],top:1,f:1,hy:40,jour:1}]},
+  `<ellipse cx="160" cy="112" rx="34" ry="17" fill="#cfeaf2" opacity=".35"/><path fill="#6f6355" d="M134 116l12 -14 9 5 8 -13 14 17 10 -2 -4 12q-24 9 -49 -5Z"/><path fill="#9a8c78" d="M146 102l9 5 8 -13 -2 20Z"/><path class="pb-trk" d="M150 101l20 20M170 101l-20 20"/>`
+  +at.map(([k,x,y])=>pbBuoy3(x,y,pbCd[k],.46)).join('')+[['12',126,26],['3',302,96],['6',126,160],['9',18,96]].map(([t,x,y])=>`<circle class="pb-panel" cx="${x}" cy="${y}" r="13"/>`+pbTx(x,y+5,t)).join('')+pbL(186,40,'y')+pbL(186,60,'k'))}
 const LT=i=>LIGHTS[i][0];
 const pbLi=(id,t,L,sh,p,rg,more)=>Object.assign({id:'light:'+id,t,p,svg:()=>pbLightsSea(L,sh,id==='voile-moteur'?id:''),L,sh,src:pbRg(rg),c:[...new Set(L.map(l=>l[1]))].join('')},more);
 const pbOld=(i,L,sh,rg,extra,more)=>pbLi(LIGHTS[i][0][0],LIGHTS[i][0],L,sh,[LIGHTS[i][1],...(extra||[])],rg,more);
