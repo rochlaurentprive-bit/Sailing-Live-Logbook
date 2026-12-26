@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A1316" id="metaTheme">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<script>/* Démo du site (demo.norohe.com ; en test local : ?sitedemo=1). Calculé une fois, avant toute lecture de la configuration. Jamais sur Android ni Mac. */window.SITE_DEMO=(function(){try{var h=location.hostname,q=new URLSearchParams(location.search),on=(location.protocol==='https:'&&h==='demo.norohe.com')||((h==='localhost'||h==='127.0.0.1')&&!window.Capacitor&&!window.carnetMac&&q.get('sitedemo')==='1'),l=q.get('lang');if(on&&/^(fr|en|nl|de|es)$/.test(l||'')){var c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}return on}catch(e){return false}})();</script>
+<script>/* Démo du site (demo.norohe.com ; en test local : ?sitedemo=1). Calculé une fois, avant toute lecture de la configuration. Jamais sur Android ni Mac. */window.SITE_DEMO=(function(){try{var h=location.hostname,q=new URLSearchParams(location.search),on=(location.protocol==='https:'&&h==='demo.norohe.com')||((h==='localhost'||h==='127.0.0.1')&&!window.Capacitor&&!window.carnetMac&&q.get('sitedemo')==='1'),l=q.get('lang');if(on&&/^[a-z]{2}$/.test(l||'')){var c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}return on}catch(e){return false}})();</script>
 <script>try{if((JSON.parse(localStorage.getItem('cfg')||'{}').look||'relief')!=='classic')document.documentElement.classList.add('lk-relief')}catch(e){document.documentElement.classList.add('lk-relief')};(function(){var t0=Date.now(),n=0;window.addEventListener('error',function(e){if(/^ResizeObserver loop/.test((e&&e.message)||''))return;/* avis sans gravité du navigateur (une mise en page reportée à l'image suivante), pas une erreur de l'appli */if(Date.now()-t0>20000||n++>2)return;var show=function(){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;border-radius:12px;font:600 13px system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.5)';b.textContent='Erreur au démarrage (envoie une capture de ce message) :';(document.body||document.documentElement).appendChild(b)}b.textContent+='\n'+(e.message||'erreur')+' · ligne '+(e.lineno||'?')+':'+(e.colno||'?')};if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})})()</script>
 <title>NOROHE</title>
 <!--POLICES:DEBUT bloc généré par scripts/polices.py (python3 scripts/polices.py bloc) : ne pas le retoucher à la main -->
@@ -31,6 +31,22 @@
    En grec, Unbounded n’a pas les lettres : les titres passent en Manrope, sans mélange dans un même mot. */
 :root{--f-txt:'Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--f-tit:'Unbounded',var(--f-txt);--num:var(--f-txt)}
 :root:lang(el){--f-tit:var(--f-txt)}
+
+/* @@MEMENTO-ACCUEIL-CSS */
+#v-help.memo-home #helpSubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.memo-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:8px 6px;border-radius:18px;border:1px solid var(--line,rgba(125,145,165,.35));background:var(--card,transparent);color:var(--tx);font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
+.memo-t span{display:flex;align-items:center;justify-content:center;width:100%;height:58px;overflow:hidden;border-radius:12px;pointer-events:none}
+.memo-t span svg{width:100%;height:100%}
+.memo-t i{font-style:normal;font-size:36px}
+.memo-t b{text-align:center;overflow-wrap:break-word;hyphens:auto}
+.memo-note{font-size:12.5px;grid-column:1/-1}
+@media(max-width:999px){#v-help.memo-in #helpTabs>:not([data-hsback]){display:none}#v-help.memo-in .memo-c{display:none}}
+html:not(.lk-relief) nav [data-v=memo],.lk-relief nav [data-v=memo]{display:none}
+@media(min-width:1000px){.lk-relief nav [data-v=memo]{display:flex;order:12}}
+/* @@MEMENTO-ACCUEIL-CSS-FIN */
+/* @@PANNEAUX-COMPACT : sur téléphone, le dessin se réduit quand on fait défiler les réglages */
+@media(max-width:699px){.lk-relief #enBox .pnx-ecran.pnx-petit:not(.pnx-inst) #pnxStage svg,.lk-relief #enBox .pnx-ecran.pnx-petit:not(.pnx-inst) #pnxCv{height:128px;min-height:0;max-height:128px}}
+@media(max-width:699px){.lk-relief #enBox .pnx-ecran.pnx-petit:not(.pnx-inst) #pnxStage svg[data-v=arr]{height:128px;max-height:128px}}
 </style>
 <script>/* Polices pour les textes dessinés dans les canvas (une chaîne « font » de canvas n’accepte pas var()) : mêmes piles que --f-txt, --num et --f-tit. Chargement lancé tout de suite, pour que les polices soient prêtes avant le premier dessin. */
 var FTXT="'Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",FNUM="'Manrope Chiffres','Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",FTIT="'Unbounded','Manrope','Manrope Repli',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
@@ -548,7 +564,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .pbs .pbg-band{fill:#dcebf5}:root[data-theme=night] .pbs .pbg-band{fill:#14273f}:root[data-theme=night] .pbs [data-son] rect.pbg-hl{fill:#cfe0f5}
 :root[data-theme=red] .pbs .pbg-band{fill:#230a06}
 .pbs .pbg-lisere{display:none;fill:none;stroke-width:1.2;stroke-linejoin:round}:root[data-theme=night] .pbs .pbg-lisere{display:inline;stroke:#cfe0f5}:root[data-theme=red] .pbs .pbg-lisere{display:inline;stroke:#ff8a78}
-.pbnu{display:block;position:relative;aspect-ratio:320/210;width:100%;border-radius:10px;overflow:hidden;background:var(--line)}.pbnu img{display:block;width:100%;height:100%;max-height:none!important}.pbnu svg{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;max-width:none!important;margin:0}.pbt [data-pbo]{pointer-events:none}
+.pbnu{display:block;position:relative;aspect-ratio:320/210;width:100%;border-radius:10px;overflow:hidden;background:var(--line)}.pbnu img{display:block;width:100%;height:100%;max-height:none!important}.pbnu svg{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;max-width:none!important;margin:0}.pbdraw .pbnu{max-width:calc(54vh*320/210);margin:0 auto}.pbt [data-pbo]{pointer-events:none}
 .pbatlas{aspect-ratio:320/590}.pbt .pbatlas{aspect-ratio:320/210}.pbt .pbatlas img{object-fit:cover;object-position:50% 12%}.pbt .pbatlas svg{display:none}.pbs .pbat-t{fill:#fff;font:700 11px var(--f-txt,system-ui),sans-serif;paint-order:stroke;stroke:#0b1c33;stroke-width:2.5}.pbs .pbat-t.e{font-size:10.5px}.pbs .pbat-g{stroke:#fff;stroke-width:1;fill:none}.pbs .pbat-b{stroke:#ffd27a;stroke-width:1.6;fill:none}
 .pbs .pbat-r{fill:transparent;stroke:#fff;stroke-opacity:.55;stroke-width:1}.pbs .pbat-l{fill:#0b1c33;fill-opacity:.8}.pbs .pbat-n{fill:#fff;font:700 10px var(--f-txt,system-ui),sans-serif}
 :root[data-theme=red] .pbs .pbat-t,:root[data-theme=red] .pbs .pbat-n{fill:#ff9a85}:root[data-theme=red] .pbs .pbat-g,:root[data-theme=red] .pbs .pbat-b,:root[data-theme=red] .pbs .pbat-r{stroke:#ff9a85}:root[data-theme=red] .pbs .pbat-t{stroke:#120301}:root[data-theme=red] .pbs .pbat-l{fill:#120301}.pbatlas [data-pbo]{cursor:pointer}
@@ -3052,7 +3068,7 @@ h2,h3,h4{font-weight:800!important}
 </section>
 
 <section id="v-set">
-  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLang">Langue</label><select id="sLang"></select><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le pense-bête</button></div></details>
+  <details class="sg" data-g="lang"><summary>Langue et apparence</summary><div class="sgb"><label for="sLangBtn">Langue</label><select id="sLang" style="display:none" aria-hidden="true" tabindex="-1"></select><button type="button" class="b sec" id="sLangBtn" aria-haspopup="dialog" data-notr><span></span><i aria-hidden="true">›</i></button><div class="mut" id="sLangNote" data-notr hidden></div><label for="sLook">Apparence</label><select id="sLook"><option value="relief">Relief</option><option value="classic">Classique</option></select><label for="sFluid">Fluidité de l'affichage</label><select id="sFluid"><option value="eco">Économe · cadrans 1 fois par seconde</option><option value="normal">Normale · cadrans 5 fois par seconde</option><option value="fluid">Fluide · cadrans 10 fois par seconde</option></select><div class="mut" style="font-size:12px">Plus fluide = aiguilles plus vives, mais batterie un peu plus sollicitée. Les alarmes sont vérifiées toutes les 4, 2 ou 1 secondes.</div><button class="b sec" id="setHelp">Ouvrir l'aide et le mémento marin</button></div></details>
   <details class="sg" data-g="boat"><summary>Bateau et connexion</summary><div class="sgb ms">
     <div class="fs"><b class="fst">Bateau</b>
       <label for="sBoat">Nom du bateau</label><input id="sBoat" maxlength="40" autocomplete="off">
@@ -3390,7 +3406,7 @@ h2,h3,h4{font-weight:800!important}
     <div class="mut" style="margin-top:12px">Enregistre un journal technique (erreurs, connexions, données reçues, actions) pour m'aider à diagnostiquer un problème. Les clés Windy ne sont pas incluses. Lance l'enregistrement, reproduis le problème, arrête, puis partage le fichier.</div>
     <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="b" id="recGo">Enregistrer le log</button><button class="b sec hide" id="recShare">Partager / exporter le log</button><button class="b sec hide" id="recCopy">Copier le log</button><button class="b sec hide" id="recClear">Effacer le log</button></div>
     <div class="mut" id="recSt" style="margin-top:6px"></div></div></details>
-  <div id="aboutLinks" style="order:900;margin:14px 0 0;text-align:center"><a id="fbGo" href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--acc);text-decoration:underline">Signaler un problème ou proposer une idée</a><a id="polLicGo" href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--acc);text-decoration:underline">Polices et licences</a></div>
+  <div id="aboutLinks" style="order:900;margin:14px 0 0;text-align:center"><div id="lgAbout" data-notr hidden><p class="mut"></p><button type="button" class="lgrep" id="lgRep"></button></div><a id="fbGo" href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--acc);text-decoration:underline">Signaler un problème ou proposer une idée</a><a id="polLicGo" href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--acc);text-decoration:underline">Polices et licences</a></div>
   <div class="mut" id="appVer" data-notr style="margin:16px 4px 6px;text-align:center"></div>
 </section>
 
@@ -3409,7 +3425,7 @@ h2,h3,h4{font-weight:800!important}
   <div class="dgrid" id="dGrid"></div>
 </div>
 
-<div id="ackModal" class="hide"><div class="card"><b>Navigation responsable</b><p>Cette application est une aide à la navigation et au journal de bord. Elle ne remplace ni les cartes marines officielles à jour, ni la veille permanente, ni le respect du RIPAM. Le skipper reste seul responsable de son bateau.</p><div class="row" style="gap:8px"><button class="b" id="ackOk">J'ai compris</button><button class="b sec" id="ackMore">En savoir plus</button></div></div></div>
+<div id="ackModal" class="hide"><div class="card"><button type="button" class="lgrep" id="ackLang" data-notr style="float:right;margin:-10px -4px 0 8px"></button><b>Navigation responsable</b><p>Cette application est une aide à la navigation et au journal de bord. Elle ne remplace ni les cartes marines officielles à jour, ni la veille permanente, ni le respect du RIPAM. Le skipper reste seul responsable de son bateau.</p><div class="row" style="gap:8px"><button class="b" id="ackOk">J'ai compris</button><button class="b sec" id="ackMore">En savoir plus</button></div></div></div>
 <nav aria-label="Navigation">
   <span id="navHide" class="navhide" role="button" tabindex="0" aria-label="Replier le menu">‹</span>
   <button data-v="live" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l3.5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Direct</button>
@@ -3431,17 +3447,99 @@ h2,h3,h4{font-weight:800!important}
   <button type="button" data-go="wx"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.2A3.4 3.4 0 0117 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg>Météo</button>
   <button type="button" data-go="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Notes</button>
   <button type="button" data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
+  <button type="button" data-go="memo"><svg viewBox="0 0 24 24"><path d="M4 5c3-1.500 5-1.500 8 0v15c-3-1.500-5-1.500-8 0zM12 5c3-1.500 5-1.500 8 0v15c-3-1.500-5-1.500-8 0"/></svg><span>Mémento marin</span></button>
   <button type="button" data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/></svg>Aide</button>
   <button type="button" data-go="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Réglages</button>
   <div role="button" tabindex="0" class="cl-mb" data-go="climat"><svg viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>Climat</div>
 </div></div>
 <button id="navShow" class="navfab" aria-label="Déployer le menu" hidden>☰ ›</button>
 
+<!-- @@I18N-BLOCS-DEBUT : langues ajoutées, blocs inertes générés par tools/i18n/i18n.js (ne pas modifier à la main) -->
+<script type="text/plain" id="i18n-it" data-n="48">
+pp5e2XPlancia
+K41dlXAltro
+aSgV11Lingua e aspetto
+NITZNCAspetto
+oVihJJGiornale
+z0gknDQuadrante
+9Nt1iaMostra altri dati
+8x7R6aTorna al quadrante
+GE_A_rCarta
+D_AbavNote
+D-yOjCStatistiche
+uOjiD1Impostazioni
+ZnnXLDAiuto
+lSGo4yLa mia barca
+b0MxOmCambia tema (giorno, notte, luce rossa)
+soLINsGiorno / Notte / Luce rossa
+M5t0qlfermo
+AosgH9Mostra
+ed5iGDDEMO · dati fittizi
+21xmHhChiudi
+wuzfU7lungo
+PZIkPdQuadranti
+PULGwvQuadranti: scorri a sinistra o a destra per cambiare
+knTZVPEnergia
+Y2WnLFnodi
+N9ak4QMeteo
+uwpNIvAvvia un viaggio
+5QBuMAGuardia
+eeiD9primanente
+EZP9_wLingua
+0IkZw0Navigazione
+ya1ED6Navigazione responsabile
+j8rL8jDoc
+0q7l-kSuggerimenti
+pc_Tv-Ho capito
+5T67VnPer saperne di più
+HsEtlUQuesta applicazione è un aiuto alla navigazione e al giornale di bordo. Non sostituisce né le carte nautiche ufficiali aggiornate, né il servizio di vedetta continuo, né il rispetto del COLREG. Lo skipper resta l’unico responsabile della propria barca.
+Y5XQgHUomo in mare
+7qkfQStra
+fW3LpNTieni premuto 1 secondo
+w0HoOjComprimi il menu
+lWgZC5Espandi il menu
+PCnY3Ucambia
+5SE-H9Schermate
+W86vwhDa
+6W3535Scegli la lingua
+UOSTI5lingua del dispositivo
+DzhXmkTraduzione automatica, non ancora riletta da una persona madrelingua. Sono possibili errori, anche nei termini nautici.
+</script>
+<!-- @@I18N-BLOCS-FIN -->
 <script>
-/* ====== Internationalisation (FR, NL, EN, DE, ES) ====== */
+/* ====== Internationalisation (FR, NL, EN, DE, ES + langues ajoutées) ====== */
 const I18N=(()=>{
-  const NAMES={fr:'Français',nl:'Nederlands',en:'English',de:'Deutsch',es:'Español'};
-  const IX={nl:0,en:1,de:2,es:3},LOCS={fr:'fr-FR',nl:'nl-NL',en:'en-GB',de:'de-DE',es:'es-ES'};
+  /* @@LANGUES : LISTE UNIQUE DES LANGUES. Tout en découle : noms, formats, sélecteur, détection, messages.
+     Langues « de base » (fr, nl, en, de, es) : table RAW ci-dessous et tuples [fr,nl,en,de,es] des modules, inchangés.
+     Langues « ajoutées » (x:1) : traductions rangées dans des blocs inertes <script type="text/plain" id="i18n-xx"> placés AVANT ce script
+     et lus seulement pour la langue choisie. Clé = empreinte du texte français ; une chaîne absente du bloc s'affiche en anglais.
+     Les blocs sont produits par tools/i18n/i18n.js (ne pas les modifier à la main).
+     nr / nrs : mention « traduction automatique, pas encore relue » (longue / courte) ; go : « Continuer » ; rep : « Signaler une erreur de traduction » ;
+     stay : « Rester en … » ; al : autres codes du système ramenés à cette langue ; cv : conventions d'affichage (absentes : celles de l'anglais) ;
+     pdf : ligne affichée quand un PDF est produit en anglais (les PDF écrits à la main sont en Helvetica / WinAnsi, sans cet alphabet). */
+  const LANGS={
+   fr:{n:'Français',loc:'fr-FR',stay:'Rester en français'},
+   nl:{n:'Nederlands',loc:'nl-NL',stay:'In het Nederlands blijven'},
+   en:{n:'English',loc:'en-GB',stay:'Stay in English'},
+   de:{n:'Deutsch',loc:'de-DE',stay:'Bei Deutsch bleiben'},
+   es:{n:'Español',loc:'es-ES',stay:'Seguir en español'},
+   da:{n:'Dansk',loc:'da-DK',x:1,stay:'Bliv ved dansk',go:'Fortsæt',rep:'Meld en oversættelsesfejl',nrs:'Maskinoversat, ikke gennemlæst',
+       nr:'Maskinoversættelse, endnu ikke gennemlæst af en person, der har sproget som modersmål. Der kan forekomme fejl, også i de maritime udtryk.'},
+   sv:{n:'Svenska',loc:'sv-SE',x:1,stay:'Behåll svenska',go:'Fortsätt',rep:'Rapportera ett översättningsfel',nrs:'Maskinöversatt, inte granskad',
+       nr:'Maskinöversättning, ännu inte granskad av någon som har språket som modersmål. Fel kan förekomma, även i sjötermerna.'},
+   nb:{n:'Norsk bokmål',loc:'nb-NO',x:1,al:['no','nn'],stay:'Behold norsk',go:'Fortsett',rep:'Meld en oversettelsesfeil',nrs:'Maskinoversatt, ikke gjennomlest',
+       nr:'Maskinoversettelse, ennå ikke gjennomlest av en person som har språket som morsmål. Feil kan forekomme, også i de maritime uttrykkene.'},
+   fi:{n:'Suomi',loc:'fi-FI',x:1,stay:'Pysy suomen kielessä',go:'Jatka',rep:'Ilmoita käännösvirheestä',nrs:'Konekäännös, ei tarkistettu',
+       nr:'Konekäännös, jota kieltä äidinkielenään puhuva ei ole vielä tarkistanut. Virheet ovat mahdollisia, myös merenkulkusanastossa.'},
+   it:{n:'Italiano',loc:'it-IT',x:1,stay:'Resta in italiano',go:'Continua',rep:'Segnala un errore di traduzione',nrs:'Traduzione automatica, non riletta',
+       nr:'Traduzione automatica, non ancora riletta da una persona madrelingua. Sono possibili errori, anche nei termini nautici.'},
+   el:{n:'Ελληνικά',loc:'el-GR',x:1,pdf:'Το PDF είναι στα αγγλικά: η γραμματοσειρά του δεν έχει ελληνικά γράμματα.',stay:'Παραμονή στα ελληνικά',go:'Συνέχεια',rep:'Αναφορά λάθους μετάφρασης',nrs:'Αυτόματη μετάφραση, χωρίς έλεγχο',
+       nr:'Αυτόματη μετάφραση, που δεν έχει ακόμη ελεγχθεί από φυσικό ομιλητή της γλώσσας. Ενδέχεται να υπάρχουν λάθη, ακόμη και στους ναυτικούς όρους.'},
+   pt:{n:'Português',loc:'pt-PT',x:1,stay:'Manter o português',go:'Continuar',rep:'Comunicar um erro de tradução',nrs:'Tradução automática, não revista',
+       nr:'Tradução automática, ainda não revista por uma pessoa de língua materna. Podem existir erros, incluindo nos termos náuticos.'}
+  };
+  const NAMES={},LOCS={};for(const k in LANGS){NAMES[k]=LANGS[k].n;LOCS[k]=LANGS[k].loc}
+  const IX={nl:0,en:1,de:2,es:3};
   const RAW=`Direct|Live|Live|Live|En vivo
 Tableau de bord|Dashboard|Dashboard|Dashboard|Panel
 Fluidité de l'affichage|Vloeiendheid van de weergave|Display smoothness|Flüssigkeit der Anzeige|Fluidez de la pantalla
@@ -5488,7 +5586,7 @@ Import impossible : |Import niet mogelijk: |Import failed: |Import nicht möglic
 Aide|Help|Help|Hilfe|Ayuda
 Fonctionnalités|Functies|Features|Funktionen|Funciones
 Navigation responsable|Verantwoord varen|Responsible navigation|Verantwortungsvolles Navigieren|Navegación responsable
-Pense-bête|Geheugensteun|Quick reference|Merkzettel|Recordatorio
+Mémento marin|Nautisch zakboek|Sailor’s handbook|Bordwissen|Memento náutico
 VHF|VHF|VHF|UKW|VHF
 Détresse|Nood|Distress|Seenot|Socorro
 Bouées|Boeien|Buoys|Seezeichen|Boyas
@@ -6320,6 +6418,7 @@ le panneau {1} (bâbord)|paneel {1} (bakboord)|panel {1} (port)|Paneel {1} (Back
 le panneau {1} (tribord)|paneel {1} (stuurboord)|panel {1} (starboard)|Paneel {1} (Steuerbord)|el panel {1} (estribor)
 le panneau {1}|paneel {1}|panel {1}|Paneel {1}|el panel {1}
 Soleil couché ou trop bas : rien à régler|Zon onder of te laag: niets te regelen|Sun set or too low: nothing to adjust|Sonne unter oder zu tief: nichts einzustellen|Sol puesto o demasiado bajo: nada que ajustar
+Voir avec le soleil de midi|Bekijk met de middagzon|View with the midday sun|Mit der Mittagssonne ansehen|Ver con el sol del mediodía
 Aucun panneau orientable : rien à régler|Geen verstelbaar paneel: niets te regelen|No adjustable panel: nothing to adjust|Kein verstellbares Paneel: nichts einzustellen|Ningún panel orientable: nada que ajustar
 mettre {1} à plat|{1} plat zetten|set {1} flat|{1} flach stellen|poner {1} en plano
 laisser pendre {1}|{1} laten hangen|let {1} hang|{1} hängen lassen|dejar colgando {1}
@@ -6512,7 +6611,7 @@ Pavillons du code international|Vlaggen van de internationale code|International
 Règles de route (RIPAM / COLREG)|Vaarregels (BPR / COLREG)|Rules of the road (COLREG)|Ausweichregeln (KVR / COLREG)|Reglas de rumbo (RIPA / COLREG)
 Menu d'aide|Helpmenu|Help menu|Hilfemenü|Menú de ayuda
 Aide et sécurité|Help en veiligheid|Help and safety|Hilfe und Sicherheit|Ayuda y seguridad
-Ouvrir l'aide et le pense-bête|Help en geheugensteun openen|Open help and quick reference|Hilfe und Merkzettel öffnen|Abrir ayuda y recordatorio
+Ouvrir l'aide et le mémento marin|Help en nautisch zakboek openen|Open help and sailor’s handbook|Hilfe und Bordwissen öffnen|Abrir ayuda y memento náutico
 Langue de l'application|Taal van de app|App language|Sprache der App|Idioma de la aplicación
 J'ai compris|Begrepen|I understand|Verstanden|Entendido
 En savoir plus|Meer weten|Learn more|Mehr erfahren|Saber más
@@ -6567,7 +6666,7 @@ MOB terminé|MOB beëindigd|MOB ended|MOB beendet|MOB finalizado
 Réduire|Verkleinen|Minimise|Minimieren|Minimizar
 ➜ Créer la route vers le MOB|➜ Route naar MOB maken|➜ Create route to MOB|➜ Route zum MOB erstellen|➜ Crear ruta hacia el MOB
 Voir la carte|Kaart bekijken|View map|Karte ansehen|Ver mapa
-📻 Appel VHF Mayday (pense-bête)|📻 VHF Mayday-oproep (geheugensteun)|📻 VHF Mayday call (reminder)|📻 UKW-Mayday-Ruf (Merkhilfe)|📻 Llamada VHF Mayday (recordatorio)
+📻 Appel VHF Mayday (mémento marin)|📻 VHF Mayday-oproep (nautisch zakboek)|📻 VHF Mayday call (sailor’s handbook)|📻 UKW-Mayday-Ruf (Bordwissen)|📻 Llamada VHF Mayday (recordatorio)
 Personne récupérée|Persoon gered|Person recovered|Person geborgen|Persona recuperada
 Fausse alerte|Vals alarm|False alarm|Fehlalarm|Falsa alarma
 Personne récupérée : terminer le MOB ?|Persoon gered: MOB beëindigen?|Person recovered: end the MOB?|Person geborgen: MOB beenden?|Persona recuperada: ¿finalizar el MOB?
@@ -8299,21 +8398,64 @@ Polices et licences|Lettertypen en licenties|Fonts and licences|Schriften und Li
 NOROHE utilise deux polices libres, embarquées dans l’appli : elles fonctionnent sans Internet. Unbounded sert au nom et aux grands titres, Manrope au texte et aux chiffres.|NOROHE gebruikt twee vrije lettertypen die in de app zijn ingebouwd: ze werken zonder internet. Unbounded dient voor de naam en de grote titels, Manrope voor de tekst en de cijfers.|NOROHE uses two free fonts, built into the app: they work without the Internet. Unbounded is used for the name and the main titles, Manrope for text and figures.|NOROHE verwendet zwei freie Schriften, die in die App eingebettet sind: Sie funktionieren ohne Internet. Unbounded dient für den Namen und die großen Titel, Manrope für Text und Ziffern.|NOROHE utiliza dos fuentes libres, integradas en la aplicación: funcionan sin Internet. Unbounded se usa para el nombre y los títulos principales, Manrope para el texto y las cifras.
 Les deux sont publiées sous la licence SIL Open Font License, version 1.1. Les chiffres à chasse fixe de l’appli sont un extrait de Manrope, sous la même licence.|Beide zijn gepubliceerd onder de SIL Open Font License, versie 1.1. De cijfers met vaste breedte in de app zijn een uittreksel uit Manrope, onder dezelfde licentie.|Both are published under the SIL Open Font License, version 1.1. The fixed-width figures in the app are an extract of Manrope, under the same licence.|Beide sind unter der SIL Open Font License, Version 1.1, veröffentlicht. Die Ziffern mit fester Breite in der App sind ein Auszug aus Manrope unter derselben Lizenz.|Ambas se publican bajo la licencia SIL Open Font License, versión 1.1. Las cifras de ancho fijo de la aplicación son un extracto de Manrope, bajo la misma licencia.
 Texte officiel de la licence (en anglais) :|Officiële tekst van de licentie (in het Engels):|Official text of the licence:|Offizieller Lizenztext (auf Englisch):|Texto oficial de la licencia (en inglés):
+@@LANGUES-RAW-START
+Choisir la langue|Taal kiezen|Choose the language|Sprache wählen|Elegir el idioma
+langue de l’appareil|taal van het toestel|device language|Gerätesprache|idioma del dispositivo
+Traduction automatique, pas encore relue par une personne dont c’est la langue. Des erreurs sont possibles, y compris dans le vocabulaire marin.|Automatische vertaling, nog niet nagelezen door iemand met deze taal als moedertaal. Fouten zijn mogelijk, ook in de zeiltermen.|Machine translation, not yet reviewed by a native speaker. Errors are possible, including in nautical terms.|Maschinelle Übersetzung, noch nicht von einer Person mit dieser Muttersprache gegengelesen. Fehler sind möglich, auch bei den nautischen Begriffen.|Traducción automática, aún no revisada por una persona nativa. Puede haber errores, también en los términos náuticos.
+@@LANGUES-RAW-END
 `;
   const EX=new Map(),PAT=[];
   RAW.split('\n').forEach(l=>{const a=l.split('|');if(a.length!==5)return;const fr=a[0],t=a.slice(1);
-    if(/\{\d\}/.test(fr)){const parts=fr.split(/\{\d\}/).map(x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&'));PAT.push([new RegExp('^'+parts.join('(.+?)')+'$'),t,fr.length])}
+    if(/\{\d\}/.test(fr)){const parts=fr.split(/\{\d\}/).map(x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&'));PAT.push([new RegExp('^'+parts.join('(.+?)')+'$'),t,fr.length,fr])}
     else if(!EX.has(fr))EX.set(fr,t)});
   PAT.sort((a,b)=>b[2]-a[2]);
   let lang='fr';
+  /* --- @@LANGUES : langues ajoutées. Le bloc inerte de la langue est lu une seule fois, à la demande ; les autres blocs ne sont jamais lus. --- */
+  const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AMB='¤';
+  /* empreinte d'une clé française (36 bits) : LA MÊME fonction que dans tools/i18n/lib.js */
+  const HK=s=>{let a=0x811c9dc5,b=0x9e3779b1;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,0x01000193);b=Math.imul(b^c,0x85ebca6b);b=(b<<13)|(b>>>19)}return(a>>>0)*16+((b>>>0)&15)};
+  const PKS={};let ext=false,PK=null,PKP=[],SPY=null;
+  const unesc=s=>s.indexOf('\\')<0?s:s.replace(/\\(\\|n)/g,(m,c)=>c==='n'?'\n':'\\');
+  function pack(l){
+    if(PKS[l])return PKS[l];const m=new Map(),pp=[];
+    try{const e=document.getElementById('i18n-'+l),t=e?e.textContent:'',n=t.length;let i=0;
+      while(i<n){let j=t.indexOf('\n',i);if(j<0)j=n;
+        if(j-i>6){
+          if(t.charCodeAt(i)===126){const s=unesc(t.slice(i+1,j)),k=s.indexOf('|');   // « ~motif français|traduction » : phrases à valeurs des modules
+            if(k>0){const parts=s.slice(0,k).split(/\{\d\}/).map(x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&'));pp.push([new RegExp('^'+parts.join('(.+?)')+'$'),s.slice(k+1)])}}
+          else{let h=0;for(let q=0;q<6;q++)h=h*64+A64.indexOf(t[i+q]);m.set(h,unesc(t.slice(i+6,j)))}}
+        i=j+1}
+    }catch(e){}
+    return PKS[l]={m,pp};
+  }
+  const use=l=>{lang=l;ext=!!LANGS[l].x;if(ext){const p=pack(l);PK=p.m;PKP=p.pp}else{PK=null;PKP=[]}};
+  /* clé française -> langue ajoutée courante, ou undefined ; « en » départage un texte français qui a deux sens */
+  const xraw=(fr,en)=>{let r=PK.get(HK(fr));if(r===AMB)r=PK.get(HK(fr+'\u0001'+en));return r};
+  const xget=(fr,en)=>{const r=xraw(fr,en);if(SPY)SPY('raw',fr,en,r!==undefined);return r===undefined?en:r};
+  /* tuple de module -> langue courante. en / fr : rang de l'anglais et du français dans le tuple (2 et 0 pour [fr,nl,en,de,es] ; 1 et 0 pour le module VHF).
+     Langue de base : rang habituel. Langue ajoutée : bloc de la langue, clé = texte français ; à défaut l'anglais, jamais une case vide. */
+  const O2={fr:0,nl:1,en:2,de:3,es:4},O1={fr:0,en:1,nl:2,de:3,es:4},TXC=new WeakMap();
+  function tx(a,en,fr){
+    if(!a)return a;en=en==null?2:en;fr=fr||0;
+    const E=a[en]!=null&&a[en]!==''?a[en]:a[fr];
+    if(!ext){const v=a[(en===1?O1:O2)[lang]];return v!=null&&v!==''?v:E}
+    const F=a[fr];if(typeof F!=='string'||typeof E!=='string'||!F)return E;
+    const c=TXC.get(a);if(c&&c.l===lang&&c.f===F)return c.r;
+    let r=xraw(F,E);
+    if(r===undefined&&F.includes(' · ')){   // « 4 · Jolie brise » : morceaux traduits un à un, tous ou rien
+      const o=F.split(' · ').map(x=>/[A-Za-zÀ-ÿ]/.test(x)?PK.get(HK(x.trim())):x);if(o.every(x=>x!==undefined&&x!==AMB))r=o.join(' · ')}
+    if(r===undefined)for(const [re,t] of PKP){const m=re.exec(F);if(m){r=t;m.slice(1).forEach((v,i)=>{const w=PK.get(HK(v.trim()));r=r.split('{'+(i+1)+'}').join(w===undefined||w===AMB?v:w)});break}}
+    if(SPY)SPY('tuple',F,E,r!==undefined);
+    if(r===undefined)r=E;TXC.set(a,{l:lang,f:F,r});return r;
+  }
   const fin=(s)=>s.replace(/«\s?/g,'“').replace(/\s?»/g,'”');
   const unit=s=>lang==='fr'?s:s.replace(/\bnds\b/g,lang==='es'?'nd':'kn');
   function look(t,k,d){
-    if(EX.has(t))return EX.get(t)[k];
+    if(EX.has(t))return ext?xget(t,EX.get(t)[1]):EX.get(t)[k];
     if(d<2&&t.includes(' · ')){const segs=t.split(' · ');let hit=false;
       const out=segs.map(x=>{const r=look(x.trim(),k,d+1);if(r===null)return unit(x);hit=true;return r});
       if(hit)return out.join(' · ')}
-    for(const [re,tt] of PAT){const m=re.exec(t);if(m){let r=tt[k];
+    for(const [re,tt,,pf] of PAT){const m=re.exec(t);if(m){let r=ext?xget(pf,tt[1]):tt[k];
       m.slice(1).forEach((c,i)=>{const cr=look(c.trim(),k,d+1);r=r.split('{'+(i+1)+'}').join(cr===null?unit(c):cr)});return r}}
     return null;
   }
@@ -8364,26 +8506,39 @@ Texte officiel de la licence (en anglais) :|Officiële tekst van de licentie (in
   let pend=new Set(),sched=false;
   const flush=()=>{sched=false;const p=pend;pend=new Set();p.forEach(n=>{if(n.isConnected)walk(n)})};
   const queue=n=>{pend.add(n);if(!sched){sched=true;requestAnimationFrame(flush)}};
-  const mo=new MutationObserver(ms=>{for(const m of ms){
+  const onMut=ms=>{for(const m of ms){
     if(m.type==='childList')m.addedNodes.forEach(n=>queue(n));
     else if(m.type==='characterData')queue(m.target);
-    else if(m.type==='attributes')queue(m.target)}});
+    else if(m.type==='attributes')queue(m.target)}};
+  const mo=new MutationObserver(onMut);
   function start(){mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});walk(document.body)}
   function setLang(l){
-    if(!NAMES[l])l='fr';lang=l;CA.clear();document.documentElement.lang=l;
+    if(!NAMES[l])l='fr';use(l);auto=false;CA.clear();document.documentElement.lang=l;
     try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');c.lang=l;localStorage.setItem('cfg',JSON.stringify(c))}catch(e){}
     walk(document.body);
     document.title='NOROHE';
     window.dispatchEvent(new Event('langchange'));
   }
+  let auto=false;   // vrai tant que la langue vient du système (aucun choix enregistré)
   const detect=()=>{try{const c=JSON.parse(localStorage.getItem('cfg')||'{}');if(NAMES[c.lang])return c.lang}catch(e){}
-    const n=(navigator.language||'fr').slice(0,2).toLowerCase();return NAMES[n]?n:'en'};
-  lang=detect();document.documentElement.lang=lang;
+    auto=true;return sys()};
+  /* langue du système si l'appli l'a, sinon l'anglais */
+  const sys=()=>{let n=String(navigator.language||'fr').toLowerCase().split(/[-_]/)[0];for(const k in LANGS)if((LANGS[k].al||[]).includes(n))n=k;return NAMES[n]?n:'en'};
+  use(detect());document.documentElement.lang=lang;
   /* alert / confirm / prompt traduits */
   ['alert','confirm','prompt'].forEach(f=>{const o=window[f].bind(window);window[f]=(m,...r)=>o(tr(String(m)),...r)});
-  return{NAMES,get lang(){return lang},setLang,tr,start,LOC:()=>LOCS[lang]};
+  return{NAMES,LANGS,BASE:['fr','nl','en','de','es'],get lang(){return lang},get ext(){return ext},get auto(){return auto},setLang,tr,tx,start,sys,LOC:()=>LOCS[lang],
+    cv:k=>{const c=LANGS[lang].cv;return c?c[k]:undefined},     // convention d'affichage de la langue ajoutée courante (undefined : faire comme en anglais)
+    nb:l=>LANGS[l]&&LANGS[l].x?pack(l).m.size:-1,               // nombre de chaînes du bloc d'une langue ajoutée
+    as(l,fn){const o=lang;if(o===l||!NAMES[l])return fn();use(l);CA.clear();try{return fn()}finally{use(o);CA.clear()}},   // exécute fn (synchrone) dans une autre langue, sans toucher à l'écran
+    sync(){onMut(mo.takeRecords());flush()},                    // traduit tout de suite les changements en attente (tests, captures)
+    set spy(f){SPY=f}};                                          // crochet des outils et des tests : (genre, français, anglais, trouvé)
 })();
 const tr=I18N.tr,LOC=()=>I18N.LOC();
+/* @@LANGUES : points cardinaux d'une langue ajoutée (convention « card » : 'N NE E SE S SW W NW'), à défaut ceux de l'anglais ; null pour une langue de base */
+/* @@LANGUES : PDF écrits à la main (Helvetica, WinAnsi). Pour une langue dont l'alphabet n'y est pas (grec), les libellés du PDF sont en anglais et une ligne le dit. */
+const pdfLatin=fn=>{const n=I18N.LANGS[I18N.lang].pdf;if(!n)return fn();try{return I18N.as('en',fn)}finally{try{phToast(n)}catch(e){}}};
+const CARDX=()=>I18N.ext?(I18N.cv('card')||'N NE E SE S SW W NW').split(' '):null;
 /* phrase à valeurs : TF('… {1} …',v) ; les libellés français servent de clés du dictionnaire */
 const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(fr));
 
@@ -8398,7 +8553,7 @@ const TF=(fr,...a)=>a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),tr(
       <div><b id="mobDist">--</b><div id="mobBrg" class="mut"></div><div id="mobEta" class="mut"></div></div></div>
     <button class="b mobmain" id="mobRoute">➜ Créer la route vers le MOB</button>
     <div class="mobrow"><button class="b sec" id="mobMap">Voir la carte</button><button class="b sec" id="mobCopy">Copier les coordonnées</button></div>
-    <button class="b sec" id="mobMayday">📻 Appel VHF Mayday (pense-bête)</button>
+    <button class="b sec" id="mobMayday">📻 Appel VHF Mayday (mémento marin)</button>
     <button class="b sec" id="mobFiches">Homme à la mer : les manœuvres</button>
     <div class="mobrow"><button class="b sec" id="mobEnd">Personne récupérée</button><button class="b sec" id="mobFalse">Fausse alerte</button></div>
     <input type="hidden" id="mobCalc">
@@ -8544,7 +8699,7 @@ function decl(){
   if(m==='man')return U()||none('aucune valeur saisie');
   return N()||M()||U()||none('aucune source disponible');
 }
-const hrFmtD=v=>{if(v==null)return '--';const L=I18N.lang;return Math.abs(v).toFixed(1).replace('.',L==='en'?'.':',')+'° '+(v>=0?(L==='nl'||L==='de'?'O':'E'):(L==='fr'||L==='es'?'O':'W'))};
+const hrFmtD=v=>{if(v==null)return '--';const L=I18N.lang,cx=CARDX();return Math.abs(v).toFixed(1).replace('.',L==='en'?'.':',')+'° '+(cx?cx[v>=0?2:6]:v>=0?(L==='nl'||L==='de'?'O':'E'):(L==='fr'||L==='es'?'O':'W'))};
 /* cap reçu → { tru (cap vrai ou magnétique non corrigé), unc, mag } */
 function hrConv(raw,type){const d=decl();
   if(type==='T')return{tru:hrN(raw),unc:false,mag:d.v!=null?hrN(raw-d.v):null};
@@ -9573,7 +9728,7 @@ function mkWind(root){
     const h=hdgNow();
     q('svg').classList.toggle('stale',!fresh('aws')&&!fresh('tws'));
     q('.dSogV').textContent=fresh('sog')?num(D.sog):'--';
-    const WLt=({fr:['V','A'],en:['T','A'],nl:['W','S'],de:['W','S'],es:['R','A']})[I18N.lang]||['V','A'];
+    const WLt=({fr:['V','A'],en:['T','A'],nl:['W','S'],de:['W','S'],es:['R','A']})[I18N.lang]||(I18N.ext?I18N.cv('wl')||['T','A']:['V','A']);
     const nd=(s,ok,ang,L,lt)=>{const e=q(s);e.setAttribute('opacity',ok?1:0);if(ok){e.style.transform=`rotate(${ang}deg)`;e.querySelectorAll('.lt').forEach(t=>{t.textContent=lt;t.setAttribute('transform',`rotate(${(-ang).toFixed(1)} 150 ${t.dataset.cy||L})`)})}};
     nd('.dAw',fresh('awa'),D.awa,48,WLt[1]);nd('.dTw',fresh('twa'),D.twa,46,WLt[0]);
     {const mk=[fresh('awa')?D.awa:null,fresh('twa')?D.twa:null].filter(x=>x!=null);root.querySelectorAll('text[data-a]').forEach(t=>{const a=+t.dataset.a,hit=mk.some(m=>Math.abs(((m-a+540)%360)-180)<14);if(t.__h!==hit){t.__h=hit;t.classList.toggle('dodge',hit)}})}
@@ -9688,8 +9843,8 @@ const SEA={raw:null,lat:0,lon:0,at:0,busy:false,err:'',trains:[],lbl:'',src:'',o
 const CARD8=['N','NE','E','SE','S','SO','O','NO'];
 const CARDL={en:['N','NE','E','SE','S','SW','W','NW'],nl:['N','NO','O','ZO','Z','ZW','W','NW'],de:['N','NO','O','SO','S','SW','W','NW'],es:CARD8};
 // en nl/de, « O » et « SO » désignent l'est : le caractère invisible évite qu'ils soient retraduits comme l'ouest français
-const card=d=>{const L=I18N.lang,c=(CARDL[L]||CARD8)[Math.round(((d%360)+360)%360/45)%8];return(L==='nl'||L==='de')&&/^(O|SO|NO)$/.test(c)?c+'\u2060':c};
-const WEST=()=>I18N.lang==='fr'||I18N.lang==='es'?'O':'W';
+const card=d=>{const L=I18N.lang,c=(CARDL[L]||CARDX()||CARD8)[Math.round(((d%360)+360)%360/45)%8];return(L==='nl'||L==='de')&&/^(O|SO|NO)$/.test(c)?c+'\u2060':c};
+const WEST=()=>I18N.ext?CARDX()[6]:I18N.lang==='fr'||I18N.lang==='es'?'O':'W';
 function seaPick(){
   const tn=[];let lbl='';
   if(SEA.src==='demo'){
@@ -10668,7 +10823,7 @@ async function showTrip(id){
   $('#tCsv').onclick=()=>download(t.name+'.csv',toCSV(t),'text/csv');
   $('#tLog').onclick=()=>download(t.name+'-journal.csv',toLogCSV(t),'text/csv');
   $('#tXlsx').onclick=()=>downloadBin(t.name+'.xlsx',buildXlsx(t),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  $('#tPdf').onclick=()=>downloadBin(t.name+'.pdf',buildPdf(t),'application/pdf');
+  $('#tPdf').onclick=()=>downloadBin(t.name+'.pdf',pdfLatin(()=>buildPdf(t)),'application/pdf');
   $('#tPrint').onclick=()=>print();
   $('#tAdd').onclick=()=>addManualEntry(t);
   fuTripBind(t);
@@ -12038,7 +12193,7 @@ function fxOpenWind(){
 
 
 const MU=()=>{try{return I18N.lang==='fr'?'Mo':'MB'}catch(e){return 'Mo'}};   // unité affichée : « Mo » en français seulement
-const APP_VERSION='4.0',APP_BUILD='40.3-x';
+const APP_VERSION='4.0',APP_BUILD='40.3-z';
 /* Version Google Play : scripts/play.js met ce drapeau à true dans la copie de compilation, jamais dans le dépôt. Il retire le lien de soutien (règles de paiement du Store) et la carte Windy (code chargé depuis un autre site). */
 const PLAY_BUILD=false;
 /* Écran « Suggestions » : l'appli n'envoie rien elle-même, elle ouvre le formulaire du site.
@@ -12841,7 +12996,7 @@ const X={
   srcZ:['Zéro des cartes d’après : {1}.','Kaartpeil volgens: {1}.','Chart datum according to: {1}.','Seekartennull nach: {1}.','Cero de cartas según: {1}.']
 };
 const IX={fr:0,nl:1,en:2,de:3,es:4};
-const T=(k,...a)=>{let s=X[k][IX[I18N.lang]??2];a.forEach((v,i)=>{s=s.split('{'+(i+1)+'}').join(v)});return s};
+const T=(k,...a)=>{let s=I18N.ext?I18N.tx(X[k]):X[k][IX[I18N.lang]??2];a.forEach((v,i)=>{s=s.split('{'+(i+1)+'}').join(v)});return s};
 const num=(v,d=1)=>v.toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
 const m=(v,d=1)=>num(v,d)+' m';
 const hm=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
@@ -13772,7 +13927,7 @@ function enExport(kind){
   if(kind==='csv'){
     const h='periode;production_wh;solaire_wh;alternateur_wh;quai_wh;consommation_wh;bilan_wh;charge_mini_pct;navigation_h;moteur_h;nebulosite_pct';
     download(name+'.csv',h+'\n'+rows.map(r=>[r.l,r.prod,r.sol,r.alt,r.shore,r.cons,r.prod-r.cons,r.soc,r.nav,r.mot,r.cl].map(v=>v==null?'':(typeof v==='number'?+v.toFixed(2):v)).join(';')).join('\n'),'text/csv');return}
-  downloadBin(name+'.pdf',enPdf(L.p,rows),'application/pdf');
+  downloadBin(name+'.pdf',pdfLatin(()=>enPdf(L.p,enRows())),'application/pdf');
 }
 function enPdf(p,rows){
   const PW=842,PH=595,M=30,pages=[];let cs,y;const newPage=()=>{cs=[];pages.push(cs);y=PH-M};
@@ -14196,7 +14351,7 @@ const PNX=(()=>{
   const demo=()=>cfg.src==='demo',KEY=()=>demo()?'pnxDemo':'pnx';
   const BOAT_DEF={loa:null,mast:null,boomH:1.7,boomA:0,boomL:null,tw:null,bim:true,bimOpen:true,bimS:null,bimL:null,bimW:null,bimP:null,hood:true,hoodUp:true};
   const nf=(v,d=0)=>v==null||!isFinite(v)?'--':Number(v).toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
-  const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60)%24,M=m%60,L=I18N.lang;return L==='en'||L==='es'?String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'):H+(L==='de'?':':L==='nl'?'.':' h ')+String(M).padStart(2,'0')+(L==='de'?' Uhr':L==='nl'?' u':'')};
+  const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60)%24,M=m%60,L=I18N.lang;return L==='en'||L==='es'||I18N.ext?String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'):H+(L==='de'?':':L==='nl'?'.':' h ')+String(M).padStart(2,'0')+(L==='de'?' Uhr':L==='nl'?' u':'')};
 
   /* ---------- données enregistrées ---------- */
   function data(){
@@ -15151,7 +15306,7 @@ const PNX=(()=>{
     const ring=a=>proj([Math.sin(a)*R,0,Math.cos(a)*R]);
     g.strokeStyle=T(190,224,248,.28);g.lineWidth=dpr;g.beginPath();for(let i=0;i<=72;i++){const q=ring(i*5*RAD);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();
     g.font=`700 ${12*dpr}px ${FTXT}`;g.textAlign='center';g.textBaseline='middle';
-    ({fr:'NESO',nl:'NOZW',en:'NESW',de:'NOSW',es:'NESO'}[I18N.lang]||'NESW').split('').forEach((c,i)=>{const q=ring((i*90-hd)*RAD);g.fillStyle=i===0?T(255,140,117):T(214,234,250,.8);g.fillText(c,q[0],q[1])});
+    (I18N.ext?[0,2,4,6].map(i=>CARDX()[i]):({fr:'NESO',nl:'NOZW',en:'NESW',de:'NOSW',es:'NESO'}[I18N.lang]||'NESW').split('')).forEach((c,i)=>{const q=ring((i*90-hd)*RAD);g.fillStyle=i===0?T(255,140,117):T(214,234,250,.8);g.fillText(c,q[0],q[1])});
     const VS=sceneVoisins(B);
     /* ombre du bateau sur l'eau */
     if(sp.el>2){g.save();g.beginPath();for(let i=0;i<72;i++){const q=proj([Math.sin(i*5*RAD)*R,0,Math.cos(i*5*RAD)*R]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.clip();g.beginPath();
@@ -15420,7 +15575,7 @@ const PNX=(()=>{
     const name=p=>TF(p.x<-0.3?'le panneau {1} (bâbord)':p.x>0.3?'le panneau {1} (tribord)':'le panneau {1}',p.n);
     const orient=list.filter(p=>p.kind==='orient');
     let court='',h='';   // court : la seule ligne visible ; h : le détail, à déplier
-    if(a.night)court=tr('Soleil couché ou trop bas : rien à régler');
+    if(a.night){court=tr('Soleil couché ou trop bas : rien à régler');if(UI.hour==null)h+=`<button type="button" class="b sec" data-pnx="midi">${tr('Voir avec le soleil de midi')}</button>`}
     else if(!orient.length)court=tr('Aucun panneau orientable : rien à régler');
     else if(a.best&&!a.small){
       const chg=orient.filter(p=>a.best[p.id]!==tiltOf(p)),acts=chg.map(p=>{const tl=a.best[p.id];return tl===0?TF('mettre {1} à plat',name(p)):tl>=90?TF('laisser pendre {1}',name(p)):TF(tl>0?'incliner {1} à {2}°, face vers l’extérieur':'incliner {1} à {2}°, face vers l’intérieur',name(p),Math.abs(tl))});
@@ -15750,6 +15905,7 @@ const PNX=(()=>{
     else if(a==='annul')annuler();
     else if(a==='rail'){const p=panel(UI.sel);if(p)remettre(p)}
     else if(a==='cap'){UI.hdg=null;$('#pnxCtl').innerHTML=ctl();upd()}
+    else if(a==='midi'){UI.hour=12;stopPlay();$('#pnxCtl').innerHTML=ctl();upd()}
     else if(a==='play')play();
     else if(a==='vue'){vi=(vi+1)%VIEWS.length;[UI.psi,UI.el,UI.near]=VIEWS[vi];UI.zoom=1;soon()}
     else if(a==='apply'){const ad=advice(effUse().v);if(ad&&ad.best&&!ad.small){d.panels.forEach(p=>{if(ad.best[p.id]!=null)setAngle(p,ad.best[p.id])});save();upd();refreshHist()}}
@@ -19908,6 +20064,9 @@ function go(v){
   window.scrollTo(0,0);
 }
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+/* panneaux, téléphone : le dessin se réduit quand on fait défiler les réglages (seulement s'il reste de quoi défiler) */
+document.addEventListener('scroll',e=>{const r=e.target;if(!r||!r.classList||!r.classList.contains('pnx-r'))return;const c=r.closest('.pnx-ecran');if(!c)return;
+  const petit=c.classList.contains('pnx-petit');if(!petit&&r.scrollTop>32&&r.scrollHeight-r.clientHeight>120)c.classList.add('pnx-petit');else if(petit&&r.scrollTop<4)c.classList.remove('pnx-petit')},true);
 /* ---------- Apparence « relief » / « classique » + feuille « Plus » ---------- */
 const LOOK_MORE=['route','wx','notes','stats','help','set','boards'];
 function applyLook(){setTimeout(()=>{try{window.dashPlace&&dashPlace()}catch(e){}},0);
@@ -19923,7 +20082,7 @@ function moreMark(v){const b=$('#navMore');if(b)b.classList.toggle('on',LOOK_MOR
   nm.onclick=()=>{const o=!document.documentElement.classList.contains('lk-more');document.documentElement.classList.toggle('lk-more',o);nm.setAttribute('aria-expanded',o);if(o)setTimeout(()=>{const f=$('#moreSheet button');if(f)f.focus()},60)};
   $('#moreBack').onclick=moreClose;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('lk-more')){moreClose();nm.focus()}});
-  $$('#moreSheet button').forEach(b=>b.onclick=()=>{moreClose();if(b.dataset.go==='help')openHelp();else go(b.dataset.go)});
+  $$('#moreSheet button').forEach(b=>b.onclick=()=>{moreClose();if(b.dataset.go==='help')openHelp('help');else if(b.dataset.go==='memo')openHelp('ref');else go(b.dataset.go)});
   GOX.push(v=>{moreClose();moreMark(v)});
   {const sf=$('#sFluid');sf.value=FLUID[cfg.fluid]?cfg.fluid:'normal';sf.onchange=()=>{cfg.fluid=sf.value;saveCfg();fluidApply()}}
   const sl=$('#sLook');sl.value=cfg.look||'relief';
@@ -21193,7 +21352,7 @@ return api})();
 /* @@/BOARDS-JS */
 /* ====== Aide, navigation responsable, pense-bête (5 langues) ====== */
 const LI={fr:0,nl:1,en:2,de:3,es:4};
-const X=a=>a[LI[I18N.lang]]||a[2];                // tuple [fr,nl,en,de,es] -> langue courante
+const X=a=>I18N.ext?I18N.tx(a):a[LI[I18N.lang]]||a[2];                // tuple [fr,nl,en,de,es] -> langue courante (langue ajoutée : bloc de la langue, sinon anglais)
 const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const HELP=[
  [["Nouveautés de la version 4.0 : NOROHE", "Nieuw in versie 4.0: NOROHE", "What's new in version 4.0: NOROHE", "Neu in Version 4.0: NOROHE", "Novedades de la versión 4.0: NOROHE"],
@@ -21311,7 +21470,7 @@ const HELP=[
    ["« Stats » : choisis Total, Saison, Mois, Semaine ou Jour (‹ › pour naviguer), filtre par type de navigation (voile, mixte, moteur) ou par équipage. La saison va du 1er avril au 31 octobre par défaut. Les trajets de démonstration sont exclus.","“Statistieken”: kies Totaal, Seizoen, Maand, Week of Dag (‹ › om te bladeren), filter op soort vaart (zeil, gemengd, motor) of op bemanning. Het seizoen loopt standaard van 1 april tot 31 oktober. Demotrajecten worden uitgesloten.","“Stats”: pick Total, Season, Month, Week or Day (‹ › to browse), filter by sailing type (sail, mixed, engine) or by crew. The season runs from 1 April to 31 October by default. Demo trips are excluded.","„Statistik“: wähle Gesamt, Saison, Monat, Woche oder Tag (‹ › zum Blättern), filtere nach Fahrtart (Segel, gemischt, Motor) oder nach Crew. Die Saison läuft standardmäßig vom 1. April bis 31. Oktober. Demo-Fahrten sind ausgeschlossen.","«Estadísticas»: elige Total, Temporada, Mes, Semana o Día (‹ › para navegar), filtra por tipo de navegación (vela, mixta, motor) o por tripulación. La temporada va por defecto del 1 de abril al 31 de octubre. Los trayectos de demostración se excluyen."]]],
  [["Réglages et connexion au bateau","Instellingen en verbinding met de boot","Settings and boat connection","Einstellungen und Verbindung zum Boot","Ajustes y conexión con el barco"],
   [["Dans « Réglages › Bateau et connexion », choisis la « Source de données » : YDWG-02 direct (Wi-Fi du boîtier Yacht Devices, adresse 192.168.4.1, port 1456) dans l'appli Android et l'appli Mac, Signal K, ou démo pour essayer sans bateau. Rejoins d'abord le Wi-Fi du boîtier ; les pastilles en haut passent au vert quand des trames arrivent.","Kies in “Instellingen › Boot en verbinding” de “Gegevensbron”: YDWG-02 direct (wifi van de Yacht Devices-gateway, adres 192.168.4.1, poort 1456) in de Android- en de Mac-app, Signal K, of demo om zonder boot te proberen. Maak eerst verbinding met het wifi van de gateway; de bolletjes bovenaan worden groen zodra er gegevens binnenkomen.","In “Settings › Boat and connection”, choose the “Data source”: YDWG-02 direct (Yacht Devices gateway Wi-Fi, address 192.168.4.1, port 1456) in the Android and Mac apps, Signal K, or demo to try without a boat. Join the gateway's Wi-Fi first; the dots at the top turn green when frames arrive.","Wähle unter „Einstellungen › Boot und Verbindung“ die „Datenquelle“: YDWG-02 direkt (WLAN des Yacht-Devices-Gateways, Adresse 192.168.4.1, Port 1456) in der Android- und der Mac-App, Signal K oder Demo zum Ausprobieren ohne Boot. Tritt zuerst dem WLAN des Gateways bei; die Punkte oben werden grün, sobald Daten ankommen.","En «Ajustes › Barco y conexión», elige la «Fuente de datos»: YDWG-02 directo (Wi-Fi de la pasarela Yacht Devices, dirección 192.168.4.1, puerto 1456) en la aplicación Android y en la de Mac, Signal K, o demo para probar sin barco. Conéctate primero al Wi-Fi de la pasarela; los indicadores de arriba pasan a verde cuando llegan tramas."],
-   ["Le GPS du téléphone peut compléter ou remplacer celui du bateau (réglage « Source du GPS (position, vitesse et cap fond) », « Automatique » par défaut). « Tester le YDWG » vérifie la connexion. Les clés Windy, la langue et la copie de sauvegarde (« Sauvegarde ») sont aussi dans « Réglages » ; le bouton « Ouvrir l'aide et le pense-bête » rouvre cette aide.","De GPS van de telefoon kan die van de boot aanvullen of vervangen (instelling “GPS-bron (positie, snelheid en koers over grond)”, standaard «Automatisch»). “YDWG testen” controleert de verbinding. De Windy-sleutels, de taal en de back-up (“Back-up”) staan ook in “Instellingen”; de knop “Help en geheugensteun openen” opent deze hulp opnieuw.","The phone's GPS can complement or replace the boat's (setting “GPS source (position, speed and course over ground)”, \"Automatic\" by default). “Test the YDWG” checks the connection. Windy keys, language and backup (“Backup”) are also in “Settings”; the “Open help and quick reference” button reopens this help.","Das Handy-GPS kann das des Bootes ergänzen oder ersetzen (Einstellung „GPS-Quelle (Position, Fahrt und Kurs über Grund)“, standardmäßig „Automatisch“). „YDWG testen“ prüft die Verbindung. Windy-Schlüssel, Sprache und Datensicherung („Sicherung“) stehen ebenfalls unter „Einstellungen“; die Taste „Hilfe und Merkzettel öffnen“ öffnet diese Hilfe erneut.","El GPS del teléfono puede completar o sustituir al del barco (ajuste «Fuente del GPS (posición, velocidad y rumbo fondo)», «Automático» por defecto). «Probar el YDWG» comprueba la conexión. Las claves de Windy, el idioma y la copia de seguridad («Copia de seguridad») también están en «Ajustes»; el botón «Abrir ayuda y recordatorio» vuelve a abrir esta ayuda."]]],
+   ["Le GPS du téléphone peut compléter ou remplacer celui du bateau (réglage « Source du GPS (position, vitesse et cap fond) », « Automatique » par défaut). « Tester le YDWG » vérifie la connexion. Les clés Windy, la langue et la copie de sauvegarde (« Sauvegarde ») sont aussi dans « Réglages » ; le bouton « Ouvrir l'aide et le mémento marin » rouvre cette aide.","De GPS van de telefoon kan die van de boot aanvullen of vervangen (instelling “GPS-bron (positie, snelheid en koers over grond)”, standaard «Automatisch»). “YDWG testen” controleert de verbinding. De Windy-sleutels, de taal en de back-up (“Back-up”) staan ook in “Instellingen”; de knop “Help en geheugensteun openen” opent deze hulp opnieuw.","The phone's GPS can complement or replace the boat's (setting “GPS source (position, speed and course over ground)”, \"Automatic\" by default). “Test the YDWG” checks the connection. Windy keys, language and backup (“Backup”) are also in “Settings”; the “Open help and quick reference” button reopens this help.","Das Handy-GPS kann das des Bootes ergänzen oder ersetzen (Einstellung „GPS-Quelle (Position, Fahrt und Kurs über Grund)“, standardmäßig „Automatisch“). „YDWG testen“ prüft die Verbindung. Windy-Schlüssel, Sprache und Datensicherung („Sicherung“) stehen ebenfalls unter „Einstellungen“; die Taste „Hilfe und Merkzettel öffnen“ öffnet diese Hilfe erneut.","El GPS del teléfono puede completar o sustituir al del barco (ajuste «Fuente del GPS (posición, velocidad y rumbo fondo)», «Automático» por defecto). «Probar el YDWG» comprueba la conexión. Las claves de Windy, el idioma y la copia de seguridad («Copia de seguridad») también están en «Ajustes»; el botón «Abrir ayuda y recordatorio» vuelve a abrir esta ayuda."]]],
  [["Version macOS","macOS-versie","macOS version","macOS-Version","Versión macOS"],
   [["L'application existe pour Mac (Apple Silicon) : c'est la même application dans une fenêtre dédiée, avec une liaison directe vers le YDWG-02. La navigation est une colonne à gauche, chaque onglet tient dans la fenêtre et « Réglages » est une liste avec recherche.","De app bestaat voor Mac (Apple Silicon): dezelfde app in een eigen venster, met een directe verbinding naar de YDWG-02. De navigatie staat in een kolom links, elk tabblad past in het venster en “Instellingen” is een lijst met zoekveld.","The app exists for Mac (Apple Silicon): the same app in its own window, with a direct link to the YDWG-02. Navigation is a column on the left, each tab fits the window and “Settings” is a list with search.","Die App gibt es für den Mac (Apple Silicon): dieselbe App in einem eigenen Fenster, mit direkter Verbindung zum YDWG-02. Die Navigation ist eine Spalte links, jeder Reiter passt ins Fenster und „Einstellungen“ ist eine Liste mit Suche.","La aplicación existe para Mac (Apple Silicon): la misma aplicación en una ventana propia, con enlace directo al YDWG-02. La navegación es una columna a la izquierda, cada pestaña cabe en la ventana y «Ajustes» es una lista con búsqueda."],
    ["Le Mac doit être sur le Wi-Fi du boîtier et aucune autre appli ne doit être connectée à son port. Il n'y a pas de GPS sur le Mac (la position vient du bateau) ni de notifications système pour l'instant.","De Mac moet op het wifi van de gateway zitten en geen andere app mag met de poort verbonden zijn. De Mac heeft geen GPS (de positie komt van de boot) en voorlopig geen systeemmeldingen.","The Mac must be on the gateway's Wi-Fi and no other app may be connected to its port. The Mac has no GPS (position comes from the boat) and no system notifications for now.","Der Mac muss im WLAN des Gateways sein und keine andere App darf mit dessen Port verbunden sein. Der Mac hat kein GPS (die Position kommt vom Boot) und vorerst keine Systembenachrichtigungen.","El Mac debe estar en el Wi-Fi de la pasarela y ninguna otra aplicación debe estar conectada a su puerto. El Mac no tiene GPS (la posición viene del barco) ni notificaciones del sistema por ahora."],
@@ -21616,10 +21775,14 @@ const OTAN='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo 
 const OTAN_N=['Zero','Un (Wun)','Deux (Too)','Trois (Tree)','Quatre (Fower)','Cinq (Fife)','Six','Sept (Seven)','Huit (Ait)','Neuf (Niner)'];
 
 /* ====== Rendu de l'aide / pense-bête ====== */
-let HTAB='help',RTAB='vhf';
+let HTAB='help',RTAB='vhf',MHOME=true;
+/* @@MEMENTO-ACCUEIL : une grille de grandes rubriques, puis les fiches. */
+const MEMI={vhf:'📻',dis:'🆘',mob:'🛟',flag:'🏁',snd:'📣',rule:'⚓',wind:'🌬️',meteo:'⛅',maree:'🌊',rep:'📌'};
+const MEMB=['Rubriques','Onderwerpen','Topics','Themen','Temas'];
+function memoIcon(k){const f=typeof PB!=='undefined'&&PB[k]&&PB[k][0];try{if(f&&f.svg)return f.svg()}catch(e){}return`<i>${MEMI[k]||'📖'}</i>`}
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
-const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Pense-bête']];
+const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Mémento marin']];
 const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['mob',['Homme à la mer','Man overboord','Man overboard','Mann über Bord','Hombre al agua']],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route'],['wind','Vent'],['meteo','Météo'],['maree',['Marée et courant','Getij en stroom','Tide and stream','Gezeiten und Strom','Marea y corriente']],['rep',['Repères','Handige weetjes','Handy references','Merkhilfen','Referencias']]];
 const hsL=l=>Array.isArray(l)?X(l):tr(l);
 function helpHtml(HT,RT){
@@ -21649,9 +21812,12 @@ function renderHelp(){
   $('#helpQ').placeholder=X(HSTX.ph);$('#helpQ').setAttribute('aria-label',X(HSTX.ph));
   const chip=(k,l)=>`<button class="hc${!q&&HTAB===k?' on':''}" data-ht="${k}">${l}</button>`;
   $('#helpTabs').innerHTML=(HQ&&!q?`<button class="hc" data-hsback>← ${X(HSTX.res)}</button>`:'')+chip('fav','★ '+X(HSTX.fav))+HELP_TABS.map(([k,l])=>chip(k,tr(l))).join('');
-  $('#helpSubs').innerHTML=!q&&HTAB==='ref'?HELP_SUBS.map(([k,l])=>`<button class="hc${RTAB===k?' on':''}" data-rt="${k}">${hsL(l)}</button>`).join(''):'';
+  const ref=!q&&HTAB==='ref',home=ref&&MHOME;
+  $('#v-help').classList.toggle('memo-home',home);$('#v-help').classList.toggle('memo-in',ref&&!MHOME);
+  $('#helpSubs').innerHTML=!ref?'':(home?'':`<button class="hc memo-back" data-memo>← ${X(MEMB)}</button>`)+HELP_SUBS.map(([k,l])=>home?`<button class="memo-t" data-rt="${k}"><span aria-hidden="true">${memoIcon(k)}</span><b>${hsL(l)}</b></button>`:`<button class="hc memo-c${RTAB===k?' on':''}" data-rt="${k}">${hsL(l)}</button>`).join('');
   if(q)$('#helpBody').innerHTML=hsResults();
   else if(HTAB==='fav')$('#helpBody').innerHTML=hsFavView();
+  else if(home)$('#helpBody').innerHTML=`<p class="mut memo-note">${X(PBT.note)}</p>`;
   else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB);hsDecorate($('#helpBody'),HTAB,RTAB)}
 }
 /* @@AIDE-RECHERCHE : recherche et favoris. L'index est tiré du rendu lui-même (langue courante) : aucun contenu recopié, aucun réseau. */
@@ -21691,7 +21857,7 @@ function hsStar(k){
 function hsNorm(s){
   let n='';const map=[];
   for(let i=0;i<s.length;){const c=String.fromCodePoint(s.codePointAt(i));
-    const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[’‘]/g,"'").replace(/\s/g,' ');
+    const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/ς/g,'σ').replace(/[’‘]/g,"'").replace(/\s/g,' ');
     for(const d of f){n+=d;map.push(i)}i+=c.length}
   map.push(s.length);return{n,map}}
 const hsWords=()=>hsNorm(HQ).n.split(' ').filter(Boolean);
@@ -21708,7 +21874,7 @@ const hsTextNodes=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT
 function hsIndex(){
   if(HSI&&HSIL===I18N.lang)return HSI;
   HSI=[];HSIL=I18N.lang;
-  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Pense-bête')+' · '+hsL(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
+  const pages=[...HELP_SUBS.map(([s,l])=>['ref',s,tr('Mémento marin')+' · '+hsL(l)]),['help','',tr('Fonctionnalités')],['resp','',tr('Navigation responsable')]];
   pages.forEach(([tab,sub,label])=>{
     const t=document.createElement('template');t.innerHTML=helpHtml(tab,sub);const root=t.content;
     hsDecorate(root,tab,sub,true);
@@ -21740,7 +21906,7 @@ function hsFavView(){
 function hsOpen(k){
   const u=hsIndex().find(x=>x.k===k);if(!u)return;
   const words=hsActive()?hsWords():[];
-  HTAB=u.tab;if(u.sub)RTAB=u.sub;HSOPEN=!!HQ;renderHelp();
+  HTAB=u.tab;if(u.sub){RTAB=u.sub;MHOME=false}HSOPEN=!!HQ;renderHelp();
   const el=[...$$('#helpBody [data-fk]')].find(e=>e.dataset.fk===k);if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;
   if(el.classList.contains('pbf'))pbShow(el,true);
@@ -24351,7 +24517,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* jamais d'écoute en arrière-plan : pistes coupées (track.stop) et écran d'accord refermé */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pbMicFermer();PBMIC.stop()}});window.addEventListener('pagehide',()=>{pbMicFermer();PBMIC.stop()});
 /* ---- micro : le même paragraphe dans l'aide et sous les réglages, à côté de la confidentialité ---- */
-const MICP=['Le micro ne sert qu’à « Écouter autour de moi » (Pense-bête › Sons), une fonction expérimentale, et seulement après ton accord. Il écoute pendant que la fiche est ouverte et se coupe dès que tu la quittes ou que l’appli passe en arrière-plan : jamais d’écoute en arrière-plan.','De microfoon dient alleen voor „Om me heen luisteren” (Geheugensteun › Geluidssignalen), een experimentele functie, en alleen na jouw toestemming. Hij luistert zolang de fiche open is en gaat uit zodra je ze verlaat of de app naar de achtergrond gaat: nooit luisteren op de achtergrond.','The microphone is used only for “Listen around me” (Quick reference › Sound signals), an experimental feature, and only after you agree. It listens while the card is open and switches off as soon as you leave it or the app goes to the background: never any background listening.','Das Mikrofon dient nur für „Um mich herum hören“ (Merkzettel › Schallsignale), eine experimentelle Funktion, und erst nach deiner Zustimmung. Es hört, solange die Karte geöffnet ist, und schaltet ab, sobald du sie verlässt oder die App in den Hintergrund geht: nie Mithören im Hintergrund.','El micrófono solo sirve para «Escuchar a mi alrededor» (Recordatorio › Señales sonoras), una función experimental, y solo después de que aceptes. Escucha mientras la ficha está abierta y se apaga en cuanto la dejas o la app pasa a segundo plano: nunca escucha en segundo plano.'];
+const MICP=['Le micro ne sert qu’à « Écouter autour de moi » (Mémento marin › Sons), une fonction expérimentale, et seulement après ton accord. Il écoute pendant que la fiche est ouverte et se coupe dès que tu la quittes ou que l’appli passe en arrière-plan : jamais d’écoute en arrière-plan.','De microfoon dient alleen voor „Om me heen luisteren” (Geheugensteun › Geluidssignalen), een experimentele functie, en alleen na jouw toestemming. Hij luistert zolang de fiche open is en gaat uit zodra je ze verlaat of de app naar de achtergrond gaat: nooit luisteren op de achtergrond.','The microphone is used only for “Listen around me” (Quick reference › Sound signals), an experimental feature, and only after you agree. It listens while the card is open and switches off as soon as you leave it or the app goes to the background: never any background listening.','Das Mikrofon dient nur für „Um mich herum hören“ (Merkzettel › Schallsignale), eine experimentelle Funktion, und erst nach deiner Zustimmung. Es hört, solange die Karte geöffnet ist, und schaltet ab, sobald du sie verlässt oder die App in den Hintergrund geht: nie Mithören im Hintergrund.','El micrófono solo sirve para «Escuchar a mi alrededor» (Recordatorio › Señales sonoras), una función experimental, y solo después de que aceptes. Escucha mientras la ficha está abierta y se apaga en cuanto la dejas o la app pasa a segundo plano: nunca escucha en segundo plano.'];
 const MICP2=['Le son est analysé sur l’appareil : rien n’est enregistré ni envoyé. Cette aide ne remplace ni la veille auditive ni le RIPAM. Tu peux retirer l’autorisation à tout moment dans les réglages du système ou du navigateur, rubrique Micro ; le reste de l’appli continue de fonctionner.','Het geluid wordt op het toestel geanalyseerd: er wordt niets opgenomen of verstuurd. Deze hulp vervangt niet de uitkijk op gehoor en ook niet de BVA. Je kunt de toestemming altijd intrekken in de instellingen van het systeem of de browser, onder Microfoon; de rest van de app blijft werken.','Sound is analysed on the device: nothing is recorded or sent. This aid replaces neither your lookout by hearing nor the COLREGs. You can withdraw the permission at any time in the system or browser settings, under Microphone; the rest of the app keeps working.','Der Ton wird auf dem Gerät analysiert: Nichts wird aufgezeichnet oder gesendet. Diese Hilfe ersetzt weder den Ausguck nach Gehör noch die KVR. Du kannst die Erlaubnis jederzeit in den System- oder Browsereinstellungen unter Mikrofon entziehen; die übrige App funktioniert weiter.','El sonido se analiza en el aparato: no se graba ni se envía nada. Esta ayuda no sustituye la vigilancia con el oído ni el RIPA. Puedes retirar el permiso cuando quieras en los ajustes del sistema o del navegador, apartado Micrófono; el resto de la app sigue funcionando.'];
 const MICPT=['Micro et confidentialité','Microfoon en privacy','Microphone and privacy','Mikrofon und Datenschutz','Micrófono y privacidad'];
 try{HELP.splice(Math.max(1,HELP.length-1),0,[MICPT,[MICP,MICP2]])}catch(e){}
@@ -24918,11 +25084,13 @@ mobAnim('sling','sling',['Cercle avec élingue flottante (Lifesling)','Cirkel me
 /* @@/HOMME-A-LA-MER */
 /* @@PENSE-BETE-2-FIN */
 document.addEventListener('click',e=>{
-  const t=e.target.closest&&e.target.closest('[data-ht],[data-rt]');if(!t)return;
+  const t=e.target.closest&&e.target.closest('[data-ht],[data-rt],[data-memo]');if(!t)return;
+  if(t.hasAttribute('data-memo')){MHOME=true;renderHelp();window.scrollTo(0,0);return}
+  MHOME=t.dataset.ht==='ref';
   if(t.dataset.ht){HTAB=t.dataset.ht}else{HTAB='ref';RTAB=t.dataset.rt}
   hsReset();renderHelp();window.scrollTo(0,0);
 });
-function openHelp(tab,sub){hsReset();if(tab)HTAB=tab;if(sub)RTAB=sub;go('help')}
+function openHelp(tab,sub){hsReset();if(tab)HTAB=tab;if(sub){RTAB=sub;MHOME=false}else if(tab==='ref')MHOME=true;go('help')}
 window.addEventListener('langchange',()=>{if($('#v-help').classList.contains('on'))renderHelp()});
 $('#helpBtn').onclick=()=>openHelp();
 $('#helpBack').onclick=()=>go('live');
@@ -25013,7 +25181,7 @@ recUI();
     g.fillStyle=cs.card;g.strokeStyle=cs.line;g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(.5,.5,W-1,H-1,12):g.rect(.5,.5,W-1,H-1);g.fill();g.stroke();
     g.save();g.beginPath();g.rect(2,2,W-4,H-4);g.clip();
     if(cur==null){g.fillStyle=cs.mut;g.font='600 14px '+FTXT;g.textAlign='center';g.textBaseline='middle';g.fillText('cap --',W/2,H/2);g.restore();return}
-    const span=110,ppd=W/span,L=(CARD[(cfg.lang||'fr')]||CARD.fr);
+    const span=110,ppd=W/span,L=I18N.ext?[0,2,4,6].map(i=>CARDX()[i]):(CARD[(cfg.lang||'fr')]||CARD.fr);
     const x0=Math.floor((cur-span/2)/5)*5;
     g.textAlign='center';
     for(let a=x0;a<=cur+span/2+5;a+=5){
@@ -28217,7 +28385,7 @@ const NS='http://www.w3.org/2000/svg';
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
 const fmt=(v,d)=>v==null?'--':(Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0)).toFixed(d||0);
 const deg3=v=>v==null?'--':String(Math.round(((v%360)+360)%360)%360).padStart(3,'0');
-const CARD=()=>({fr:'N E S O',nl:'N O Z W',en:'N E S W',de:'N O S W',es:'N E S O'}[I18N.lang]||'N E S W').split(' ');
+const CARD=()=>I18N.ext?[0,2,4,6].map(i=>CARDX()[i]):({fr:'N E S O',nl:'N O Z W',en:'N E S W',de:'N O S W',es:'N E S O'}[I18N.lang]||'N E S W').split(' ');
 /* ---------- construction de l'écran ---------- */
 const ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5M6.3 6.3l3.2 3.2M14.5 14.5l3.2 3.2M17.7 6.3l-3.2 3.2M9.5 14.5l-3.2 3.2"/></svg>';
 const ring=()=>'<span class="apled" aria-hidden="true"><svg class="apr" viewBox="0 0 36 36"><circle class="rb" cx="18" cy="18" r="15"/><circle class="rf" cx="18" cy="18" r="15" pathLength="100"/></svg><i class="led"></i></span>';
@@ -31893,7 +32061,7 @@ const VHF=(()=>{
     Object.assign(ST,o)}}catch(e){}
   ST.v=2;
   const save=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
-  const ML=()=>LG.includes(ST.lang)?ST.lang:(LG.includes(I18N.lang)?I18N.lang:'fr');
+  const ML=()=>LG.includes(ST.lang)?ST.lang:(LG.includes(I18N.lang)?I18N.lang:I18N.ext?'en':'fr');
   /* alphabet d'épellation UIT et chiffres */
   const AL={A:'ALFA',B:'BRAVO',C:'CHARLIE',D:'DELTA',E:'ECHO',F:'FOXTROT',G:'GOLF',H:'HOTEL',I:'INDIA',J:'JULIETT',K:'KILO',L:'LIMA',M:'MIKE',N:'NOVEMBER',O:'OSCAR',P:'PAPA',Q:'QUEBEC',R:'ROMEO',S:'SIERRA',T:'TANGO',U:'UNIFORM',V:'VICTOR',W:'WHISKY',X:'X-RAY',Y:'YANKEE',Z:'ZULU'};
   const DG={en:['ZERO','WUN','TOO','TREE','FOWER','FIFE','SIX','SEVEN','AIT','NINER'],fr:['ZÉRO','UN','DEUX','TROIS','QUATRE','CINQ','SIX','SEPT','HUIT','NEUF'],nl:['NUL','EEN','TWEE','DRIE','VIER','VIJF','ZES','ZEVEN','ACHT','NEGEN'],de:['NULL','EINS','ZWEI','DREI','VIER','FÜNF','SECHS','SIEBEN','ACHT','NEUN'],es:['CERO','UNO','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE']};
@@ -32054,10 +32222,10 @@ const VHF=(()=>{
   const stepHtml=(s,i,sp)=>s.k==='asn'?`<div class="vstep"><div class="vasn"><div class="vh" style="color:var(--warn)">${esc(tr(s.title))}</div>${s.plain?'<ul style="margin:6px 0 0;padding-left:18px">'+s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')+'</ul>':'<ol>'+s.items.map(t=>`<li>${esc(tr(t))}</li>`).join('')+'</ol>'}</div></div>`
     :`<div class="vstep"><div class="vh"><i>${i}</i>${esc(tr(s.title))}</div><div data-notr="1">${s.lines.map(l=>lnHtml(l,sp)).join('')}</div></div>`;
   const cap=t=>t.charAt(0)+t.slice(1).toLocaleLowerCase();
-  const UL=()=>LI[I18N.lang]||0;
+  const UL=()=>I18N.ext?1:LI[I18N.lang]||0,UT=o=>I18N.ext?I18N.tx(o,1):o[UL()];   // libellé d'écran tiré du vocabulaire [fr,en,nl,de,es]
   const NONE=k=>k?'':`<option value="" selected disabled>${esc(X(TXPICK))}</option>`;
-  const NATOPT=()=>NONE(ST.nature)+NAT.map(k=>`<option value="${k}"${ST.nature===k?' selected':''}>${esc(cap(V.nat[k][UL()]))}</option>`).join('');
-  const ASOPT=()=>NONE(ST.assist)+ASS.map(k=>`<option value="${k}"${ST.assist===k?' selected':''}>${esc(cap(V.as[k][UL()]))}</option>`).join('');
+  const NATOPT=()=>NONE(ST.nature)+NAT.map(k=>`<option value="${k}"${ST.nature===k?' selected':''}>${esc(cap(UT(V.nat[k])))}</option>`).join('');
+  const ASOPT=()=>NONE(ST.assist)+ASS.map(k=>`<option value="${k}"${ST.assist===k?' selected':''}>${esc(cap(UT(V.as[k])))}</option>`).join('');
   const fld=(k,lab,ph,w)=>`<div${w?' style="grid-column:1/-1"':''}><label for="vf_${k}">${tr(lab)}</label><input id="vf_${k}" data-vf="${k}" autocomplete="off" placeholder="${esc(tr(ph||''))}" value="${esc(ST[k]||'')}"></div>`;
   const opts=()=>{const t=ST.type,o=[];
     o.push(`<div><label for="vf_lang">${tr('Langue du message')}</label><select id="vf_lang" data-vf="lang">${LG.map(c=>`<option value="${c}"${ML()===c?' selected':''}>${I18N.NAMES[c]}</option>`).join('')}</select></div>`);
@@ -32130,7 +32298,7 @@ const VHF=(()=>{
     back:['Précédent','Vorige','Back','Zurück','Anterior'],close:['Fermer','Sluiten','Close','Schließen','Cerrar'],
     why:['Tu as répondu « Je ne sais pas » : par prudence, l’appli prépare le MAYDAY (détresse). S’il n’y a pas de danger grave et immédiat, choisis PAN PAN.','Je antwoordde “Ik weet het niet”: uit voorzichtigheid bereidt de app het MAYDAY-bericht (nood) voor. Is er geen ernstig en onmiddellijk gevaar, kies dan PAN PAN.','You answered “I don’t know”: to be on the safe side, the app prepares the MAYDAY (distress) message. If there is no grave and imminent danger, choose PAN PAN.','Du hast „Ich weiß es nicht“ geantwortet: vorsichtshalber bereitet die App die MAYDAY-Meldung (Seenot) vor. Besteht keine ernste und unmittelbare Gefahr, wähle PAN PAN.','Has respondido «No lo sé»: por prudencia, la app prepara el MAYDAY (socorro). Si no hay peligro grave e inminente, elige PAN PAN.']};
   const HZL={haz1:'Objet à la dérive',haz2:'Bouée ou feu éteint',haz3:'Autre danger'};
-  const lab=o=>I18N.lang==='de'?o[LI.de]:cap(o[UL()]);   // l'allemand garde ses majuscules
+  const lab=o=>I18N.lang==='de'?o[LI.de]:cap(UT(o));   // l'allemand garde ses majuscules
   let why=false,TREE=null;
   const whyHtml=c=>why&&ST.type==='mayday'?`<div class="mbwarn ${c||''}">${esc(X(TX.why))}</div>`:'';
   const goBar=()=>`<div class="vgo"><button type="button" class="b" id="vTreeBtn" data-go-t="">${esc(X(TX.go))}</button><button type="button" class="b sec" data-go-t="med">${esc(X(TX.medc))}<br><small>PAN PAN</small></button><button type="button" class="b sec" data-go-t="tow">${esc(X(TX.towc))}<br><small>PAN PAN</small></button></div><div class="mbwarn vmemo">${esc(X(TX.memo))}</div>`;
@@ -32168,7 +32336,7 @@ const VHF=(()=>{
     paint()}
   /* mode lecture : sous (ou à côté de) chaque ligne à dire, le même texte dans la langue de l'interface, quand il diffère */
   function biHtml(s,i,sp){
-    const ui=LG.includes(I18N.lang)?I18N.lang:'fr',T2=compose(null,{lang:ui})[i];
+    const ui=LG.includes(I18N.lang)?I18N.lang:I18N.ext?'en':'fr',T2=compose(null,{lang:ui})[i];
     return s.lines.map((ln,j)=>{
       let t=T2&&T2.lines&&T2.lines[j]?lineTxt(T2.lines[j]):'';
       /* seule formule anglaise du message qui a déjà sa traduction dans l'appli : l'annulation */
@@ -32805,7 +32973,7 @@ try{HELP.push([["Documents de bord (scans, photos, échéances)", "Boorddocument
 /* @@FORMAL : aide à la préparation des formalités d'immigration et de douane. L'appli ne soumet rien et ne se connecte à aucun service. Sources officielles consultées le 2026-12-20 (voir FORMAL.DATA). */
 const FORMAL=(()=>{
   const LI={fr:0,nl:1,en:2,de:3,es:4};
-  const L=()=>LI[I18N.lang]||0;
+  const L=()=>I18N.ext?2:LI[I18N.lang]||0,LX=a=>I18N.ext?I18N.tx(a):a[L()];
   const VER='2026-12-20';
   /* ===== TABLE DES PHRASES (fr, nl, en, de, es) ; {1} {2} = paramètres ===== */
   const PH={
@@ -32836,7 +33004,7 @@ const FORMAL=(()=>{
    crew_ne:['Équipiers qui ne sont pas citoyens de l’UE : un visa ou une autorisation peut être nécessaire selon la nationalité et le pays ; à vérifier auprès de l’autorité d’immigration du pays d’arrivée avant le départ.','Opstappers die geen EU-burger zijn: afhankelijk van nationaliteit en land kan een visum of toestemming nodig zijn; vóór vertrek navragen bij de immigratiedienst van het land van aankomst.','Crew who are not EU citizens: a visa or authorisation may be needed depending on nationality and country; check with the immigration authority of the arrival country before departure.','Crewmitglieder ohne EU-Staatsangehörigkeit: je nach Nationalität und Land kann ein Visum oder eine Genehmigung nötig sein; vor der Abfahrt bei der Einwanderungsbehörde des Ankunftslands prüfen.','Tripulantes que no son ciudadanos de la UE: puede hacer falta visado o autorización según la nacionalidad y el país; consultar a la autoridad de inmigración del país de llegada antes de salir.'],
    docs_std:['Documents usuellement demandés : acte de francisation ou certificat d’enregistrement, assurance, licence radio, preuve de statut TVA / UE du bateau, passeport ou carte d’identité de chaque personne à bord, brevets (ICC, SRC). La liste exacte dépend du pays : à confirmer auprès de l’autorité.','Gewoonlijk gevraagde documenten: registratiebewijs, verzekering, radiolicentie, bewijs van btw-/EU-status van het schip, paspoort of identiteitskaart van elke opvarende, brevetten (ICC, SRC). De exacte lijst hangt van het land af: te bevestigen bij de autoriteit.','Documents usually requested: registration certificate, insurance, radio licence, proof of the boat’s VAT / EU status, passport or ID card of everyone on board, certificates (ICC, SRC). The exact list depends on the country: confirm with the authority.','Üblicherweise verlangte Unterlagen: Registrierungsnachweis, Versicherung, Funkzulassung, Nachweis des MwSt-/EU-Status des Bootes, Pass oder Ausweis jeder Person an Bord, Befähigungsnachweise (ICC, SRC). Die genaue Liste hängt vom Land ab: bei der Behörde bestätigen.','Documentos que suelen pedirse: certificado de registro, seguro, licencia de radio, prueba del estatus de IVA / UE del barco, pasaporte o DNI de cada persona a bordo, titulaciones (ICC, SRC). La lista exacta depende del país: confirmar con la autoridad.'],
    gen_all:['Pays non répertorié : l’appli n’a pas de fiche pour « {1} ». Check-list générique : renseigne-toi auprès de la douane, de la police des frontières et de la capitainerie du premier port ; vérifie si le pays est dans Schengen et dans l’UE, les visas ou autorisations nécessaires, les ports d’entrée, le pavillon Q, le statut TVA du bateau et les animaux. Les sites Noonsite ou des associations nautiques peuvent servir à recouper.','Niet-opgenomen land: de app heeft geen fiche voor {1}. Algemene checklist: informeer bij douane, grenspolitie en havenmeester van de eerste haven; controleer of het land in Schengen en de EU ligt, welke visa of toestemmingen nodig zijn, de havens van binnenkomst, de Q-vlag, de btw-status van het schip en dieren. Noonsite of watersportverenigingen kunnen ter controle dienen.','Country not listed: the app has no sheet for {1}. Generic checklist: ask customs, the border police and the harbour office of the first port; check whether the country is in Schengen and the EU, the visas or authorisations needed, ports of entry, the Q flag, the boat’s VAT status and animals. Noonsite or sailing associations can be used to cross-check.','Land nicht erfasst: die App hat kein Blatt für {1}. Allgemeine Checkliste: beim Zoll, der Grenzpolizei und dem Hafenamt des ersten Hafens erkundigen; prüfen, ob das Land zu Schengen und zur EU gehört, welche Visa oder Genehmigungen nötig sind, Einreisehäfen, Q-Flagge, MwSt-Status des Bootes und Tiere. Noonsite oder Seglerverbände eignen sich zum Gegenprüfen.','País no incluido: la app no tiene ficha de {1}. Lista genérica: infórmate en la aduana, la policía de fronteras y la capitanía del primer puerto; comprueba si el país está en Schengen y en la UE, los visados o autorizaciones necesarios, los puertos de entrada, la bandera Q, el estatus de IVA del barco y los animales. Noonsite o las asociaciones náuticas sirven para contrastar.']};
-  const ph=(id,p)=>{let t=(PH[id]||[id])[L()];(p||[]).forEach((v,i)=>{t=t.split('{'+(i+1)+'}').join(v)});return t};
+  const ph=(id,p)=>{let t=LX(PH[id]||[id]);(p||[]).forEach((v,i)=>{t=t.split('{'+(i+1)+'}').join(v)});return t};
   /* ===== TABLE DES PAYS : une seule table à mettre à jour ===== */
   const NM=(a,b,c,d,e)=>[a,b,c,d,e];
   const DATA={
@@ -32869,7 +33037,7 @@ const FORMAL=(()=>{
   let ST={from:'BE',to:'GB',date:'',tab:'chk',tick:{}};
   try{Object.assign(ST,JSON.parse(localStorage.getItem('fmSet')||'{}'))}catch(e){}
   const save=()=>{try{localStorage.setItem('fmSet',JSON.stringify(ST))}catch(e){}};
-  const cn=id=>DATA[id]?DATA[id].n[L()]:(id==='XX'?(ST.toName||tr('Autre pays')):id);
+  const cn=id=>DATA[id]?LX(DATA[id].n):(id==='XX'?(ST.toName||tr('Autre pays')):id);
   /* ===== construction de la check-list pour un couple de pays ===== */
   const CHK=new Set(['sch_int','pc_other','gen_cust','q_chk','eu_status','de_zoll','no_cust','ie_rev','be_decl','crew_ne','courtesy','uk_eta','je_eta','docs_std','gen_all']);
   const cnx=id=>id==='XX'?(ST[(id===ST.from&&'fromName')||'toName']||tr('pays choisi')):cn(id);
@@ -33028,7 +33196,7 @@ const FORMAL=(()=>{
     const un=$('#fmUnl');if(un)un.onclick=()=>CRYUI.ask().then(ok=>{if(ok)paint()});
     $$('#fmBody [data-up]').forEach(e=>e.onchange=()=>{IDENT.setUse(e.dataset.up,e.value);paint()});
     const gd=$('#fmGoDocs');if(gd)gd.onclick=()=>go('docs');$$('#fmGoCrew').forEach(b=>b.onclick=()=>IDENT.crewOpen());
-    const pdf=$('#fmPdf');if(pdf)pdf.onclick=()=>downloadBin('liste-equipage-'+P.from+'-'+P.to+'.pdf',pdfCrew(P),'application/pdf');
+    const pdf=$('#fmPdf');if(pdf)pdf.onclick=()=>downloadBin('liste-equipage-'+P.from+'-'+P.to+'.pdf',pdfLatin(()=>pdfCrew(P)),'application/pdf');
     const pr=$('#fmPrint');if(pr)pr.onclick=()=>{let e=document.getElementById('fmPrint');if(!e){e=document.createElement('div');e.id='fmPrint';document.body.appendChild(e)}e.innerHTML=printHtml(P);setTimeout(()=>{window.print()},50)};
     $$('#fmBody [data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast(tr('Copié'))}catch(e){}});
     $$('#fmBody [data-fx]').forEach(a=>a.onclick=e=>{e.preventDefault();go('set');const g=$('#identBox');if(g)g.open=true});
@@ -33090,7 +33258,7 @@ const QUARTS=(()=>{
     short:['{1} sur {2}','{1} van {2}','{1} of {2}','{1} von {2}','{1} de {2}']
   };
   const IX={fr:0,nl:1,en:2,de:3,es:4};
-  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),TX[k][IX[I18N.lang]||0]);
+  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),I18N.ext?I18N.tx(TX[k]):TX[k][IX[I18N.lang]||0]);
   const H=3600e3,MAXS=240;
   let Q=null;try{Q=JSON.parse(localStorage.getItem('quarts'))}catch(e){}
   const save=()=>{try{Q?localStorage.setItem('quarts',JSON.stringify(Q)):localStorage.removeItem('quarts')}catch(e){}};
@@ -33949,8 +34117,98 @@ html:not(.lk-relief) nav [data-v=sugg],.lk-relief nav [data-v=sugg]{display:none
   if(nav){const b=mbEl('<button data-v="sugg" type="button">'+svg+'Suggestions</button>');b.onclick=()=>go('sugg');nav.insertBefore(b,document.getElementById('navMore'))}
   if(ms){const b=mbEl('<button type="button" data-go="sugg">'+svg+'Suggestions</button>');b.onclick=()=>{moreClose();go('sugg')};ms.insertBefore(b,ms.querySelector('[data-go=help]'))}
   LOOK_MORE.push('sugg');
+  { const nav=document.querySelector('nav');if(nav){const m=mbEl('<button data-v="memo" type="button"><svg viewBox="0 0 24 24"><path d="M4 5c3-1.5 5-1.5 8 0v15c-3-1.5-5-1.5-8 0zM12 5c3-1.5 5-1.5 8 0v15c-3-1.5-5-1.5-8 0"/></svg><span>Mémento marin</span></button>');m.onclick=()=>openHelp('ref');nav.insertBefore(m,document.getElementById('navMore'));LOOK_MORE.push('memo')} }
   GOX.push(v=>{if(v==='sugg'){said='';paint();moreMark(v)}});
   paint();
+})();
+</script>
+<!-- ====== @@LANGUES-UI : sélecteur de langue (liste unique I18N.LANGS), mention « traduction automatique pas encore relue », signalement d'une erreur de traduction ====== -->
+<style>
+/* @@LANGUES-CSS */
+#lgModal{z-index:60;align-items:center;padding:14px}
+#lgModal>div{border-radius:20px;width:min(540px,100%);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:16px}
+.lk-relief #lgModal>div{border-radius:26px}
+#lgBox h3{margin:0 0 10px;font-size:18px;line-height:1.3}
+#lgBox p{margin:0 0 8px;line-height:1.45}
+.lgl{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:560px){.lgl{grid-template-columns:1fr 1fr}}
+.lgi{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:48px;min-width:0;padding:6px 40px 6px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.lgi.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.lgi.on::after{content:"✓";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--acc);font-weight:700}
+.lgi small,.lgi em{font-size:12px;font-style:normal;color:var(--mut);line-height:1.25;overflow-wrap:anywhere}
+.lgrep{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;background:none;border:0;color:var(--acc);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.lga{gap:8px;margin-top:12px;flex-wrap:wrap}.lga .b{flex:1 1 140px;min-height:44px}
+#sLangBtn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:44px;text-align:left;font-weight:500}
+.lgf{width:24px;height:16px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(127,127,127,.35)}
+.lgi .lgf{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+.lgi{padding-left:46px}
+#sLangBtn span{display:flex;align-items:center;gap:10px}
+#sLangBtn i{font-style:normal;color:var(--mut)}
+#sLangNote{margin-top:4px}
+#lgAbout p{margin:0 auto;max-width:520px;font-size:12.5px;line-height:1.4}
+</style>
+<div id="lgModal" class="modal hide" role="dialog" aria-modal="true" data-notr="1"><div id="lgBox"></div></div>
+<script>
+(()=>{
+  const LS=I18N.LANGS,q=id=>document.getElementById(id),KEY='langAck',m=q('lgModal'),box=q('lgBox');
+  const NR='Traduction automatique, pas encore relue par une personne dont c’est la langue. Des erreurs sont possibles, y compris dans le vocabulaire marin.';
+  const ordre=Object.keys(LS).sort((a,b)=>LS[a].n.localeCompare(LS[b].n,'en'));   // chaque langue sous son propre nom, par ordre alphabétique
+  const ack=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const setAck=l=>{try{const a=ack();if(!a.includes(l)){a.push(l);localStorage.setItem(KEY,JSON.stringify(a))}}catch(e){}};
+  /* drapeaux dessinés (Windows n'affiche pas les drapeaux emoji) */
+  const FL={"da": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#C8102E\"/><rect x=\"9\" y=\"0\" width=\"4\" height=\"20\" fill=\"#fff\"/><rect x=\"0\" y=\"8\" width=\"30\" height=\"4\" fill=\"#fff\"/></svg>", "de": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#000\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#DD0000\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#FFCE00\"/></svg>", "el": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#0D5EAF\"/><rect x=\"0\" y=\"2.2222222222222223\" width=\"30\" height=\"2.2222222222222223\" fill=\"#fff\"/><rect x=\"0\" y=\"6.666666666666667\" width=\"30\" height=\"2.2222222222222223\" fill=\"#fff\"/><rect x=\"0\" y=\"11.11111111111111\" width=\"30\" height=\"2.2222222222222223\" fill=\"#fff\"/><rect x=\"0\" y=\"15.555555555555555\" width=\"30\" height=\"2.2222222222222223\" fill=\"#fff\"/><rect x=\"0\" y=\"0\" width=\"11.11\" height=\"11.11\" fill=\"#0D5EAF\"/><rect x=\"4.44\" y=\"0\" width=\"2.22\" height=\"11.11\" fill=\"#fff\"/><rect x=\"0\" y=\"4.44\" width=\"11.11\" height=\"2.22\" fill=\"#fff\"/></svg>", "en": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0L30 20M30 0L0 20\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M0 0L30 20M30 0L0 20\" stroke=\"#C8102E\" stroke-width=\"1.6\"/><path d=\"M15 0V20M0 10H30\" stroke=\"#fff\" stroke-width=\"6.6\"/><path d=\"M15 0V20M0 10H30\" stroke=\"#C8102E\" stroke-width=\"4\"/></svg>", "es": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#AA151B\"/><rect x=\"0\" y=\"5\" width=\"30\" height=\"10\" fill=\"#F1BF00\"/></svg>", "fi": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#fff\"/><rect x=\"9\" y=\"0\" width=\"4\" height=\"20\" fill=\"#003580\"/><rect x=\"0\" y=\"8\" width=\"30\" height=\"4\" fill=\"#003580\"/></svg>", "fr": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#002395\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#ED2939\"/></svg>", "it": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#009246\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#CE2B37\"/></svg>", "nb": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#BA0C2F\"/><rect x=\"8\" y=\"0\" width=\"6\" height=\"20\" fill=\"#fff\"/><rect x=\"0\" y=\"7\" width=\"30\" height=\"6\" fill=\"#fff\"/><rect x=\"9.5\" y=\"0\" width=\"3\" height=\"20\" fill=\"#00205B\"/><rect x=\"0\" y=\"8.5\" width=\"30\" height=\"3\" fill=\"#00205B\"/></svg>", "nl": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#AE1C28\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#fff\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#21468B\"/></svg>", "pt": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#DA291C\"/><rect x=\"0\" y=\"0\" width=\"12\" height=\"20\" fill=\"#046A38\"/><circle cx=\"12\" cy=\"10\" r=\"4\" fill=\"#FFE900\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\" fill=\"#fff\" stroke=\"#DA291C\" stroke-width=\"1\"/></svg>", "sv": "<svg class=\"lgf\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\" preserveAspectRatio=\"none\"><rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#006AA7\"/><rect x=\"9\" y=\"0\" width=\"4\" height=\"20\" fill=\"#FECC00\"/><rect x=\"0\" y=\"8\" width=\"30\" height=\"4\" fill=\"#FECC00\"/></svg>"};
+  let vue='live',attente=null,premier=false,retour=null;
+  const apply=l=>{const s=q('sLang');s.value=l;s.dispatchEvent(new Event('change'))};
+  const open=()=>{retour=document.activeElement;m.classList.remove('hide');const f=box.querySelector('[aria-checked=true],[data-lgok]');if(f)f.focus()};
+  const close=()=>{m.classList.add('hide');attente=null;premier=false;if(retour&&retour.focus)try{retour.focus()}catch(e){}};
+  function liste(){
+    const sys=I18N.sys();attente=null;
+    box.innerHTML=`<h3 id="lgT">${esc(tr('Choisir la langue'))}</h3><div class="lgl" role="radiogroup" aria-labelledby="lgT">`+ordre.map(k=>{const L=LS[k],on=k===I18N.lang;
+      return`<button type="button" role="radio" aria-checked="${on}" class="lgi${on?' on':''}" data-lg="${k}">${FL[k]||''}<span lang="${k}">${esc(L.n)}</span>${L.x?`<small lang="${k}">${esc(L.nrs)}</small>`:''}${k===sys?`<em>${esc(tr('langue de l’appareil'))}</em>`:''}</button>`}).join('')+'</div>'
+      +(I18N.ext?`<button type="button" class="lgrep" data-lgrep>${esc(LS[I18N.lang].rep)}</button>`:'')
+      +`<div class="row lga"><button type="button" class="b sec" data-lgx>${esc(tr('Fermer'))}</button></div>`;
+  }
+  /* message unique par langue ajoutée, au moment du choix (ou au premier lancement si c'est la langue de l'appareil) */
+  function avis(l,first){
+    attente=l;premier=!!first;const L=LS[l],cur=I18N.lang,autre=cur===l?'':LS[cur].x?LS[cur].nr:tr(NR);
+    box.innerHTML=`<h3 lang="${l}">${esc(L.n)}</h3><p lang="${l}">${esc(L.nr)}</p>`+(autre?`<p class="mut">${esc(autre)}</p>`:'')
+      +`<div class="row lga"><button type="button" class="b" data-lgok lang="${l}">${esc(L.go)}</button><button type="button" class="b sec" data-lgstay>${esc(first?LS.en.n:LS[cur].stay)}</button></div>`;
+  }
+  /* signaler une erreur de traduction : l'écran « Suggestions » existant, brouillon prérempli (langue, écran) ; rien ne part sans l'accord de l'utilisateur */
+  function signaler(){
+    const l=I18N.lang,L=LS[l],b=document.querySelector('nav [data-v="'+vue+'"],#moreSheet [data-go="'+vue+'"]'),t=q('sgText');
+    const tete=(L.rep||'Translation')+' · '+L.n+' ('+l+') · '+(b&&b.textContent.trim()?b.textContent.trim()+' ':'')+'('+vue+')';
+    go('sugg');if(!t)return;
+    if(!t.value.includes(' ('+l+') · ')){t.value=(tete+'\n'+t.value).slice(0,2000);t.dispatchEvent(new Event('input',{bubbles:true}))}
+    try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
+  }
+  m.addEventListener('click',e=>{
+    const t=e.target.closest('button');
+    if(e.target===m){if(!attente)close();return}
+    if(!t)return;const d=t.dataset;
+    if(d.lgx!=null)close();
+    else if(d.lg){const l=d.lg;if(l===I18N.lang){close();return}if(LS[l].x&&!ack().includes(l)){avis(l);box.querySelector('[data-lgok]').focus();return}apply(l);close()}
+    else if(d.lgok!=null){const l=attente;setAck(l);apply(l);close()}
+    else if(d.lgstay!=null){if(premier)apply('en');close()}
+    else if(d.lgrep!=null){close();signaler()}
+  });
+  m.addEventListener('keydown',e=>{if(e.key==='Escape'){if(attente&&!premier)liste();else if(!attente)close()}});
+  const peindre=()=>{
+    const l=I18N.lang,L=LS[l],b=q('sLangBtn'),n=q('sLangNote'),a=q('lgAbout'),k=q('ackLang');
+    if(b){b.firstElementChild.innerHTML=(FL[l]||'')+esc(L.n);b.lang=l}
+    if(n){n.hidden=!L.x;n.textContent=L.x?L.nrs:'';n.lang=l}
+    if(a){a.hidden=!L.x;a.lang=l;a.firstElementChild.textContent=L.x?L.nr:'';q('lgRep').textContent=L.x?L.rep:''}
+    if(k){k.textContent=L.n+' ▾';k.lang=l}
+  };
+  q('sLangBtn').onclick=()=>{liste();open()};
+  if(q('ackLang'))q('ackLang').onclick=()=>{liste();open()};
+  q('lgRep').onclick=signaler;
+  GOX.push(v=>{if(v!=='set'&&v!=='sugg')vue=v});
+  window.addEventListener('langchange',()=>{peindre();if(!m.classList.contains('hide')&&!attente)liste()});
+  peindre();
+  /* premier lancement dans une langue ajoutée (langue de l'appareil) : le même message, une seule fois */
+  if(I18N.auto&&I18N.ext&&!ack().includes(I18N.lang)){avis(I18N.lang,true);open()}
+  window.LANGUI={open:()=>{liste();open()},close,signaler,ack};
 })();
 </script>
 <style id="escales-css">
@@ -34014,7 +34272,7 @@ const ESCALES=(()=>{
     stCard:['Escales de la période','Aanlegplaatsen in de periode','Stopovers in the period','Häfen im Zeitraum','Escalas del periodo'],noteT:['Escale : {1}, {2}','Aanlegplaats: {1}, {2}','Stopover: {1}, {2}','Hafen: {1}, {2}','Escala: {1}, {2}']
   };
   const IX={fr:0,nl:1,en:2,de:3,es:4};
-  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),TX[k][IX[I18N.lang]||0]);
+  const L=(k,...v)=>v.reduce((s,x,i)=>s.replace('{'+(i+1)+'}',()=>String(x)),I18N.ext?I18N.tx(TX[k]):TX[k][IX[I18N.lang]||0]);
   const TYPES=['port','mouillage','bouee','quai'],DEFSTOP=60,DEFR=0.2;
   const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
   const jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){try{logErr('escales : '+e.message)}catch(_){}}};
@@ -34244,7 +34502,7 @@ const ESCALES=(()=>{
       if(d.open)edit(d.open);else if(d.map)onMap([byId(d.map)]);else if('new'in d)edit(null)
       else if('allmap'in d)onMap(E);
       else if(d.x==='xls')downloadBin('escales.xlsx',xlsxPack(sheets(sorted())),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      else if(d.x==='pdf')downloadBin('escales.pdf',pdf(),'application/pdf')};
+      else if(d.x==='pdf')downloadBin('escales.pdf',pdfLatin(pdf),'application/pdf')};
     /* un trajet ouvert d'ailleurs (statistiques, carburant) ramène sur la liste des trajets */
     new MutationObserver(()=>{if(!$('#tripDetail').classList.contains('hide'))show(false)}).observe($('#tripDetail'),{attributes:true,attributeFilter:['class']});
     GOX.push(v=>{if(v==='trips')render()});
@@ -35655,7 +35913,7 @@ init();
 try{HELP.push([T_.ttl,[
  ['Carte › « Naviguer sans GPS » (dans « ⋯ » sur téléphone) ouvre un panneau repliable à deux volets. « Relèvements » : touche un amer sur la carte, saisis le relèvement lu (compas ou vrai : la correction de déviation et de déclinaison est affichée), la droite se trace ; deux ou trois droites donnent le point et le « chapeau », que tu peux enregistrer comme point observé.','Kaart › „Zonder gps navigeren” (onder „⋯” op de telefoon) opent een inklapbaar paneel met twee tabbladen. „Peilingen”: raak een object op de kaart aan, vul de afgelezen peiling in (kompas of waar: de verbetering voor deviatie en variatie wordt getoond) en de lijn wordt getekend; twee of drie lijnen geven de positie en de „hoed”, die je als waargenomen positie kunt opslaan.','Chart › “Navigate without GPS” (under “⋯” on a phone) opens a folding panel with two tabs. “Bearings”: touch a mark on the chart, enter the bearing you read (compass or true: the deviation and variation correction is shown) and the line is drawn; two or three lines give the fix and the cocked hat, which you can save as an observed fix.','Karte › „Ohne GPS navigieren“ (auf dem Telefon unter „⋯“) öffnet ein einklappbares Feld mit zwei Reitern. „Peilungen“: Objekt in der Karte antippen, abgelesene Peilung eingeben (Kompass oder rechtweisend: die Beschickung wird angezeigt), die Standlinie wird gezeichnet; zwei oder drei Standlinien ergeben den Ort und das Fehlerdreieck, speicherbar als beobachteter Ort.','Carta › «Navegar sin GPS» (en «⋯» en el teléfono) abre un panel plegable con dos pestañas. «Demoras»: toca una marca en la carta, introduce la demora leída (de aguja o verdadera: se muestra la corrección de desvío y declinación) y se traza la línea; dos o tres líneas dan la situación y el «sombrero», que puedes guardar como situación observada.'],
  ['« Estime » : à partir du dernier point GPS, d’un point observé ou d’un point touché sur la carte, l’appli avance un point ESTIMÉ avec le cap, la vitesse, la dérive et le courant que tu saisis (le cap et la vitesse des instruments sont proposés, jamais appliqués d’office). Il est dessiné en carré violet avec un cercle de doute qui grandit ; ce doute est un ordre de grandeur réglable, pas une garantie. Un nouveau point observé recale l’estime.','„Gegist bestek”: vanaf de laatste gps-positie, een waargenomen positie of een aangeraakt punt schuift de app een GEGISTE positie op met de koers, vaart, drift en stroom die je invult (koers en vaart van de instrumenten worden voorgesteld, nooit automatisch toegepast). Ze wordt getekend als paars vierkant met een groeiende twijfelcirkel; die twijfel is een instelbare orde van grootte, geen garantie. Een nieuwe waargenomen positie corrigeert het bestek.','“Dead reckoning”: from the last GPS position, an observed fix or a point touched on the chart, the app advances an ESTIMATED position with the course, speed, leeway and stream you enter (instrument course and speed are suggested, never applied by themselves). It is drawn as a purple square with a growing circle of doubt; that doubt is an adjustable order of magnitude, not a guarantee. A new observed fix updates the reckoning.','„Koppeln“: ab der letzten GPS-Position, einem beobachteten Ort oder einem angetippten Punkt führt die App einen GESCHÄTZTEN Ort mit Kurs, Fahrt, Abdrift und Strom nach deiner Eingabe mit (Kurs und Fahrt der Instrumente werden vorgeschlagen, nie selbsttätig übernommen). Er erscheint als violettes Quadrat mit wachsendem Unsicherheitskreis; diese Unsicherheit ist eine einstellbare Größenordnung, keine Gewähr. Ein neuer beobachteter Ort berichtigt die Koppelrechnung.','«Estima»: desde la última posición GPS, una situación observada o un punto tocado en la carta, la app avanza una situación ESTIMADA con el rumbo, la velocidad, el abatimiento y la corriente que introduces (el rumbo y la velocidad de los instrumentos se proponen, nunca se aplican solos). Se dibuja como un cuadrado violeta con un círculo de duda creciente; esa duda es un orden de magnitud ajustable, no una garantía. Una nueva situación observada corrige la estima.'],
- ['Quand le GPS se tait plus d’une minute, l’appli propose ce mode sans jamais l’ouvrir d’elle-même. Les points observés et estimés vont dans le journal du trajet en cours et dans la sauvegarde JSON. Tout fonctionne hors ligne. Aide au tracé : la carte officielle à jour, les documents nautiques et le jugement du chef de bord font foi. Les méthodes sont expliquées dans Aide › Pense-bête › Navigation sur carte.','Zwijgt de gps langer dan een minuut, dan stelt de app deze modus voor zonder hem zelf te openen. Waargenomen en gegiste posities gaan naar het logboek van de lopende tocht en naar de JSON-back-up. Alles werkt offline. Tekenhulp: de bijgewerkte officiële kaart, de nautische documenten en het oordeel van de schipper zijn bindend. De methoden staan in Hulp › Geheugensteun › Kaartnavigatie.','When the GPS has been silent for over a minute the app suggests this mode but never opens it by itself. Observed and estimated positions go into the log of the passage in progress and into the JSON backup. Everything works offline. Plotting aid: the up-to-date official chart, the nautical publications and the skipper’s judgement prevail. The methods are explained in Help › Memory aid › Chart navigation.','Schweigt das GPS länger als eine Minute, schlägt die App diesen Modus vor, öffnet ihn aber nie selbst. Beobachtete und geschätzte Orte gehen ins Logbuch der laufenden Fahrt und in die JSON-Sicherung. Alles funktioniert offline. Zeichenhilfe: Maßgebend sind die aktuelle amtliche Karte, die nautischen Unterlagen und das Urteil des Schiffsführers. Die Verfahren stehen unter Hilfe › Merkhilfe › Kartennavigation.','Cuando el GPS calla más de un minuto, la app propone este modo sin abrirlo nunca por sí sola. Las situaciones observadas y estimadas van al diario de la travesía en curso y a la copia JSON. Todo funciona sin conexión. Ayuda de trazado: prevalecen la carta oficial al día, las publicaciones náuticas y el criterio del patrón. Los métodos se explican en Ayuda › Chuleta › Navegación en la carta.']]])}catch(e){}
+ ['Quand le GPS se tait plus d’une minute, l’appli propose ce mode sans jamais l’ouvrir d’elle-même. Les points observés et estimés vont dans le journal du trajet en cours et dans la sauvegarde JSON. Tout fonctionne hors ligne. Aide au tracé : la carte officielle à jour, les documents nautiques et le jugement du chef de bord font foi. Les méthodes sont expliquées dans Aide › Mémento marin › Navigation sur carte.','Zwijgt de gps langer dan een minuut, dan stelt de app deze modus voor zonder hem zelf te openen. Waargenomen en gegiste posities gaan naar het logboek van de lopende tocht en naar de JSON-back-up. Alles werkt offline. Tekenhulp: de bijgewerkte officiële kaart, de nautische documenten en het oordeel van de schipper zijn bindend. De methoden staan in Hulp › Geheugensteun › Kaartnavigatie.','When the GPS has been silent for over a minute the app suggests this mode but never opens it by itself. Observed and estimated positions go into the log of the passage in progress and into the JSON backup. Everything works offline. Plotting aid: the up-to-date official chart, the nautical publications and the skipper’s judgement prevail. The methods are explained in Help › Memory aid › Chart navigation.','Schweigt das GPS länger als eine Minute, schlägt die App diesen Modus vor, öffnet ihn aber nie selbst. Beobachtete und geschätzte Orte gehen ins Logbuch der laufenden Fahrt und in die JSON-Sicherung. Alles funktioniert offline. Zeichenhilfe: Maßgebend sind die aktuelle amtliche Karte, die nautischen Unterlagen und das Urteil des Schiffsführers. Die Verfahren stehen unter Hilfe › Merkhilfe › Kartennavigation.','Cuando el GPS calla más de un minuto, la app propone este modo sin abrirlo nunca por sí sola. Las situaciones observadas y estimadas van al diario de la travesía en curso y a la copia JSON. Todo funciona sin conexión. Ayuda de trazado: prevalecen la carta oficial al día, las publicaciones náuticas y el criterio del patrón. Los métodos se explican en Ayuda › Chuleta › Navegación en la carta.']]])}catch(e){}
 return{open,fix,drAt,trueBrg,tick,draw,exportBackup,importBackup,state:()=>S,ui:()=>U_,action,render,
  /* pour les tests : poser directement des droites ou une estime */
  set(o){Object.assign(S,o);save();if(U_.open)render();redraw()}}
@@ -35844,7 +36102,7 @@ html.lk-relief nav [data-v=mnv],html:not(.lk-relief) nav [data-v=mnv]{display:no
    Unité des schémas : la longueur du bateau. (x, y) = centre du bateau, cap en degrés depuis +x, positif vers +y (voir schema.md).
    Stockage : localStorage « mnv » = {boat, seuils, scenes} ; longueur, tirant d'eau et transmission sont ceux déjà connus de l'appli. */
 const MNV=(()=>{
-  const LG={fr:0,nl:1,en:2,de:3,es:4},li=()=>LG[I18N.lang]??0;
+  const LG={fr:0,nl:1,en:2,de:3,es:4},li=()=>I18N.ext?2:LG[I18N.lang]??0,lx=a=>I18N.ext?I18N.tx(a):a[li()];
   /* ---------- données (générées depuis bibliotheque.json) ---------- */
   const ANIM_FAM='ABCDEFGH';   // familles dont les schémas animés sont faits
   const DATA={s:[
@@ -36525,7 +36783,7 @@ const MNV=(()=>{
 {"id":"H01","t":604,"f":605,"st2":606,"r":"place","c":{"o":[["place.amarrage","=","ancre"],["equipage",">=",2]],"f":[["vent.classe","<=",1]],"d":[["vent.relatif","dans",["pousse","ecarte"]]],"x":[["vent.classe",">",2]]},"pre":[607,608],"prep":[560,609],"q":2,"dep":[0.2,4.5,90],"am":{"an":[614,"avant",0,4.0],"a1":[402,"arriere",-0.3,0],"a2":[343,"arriere",0.3,0]},"st":[[0,4.0,90,[],11,8,9,610],[0,2.5,90,["an"],43,8,16,611],[0,1.2,90,["an"],43,8,16,612],[0,0.62,90,["an","a1","a2"],11,8,16,613]],"why":615,"att":[616],"err":[617,618],"rate":619,"alt":"C13","sa":[],"rq":[],"pb":[["cylindrique","deux","toute","voisin",null,"deux","b",0,0],["tableau","tableau","tableau","quai",1,"tableau","n",0,0]],"pbr":"n","diff":3,"conf":1,"rel":"n"}],
   refus:{"R1":620,"R2":621,"R3":622,"R4":623,"R5":624,"R6":625,"R7":626,"R8":627,"R9":628},
   franche:{"32":["Embrayer en avant lente contre la garde, barre franche légèrement vers le large : le bateau se colle au quai.","Langzaam vooruit tegen de spring inschakelen, helmstok iets naar de wal: de boot komt tegen de kade.","Engage slow ahead against the spring, tiller slightly towards the quay: the boat comes in alongside.","Langsam voraus in die Spring eindampfen, Pinne leicht zum Kai: Das Boot legt sich an.","Dar avante poca contra el spring, caña ligeramente hacia el muelle: el barco se pega al muelle."],"36":["Barre franche vers le large : l'arrière s'écarte","Helmstok van de wal af: het achterschip gaat van de kade af","Tiller away from the quay: the stern swings away","Pinne vom Kai weg: Das Heck dreht ab","Caña hacia fuera: la popa se separa"],"45":["Amarre tournée, avant lente barre franche vers le large : l'avant se rapproche.","Lijn vast, langzaam vooruit met de helmstok van de wal af: de boeg komt naar de kade.","Line made fast, slow ahead with the tiller away from the quay: the bow comes in.","Leine fest, langsam voraus mit Pinne vom Kai weg: Der Bug kommt heran.","Amarra firme, avante poca con la caña hacia fuera: la proa se acerca."],"63":["Avant qu'il soit trop tard, embrayer en avant barre franche vers le quai pour s'écarter.","Voor het te laat is vooruit inschakelen, helmstok naar de wal, en weg.","Before it is too late, engage ahead with the tiller towards the quay and pull clear.","Bevor es zu spät ist: voraus, Pinne zum Kai, und freikommen.","Antes de que sea tarde, dar avante con la caña hacia el muelle y apartarse."],"118":["Avant très lente, barre franche vers le quai : l'arrière rentre dans la place.","Heel langzaam vooruit, helmstok naar de wal: het achterschip komt de plek in.","Dead slow ahead, tiller towards the quay: the stern comes into the gap.","Ganz langsam voraus, Pinne zum Kai: Das Heck schwenkt in die Lücke.","Avante muy poca, caña hacia el muelle: la popa entra en el hueco."],"168":["Avant lente, barre franche vers le large : l'arrière s'écarte.","Langzaam vooruit, helmstok van de wal af: het achterschip komt los.","Slow ahead, tiller away from the quay: the stern moves out.","Langsam voraus, Pinne vom Kai weg: Das Heck dreht ab.","Avante poca, caña hacia fuera: la popa se abre."],"186":["L'arrière, près du quai, se rapproche si l'on pousse fort la barre franche vers le quai.","Het achterschip, bij de kade, komt dichterbij als men de helmstok hard naar de wal duwt.","The stern, close to the quay, moves in if you push the tiller hard towards the quay.","Das kainahe Heck nähert sich, wenn man die Pinne stark zum Kai drückt.","La popa, junto al muelle, se acerca si se mete mucha caña hacia el muelle."],"187":["Pousser la barre franche vers le quai trop tôt","De helmstok te vroeg naar de wal duwen","Pushing the tiller towards the quay too early","Die Pinne zu früh zum Kai drücken","Meter caña hacia el muelle demasiado pronto"],"195":["Avant sur garde, barre franche vers le large ; augmenter les gaz progressivement.","Vooruit in de spring, helmstok van de wal af; geleidelijk meer gas.","Ahead on the spring, tiller away from the quay; increase throttle gradually.","Vorwärts in die Spring, Pinne vom Kai weg; Gas allmählich erhöhen.","Avante sobre el spring, caña hacia fuera; subir gas progresivamente."],"233":["Avant très lente contre cette amarre, barre franche vers le catway : le bateau s'aligne et s'arrête.","Zeer langzaam vooruit tegen die lijn, helmstok naar de vingersteiger: de boot komt recht en stil.","Dead slow ahead against that line, tiller towards the finger: the boat lines up and stops.","Ganz langsam in diese Leine eindampfen, Pinne zum Steg: Das Boot richtet sich aus und steht.","Avante muy poca contra esa amarra, caña hacia el finger: el barco se alinea y se detiene."],"523":["Barre franche à fond à l'opposé du côté de la rotation, coup franc en avant.","Helmstok hard weg van de draaikant, een stevige stoot vooruit.","Tiller hard over away from the side of the turn, a firm burst ahead.","Pinne hart von der Drehseite weg, kräftiger Schub voraus.","Caña a la banda contraria al giro, golpe franco avante."],"540":["Repasser en avant, barre franche à l'opposé du côté de la rotation.","Weer vooruit, helmstok weg van de draaikant.","Back to ahead, tiller away from the side of the turn.","Wieder voraus, Pinne von der Drehseite weg.","Volver a dar avante, caña a la banda contraria al giro."]}};
-  const S=i=>i==null||i<0?'':DATA.s[i][li()];
+  const S=i=>i==null||i<0?'':lx(DATA.s[i]);
   const M=DATA.m,BY=Object.fromEntries(M.map(m=>[m.id,m]));
   const ANIM=new Set(M.filter(m=>ANIM_FAM.includes(m.id[0])).map(m=>m.id));   // une manœuvre sans animation n'est pas proposée
 
@@ -36875,7 +37133,7 @@ const MNV=(()=>{
     nsp:["Je ne sais pas","Weet ik niet","I don’t know","Weiß ich nicht","No lo sé"],
     hommeMer:["Homme à la mer","Man overboord","Man overboard","Mann über Bord","Hombre al agua"]
   };
-  const L=(k,...a)=>{const t=TX[k];if(!t)return k;return a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),t[li()]??t[0])};
+  const L=(k,...a)=>{const t=TX[k];if(!t)return k;return a.reduce((s,v,i)=>s.replace('{'+(i+1)+'}',()=>String(v)),lx(t)??t[0])};
   const E=(k,...a)=>esc(L(k,...a));
 
   /* ---------- données enregistrées ---------- */
@@ -37404,7 +37662,7 @@ const MNV=(()=>{
   const FRANCHE={'vers le large':'k_quai','vers le quai':'k_large',"vers l'intérieur":'k_ext',"à l'opposé du catway":'k_catway','vers le vent':'k_vent','corriger vers le vent':'k_vent','vers le côté dégagé':'k_degage','à fond côté rotation':'k_rotf','vers la rotation':'k_rot'};
   const DOUTE={'A05:0':1};
   /* phrases d'une manœuvre qui nomment un côté de barre : réécrites pour la barre franche */
-  const G=i=>boat().helm==='franche'&&DATA.franche[i]?DATA.franche[i][li()]:S(i);
+  const G=i=>boat().helm==='franche'&&DATA.franche[i]?lx(DATA.franche[i]):S(i);
   function geste(m,i){
     const h=boat().helm,v=m.st[i][5],nom=h==='franche'?L('h_franche'):h==='roue'?L('g_roue'):L('barre');
     if(h&&DOUTE[m.id+':'+i])return L('barre')+' : '+S(v)+' '+L('confirmer');
