@@ -212,7 +212,26 @@
         for (var i = 0; i < SR; i++) for (var j = 0; j < SC; j++) {
           var a = s[0](i / SR, j / SC), b = s[0](i / SR, (j + 1) / SC), d = s[0]((i + 1) / SR, (j + 1) / SC), e = s[0]((i + 1) / SR, j / SC);
           var q = [P(a), P(b), P(d), P(e)], n = lit(a, b, e, [a[0], a[1], a[2] - tk * 3]);
-          (function (q, col, i) { add(q, function () { seal(q, col); if (lod > 1 && i && i % 3 === 0) line([q[0], q[1]], .8, 'rgba(60,80,112,.35)'); }); })(q, rgb(s[1], .5 + .5 * n), i);
+          (function (q, col) { add(q, function () { seal(q, col); }); })(q, rgb(s[1], .5 + .5 * n));
+        }
+        /* tri-radial cut, as on the home page: fans from tack and clew, cloths from the head, three draft stripes */
+        if (lod > 0) {
+          var seam = function (u0, w0, u1, w1, wd, col) {
+            for (var k = 0; k < 8; k++) {
+              var q = [P(s[0](u0 + (u1 - u0) * k / 8, w0 + (w1 - w0) * k / 8)), P(s[0](u0 + (u1 - u0) * (k + 1) / 8, w0 + (w1 - w0) * (k + 1) / 8))];
+              (function (q) { add(q, function () { line(q, wd, col); }, -.45); })(q);
+            }
+          }, thin = 'rgba(60,80,112,.36)';
+          [.05, .12, .2, .28, .37].forEach(function (e) { seam(0, 0, e, .5, .7, thin); seam(0, 1, e, .5, .7, thin); });
+          seam(0, .5, .37, .5, .8, thin);
+          var main = s[0] === mainPt;
+          (main ? [[0, .41, 10], [.41, .66, 7], [.66, .89, 5]] : [[0, .53, 9], [.53, .74, 7], [.74, .89, 4]]).forEach(function (tr) {
+            for (var c2 = 1; c2 < tr[2]; c2++) { var w = c2 / tr[2], j = .024 * sin(PI * w); seam(tr[0] ? tr[0] - j : .74 * Math.min(w, 1 - w), w, tr[1] - j, w, .7, thin); }
+            seam(tr[1], 0, tr[1] - .024, .5, .7, thin); seam(tr[1] - .024, .5, tr[1], 1, .7, thin);
+          });
+          if (!main) [.3, .53, .74].forEach(function (u) { seam(u, 0, u, 1, 1.3, 'rgba(14,24,42,.8)'); });
+          /* the mainsail is fully battened */
+          if (main) [.14, .32, .5, .68, .85].forEach(function (u) { seam(u, 0, u + .022, 1, 3.2, 'rgba(128,146,176,.8)'); seam(u, 0, u + .022, 1, 1.8, '#eef4fb'); });
         }
       });
     } else if (sails === 'down') {

@@ -453,14 +453,44 @@
         path(s.map(function (r) { return r[j]; }).concat(s.map(function (r) { return r[min(SC, j + 2)]; }).reverse()), true);
         g.fillStyle = grad(mids, colr, true); g.fill();
       }
-      /* radial panels: seams fanning out from the three corners */
-      var seam = 'rgba(60,80,112,.3)';
-      [[.2, 0], [.36, 0], [.52, 0], [.68, 0]].forEach(function (e) { line(curve(0, 1, e[0], e[1]), .8, seam); });
-      [.2, .5, .8].forEach(function (w) { line(curve(1, .5, .64, w), .8, seam); line(curve(0, .02, .2, w * .8), .8, seam); });
-      line(curve(.64, 0, .64, 1), .9, seam); line(curve(.21, .02, .22, 1), .9, seam);
+      /* tri-radial cut: two fans from the tack and the clew meet on a centre seam (chevrons), the upper cloths run down from the head
+         to the top of those fans, then three black draft stripes */
+      var seam = 'rgba(60,80,112,.34)';
+      [.04, .085, .135, .19, .25, .31].forEach(function (e) { line(curve(0, 0, e, .5), .8, seam); line(curve(0, 1, e, .5), .8, seam); });
+      line(curve(0, 0, .37, .5), .9, seam); line(curve(0, 1, .37, .5), .9, seam);
+      line(curve(0, .5, .37, .5), .9, seam);
+      /* upper two thirds: radial cloths running down from the head, in tiers joined by curved double seams; each tier down
+         has more, narrower cloths; every other cloth catches the light a little differently */
+      var tiers = main ? [[0, .41, 14], [.41, .6, 11], [.6, .76, 8], [.76, .89, 5]] : [[0, .53, 13], [.53, .74, 9], [.74, .89, 5]];
+      function joint(u, w) { return u - .024 * sin(PI * w); }
+      function cloth(w, ua, ub) {
+        var c = [], lo = ua ? joint(ua, w) : .74 * min(w, 1 - w), hi = joint(ub, w);
+        for (var k = 0; k <= 7; k++) { var f = k / 7; c.push(at(lerp(lo, hi, f), w + .045 * (w - .5) * sin(PI * f))); }
+        return c;
+      }
+      tiers.forEach(function (tr) {
+        for (var q = 0; q < tr[2]; q++) {
+          if (q % 2) fill(cloth(q / tr[2], tr[0], tr[1]).concat(cloth((q + 1) / tr[2], tr[0], tr[1]).reverse()), 'rgba(255,255,255,' + .11 * lit + ')');
+          if (q) line(cloth(q / tr[2], tr[0], tr[1]), .8, seam);
+        }
+      });
+      tiers.slice(1).concat([[.89]]).forEach(function (tr) {
+        [0, .009].forEach(function (d) { var c = []; for (var k = 0; k <= 10; k++) c.push(at(joint(tr[0] + d, k / 10), k / 10)); line(c, .8, seam); });
+      });
+      /* head patch: two nested curved layers */
+      [[.89, .025, .2], [.945, .02, .26]].forEach(function (h) {
+        var c = []; for (var k = 0; k <= 10; k++) c.push(at(h[0] - h[1] * sin(PI * k / 10), k / 10));
+        fill(c.concat([at(1, 1), at(1, 0)]), 'rgba(110,132,168,' + h[2] * lit + ')'); line(c, .8, seam);
+      });
+      /* black draft stripes on the genoa only */
+      if (!main) [.3, .53, .74].forEach(function (u) { line(curve(u, 0, u, 1), max(1, .045 * K), 'rgba(14,24,42,.82)'); });
       if (main) {
-        /* four battens with their pockets */
-        [.2, .42, .63, .83].forEach(function (u) { var b = curve(u, .05, u + .025, 1); line(b, max(1.6, .07 * K), 'rgba(72,90,120,.62)'); line(b.map(function (p) { return [p[0], p[1] - 1.4]; }), .8, 'rgba(255,255,255,.55)'); });
+        /* full-batten mainsail: five battens with their pockets, each from luff to leech */
+        [.14, .32, .5, .68, .85].forEach(function (u) {
+          var b = curve(u, 0, u + .022, 1), pw = max(3.2, .12 * K);
+          line(b, pw, 'rgba(128,146,176,' + .75 * lit + ')'); line(b, pw * .55, rgba([238 * lit, 244 * lit, 251 * lit]));
+          [b[0], b[b.length - 1]].forEach(function (p) { g.fillStyle = 'rgba(105,124,156,.9)'; g.beginPath(); g.arc(p[0], p[1], pw * .55, 0, TAU); g.fill(); });
+        });
       }
       line(outline.concat([outline[0]]), 1, 'rgba(255,255,255,' + .5 * lit + ')');
       var leech = s.map(function (r) { return r[SC]; }), foot = s[0];
