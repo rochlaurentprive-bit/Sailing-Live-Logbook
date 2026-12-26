@@ -9,16 +9,21 @@ jobs:
     steps:
       - run: |
           cat > s.py <<'P'
-          import requests
-          b='https://geo.rijkswaterstaat.nl/arcgis/rest/services/GDR/fis_vnds/FeatureServer'
-          s=requests.get(b,params={'f':'json'},timeout=120).json()
-          for l in s.get('layers',[]):
-              i=l['id']; n=l['name']
-              d=requests.get(f'{b}/{i}',params={'f':'json'},timeout=120).json()
-              champs=[f['name'] for f in d.get('fields') or []]
-              print('COUCHE',i,n,champs)
-              if any(k in n.lower() for k in ('depth','dimension','draught','navigab')):
-                  q=requests.get(f'{b}/{i}/query',params={'f':'json','where':'1=1','outFields':'*','geometry':'3.55,51.45,3.72,51.56','geometryType':'esriGeometryEnvelope','inSR':4326,'returnGeometry':'false','resultRecordCount':12},timeout=120).json()
-                  for x in q.get('features',[]): print('  ',x['attributes'])
+          import requests, json
+          def get(u,**p):
+              r=requests.get(u,params=p or None,timeout=120)
+              print('REP',r.status_code,r.url[:200],r.text[:300].replace(chr(10),' '))
+              return r
+          b='https://geo.rijkswaterstaat.nl/arcgis/rest/services/GDR/fis_vnds/MapServer'
+          r=get(b,f='json')
+          try: print('REP couches',[(l['id'],l['name']) for l in r.json()['layers']])
+          except Exception as e: print('REP err',e)
+          v='https://www.vaarweginformatie.nl/wfswms/dataservice/1.4'
+          g=get(v+'/geogeneration')
+          try:
+              n=g.json()['GeoGeneration']
+              for t in ('fairwaydepth','maximumdimensions','fairway'):
+                  get(f'{v}/{n}/{t}',offset=0,count=2)
+          except Exception as e: print('REP err',e)
           P
           pip -q install requests && python s.py
