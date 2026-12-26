@@ -343,6 +343,32 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .hres{display:block;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;font-size:14px;line-height:1.4;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .hres b{display:block;font-size:15px}.hres span{color:var(--mut)}
 .hfrow{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line)}.hfrow .hres{flex:1;min-width:0;border:0}
+/* Aide par thèmes */
+#helpBody .hthg{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:1000px){#helpBody .hthg{grid-template-columns:repeat(4,minmax(0,1fr))}#helpBody .htht.wide{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto auto 1fr;align-content:start;column-gap:6px;padding:0}#helpBody .htht.wide .hart{grid-row:1/4}#helpBody .htht.wide b{padding-top:14px}#helpBody .htht.wide em{margin:0 12px;align-self:center}}
+.htht{display:flex;flex-direction:column;gap:6px;text-align:left;padding:0 0 12px;border-radius:18px;border:1px solid var(--line,rgba(125,145,165,.35));background:var(--card,transparent);color:var(--tx);font:inherit;overflow:hidden;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.htht.wide{grid-column:1/-1}
+.htht .hart{display:block;width:100%;height:96px;overflow:hidden}
+.htht.wide .hart{height:110px}
+.hart svg{display:block;width:100%;height:100%}
+.htht b{padding:2px 12px 0;font-size:1.02rem;line-height:1.2}
+.htht small{padding:0 12px;color:var(--mut);line-height:1.35;font-size:.82rem}
+.htht em{margin:auto 12px 0;font-style:normal;font-weight:700;font-size:.78rem;color:var(--acc)}
+.hthback{justify-self:start;min-height:44px}
+.hhero{grid-column:1/-1;background:#0f2c47;position:relative;border-radius:20px;overflow:hidden;min-height:128px;color:#EAF0EE}
+.hhero .hart{position:absolute;inset:0;opacity:.95}
+.hhero div{position:relative;padding:16px 18px;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(10,29,46,.92),rgba(10,29,46,.55) 55%,transparent)}
+.hhero h3{margin:0;font-size:1.35rem;color:#fff}
+.hhero p{margin:4px 0 0;color:#cfe0ea;max-width:30em;line-height:1.35}
+.hsep{grid-column:1/-1;font-weight:700;margin:6px 4px 0;color:var(--mut)}
+.hfe>summary{flex-wrap:wrap}
+.hfe>summary>b{flex:1;min-width:0}
+.hfe>summary>.hlead{order:4;flex-basis:100%;color:var(--mut);font-size:.86rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hfe[open]>summary>.hlead{display:none}
+.hfe p strong{color:var(--tx)}
+.hfe p.hli{position:relative;padding-left:18px}
+.hfe p.hli::before{content:'';position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.hvis>svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
 #helpBody mark{background:color-mix(in srgb,var(--warn) 40%,transparent);color:inherit;border-radius:3px}
 .hhit{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px;scroll-margin-top:8px}
 @media(max-width:999px){.hhit{scroll-margin-top:150px}#v-help.hsq #helpTabs{display:none}}
@@ -3455,7 +3481,7 @@ h2,h3,h4{font-weight:800!important}
 <button id="navShow" class="navfab" aria-label="Déployer le menu" hidden>☰ ›</button>
 
 <!-- @@I18N-BLOCS-DEBUT : langues ajoutées, blocs inertes générés par tools/i18n/i18n.js (ne pas modifier à la main) -->
-<script type="text/plain" id="i18n-it" data-n="48">
+<script type="text/plain" id="i18n-it" data-n="47">
 pp5e2XPlancia
 K41dlXAltro
 aSgV11Lingua e aspetto
@@ -3479,7 +3505,6 @@ ed5iGDDEMO · dati fittizi
 wuzfU7lungo
 PZIkPdQuadranti
 PULGwvQuadranti: scorri a sinistra o a destra per cambiare
-knTZVPEnergia
 Y2WnLFnodi
 N9ak4QMeteo
 uwpNIvAvvia un viaggio
@@ -14346,6 +14371,8 @@ document.addEventListener('visibilitychange',()=>{const f=$('#enFl');if(f)f.clas
    - rendement supposé 80 % (température, sel, câbles, régulateur), remplacé par le rendement mesuré quand l'historique le permet ;
    - ombre : une part f du panneau à l'ombre coûte min(1, 2f) du rayonnement direct (cellules en série) ; bornes basse f et haute « tout le direct » ;
    - un seul régulateur ne mesure que le total : la part de chaque panneau est une estimation. */
+/* « Bâbord » des dessins : en anglais « Port side », pour ne pas être lu comme le mot « Port » (le port). */
+const PNX_BAB=['Bâbord','Bakboord','Port side','Backbord','Babor'];
 const PNX=(()=>{
   const RAD=Math.PI/180,PR=0.8,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const demo=()=>cfg.src==='demo',KEY=()=>demo()?'pnxDemo':'pnx';
@@ -15096,7 +15123,7 @@ const PNX=(()=>{
       else if(sel&&UI.install){const hx=cx+Math.sin(a)*46,hy=cy-Math.cos(a)*46;poignees=`<g data-rot="${p.id}" class="pnx-g"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${K('#FFB35C')}" stroke-width="2" pointer-events="none"/><circle cx="${hx}" cy="${hy}" r="26" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="10" fill="${K('#FFB35C')}"/><path d="M${hx-5} ${hy}a5 5 0 1 1 5 5" fill="none" stroke="#1A0B00" stroke-width="2"/></g>`}}
     h+=pan+pastilles(badges)+poignees;
     if(sp&&sp.el>0){const r=(sp.az-hd)*RAD,sx=180+Math.sin(r)*152,sy=170-Math.cos(r)*148;h+=`<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${180+Math.sin(r)*112}" y2="${170-Math.cos(r)*108}" stroke="${K('#FFB35C')}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${sx}" cy="${sy}" r="17" fill="${K('#FFB35C')}" opacity=".25"/><circle cx="${sx}" cy="${sy}" r="11" fill="${K('#FFC978')}"/></g>`}
-    return h+texte(10,18,'Étrave en haut')+texte(10,330,'Bâbord')+texte(350,330,'Tribord','end');
+    return h+texte(10,18,'Étrave en haut')+texte(10,330,X(PNX_BAB))+texte(350,330,'Tribord','end');
   }
   function dessusSide(c){
     const{B}=S2(),M=mapSide(B),d=M.d,list=data().panels,P=v=>[M.Z(v[2]),M.Y(v[1])];
@@ -15218,7 +15245,7 @@ const PNX=(()=>{
     }
     const soleilTxt=sp?sp.el>0?TF('soleil à {1}° de haut',Math.round(sp.el)):tr('soleil couché'):'';
     const derriere=dessinVoisins(B,p=>[M.X(p[0]),M.Y(p[1])],[0,0,-1],[-0.35,0.7,-0.62],N=>N.cote==='ar',0.16,[box[0],box[1],box[0]+box[2],box[1]+box[3]]);
-    return fondA.h+derriere+astre+rayons+pan+pastilles(badges)+poignees+notes+texte(352,14,soleilTxt,'end',10)+(UI.hour!=null||UI.hdg!=null?texte(8,14,ligneHeure(),null,10):'')+texte(8,214,'Bâbord',null,10)+texte(352,214,'Tribord','end',10);
+    return fondA.h+derriere+astre+rayons+pan+pastilles(badges)+poignees+notes+texte(352,14,soleilTxt,'end',10)+(UI.hour!=null||UI.hdg!=null?texte(8,14,ligneHeure(),null,10):'')+texte(8,214,X(PNX_BAB),null,10)+texte(352,214,'Tribord','end',10);
   }
   /* le dessin peut être réduit (téléphone, commandes dessous) : les cibles gardent 44 px à l'écran */
   const echelle=()=>{const s=$('#pnxSvg'),m=s&&s.getScreenCTM();return m&&m.a>0?m.a:1};
@@ -21775,21 +21802,81 @@ const OTAN='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo 
 const OTAN_N=['Zero','Un (Wun)','Deux (Too)','Trois (Tree)','Quatre (Fower)','Cinq (Fife)','Six','Sept (Seven)','Huit (Ait)','Neuf (Niner)'];
 
 /* ====== Rendu de l'aide / pense-bête ====== */
-let HTAB='help',RTAB='vhf',MHOME=true;
+let HTAB='help',RTAB='vhf',MHOME=true,HGRP='';
 /* @@MEMENTO-ACCUEIL : une grille de grandes rubriques, puis les fiches. */
 const MEMI={vhf:'📻',dis:'🆘',mob:'🛟',flag:'🏁',snd:'📣',rule:'⚓',wind:'🌬️',meteo:'⛅',maree:'🌊',rep:'📌'};
 const MEMB=['Rubriques','Onderwerpen','Topics','Themen','Temas'];
 function memoIcon(k){const f=typeof PB!=='undefined'&&PB[k]&&PB[k][0];try{if(f&&f.svg)return f.svg()}catch(e){}return`<i>${MEMI[k]||'📖'}</i>`}
+/* @@AIDE-THEMES : « Fonctionnalités » rangées par thème. Accueil en grandes vignettes illustrées, puis les fiches du thème (schémas d'abord).
+   Le rangement se fait par le titre français (stable) ; un titre inconnu va dans « Prise en main ». Textes : [fr,nl,en,de,es]. */
+const HTH=(()=>{
+const bg=(c,in_)=>`<svg viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hg-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143a5c"/><stop offset="1" stop-color="#0a1d2e"/></linearGradient></defs><rect width="240" height="100" fill="url(#hg-${c})"/><g fill="none" stroke="#4FB3E8" stroke-opacity=".16"><path d="M-10 72q40-16 82-4t90-10 90 6"/><path d="M-10 86q50-14 100-2t86-8 74 4"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${in_}</g></svg>`;
+const O='#E8742A',A='#F2B134',B='#4FB3E8',W='#EAF0EE';
+const art={
+ new:`<path d="M120 18l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="${A}"/><path d="M168 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM74 56l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="${O}"/>`,
+ start:`<rect x="72" y="18" width="96" height="66" rx="9" stroke="${W}" stroke-width="3"/><path d="M86 36h68M86 52h68M86 68h68" stroke="${B}" stroke-width="3"/><g fill="${O}"><circle cx="134" cy="36" r="6"/><circle cx="102" cy="52" r="6"/><circle cx="120" cy="68" r="6"/></g>`,
+ instr:`<g stroke="${W}" stroke-width="3"><circle cx="120" cy="54" r="34"/><circle cx="52" cy="58" r="22" opacity=".6"/><circle cx="188" cy="58" r="22" opacity=".6"/></g><path d="M96 36a30 30 0 0 1 14-9" stroke="#39c07f" stroke-width="7"/><path d="M130 27a30 30 0 0 1 14 9" stroke="#e5484d" stroke-width="7"/><path d="M120 54l14-22" stroke="${O}" stroke-width="5"/><path d="M52 58l-10-12M188 58l13-9" stroke="${A}" stroke-width="3"/><circle cx="120" cy="54" r="5" fill="${O}"/>`,
+ carte:`<path d="M0 0h70q-6 22-30 30T0 58z" fill="#d9c58f" opacity=".85"/><path d="M240 100h-64q4-24 30-32t34-26z" fill="#d9c58f" opacity=".85"/><path d="M50 76C90 70 92 40 128 42s42-14 56-24" stroke="${O}" stroke-width="3.5" stroke-dasharray="7 7"/><path d="M128 30l9 22-9-5-9 5z" fill="${W}"/><circle cx="184" cy="18" r="6" fill="${A}"/><circle cx="50" cy="76" r="5" fill="${B}"/>`,
+ secu:`<g stroke="#39c07f" stroke-width="1.6" opacity=".7"><circle cx="120" cy="52" r="14"/><circle cx="120" cy="52" r="28"/><circle cx="120" cy="52" r="42"/></g><path d="M120 52L150 22A42 42 0 0 1 162 52z" fill="#39c07f" opacity=".3"/><circle cx="145" cy="36" r="4" fill="${A}"/><circle cx="96" cy="66" r="4" fill="${O}"/><g stroke="${O}" stroke-width="8"><circle cx="50" cy="52" r="17"/></g><path d="M38 40l8 8M62 40l-8 8M38 64l8-8M62 64l-8-8" stroke="${W}" stroke-width="5"/>`,
+ meteo:`<circle cx="178" cy="32" r="15" fill="${A}"/><path d="M154 66h-46a16 16 0 1 1 4-31 22 22 0 0 1 42 6 13 13 0 0 1 0 25z" fill="${W}" opacity=".92"/><path d="M40 40h34c10 0 10-14 0-13M30 56h52M44 72h40c11 0 11 16 0 14" stroke="${B}" stroke-width="4"/>`,
+ journal:`<path d="M120 24c-16-9-34-9-50-3v60c16-6 34-6 50 3 16-9 34-9 50-3V21c-16-6-34-6-50 3zM120 24v60" stroke="${W}" stroke-width="3"/><path d="M82 62q10-22 20-10t10-18" stroke="${O}" stroke-width="3" stroke-dasharray="5 5"/><path d="M134 38h24M134 50h24M134 62h14" stroke="${B}" stroke-width="3"/>`,
+ energie:`<circle cx="52" cy="30" r="13" fill="${A}"/><path d="M52 8v6M30 30h6M36 14l4 4M68 14l-4 4" stroke="${A}" stroke-width="3"/><path d="M84 42h58l-10 36H74z" fill="#1d5e96" stroke="${W}" stroke-width="2"/><path d="M80 60h58M103 42l-10 36M123 42l-10 36" stroke="${W}" stroke-width="1.4" opacity=".7"/><rect x="170" y="36" width="34" height="46" rx="5" stroke="${W}" stroke-width="3"/><path d="M180 30h14" stroke="${W}" stroke-width="4"/><path d="M190 46l-9 15h9l-5 13" stroke="#39c07f" stroke-width="3.5"/><path d="M142 60h26" stroke="${O}" stroke-width="3" stroke-dasharray="4 6"/>`,
+ pilote:`<g stroke="${W}" stroke-width="3.5"><circle cx="120" cy="52" r="30"/><circle cx="120" cy="52" r="8"/><path d="M120 10v34M120 60v34M78 52h34M128 52h34M90 22l24 24M126 58l24 24M150 22l-24 24M114 58L90 82"/></g><path d="M178 30a62 62 0 0 1 0 44M62 30a62 62 0 0 0 0 44" stroke="${O}" stroke-width="3" stroke-dasharray="6 7"/>`};
+const G=[
+ ['new',['Nouveautés','Nieuw','What’s new','Neuigkeiten','Novedades'],['Ce que les dernières versions ont apporté.','Wat de laatste versies brachten.','What the latest versions brought.','Was die letzten Versionen gebracht haben.','Lo que trajeron las últimas versiones.']],
+ ['start',['Prise en main','Aan de slag','Getting started','Erste Schritte','Primeros pasos'],['Interface, réglages, connexion au bateau, limites.','Scherm, instellingen, verbinding, grenzen.','Interface, settings, boat connection, limits.','Oberfläche, Einstellungen, Verbindung, Grenzen.','Interfaz, ajustes, conexión, límites.']],
+ ['instr',['Instruments et écrans','Instrumenten en schermen','Instruments and screens','Instrumente und Bildschirme','Instrumentos y pantallas'],['Cadrans, tableaux de bord, graphiques, polaires.','Meters, dashboards, grafieken, polairen.','Dials, dashboards, charts, polars.','Anzeigen, Dashboards, Diagramme, Polaren.','Diales, cuadros, gráficos, polares.']],
+ ['carte',['Carte et navigation','Kaart en navigatie','Chart and navigation','Karte und Navigation','Carta y navegación'],['Carte, cap, arrivée, sans GPS, manœuvres.','Kaart, koers, aankomst, zonder GPS, manoeuvres.','Chart, heading, arrival, no GPS, manoeuvres.','Karte, Kurs, Ankunft, ohne GPS, Manöver.','Carta, rumbo, llegada, sin GPS, maniobras.']],
+ ['secu',['Sécurité et veille','Veiligheid en wacht','Safety and watch','Sicherheit und Wache','Seguridad y guardia'],['AIS, mouillage, quart, balises, VHF, radar.','AIS, ankeren, wacht, bakens, marifoon, radar.','AIS, anchoring, watch, beacons, VHF, radar.','AIS, Ankern, Wache, Baken, UKW, Radar.','AIS, fondeo, guardia, balizas, VHF, radar.']],
+ ['meteo',['Météo et routage','Weer en routering','Weather and routing','Wetter und Routing','Meteorología y derrota'],['Vent, marées, courants, route conseillée.','Wind, getij, stroom, voorgestelde route.','Wind, tides, currents, suggested route.','Wind, Gezeiten, Strom, Routenvorschlag.','Viento, mareas, corrientes, ruta sugerida.']],
+ ['journal',['Journal et papiers','Logboek en papieren','Logbook and papers','Logbuch und Papiere','Diario y documentos'],['Trajets, escales, équipage, documents, entretien.','Tochten, havens, bemanning, documenten, onderhoud.','Trips, stopovers, crew, documents, maintenance.','Törns, Häfen, Crew, Dokumente, Wartung.','Trayectos, escalas, tripulación, documentos, mantenimiento.']],
+ ['energie',['Énergie et bord','Energie en boord','Energy and on board','Energie und Bord','Energía y a bordo'],['Batteries, moteur, climat, Victron Energy.','Accu’s, motor, klimaat, Victron Energy.','Batteries, engine, climate, Victron Energy.','Batterien, Motor, Klima, Victron Energy.','Baterías, motor, clima, Victron Energy.']],
+ ['pilote',['Pilote et barre','Stuurautomaat en roer','Autopilot and helm','Autopilot und Ruder','Piloto y timón'],['Pilote Raymarine, conseils de barre, automatismes.','Raymarine-stuurautomaat, stuuradvies, automatisering.','Raymarine autopilot, helm advice, automation.','Raymarine-Autopilot, Ruderhinweise, Automatik.','Piloto Raymarine, consejos, automatismos.']]];
+const HE={
+ new:['Nouveautés de la version 4.0 : NOROHE','Nouveautés de la version 3.0'],
+ start:['Interface : thème, onglets, grand écran','Réglages et connexion au bateau','Version macOS','Diagnostic','Ce qui n\'est pas vérifié en conditions réelles','Aide à la décision, pas une garantie'],
+ instr:['Direct : cadrans et vues 3D','Tableaux de bord et profils','Cap stabilisé à l\'arrêt','Écrans personnalisés et graphiques','VMG au vent : vitesse surface ou vitesse fond ?','Polaires apprises'],
+ carte:['Carte','Vérification de route et masque terre / mer','Cap vrai, cap magnétique et déclinaison','Heure d’arrivée et temps restant','Distance du trajet et bruit du GPS à l’arrêt','Naviguer sans GPS','Aide aux manœuvres de port'],
+ secu:['AIS et alarmes AIS','Veille au mouillage','Assistant de mouillage','Assistant de quart','Tableau de quarts','Balises de sécurité : plusieurs PLB, AIS-MOB et EPIRB','Messages VHF personnalisés (Mayday, Pan Pan, Sécurité…)','Radar Raymarine Quantum (Doppler)','Micro et confidentialité'],
+ meteo:['Routage','Météo, marées et courants'],
+ journal:['Logbook et journal de bord automatique','Relecture de trajet','Notes, Stats, check-lists et entretien','Carnet d’escales','Identité du bateau et carnet d’équipage','Pièces d’identité numérisées : toujours chiffrées','Chiffrement des documents et de l’équipage','Documents de bord (scans, photos, échéances)','Formalités d’arrivée dans un nouveau pays'],
+ energie:['Énergie','Batteries et réservoirs, élément par élément','Consommation moteur et pleins','Climat à bord (capteurs Ruuvi)','Victron Energy en Bluetooth (énergie sans Cerbo)'],
+ pilote:['Pilote automatique (Raymarine)','Assistants de barre (conseil)','Automatisme (optionnel, avancé)']};
+const VE={start:['Menu du bas et Réglages'],instr:['Cadran de vent'],carte:['La carte : les boutons','Infos sur les bouées, balises, épaves','Cartes hors ligne','Isobathes : courbes de profondeur'],secu:['AIS : lire les cibles','Homme à la mer (MOB)'],meteo:['Routage : Simple ou Avancé','Météo GRIB hors ligne'],journal:['Exporter le journal','Check-lists et entretien']};
+const find=(m,t)=>Object.keys(m).find(k=>m[k].includes(t));
+return{G,HE,art:k=>bg(k,art[k]),of:t=>find(HE,t)||'start',vof:t=>find(VE,t)||'start'}})();
+/* « • texte » devient une puce ; « Libellé : texte » met le libellé en avant */
+function helpPara(s){
+  const li=/^•\s*/.test(s);let t=s.replace(/^•\s*/,''),m=t.match(/^([^.:«“"(]{3,44}?)(\s?:)\s+(.+)$/s);
+  t=m?`<strong>${esc2(m[1])}${m[2]}</strong> ${esc2(m[3])}`:esc2(t);
+  return li?`<p class="hli">${t}</p>`:`<p>${t}</p>`}
+const HTHX={back:['Rubriques','Onderwerpen','Topics','Themen','Temas'],n:['fiches','fiches','cards','Karten','fichas'],one:['fiche','fiche','card','Karte','ficha'],
+  sch:['En images','In beeld','In pictures','In Bildern','En imágenes'],det:['En détail','In detail','In detail','Im Detail','En detalle']};
+/* g : undefined = tout à plat (recherche, favoris) ; '' = accueil des thèmes ; clé = un thème */
+function helpFeatures(g){
+  const open=WIDE_HELP();
+  const list=k=>HELP.filter(h=>HTH.of(h[0][0])===k),vis=k=>VIS.filter(v=>HTH.vof(v[0][0])===k);
+  const card=([t,ps],k)=>{const lead=X(ps[0]).replace(/^•\s*/,'');
+    return`<details class="card hcard hacc hfe" data-fk="${esc(('h:'+t[0]))}"${open?' open':''}><summary><b>${esc2(X(t))}</b><span class="hlead" data-nox>${esc2(lead)}</span></summary>${ps.map(p=>helpPara(X(p))).join('')}</details>`};
+  const pic=([t,svg,ls])=>`<details class="card hcard hacc hvis" data-fk="${esc('v:'+t[0])}" open><summary><b>${esc2(X(t))}</b></summary>${svg()}<ol class="hl">${ls.map((l,i)=>`<li><span class="nb">${i+1}</span>${esc2(X(l))}</li>`).join('')}</ol></details>`;
+  if(g===undefined)return HELP.map(card).join('')+VIS.map(pic).join('');
+  const G=HTH.G.filter(x=>list(x[0]).length+vis(x[0]).length);
+  if(!g)return`<div class="hthg">${G.map(([k,t,d])=>{const n=list(k).length+vis(k).length;return`<button type="button" class="htht${k==='new'?' wide':''}" data-hg="${k}"><span class="hart">${HTH.art(k)}</span><b>${esc2(X(t))}</b><small>${esc2(X(d))}</small><em>${n} ${X(n>1?HTHX.n:HTHX.one)}</em></button>`}).join('')}</div>`;
+  const [k,t,d]=G.find(x=>x[0]===g)||G[0];
+  const sep=l=>`<div class="hsep">${X(l)}</div>`;
+  const V=vis(k),L=list(k);
+  if(k==='new')L.reverse(),L.sort((a,b)=>/4\.0/.test(b[0][0])-/4\.0/.test(a[0][0]));
+  return`<button type="button" class="hc hthback" data-hg="">← ${X(HTHX.back)}</button><div class="hhero"><span class="hart">${HTH.art(k).replace('xMidYMid slice','xMaxYMid meet')}</span><div><h3>${esc2(X(t))}</h3><p>${esc2(X(d))}</p></div></div>`
+    +(V.length?sep(HTHX.sch)+V.map(pic).join(''):'')+(V.length&&L.length?sep(HTHX.det):'')+L.map(h=>card(h)).join('')}
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
 const HELP_TABS=[['help','Fonctionnalités'],['resp','Navigation responsable'],['ref','Mémento marin']];
 const HELP_SUBS=[['vhf','VHF'],['dis','Détresse'],['mob',['Homme à la mer','Man overboord','Man overboard','Mann über Bord','Hombre al agua']],['buoy','Bouées'],['light','Feux et marques'],['snd','Sons'],['flag','Pavillons'],['rule','Règles de route'],['wind','Vent'],['meteo','Météo'],['maree',['Marée et courant','Getij en stroom','Tide and stream','Gezeiten und Strom','Marea y corriente']],['rep',['Repères','Handige weetjes','Handy references','Merkhilfen','Referencias']]];
 const hsL=l=>Array.isArray(l)?X(l):tr(l);
-function helpHtml(HT,RT){
+function helpHtml(HT,RT,g){
   let h='';
   if(HT==='help'){
-    const hd=(HELP_ACC=>HELP_ACC.map(([t,ps],i)=>`<details class="card hcard hacc"${i===0?' style="grid-column:1/-1"':''}${i===0||WIDE_HELP()?' open':''}><summary><b>${esc2(X(t))}</b></summary>${ps.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</details>`))(HELP);
-    h=hd[0]+'<div class="mut" style="margin:10px 4px 4px">'+tr('En détail')+'</div>'+hd.slice(1).join('')+'<div class="mut" style="margin:10px 4px 4px">'+X(['Schémas annotés','Geannoteerde schema\'s','Annotated diagrams','Kommentierte Schemata','Esquemas anotados'])+'</div>'+visHelp();
+    h=helpFeatures(g);
   }else if(HT==='resp'){
     h=`<div class="card hcard warn"><b>${tr('Navigation responsable')}</b>${RESP.map(p=>`<p>${esc2(X(p))}</p>`).join('')}</div>`;
   }else if(RT==='vhf'){
@@ -21818,7 +21905,7 @@ function renderHelp(){
   if(q)$('#helpBody').innerHTML=hsResults();
   else if(HTAB==='fav')$('#helpBody').innerHTML=hsFavView();
   else if(home)$('#helpBody').innerHTML=`<p class="mut memo-note">${X(PBT.note)}</p>`;
-  else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB);hsDecorate($('#helpBody'),HTAB,RTAB)}
+  else{$('#helpBody').innerHTML=helpHtml(HTAB,RTAB,HGRP);hsDecorate($('#helpBody'),HTAB,RTAB)}
 }
 /* @@AIDE-RECHERCHE : recherche et favoris. L'index est tiré du rendu lui-même (langue courante) : aucun contenu recopié, aucun réseau. */
 const HSTX={ /* [fr,nl,en,de,es] */
@@ -21836,7 +21923,7 @@ const hsFavs=()=>Array.isArray(cfg.helpFav)?cfg.helpFav:[];
 function hsDecorate(root,HT,RT,noStar){
   const all=s=>[...root.querySelectorAll(s)];
   const set=(els,f)=>els.forEach((e,i)=>e.dataset.fk=f(i));
-  if(HT==='help')set(all('details.hacc'),i=>i<HELP.length?'h:'+HELP[i][0][0]:'v:'+VIS[i-HELP.length][0][0]);
+  if(HT==='help'){}
   else if(HT==='resp')set(all('.card'),()=>'resp');
   else if(RT==='vhf'){const k=['steps',...VHF_OTHER.map(o=>o[0][0]),'ch','num','alpha'];set(all('.card'),i=>'vhf:'+k[i])}
   else if(PB[RT]){const l=all('.pbf[data-id]');set(l,i=>l[i].dataset.id)}
@@ -21881,7 +21968,7 @@ function hsIndex(){
     root.querySelectorAll('[data-fk]').forEach(e=>{
       const c=e.cloneNode(true);
       /* les schémas des règles (.rdw) ne sont écrits qu'en français : indexés en français seulement */
-      c.querySelectorAll('[data-fk],svg'+(HSIL==='fr'?'':',.rdw')).forEach(x=>x.remove());
+      c.querySelectorAll('[data-nox],[data-fk],svg'+(HSIL==='fr'?'':',.rdw')).forEach(x=>x.remove());
       let h=c.querySelector('b'),title=h?h.textContent:label;
       if(e.matches('.fg')){const d=h.parentNode.cloneNode(true);d.querySelectorAll('span').forEach(x=>x.remove());title=d.textContent;h=h.parentNode;[...h.childNodes].forEach(x=>{if(x.nodeName!=='SPAN')x.remove()})}
       else if(h)h.remove();
@@ -21906,7 +21993,7 @@ function hsFavView(){
 function hsOpen(k){
   const u=hsIndex().find(x=>x.k===k);if(!u)return;
   const words=hsActive()?hsWords():[];
-  HTAB=u.tab;if(u.sub){RTAB=u.sub;MHOME=false}HSOPEN=!!HQ;renderHelp();
+  HTAB=u.tab;if(u.sub){RTAB=u.sub;MHOME=false}if(u.tab==='help'){const t=u.k.slice(2);HGRP=u.k[0]==='v'?HTH.vof(t):HTH.of(t)}HSOPEN=!!HQ;renderHelp();
   const el=[...$$('#helpBody [data-fk]')].find(e=>e.dataset.fk===k);if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;
   if(el.classList.contains('pbf'))pbShow(el,true);
@@ -21923,6 +22010,7 @@ $('#v-help').addEventListener('click',e=>{
   if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fav,F=hsFavs();
     cfg.helpFav=F.includes(k)?F.filter(x=>x!==k):[...F,k];saveCfg();
     if(HTAB==='fav'&&!hsActive())renderHelp();else f.replaceWith(hsStar(k));return}
+  const g=e.target.closest('[data-hg]');if(g){HGRP=g.dataset.hg;renderHelp();window.scrollTo(0,0);$('#helpBody').scrollTop=0;return}
   const r=e.target.closest('[data-hk]');if(r){hsOpen(r.dataset.hk);return}
   if(e.target.closest('[data-hsback]')){HSOPEN=false;renderHelp();window.scrollTo(0,0)}
 });
@@ -25087,10 +25175,10 @@ document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-ht],[data-rt],[data-memo]');if(!t)return;
   if(t.hasAttribute('data-memo')){MHOME=true;renderHelp();window.scrollTo(0,0);return}
   MHOME=t.dataset.ht==='ref';
-  if(t.dataset.ht){HTAB=t.dataset.ht}else{HTAB='ref';RTAB=t.dataset.rt}
+  if(t.dataset.ht){HTAB=t.dataset.ht;HGRP=''}else{HTAB='ref';RTAB=t.dataset.rt}
   hsReset();renderHelp();window.scrollTo(0,0);
 });
-function openHelp(tab,sub){hsReset();if(tab)HTAB=tab;if(sub){RTAB=sub;MHOME=false}else if(tab==='ref')MHOME=true;go('help')}
+function openHelp(tab,sub){hsReset();HGRP='';if(tab)HTAB=tab;if(sub){RTAB=sub;MHOME=false}else if(tab==='ref')MHOME=true;go('help')}
 window.addEventListener('langchange',()=>{if($('#v-help').classList.contains('on'))renderHelp()});
 $('#helpBtn').onclick=()=>openHelp();
 $('#helpBack').onclick=()=>go('live');

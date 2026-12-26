@@ -26,6 +26,7 @@ const { start, ok, count } = require('./_dh');
   const st = await P.evaluate(() => { const u = [...document.querySelectorAll('#helpBody [data-fk]')]; return { n: u.length, s: u.filter(e => e.querySelector('.hfav')).length, small: [...document.querySelectorAll('.hfav')].filter(b => b.getBoundingClientRect().width < 44 || b.getBoundingClientRect().height < 44).length }; });
   ok(st.n === st.s && st.small === 0, 'une étoile ≥ 44 px sur chaque fiche');
   await P.click('[data-fav="flag:O"]'); await P.evaluate(() => openHelp('help')); await T.pause(300);
+  await P.click('[data-hg="secu"]'); await T.pause(200);
   const key = await P.evaluate(() => document.querySelectorAll('#helpBody details.hacc')[1].dataset.fk);
   const was = await P.evaluate(() => document.querySelectorAll('#helpBody details.hacc')[1].open);
   await P.evaluate(() => document.querySelectorAll('#helpBody details.hacc')[1].querySelector('.hfav').click());

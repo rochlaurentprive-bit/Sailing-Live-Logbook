@@ -13,10 +13,23 @@ const OUT = process.env.SHOTS || '/tmp/h/shots'; fs.mkdirSync(OUT, { recursive: 
     await c.addInitScript(l => { localStorage.setItem('cfg', JSON.stringify({ src: 'demo', demoSpeed: 20, lang: l })); localStorage.setItem('ackResp', '1'); }, lang);
     const P = await c.newPage(); P.on('pageerror', e => errs.push(lang + w + ' ' + e.message)); await P.goto(U); await pause(1500);
     await P.evaluate(() => openHelp('help')); await pause(600);
-    const r = await P.evaluate(() => [...document.querySelectorAll('#helpBody details.hacc')].map(d => ({ t: d.querySelector('summary').textContent.trim(), p: [...d.querySelectorAll('p,li')].map(p => p.textContent.trim()), open: d.open })));
+    /* accueil par thèmes : chaque vignette ouvre ses fiches (schémas d'abord) */
+    const themes = await P.evaluate(() => [...document.querySelectorAll('#helpBody .htht')].map(b => b.dataset.hg));
+    assert.strictEqual(themes.length, 9, lang + ' thèmes ' + themes.length);
+    assert(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), lang + w + ' débordement à l\'accueil');
+    await P.screenshot({ path: `${OUT}/${lang}-${w}-accueil.png` });
+    const r = [];
+    for (const g of themes) {
+      await P.click(`[data-hg="${g}"]`); await pause(150);
+      const part = await P.evaluate(() => [...document.querySelectorAll('#helpBody details.hacc')].map(d => ({ t: d.querySelector('summary b').textContent.trim(), p: [...d.querySelectorAll('p,li')].map(p => p.textContent.trim()), open: d.open, vis: d.classList.contains('hvis') })));
+      assert(part.length >= 2, lang + ' thème vide ' + g); r.push(...part);
+      assert(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), lang + w + g + ' débordement');
+      await P.click('.hthback'); await pause(100);
+    }
+    await P.click('[data-hg="secu"]'); await pause(200);
     assert(r.length >= 20, lang + ' rubriques ' + r.length);
     for (const s of r) { assert(s.t && s.p.length && s.p.every(x => x.length > 20), lang + ' vide ' + s.t); assert(!/undefined|\[object|\{\{|NaN/.test(s.t + s.p.join(' ')), lang + ' undefined ' + s.t); }
-    const nOpen = r.filter(s => s.open).length; assert(w < 1000 ? nOpen === 1 : nOpen === r.length, lang + w + ' ouverts ' + nOpen);
+    assert(r.every(s => s.open === (s.vis || w >= 1000)), lang + w + ' ouverture : schémas toujours, fiches sur grand écran seulement');
     if (lang === 'fr' && w === 390) fr = r;
     if (lang !== 'fr' && w === 390) { let same = 0; r.forEach((s, i) => s.p.forEach((p, j) => { if (p === fr[i].p[j]) same++; })); assert(same === 0, lang + ' paragraphes restés en français : ' + same); assert(r[0].t !== fr[0].t); }
     // l'onglet Aide ne doit pas déborder en largeur
