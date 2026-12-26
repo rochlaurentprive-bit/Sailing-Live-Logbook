@@ -1,14 +1,19 @@
 """python habille.py <profondeurs.mbtiles> <osm.geojsonseq> <o> <s> <e> <n>
 Ajoute à une carte de profondeurs NOROHE le fond terrestre OpenStreetMap, et retire de la terre
 les eaux intérieures (lacs, fleuves, canaux) que le trait de côte marin laisse en terre.
-Table ajoutée : fond(col, lig, data), dalles web au niveau 11, JSON compressé, coordonnées en 1e-5 degré."""
+Table ajoutée : fond2(niv, col, lig, data), dalles web aux niveaux 11 et 13, JSON compressé, coordonnées en 1e-5 degré."""
 import json, math, sqlite3, sys, zlib
 import numpy as np
 import shapely
 from shapely.geometry import Polygon, box, shape
 from shapely.strtree import STRtree
 
-Z, VIDE = 11, -2147483648
+VIDE = -2147483648
+# deux niveaux de dalles : vue d'ensemble (zooms 11-12) et détail (13 et plus).
+# Par niveau : simplification (degrés), plus petite surface gardée (degrés²), classes gardées.
+NIV = {11: (3e-4, 2e-5, {"v", "u", "l", "d", "f", "r1", "r2", "r3", "n"}),
+       13: (5e-5, 5e-7, {"v", "u", "l", "d", "f", "r1", "r2", "r3", "r4", "n"})}
+MARE = 3e-7   # en dessous (~2000 m²), une eau intérieure reste de la terre
 # niveau géré (m NAP) des plans d'eau dont on sait compter les fonds Rijkswaterstaat
 NIVEAUX = {"Grevelingenmeer": -0.2, "Veerse Meer": -0.3, "Volkerak": -0.1, "Zoommeer": -0.1,
            "Haringvliet": -0.1, "Hollands Diep": -0.1}
@@ -38,18 +43,18 @@ def classe(t, geom):
     if u in VERT:
         return ("v", True)
     if u == "farmland":
-        return ("c", True)
+        return None
     if u in ("residential", "industrial", "commercial", "retail"):
         return ("u", True)
     return None
 
-def tuile(lon, lat):
-    k = 2 ** Z
+def tuile(lon, lat, z):
+    k = 2 ** z
     return (int((lon + 180) / 360 * k),
             int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * k))
 
-def cadre(x, y):
-    k = 2 ** Z
+def cadre(x, y, z):
+    k = 2 ** z
     lat = lambda j: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * j / k))))
     return (x / k * 360 - 180, lat(y + 1), (x + 1) / k * 360 - 180, lat(y))
 
@@ -76,31 +81,44 @@ def lire(chemin, bbox):
             if not g.intersects(emprise):
                 continue
             if c == "n":
-                x, y = tuile(g.x, g.y)
-                dalles.setdefault((x, y), {}).setdefault("n", []).append(
-                    [round(g.x * 1e5), round(g.y * 1e5), t["name"], VILLES[t["place"]]])
+                for z, (_, _, gardes) in NIV.items():
+                    if z == 11 and VILLES[t["place"]] > 3:
+                        continue
+                    x, y = tuile(g.x, g.y, z)
+                    dalles.setdefault((z, x, y), {}).setdefault("n", []).append(
+                        [round(g.x * 1e5), round(g.y * 1e5), t["name"], VILLES[t["place"]]])
                 continue
-            g = shapely.simplify(g, 3e-5)
             if aire:
                 g = shapely.make_valid(g)
-            if c == "e":
-                for p in parties(g, "Polygon"):
-                    eaux.append(p)
-                    noms.append(t.get("name", ""))
-            x0, y0, x1, y1 = g.bounds
-            (i0, j0), (i1, j1) = tuile(max(x0, bbox[0]), min(y1, bbox[3])), tuile(min(x1, bbox[2]), max(y0, bbox[1]))
-            for i in range(i0, i1 + 1):
-                for j in range(j0, j1 + 1):
-                    m = shapely.clip_by_rect(g, *cadre(i, j))
-                    if m.is_empty:
-                        continue
-                    if aire:
-                        v = [[plat(r.coords) for r in (p.exterior, *p.interiors)]
-                             for p in parties(m, "Polygon")]
-                    else:
-                        v = [plat(p.coords) for p in parties(m, "LineString")]
-                    if v:
-                        dalles.setdefault((i, j), {}).setdefault(c, []).extend(v)
+            if c == "e":   # sert seulement à retirer l'eau de la terre : pas dessiné
+                for p in parties(shapely.simplify(g, 3e-5), "Polygon"):
+                    if p.area >= MARE:
+                        eaux.append(p)
+                        noms.append(t.get("name", ""))
+                continue
+            for z, (tol, mini, gardes) in NIV.items():
+                if c not in gardes or (aire and g.area < mini):
+                    continue
+                h = shapely.simplify(g, tol)
+                if h.is_empty:
+                    continue
+                if aire:
+                    h = shapely.make_valid(h)
+                x0, y0, x1, y1 = h.bounds
+                i0, j0 = tuile(max(x0, bbox[0]), min(y1, bbox[3]), z)
+                i1, j1 = tuile(min(x1, bbox[2]), max(y0, bbox[1]), z)
+                for i in range(i0, i1 + 1):
+                    for j in range(j0, j1 + 1):
+                        m = shapely.clip_by_rect(h, *cadre(i, j, z))
+                        if m.is_empty:
+                            continue
+                        if aire:
+                            v = [[plat(r.coords) for r in (p.exterior, *p.interiors)]
+                                 for p in parties(m, "Polygon") if p.area >= mini / 4]
+                        else:
+                            v = [plat(p.coords) for p in parties(m, "LineString")]
+                        if v:
+                            dalles.setdefault((z, i, j), {}).setdefault(c, []).extend(v)
     return dalles, eaux, noms
 
 def retire_eau(db, eaux, noms, fonds):
@@ -166,6 +184,16 @@ def retire_eau(db, eaux, noms, fonds):
           % (blocs, change, avec), flush=True)
     return change, avec
 
+def ecrit_fond(db, dalles):
+    db.executescript("DROP TABLE IF EXISTS fond; DROP TABLE IF EXISTS fond2;"
+                     "CREATE TABLE fond2(niv INTEGER, col INTEGER, lig INTEGER, data BLOB);"
+                     "CREATE UNIQUE INDEX fond2_index ON fond2(niv, col, lig);")
+    for (z, i, j), d in dalles.items():
+        db.execute("INSERT INTO fond2 VALUES(?,?,?,?)", (z, i, j, zlib.compress(
+            json.dumps(d, separators=(",", ":"), ensure_ascii=False).encode(), 9)))
+    db.execute("DELETE FROM metadata WHERE name='fond'")
+    db.execute("INSERT OR REPLACE INTO metadata VALUES('fond2', ?)", (",".join(map(str, sorted(NIV))),))
+
 def habille(carte, osm, bbox, fonds=None):
     dalles, eaux, noms = lire(osm, bbox)
     print("fond : %d dalles, %d surfaces d'eau" % (len(dalles), len(eaux)), flush=True)
@@ -175,12 +203,7 @@ def habille(carte, osm, bbox, fonds=None):
         fonds = fonds(shapely.union_all(vus).bounds) if vus else None
     db = sqlite3.connect(carte)
     retire_eau(db, eaux, noms, fonds)
-    db.executescript("DROP TABLE IF EXISTS fond; CREATE TABLE fond(col INTEGER, lig INTEGER, data BLOB);"
-                     "CREATE UNIQUE INDEX fond_index ON fond(col, lig);")
-    for (i, j), d in dalles.items():
-        db.execute("INSERT INTO fond VALUES(?,?,?)", (i, j, zlib.compress(
-            json.dumps(d, separators=(",", ":"), ensure_ascii=False).encode(), 9)))
-    db.execute("INSERT OR REPLACE INTO metadata VALUES('fond', ?)", (str(Z),))
+    ecrit_fond(db, dalles)
     db.commit()
     db.execute("VACUUM")
     db.close()
