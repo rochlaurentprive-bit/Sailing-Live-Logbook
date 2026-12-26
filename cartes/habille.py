@@ -104,7 +104,8 @@ def lire(chemin, bbox):
     return dalles, eaux, noms
 
 def retire_eau(db, eaux, noms, fonds):
-    """Retire les eaux de la terre ; dans ce qui devient de l'eau, met les fonds connus ou rien."""
+    """Retire les eaux de la terre. Dans les eaux intérieures : fonds Rijkswaterstaat quand ils sont
+    connus, sinon rien (la source marine n'y a que des zéros, qui passeraient pour un estran)."""
     meta = dict(db.execute("SELECT name, value FROM metadata"))
     G = json.loads(meta["grille"])
     B = G["bloc"]
@@ -112,47 +113,57 @@ def retire_eau(db, eaux, noms, fonds):
         return 0, 0
     arbre = STRtree(eaux)
     blocs = change = avec = 0
-    for col, lig, data in db.execute("SELECT col, lig, data FROM cote").fetchall():
+    for col, lig in db.execute("SELECT col, lig FROM cote UNION SELECT col, lig FROM grille").fetchall():
         x0, y1 = G["o"] + col * B * G["px"], G["n"] - lig * B * G["py"]
         c = box(x0, y1 - B * G["py"], x0 + B * G["px"], y1)
         ids = arbre.query(c, predicate="intersects")
         if not len(ids):
             continue
-        terre = []
-        for poly in json.loads(zlib.decompress(data)):
-            r = [np.asarray(a) / 1e6 for a in poly]
-            terre.append(shapely.make_valid(Polygon(r[0], r[1:])))
-        terre = shapely.union_all(terre)
-        eau = shapely.union_all([shapely.intersection(eaux[i], c) for i in ids])
-        devenu = terre.intersection(eau)
-        if devenu.is_empty:
-            continue
         blocs += 1
-        reste = terre.difference(eau)
-        t = [[np.round(np.asarray(r.coords) * 1e6).astype("int64").tolist() for r in (p.exterior, *p.interiors)]
-             for p in parties(reste, "Polygon")]
-        db.execute("UPDATE cote SET data=? WHERE col=? AND lig=?",
-                   (zlib.compress(json.dumps(t, separators=(",", ":")).encode(), 9), col, lig))
+        data = db.execute("SELECT data FROM cote WHERE col=? AND lig=?", (col, lig)).fetchone()
+        devenu = None
+        if data:
+            terre = []
+            for poly in json.loads(zlib.decompress(data[0])):
+                r = [np.asarray(a) / 1e6 for a in poly]
+                terre.append(shapely.make_valid(Polygon(r[0], r[1:])))
+            terre = shapely.union_all(terre)
+            eau = shapely.union_all([shapely.intersection(eaux[i], c) for i in ids])
+            devenu = terre.intersection(eau)
+            if not devenu.is_empty:
+                reste = terre.difference(eau)
+                t = [[np.round(np.asarray(r.coords) * 1e6).astype("int64").tolist()
+                      for r in (p.exterior, *p.interiors)] for p in parties(reste, "Polygon")]
+                db.execute("UPDATE cote SET data=? WHERE col=? AND lig=?",
+                           (zlib.compress(json.dumps(t, separators=(",", ":")).encode(), 9), col, lig))
         rang = db.execute("SELECT data FROM grille WHERE col=? AND lig=?", (col, lig)).fetchone()
-        g = (np.frombuffer(zlib.decompress(rang[0]), "<i4").copy() if rang
-             else np.full(B * B, VIDE, "<i4")).reshape(B, B)
+        avant = (np.frombuffer(zlib.decompress(rang[0]), "<i4") if rang
+                 else np.full(B * B, VIDE, "<i4")).reshape(B, B)
+        g = avant.copy()
         lon, lat = np.meshgrid(x0 + (np.arange(B) + .5) * G["px"], y1 - (np.arange(B) + .5) * G["py"])
-        nouveau = shapely.contains_xy(devenu, lon, lat)
-        g[nouveau] = VIDE  # la source marine n'a là que des zéros
+        if devenu is not None and not devenu.is_empty:
+            g[shapely.contains_xy(devenu, lon, lat)] = VIDE
         for i in ids:
+            m = shapely.contains_xy(eaux[i], lon, lat)
+            if not m.any():
+                continue
+            g[m & (np.abs(g.astype("int64")) <= 5)] = VIDE  # zéros (et leurs voisins interpolés)
             niveau = NIVEAUX.get(noms[i])
             if niveau is None or fonds is None:
                 continue
-            m = nouveau & shapely.contains_xy(eaux[i], lon, lat)
-            if m.any():
-                v = fonds(lon[m], lat[m]) + niveau
-                g[m] = np.where(np.isfinite(v), np.round(np.nan_to_num(v) * 10), VIDE).astype("<i4")
-                avec += int(np.isfinite(v).sum())
-        change += int(nouveau.sum())
+            v = fonds(lon[m], lat[m]) + niveau
+            connu = np.isfinite(v)
+            g[m] = np.where(connu, np.round(np.nan_to_num(v) * 10), g[m]).astype("<i4")
+            avec += int(connu.sum())
+        n = int((g != avant).sum())
+        if not n:
+            continue
+        change += n
         db.execute("DELETE FROM grille WHERE col=? AND lig=?", (col, lig))
         if (g != VIDE).any():
             db.execute("INSERT INTO grille VALUES(?,?,?)", (col, lig, zlib.compress(g.tobytes(), 9)))
-    print("eaux retirées de la terre : %d blocs, %d mailles, dont %d avec fond" % (blocs, change, avec), flush=True)
+    print("eaux intérieures : %d blocs, %d mailles corrigées, %d avec fond Rijkswaterstaat"
+          % (blocs, change, avec), flush=True)
     return change, avec
 
 def habille(carte, osm, bbox, fonds=None):
