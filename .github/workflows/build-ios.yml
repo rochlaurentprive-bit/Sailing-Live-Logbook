@@ -7,7 +7,7 @@ on:
     inputs:
       branche:
         description: 'Branche à compiler'
-        default: 'feature/ios-boatlink'
+        default: 'main'
         required: true
       machine:
         description: 'Machine GitHub (changer si la compilation reste en file d''attente)'
@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: ${{ inputs.machine || 'macos-15' }}
     steps:
-      # Lanceur placé sur main : la version iOS vit encore sur sa branche, on compile la branche demandée.
+      # La version iOS est sur main depuis le 26/12/2026 ; on peut compiler une autre branche à la demande.
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.branche }}
