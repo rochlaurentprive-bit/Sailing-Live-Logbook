@@ -147,7 +147,7 @@ def retire_eau(db, eaux, noms, fonds):
             m = shapely.contains_xy(eaux[i], lon, lat)
             if not m.any():
                 continue
-            g[m & (np.abs(g.astype("int64")) <= 5)] = VIDE  # zéros (et leurs voisins interpolés)
+            g[m & (g <= 30)] = VIDE  # à l'intérieur des terres, la source marine n'est pas fiable sous 3 m
             niveau = NIVEAUX.get(noms[i])
             if niveau is None or fonds is None:
                 continue
