@@ -10,20 +10,27 @@ jobs:
       - run: |
           cat > s.py <<'P'
           import requests, json
-          def get(u,**p):
-              r=requests.get(u,params=p or None,timeout=120)
-              print('REP',r.status_code,r.url[:200],r.text[:300].replace(chr(10),' '))
-              return r
-          b='https://geo.rijkswaterstaat.nl/arcgis/rest/services/GDR/fis_vnds/MapServer'
-          r=get(b,f='json')
-          try: print('REP couches',[(l['id'],l['name']) for l in r.json()['layers']])
-          except Exception as e: print('REP err',e)
           v='https://www.vaarweginformatie.nl/wfswms/dataservice/1.4'
-          g=get(v+'/geogeneration')
-          try:
-              n=g.json()['GeoGeneration']
-              for t in ('fairwaydepth','maximumdimensions','fairway'):
-                  get(f'{v}/{n}/{t}',offset=0,count=2)
-          except Exception as e: print('REP err',e)
+          n=requests.get(v+'/geogeneration',timeout=120).json()['GeoGeneration']
+          for t in ('fairwaydepth','maximumdimensions'):
+              tout=[]
+              while True:
+                  j=requests.get(f'{v}/{n}/{t}',params={'offset':len(tout),'count':500},timeout=300).json()
+                  tout+=j['Result']
+                  if not j['Result'] or len(tout)>=j['TotalCount']: break
+              print('REP',t,len(tout),sorted({k for x in tout for k in x}))
+              sel=[x for x in tout if 'Walcheren' in json.dumps(x)] 
+              print('REP walcheren',len(sel))
+              import re
+              for x in (sel[:4] or tout[:4]):
+                  x=dict(x); x['Geometry']=x.get('Geometry','')[:60]
+                  print('REP X',json.dumps(x))
+              def premier(g):
+                  m=re.search(r'([0-9.]+) ([0-9.]+)',g or ''); return (float(m[1]),float(m[2])) if m else (0,0)
+              pres=[x for x in tout if 3.55<premier(x.get('Geometry'))[0]<3.72 and 51.44<premier(x.get('Geometry'))[1]<51.56]
+              print('REP pres Veere',len(pres))
+              for x in pres[:6]:
+                  x=dict(x); x['Geometry']=x.get('Geometry','')[:60]
+                  print('REP V',json.dumps(x))
           P
           pip -q install requests && python s.py
