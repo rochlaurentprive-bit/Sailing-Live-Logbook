@@ -1,0 +1,24 @@
+name: Sonde voies navigables (temporaire)
+on:
+  push:
+    branches: [cartes-marines]
+    paths: [.github/workflows/sonde-fis.yml]
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > s.py <<'P'
+          import requests
+          b='https://geo.rijkswaterstaat.nl/arcgis/rest/services/GDR/fis_vnds/FeatureServer'
+          s=requests.get(b,params={'f':'json'},timeout=120).json()
+          for l in s.get('layers',[]):
+              i=l['id']; n=l['name']
+              d=requests.get(f'{b}/{i}',params={'f':'json'},timeout=120).json()
+              champs=[f['name'] for f in d.get('fields') or []]
+              print('COUCHE',i,n,champs)
+              if any(k in n.lower() for k in ('depth','dimension','draught','navigab')):
+                  q=requests.get(f'{b}/{i}/query',params={'f':'json','where':'1=1','outFields':'*','geometry':'3.55,51.45,3.72,51.56','geometryType':'esriGeometryEnvelope','inSR':4326,'returnGeometry':'false','resultRecordCount':12},timeout=120).json()
+                  for x in q.get('features',[]): print('  ',x['attributes'])
+          P
+          pip -q install requests && python s.py
