@@ -184,6 +184,47 @@ def retire_eau(db, eaux, noms, fonds):
           % (blocs, change, avec), flush=True)
     return change, avec
 
+# Eaux à marée des Pays-Bas : le modèle européen (115 m) y invente des estrans dans les ports.
+# On prend les relevés Rijkswaterstaat (20 m, référencés au NAP) ramenés à peu près à la basse mer.
+NL_MER = (3.2, 51.2, 4.6, 52.1)
+
+def sous_nap(lon, lat):
+    """Mètres à retirer à une profondeur NAP (valeurs prudentes ; Escaut occidental plus marnant)."""
+    return np.where((lat < 51.47) & (lon > 3.4), 3.0, 2.0)
+
+def mer_nl(db, eaux, fonds):
+    G = json.loads(dict(db.execute("SELECT name, value FROM metadata"))["grille"])
+    B = G["bloc"]
+    arbre = STRtree(eaux) if eaux else None
+    emprise = box(*NL_MER)
+    change = 0
+    for col, lig, data in db.execute("SELECT col, lig, data FROM grille").fetchall():
+        x0, y1 = G["o"] + col * B * G["px"], G["n"] - lig * B * G["py"]
+        c = box(x0, y1 - B * G["py"], x0 + B * G["px"], y1)
+        if not c.intersects(emprise):
+            continue
+        g = np.frombuffer(zlib.decompress(data), "<i4").reshape(B, B).copy()
+        lon, lat = np.meshgrid(x0 + (np.arange(B) + .5) * G["px"], y1 - (np.arange(B) + .5) * G["py"])
+        mer = shapely.contains_xy(emprise, lon, lat)
+        for i in (arbre.query(c, predicate="intersects") if arbre else []):
+            mer &= ~shapely.contains_xy(eaux[i], lon, lat)
+        if not mer.any():
+            continue
+        v = fonds(lon[mer], lat[mer]) - sous_nap(lon[mer], lat[mer])
+        connu = np.isfinite(v)
+        if not connu.any():
+            continue
+        g[mer] = np.where(connu, np.round(np.nan_to_num(v) * 10), g[mer]).astype("<i4")
+        change += int(connu.sum())
+        db.execute("UPDATE grille SET data=? WHERE col=? AND lig=?", (zlib.compress(g.tobytes(), 9), col, lig))
+    print("mer néerlandaise : %d mailles prises aux relevés Rijkswaterstaat" % change, flush=True)
+    for nom, x, y in (("Roompot entrée", 3.6720, 51.6207), ("Roompot chenal", 3.6745, 51.6212)):
+        i, j = int((x - G["o"]) / G["px"]), int((G["n"] - y) / G["py"])
+        r = db.execute("SELECT data FROM grille WHERE col=? AND lig=?", (i // B, j // B)).fetchone()
+        if r:
+            print(nom, np.frombuffer(zlib.decompress(r[0]), "<i4")[(j % B) * B + i % B] / 10, "m")
+    return change
+
 def ecrit_fond(db, dalles):
     db.executescript("DROP TABLE IF EXISTS fond; DROP TABLE IF EXISTS fond2;"
                      "CREATE TABLE fond2(niv INTEGER, col INTEGER, lig INTEGER, data BLOB);"
@@ -197,12 +238,21 @@ def ecrit_fond(db, dalles):
 def habille(carte, osm, bbox, fonds=None):
     dalles, eaux, noms = lire(osm, bbox)
     print("fond : %d dalles, %d surfaces d'eau" % (len(dalles), len(eaux)), flush=True)
-    if callable(fonds) and getattr(fonds, "paresseux", False):
+    paresseux = getattr(fonds, "paresseux", False)
+    mer = None
+    if paresseux:
         vus = [e for e, n in zip(eaux, noms) if n in NIVEAUX]
         print("plans d'eau avec fonds connus :", sorted({n for n in noms if n in NIVEAUX}), flush=True)
-        fonds = fonds(shapely.union_all(vus).bounds) if vus else None
+        source = fonds
+        fonds = source(shapely.union_all(vus).bounds) if vus else None
+        o, s_, e, n = bbox
+        z = (max(o, NL_MER[0]), max(s_, NL_MER[1]), min(e, NL_MER[2]), min(n, NL_MER[3]))
+        if z[0] < z[2] and z[1] < z[3]:
+            mer = source(z)
     db = sqlite3.connect(carte)
     retire_eau(db, eaux, noms, fonds)
+    if mer:
+        mer_nl(db, eaux, mer)
     ecrit_fond(db, dalles)
     db.commit()
     db.execute("VACUUM")
