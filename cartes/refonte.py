@@ -6,7 +6,7 @@ from shapely.geometry import box, shape
 import habille, lacs, paquets_outil
 
 ici = os.path.dirname(os.path.abspath(__file__))
-AGREGATS = {"alps", "britain-and-ireland", "dach", "south-africa-and-lesotho"}
+AGREGATS = {"alps", "britain-and-ireland", "dach", "south-africa-and-lesotho", "great-britain", "united-kingdom"}
 TAGS = ["wr/natural=water,wood,wetland,heath,scrub,grassland", "wr/waterway=riverbank,dock", "w/waterway=river,canal",
         "wr/landuse=reservoir,basin,forest,meadow,grass,orchard,residential,industrial,commercial,retail",
         "wr/leisure=park", "w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street",
@@ -47,6 +47,22 @@ def main(zone):
     bbox = cfg[zone]["bbox"]
     depot = os.environ["GITHUB_REPOSITORY"]
     nom = f"{zone}_standard.norohe.mbtiles"
+    if zone.startswith("7"):
+        # eaux intérieures : superposée aux zones 3 et 4, sans terre propre ; surtout pas de fond ajouté
+        parts = [f"{zone}_{c}_standard.mbtiles" for c in ("profondeurs-NAP", "zones", "dangers", "balises")]
+        presentes = []
+        for n in parts:
+            r = subprocess.run(["curl", "-sSfL", "--retry", "4", "-o", n,
+                                f"https://github.com/{depot}/releases/download/cartes-marines-v2/{n}"])
+            if r.returncode == 0:
+                presentes.append(n)
+        assert any("profondeurs" in n for n in presentes)
+        sys.path.insert(0, os.path.join(ici, "..", ".github", "scripts"))
+        import paquets
+        paquets.paquet(presentes, nom)
+        for release in ("cartes-monde", "cartes-marines-v2"):
+            sh("gh", "release", "upload", release, nom, "-R", depot, "--clobber")
+        return
     sh("curl", "-sSfL", "--retry", "4", "-o", "avant.pkg",
        f"https://github.com/{depot}/releases/download/cartes-monde/{nom}")
     fichiers = paquets_outil.ouvre("avant.pkg")
