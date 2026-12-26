@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool
-      - run: pip install -q numpy pillow requests tifffile imagecodecs 'shapely>=2' pyshp pyproj
+      - run: pip install -q numpy pillow requests tifffile imagecodecs 'shapely>=2' pyshp pyproj netCDF4
       - name: Extraits OpenStreetMap
         run: |
           mkdir -p "$RUNNER_TEMP/osm" && cd "$RUNNER_TEMP/osm"
@@ -44,6 +44,9 @@ jobs:
             curl -sSfL --retry 4 -O "$SRC/${ZONE}_${c}_standard.mbtiles"
           done
           python ../cartes/habille.py ${ZONE}_profondeurs_standard.mbtiles "$RUNNER_TEMP/osm/zone.geojsonseq" ${BBOX//,/ }
+          curl -sSfL --retry 4 -o mb.zip https://downloads.emodnet-bathymetry.eu/high_resolution/2243_BELGIUM_MULTIBEAM_COASTAL_DTM010218.emo.zip
+          unzip -o -q -j mb.zip '*.nc' -d mb && rm mb.zip
+          PYTHONPATH=../cartes python ../cartes/fin.py ${ZONE}_profondeurs_standard.mbtiles mb/*.nc "Vlaamse Hydrografie (CC BY 4.0) via EMODnet"
           python - <<'EOF'
           import os, sys
           sys.path.insert(0, '../.github/scripts')
@@ -62,3 +65,4 @@ jobs:
 # relance : fond allégé
 # relance : relevés néerlandais en mer
 # relance : estrans douteux masqués
+# relance : relevés fins de la côte belge
