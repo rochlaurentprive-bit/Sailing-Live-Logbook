@@ -1,0 +1,56 @@
+name: Essai du fond terrestre (zone 3)
+on:
+  push:
+    branches: [cartes-marines]
+    paths: ['.github/workflows/essai-fond.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  zone3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      ZONE: 3-belgique-zelande
+      BBOX: 1.8,50.9,4.6,52.1
+      SRC: https://github.com/${{ github.repository }}/releases/download/cartes-marines-v2
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+      - run: pip install -q numpy pillow requests tifffile imagecodecs 'shapely>=2' pyshp pyproj
+      - name: Extraits OpenStreetMap
+        run: |
+          mkdir -p "$RUNNER_TEMP/osm" && cd "$RUNNER_TEMP/osm"
+          for p in netherlands belgium france/nord-pas-de-calais; do
+            curl -sSfL --retry 4 -o "$(basename $p).pbf" "https://download.geofabrik.de/europe/$p-latest.osm.pbf"
+            osmium extract -b "$BBOX" -s smart "$(basename $p).pbf" -o "z-$(basename $p).pbf"
+            rm "$(basename $p).pbf"
+          done
+          osmium merge z-*.pbf -o zone.pbf
+          osmium tags-filter zone.pbf -o utile.pbf \
+            wr/natural=water,wood,wetland,heath,scrub,grassland wr/waterway=riverbank,dock w/waterway=river,canal \
+            wr/landuse=reservoir,basin,forest,meadow,grass,orchard,farmland,residential,industrial,commercial,retail \
+            wr/leisure=park w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street \
+            w/railway=rail w/man_made=dyke,breakwater,groyne,pier n/place=city,town,village,hamlet
+          osmium export utile.pbf -f geojsonseq -o zone.geojsonseq
+          ls -lh
+      - name: Habiller la carte et regrouper
+        run: |
+          mkdir -p sortie && cd sortie
+          for c in profondeurs zones dangers balises; do
+            curl -sSfL --retry 4 -O "$SRC/${ZONE}_${c}_standard.mbtiles"
+          done
+          python ../cartes/habille.py ${ZONE}_profondeurs_standard.mbtiles "$RUNNER_TEMP/osm/zone.geojsonseq" ${BBOX//,/ }
+          python - <<'EOF'
+          import os, sys
+          sys.path.insert(0, '../.github/scripts')
+          import paquets
+          z = os.environ['ZONE']
+          paquets.paquet([f'{z}_{c}_standard.mbtiles' for c in ('profondeurs', 'zones', 'dangers', 'balises')],
+                         f'{z}-essai_standard.norohe.mbtiles')
+          EOF
+          ls -lh
+      - name: Publier l'essai (la zone 3 actuelle reste en place)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload cartes-monde sortie/${ZONE}-essai_standard.norohe.mbtiles -R "$GITHUB_REPOSITORY" --clobber
