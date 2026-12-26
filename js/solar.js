@@ -18,7 +18,7 @@
       if (done) return; done = true;
       names.forEach(function (n) {
         var i = imgs[n]; if (i) return;
-        i = imgs[n] = new Image(); i.alt = ''; i.decoding = 'async'; i.src = base + n + '.jpg?v=3d2'; box.appendChild(i);
+        i = imgs[n] = new Image(); i.alt = ''; i.decoding = 'async'; i.src = base + n + '.jpg?v=3d3'; box.appendChild(i);
       });
       if (want) show(want);
     }
