@@ -769,6 +769,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .lk-relief.lk-more #moreSheet{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .2s}
 .lk-relief #moreSheet .mgrip{width:44px;height:5px;border-radius:3px;background:var(--mut);opacity:.5;margin:2px auto 12px}
 .lk-relief #moreSheet .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+/* menu « Plus » rangé par usage, une ligne par famille : à la barre · préparer · sécurité et bord · carnet · aide */
+.lk-relief #moreSheet .mgrid>[data-go=boards]{order:1}.lk-relief #moreSheet .mgrid>[data-go=pilot]{order:2}.lk-relief #moreSheet .mgrid>[data-go=radar]{order:3}.lk-relief #moreSheet .mgrid>[data-go=wx]{order:4}.lk-relief #moreSheet .mgrid>[data-go=route]{order:5}.lk-relief #moreSheet .mgrid>[data-go=mnv]{order:6}.lk-relief #moreSheet .mgrid>[data-go=vhf]{order:7}.lk-relief #moreSheet .mgrid>[data-go=memo]{order:8}.lk-relief #moreSheet .mgrid>[data-go=climat]{order:9}.lk-relief #moreSheet .mgrid>[data-go=notes]{order:10}.lk-relief #moreSheet .mgrid>[data-go=docs]{order:11}.lk-relief #moreSheet .mgrid>[data-go=stats]{order:12}.lk-relief #moreSheet .mgrid>[data-go=help]{order:13}.lk-relief #moreSheet .mgrid>[data-go=sugg]{order:14}.lk-relief #moreSheet .mgrid>[data-go=set]{order:15}.lk-relief #moreSheet .mgrid>:not([data-go]){order:20}
 .lk-relief #moreSheet button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border-radius:20px;border:1px solid var(--rl-bd);background:linear-gradient(180deg,var(--rl-hi),var(--rl-lo));color:var(--tx);font:600 14px var(--f-txt,system-ui);cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.28),var(--rl-in)}
 .lk-relief #moreSheet button svg{width:28px;height:28px;stroke:var(--rl-lit);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .lk-relief #moreSheet button:active{box-shadow:var(--rl-hole-sh)}
@@ -962,6 +964,14 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
  .lk-relief #v-live .live:has(#wlCard[open]){height:auto;min-height:100%;grid-template-rows:auto auto 1fr}
  .lk-relief #v-live .live:has(#wlCard[open])>#tiles{overflow:visible}
  .lk-relief #v-live .live:has(#wlCard[open])>.dialbox{position:sticky;top:0;align-self:start;height:calc(max(calc(var(--vh) - var(--hh) - var(--navr) - var(--sab)),420px) - 10px)}
+}
+/* téléphone : boutons plus compacts, le cadran prend la place gagnée ; marge sous le cadran pour que son ombre ne soit pas coupée */
+@media(max-width:599px){
+ .lk-relief header button.icon{width:40px!important;height:40px!important;min-height:40px!important;min-width:40px!important}
+ .lk-relief #v-live .dbar{padding-bottom:4px}.lk-relief #v-live .dbp{min-height:36px!important;height:36px}
+ .lk-relief #depWrap .dpbar{padding:3px 8px;margin-bottom:4px}.lk-relief #depWrap .dpbar .b,.lk-relief #depWrap .dpbar .dpx{min-height:36px;height:36px}
+ .lk-relief #v-live #alBar>.card{padding:6px 10px;margin-bottom:4px}
+ .lk-relief #v-live #dialStage>*{box-sizing:border-box;padding:3px 0 6px}
 }
 /* --- Carte : la carte occupe toute la hauteur utile ; pastilles, panneaux et boutons rangés sans chevauchement --- */
 .lk-relief #v-map.on{display:flex;flex-direction:column;padding:8px 10px 0!important}
@@ -9724,7 +9734,6 @@ function ringFace(){   // graduations + points cardinaux (anneau qui tourne avec
     h+=`<text class="cn" x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})" style="${l==='N'?'fill:var(--bad);font-size:20px':''}">${l}</text>`});
   return h;
 }
-const BOATTOP=`<g class="cl-only"><g opacity=".16"><path d="M150 92C174 118 176 170 166 214L134 214C124 170 126 118 150 92Z" fill="#fff"/><path d="M150 100V196" stroke="#000" stroke-width="2" opacity=".5"/></g></g><g class="rl-only"><path d="M153 89C168 117 171 178 162 219L144 219C135 178 138 117 153 89Z" fill="#000" opacity=".3"/><path d="M150 84C165 112 168 176 159 214L141 214C132 176 135 112 150 84Z" fill="url(#gHullR)" stroke="var(--dl-hs)" stroke-width="1.2"/><path d="M150 96V200" stroke="var(--dl-hs)" stroke-opacity=".5" stroke-width="1"/></g>`;
 const hdgNow=()=>fresh('cog')&&!(atRest()&&fresh('hdg'))?D.cog:(fresh('hdg')?D.hdg:null);   // à l'arrêt, le compas plutôt que la route fond
 
 function rlWindFace(){   // cadran relief : graduations fines, repères majeurs clairs, chiffres nets (angles par rapport à l'étrave)
@@ -9738,8 +9747,25 @@ function rlWindFace(){   // cadran relief : graduations fines, repères majeurs 
 }
 /* aiguille « lame » à deux faces (claire / sombre) + pastille portant la lettre ; ombre décalée (pas de filtre sur la partie qui tourne) */
 const rlBlade=(tip,hw,c1,c2,cy,ab,at,yw,yb)=>`<g class="rl-only"><path d="M${150+3} ${tip+4}L${150+hw+3} ${yw+3}L${150+3} ${yb+3}Z" fill="#000" opacity=".32"/><path d="M150 ${tip}L${150+hw} ${yw}L150 ${yb}Z" fill="var(${c2})"/><path d="M150 ${tip}L${150-hw} ${yw}L150 ${yb}Z" fill="var(${c1})"/><path d="M150 ${tip}L${150+hw} ${yw}L150 ${yb}L${150-hw} ${yw}Z" fill="none" stroke="var(--dl-ln)" stroke-width=".9" stroke-linejoin="round"/><g class="ltb"><circle cx="150" cy="${cy}" r="9.5" fill="var(${ab})" stroke="var(--dl-ln)" stroke-width="1"/><circle cx="150" cy="${cy}" r="8.2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><text class="lt" data-cy="${cy}" x="150" y="${cy+4.7}" text-anchor="middle" style="font:800 13px var(--num);fill:var(${at});stroke:none"></text></g></g>`;
-/* bateau du cadran de vent : coque entière en volume, étrave en haut, bords bâbord rouge / tribord vert ; masqué si trop petit (< 40 px de long) */
-const BOATW=`<g class="wHull"><g class="cl-only"><path d="M150 98C163 112 168 140 167 168C167 190 162 202 158 206L142 206C138 202 133 190 133 168C132 140 137 112 150 98Z" fill="var(--mut)" fill-opacity=".22" stroke="var(--mut)" stroke-width="1.4"/><path d="M150 112V196" stroke="var(--mut)" stroke-opacity=".5"/></g><g class="rl-only"><path d="M154 102C167 116 172 142 171 170C171 192 166 204 162 210L146 210C142 206 137 194 137 170C136 142 141 116 154 102Z" fill="#000" opacity=".3"/><path d="M150 98C163 112 168 140 167 168C167 190 162 202 158 206L142 206C138 202 133 190 133 168C132 140 137 112 150 98Z" fill="url(#gHullR)" stroke="var(--dl-hs)" stroke-width="1.2"/><path d="M150 98C137 112 132 140 133 168C133 190 138 202 142 206" fill="none" stroke="var(--port)" stroke-width="2.6" stroke-linecap="round"/><path d="M150 98C163 112 168 140 167 168C167 190 162 202 158 206" fill="none" stroke="var(--stbd)" stroke-width="2.6" stroke-linecap="round"/><path d="M150 114V198" stroke="var(--dl-hs)" stroke-opacity=".55" stroke-width="1"/><path d="M141 140C141 128 145 118 148 112" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/></g></g>`;
+/* bateau du cadran de vent : masqué si trop petit */
+/* LE bateau vu de dessus : un seul dessin pour toute l'application (cadrans, pilote…). cx = axe, yb = étrave, yp = poupe. Bâbord rouge, tribord vert. */
+function boatTopSym(cx,yb,yp){
+  const k=((yp-yb)/108).toFixed(4),H='M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54L-8 54C-12 50 -17 38 -17 16C-18 -12 -13 -40 0 -54Z';
+  return`<g class="boatTop" transform="translate(${cx} ${(yb+yp)/2}) scale(${k})"><path d="${H}" transform="translate(3 4)" fill="#000" opacity=".28"/><path d="${H}" fill="url(#gHullR)" stroke="var(--dl-hs,var(--tx))" stroke-width="1.2"/><path d="M0 -43C9 -31 13 -10 12.5 15C12.3 32 10 44 7 49H-7C-10 44 -12.3 32 -12.5 15C-13 -10 -9 -31 0 -43Z" fill="#fff" fill-opacity=".12" stroke="var(--dl-hs,var(--mut))" stroke-opacity=".55" stroke-width=".8"/><path d="M0 -54C-13 -40 -18 -12 -17 16C-17 38 -12 50 -8 54" fill="none" stroke="var(--port)" stroke-width="2.8" stroke-linecap="round"/><path d="M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54" fill="none" stroke="var(--stbd)" stroke-width="2.8" stroke-linecap="round"/><rect x="-8.5" y="-20" width="17" height="35" rx="7" fill="url(#gHullR)" stroke="var(--dl-hs,var(--mut))" stroke-width="1"/><rect x="-6" y="-17" width="12" height="4" rx="2" fill="#fff" opacity=".4"/><path d="M-6.5 -7H6.5M-6.5 0H6.5" stroke="var(--dl-hs,var(--mut))" stroke-opacity=".7" stroke-width=".9"/><rect x="-10" y="22" width="20" height="24" rx="4" fill="var(--dl-f2,var(--bg))" fill-opacity=".45"/><path d="M-8 30H8M-8 37H8" stroke="var(--dl-hs,var(--mut))" stroke-opacity=".6" stroke-width=".9"/><circle cx="0" cy="42" r="3.6" fill="none" stroke="var(--dl-hs,var(--tx))" stroke-width="1.3"/><path d="M0 -28V14" stroke="var(--dl-bz0,var(--tx))" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="-28" r="3" fill="var(--dl-bz0,var(--tx))" stroke="var(--dl-ln,#000)" stroke-width=".6"/></g>`}
+/* le même bateau pour les cartes (canvas) : étrave en (0,-19), poupe en (0,15) */
+function boatTopCanvas(g){
+  const cs=getComputedStyle(document.documentElement),V=(n,d)=>cs.getPropertyValue(n).trim()||d;
+  g.save();g.translate(0,-2);g.scale(.315,.315);g.lineJoin=g.lineCap='round';
+  const H=new Path2D('M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54L-8 54C-12 50 -17 38 -17 16C-18 -12 -13 -40 0 -54Z');
+  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;g.strokeStyle='#fff';g.lineWidth=11;g.stroke(H);g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
+  const bg=g.createLinearGradient(-17,0,17,0);bg.addColorStop(0,'#7FA9C4');bg.addColorStop(.5,'#E3EEF5');bg.addColorStop(1,'#5F8AA5');g.fillStyle=bg;g.fill(H);
+  g.lineWidth=6;g.strokeStyle=V('--port','#C62F24');g.stroke(new Path2D('M0 -54C-13 -40 -18 -12 -17 16C-17 38 -12 50 -8 54'));g.strokeStyle=V('--stbd','#14803C');g.stroke(new Path2D('M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54'));
+  g.fillStyle='#F4F8FA';g.strokeStyle='#35566E';g.lineWidth=2.4;g.beginPath();g.rect(-8,-20,16,34);g.fill();g.stroke();
+  g.fillStyle='rgba(20,45,65,.35)';g.fillRect(-10,22,20,24);
+  g.strokeStyle='#0B2236';g.lineWidth=3.6;g.beginPath();g.moveTo(0,-28);g.lineTo(0,14);g.stroke();g.fillStyle='#0B2236';g.beginPath();g.arc(0,-28,5,0,6.2832);g.fill();
+  g.restore();
+}
+const BOATW=`<g class="wHull">${boatTopSym(150,98,206)}</g>`;
 /* fenêtre gravée (vent apparent à gauche, vrai à droite) : x0 = bord gauche, largeur 48, y 126..178 */
 const WINW=x=>`<g class="cl-only"><rect x="${x}" y="126" width="48" height="52" rx="9" fill="var(--surf2)" fill-opacity=".55" stroke="var(--line)" stroke-width="1.2"/></g><g class="rl-only"><rect x="${x}" y="128.5" width="48" height="52" rx="9" fill="#000" opacity=".28"/><rect x="${x-1.5}" y="124.5" width="51" height="55" rx="10.5" fill="url(#gBez)"/><rect x="${x}" y="126" width="48" height="52" rx="9" fill="url(#gHubR)"/><rect x="${x}" y="126" width="48" height="52" rx="9" fill="none" stroke="url(#gInset)" stroke-width="2.6"/><path d="M${x+4} 146Q${x+4} 129 ${x+13} 129H${x+35}Q${x+44} 129 ${x+44} 146Q${x+24} 138 ${x+4} 146Z" fill="url(#gGlassR)" pointer-events="none"/></g>`;
 
@@ -9824,7 +9850,7 @@ function mkSpeed(root){
 
 /* 3. Cap : grande rose + route fond */
 /* petit bateau du compas : entier, au-dessus de la fenêtre des valeurs (jamais derrière un texte) */
-const BOATCP=`<g class="cl-only"><path d="M150 80C160 94 162 112 158 124L142 124C138 112 140 94 150 80Z" fill="var(--mut)" fill-opacity=".3" stroke="var(--mut)" stroke-width="1.2"/></g><g class="rl-only"><path d="M153.5 83C163 97 165 114 161 127L145 127C141 114 143 97 153.5 83Z" fill="#000" opacity=".3"/><path d="M150 80C160 94 162 112 158 124L142 124C138 112 140 94 150 80Z" fill="url(#gHullR)" stroke="var(--dl-hs)" stroke-width="1.2"/><path d="M150 90V118" stroke="var(--dl-hs)" stroke-opacity=".55" stroke-width="1"/></g>`;
+const BOATCP=boatTopSym(150,78,126);
 /* fenêtre gravée des valeurs du compas : sous le bateau, à l'intérieur de la couronne tournante (rayon libre < 78) */
 const WINCP=`<g class="cl-only"><rect x="100" y="130" width="100" height="72" rx="13" fill="var(--surf2)" fill-opacity=".55" stroke="var(--line)" stroke-width="1.2"/></g><g class="rl-only"><rect x="100" y="132.5" width="100" height="72" rx="13" fill="#000" opacity=".28"/><rect x="98.5" y="128.5" width="103" height="75" rx="14.5" fill="url(#gBez)"/><rect x="100" y="130" width="100" height="72" rx="13" fill="url(#gHubR)"/><rect x="100" y="130" width="100" height="72" rx="13" fill="none" stroke="url(#gInset)" stroke-width="3"/><path d="M106 158Q106 133 122 133H178Q194 133 194 158Q150 146 106 158Z" fill="url(#gGlassR)" pointer-events="none"/></g>`;
 function mkCompass(root){
@@ -11870,9 +11896,7 @@ function renderMap(){
     if(fresh('sog')&&D.sog>0.5){const wk=g.createLinearGradient(0,10,0,10+Math.min(46,D.sog*7));wk.addColorStop(0,'rgba(255,255,255,.55)');wk.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=wk;g.beginPath();g.moveTo(-4,11);g.lineTo(4,11);g.lineTo(11,11+Math.min(46,D.sog*7));g.lineTo(-11,11+Math.min(46,D.sog*7));g.closePath();g.fill()}
     if(M3D){g.restore();}else{
     g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;
-    const bg=g.createLinearGradient(-6,-18,6,12);bg.addColorStop(0,'#ffffff');bg.addColorStop(.5,ac);bg.addColorStop(1,'#00000099');
-    g.fillStyle=bg;g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.moveTo(0,-19);g.bezierCurveTo(4.2,-9,5.8,2,4.6,12);g.lineTo(-4.6,12);g.bezierCurveTo(-5.8,2,-4.2,-9,0,-19);g.closePath();g.fill();g.stroke();
-    g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(3.8,-2,2.6,6);g.lineTo(0,6);g.closePath();g.fill();
+    boatTopCanvas(g);
     g.restore()}}
   if(!ancOn&&MES.on)mesDraw(g,P,H,crH);
   // échelle : comme sur une carte marine (bord gradué en minutes de latitude, barre à cases alternées)
@@ -27419,9 +27443,7 @@ const RP=(()=>{
     const[x,y]=P(o);g.translate(x,y);
     g.fillStyle='rgba(255,255,255,.18)';g.strokeStyle=ac;g.lineWidth=2;g.beginPath();g.arc(0,0,26,0,6.2832);g.fill();g.stroke();
     g.rotate((o.dir||0)*D2R);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;
-    const bg=g.createLinearGradient(-6,-18,6,12);bg.addColorStop(0,'#ffffff');bg.addColorStop(.5,ac);bg.addColorStop(1,'#00000099');
-    g.fillStyle=bg;g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.moveTo(0,-19);g.bezierCurveTo(4.2,-9,5.8,2,4.6,12);g.lineTo(-4.6,12);g.bezierCurveTo(-5.8,2,-4.2,-9,0,-19);g.closePath();g.fill();g.stroke();
-    g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();
+    boatTopCanvas(g);
     g.restore();
   });
   return{open,close,st,at,seek,setPlay,setSpeed};
@@ -27578,7 +27600,7 @@ I18N.start();
 #apSvg text.eg2{fill:#000;fill-opacity:.45}
 [data-theme=day] #apSvg text.eg2{fill-opacity:.2}
 #apSvg .xh{fill:none;stroke:var(--dl-tk,var(--mut));stroke-opacity:.2;stroke-width:.8;stroke-dasharray:2 4}
-#apSvg .bnd{fill:none;stroke:#000;stroke-opacity:.38;stroke-width:7}
+#apSvg .bnd{fill:none;stroke:#000;stroke-opacity:.14;stroke-width:2!important}
 #apSvg .bnd2{fill:none;stroke:var(--dl-hs,#fff);stroke-opacity:.2;stroke-width:1}
 #apSvg #apDev.dok{stroke:var(--ok)}#apSvg #apDev.dwn{stroke:var(--warn)}#apSvg #apDev.dbd{stroke:var(--bad)}
 #apSvg .tgs{fill:#000;opacity:.35}
@@ -27605,8 +27627,6 @@ I18N.start();
 #apSvg .rdrh{fill:var(--card);stroke:var(--tx);stroke-width:.8}
 #apSvg .lub{fill:var(--acc);stroke:rgba(0,0,0,.5);stroke-width:1;stroke-linejoin:round;filter:url(#fDrop)}
 #apSvg .lubl{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}
-.lk-relief #apSvg .hull{fill:url(#gHullR);stroke:var(--dl-hs);stroke-width:1.2}
-.lk-relief #apSvg .cab{fill:url(#gHullR)}
 .lk-relief #apSvg .rdr{fill:url(#gBez)}
 .lk-relief #apSvg .rdrh{fill:url(#gHubR);stroke:var(--dl-bz0)}
 #apSvg #apRose,#apSvg .kt,#apSvg .kb,#apSvg #apRdr,#apSvg #apAwT,#apSvg #apRn{transition:transform .45s cubic-bezier(.25,.6,.3,1),opacity .3s}
@@ -27803,11 +27823,11 @@ html:not(.lk-relief) nav button[data-v="pilot"]{display:none}
 .lk-relief #v-pilot .apchip.bad{box-shadow:var(--rl-hole-sh),0 0 0 1px var(--bad)}
 /* cadran : couronnes et détails */
 #apSvg .fr0{fill:none;stroke:var(--dl-tk,var(--mut));stroke-opacity:.45;stroke-width:.8}
-#apSvg .fs{fill:none;stroke-width:3.2}
+#apSvg .fs{fill:none;stroke-width:5.6;stroke-linecap:round}
 #apSvg .fs.pt{stroke:var(--port)}#apSvg .fs.sb{stroke:var(--stbd)}
-#apSvg .fs.s1{stroke-opacity:.95}#apSvg .fs.s2{stroke-opacity:.3}
-#apSvg .ft{fill:none;stroke:var(--dl-tk,var(--mut));stroke-width:.9;opacity:.85}
-#apSvg .fl{fill:var(--dl-num,var(--mut));font:700 6.4px var(--num);opacity:.95}
+#apSvg .fs.s1{stroke-opacity:.95;filter:url(#fGlow)}#apSvg .fs.s2{stroke-opacity:.45;stroke-linecap:butt}
+#apSvg .ft{fill:none;stroke:var(--dl-tkm,var(--tx));stroke-width:1.5;stroke-linecap:round;opacity:.8}
+#apSvg .fl{fill:var(--dl-num,var(--tx));font:800 10px var(--num)}
 #apSvg .dish0{fill:#000;fill-opacity:.2}
 [data-theme=day] #apSvg .dish0{fill-opacity:.06}
 #apSvg .nm{font:800 9.6px var(--num)}#apSvg .cd{font:800 12.5px var(--num)}
@@ -27827,7 +27847,6 @@ html:not(.lk-relief) nav button[data-v="pilot"]{display:none}
 #apSvg .wk{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:1.3;stroke-linecap:round}
 #apSvg .wk2{stroke-opacity:.28}
 #apSvg .tw .kl{font-size:8.2px}
-#apSvg .tw .k1{fill:var(--vk1,#FFD27A)}#apSvg .tw .k2{fill:var(--vk2,#E0952B)}#apSvg .tw .kbc{fill:var(--vk1,#FFD27A)}#apSvg .tw .kl{fill:var(--vkt,#2A1800)}
 [data-theme=day] #v-pilot{--vk1:#E39A1B;--vk2:#A8650A;--vkt:#fff}
 [data-theme=red] #v-pilot{--vk1:#E8705F;--vk2:#8A2A22;--vkt:#1A0000}
 .rudg .rmk{fill:var(--acc);stroke:rgba(0,0,0,.5);stroke-width:.8}
@@ -28679,16 +28698,15 @@ function roseHtml(){   // couronne qui tourne : graduations gravées, chiffres, 
 /* couronne fixe des angles au bateau : 30 / 60 / 90 / 120 / 150 de chaque bord, secteurs bâbord (rouge) et tribord (vert), plus marqués au près */
 function fixedRingHtml(){
   let tk='',lb='';
-  for(let a=10;a<=170;a+=10){const mj=a%30===0;for(const s of[-1,1]){const[x0,y0]=pl(mj?111:114,s*a),[x1,y1]=pl(118,s*a);tk+=`M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}`}}
-  for(const a of[30,60,90,120,150])for(const s of[-1,1]){const[x,y]=pl(107.2,s*a);lb+=`<text x="${f1(x)}" y="${f1(y+2.3)}" text-anchor="middle" class="fl">${a}</text>`}
-  const sec=(s,a0,a1,c)=>`<path d="${arcD(120.2,s*a0,s*a1)}" class="fs ${c}"/>`;
-  return`<g class="fring"><circle cx="160" cy="160" r="118.3" class="fr0"/>${sec(-1,0,45,'pt s1')}${sec(1,0,45,'sb s1')}${sec(-1,45,112.5,'pt s2')}${sec(1,45,112.5,'sb s2')}<path d="${tk}" class="ft"/>${lb}</g>`}
+  for(let a=10;a<=170;a+=10){const mj=a%30===0;for(const s of[-1,1]){const[x0,y0]=pl(mj?107:110,s*a),[x1,y1]=pl(114,s*a);tk+=`M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}`}}
+  for(const a of[30,60,90,120,150])for(const s of[-1,1]){const[x,y]=pl(100,s*a);lb+=`<text x="${f1(x)}" y="${f1(y+3.6)}" text-anchor="middle" class="fl">${a}</text>`}
+  const sec=(s,a0,a1,c)=>`<path d="${arcD(117,s*a0,s*a1)}" class="fs ${c}"/>`;
+  return`<g class="fring"><circle cx="160" cy="160" r="114.2" class="fr0"/>${sec(-1,0,45,'pt s1')}${sec(1,0,45,'sb s1')}${sec(-1,45,112.5,'pt s2')}${sec(1,45,112.5,'sb s2')}<path d="${tk}" class="ft"/>${lb}</g>`}
 /* flèches de vent : A (apparent) = flèche à pastille ronde, voie intérieure (rayon 72 à 98) ; V (vrai) = losange à lettre, voie extérieure (rayon 100 à 118) : les deux voies ne se recouvrent jamais */
 const arrowA=(id)=>`<g id="${id}" class="kt aw" style="display:none;transform-origin:160px 160px"><path class="ks" d="M160 88L173 76L160 80L147 76Z" transform="translate(2.2 3)"/><path class="k1" d="M160 88L147 76L160 80Z"/><path class="k2" d="M160 88L173 76L160 80Z"/><path class="ko" d="M160 88L173 76L160 80L147 76Z"/><path class="k1" d="M156.6 77H160V69.2H156.6Z"/><path class="k2" d="M160 77H163.4V69.2H160Z"/><g class="kb" style="transform-origin:160px 69px"><circle cx="160" cy="69" r="7.4" class="kbc"/><circle cx="160" cy="69" r="6.1" class="kbr"/><text x="160" y="72.3" text-anchor="middle" class="kl">A</text></g></g>`;
 const diamondV=(id)=>`<g id="${id}" class="kt tw" style="display:none;transform-origin:160px 160px"><path class="ks" d="M160 60L171 50.5L160 42L149 50.5Z" transform="translate(2.2 3)"/><path class="k1" d="M160 60L149 50.5L160 42Z"/><path class="k2" d="M160 60L171 50.5L160 42Z"/><path class="ko" d="M160 60L171 50.5L160 42L149 50.5Z"/><g class="kb" style="transform-origin:160px 51px"><circle cx="160" cy="51" r="5.2" class="kbc"/><text x="160" y="54" text-anchor="middle" class="kl">V</text></g></g>`;
 function svgBuild(){
   const s=document.getElementById('apSvg');
-  const hull='M160 122C171 138 177 160 176 186C175.5 200 173 210 170 216L150 216C147 210 144.5 200 144 186C143 160 149 138 160 122Z';
   s.innerHTML=`<defs><linearGradient id="apGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--apgl,#fff);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--apgl,#fff);stop-opacity:0"/></linearGradient></defs>
   <g transform="translate(10 10)">${FACE(146)}</g>
   <g id="apRose" style="transform-origin:160px 160px">${roseHtml()}<g id="apRef" style="display:none"><path id="apBand" class="apband"/><path id="apRefM" class="aprefm"/><circle id="apRefP" class="aprefp" cx="160" cy="5.5" r="4"/></g><g id="apTgt" style="display:none"><path d="M162 29L171 15L162 19Z" class="tgs"/><path d="M160 30L150.5 14.5L160 19Z" class="tgL"/><path d="M160 30L169.5 14.5L160 19Z" class="tgR"/><path d="M160 30L169.5 14.5L160 19L150.5 14.5Z" class="tgo"/></g></g>
@@ -28698,9 +28716,7 @@ function svgBuild(){
   ${fixedRingHtml()}
   <path id="apDev" fill="none" stroke-width="4.2" stroke-linecap="round" style="display:none;filter:url(#fGlow)"/>
   <g id="apWake" style="opacity:0"><path class="wk" d="M153 216C150 224 147 232 142 240"/><path class="wk" d="M167 216C170 224 173 232 178 240"/><path class="wk wk2" d="M160 220C160 228 160 234 160 242"/></g>
-  <g id="apBoat" style="filter:url(#fDrop)"><path d="${hull}" class="hull"/><path d="M160 129C167 142 170 162 169.5 190L150.5 190C150 162 153 142 160 129Z" class="deck"/><path d="M144.4 168L150 168M175.6 168L170 168" class="rail"/>
-   <rect x="151.5" y="150" width="17" height="27" rx="7" class="cab"/><rect x="153.5" y="152" width="13" height="4" rx="2" class="cabh"/><path d="M153.5 160H166.5M153.5 166H166.5" class="win"/>
-   <rect x="150" y="186" width="20" height="24" rx="4" class="ckp"/><path d="M152 195H168M152 201H168" class="seat"/><circle cx="160" cy="206" r="3.6" class="wheel"/><circle cx="147.6" cy="190" r="2" class="wn"/><circle cx="172.4" cy="190" r="2" class="wn"/><circle cx="160" cy="142" r="2.8" class="mast"/><path d="M160 142V184" class="boom"/></g>
+  <g id="apBoat">${boatTopSym(160,122,216)}</g>
   <g id="apRdr" style="transform-origin:160px 216px"><path class="rdrs" d="M157.2 216L162.8 216L163.4 228Q160 231 156.6 228Z" transform="translate(1.6 2)"/><path class="rdr" d="M157.6 216L162.4 216L163 227Q160 230 157 227Z"/><circle cx="160" cy="216" r="3.2" class="rdrh"/></g>
   <g id="apAwT" style="display:none;transform-origin:160px 160px"><path class="kg" d="M160 88L173 76L160 80L147 76Z"/><path class="kg" d="M156.6 77H163.4V69H156.6Z"/></g>
   <g id="apAwL" style="display:none"><rect x="-17" y="-7.5" width="34" height="15" rx="7.5" class="tl"/><text x="0" y="3.6" text-anchor="middle" class="tlt" id="apAwLT">--</text></g>
