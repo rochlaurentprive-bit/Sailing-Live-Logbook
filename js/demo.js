@@ -33,6 +33,8 @@
 
   function load() {
     if (frame) return;
+    /* navigateur intégré d'une autre appli (Messenger, Instagram, WebView Android) : il refuse le cadre, on ouvre la démo en pleine page */
+    if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(navigator.userAgent)) { location.href = APP + '/app/?lang=' + lang() + (LOCAL ? '&sitedemo=1' : ''); return; }
     done.hidden = true;
     frame = document.createElement('iframe');
     frame.title = screen.getAttribute('data-frametitle');
