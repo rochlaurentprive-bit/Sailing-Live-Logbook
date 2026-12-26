@@ -11072,6 +11072,13 @@ const NMAP=(()=>{
     const bloc=(c,l)=>lu(cg,96,c+','+l,async()=>{const o=await fg.get([c,l]);if(!o||!o.data)return null;const u=await inflate(o.data);return new Int32Array(u.buffer,u.byteOffset,B*B)});
     const sol=(c,l)=>lu(cc,64,c+','+l,async()=>{const o=await fc.get([c,l]);return o&&o.data?JSON.parse(new TextDecoder().decode(await inflate(o.data))):null});
     const nc=Math.ceil(G.w/B),nl=Math.ceil(G.h/B);
+    /* fond terrestre OpenStreetMap (facultatif) : dalles web au niveau Zf */
+    const Zf=parseInt(meta.fond,10),th=Zf>0?db_.table('fond'):null,fh=th?db_.finder(th,['col','lig']):null,ch=new Map();
+    const habit=(c,l)=>lu(ch,48,c+','+l,async()=>{const o=await fh.get([c,l]);return o&&o.data?JSON.parse(new TextDecoder().decode(await inflate(o.data))):null});
+    async function voisins(z,tx,ty){   // la dalle demandée et une marge, pour les noms à cheval
+      if(!fh||z<11)return[];const k=2**(z-Zf),m=.45,l=[];
+      for(let c=Math.floor((tx-m)/k);c<=Math.floor((tx+1+m)/k);c++)for(let r=Math.floor((ty-m/4)/k);r<=Math.floor((ty+1+m/4)/k);r++)l.push(habit(c,r));
+      return(await Promise.all(l)).filter(Boolean)}
     async function rendu(z,tx,ty){
       const W=256*2**z,lo0=tx*256/W*360-180,lo1=(tx+1)*256/W*360-180,la1=latOf(ty*256,z),la0=latOf((ty+1)*256,z);
       if(lo1<G.o||lo0>G.o+G.w*G.px||la0>G.n||la1<G.n-G.h*G.py)return null;
@@ -11080,6 +11087,7 @@ const NMAP=(()=>{
       const grid=new Map(),terres=[],attente=[];
       for(let c=c0;c<=c1;c++)for(let l=l0;l<=l1;l++)attente.push(bloc(c,l).then(a=>a&&grid.set(c+l*nc,a)),sol(c,l).then(t=>t&&terres.push(...t)));
       await Promise.all(attente);
+      const D=await voisins(z,tx,ty);
       await tour();
       /* les mailles utiles à la tuile, recopiées dans un tableau à part : lecture bien plus rapide */
       const i0=Math.floor(fx(lo0))-3,j0=Math.floor(fy(la1))-3,Fw=Math.ceil(fx(lo1))+4-i0,Fh=Math.ceil(fy(la0))+4-j0,F=new Float32Array(Fw*Fh).fill(NaN);
@@ -11113,6 +11121,7 @@ const NMAP=(()=>{
             g.moveTo(pts[0],pts[1]);for(let n=2;n<pts.length;n+=2)g.lineTo(pts[n],pts[n+1]);g.closePath()}
           fin(N-1)}
         g.fillStyle=coul;g.fill()};
+      if(fh){g.fillStyle='rgb(170,211,223)';g.fillRect(0,0,256,256)}   // eau sans donnée de fond
       aplat(-1e9,ESTRAN);for(const[t,c]of LAV)if(mx>t)aplat(t,c);
       /* courbes */
       const etiq=[];
@@ -11132,6 +11141,7 @@ const NMAP=(()=>{
       for(const poly of terres)for(const an of poly)for(let i=1;i<an.length;i++){const[ax,ay]=an[i-1],[bx,by]=an[i];
         if(surBord(ax,bx,G.o,G.px*B,G.w/B)||surBord(ay,by,G.n,-G.py*B,G.h/B))continue;g.moveTo(X(ax),Y(ay));g.lineTo(X(bx),Y(by))}
       g.stroke();
+      if(D.length)habiller(g,D,z,W,tx,ty,solide);
       const aTerre=(x,y)=>{g.save();g.setTransform(1,0,0,1,0,0);const r=g.isPointInPath(solide,x,y,'evenodd');g.restore();return r};
       /* chiffres des courbes, puis sondes (décimale en indice ; soulignée : découvre) */
       const mis=[];
@@ -11146,8 +11156,32 @@ const NMAP=(()=>{
           g.font='italic 11px '+FTXT;const w1=g.measureText(ent).width;g.font='italic 8px '+FTXT;const w2=dix?g.measureText(dix).width:0,x0=x-(w1+w2)/2;
           g.font='italic 11px '+FTXT;texte(ent,x0,y+3,'rgb(12,40,62)');if(dix){g.font='italic 8px '+FTXT;texte(dix,x0+w1,y+6,'rgb(12,40,62)')}
           if(v<=-.05){g.beginPath();g.moveTo(x0,y+6);g.lineTo(x0+w1,y+6);g.strokeStyle='rgb(12,40,62)';g.lineWidth=1;g.stroke()}}}
+      if(D.length)noms(g,D,z,W,tx,ty);
       return cv}
     return{rendu}}
+  /* ----- fond terrestre, à la manière d'OpenStreetMap ----- */
+  function habiller(g,D,z,W,tx,ty,solide){
+    const X=x=>(x/1e5+180)/360*W-tx*256,Y=y=>wy(y/1e5,z)-ty*256;
+    const trace=a=>{g.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)g.lineTo(X(a[i]),Y(a[i+1]))};
+    const aires=(cle,coul)=>{g.fillStyle=coul;for(const d of D)for(const p of d[cle]||[]){g.beginPath();for(const a of p){trace(a);g.closePath()}g.fill('evenodd')}};
+    const traits=(cle,coul,larg,tirets)=>{g.beginPath();for(const d of D)for(const a of d[cle]||[])trace(a);g.strokeStyle=coul;g.lineWidth=larg;g.setLineDash(tirets||[]);g.stroke();g.setLineDash([])};
+    g.save();g.clip(solide,'evenodd');   // cultures, bois et bâti : sur la terre seulement
+    aires('c','rgb(238,240,213)');aires('v','rgb(196,224,170)');aires('u','rgb(223,219,213)');
+    g.restore();
+    const k=Math.max(.6,Math.min(3,2**((z-14)*.5)));
+    traits('l','rgb(130,188,214)',1.6*k);
+    traits('d','rgb(120,110,96)',1.2*k);
+    if(z>=12)traits('f','rgb(120,120,120)',1*k,[5,3]);
+    const route=(cle,coul,larg,des)=>{if(z<des)return;traits(cle,'rgb(160,150,135)',(larg+1.4)*k);traits(cle,coul,larg*k)};
+    route('r4','rgb(255,255,255)',1.6,14);route('r3','rgb(255,255,255)',2.2,12);route('r2','rgb(250,214,137)',2.8,11);route('r1','rgb(236,140,130)',3.2,11)}
+  function noms(g,D,z,W,tx,ty){
+    const max=z>=14?4:z>=12?3:2,pris=[];
+    const l=[].concat(...D.map(d=>d.n||[])).filter(n=>n[3]<=max).sort((a,b)=>a[3]-b[3]||(a[2]<b[2]?-1:1));
+    g.textAlign='center';g.textBaseline='middle';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.fillStyle='rgb(50,46,40)';
+    for(const[x,y,nom,rang]of l){const px=(x/1e5+180)/360*W-tx*256,py=wy(y/1e5,z)-ty*256,t=rang<=2?13:rang===3?11:10;
+      g.font=(rang<=2?'700 ':'600 ')+t+'px '+FTXT;const w=g.measureText(nom).width/2,b=[px-w,py-t/2,px+w,py+t/2];
+      if(b[2]<0||b[0]>256||b[3]<0||b[1]>256||pris.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;
+      pris.push(b);g.strokeText(nom,px,py);g.fillText(nom,px,py)}}
   /* ----- objets : pictogrammes IALA région A et INT1 ----- */
   const PAL={red:'#dc1e28',green:'#008c3c',yellow:'#facd00',black:'#0a0a0a',white:'#ffffff',orange:'#f08214',blue:'#1e50be',grey:'#828282'};
   const ENCRE='#12161f',MAG='#c5008c',CARD={north:[['black','yellow'],[1,1]],south:[['yellow','black'],[-1,-1]],east:[['black','yellow','black'],[1,-1]],west:[['yellow','black','yellow'],[-1,1]]};
