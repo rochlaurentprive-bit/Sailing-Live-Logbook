@@ -43,8 +43,8 @@ def grille(bbox, k=1):
             c, d = s + j, min(s + j + 1, n)
             a, c = max(a, COUVERTURE[0]), max(c, COUVERTURE[1])
             b, d = min(b, COUVERTURE[2]), min(d, COUVERTURE[3])
-            if a >= b or c >= d:
-                continue  # hors du modèle : pas de profondeur
+            if b - a < PAS or d - c < PAS:
+                continue  # hors du modèle, ou reste d'arrondi (bande de largeur nulle)
             t = telecharge([("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"),
                             ("coverageid", "emodnet__mean"), ("format", "image/tiff"),
                             ("subset", f"Long({a},{b})"), ("subset", f"Lat({c},{d})")])
