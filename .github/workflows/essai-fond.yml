@@ -22,7 +22,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/osm" && cd "$RUNNER_TEMP/osm"
           for p in netherlands belgium france/nord-pas-de-calais; do
-            curl -sSfL --retry 4 -o "$(basename $p).pbf" "https://download.geofabrik.de/europe/$p-latest.osm.pbf"
+            curl -sSfL --retry 5 --retry-all-errors --retry-delay 30 -o "$(basename $p).pbf" "https://download.geofabrik.de/europe/$p-latest.osm.pbf" \
+              || curl -sSfL --retry 5 --retry-all-errors --retry-delay 30 -o "$(basename $p).pbf" "https://download.openstreetmap.fr/extracts/europe/$(echo $p | tr - _)-latest.osm.pbf"
             osmium extract -b "$BBOX" -s smart "$(basename $p).pbf" -o "z-$(basename $p).pbf"
             rm "$(basename $p).pbf"
           done
