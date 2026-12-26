@@ -242,6 +242,36 @@ def mer_nl(db, eaux, fonds):
             print(nom, np.frombuffer(zlib.decompress(r[0]), "<i4")[(j % B) * B + i % B] / 10, "m")
     return change
 
+ETROIT = 0.0018   # largeur moyenne (degrés, ~150 m) sous laquelle les mailles débordent sur les berges
+
+def etroites(db, eaux, noms):
+    """Canaux et petites eaux : la source y mélange eau et berge (faux « 0 », faux estrans). On n'affiche rien."""
+    G = json.loads(dict(db.execute("SELECT name, value FROM metadata"))["grille"])
+    B = G["bloc"]
+    l = [p.buffer(2 * G["px"]) for p, n in zip(eaux, noms)
+         if n not in NIVEAUX and n not in ("IJsselmeer", "Markermeer") and 2 * p.area / p.length < ETROIT]
+    if not l:
+        return 0
+    arbre, change = STRtree(l), 0
+    for col, lig, data in db.execute("SELECT col, lig, data FROM grille").fetchall():
+        x0, y1 = G["o"] + col * B * G["px"], G["n"] - lig * B * G["py"]
+        ids = arbre.query(box(x0, y1 - B * G["py"], x0 + B * G["px"], y1), predicate="intersects")
+        if not len(ids):
+            continue
+        g = np.frombuffer(zlib.decompress(data), "<i4").reshape(B, B).copy()
+        lon, lat = np.meshgrid(x0 + (np.arange(B) + .5) * G["px"], y1 - (np.arange(B) + .5) * G["py"])
+        m = np.zeros(g.shape, bool)
+        for i in ids:
+            m |= shapely.contains_xy(l[i], lon, lat)
+        m &= g != VIDE
+        if not m.any():
+            continue
+        change += int(m.sum())
+        g[m] = VIDE
+        db.execute("UPDATE grille SET data=? WHERE col=? AND lig=?", (zlib.compress(g.tobytes(), 9), col, lig))
+    print("canaux et petites eaux : %d mailles douteuses masquées" % change, flush=True)
+    return change
+
 def ecrit_fond(db, dalles):
     db.executescript("DROP TABLE IF EXISTS fond; DROP TABLE IF EXISTS fond2;"
                      "CREATE TABLE fond2(niv INTEGER, col INTEGER, lig INTEGER, data BLOB);"
@@ -270,6 +300,8 @@ def habille(carte, osm, bbox, fonds=None, grille=True):
     retire_eau(db, eaux, noms, fonds if grille else None, grille)
     if mer:
         mer_nl(db, eaux, mer)
+    if grille:
+        etroites(db, eaux, noms)
     ecrit_fond(db, dalles)
     db.commit()
     db.execute("VACUUM")

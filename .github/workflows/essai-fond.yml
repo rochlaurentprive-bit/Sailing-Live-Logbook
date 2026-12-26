@@ -47,6 +47,7 @@ jobs:
           curl -sSfL --retry 4 -o mb.zip https://downloads.emodnet-bathymetry.eu/high_resolution/2243_BELGIUM_MULTIBEAM_COASTAL_DTM010218.emo.zip
           unzip -o -q -j mb.zip '*.nc' -d mb && rm mb.zip
           PYTHONPATH=../cartes python ../cartes/fin.py ${ZONE}_profondeurs_standard.mbtiles mb/*.nc "Vlaamse Hydrografie (CC BY 4.0) via EMODnet"
+          python ../cartes/fis.py ${ZONE}_zones_standard.mbtiles ${BBOX//,/ }
           python - <<'EOF'
           import os, sys
           sys.path.insert(0, '../.github/scripts')
@@ -66,3 +67,4 @@ jobs:
 # relance : relevés néerlandais en mer
 # relance : estrans douteux masqués
 # relance : relevés fins de la côte belge
+# relance : canaux sans faux fonds, tirant d'eau autorisé
