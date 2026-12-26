@@ -11072,12 +11072,12 @@ const NMAP=(()=>{
     const bloc=(c,l)=>lu(cg,96,c+','+l,async()=>{const o=await fg.get([c,l]);if(!o||!o.data)return null;const u=await inflate(o.data);return new Int32Array(u.buffer,u.byteOffset,B*B)});
     const sol=(c,l)=>lu(cc,64,c+','+l,async()=>{const o=await fc.get([c,l]);return o&&o.data?JSON.parse(new TextDecoder().decode(await inflate(o.data))):null});
     const nc=Math.ceil(G.w/B),nl=Math.ceil(G.h/B);
-    /* fond terrestre OpenStreetMap (facultatif) : dalles web au niveau Zf */
-    const Zf=parseInt(meta.fond,10),th=Zf>0?db_.table('fond'):null,fh=th?db_.finder(th,['col','lig']):null,ch=new Map();
-    const habit=(c,l)=>lu(ch,48,c+','+l,async()=>{const o=await fh.get([c,l]);return o&&o.data?JSON.parse(new TextDecoder().decode(await inflate(o.data))):null});
-    async function voisins(z,tx,ty){   // la dalle demandée et une marge, pour les noms à cheval
-      if(!fh||z<11)return[];const k=2**(z-Zf),m=.45,l=[];
-      for(let c=Math.floor((tx-m)/k);c<=Math.floor((tx+1+m)/k);c++)for(let r=Math.floor((ty-m/4)/k);r<=Math.floor((ty+1+m/4)/k);r++)l.push(habit(c,r));
+    /* fond terrestre OpenStreetMap (facultatif) : dalles web aux niveaux 11 (zooms 11-12) et 13 */
+    const th=meta.fond2?db_.table('fond2'):null,fh=th?db_.finder(th,['niv','col','lig']):null,ch=new Map();
+    const habit=(n,c,l)=>lu(ch,24,n+','+c+','+l,async()=>{const o=await fh.get([n,c,l]);return o&&o.data?encadrer(JSON.parse(new TextDecoder().decode(await inflate(o.data)))):null});
+    async function voisins(z,tx,ty){   // les dalles touchées, et une petite marge pour les noms à cheval
+      if(!fh||z<11)return[];const n=z>=13?13:11,k=2**(z-n),m=.3,l=[];
+      for(let c=Math.floor((tx-m)/k);c<=Math.floor((tx+1+m)/k);c++)for(let r=Math.floor((ty-m/4)/k);r<=Math.floor((ty+1+m/4)/k);r++)l.push(habit(n,c,r));
       return(await Promise.all(l)).filter(Boolean)}
     async function rendu(z,tx,ty){
       const W=256*2**z,lo0=tx*256/W*360-180,lo1=(tx+1)*256/W*360-180,la1=latOf(ty*256,z),la0=latOf((ty+1)*256,z);
@@ -11160,13 +11160,20 @@ const NMAP=(()=>{
       return cv}
     return{rendu}}
   /* ----- fond terrestre, à la manière d'OpenStreetMap ----- */
+  function encadrer(d){   // cadre de chaque objet, calculé une fois : on ne dessine que le visible
+    for(const c in d){if(c==='n')continue;for(const o of d[c]){const a=Array.isArray(o[0])?o[0]:o;
+      let x0=a[0],x1=a[0],y0=a[1],y1=a[1];for(let i=2;i<a.length;i+=2){const x=a[i],y=a[i+1];if(x<x0)x0=x;else if(x>x1)x1=x;if(y<y0)y0=y;else if(y>y1)y1=y}
+      o.b=[x0,y0,x1,y1]}}return d}
   function habiller(g,D,z,W,tx,ty,solide){
     const X=x=>(x/1e5+180)/360*W-tx*256,Y=y=>wy(y/1e5,z)-ty*256;
     const trace=a=>{g.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)g.lineTo(X(a[i]),Y(a[i+1]))};
-    const aires=(cle,coul)=>{g.fillStyle=coul;for(const d of D)for(const p of d[cle]||[]){g.beginPath();for(const a of p){trace(a);g.closePath()}g.fill('evenodd')}};
-    const traits=(cle,coul,larg,tirets)=>{g.beginPath();for(const d of D)for(const a of d[cle]||[])trace(a);g.strokeStyle=coul;g.lineWidth=larg;g.setLineDash(tirets||[]);g.stroke();g.setLineDash([])};
+    const lonT=px=>((tx*256+px)/W*360-180)*1e5,latT=py=>Math.atan(Math.sinh(Math.PI*(1-2*(ty*256+py)/W)))*180/Math.PI*1e5;
+    const ox=lonT(-6),ex=lonT(262),ny=latT(-6),sy=latT(262),px1=(ex-ox)/268;   // px1 : un pixel en 1e-5 degré
+    const vu=o=>{const b=o.b;return b[0]<=ex&&b[2]>=ox&&b[1]<=ny&&b[3]>=sy&&(b[2]-b[0]>px1||b[3]-b[1]>px1)};
+    const aires=(cle,coul)=>{g.fillStyle=coul;for(const d of D)for(const p of d[cle]||[]){if(!vu(p))continue;g.beginPath();for(const a of p){trace(a);g.closePath()}g.fill('evenodd')}};
+    const traits=(cle,coul,larg,tirets)=>{g.beginPath();for(const d of D)for(const a of d[cle]||[])if(vu(a))trace(a);g.strokeStyle=coul;g.lineWidth=larg;g.setLineDash(tirets||[]);g.stroke();g.setLineDash([])};
     g.save();g.clip(solide,'evenodd');   // cultures, bois et bâti : sur la terre seulement
-    aires('c','rgb(238,240,213)');aires('v','rgb(196,224,170)');aires('u','rgb(223,219,213)');
+    aires('v','rgb(196,224,170)');aires('u','rgb(223,219,213)');
     g.restore();
     const k=Math.max(.6,Math.min(3,2**((z-14)*.5)));
     traits('l','rgb(130,188,214)',1.6*k);
