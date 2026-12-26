@@ -27,13 +27,15 @@ jobs:
             osmium extract -b "$BBOX" -s smart "$(basename $p).pbf" -o "z-$(basename $p).pbf"
             rm "$(basename $p).pbf"
           done
-          osmium merge z-*.pbf -o zone.pbf
-          osmium tags-filter zone.pbf -o utile.pbf \
-            wr/natural=water,wood,wetland,heath,scrub,grassland wr/waterway=riverbank,dock w/waterway=river,canal \
-            wr/landuse=reservoir,basin,forest,meadow,grass,orchard,farmland,residential,industrial,commercial,retail \
-            wr/leisure=park w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street \
-            w/railway=rail w/man_made=dyke,breakwater,groyne,pier n/place=city,town,village,hamlet
-          osmium export utile.pbf -f geojsonseq -o zone.geojsonseq
+          # un pays après l'autre : les extraits peuvent ne pas être du même jour
+          for f in z-*.pbf; do
+            osmium tags-filter "$f" -o utile.pbf --overwrite \
+              wr/natural=water,wood,wetland,heath,scrub,grassland wr/waterway=riverbank,dock w/waterway=river,canal \
+              wr/landuse=reservoir,basin,forest,meadow,grass,orchard,farmland,residential,industrial,commercial,retail \
+              wr/leisure=park w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street \
+              w/railway=rail w/man_made=dyke,breakwater,groyne,pier n/place=city,town,village,hamlet
+            osmium export utile.pbf -f geojsonseq -o - >> zone.geojsonseq
+          done
           ls -lh
       - name: Habiller la carte et regrouper
         run: |
