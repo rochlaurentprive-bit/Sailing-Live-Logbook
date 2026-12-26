@@ -14536,7 +14536,7 @@ const PNX=(()=>{
     const lines=[];
     const rouleau=(y,z,w,r,o)=>{const e=[[0,r],[r,0],[0,-r],[-r,0]];for(let i=0;i<4;i++){const a=e[i],b=e[(i+1)%4];face('toile',[[-w,y+a[1],z+a[0]],[-w,y+b[1],z+b[0]],[w,y+b[1],z+b[0]],[w,y+a[1],z+a[0]]],Object.assign({two:true},o))}};
     const levee=B.hoodUp&&C.hoodH>=0.12;
-    if(B.hood&&!levee)rouleau(ry+rh+0.06,C.z1-0.45,w0*0.9,0.07);
+    if(B.hood&&!levee)rouleau(ry+rh+0.04,C.z1+0.72,w0*0.8,0.07);
     if(B.hood&&levee){const K=14,yr=ry+rh,H=C.hoodH/0.62,L=w0/1.12,z0=C.z1,
         arc=(dz,h,hw,pied)=>Array.from({length:K+1},(_,i)=>{const an=i/K*Math.PI,yb=ry+pied;return[Math.cos(an)*hw*L*(1-.05*Math.sin(an)**2),yb+(yr+h*H-yb)*Math.pow(Math.max(0,Math.sin(an)),.42),z0+dz]}),
         avant=Array.from({length:K+1},(_,i)=>{const an=i/K*Math.PI,q=Math.pow(1-Math.sin(an),2);return[Math.cos(an)*w0*0.9,ry+rh*(.55+.5*Math.sin(an))-.02,z0+1.15-.3*q]}),
@@ -14560,6 +14560,24 @@ const PNX=(()=>{
     const top=deckY(B,0.56)+B.mast,M_=bome(B),by=M_.y,bend=M_.bout;
     prism('mat',[0,my-0.1,mz],[0,top,mz],0.085,0.06);prism('mat',[0,by,mz],bend,0.06,0.06,true);
     prism('toile',[0,by+0.15,mz-0.15],[bend[0]*0.96,by+0.12,mz+(bend[2]-mz)*0.96],0.17,0.1,true);
+    /* hale-bas (pied de mât → bôme, avec son palan) et balancine (tête de mât → bout de bôme) */
+    {const pied=[0,my+0.04,mz-0.09],au=t=>[0,by+(bend[1]-by)*t-0.07,mz+(bend[2]-mz)*t],h=au(0.27),m=pied.map((v,i)=>v+(h[i]-v)*0.55);
+      lines.push({k:'inox',a:pied,b:m,w:4.2},{k:'rig',a:m,b:h,w:1.6},{k:'rig',a:[0.05,pied[1],pied[2]],b:[0.05,h[1],h[2]],w:1},
+        {k:'rig',a:[0,top-0.05,mz],b:[0,bend[1]+0.02,bend[2]],w:1.3})}
+    /* porte de descente : encadrement en teck, panneau fumé d'une pièce (plus large en haut), joints, serrure, seuil et capot coulissant.
+       Toute la porte est triée à la profondeur d'un même point (ref) : ses couches ne peuvent pas se mélanger. */
+    {const bas=sole+0.16,haut=Math.max(bas+0.75,ry+rh-0.05),z=rz0-0.02,ref=[0,(bas+haut)/2,z],
+        larg=y=>0.27+0.1*(y-bas)/(haut-bas),
+        pan=(k,y0,y1,m,av)=>face(k,[[-larg(y0)-m,y0,z],[larg(y0)+m,y0,z],[larg(y1)+m,y1,z],[-larg(y1)-m,y1,z]],{n:[0,0,-1],occ:false,ref,av}),
+        trait=(k,a,b,w,av)=>lines.push({k,a,b,w,ref,av});
+      face('cabin',[[-cw,sole,z+0.015],[cw,sole,z+0.015],[cw,ry+0.02,z+0.015],[-cw,ry+0.02,z+0.015]],{n:[0,0,-1],occ:false,ref,av:0.2});
+      pan('porte',bas-0.07,haut+0.07,0.075,0.21);pan('cadre',bas-0.015,haut+0.015,0.018,0.22);pan('fume',bas,haut,0,0.23);
+      for(const t of[0.36,0.7]){const y=bas+(haut-bas)*t;trait('joint',[-larg(y),y,z],[larg(y),y,z],1.4,0.24)}
+      trait('couture',[-larg(haut)*0.72,haut-0.06,z],[-larg(bas)*0.2,bas+(haut-bas)*0.42,z],2.2,0.245);
+      {const y=bas+(haut-bas)*0.57;trait('inox',[-0.05,y,z],[0.05,y,z],4.5,0.25)}
+      for(const k of[-1,1]){trait('bois',[k*(larg(bas)+0.075),bas-0.07,z],[k*(larg(haut)+0.075),haut+0.07,z],2.4,0.24);trait('inox',[k*0.39,ry+rh+0.035,z],[k*0.37,ry+rh+0.055,z+0.62],2,0.25)}
+      face('cabin',[[-0.5,sole,z-0.16],[0.5,sole,z-0.16],[0.5,bas-0.08,z],[-0.5,bas-0.08,z]],{n:[0,0.8,-0.6],occ:false,ref,av:0.26});
+      face('cabin',[[-0.39,ry+rh+0.03,z],[0.39,ry+rh+0.03,z],[0.37,ry+rh+0.05,z+0.62],[-0.37,ry+rh+0.05,z+0.62]],{n:[0,1,0],occ:false,ref,av:0.2})}
     // gréement, filières, chandeliers (lignes : elles ne comptent pas dans les ombres)
     lines.push({k:'rig',a:[0,deckY(B,1),zAt(B,1)],b:[0,top-0.3,mz],w:1},{k:'rig',a:[0,top,mz],b:[0,deckY(B,0)+0.1,zAt(B,0)],w:1});
     for(const s of[1,-1]){lines.push({k:'rig',a:[0,top-B.mast*0.25,mz],b:[s*halfAt(B,0.52),deckY(B,0.52),zAt(B,0.52)],w:1});
@@ -15161,7 +15179,7 @@ const PNX=(()=>{
   }
 
   /* ================== vue en volume (canevas, projection maison) ================== */
-  const MAT={vitre:[168,206,232],mur:[168,156,136],hull:[238,243,246],stripe:[35,66,130],deck:[214,219,214],teck:[176,134,88],cabin:[232,238,242],glass:[24,44,70],toile:[34,54,104],mat:[215,222,228]};
+  const MAT={porte:[150,104,64],cadre:[206,214,222],fume:[36,50,68],vitre:[168,206,232],mur:[168,156,136],hull:[238,243,246],stripe:[35,66,130],deck:[214,219,214],teck:[176,134,88],cabin:[232,238,242],glass:[24,44,70],toile:[34,54,104],mat:[215,222,228]};
   /* la coque lissée : des virures d'un seul tenant, chacune remplie d'un dégradé qui suit la lumière le long du bordé
      (normales interpolées, sans facettes ni filtre), puis le tableau ouvert, le liston et la ligne d'eau */
   const VIRURE=[[150,62,52],null,null,[36,68,134],null,null],BLANC=[238,243,246];
@@ -15274,7 +15292,7 @@ const PNX=(()=>{
       let lam=day?Math.max(0,n[0]*sv[0]+n[1]*sv[1]+n[2]*sv[2]):0,sh=false;
       if(fc.recv&&day&&lam>0){let h=memo.sol.get(fc);if(h===undefined)memo.sol.set(fc,h=hit(occ,[m[0],m[1]+0.04,m[2]],sv));if(h){sh=true;lam=0}}
       const col=teint(MAT[fc.k],Math.min(1.1,amb+0.1*Math.max(0,n[1])+0.5*lam*(0.6+0.4*clamp(sp.el/25,0,1))),sh);
-      const q=p.map(proj);items.push({d:q.reduce((s,v)=>s+v[2],0)/q.length+(fc.k==='teck'?0.5:fc.k==='deck'?0.25:fc.k==='glass'?-0.1:0),q,fill:rgb(col),edge:rgb(col),bo:fc.bo,bm:fc.bm,esp:fc.k==='mat',lot:fc.k==='deck'||fc.k==='teck',a:fc.k==='vitre'?0.6:op&&op.voile&&fc.k==='toile'&&fc.bm?op.voile:0});
+      const q=p.map(proj);items.push({d:(fc.ref?proj(fc.ref)[2]:q.reduce((s,v)=>s+v[2],0)/q.length)+(fc.k==='teck'?0.5:fc.k==='deck'?0.25:fc.k==='glass'?-0.1:0)-(fc.av||0),q,fill:rgb(col),edge:rgb(col),bo:fc.bo,bm:fc.bm,esp:fc.k==='mat',lot:fc.k==='deck'||fc.k==='teck',a:fc.k==='vitre'?0.6:op&&op.voile&&fc.k==='toile'&&fc.bm?op.voile:0});
     }
     const res=memo.res||(memo.res=list.map(p=>panelW(p,null,sp,hd,list,B,9,4))),plies=list.some(p=>replie(p,B));
     list.forEach((p,i)=>{
@@ -15298,7 +15316,7 @@ const PNX=(()=>{
     });
     const LC={rig:T(200,220,236,.55),inox:T(232,240,246,.92),liston:T(167,123,75),eau:T(214,238,255,.45),jupe:T(120,140,155,.8),bois:T(176,122,68),joint:T(70,46,24,.75),couture:T(150,178,226,.85)};
     const SOUS={inox:T(46,66,84,.85),bois:T(92,58,28),rig:T(20,40,60,.25)};   // un trait sombre sous le trait clair : les tubes paraissent ronds
-    for(const l of G.lines){const n=l.k==='rig'?8:2;for(let i=0;i<n;i++){const a=proj(mix(l.a,l.b,i/n)),b=proj(mix(l.a,l.b,(i+1)/n));items.push({d:(a[2]+b[2])/2-(l.k==='bois'?0.3:l.k==='joint'?0.62:l.k==='couture'?0.12:0.02),line:[a,b],edge:LC[l.k],sous:SOUS[l.k],lw:l.w*0.8,bo:l.bm})}}
+    for(const l of G.lines){const n=l.k==='rig'?8:2;for(let i=0;i<n;i++){const a=proj(mix(l.a,l.b,i/n)),b=proj(mix(l.a,l.b,(i+1)/n));items.push({d:l.ref?proj(l.ref)[2]-l.av:(a[2]+b[2])/2-(l.k==='bois'?0.3:l.k==='joint'?0.62:l.k==='couture'?0.12:0.02),line:[a,b],edge:LC[l.k],sous:SOUS[l.k],lw:l.w*0.8,bo:l.bm})}}
     const ep=op?Math.min(1,Math.max(.55,op.M.s/55)):1;
     items.sort((a,b)=>(a.d<0)-(b.d<0)||b.d-a.d);
     /* la bôme et la voile ferlée passent toujours au-dessus du bimini (il est borné sous elles et l'on regarde d'en haut) :
