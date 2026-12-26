@@ -11135,7 +11135,7 @@ const NMAP=(()=>{
       const X=x=>(x/1e6+180)/360*W-tx*256,Y=y=>wy(y/1e6,z)-ty*256,solide=new Path2D();
       const fin=360e6/W*.6;   // points plus serrés qu'un demi-pixel : inutiles à cette échelle
       for(let n=0;n<terres.length;n++)terres[n]=terres[n].map(an=>{if(an.length<12)return an;const r=[an[0]];let[px,py]=an[0];for(let i=1;i<an.length-1;i++){const[x,y]=an[i];if(Math.abs(x-px)>fin||Math.abs(y-py)>fin){r.push(an[i]);px=x;py=y}}r.push(an[an.length-1]);return r});
-      for(const poly of terres){const p=new Path2D();for(const an of poly){an.forEach(([x,y],i)=>i?p.lineTo(X(x),Y(y)):p.moveTo(X(x),Y(y)));p.closePath()}g.fillStyle=SOL;g.fill(p,'evenodd');solide.addPath(p)}
+      for(const poly of terres){const p=new Path2D();for(const an of poly){an.forEach(([x,y],i)=>i?p.lineTo(X(x),Y(y)):p.moveTo(X(x),Y(y)));p.closePath()}g.fillStyle=fh?'rgb(242,239,233)':SOL;g.fill(p,'evenodd');solide.addPath(p)}
       const surBord=(a,b,o,pas,max)=>{if(Math.abs(a-b)>2)return false;const r=(a/1e6-o)/pas;return Math.abs(r-Math.round(r))*Math.abs(pas)*1e6<2||Math.abs(a/1e6-(o+max*pas))<2e-6};
       g.strokeStyle='rgb(90,80,60)';g.lineWidth=1;g.beginPath();
       for(const poly of terres)for(const an of poly)for(let i=1;i<an.length;i++){const[ax,ay]=an[i-1],[bx,by]=an[i];
