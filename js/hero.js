@@ -462,7 +462,15 @@
       /* upper two thirds: radial cloths running down from the head, in tiers joined by curved double seams; each tier down
          has more, narrower cloths; every other cloth catches the light a little differently */
       var tiers = main ? [[0, .41, 14], [.41, .6, 11], [.6, .76, 8], [.76, .89, 5]] : [[0, .53, 13], [.53, .74, 9], [.74, .89, 5]];
-      function joint(u, w) { return u - .024 * sin(PI * w); }
+      /* the camber of the cloth: a section of the sail hollows away from us, deepest about 40 % aft of the luff; seen from below it
+         sags, in proportion to the width of the sail at that height. Seams, battens and stripes all follow this one curve. */
+      function joint(u, w) { return u - .027 * (1 - .72 * u) * sin(PI * pow(clamp(w), .75)); }
+      function camber(u0, u1) { var c = []; for (var k = 0; k <= 18; k++) c.push(at(joint(lerp(u0, u1, k / 18), k / 18), k / 18)); return c; }
+      /* soft light on the forward part of the hollow, soft shade towards the leech */
+      for (var z = 0; z < 16; z++) {
+        var wa = z / 16, lum = sin(2 * PI * pow(wa + 1 / 32, .75));
+        fill(curve(0, wa, 1, wa).concat(curve(1, wa + 1 / 16, 0, wa + 1 / 16)), lum > 0 ? 'rgba(255,255,255,' + .13 * lum * lit + ')' : 'rgba(30,48,80,' + -.15 * lum + ')');
+      }
       function cloth(w, ua, ub) {
         var c = [], lo = ua ? joint(ua, w) : .74 * min(w, 1 - w), hi = joint(ub, w);
         for (var k = 0; k <= 7; k++) { var f = k / 7; c.push(at(lerp(lo, hi, f), w + .045 * (w - .5) * sin(PI * f))); }
@@ -475,19 +483,19 @@
         }
       });
       tiers.slice(1).concat([[.89]]).forEach(function (tr) {
-        [0, .009].forEach(function (d) { var c = []; for (var k = 0; k <= 10; k++) c.push(at(joint(tr[0] + d, k / 10), k / 10)); line(c, .8, seam); });
+        [0, .009].forEach(function (d) { var c = []; for (var k = 0; k <= 18; k++) c.push(at(joint(tr[0] + d, k / 18), k / 18)); line(c, .8, seam); });
       });
       /* head patch: two nested curved layers */
       [[.89, .025, .2], [.945, .02, .26]].forEach(function (h) {
         var c = []; for (var k = 0; k <= 10; k++) c.push(at(h[0] - h[1] * sin(PI * k / 10), k / 10));
         fill(c.concat([at(1, 1), at(1, 0)]), 'rgba(110,132,168,' + h[2] * lit + ')'); line(c, .8, seam);
       });
-      /* black draft stripes on the genoa only */
-      if (!main) [.3, .53, .74].forEach(function (u) { line(curve(u, 0, u, 1), max(1, .045 * K), 'rgba(14,24,42,.82)'); });
+      /* black draft stripes on the genoa only, following the hollow */
+      if (!main) [.3, .53, .74].forEach(function (u) { line(camber(u, u), max(1, .045 * K), 'rgba(14,24,42,.82)'); });
       if (main) {
         /* full-batten mainsail: five battens with their pockets, each from luff to leech */
         [.14, .32, .5, .68, .85].forEach(function (u) {
-          var b = curve(u, 0, u + .022, 1), pw = max(3.2, .12 * K);
+          var b = camber(u, u + .022), pw = max(3.2, .12 * K);
           line(b, pw, 'rgba(128,146,176,' + .75 * lit + ')'); line(b, pw * .55, rgba([238 * lit, 244 * lit, 251 * lit]));
           [b[0], b[b.length - 1]].forEach(function (p) { g.fillStyle = 'rgba(105,124,156,.9)'; g.beginPath(); g.arc(p[0], p[1], pw * .55, 0, TAU); g.fill(); });
         });

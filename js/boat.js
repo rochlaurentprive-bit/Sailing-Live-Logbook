@@ -225,13 +225,18 @@
           [.05, .12, .2, .28, .37].forEach(function (e) { seam(0, 0, e, .5, .7, thin); seam(0, 1, e, .5, .7, thin); });
           seam(0, .5, .37, .5, .8, thin);
           var main = s[0] === mainPt;
+          /* stripes and battens follow the hollow of the sail */
+          var hollow = function (u0, u1, wd, col) {
+            var at = function (w) { return Math.max(0, u0 + (u1 - u0) * w - .027 * (1 - .72 * u0) * Math.sin(Math.PI * Math.pow(w, .75))); };
+            for (var k = 0; k < 6; k++) seam(at(k / 6), k / 6, at((k + 1) / 6), (k + 1) / 6, wd, col);
+          };
           (main ? [[0, .41, 10], [.41, .66, 7], [.66, .89, 5]] : [[0, .53, 9], [.53, .74, 7], [.74, .89, 4]]).forEach(function (tr) {
             for (var c2 = 1; c2 < tr[2]; c2++) { var w = c2 / tr[2], j = .024 * sin(PI * w); seam(tr[0] ? tr[0] - j : .74 * Math.min(w, 1 - w), w, tr[1] - j, w, .7, thin); }
             seam(tr[1], 0, tr[1] - .024, .5, .7, thin); seam(tr[1] - .024, .5, tr[1], 1, .7, thin);
           });
-          if (!main) [.3, .53, .74].forEach(function (u) { seam(u, 0, u, 1, 1.3, 'rgba(14,24,42,.8)'); });
+          if (!main) [.3, .53, .74].forEach(function (u) { hollow(u, u, 1.3, 'rgba(14,24,42,.8)'); });
           /* the mainsail is fully battened */
-          if (main) [.14, .32, .5, .68, .85].forEach(function (u) { seam(u, 0, u + .022, 1, 3.2, 'rgba(128,146,176,.8)'); seam(u, 0, u + .022, 1, 1.8, '#eef4fb'); });
+          if (main) [.14, .32, .5, .68, .85].forEach(function (u) { hollow(u, u + .022, 3.2, 'rgba(128,146,176,.8)'); hollow(u, u + .022, 1.8, '#eef4fb'); });
         }
       });
     } else if (sails === 'down') {
