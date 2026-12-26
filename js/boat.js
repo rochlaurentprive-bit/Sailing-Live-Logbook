@@ -232,7 +232,6 @@
           };
           (main ? [[0, .41, 10], [.41, .66, 7], [.66, .89, 5]] : [[0, .53, 9], [.53, .74, 7], [.74, .89, 4]]).forEach(function (tr) {
             for (var c2 = 1; c2 < tr[2]; c2++) { var w = c2 / tr[2], j = .024 * sin(PI * w); seam(tr[0] ? tr[0] - j : .74 * Math.min(w, 1 - w), w, tr[1] - j, w, .7, thin); }
-            seam(tr[1], 0, tr[1] - .024, .5, .7, thin); seam(tr[1] - .024, .5, tr[1], 1, .7, thin);
           });
           if (!main) [.3, .53, .74].forEach(function (u) { hollow(u, u, 1.3, 'rgba(14,24,42,.8)'); });
           /* the mainsail is fully battened */

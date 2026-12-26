@@ -459,7 +459,7 @@
       [.04, .085, .135, .19, .25, .31].forEach(function (e) { line(curve(0, 0, e, .5), .8, seam); line(curve(0, 1, e, .5), .8, seam); });
       line(curve(0, 0, .37, .5), .9, seam); line(curve(0, 1, .37, .5), .9, seam);
       line(curve(0, .5, .37, .5), .9, seam);
-      /* upper two thirds: radial cloths running down from the head, in tiers joined by curved double seams; each tier down
+      /* upper two thirds: radial cloths running down from the head, in tiers; each tier down
          has more, narrower cloths; every other cloth catches the light a little differently */
       var tiers = main ? [[0, .41, 14], [.41, .6, 11], [.6, .76, 8], [.76, .89, 5]] : [[0, .53, 13], [.53, .74, 9], [.74, .89, 5]];
       /* the camber of the cloth: a section of the sail hollows away from us, deepest about 40 % aft of the luff; seen from below it
@@ -481,9 +481,6 @@
           if (q % 2) fill(cloth(q / tr[2], tr[0], tr[1]).concat(cloth((q + 1) / tr[2], tr[0], tr[1]).reverse()), 'rgba(255,255,255,' + .11 * lit + ')');
           if (q) line(cloth(q / tr[2], tr[0], tr[1]), .8, seam);
         }
-      });
-      tiers.slice(1).concat([[.89]]).forEach(function (tr) {
-        [0, .009].forEach(function (d) { var c = []; for (var k = 0; k <= 18; k++) c.push(at(joint(tr[0] + d, k / 18), k / 18)); line(c, .8, seam); });
       });
       /* head patch: two nested curved layers */
       [[.89, .025, .2], [.945, .02, .26]].forEach(function (h) {
