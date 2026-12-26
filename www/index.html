@@ -9752,19 +9752,6 @@ const rlBlade=(tip,hw,c1,c2,cy,ab,at,yw,yb)=>`<g class="rl-only"><path d="M${150
 function boatTopSym(cx,yb,yp){
   const k=((yp-yb)/108).toFixed(4),H='M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54L-8 54C-12 50 -17 38 -17 16C-18 -12 -13 -40 0 -54Z';
   return`<g class="boatTop" transform="translate(${cx} ${(yb+yp)/2}) scale(${k})"><path d="${H}" transform="translate(3 4)" fill="#000" opacity=".28"/><path d="${H}" fill="url(#gHullR)" stroke="var(--dl-hs,var(--tx))" stroke-width="1.2"/><path d="M0 -43C9 -31 13 -10 12.5 15C12.3 32 10 44 7 49H-7C-10 44 -12.3 32 -12.5 15C-13 -10 -9 -31 0 -43Z" fill="#fff" fill-opacity=".12" stroke="var(--dl-hs,var(--mut))" stroke-opacity=".55" stroke-width=".8"/><path d="M0 -54C-13 -40 -18 -12 -17 16C-17 38 -12 50 -8 54" fill="none" stroke="var(--port)" stroke-width="2.8" stroke-linecap="round"/><path d="M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54" fill="none" stroke="var(--stbd)" stroke-width="2.8" stroke-linecap="round"/><rect x="-8.5" y="-20" width="17" height="35" rx="7" fill="url(#gHullR)" stroke="var(--dl-hs,var(--mut))" stroke-width="1"/><rect x="-6" y="-17" width="12" height="4" rx="2" fill="#fff" opacity=".4"/><path d="M-6.5 -7H6.5M-6.5 0H6.5" stroke="var(--dl-hs,var(--mut))" stroke-opacity=".7" stroke-width=".9"/><rect x="-10" y="22" width="20" height="24" rx="4" fill="var(--dl-f2,var(--bg))" fill-opacity=".45"/><path d="M-8 30H8M-8 37H8" stroke="var(--dl-hs,var(--mut))" stroke-opacity=".6" stroke-width=".9"/><circle cx="0" cy="42" r="3.6" fill="none" stroke="var(--dl-hs,var(--tx))" stroke-width="1.3"/><path d="M0 -28V14" stroke="var(--dl-bz0,var(--tx))" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="-28" r="3" fill="var(--dl-bz0,var(--tx))" stroke="var(--dl-ln,#000)" stroke-width=".6"/></g>`}
-/* le même bateau pour les cartes (canvas) : étrave en (0,-19), poupe en (0,15) */
-function boatTopCanvas(g){
-  const cs=getComputedStyle(document.documentElement),V=(n,d)=>cs.getPropertyValue(n).trim()||d;
-  g.save();g.translate(0,-2);g.scale(.315,.315);g.lineJoin=g.lineCap='round';
-  const H=new Path2D('M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54L-8 54C-12 50 -17 38 -17 16C-18 -12 -13 -40 0 -54Z');
-  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;g.strokeStyle='#fff';g.lineWidth=11;g.stroke(H);g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
-  const bg=g.createLinearGradient(-17,0,17,0);bg.addColorStop(0,'#7FA9C4');bg.addColorStop(.5,'#E3EEF5');bg.addColorStop(1,'#5F8AA5');g.fillStyle=bg;g.fill(H);
-  g.lineWidth=6;g.strokeStyle=V('--port','#C62F24');g.stroke(new Path2D('M0 -54C-13 -40 -18 -12 -17 16C-17 38 -12 50 -8 54'));g.strokeStyle=V('--stbd','#14803C');g.stroke(new Path2D('M0 -54C13 -40 18 -12 17 16C17 38 12 50 8 54'));
-  g.fillStyle='#F4F8FA';g.strokeStyle='#35566E';g.lineWidth=2.4;g.beginPath();g.rect(-8,-20,16,34);g.fill();g.stroke();
-  g.fillStyle='rgba(20,45,65,.35)';g.fillRect(-10,22,20,24);
-  g.strokeStyle='#0B2236';g.lineWidth=3.6;g.beginPath();g.moveTo(0,-28);g.lineTo(0,14);g.stroke();g.fillStyle='#0B2236';g.beginPath();g.arc(0,-28,5,0,6.2832);g.fill();
-  g.restore();
-}
 const BOATW=`<g class="wHull">${boatTopSym(150,98,206)}</g>`;
 /* fenêtre gravée (vent apparent à gauche, vrai à droite) : x0 = bord gauche, largeur 48, y 126..178 */
 const WINW=x=>`<g class="cl-only"><rect x="${x}" y="126" width="48" height="52" rx="9" fill="var(--surf2)" fill-opacity=".55" stroke="var(--line)" stroke-width="1.2"/></g><g class="rl-only"><rect x="${x}" y="128.5" width="48" height="52" rx="9" fill="#000" opacity=".28"/><rect x="${x-1.5}" y="124.5" width="51" height="55" rx="10.5" fill="url(#gBez)"/><rect x="${x}" y="126" width="48" height="52" rx="9" fill="url(#gHubR)"/><rect x="${x}" y="126" width="48" height="52" rx="9" fill="none" stroke="url(#gInset)" stroke-width="2.6"/><path d="M${x+4} 146Q${x+4} 129 ${x+13} 129H${x+35}Q${x+44} 129 ${x+44} 146Q${x+24} 138 ${x+4} 146Z" fill="url(#gGlassR)" pointer-events="none"/></g>`;
@@ -11896,7 +11883,9 @@ function renderMap(){
     if(fresh('sog')&&D.sog>0.5){const wk=g.createLinearGradient(0,10,0,10+Math.min(46,D.sog*7));wk.addColorStop(0,'rgba(255,255,255,.55)');wk.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=wk;g.beginPath();g.moveTo(-4,11);g.lineTo(4,11);g.lineTo(11,11+Math.min(46,D.sog*7));g.lineTo(-11,11+Math.min(46,D.sog*7));g.closePath();g.fill()}
     if(M3D){g.restore();}else{
     g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;
-    boatTopCanvas(g);
+    const bg=g.createLinearGradient(-6,-18,6,12);bg.addColorStop(0,'#ffffff');bg.addColorStop(.5,ac);bg.addColorStop(1,'#00000099');
+    g.fillStyle=bg;g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.moveTo(0,-19);g.bezierCurveTo(4.2,-9,5.8,2,4.6,12);g.lineTo(-4.6,12);g.bezierCurveTo(-5.8,2,-4.2,-9,0,-19);g.closePath();g.fill();g.stroke();
+    g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(3.8,-2,2.6,6);g.lineTo(0,6);g.closePath();g.fill();
     g.restore()}}
   if(!ancOn&&MES.on)mesDraw(g,P,H,crH);
   // échelle : comme sur une carte marine (bord gradué en minutes de latitude, barre à cases alternées)
@@ -27443,7 +27432,9 @@ const RP=(()=>{
     const[x,y]=P(o);g.translate(x,y);
     g.fillStyle='rgba(255,255,255,.18)';g.strokeStyle=ac;g.lineWidth=2;g.beginPath();g.arc(0,0,26,0,6.2832);g.fill();g.stroke();
     g.rotate((o.dir||0)*D2R);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;
-    boatTopCanvas(g);
+    const bg=g.createLinearGradient(-6,-18,6,12);bg.addColorStop(0,'#ffffff');bg.addColorStop(.5,ac);bg.addColorStop(1,'#00000099');
+    g.fillStyle=bg;g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.moveTo(0,-19);g.bezierCurveTo(4.2,-9,5.8,2,4.6,12);g.lineTo(-4.6,12);g.bezierCurveTo(-5.8,2,-4.2,-9,0,-19);g.closePath();g.fill();g.stroke();
+    g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(0,8);g.stroke();
     g.restore();
   });
   return{open,close,st,at,seek,setPlay,setSpeed};
