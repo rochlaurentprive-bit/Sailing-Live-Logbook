@@ -252,10 +252,14 @@ def etroites(db, eaux, noms):
          if n not in NIVEAUX and n not in ("IJsselmeer", "Markermeer") and 2 * p.area / p.length < ETROIT]
     if not l:
         return 0
+    # les grands plans d'eau voisins (lacs, Veerse Meer) gardent leurs fonds jusqu'à la rive
+    larges = [p for p in eaux if 2 * p.area / p.length >= ETROIT]
+    grands = STRtree(larges) if larges else None
     arbre, change = STRtree(l), 0
     for col, lig, data in db.execute("SELECT col, lig, data FROM grille").fetchall():
         x0, y1 = G["o"] + col * B * G["px"], G["n"] - lig * B * G["py"]
-        ids = arbre.query(box(x0, y1 - B * G["py"], x0 + B * G["px"], y1), predicate="intersects")
+        bloc = box(x0, y1 - B * G["py"], x0 + B * G["px"], y1)
+        ids = arbre.query(bloc, predicate="intersects")
         if not len(ids):
             continue
         g = np.frombuffer(zlib.decompress(data), "<i4").reshape(B, B).copy()
@@ -264,6 +268,8 @@ def etroites(db, eaux, noms):
         for i in ids:
             m |= shapely.contains_xy(l[i], lon, lat)
         m &= g != VIDE
+        for i in (grands.query(bloc, predicate="intersects") if grands else []):
+            m &= ~shapely.contains_xy(larges[i], lon, lat)
         if not m.any():
             continue
         change += int(m.sum())
