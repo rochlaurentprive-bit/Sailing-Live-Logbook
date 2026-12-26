@@ -214,6 +214,15 @@ def mer_nl(db, eaux, fonds):
         connu = np.isfinite(v)
         if not connu.any():
             continue
+        # sans relevé mais à côté d'un relevé (port, pied de digue) : un estran du modèle européen n'est pas fiable
+        releve = np.zeros(g.shape, bool)
+        releve[mer] = connu
+        proche = releve.copy()
+        for _ in range(4):
+            p = np.pad(proche, 1)
+            proche = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        douteux = mer & ~releve & proche & (g <= 0) & (g != -2147483648)
+        g[douteux] = -2147483648
         g[mer] = np.where(connu, np.round(np.nan_to_num(v) * 10), g[mer]).astype("<i4")
         change += int(connu.sum())
         db.execute("UPDATE grille SET data=? WHERE col=? AND lig=?", (zlib.compress(g.tobytes(), 9), col, lig))
