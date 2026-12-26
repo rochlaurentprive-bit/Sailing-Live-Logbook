@@ -11262,7 +11262,7 @@ async function mbtOpen(source){
 /* ----- cartes NOROHE « vecteur » : fonds et objets dessinés à l'écran, nets à tous les zooms ----- */
 const NMAP=(()=>{
   const LAV=[[0,'rgb(108,172,214)'],[2,'rgb(146,198,228)'],[5,'rgb(178,217,238)'],[10,'rgb(205,232,245)'],[20,'rgb(224,242,250)'],[50,'rgb(240,249,253)']];
-  const COURBES=[-3,-2,-1,0,2,5,10,20,50,100,200,500,1000,2000,3000,4000,5000],ESTRAN='rgb(176,190,132)',SOL='rgb(246,233,186)',VIDE=-2147483648;
+  const COURBES=[-3,-2,-1,0,2,5,10,20,50,100,200,500,1000,2000,3000,4000,5000],ESTRAN='rgb(176,190,132)',FAIBLE='rgb(247,184,176)',OPT={seuil:0},SOL='rgb(246,233,186)',VIDE=-2147483648;
   const inflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const latOf=(Y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*Y/(256*2**z))))/D2R;
   let file=Promise.resolve();const tour=()=>{const p=file.then(()=>new Promise(ok=>setTimeout(ok,0)));file=p;return p};
@@ -11332,7 +11332,9 @@ const NMAP=(()=>{
             g.moveTo(pts[0],pts[1]);for(let n=2;n<pts.length;n+=2)g.lineTo(pts[n],pts[n+1]);g.closePath()}
           fin(N-1)}
         g.fillStyle=coul;g.fill()};
-      aplat(-1e9,ESTRAN);for(const[t,c]of LAV)if(mx>t)aplat(t,c);
+      /* eau moins profonde que le minimum réglé : rouge clair ; au-delà, les bleus habituels */
+      const S=OPT.seuil,teintes=S>0?[[0,FAIBLE],[S,LAV.filter(([t])=>t<=S).pop()[1]],...LAV.filter(([t])=>t>S)]:LAV;
+      aplat(-1e9,ESTRAN);for(const[t,c]of teintes)if(mx>t)aplat(t,c);
       /* courbes */
       const etiq=[];
       for(const t of(z>=13?[...COURBES,1,3,4,8]:COURBES)){if(t<mn||t>mx)continue;const mil=[];g.beginPath();
@@ -11504,7 +11506,7 @@ const NMAP=(()=>{
       if(zz>=13&&!(t==='cable_submarine')){const nom=tags['seamark:name']||tags.name||'';if(nom)etiquette(nom,x+r*1.1,y-r,ENCRE);if(feu)etiquette(feu,x+r*1.9,y+r*.9,MAG);
         const ta=tags['seamark:bridge:clearance_height']||tags.maxheight;if(ta&&t==='bridge')etiquette('TA '+ta+' m',x-14,y+r+9,ENCRE)}}
     g.restore()}
-  return{fonds,objets}
+  return{fonds,objets,opt:OPT}
 })();
 
 /* ----- liste des cartes de l'utilisateur, accès au fichier selon la plateforme, dessin ----- */
@@ -11623,6 +11625,8 @@ const MBT=(()=>{
     return act().filter(e=>meets(e,w,s,e_,n)&&level(e,z)!=null&&ready(e).map)}
   function draw(g,shown,z,ox,oy,W,H){
     const pris=[];
+    let seuil=0;try{seuil=rtThr()}catch(e){}
+    if(seuil!==NMAP.opt.seuil){NMAP.opt.seuil=seuil;tiles.clear();busy.clear()}   // réglage changé : les tuiles sont à repeindre
     /* en quatre passes sur toutes les cartes : eau du fond détaillé, bords sans sonde, puis fonds, puis la terre ; une carte sans terre ne repeint ainsi jamais d’eau sur la terre d’une autre */
     for(const passe of['eau','inconnu','fond','terre'])for(const e of shown){
       const o=open.get(e.key),zz=level(e,z);if(!o||!o.map||o.map.vector)continue;
