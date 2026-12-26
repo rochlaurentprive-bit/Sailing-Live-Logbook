@@ -444,7 +444,7 @@ const KEYS = RAW.slice(RAW.indexOf('@@PANNEAUX-RAW-START\n') + 21, RAW.indexOf('
   P = await mk(demo); await open(P); const top0 = await P.evaluate(() => $('#pnxStage').getBoundingClientRect().top);
   await P.locator('#pnxTiles [data-pang]').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await pause(300);
   const vu2 = await P.evaluate(() => { const s = $('#pnxStage').getBoundingClientRect(), c = $$('#pnxTiles [data-pang]')[0].getBoundingClientRect(); return { top: s.top, h: s.height, c: c.bottom, H: innerHeight } });
-  assert(Math.abs(vu2.top - top0) < 1 && vu2.h >= 180 && vu2.c < vu2.H, JSON.stringify(vu2)); ok('390 px : le dessin reste en place pendant qu’on règle l’angle'); await P.context().close();
+  assert(Math.abs(vu2.top - top0) < 1 && vu2.h >= 127 && vu2.c < vu2.H, JSON.stringify(vu2)); ok('390 px : le dessin reste en place, réduit, pendant qu’on règle l’angle'); await P.context().close();
 
   console.log('Glisser au doigt');
   P = await mk(demo, { touch: true }); await open(P); P.on('dialog', d => d.accept()); await installe(P, 'top');
