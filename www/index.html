@@ -344,6 +344,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:14px}.rt td{padding:7px 4
 .hres b{display:block;font-size:15px}.hres span{color:var(--mut)}
 .hfrow{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line)}.hfrow .hres{flex:1;min-width:0;border:0}
 /* Aide par thèmes */
+[data-theme=red] .d3v image{filter:sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+.hvis>svg.d3v{max-width:600px}
+
 #helpBody .hthg{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:1000px){#helpBody .hthg{grid-template-columns:repeat(4,minmax(0,1fr))}#helpBody .htht.wide{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto auto 1fr;align-content:start;column-gap:6px;padding:0}#helpBody .htht.wide .hart{grid-row:1/4}#helpBody .htht.wide b{padding-top:14px}#helpBody .htht.wide em{margin:0 12px;align-self:center}}
 .htht{display:flex;flex-direction:column;gap:6px;text-align:left;padding:0 0 12px;border-radius:18px;border:1px solid var(--line,rgba(125,145,165,.35));background:var(--card,transparent);color:var(--tx);font:inherit;overflow:hidden;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.14)}
@@ -21810,18 +21813,6 @@ function memoIcon(k){const f=typeof PB!=='undefined'&&PB[k]&&PB[k][0];try{if(f&&
 /* @@AIDE-THEMES : « Fonctionnalités » rangées par thème. Accueil en grandes vignettes illustrées, puis les fiches du thème (schémas d'abord).
    Le rangement se fait par le titre français (stable) ; un titre inconnu va dans « Prise en main ». Textes : [fr,nl,en,de,es]. */
 const HTH=(()=>{
-const bg=(c,in_)=>`<svg viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hg-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143a5c"/><stop offset="1" stop-color="#0a1d2e"/></linearGradient></defs><rect width="240" height="100" fill="url(#hg-${c})"/><g fill="none" stroke="#4FB3E8" stroke-opacity=".16"><path d="M-10 72q40-16 82-4t90-10 90 6"/><path d="M-10 86q50-14 100-2t86-8 74 4"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${in_}</g></svg>`;
-const O='#E8742A',A='#F2B134',B='#4FB3E8',W='#EAF0EE';
-const art={
- new:`<path d="M120 18l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="${A}"/><path d="M168 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM74 56l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="${O}"/>`,
- start:`<rect x="72" y="18" width="96" height="66" rx="9" stroke="${W}" stroke-width="3"/><path d="M86 36h68M86 52h68M86 68h68" stroke="${B}" stroke-width="3"/><g fill="${O}"><circle cx="134" cy="36" r="6"/><circle cx="102" cy="52" r="6"/><circle cx="120" cy="68" r="6"/></g>`,
- instr:`<g stroke="${W}" stroke-width="3"><circle cx="120" cy="54" r="34"/><circle cx="52" cy="58" r="22" opacity=".6"/><circle cx="188" cy="58" r="22" opacity=".6"/></g><path d="M96 36a30 30 0 0 1 14-9" stroke="#39c07f" stroke-width="7"/><path d="M130 27a30 30 0 0 1 14 9" stroke="#e5484d" stroke-width="7"/><path d="M120 54l14-22" stroke="${O}" stroke-width="5"/><path d="M52 58l-10-12M188 58l13-9" stroke="${A}" stroke-width="3"/><circle cx="120" cy="54" r="5" fill="${O}"/>`,
- carte:`<path d="M0 0h70q-6 22-30 30T0 58z" fill="#d9c58f" opacity=".85"/><path d="M240 100h-64q4-24 30-32t34-26z" fill="#d9c58f" opacity=".85"/><path d="M50 76C90 70 92 40 128 42s42-14 56-24" stroke="${O}" stroke-width="3.5" stroke-dasharray="7 7"/><path d="M128 30l9 22-9-5-9 5z" fill="${W}"/><circle cx="184" cy="18" r="6" fill="${A}"/><circle cx="50" cy="76" r="5" fill="${B}"/>`,
- secu:`<g stroke="#39c07f" stroke-width="1.6" opacity=".7"><circle cx="120" cy="52" r="14"/><circle cx="120" cy="52" r="28"/><circle cx="120" cy="52" r="42"/></g><path d="M120 52L150 22A42 42 0 0 1 162 52z" fill="#39c07f" opacity=".3"/><circle cx="145" cy="36" r="4" fill="${A}"/><circle cx="96" cy="66" r="4" fill="${O}"/><g stroke="${O}" stroke-width="8"><circle cx="50" cy="52" r="17"/></g><path d="M38 40l8 8M62 40l-8 8M38 64l8-8M62 64l-8-8" stroke="${W}" stroke-width="5"/>`,
- meteo:`<circle cx="178" cy="32" r="15" fill="${A}"/><path d="M154 66h-46a16 16 0 1 1 4-31 22 22 0 0 1 42 6 13 13 0 0 1 0 25z" fill="${W}" opacity=".92"/><path d="M40 40h34c10 0 10-14 0-13M30 56h52M44 72h40c11 0 11 16 0 14" stroke="${B}" stroke-width="4"/>`,
- journal:`<path d="M120 24c-16-9-34-9-50-3v60c16-6 34-6 50 3 16-9 34-9 50-3V21c-16-6-34-6-50 3zM120 24v60" stroke="${W}" stroke-width="3"/><path d="M82 62q10-22 20-10t10-18" stroke="${O}" stroke-width="3" stroke-dasharray="5 5"/><path d="M134 38h24M134 50h24M134 62h14" stroke="${B}" stroke-width="3"/>`,
- energie:`<circle cx="52" cy="30" r="13" fill="${A}"/><path d="M52 8v6M30 30h6M36 14l4 4M68 14l-4 4" stroke="${A}" stroke-width="3"/><path d="M84 42h58l-10 36H74z" fill="#1d5e96" stroke="${W}" stroke-width="2"/><path d="M80 60h58M103 42l-10 36M123 42l-10 36" stroke="${W}" stroke-width="1.4" opacity=".7"/><rect x="170" y="36" width="34" height="46" rx="5" stroke="${W}" stroke-width="3"/><path d="M180 30h14" stroke="${W}" stroke-width="4"/><path d="M190 46l-9 15h9l-5 13" stroke="#39c07f" stroke-width="3.5"/><path d="M142 60h26" stroke="${O}" stroke-width="3" stroke-dasharray="4 6"/>`,
- pilote:`<g stroke="${W}" stroke-width="3.5"><circle cx="120" cy="52" r="30"/><circle cx="120" cy="52" r="8"/><path d="M120 10v34M120 60v34M78 52h34M128 52h34M90 22l24 24M126 58l24 24M150 22l-24 24M114 58L90 82"/></g><path d="M178 30a62 62 0 0 1 0 44M62 30a62 62 0 0 0 0 44" stroke="${O}" stroke-width="3" stroke-dasharray="6 7"/>`};
 const G=[
  ['new',['Nouveautés','Nieuw','What’s new','Neuigkeiten','Novedades'],['Ce que les dernières versions ont apporté.','Wat de laatste versies brachten.','What the latest versions brought.','Was die letzten Versionen gebracht haben.','Lo que trajeron las últimas versiones.']],
  ['start',['Prise en main','Aan de slag','Getting started','Erste Schritte','Primeros pasos'],['Interface, réglages, connexion au bateau, limites.','Scherm, instellingen, verbinding, grenzen.','Interface, settings, boat connection, limits.','Oberfläche, Einstellungen, Verbindung, Grenzen.','Interfaz, ajustes, conexión, límites.']],
@@ -21844,7 +21835,7 @@ const HE={
  pilote:['Pilote automatique (Raymarine)','Assistants de barre (conseil)','Automatisme (optionnel, avancé)']};
 const VE={start:['Menu du bas et Réglages'],instr:['Cadran de vent'],carte:['La carte : les boutons','Infos sur les bouées, balises, épaves','Cartes hors ligne','Isobathes : courbes de profondeur'],secu:['AIS : lire les cibles','Homme à la mer (MOB)'],meteo:['Routage : Simple ou Avancé','Météo GRIB hors ligne'],journal:['Exporter le journal','Check-lists et entretien']};
 const find=(m,t)=>Object.keys(m).find(k=>m[k].includes(t));
-return{G,HE,art:k=>bg(k,art[k]),of:t=>find(HE,t)||'start',vof:t=>find(VE,t)||'start'}})();
+return{G,HE,art:k=>d3Art(k),of:t=>find(HE,t)||'start',vof:t=>find(VE,t)||'start'}})();
 /* « • texte » devient une puce ; « Libellé : texte » met le libellé en avant */
 function helpPara(s){
   const li=/^•\s*/.test(s);let t=s.replace(/^•\s*/,''),m=t.match(/^([^.:«“"(]{3,44}?)(\s?:)\s+(.+)$/s);
@@ -21866,7 +21857,7 @@ function helpFeatures(g){
   const sep=l=>`<div class="hsep">${X(l)}</div>`;
   const V=vis(k),L=list(k);
   if(k==='new')L.reverse(),L.sort((a,b)=>/4\.0/.test(b[0][0])-/4\.0/.test(a[0][0]));
-  return`<button type="button" class="hc hthback" data-hg="">← ${X(HTHX.back)}</button><div class="hhero"><span class="hart">${HTH.art(k).replace('xMidYMid slice','xMaxYMid meet')}</span><div><h3>${esc2(X(t))}</h3><p>${esc2(X(d))}</p></div></div>`
+  return`<button type="button" class="hc hthback" data-hg="">← ${X(HTHX.back)}</button><div class="hhero"><span class="hart">${HTH.art(k).replace('xMidYMid slice','xMaxYMid slice')}</span><div><h3>${esc2(X(t))}</h3><p>${esc2(X(d))}</p></div></div>`
     +(V.length?sep(HTHX.sch)+V.map(pic).join(''):'')+(V.length&&L.length?sep(HTHX.det):'')+L.map(h=>card(h)).join('')}
 const WIDE_HELP=()=>window.matchMedia('(min-width:1000px)').matches;
 const sec2=(t,inner)=>`<div class="card hcard"><b>${tr(t)}</b>${inner}</div>`;
@@ -22886,7 +22877,7 @@ function watch(root){
   if(host){new MutationObserver(()=>watch(host)).observe(host,{childList:true,subtree:true});watch(host)}
   new MutationObserver(()=>{if(seen.size||lives.size)refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   document.addEventListener('visibilitychange',wake)}
-return{stats,render,still,project,lamps,viseur:(e,vh)=>{const C=camera(e,vh);return p=>{const v=see(C,[p[0],p[2]||0,p[1]]);return v}},SHIPS,watch,live,horizon:horizonM,objet:(type,fn)=>{TYPES[type]=fn},running:()=>!!anim,
+return{voilier:drawBoat,stats,render,still,project,lamps,viseur:(e,vh)=>{const C=camera(e,vh);return p=>{const v=see(C,[p[0],p[2]||0,p[1]]);return v}},SHIPS,watch,live,horizon:horizonM,objet:(type,fn)=>{TYPES[type]=fn},running:()=>!!anim,
   /* pour les tests : la flottaison, la bôme, le mât et la gîte, calculés par la géométrie même du dessin */
   probe(sp){const S=scene(sp,320,sp.vh||180,still(sp)),O=pose(S),wl=waterline(S,O),a=(S.f?.14+.02*S.f:.06)*S.tk;
     return{waterline:wl.map(p=>[p[0],p[1]]),deck:O.P([MAST,deckY(MAST),0]).slice(0,2),hullLow:O.P([0,draft(.5),0]).slice(0,2),
@@ -23920,66 +23911,136 @@ const hvA=(g,x0,y,x1)=>hvFl(x0,y,x1,y,5,'var(--tx)');
 /* cible AIS : même triangle, même sens, en volume */
 const hvAis=(g,x,y,r,c,ring)=>(ring?`<circle cx="${x}" cy="${y}" r="15" style="fill:none;stroke:${hvC('gold')};stroke-width:2.4"/>`:'')+`<g transform="translate(${x} ${y})"><path d="M0 -11L7 8L0 4L-7 8Z" transform="translate(2 3) rotate(${r})" class="pbg-cast"/><g transform="rotate(${r})"><path d="M0 -11L7 8L0 4L-7 8Z" style="fill:${c};stroke:var(--g-ink);stroke-width:1.1"/><path d="M0 -11L0 4L-7 8Z" style="fill:#000;opacity:.2"/></g></g>`;
 const hvTrk=(d,c,w=2.4,dash='6 5')=>`<path d="${d}" style="fill:none;stroke:var(--g-h0);stroke-width:${w+2.2};opacity:.6;stroke-linecap:round;stroke-dasharray:${dash}"/><path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-dasharray:${dash}"/>`;
-const pbgVisCarte=pbgHv(g=>hvMap(g,6,6,288,158)+hvTrk('M110 95L135 40','var(--acc)',3)+hvBoatR(g,110,95,20,.52)
- +[['📍',1],['🗂',2],['+',3],['−',3],['⌖',4],['💨',5],['AIS',6],['3D',7]].map(([t,n],i)=>hvKey(g,254,10+i*19.5,34,17,t,false,t.length>2?9:12)+hvN(238,19+i*19.5,n)).join(''));
-const pbgVisBouees=pbgHv(g=>{const {lin,rad}=g;
- let b=hvMap(g,6,6,288,158)+`<ellipse cx="78" cy="128" rx="14" ry="4" class="pbg-cast"/><path class="pbg-foam b" d="M52 126q9 -4 18 0t18 0"/><path d="M61 126L64 112Q70 107 76 112L79 126Q70 131 61 126Z" fill="${lin([[0,'vbad'],[.5,'vbad'],[1,'bad3']],0,0,1,0)}" class="pbg-hl"/><path d="M68 110V101h5v9" style="fill:var(--g-bad3)"/><circle cx="70.5" cy="100" r="3" fill="${rad([[0,'sunc'],[1,'sun']])}"/><circle cx="70" cy="118" r="19" style="fill:none;stroke:${hvC('gold')};stroke-width:2.6"/>`
-  +hvT(72,150,'👆',20)+hvN(40,100,1)+hvCard(g,104,22,180,92,10,'var(--acc)');
- b+=[[116,34,90,8,'var(--tx)'],[116,52,140,6,'var(--mut)'],[116,66,110,6,'var(--mut)'],[116,80,120,6,'var(--mut)'],[116,94,70,6,'var(--line)']].map(([x,y,w,h,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" style="fill:${c}"/>`).join('');
- return b+hvT(268,42,'✕',12,{c:'var(--mut)',w:400})+hvN(272,60,2)+hvN(96,22,3)});
-const pbgVisHors=pbgHv(g=>hvMap(g,10,14,130,110)+`<rect x="24" y="28" width="102" height="82" rx="3" style="fill:var(--g-sunc);fill-opacity:.14;stroke:${hvC('gold')};stroke-width:2.8;stroke-dasharray:8 6"/>`+hvBoatR(g,78,80,25)+hvN(22,24,1)
- +hvA(g,146,70,190)+hvCard(g,196,26,90,84)+hvT(241,80,'💾',34)+hvN(206,36,2)
- +`<rect x="196" y="122" width="90" height="11" rx="5.5" style="fill:var(--g-h3)"/><rect x="196" y="122" width="58" height="11" rx="5.5" style="fill:var(--acc)"/><path class="pbg-shine" d="M201 124.5H249"/>`+hvN(180,127,3)+hvT(12,150,'✈︎ 📵',14,{a:'start',c:'var(--mut)',w:400}));
-const pbgVisIso=pbgHv(g=>{let b=hvMap(g,6,6,288,158,false);
- /* les fonds : plus clairs et plus chauds là où il y a peu d'eau */
- const L=['M20 150C60 120 40 90 90 70S150 20 170 10','M50 156C100 130 80 100 130 80S190 34 220 10','M90 160C150 140 130 110 180 90S240 50 270 10','M150 164C200 144 190 120 230 104S280 70 292 40'];
- b+=`<path d="M7 7H170C150 20 130 45 90 70S60 120 20 150L7 158Z" fill="${g.lin([[0,'sand1',.9],[1,'sand2',.5]],0,0,1,1)}"/><path d="${L[0]}L150 7H7Z" style="fill:var(--g-sand1);opacity:.25"/><path d="M292 40C280 70 270 90 230 104S200 144 150 164H284Q294 162 294 154Z" style="fill:var(--g-s3);opacity:.22"/>`;
- b+=L.map((d,i)=>`<path d="${d}" style="fill:none;stroke:var(--g-h0);stroke-width:5;opacity:.55"/><path d="${d}" style="fill:none;stroke:${hvC(['orange','amber','cyan','blue'][i])};stroke-width:2.4"/>`).join('');
- b+=[[62,92,5,'orange'],[112,100,10,'amber'],[160,108,20,'cyan'],[216,110,50,'blue']].map(([x,y,t,c])=>`<rect x="${x-9}" y="${y-10}" width="18" height="13" rx="4" style="fill:var(--g-cd1);stroke:${hvC(c)};stroke-width:1.2"/>`+hvT(x,y,t,10)).join('');
- return b+hvN(40,60,1)+hvN(230,30,2)+hvN(150,30,3)});
-const pbgVisAis=pbgHv(g=>hvMap(g,6,6,288,158)+hvBoatR(g,70,128,35)+hvTrk('M70 128L150 60','var(--acc)',2)
- +hvTrk('M215 40L128 100',hvC('bad'),1.6,'5 4')+hvTrk('M100 98L128 100',hvC('bad'),2.4,'none')+[100,128].map((x,i)=>`<circle cx="${x}" cy="${98+i*2}" r="4.2" style="fill:${hvC('bad')};stroke:var(--g-h0);stroke-width:1.2"/>`).join('')
- +`<circle cx="215" cy="40" r="17" style="fill:${hvC('bad')};fill-opacity:.16;stroke:${hvC('bad')};stroke-width:2.2"/>`+hvAis(g,215,40,215,hvC('bad'))
- +hvTrk('M250 125L276 112',hvC('gold'),1.6,'5 4')+hvAis(g,250,125,300,hvC('gold'))
- +`<path d="M40 40l8 8-8 8-8-8z" transform="translate(2 3)" class="pbg-cast"/><path d="M40 40l8 8-8 8-8-8z" style="fill:${hvC('cyan')};stroke:var(--g-ink);stroke-width:1.1"/><path d="M40 56l-8-8h16z" style="fill:#000;opacity:.2"/>`
- +hvAis(g,175,140,90,hvC('cyan'),true)+hvN(262,98,1)+hvN(24,34,2)+hvN(241,22,3)+hvN(112,114,3)+hvN(196,128,4));
-/* le gros bouton rouge : collerette, dôme et reflet */
-const hvMob=(g,x,y,r,fs)=>`<circle cx="${x+2}" cy="${y+r*.13}" r="${r+2}" class="pbg-cast"/><circle cx="${x}" cy="${y}" r="${r}" fill="${g.lin([[0,'vbad'],[1,'bad3']],0,0,.6,1)}" style="stroke:var(--g-h0);stroke-width:${r>20?3:2.2}"/><path class="pbg-glint" style="stroke-width:${r*.11}" d="M${x-r*.68} ${y-r*.3}A${r*.74} ${r*.74} 0 0 1 ${x+r*.12} ${y-r*.73}"/>`+hvT(x,y+fs*.36,'MOB',fs,{c:'var(--g-nbt)',w:800});
-const pbgVisMob=pbgHv(g=>hvMob(g,62,80,38,18)+`<circle cx="62" cy="80" r="48" style="fill:none;stroke:var(--g-h3);stroke-width:5;opacity:.35"/><circle cx="62" cy="80" r="48" style="fill:none;stroke:var(--acc);stroke-width:5.5;stroke-linecap:round;stroke-dasharray:190 112" transform="rotate(-90 62 80)"/>`
- +hvT(62,146,'0,9 s',12,{c:'var(--mut)',w:400})+hvN(22,34,1)+hvN(112,40,2)+hvA(g,116,80,152)+hvMap(g,156,20,138,130)+hvBoatR(g,250,120,-30)+hvTrk('M250 120L190 55',hvC('bad'),2.6,'8 6')+hvMob(g,190,55,12,7)+hvN(170,36,3));
-const pbgVisVent=pbgHv(g=>{const {lin,rad}=g;
- let b=hvCard(g,70,4,160,16,8)+`<path d="M150 5v14M110 8v8M190 8v8M90 10v5M130 10v5M170 10v5M210 10v5" style="stroke:var(--mut);fill:none"/>`+hvN(250,12,1)
-  +`<circle cx="153" cy="103" r="68" class="pbg-cast"/><circle cx="150" cy="98" r="67" fill="${lin([[0,'h1'],[.5,'h2'],[1,'h3']],0,0,1,1)}" class="pbg-hl"/><circle cx="150" cy="98" r="62" fill="${rad([[0,'cd1'],[.75,'cd1'],[1,'cd2']])}" style="stroke:var(--line);stroke-width:1.5"/>`;
- let tk='';for(let a=0;a<360;a+=15){const [x0,y0]=pbPt(150,98,a,a%45?56:53),[x1,y1]=pbPt(150,98,a,60);tk+=`M${x0} ${y0}L${x1} ${y1}`}
- b+=`<path d="${tk}" style="stroke:var(--mut);fill:none;stroke-width:1"/><path d="M114.4 47.2A62 62 0 0 0 88 98" style="stroke:${hvC('bad')};stroke-width:6.5;fill:none"/><path d="M185.6 47.2A62 62 0 0 1 212 98" style="stroke:${hvC('green')};stroke-width:6.5;fill:none"/>`
-  +`<path d="M127 50L146 99L153 96Z" transform="translate(2 3)" class="pbg-cast"/><path d="M127 50L146 99L153 96Z" style="fill:${hvC('blue')};stroke:${hvC('blue')};stroke-width:1.4;stroke-linejoin:round"/><path d="M150 98L178 52" style="stroke:var(--tx);stroke-width:2.4;stroke-dasharray:5 4;fill:none"/><path d="M178 52l-8 5l6 4Z" style="fill:var(--tx)"/>`
-  +`<circle cx="150" cy="104" r="25" fill="${lin([[0,'cd1'],[1,'cd2']])}" style="stroke:var(--line)"/>`+hvT(150,102,'6.2',18)+hvT(150,120,'STW 5.9 · 0.4',9,{c:'var(--mut)',w:400})+`<path class="pbg-glint" d="M98 74A57 57 0 0 1 130 45"/>`;
- b+=hvT(20,40,'AWA 42°',11,{a:'start',c:hvC('blue')})+hvT(236,40,'TWA 55°',11,{a:'start'})+hvT(20,162,'AWS 14',11,{a:'start',c:hvC('blue')})+hvT(244,162,'TWS 11',11,{a:'start'});
- return b+hvN(14,24,2)+hvN(14,148,3)+hvN(108,38,4)+hvN(198,40,5)+hvN(150,142,6)+hvN(74,110,7)});
-const pbgVisRoute=pbgHv(g=>hvCard(g,60,8,180,26,13)+hvKey(g,62,10,86,21,'Basic',true)+hvT(195,26,'Pro',12,{w:400})+hvN(40,21,1)
- +[['06 h',90,'green'],['12 h',70,'green'],['18 h',40,'amber'],['00 h',25,'bad'],['06 h',60,'green']].map(([t,w,c],i)=>{const y=48+i*23;
-  return hvCard(g,20,y,260,18,5,i==1?'var(--acc)':null)+(i==1?`<rect x="20" y="${y}" width="260" height="18" rx="5" style="fill:var(--acc);opacity:.16"/>`:'')+hvT(28,y+13,t,11,{a:'start',w:400})
-   +`<rect x="100" y="${y+5}" width="152" height="9" rx="4.5" style="fill:var(--g-h3);opacity:.2"/><rect x="100" y="${y+5}" width="${w*1.6}" height="9" rx="4.5" style="fill:${hvC(c)}"/><path class="pbg-shine" d="M104 ${y+7}H${96+w*1.6}"/>`}).join('')+hvN(292,80,2)+hvN(10,162,3));
-/* une feuille au coin corné */
-const hvDoc=(g,x,y,w,h,c)=>{const d=`M${x} ${y}h${w-16}l16 16v${h-16}h${-w}Z`;return`<path d="${d}" transform="translate(4 5)" class="pbg-cast"/><path d="${d}" fill="${g.lin([[0,'cd1'],[1,'cd2']],0,0,1,1)}" style="stroke:${c};stroke-width:2;stroke-linejoin:round"/><path d="M${x+w-16} ${y}v16h16Z" style="fill:var(--g-h2);stroke:${c};stroke-width:1.4;stroke-linejoin:round"/>`};
-const pbgVisExport=pbgHv(g=>[['GPX',14,42],['CSV',64,42],['Excel',114,56],['PDF',178,42],['🖨',226,40]].map(([t,x,w])=>hvKey(g,x,14,w,22,t,t==='Excel'||t==='PDF',11)).join('')+hvN(142,54,1)+hvN(200,54,2)
- +hvDoc(g,40,76,100,84,hvC('green'))+`<rect x="41" y="77" width="82" height="21" style="fill:${hvC('green')};opacity:.25"/><path d="M40 98h100M40 120h100M40 140h100M74 98v62M108 98v62" style="stroke:var(--line);fill:none"/>`+hvT(82,91,'XLSX',10)
- +hvDoc(g,176,76,84,84,hvC('bad'))+`<path d="M186 106h64M186 118h64M186 130h50M186 142h58" style="stroke:var(--mut);stroke-width:3;stroke-linecap:round;fill:none"/>`+hvT(212,96,'PDF',12,{c:hvC('bad'),w:800}));
-const pbgVisGrib=pbgHv(g=>{let b=hvDoc(g,30,40,54,80,'var(--tx)')+hvT(57,92,'GRIB',13,{w:800})+hvN(30,34,1)+hvA(g,98,82,144);
- /* le téléphone, puis la carte avec ses vents */
- b+=hvCard(g,150,40,60,84,11,'var(--tx)')+`<rect x="155" y="50" width="50" height="62" rx="3" style="fill:var(--g-map1);opacity:.5"/><path d="M170 45h20" style="stroke:var(--tx);stroke-width:2.4;stroke-linecap:round"/>`+hvT(180,90,'📥',22)+hvN(160,34,2)+hvA(g,214,82,237);
- b+=hvMap(g,240,48,50,68,false);
- b+=[[250,62,268,69],[253,84,276,88],[250,104,270,98]].map(([x0,y0,x1,y1])=>hvFl(x0,y0,x1,y1,3,hvC('blue'))).join('');
- return b+hvN(250,42,3)});
-const pbgVisCheck=pbgHv(g=>{const {lin}=g;
- let b=hvCard(g,10,8,170,154)+[['green',1],['amber',0],['bad',0]].map(([c,ck],i)=>{const y=20+i*34;return`<rect x="20" y="${y}" width="22" height="22" rx="5" style="fill:${ck?'var(--acc)':'var(--g-cd2)'};stroke:var(--tx);stroke-width:1.5"/><path class="pbg-shine" d="M25 ${y+2.4}h12"/>`+(ck?`<path d="M25 ${y+11}l5 5 8-10" style="stroke:var(--g-nbt);stroke-width:2.8;fill:none"/>`:'')
-   +`<rect x="52" y="${y+2}" width="100" height="6" rx="3" style="fill:var(--mut)"/><circle cx="56" cy="${y+18}" r="4.4" style="fill:${hvC(c)}"/><rect x="66" y="${y+15}" width="60" height="5" rx="2.5" style="fill:${hvC(c)};opacity:.75"/>`}).join('')+hvKey(g,20,124,60,26,'＋',false);
- b+=`<ellipse cx="238" cy="112" rx="30" ry="4" class="pbg-cast"/><path d="M235 36a22 22 0 0 1 22 22v18l8 12h-60l8-12V58a22 22 0 0 1 22-22Z" fill="${lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" class="pbg-hl"/><path class="pbg-glint" style="stroke-width:3.5" d="M219 74V60q1 -13 13 -17"/><circle cx="235" cy="35" r="3.4" style="fill:var(--g-br3)"/><circle cx="235" cy="100" r="6" fill="${lin([[0,'br1'],[1,'br3']])}" class="pbg-hl"/>`;
- return b+hvT(214,140,'🔧',34,{a:'start'})+hvN(22,14,1)+hvN(166,68,2)+hvN(282,40,3)+hvN(286,128,4)});
-const pbgVisMenu=pbgHv(g=>{let b=hvCard(g,10,12,280,38,19)+hvT(30,37,'‹',18,{w:400})+`<path d="M48 18v26" style="stroke:var(--line);fill:none"/>`+[0,1,2,3,4,5].map(i=>`<circle cx="${80+i*38}" cy="31" r="7" style="fill:var(--g-cd2);stroke:var(--mut);stroke-width:2"/>`).join('')+hvN(30,60,1)
-  +hvCard(g,0,76,22,30,8)+hvT(11,97,'›',16,{w:400})+hvN(34,88,2)+hvCard(g,110,72,180,22,6)+hvT(120,87,'▾ ———',11,{a:'start',w:400})+hvCard(g,110,98,180,22,6)+hvT(120,113,'▸ ———',11,{a:'start',w:400})+hvN(100,83,3);
- b+=`<path d="M120 146h160" style="stroke:var(--g-h3);stroke-width:5;stroke-linecap:round;opacity:.45;fill:none"/>`+[120,173,227,280].map((x,i)=>`<circle cx="${x+1}" cy="148" r="${i==2?8:5}" class="pbg-cast"/><circle cx="${x}" cy="146" r="${i==2?8:5}" style="fill:${i==2?'var(--acc)':'var(--g-cd1)'};stroke:var(--mut)"/>`).join('');
- return b+hvN(100,146,4)});
+/* @@AIDE-3D : maquettes en volume pour les schémas et vignettes des Fonctionnalités. Plateau incliné (projection affine),
+   pièces extrudées avec ombres, repères numérotés sur tige, et le voilier 3D de l'appli (drawBoat). Coordonnées : u, v sur le plateau, h en hauteur. */
+function d3(g,o={}){
+ const th=(o.az??-8)*Math.PI/180,k=o.tilt??.64,sc=o.sc??.95,u0=o.u0??150,v0=o.v0??85,cx=o.cx??150,cy=o.cy??94,c=Math.cos(th)*sc,s=Math.sin(th)*sc;
+ const P=(u,v,h=0)=>[cx+c*(u-u0)-s*(v-v0),cy+k*(s*(u-u0)+c*(v-v0))-h];
+ const M=h=>`matrix(${c.toFixed(4)} ${(k*s).toFixed(4)} ${(-s).toFixed(4)} ${(k*c).toFixed(4)} ${pbgF(cx-c*u0+s*v0)} ${pbgF(cy-k*(s*u0+c*v0)-h)})`;
+ const on=(h,x)=>`<g transform="${M(h)}">${x}</g>`;
+ const rr=(x,y,w,h,r=8)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+ const circ=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+ const shade=(d,h=0,op=.3)=>`<g transform="${M(h)}"><path d="${d}" transform="translate(${7} ${7})" style="fill:#000;opacity:${op*.5}"/><path d="${d}" transform="translate(4 4)" style="fill:#000;opacity:${op*.6}"/></g>`;
+ /* une pièce : chant empilé de h0 à h1 (plus sombre en bas), puis le dessus */
+ const ex=(d,h0,h1,side,top,side2)=>{let b='';for(let h=h0;h<h1;h+=.8)b+=`<path transform="${M(h)}" d="${d}" style="fill:${h<(h0+h1)/2?side2||side:side};fill-rule:evenodd"/>`;return b+on(h1,top)};
+ const slab=(x,y,w,h,z0,z1,o2={})=>{const d=rr(x,y,w,h,o2.r??8);return(o2.sh===false?'':shade(d,o2.on??0))+ex(d,z0,z1,o2.side||'var(--g-h3)',`<path d="${d}" style="fill:${o2.fill||g.lin([[0,'cd1'],[1,'cd2']],0,0,1,1)};stroke:${o2.edge||'var(--g-h0)'};stroke-width:${o2.ew??1.2}"/>`+(o2.top||''),o2.side2)};
+ /* objet debout (toujours de face) */
+ const up=(u,v,h,x,ground=true,rx=7)=>{const [a,b]=P(u,v,0),[e,f]=P(u,v,h);return(ground?`<ellipse cx="${pbgF(a+2)}" cy="${pbgF(b+1)}" rx="${rx}" ry="${rx*.45}" style="fill:#000;opacity:.28"/>`:'')+`<g transform="translate(${pbgF(e)} ${pbgF(f)})">${x}</g>`};
+ const ball=(r,c1,c2)=>`<circle r="${r}" fill="${g.rad([[0,c1],[1,c2]])}"/><ellipse cx="${-r*.32}" cy="${-r*.42}" rx="${r*.38}" ry="${r*.24}" style="fill:#fff;opacity:.6" transform="rotate(-25 ${-r*.32} ${-r*.42})"/>`;
+ /* repère numéroté : une bille sur sa tige */
+ const pin=(u,v,n,h=20,z=0)=>{const [a,b]=P(u,v,z),[e,f]=P(u,v,z+h);return`<ellipse cx="${pbgF(a)}" cy="${pbgF(b)}" rx="4" ry="1.8" style="fill:#000;opacity:.35"/><path d="M${pbgF(a)} ${pbgF(b)}L${pbgF(e)} ${pbgF(f)}" style="stroke:var(--g-h3);stroke-width:1.6"/>`
+  +`<circle cx="${pbgF(e)}" cy="${pbgF(f)}" r="9" style="fill:var(--acc)"/><circle cx="${pbgF(e)}" cy="${pbgF(f)}" r="9" fill="${g.rad([[0,'sunc',0],[.55,'sunc',0],[1,'ink',.55]])}"/><ellipse cx="${pbgF(e-2.8)}" cy="${pbgF(f-4.2)}" rx="4" ry="2.3" style="fill:#fff;opacity:.5"/>`+hvT(pbgF(e),pbgF(f+3.6),n,10.5,{c:'var(--g-nbt)',w:800})};
+ /* le plateau : une carte marine épaisse */
+ const sea=(x=0,y=0,w=300,h=170,coast=true,T=12)=>{let b=slab(x,y,w,h,-T,0,{r:12,fill:g.lin([[0,'map1'],[1,'sea']],0,0,1,1),side:'var(--g-s2)',side2:'var(--g-s3)',
+   top:`<path class="pbg-grat" d="M${x} ${y+h*.34}h${w}M${x} ${y+h*.68}h${w}M${x+w*.34} ${y}v${h}M${x+w*.68} ${y}v${h}"/>`+pbgRipples(g.rnd,35,70,[x+6,y+6,w-12,h-12],8)});
+  if(coast){const d=pbgPath([[x+2,y+h*.46],[x+w*.11,y+h*.33],[x+w*.2,y+h*.17],[x+w*.33,y+h*.12],[x+w*.43,y+2]])+`L${x+12} ${y+2}Q${x+2} ${y+2} ${x+2} ${y+12}Z`;
+   b+=on(0,`<path d="${d}" class="pbg-shoal" style="stroke-width:13;fill:none"/><path d="${d}" transform="translate(5 5)" style="fill:#000;opacity:.25"/>`)
+    +ex(d,0,9,'var(--g-rock1)',`<path d="${d}" fill="${g.lin([[0,'sand1'],[1,'sand2']],0,0,1,1)}"/>`,'var(--g-rock2)')
+    +ex(pbgPath([[x+8,y+h*.34],[x+w*.1,y+h*.22],[x+w*.17,y+h*.1],[x+w*.3,y+h*.07]])+`L${x+10} ${y+7}Z`,9,15,'var(--g-veg3)',`<path d="${pbgPath([[x+8,y+h*.34],[x+w*.1,y+h*.22],[x+w*.17,y+h*.1],[x+w*.3,y+h*.07]])}L${x+10} ${y+7}Z" fill="${g.lin([[0,'veg1'],[1,'veg2']],0,0,1,1)}"/>`)}
+  return b};
+ /* le voilier 3D de l'appli, cap r (degrés, 0 = vers le haut du plateau) */
+ const boat=(u,v,r,size=4.2)=>{if(typeof document==='undefined')return'';
+  const W=130,H=130,Q=3,cv=document.createElement('canvas');cv.width=W*Q;cv.height=H*Q;const ctx=cv.getContext('2d');if(!ctx)return'';
+  const fu=Math.sin(r*Math.PI/180),fv=-Math.cos(r*Math.PI/180),[ox,oy]=P(u,v,0),th2=document.documentElement.dataset.theme;
+  const world=p=>[(p[0]*fu-p[2]*fv)*size+u,p[1]*size,-((p[0]*fv+p[2]*fu)*size+v)];
+  const cam=w=>{const [a,b]=P(w[0],-w[2],w[1]);return[(a-ox+W/2)*Q,(b-oy+H*.72)*Q,size*sc*Q,-(c*(-w[2]-v0)+s*(w[0]-u0))-w[1]*.6]};
+  PBSC.voilier(ctx,{sp:{sail:1,fill:1,dim:1},tk:-1,t:0,f:2,gry:0,night:th2==='night',lis:false},{P:p=>cam(world(p)),world,near:1});
+  const wake=on(.3,`<path d="M${u-fu*size*5} ${v-fv*size*5}L${u-fu*46-fv*10} ${v-fv*46+fu*10}M${u-fu*size*5} ${v-fv*size*5}L${u-fu*46+fv*10} ${v-fv*46-fu*10}" style="stroke:var(--g-foam);stroke-width:3;opacity:.75;fill:none;stroke-linecap:round"/><ellipse cx="${u}" cy="${v}" rx="${size*2.2}" ry="${size*7}" transform="rotate(${r} ${u} ${v})" style="fill:#000;opacity:.18"/>`);
+  return wake+`<image href="${cv.toDataURL()}" x="${pbgF(ox-W/2)}" y="${pbgF(oy-H*.72)}" width="${W}" height="${H}"/>`};
+ return{g,P,M,on,ex,slab,shade,rr,circ,up,ball,pin,sea,boat}}
+/* un dessin annoté : viewBox 300 × h */
+const d3Vis=(fn,o,h=188)=>()=>pbgDraw(h,g=>fn(d3(g,Object.assign({cy:h/2+8},o)),g)).replace('class="pbs rvi"','class="rdg d3v pbs rvi"').replace(`viewBox="0 0 320 ${h}"`,`viewBox="0 0 300 ${h}"`).replace('aria-hidden="true"','role="img"');
+const pbgVisCarte=d3Vis(T=>T.sea()+T.on(.4,hvTrk('M110 100L150 34','var(--acc)',3.4))+T.boat(108,103,32,5)
+ +[['📍',1],['🗂',2],['+',3],['−',3],['⌖',4],['💨',5],['AIS',6],['3D',7]].map(([t,n],i)=>{const y=5+i*20.5;
+   return T.slab(258,y,36,17,0,7,{r:5,top:hvT(276,y+12.8,t,t.length>2?9:12)})+T.pin(i%2?220:240,y+10,n,8)}).join(''),{tilt:.72,az:-6,sc:.93});
+const pbgVisBouees=d3Vis((T,g)=>T.sea()+T.on(.4,`<circle cx="72" cy="122" r="24" style="fill:none;stroke:${hvC('gold')};stroke-width:2.8"/><ellipse cx="72" cy="124" rx="17" ry="9" style="fill:none;stroke:var(--g-foam);stroke-width:2;stroke-dasharray:7 6"/>`)
+ +T.ex(T.circ(72,122,11),0,7,'var(--g-bad3)',`<path d="${T.circ(72,122,11)}" style="fill:${hvC('bad')}"/>`)
+ +T.up(72,122,7,`<path d="M-7 0L-3.4-30H3.4L7 0Q0 4-7 0Z" fill="${g.lin([[0,'vbad'],[.45,'vbad'],[1,'bad3']],0,0,1,0)}"/><path d="M-5.6-10H5.6L4.8-17H-4.8Z" style="fill:var(--g-h0)"/><path d="M0-30V-38" style="stroke:var(--g-ink);stroke-width:2"/><g transform="translate(0 -42)">${T.ball(5,'sunc','sun')}</g>`,false)
+ +T.up(94,140,4,hvT(0,8,'👆',24),false)+T.pin(38,110,1,22)
+ +T.slab(108,16,178,96,10,18,{edge:'var(--acc)',ew:2,top:[[122,30,90,9,'var(--tx)'],[122,50,142,6,'var(--mut)'],[122,66,112,6,'var(--mut)'],[122,82,124,6,'var(--mut)'],[122,98,72,6,'var(--line)']].map(([x,y,w,h,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" style="fill:${c}"/>`).join('')+hvT(270,38,'✕',13,{c:'var(--mut)',w:400})})
+ +T.pin(274,62,2,16,18)+T.pin(108,20,3,14,18),{tilt:.72});
+const pbgVisHors=d3Vis((T,g)=>T.sea(0,6,148,150)+T.on(.4,`<rect x="20" y="42" width="112" height="96" rx="3" style="fill:var(--g-sunc);fill-opacity:.16;stroke:${hvC('gold')};stroke-width:3;stroke-dasharray:8 6"/>`)+T.boat(82,108,30,4.2)+T.pin(20,42,1,22)
+ +T.on(14,hvFl(152,80,194,80,7,'var(--acc)'))
+ +T.slab(200,30,94,92,0,16,{top:`<path d="M224 48h40l10 10v44h-50z" style="fill:var(--g-s2)"/><path d="M233 48h26v18h-26z" style="fill:var(--g-h2)"/><path d="M250 51h6v12h-6z" style="fill:var(--g-s3)"/><path d="M232 76h34v26h-34z" style="fill:var(--g-h0)"/><path d="M237 84h24M237 92h24" style="stroke:var(--mut);stroke-width:2.4"/>`})+T.pin(208,36,2,18,16)
+ +T.slab(200,136,94,16,0,7,{r:8,fill:'var(--g-h3)',top:`<rect x="200" y="136" width="62" height="16" rx="8" style="fill:var(--acc)"/>`})+T.pin(184,146,3,14)
+ +T.up(30,172,8,hvT(0,4,'✈︎ 📵',15,{c:'var(--tx)',w:400}),false),{tilt:.68});
+const pbgVisIso=d3Vis((T,g)=>{let b=T.sea(0,0,300,170,false,8);
+ const L=[[[20,150],[60,120],[55,92],[90,70],[135,35],[170,6]],[[58,162],[105,132],[92,104],[132,80],[182,42],[220,6]],[[100,166],[150,140],[134,112],[180,90],[232,54],[270,6]],[[156,167],[200,146],[192,122],[232,104],[272,76],[296,36]]];
+ /* les fonds en terrasses : plus on monte, moins il y a d'eau */
+ const terr=[['var(--g-s2)','var(--g-s3)','#14517c'],['var(--g-s1)','var(--g-s2)','#2b7bab'],['var(--g-s0)','var(--g-s1)','#5aa9d2'],['var(--g-sand2)','var(--g-rock1)','var(--g-sand1)']];
+ const area=i=>pbgPath(L[3-i])+`L12 6Q4 6 4 14V158Q4 164 14 164Z`;
+ b+=terr.map((t,i)=>T.ex(area(i),i*5,i*5+5,t[1],`<path d="${area(i)}" style="fill:${i===3?'var(--g-sand1)':t[0]}"/><path d="${pbgPath(L[3-i])}" style="fill:none;stroke:${hvC(['blue','cyan','amber','orange'][i])};stroke-width:3.2"/>`)).join('');
+ b+=[[64,96,5,'orange',20],[114,104,10,'amber',15],[162,112,20,'cyan',10],[218,112,50,'blue',5]].map(([x,y,t,c,h])=>T.up(x,y,h+6,`<rect x="-11" y="-9" width="22" height="16" rx="4" style="fill:var(--g-cd1);stroke:${hvC(c)};stroke-width:1.6"/>`+hvT(0,3.5,t,11),false)).join('');
+ return b+T.pin(34,60,1,18,20)+T.pin(236,26,2,18,5)+T.pin(150,26,3,18,15)},{tilt:.74,az:-6});
+const d3Ais=(T,u,v,r,c,ring)=>(ring?T.on(1,`<circle cx="${u}" cy="${v}" r="17" style="fill:none;stroke:${hvC('gold')};stroke-width:3"/>`):'')
+ +(d=>T.on(0,`<path d="${d}" transform="translate(5 5)" style="fill:#000;opacity:.3"/>`)+T.ex(d,3,9,'#0b2236',`<path d="${d}" style="fill:${c};stroke:var(--g-h0);stroke-width:1.2"/>`))((()=>{const a=r*Math.PI/180,p=(x,y)=>`${pbgF(u+x*Math.cos(a)-y*Math.sin(a))} ${pbgF(v+x*Math.sin(a)+y*Math.cos(a))}`;return`M${p(0,-14)}L${p(9,10)}L${p(0,5)}L${p(-9,10)}Z`})());
+const pbgVisAis=d3Vis(T=>T.sea()+T.on(.4,hvTrk('M70 128L152 62','var(--acc)',2.4)+hvTrk('M216 42L130 100',hvC('bad'),1.8,'5 4')+hvTrk('M100 98L130 100',hvC('bad'),2.8,'none')+hvTrk('M250 126L278 112',hvC('gold'),1.8,'5 4')+`<circle cx="216" cy="42" r="19" style="fill:${hvC('bad')};fill-opacity:.2;stroke:${hvC('bad')};stroke-width:2.6"/>`)
+ +[[100,98],[130,100]].map(([x,y])=>T.up(x,y,5,T.ball(5,'vbad','bad3'))).join('')
+ +d3Ais(T,216,42,215,hvC('bad'))+d3Ais(T,42,48,45,hvC('cyan'))+d3Ais(T,250,126,300,hvC('gold'))+d3Ais(T,176,142,90,hvC('cyan'),true)+T.boat(68,130,42,4.4)
+ +T.pin(266,104,1,18)+T.pin(24,36,2,20,9)+T.pin(244,26,3,20)+T.pin(114,116,3,18)+T.pin(198,128,4,18),{tilt:.72});
+/* le gros bouton rouge : collerette, fût et dôme */
+const d3Mob=(T,g,u,v,r,fs)=>{const d=T.circ(u,v,r);return T.shade(d)+T.ex(d,0,r*.55,'var(--g-bad3)',`<path d="${d}" fill="${g.rad([[0,'vbad'],[.7,'vbad'],[1,'bad3']])}" style="stroke:var(--g-h0);stroke-width:${r>20?3:2}"/><ellipse cx="${u-r*.25}" cy="${v-r*.5}" rx="${r*.45}" ry="${r*.2}" style="fill:#fff;opacity:.35"/>`+hvT(u,v+fs*.36,'MOB',fs,{c:'var(--g-nbt)',w:800}))};
+const pbgVisMob=d3Vis((T,g)=>T.slab(8,22,118,118,-8,0,{r:59,side:'var(--g-h3)'})+T.on(1,`<circle cx="67" cy="81" r="50" style="fill:none;stroke:var(--g-h3);stroke-width:8;opacity:.3"/><circle cx="67" cy="81" r="50" style="fill:none;stroke:var(--acc);stroke-width:8;stroke-linecap:round;stroke-dasharray:196 118" transform="rotate(-90 67 81)"/>`)
+ +d3Mob(T,g,67,81,39,19)+T.up(67,166,6,hvT(0,4,'0,9 s',13,{c:'var(--mut)',w:400}),false)+T.pin(24,40,1,18)+T.pin(116,44,2,18)
+ +T.on(10,hvFl(130,81,156,81,6,'var(--acc)'))+T.sea(160,14,138,142,true,10)+T.on(.4,hvTrk('M252 122L194 60',hvC('bad'),3,'8 6'))+d3Mob(T,g,192,56,13,8)+T.boat(254,128,-42,3.6)+T.pin(174,34,3,26,9),{tilt:.72,az:-6});
+const pbgVisVent=d3Vis((T,g)=>{const u=150,v=108;let tk='';for(let a=0;a<360;a+=15){const [x0,y0]=pbPt(u,v,a,a%45?58:54),[x1,y1]=pbPt(u,v,a,63);tk+=`M${x0} ${y0}L${x1} ${y1}`}
+ const dial=T.circ(u,v,74),face=`<circle cx="${u}" cy="${v}" r="66" fill="${g.rad([[0,'cd1'],[.75,'cd1'],[1,'cd2']])}" style="stroke:var(--g-h3);stroke-width:2"/><path d="${tk}" style="stroke:var(--mut);fill:none;stroke-width:1.2"/>`
+  +`<path d="M112 54A66 66 0 0 0 85 108" style="stroke:${hvC('bad')};stroke-width:8;fill:none"/><path d="M188 54A66 66 0 0 1 215 108" style="stroke:${hvC('green')};stroke-width:8;fill:none"/><path d="M150 108L183 60" style="stroke:var(--tx);stroke-width:2.6;stroke-dasharray:5 4;fill:none"/><path d="M183 60l-9 5l7 5Z" style="fill:var(--tx)"/>`;
+ return T.slab(68,-4,164,19,0,8,{r:9,top:`<path d="M150 -2v15M108 2v7M192 2v7M88 4v4M128 4v4M172 4v4M212 4v4" style="stroke:var(--mut);stroke-width:1.4;fill:none"/>`})+T.pin(250,6,1,12)
+  +T.shade(dial)+T.ex(dial,0,14,'var(--g-h2)',`<path d="${dial}" fill="${g.lin([[0,'h0'],[.5,'h2'],[1,'h3']],0,0,1,1)}"/>`+face,'var(--g-h3)')
+  +T.on(20,`<path d="M124 56L147 110L156 106Z" style="fill:#000;opacity:.22" transform="translate(4 8)"/><path d="M124 56L147 110L156 106Z" style="fill:${hvC('blue')};stroke:var(--g-h0);stroke-width:1"/>`)
+  +T.ex(T.circ(u,v+4,28),14,24,'var(--g-h3)',`<circle cx="${u}" cy="${v+4}" r="28" fill="${g.lin([[0,'cd1'],[1,'cd2']])}" style="stroke:var(--line)"/>`+hvT(150,112,'6.2',21)+hvT(150,129,'STW 5.9 · 0.4',8.5,{c:'var(--mut)',w:400}))
+  +[[18,42,'AWA 42°','blue',1],[244,42,'TWA 55°',0],[18,158,'AWS 14','blue',1],[244,158,'TWS 11',0]].map(([x,y,t,c])=>T.slab(x-8,y-14,60,21,0,7,{r:6,top:hvT(x+22,y+1,t,11,{c:c?hvC(c):'var(--tx)'})})).join('')
+  +T.pin(12,20,2,12,7)+T.pin(12,136,3,12,7)+T.pin(108,36,4,18,14)+T.pin(204,38,5,18,14)+T.pin(150,152,6,20)+T.pin(66,112,7,20)},{tilt:.74,az:-5,sc:.92,v0:88},196);
+const pbgVisRoute=d3Vis(T=>T.slab(60,0,180,24,0,7,{r:12,top:hvT(195,16.5,'Pro',12,{w:400})})+T.slab(63,2,86,20,7,13,{r:10,sh:false,fill:'var(--acc)',side:'var(--g-bad3)',top:hvT(106,16.5,'Basic',12,{c:'var(--g-nbt)'})})+T.pin(40,14,1,14)
+ +[['06 h',90,'green'],['12 h',70,'green'],['18 h',40,'amber'],['00 h',25,'bad'],['06 h',60,'green']].map(([t,w,c],i)=>{const y=38+i*27;
+  return T.slab(14,y,268,21,0,i==1?10:5,{r:5,edge:i==1?'var(--acc)':null,ew:i==1?2.4:1,top:hvT(24,y+15,t,11,{a:'start',w:400})+`<rect x="96" y="${y+6}" width="166" height="9" rx="4.5" style="fill:var(--g-h3);opacity:.2"/>`})
+   +T.ex(T.rr(96,y+6,w*1.7,9,4.5),i==1?10:5,(i==1?10:5)+3.2,'var(--g-ink)',`<path d="${T.rr(96,y+6,w*1.7,9,4.5)}" style="fill:${hvC(c)}"/>`)}).join('')+T.pin(294,76,2,16)+T.pin(6,164,3,14),{tilt:.74,az:-5,sc:.93,v0:86},196);
+/* une feuille épaisse au coin corné */
+const d3Doc=(T,g,x,y,w,h,c,inner,z=9)=>{const d=`M${x} ${y}h${w-18}l18 18v${h-18}h${-w}Z`;return T.shade(d)+T.ex(d,0,z,c,`<path d="${d}" fill="${g.lin([[0,'cd1'],[1,'cd2']],0,0,1,1)}" style="stroke:${c};stroke-width:2.4;stroke-linejoin:round"/><path d="M${x+w-18} ${y}v18h18Z" style="fill:var(--g-h2);stroke:${c};stroke-width:1.6"/>`+inner)};
+const pbgVisExport=d3Vis((T,g)=>[['GPX',8,46],['CSV',60,46],['Excel',112,60],['PDF',178,46],['🖨',230,44]].map(([t,x,w])=>{const on=t==='Excel'||t==='PDF';return T.slab(x,4,w,28,0,on?14:7,{r:7,fill:on?'var(--acc)':null,side:on?'var(--g-bad3)':null,top:hvT(x+w/2,23,t,12,{c:on?'var(--g-nbt)':'var(--tx)'})})}).join('')
+ +T.pin(142,54,1,12)+T.pin(201,54,2,12)
+ +d3Doc(T,g,34,68,106,96,hvC('green'),`<rect x="36" y="70" width="84" height="24" style="fill:${hvC('green')};opacity:.28"/><path d="M34 94h106M34 118h106M34 141h106M69 94v70M104 94v70" style="stroke:var(--line);fill:none"/>`+hvT(78,87,'XLSX',11),12)
+ +d3Doc(T,g,172,68,90,96,hvC('bad'),`<path d="M183 104h68M183 118h68M183 132h52M183 146h60" style="stroke:var(--mut);stroke-width:3.4;stroke-linecap:round;fill:none"/>`+hvT(208,90,'PDF',13,{c:hvC('bad'),w:800}),12),{tilt:.72,az:-7});
+const pbgVisGrib=d3Vis((T,g)=>{let b=d3Doc(T,g,10,44,62,86,'var(--g-s1)',hvT(41,98,'GRIB',15,{w:800}))+T.pin(12,34,1,16,9)+T.on(10,hvFl(80,88,114,88,7,'var(--acc)'));
+ b+=T.slab(122,26,68,128,0,13,{r:13,fill:'var(--g-ink)',side:'var(--g-h3)',top:`<rect x="128" y="37" width="56" height="106" rx="5" style="fill:var(--g-map1)"/><path d="M146 31h20" style="stroke:var(--g-h2);stroke-width:3;stroke-linecap:round"/><path d="M156 66v30M144 86l12 12 12-12" style="stroke:var(--g-s2);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round"/><path d="M138 108v14h36v-14" style="stroke:var(--g-s2);stroke-width:5;fill:none;stroke-linecap:round"/>`})
+  +T.pin(156,20,2,16,13)+T.on(10,hvFl(198,88,224,88,7,'var(--acc)'))+T.sea(230,30,68,120,false,10);
+ b+=[[242,58,276,72],[244,94,286,100],[238,128,270,112]].map(([x0,y0,x1,y1])=>T.on(2,`<g opacity=".3" transform="translate(5 7)">${hvFl(x0,y0,x1,y1,4.5,'#000')}</g>`)+T.on(9,hvFl(x0,y0,x1,y1,4.5,hvC('blue')))).join('');
+ return b+T.pin(240,34,3,18)},{tilt:.72,az:-7});
+const pbgVisCheck=d3Vis((T,g)=>{let b=T.slab(4,6,184,158,0,10,{r:12});
+ b+=[['green',1],['amber',0],['bad',0]].map(([c,ck],i)=>{const y=18+i*34;return T.slab(16,y,24,24,10,ck?18:13,{r:6,sh:false,fill:ck?'var(--acc)':'var(--g-cd2)',edge:'var(--tx)',ew:1.6,top:ck?`<path d="M22 ${y+12}l5 6 9-12" style="stroke:var(--g-nbt);stroke-width:3.4;fill:none"/>`:''})
+   +T.on(10.5,`<rect x="50" y="${y+3}" width="108" height="6.5" rx="3" style="fill:var(--mut)"/><circle cx="55" cy="${y+19}" r="4.8" style="fill:${hvC(c)}"/><rect x="66" y="${y+16}" width="66" height="5.5" rx="2.5" style="fill:${hvC(c)}"/>`)}).join('')
+  +T.slab(16,124,64,28,10,17,{r:8,sh:false,top:hvT(48,145,'＋',17)});
+ b+=T.up(240,66,30,`<path d="M0-30a21 21 0 0 1 21 21V8l9 13h-60l9-13V-9A21 21 0 0 1 0-30Z" fill="${g.lin([[0,'br1'],[.5,'br2'],[1,'br3']],0,0,1,0)}" style="stroke:var(--g-ink);stroke-width:.8"/><ellipse cy="21" rx="30" ry="6" style="fill:var(--g-br3)"/><g transform="translate(0 28)">${T.ball(7,'br1','br3')}</g><circle cy="-31" r="4" style="fill:var(--g-br3)"/><path d="M-13 1v-12q1-11 11-15" style="stroke:#fff;stroke-width:3.4;fill:none;opacity:.7;stroke-linecap:round"/>`,true,24);
+ b+=T.up(240,140,16,`<g transform="rotate(42)"><path d="M-7-30a15 15 0 0 0 1 27v31a6 6 0 0 0 12 0v-31a15 15 0 0 0 1-27v13l-7 5-7-5Z" fill="${g.lin([[0,'h0'],[.5,'h2'],[1,'h3']],0,0,1,0)}" style="stroke:var(--g-ink);stroke-width:1"/></g>`,true,18);
+ return b+T.pin(22,8,1,16,10)+T.pin(178,70,2,16,10)+T.pin(288,40,3,18)+T.pin(286,130,4,18)},{tilt:.74,az:-6});
+const pbgVisMenu=d3Vis(T=>{let b=T.slab(10,4,280,42,0,13,{r:21,top:hvT(30,32,'‹',20,{w:400})+`<path d="M48 12v26" style="stroke:var(--line);fill:none"/>`});
+ b+=[0,1,2,3,4,5].map(i=>T.slab(70+i*37,16,19,19,13,i===1?22:17,{r:9.5,sh:false,fill:i===1?'var(--acc)':'var(--g-cd2)',edge:'var(--mut)',ew:1.6})).join('')+T.pin(30,62,1,16)
+  +T.slab(2,70,24,40,0,13,{r:8,top:hvT(14,96,'›',18,{w:400})})+T.pin(44,92,2,14)
+  +T.slab(112,66,180,27,0,9,{r:6,top:hvT(124,84,'▾ ———',12,{a:'start',w:400})})+T.slab(112,98,180,27,0,9,{r:6,top:hvT(124,116,'▸ ———',12,{a:'start',w:400})})+T.pin(94,82,3,14)
+  +T.slab(114,146,178,9,0,5,{r:4.5,fill:'var(--g-h3)'})+[124,176,230,282].map((x,i)=>T.up(x,150,i==2?14:9,T.ball(i==2?11:6.5,i==2?'br1':'h0',i==2?'br3':'h3'),true,i==2?9:6)).join('')+T.pin(92,150,4,14);
+ return b},{tilt:.74,az:-6});
+/* vignettes des rubriques : les mêmes volumes, sur la mer de nuit */
+const d3Art=k=>pbgDraw(100,g=>{const T=d3(g,{cx:120,cy:56,u0:0,v0:0,tilt:.62,az:-12,sc:1}),lin=g.lin;
+ let b=`<rect x="-400" y="-60" width="1040" height="220" fill="${lin([[0,'ns1'],[1,'ns2']])}"/>`+`<g style="opacity:.28">${pbgRipples(g.rnd,35,70,[-60,0,360,100],11)}</g>`;
+ const O='#E8742A',A='#F2B134',B='#4FB3E8',W='#EAF0EE',disc=(u,v,r,z,top,side='#8fa6b8')=>T.shade(T.circ(u,v,r),0,.5)+T.ex(T.circ(u,v,r),0,z,side,`<circle cx="${u}" cy="${v}" r="${r}" style="fill:${W}"/>`+top,'#4e6678'),
+  star=(u,v,r,z,c,c2)=>{const d='M'+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,q=i%2?r*.36:r;return`${pbgF(u+Math.sin(a)*q)} ${pbgF(v-Math.cos(a)*q)}`}).join('L')+'Z';return T.shade(d,0,.6)+T.ex(d,10,10+z,c2,`<path d="${d}" style="fill:${c};stroke:#fff;stroke-width:.8"/>`)},
+  plate=(x,y,w,h,z0,z1,fill,side,top='',r=6)=>T.slab(x,y,w,h,z0,z1,{r,fill,side,edge:'#cfe0ea',top,sh:z0===0});
+ if(k==='new')b+=star(0,0,42,9,A,'#a86f0d')+star(58,-22,17,6,O,'#8a3f10')+star(-56,22,15,6,O,'#8a3f10');
+ if(k==='start')b+=plate(-62,-40,124,80,0,9,'#0d2a45','#8fa6b8','',10)+[[-20,26],[0,-22],[20,8]].map(([y,x])=>T.on(10,`<path d="M-46 ${y}h92" style="stroke:${B};stroke-width:4;stroke-linecap:round"/>`)+disc(x,y,0,0,'')+T.ex(T.circ(x,y,9),9,18,'#8a3f10',`<circle cx="${x}" cy="${y}" r="9" style="fill:${O};stroke:#fff;stroke-width:1.4"/>`)).join('');
+ if(k==='instr')b+=[[-70,4,26,32],[70,4,26,-48],[0,0,42,30]].map(([u,v,r,a])=>disc(u,v,r,12,`<circle cx="${u}" cy="${v}" r="${r-5}" style="fill:#0d2a45"/><path d="M${u-r*.68} ${v-r*.4}A${r*.79} ${r*.79} 0 0 1 ${u-r*.25} ${v-r*.75}" style="stroke:#39c07f;stroke-width:5;fill:none"/><path d="M${u+r*.25} ${v-r*.75}A${r*.79} ${r*.79} 0 0 1 ${u+r*.68} ${v-r*.4}" style="stroke:#e5484d;stroke-width:5;fill:none"/><path d="M${u} ${v}L${pbgF(u+Math.sin(a*Math.PI/180)*r*.7)} ${pbgF(v-Math.cos(a*Math.PI/180)*r*.7)}" style="stroke:${O};stroke-width:4.5;stroke-linecap:round"/><circle cx="${u}" cy="${v}" r="5" style="fill:${A}"/>`)).join('');
+ if(k==='carte')b+=T.sea(-88,-46,176,92,true,9)+T.on(.5,hvTrk('M-52 26C-10 24 -8 -8 24 -6S58 -20 68 -32',O,3.4,'7 6'))+T.up(68,-32,16,`<path d="M0 16C-8 4-9 0-9-4a9 9 0 0 1 18 0c0 4-1 8-9 20Z" style="fill:${O}"/><circle cy="-4" r="3.4" style="fill:#fff"/>`)+T.boat(-4,8,58,2.7);
+ if(k==='secu')b+=disc(28,0,44,8,[40,28,14].map(r=>`<circle cx="28" cy="0" r="${r}" style="fill:none;stroke:#39c07f;stroke-width:1.6"/>`).join('').replace(/^/,`<circle cx="28" cy="0" r="42" style="fill:#0d2a45"/>`)+`<path d="M28 0L56 -31A42 42 0 0 1 70 -3Z" style="fill:#39c07f;opacity:.45"/><circle cx="50" cy="-12" r="4" style="fill:${A}"/><circle cx="8" cy="18" r="4" style="fill:${O}"/>`)
+   +(d=>T.shade(d,0,.55)+T.ex(d,0,12,'#8a3f10',`<path d="${d}" style="fill:${O};fill-rule:evenodd"/>`+[0,90,180,270].map(a=>`<path d="M-54 -20A24 24 0 0 1 -42 -13L-49 -3A12 12 0 0 0 -54 -7Z" transform="rotate(${a} -54 4)" style="fill:#fff"/>`).join('')))(T.circ(-54,4,26)+T.circ(-54,4,12));
+ if(k==='meteo')b+=T.up(48,-22,26,T.ball(20,'sunc','sun'),false)+T.up(4,4,22,[[-24,4,15],[0,-8,22],[24,4,15],[0,8,18]].map(([x,y,r])=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${g.rad([[0,'cl1'],[1,'cl2']])}"/></g>`).join(''),true,30)
+   +[[-96,-2,-40,-2],[-84,22,-22,22],[30,30,82,30]].map(([x0,y0,x1,y1])=>T.on(0,`<g opacity=".35" transform="translate(5 6)">${hvFl(x0,y0,x1,y1,5,'#000')}</g>`)+T.on(9,hvFl(x0,y0,x1,y1,5,B))).join('');
+ if(k==='journal'){const page=(x,x2)=>plate(x,-36,60,74,0,9,W,'#8fa6b8','',4);b+=plate(-68,-42,136,86,-4,0,'#8a3f10','#5c2a0b','',6)+page(-61)+page(1)+T.on(9.5,`<path d="M-50 22q12-26 24-12t14-26" style="stroke:${O};stroke-width:3.4;stroke-dasharray:6 5;fill:none"/><path d="M12 -20h38M12 -6h38M12 8h26" style="stroke:#1d5e96;stroke-width:4;stroke-linecap:round"/><path d="M0 -36v74" style="stroke:#8fa6b8;stroke-width:2"/>`)}
+ if(k==='energie')b+=plate(-86,-30,96,62,6,11,'#1d5e96','#0b2236',`<path d="M-62 -30v62M-38 -30v62M-14 -30v62M-86 -9h96M-86 11h96" style="stroke:#cfe0ea;stroke-width:1.3"/>`,3)+T.up(-62,-30,22,T.ball(12,'sunc','sun'),false)
+   +T.on(8,`<path d="M12 4h26" style="stroke:${O};stroke-width:4;stroke-dasharray:5 6;stroke-linecap:round"/>`)+plate(42,-20,42,48,0,28,'#0d2a45','#1c4a70',`<path d="M68 -12l-12 18h11l-6 16" style="stroke:#39c07f;stroke-width:5;fill:none;stroke-linejoin:round"/>`,5)+T.ex(T.rr(52,-14,9,6,2),28,33,'#8fa6b8',`<path d="${T.rr(52,-14,9,6,2)}" style="fill:${W}"/>`);
+ if(k==='pilote'){const d=T.circ(0,0,34)+T.circ(0,0,27);let sp='';for(let i=0;i<8;i++){const a=i*Math.PI/4;sp+=`M0 0L${pbgF(Math.cos(a)*43)} ${pbgF(Math.sin(a)*43)}`}
+   b+=T.on(0,`<path d="${sp}" style="stroke:#000;stroke-width:6;opacity:.28" transform="translate(8 8)"/>`)+T.shade(d,0,.45)+[2,4,6,8,10,12].map(h=>T.on(h,`<path d="${sp}" style="stroke:#6f879a;stroke-width:5.5;stroke-linecap:round"/>`)).join('')+T.on(13,`<path d="${sp}" style="stroke:${W};stroke-width:5;stroke-linecap:round"/>`)+T.ex(d,4,16,'#8a5a1c',`<path d="${d}" style="fill:${A};fill-rule:evenodd"/>`)+T.ex(T.circ(0,0,10),10,22,'#8a3f10',`<circle r="10" style="fill:${O}"/>`)
+    +T.on(0,`<path d="M54 -30a62 62 0 0 1 0 60M-54 -30a62 62 0 0 0 0 60" style="stroke:${O};stroke-width:4;fill:none;stroke-dasharray:6 7;stroke-linecap:round"/>`)}
+ return b}).replace('viewBox="0 0 320 100"','viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice"').replace('class="pbs rvi"','class="d3v pbs rvi"');
 /* ---- signaux sonores à l'oreille : rien ne joue sans appui ; tout est synthétisé sur place (Web Audio, aucun fichier) ----
    Durées de la fiche : bref ≈ 1 s, prolongé 4 à 6 s (5 s ici), cloche ≈ 5 s ; 1 s de silence entre deux sons.
    Le timbre suit le navire dessiné : grand navire (grave), petit navire à moteur (plus aigu), voilier (corne à gaz), cloche au mouillage. */
