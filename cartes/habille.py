@@ -121,7 +121,7 @@ def lire(chemin, bbox):
                             dalles.setdefault((z, i, j), {}).setdefault(c, []).extend(v)
     return dalles, eaux, noms
 
-def retire_eau(db, eaux, noms, fonds):
+def retire_eau(db, eaux, noms, fonds, grille=True):
     """Retire les eaux de la terre. Dans les eaux intérieures : fonds Rijkswaterstaat quand ils sont
     connus, sinon rien (la source marine n'y a que des zéros, qui passeraient pour un estran)."""
     meta = dict(db.execute("SELECT name, value FROM metadata"))
@@ -154,14 +154,22 @@ def retire_eau(db, eaux, noms, fonds):
                       for r in (p.exterior, *p.interiors)] for p in parties(reste, "Polygon")]
                 db.execute("UPDATE cote SET data=? WHERE col=? AND lig=?",
                            (zlib.compress(json.dumps(t, separators=(",", ":")).encode(), 9), col, lig))
+        if not grille:   # carte déjà faite de relevés intérieurs : on ne retire que l'eau de la terre
+            continue
         rang = db.execute("SELECT data FROM grille WHERE col=? AND lig=?", (col, lig)).fetchone()
         avant = (np.frombuffer(zlib.decompress(rang[0]), "<i4") if rang
                  else np.full(B * B, VIDE, "<i4")).reshape(B, B)
         g = avant.copy()
         lon, lat = np.meshgrid(x0 + (np.arange(B) + .5) * G["px"], y1 - (np.arange(B) + .5) * G["py"])
         if devenu is not None and not devenu.is_empty:
-            g[shapely.contains_xy(devenu, lon, lat)] = VIDE
+            efface = shapely.contains_xy(devenu, lon, lat)
+            for i in ids:
+                if noms[i] in ("IJsselmeer", "Markermeer"):
+                    efface &= ~shapely.contains_xy(eaux[i], lon, lat)
+            g[efface] = VIDE
         for i in ids:
+            if noms[i] in ("IJsselmeer", "Markermeer"):
+                continue   # leurs fonds Rijkswaterstaat sont déjà dans la carte : on les garde
             m = shapely.contains_xy(eaux[i], lon, lat)
             if not m.any():
                 continue
@@ -244,10 +252,10 @@ def ecrit_fond(db, dalles):
     db.execute("DELETE FROM metadata WHERE name='fond'")
     db.execute("INSERT OR REPLACE INTO metadata VALUES('fond2', ?)", (",".join(map(str, sorted(NIV))),))
 
-def habille(carte, osm, bbox, fonds=None):
+def habille(carte, osm, bbox, fonds=None, grille=True):
     dalles, eaux, noms = lire(osm, bbox)
     print("fond : %d dalles, %d surfaces d'eau" % (len(dalles), len(eaux)), flush=True)
-    paresseux = getattr(fonds, "paresseux", False)
+    paresseux = grille and getattr(fonds, "paresseux", False)
     mer = None
     if paresseux:
         vus = [e for e, n in zip(eaux, noms) if n in NIVEAUX]
@@ -259,7 +267,7 @@ def habille(carte, osm, bbox, fonds=None):
         if z[0] < z[2] and z[1] < z[3]:
             mer = source(z)
     db = sqlite3.connect(carte)
-    retire_eau(db, eaux, noms, fonds)
+    retire_eau(db, eaux, noms, fonds if grille else None, grille)
     if mer:
         mer_nl(db, eaux, mer)
     ecrit_fond(db, dalles)

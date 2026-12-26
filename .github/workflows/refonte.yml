@@ -1,0 +1,38 @@
+name: Refonte des cartes (fond OpenStreetMap)
+on:
+  push:
+    branches: [cartes-marines]
+    paths: ['cartes/refonte.json', '.github/workflows/refonte.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: refonte
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      zones: ${{ steps.z.outputs.zones }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: z
+        run: echo "zones=$(jq -c . cartes/refonte.json)" >> "$GITHUB_OUTPUT"
+  zone:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        zone: ${{ fromJSON(needs.liste.outputs.zones) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+      - run: pip install -q numpy pillow requests tifffile imagecodecs 'shapely>=2' pyshp pyproj
+      - name: Habiller et republier
+        run: |
+          mkdir -p "$RUNNER_TEMP/t" && cd "$RUNNER_TEMP/t"
+          python "$GITHUB_WORKSPACE/cartes/refonte.py" ${{ matrix.zone }}
