@@ -6425,6 +6425,17 @@ Une batterie presque pleine fait brider le régulateur : la mesure est alors plu
 Mesuré et attendu|Gemeten en verwacht|Measured and expected|Gemessen und erwartet|Medido y esperado
 Mesuré au régulateur (simulé en démo)|Gemeten aan de regelaar (gesimuleerd in demo)|Measured at the controller (simulated in demo)|Am Regler gemessen (in der Demo simuliert)|Medido en el regulador (simulado en la demo)
 Mesuré au régulateur, total|Gemeten aan de regelaar, totaal|Measured at the controller, total|Am Regler gemessen, gesamt|Medido en el regulador, total
+Attendu avec la météo du moment|Verwacht met het huidige weer|Expected with the current weather|Erwartet beim aktuellen Wetter|Esperado con el tiempo actual
+Calcul avec la météo prévue, maintenant. La part de chaque panneau est estimée par le calcul.|Berekend met de weersverwachting, nu. Het aandeel van elk paneel is een schatting.|Computed with the weather forecast, now. Each panel’s share is an estimate.|Mit der Wettervorhersage berechnet, jetzt. Der Anteil jedes Panels ist geschätzt.|Calculado con la previsión, ahora. La parte de cada panel es una estimación.
+Calcul avec la météo prévue à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.|Berekend met de weersverwachting voor het gekozen uur en de koers. Het aandeel van elk paneel is een schatting.|Computed with the weather forecast for the chosen time and heading. Each panel’s share is an estimate.|Mit der Wettervorhersage für die gewählte Zeit und den Kurs berechnet. Der Anteil jedes Panels ist geschätzt.|Calculado con la previsión a la hora y rumbo elegidos. La parte de cada panel es una estimación.
+Production prévue avec la météo|Verwachte opbrengst met het weer|Forecast production with the weather|Erwarteter Ertrag mit Wetter|Producción prevista con el tiempo
+Open-Meteo, modèle {1}, chargé le {2}.|Open-Meteo, model {1}, geladen op {2}.|Open-Meteo, {1} model, loaded {2}.|Open-Meteo, Modell {1}, geladen am {2}.|Open-Meteo, modelo {1}, cargado el {2}.
+Météo du soleil indisponible (hors ligne ?) : calcul par ciel clair.|Zonneweer niet beschikbaar (offline?): berekening bij heldere hemel.|Solar weather unavailable (offline?): clear-sky calculation.|Sonnenwetter nicht verfügbar (offline?): Berechnung bei klarem Himmel.|Meteorología solar no disponible (¿sin conexión?): cálculo con cielo despejado.
+Rendement retenu : {1} %, mesuré sur ton installation avec la météo observée.|Gebruikt rendement: {1} %, gemeten op jouw installatie met het waargenomen weer.|Efficiency used: {1} %, measured on your system with the observed weather.|Verwendeter Wirkungsgrad: {1} %, an deiner Anlage bei beobachtetem Wetter gemessen.|Rendimiento usado: {1} %, medido en tu instalación con el tiempo observado.
+Rendement retenu : {1} %, mesuré sur ton installation.|Gebruikt rendement: {1} %, gemeten op jouw installatie.|Efficiency used: {1} %, measured on your system.|Verwendeter Wirkungsgrad: {1} %, an deiner Anlage gemessen.|Rendimiento usado: {1} %, medido en tu instalación.
+Rendement retenu : {1} % (démonstration).|Gebruikt rendement: {1} % (demo).|Efficiency used: {1} % (demo).|Verwendeter Wirkungsgrad: {1} % (Demo).|Rendimiento usado: {1} % (demostración).
+Rendement retenu : {1} %, valeur par défaut en attendant des mesures.|Gebruikt rendement: {1} %, standaardwaarde in afwachting van metingen.|Efficiency used: {1} %, default value until measurements are available.|Verwendeter Wirkungsgrad: {1} %, Standardwert bis Messungen vorliegen.|Rendimiento usado: {1} %, valor por defecto hasta tener mediciones.
+Production mesurée par jour, en moyenne|Gemiddelde gemeten opbrengst per dag|Average measured production per day|Durchschnittlich gemessener Ertrag pro Tag|Producción media medida por día
 Attendu par ciel clair|Verwacht bij heldere hemel|Expected under clear sky|Erwartet bei klarem Himmel|Esperado con cielo despejado
 Mesuré / attendu maintenant|Gemeten / verwacht nu|Measured / expected now|Gemessen / erwartet jetzt|Medido / esperado ahora
 Le régulateur ne mesure que le total, ici {1} W. La part de chaque panneau est une estimation par le calcul :|De regelaar meet alleen het totaal, hier {1} W. Het aandeel van elk paneel is een berekende schatting:|The controller only measures the total, here {1} W. Each panel's share is a calculated estimate:|Der Regler misst nur die Summe, hier {1} W. Der Anteil jedes Paneels ist eine rechnerische Schätzung:|El regulador solo mide el total, aquí {1} W. La parte de cada panel es una estimación calculada:
@@ -14684,6 +14695,45 @@ const PNX=(()=>{
     return{dni,dhi,ghi:dni*Math.sin(el*RAD)+dhi};
   }
   const cloudK=n=>1-0.75*Math.pow(clamp(n,0,1),3.4);
+
+  /* ---------- météo du soleil : rayonnement prévu et passé (Open-Meteo), à la position du bateau ----------
+     Modèle le plus fin pour le lieu (ou celui choisi dans la météo) ; gardé sur l'appareil pour servir hors ligne.
+     Sans donnée qui couvre l'instant : on retombe sur le ciel clair, et l'écran le dit. */
+  let MET=null,metBusy=false,metErr=0;
+  try{MET=JSON.parse(localStorage.getItem('pnxMet')||'null')}catch(e){}
+  const metModele=P=>{const c=cfg.wxModel;if(c&&c!=='auto')return c;
+    if(P.lat>=49&&P.lat<=62&&P.lon>=-4&&P.lon<=14)return'knmi';
+    if(P.lat>=41&&P.lat<51.5&&P.lon>=-6&&P.lon<=10)return'mf';
+    if(P.lat>=43&&P.lat<=58&&P.lon>=-4&&P.lon<=20)return'icon';
+    return'auto'};
+  const metIci=P=>MET&&MET.ts&&P&&Math.abs(MET.lat-P.lat)<0.5&&Math.abs(MET.lon-P.lon)<0.5;
+  /* les valeurs d'Open-Meteo sont des moyennes de l'heure écoulée : chacune est placée au milieu de son heure, puis interpolée */
+  function metAt(t){
+    if(demo()||!metIci(position()))return null;
+    const T=MET.ts,x=(t-T[0]+1800e3)/3600e3,i=Math.floor(x),f=x-i;
+    if(i<0||i>=T.length)return null;const j=Math.min(T.length-1,i+1);
+    const g=k=>{const a=MET[k][i],b=MET[k][j];if(a==null)return null;return b==null?a:a+(b-a)*f};
+    const dni=g('dni'),dhi=g('dhi'),ghi=g('ghi');if(dni==null||dhi==null||ghi==null)return null;
+    return{dni,dhi,ghi,cl:g('cl')};
+  }
+  async function metRefresh(){
+    const P=position();if(!P||demo()||metBusy||Date.now()-metErr<5*60e3)return false;
+    if(metIci(P)&&Math.abs(MET.lat-P.lat)<0.1&&Math.abs(MET.lon-P.lon)<0.1&&Date.now()-MET.at<3600e3&&MET.sel===metModele(P))return false;
+    metBusy=true;
+    try{
+      const sel=metModele(P),VAR=['shortwave_radiation','direct_normal_irradiance','diffuse_radiation','cloud_cover'];
+      const lire=async id=>{const j=await WXSRC.omGet(WXSRC.urlAtm([P.lat],[P.lon],WXSRC.byId(id).om,7,VAR)+'&past_days=14',1),h=j&&j.hourly;
+        const col=k=>h[k]||h[Object.keys(h).find(x=>x.startsWith(k+'_'))]||[];
+        return h&&h.time&&col(VAR[0]).some(v=>v!=null)?{ts:h.time.map(x=>x*1000),ghi:col(VAR[0]),dni:col(VAR[1]),dhi:col(VAR[2]),cl:col(VAR[3])}:null};
+      let id=sel,d=await lire(id).catch(e=>{if(id==='auto')throw e;return null});
+      if(!d){id='auto';d=await lire(id)}
+      if(!d)throw new Error('pas de rayonnement dans la réponse');
+      MET=Object.assign({at:Date.now(),lat:P.lat,lon:P.lon,sel,mod:id},d);metErr=0;
+      try{localStorage.setItem('pnxMet',JSON.stringify(MET))}catch(e){}
+      return true;
+    }catch(e){metErr=Date.now();return false}
+    finally{metBusy=false}
+  }
   /* part à l'ombre d'un panneau (grille ns×nt) */
   function shadeOf(p,pos,others,G,sv,ns,nt){
     const q=quad(p,pos),tris=others.length?G.tris.concat(others):G.tris,cells=[];let k=0;
@@ -14692,10 +14742,10 @@ const PNX=(()=>{
   }
   /* puissance crête → watts par ciel clair, pour un panneau (sans le rendement) ; lo/hi : bornes du modèle d'ombre */
   const replie=(p,B)=>p.spot==='bim'&&B.bim&&!B.bimOpen;   // un panneau posé sur le bimini se replie avec lui
-  function panelW(p,pos,sp,hdg,list,B,ns,nt){
+  function panelW(p,pos,sp,hdg,list,B,ns,nt,ciel){
     if(replie(p,B))return{w:0,lo:0,hi:0,cos:0,shade:0,night:sp.el<=0.5,plie:true};
     if(sp.el<=0.5)return{w:0,lo:0,hi:0,cos:0,shade:0,night:true};
-    const G=geometry(B),sv=sunVec(sp,hdg),S=clearSky(sp.el),others=[];
+    const G=geometry(B),sv=sunVec(sp,hdg),S=ciel||clearSky(sp.el),others=[];
     for(const o of list)if(o!==p&&!replie(o,B))others.push(...quadTris(quad(o)));
     const q=quad(p,pos),cos=q.n[0]*sv[0]+q.n[1]*sv[1]+q.n[2]*sv[2],b=tiltOf(p,pos)*RAD;
     const tv=cos>0?trisVoisins(B,p,q,sv):null;if(tv)for(const t of tv)others.push(t);   // les voisins comptent comme le mât ou le bimini
@@ -14711,15 +14761,15 @@ const PNX=(()=>{
     return t;
   }
   function calc(t,pos,hdg,opt){
-    opt=opt||{};const D_=data(),list=D_.panels,B=opt.sans?Object.assign(boat(),{vois:false}):boat(),P=position(),sp=sunPos(P.lat,P.lon,t);
+    opt=opt||{};const D_=data(),list=D_.panels,B=opt.sans?Object.assign(boat(),{vois:false}):boat(),P=position(),sp=sunPos(P.lat,P.lon,t),ciel=opt.met?metAt(t):null;
     const hs=hdg==null?[0,45,90,135,180,225,270,315]:[hdg];
     const res=list.map(()=>({w:0,lo:0,hi:0,cos:0,shade:0,night:sp.el<=0.5}));let tw=0,tl=0,th=0;
     for(const h of hs){
-      const r=list.map(p=>panelW(p,pos?pos[p.id]:null,sp,h,list,B,opt.ns,opt.nt)),w=r.map(x=>x.w),lo=r.map(x=>x.lo),hi=r.map(x=>x.hi);
+      const r=list.map(p=>panelW(p,pos?pos[p.id]:null,sp,h,list,B,opt.ns,opt.nt,ciel)),w=r.map(x=>x.w),lo=r.map(x=>x.lo),hi=r.map(x=>x.hi);
       tw+=totalW(list,w)/hs.length;tl+=totalW(list,lo)/hs.length;th+=totalW(list,hi)/hs.length;
       r.forEach((x,i)=>{res[i].w+=w[i]/hs.length;res[i].cos+=x.cos/hs.length;res[i].shade+=x.shade/hs.length});
     }
-    return{each:res,w:tw,lo:tl,hi:th,sp};
+    return{each:res,w:tw,lo:tl,hi:th,sp,ciel};
   }
 
   /* ---------- position, cap, mesures ---------- */
@@ -14754,14 +14804,15 @@ const PNX=(()=>{
   const cache=new Map();
   const posKey=pos=>data().panels.map(p=>(pos&&pos[p.id])??tiltOf(p)).join();
   /* Wh par ciel clair entre deux heures d'une journée, cap moyenné sur 8 directions (au mouillage le bateau évite) */
-  function hourly(day,pos,sans,cap){
+  function hourly(day,pos,sans,cap,met){
     const P=position();if(!P)return Array(24).fill(0);
     const vois=!sans&&voisinsOn(),hd=cap!=null?cap:vois&&hdgLive()!=null?Math.round(hdgLive()/10)*10:null;   // entre voisins le bateau n'évite pas : cap actuel
-    const key='h'+enDay(day)+posKey(pos)+P.lat.toFixed(1)+P.lon.toFixed(1)+JSON.stringify(data().panels)+JSON.stringify(data().boat)+(vois?JSON.stringify(voisins()):'')+(hd??'');let a=cache.get(key);if(a)return a;
-    a=[];for(let h=0;h<24;h++)a.push(calc(day+(h+.5)*3600e3,pos,hd,{ns:6,nt:3,sans}).w);
+    const key='h'+enDay(day)+posKey(pos)+P.lat.toFixed(1)+P.lon.toFixed(1)+JSON.stringify(data().panels)+JSON.stringify(data().boat)+(vois?JSON.stringify(voisins()):'')+(hd??'')+(met&&MET?'m'+MET.at+demo():'');let a=cache.get(key);if(a)return a;
+    a=[];for(let h=0;h<24;h++)a.push(calc(day+(h+.5)*3600e3,pos,hd,{ns:6,nt:3,sans,met}).w);
     cache.set(key,a);if(cache.size>60)cache.delete(cache.keys().next().value);return a;
   }
-  function dayClear(day,h0,h1,pos,sans,cap){const a=hourly(day,pos,sans,cap);let wh=0;for(let h=0;h<24;h++){const o=Math.max(0,Math.min(h+1,h1)-Math.max(h,h0));wh+=a[h]*o}return{wh,a}}
+  function dayClear(day,h0,h1,pos,sans,cap,met){const a=hourly(day,pos,sans,cap,met);let wh=0;for(let h=0;h<24;h++){const o=Math.max(0,Math.min(h+1,h1)-Math.max(h,h0));wh+=a[h]*o}return{wh,a}}
+  const metJour=day=>!!(metAt(day+6*3600e3)&&metAt(day+18*3600e3));
   /* rendement mesuré / calcul ciel clair sur l'historique (30 jours). Les heures où la batterie est pleine sont écartées (le régulateur bride alors). */
   async function history(){
     if(!position()||!data().panels.length)return null;
@@ -14771,17 +14822,22 @@ const PNX=(()=>{
       if(r.day>=enMid(NOW()))continue;const wk=Math.floor(r.day/(7*864e5));let a=cacheW.get(wk);if(!a){a=hourly(r.day,null,true);cacheW.set(wk,a)}
       let m=0,th=0,cl=0,cn=0;
       r.h.forEach((k,h)=>{if(!k||k.dt<1800)return;if(k.socMax!=null&&k.socMax>=95)return;m+=k.sol;th+=a[h]*k.dt/3600;if(k.clN){cl+=k.cl/k.clN*a[h];cn+=a[h]}});
-      if(th>50)days.push({day:r.day,m,th,cl:cn?cl/cn:null});
+      let mm=0,mth=0,mn=0;
+      r.h.forEach((k,h)=>{if(!k||k.dt<1800||(k.socMax!=null&&k.socMax>=95))return;const x=r.day+(h+.5)*3600e3;if(!metAt(x))return;mm+=k.sol;mth+=calc(x,null,null,{ns:6,nt:3,sans:true,met:true}).w*k.dt/3600;mn++});
+      if(th>50)days.push({day:r.day,m,th,cl:cn?cl/cn:null,mm,mth,mn});
     }
     return summary(days,false);
   }
   function summary(days,isDemo){
     const sum=(l,k)=>l.reduce((a,d)=>a+d[k],0),clr=days.filter(d=>d.cl!=null&&d.cl<0.25),known=days.filter(d=>d.cl!=null);
     let eff=null,basis=null;
-    if(clr.length>=3){eff=sum(clr,'m')/sum(clr,'th');basis='clear'}
+    const mes=days.filter(d=>d.mn>0),mth=mes.reduce((a,d)=>a+d.mth,0),mh=mes.reduce((a,d)=>a+d.mn,0);
+    if(mh>=20&&mth>200){eff=sum(mes,'mm')/mth;basis='meteo';if(!(eff>0.2&&eff<1.2)){eff=null;basis=null}}
+    if(eff!=null);
+    else if(clr.length>=3){eff=sum(clr,'m')/sum(clr,'th');basis='clear'}
     else if(known.length>=5){eff=sum(known,'m')/known.reduce((a,d)=>a+d.th*cloudK(d.cl),0);basis='cloud'}
     if(eff!=null&&!(eff>0.2&&eff<1.2)){eff=null;basis=null}
-    return{days,n:days.length,all:days.length?sum(days,'m')/sum(days,'th'):null,clear:clr.length?sum(clr,'m')/sum(clr,'th'):null,nClear:clr.length,eff,basis,demo:isDemo};
+    return{days,n:days.length,wh:days.length?sum(days,'m')/days.length:null,mh,all:days.length?sum(days,'m')/sum(days,'th'):null,clear:clr.length?sum(clr,'m')/sum(clr,'th'):null,nClear:clr.length,eff,basis,demo:isDemo};
   }
   /* plafond du régulateur : affirmé seulement si les mesures le montrent */
   let plateauLive=[];
@@ -14802,7 +14858,7 @@ const PNX=(()=>{
     if(!o.length||out.night)return out;
     const h=hd==null?null:hd;
     const cur={};o.forEach(p=>cur[p.id]=tiltOf(p));
-    const val=pos=>{let w=0,lo=0,hi=0,n=0;for(const dt of[0,0.5,1]){const c=calc(t+dt*3600e3,pos,h,{ns:6,nt:3});w+=c.w;lo+=c.lo;hi+=c.hi;n++}return{w:w/n*eff,lo:lo/n*eff,hi:hi/n*eff}};
+    const val=pos=>{let w=0,lo=0,hi=0,n=0;for(const dt of[0,0.5,1]){const c=calc(t+dt*3600e3,pos,h,{ns:6,nt:3,met:true});w+=c.w;lo+=c.lo;hi+=c.hi;n++}return{w:w/n*eff,lo:lo/n*eff,hi:hi/n*eff}};
     const now=val(cur),tot=list.reduce((a,p)=>a+p.wc,0),seuil=Math.max(5,tot*0.03);
     /* meilleur angle, de 5 en 5°, un panneau après l'autre (deux tours) ; à production presque égale, l'angle le plus proche de l'actuel */
     const pos=Object.assign({},cur);
@@ -15519,7 +15575,7 @@ const PNX=(()=>{
     const root=$('#enBox .pnx');if(!root||!data().panels.length)return;
     const P=position();
     if(!P){if(!$('#pnxLat'))root.querySelector('.pnx-r').insertAdjacentHTML('afterbegin',posForm());$('#pnxStage').innerHTML='';return}
-    const list=data().panels,t=timeUse(),c=calc(t,null,hdgUse()),eff=effUse(),st=$('#pnxStage');
+    const list=data().panels,t=timeUse(),c=calc(t,null,hdgUse(),{met:true}),eff=effUse(),st=$('#pnxStage');
     if(UI.view==='3d'){let cv=$('#pnxCv');if(!cv){st.innerHTML=`<div class="pnx-v3"><canvas id="pnxCv" role="img" aria-label="Vue en volume : bateau, panneaux, soleil et ombres"></canvas><svg id="pnxMan" aria-hidden="true"></svg></div>`;cv=$('#pnxCv');bind3(st.firstChild)}draw3(cv)}
     else dessine2D(st,c);
     outils();
@@ -15527,27 +15583,34 @@ const PNX=(()=>{
     const bc=$('#pnxCtl [data-pnx=now]');if(bc)bc.disabled=UI.hour==null;const bh=$('#pnxCtl [data-pnx=cap]');if(bh)bh.disabled=hdgLive()==null||UI.hdg==null;
     if(part==='view')return;
     if(part==='angle'||part==='angle3'){tiles(list,c,eff);return}
-    const meas=measured(),live=UI.hour==null&&UI.hdg==null,cnow=live?c:calc(NOW(),null,hdgLive()??hdgUse()),sumE=cnow.each.reduce((a,x)=>a+x.w,0);
+    const meas=measured(),live=UI.hour==null&&UI.hdg==null,cnow=live?c:calc(NOW(),null,hdgLive()??hdgUse(),{met:true}),sumE=cnow.each.reduce((a,x)=>a+x.w,0);
     tiles(list,c,eff);
-    const note=$('#pnxNote');if(note)note.textContent=tr(live?'Calcul par ciel clair, maintenant. La part de chaque panneau est estimée par le calcul.':'Calcul par ciel clair à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.');
+    const note=$('#pnxNote');if(note)note.textContent=tr(c.ciel?(live?'Calcul avec la météo prévue, maintenant. La part de chaque panneau est estimée par le calcul.':'Calcul avec la météo prévue à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.'):(live?'Calcul par ciel clair, maintenant. La part de chaque panneau est estimée par le calcul.':'Calcul par ciel clair à l’heure et au cap choisis. La part de chaque panneau est estimée par le calcul.'));
     /* pendant le glissement de l'heure ou du cap : la mesure et le conseil portent sur « maintenant », ils ne changent pas ; ils sont rafraîchis au lâcher */
     if(part==='glisse')return;
     /* mesuré contre attendu */
-    const soc=socNow(),exp=cnow.w;
+    const soc=socNow(),exp=cnow.w,attendu=cnow.ciel?'Attendu avec la météo du moment':'Attendu par ciel clair';
     let m=`<b>${tr('Mesuré et attendu')}</b>`;
     if(meas){
-      m+=`<div class="pnx-kv"><span>${tr(meas.demo?'Mesuré au régulateur (simulé en démo)':'Mesuré au régulateur, total')}</span><b id="pnxMw">${nf(meas.w)} W</b></div><div class="pnx-kv"><span>${tr('Attendu par ciel clair')}</span><b>${nf(exp)} W</b></div>`;
+      m+=`<div class="pnx-kv"><span>${tr(meas.demo?'Mesuré au régulateur (simulé en démo)':'Mesuré au régulateur, total')}</span><b id="pnxMw">${nf(meas.w)} W</b></div><div class="pnx-kv"><span>${tr(attendu)}</span><b>${nf(exp)} W</b></div>`;
       if(exp>10)m+=`<div class="pnx-kv"><span>${tr('Mesuré / attendu maintenant')}</span><b>${nf(meas.w/exp*100)} %</b></div>`;
       if(meas.w>0&&sumE>0){m+=`<div class="mut pnx-small">${TF('Le régulateur ne mesure que le total, ici {1} W. La part de chaque panneau est une estimation par le calcul :',nf(meas.w))}</div>`+list.map((p,i)=>`<div class="pnx-kv"><span>${TF('Panneau {1}',p.n)} (${tr('estimation')})</span><b>≈ ${nf(meas.w*cnow.each[i].w/sumE)} W</b></div>`).join('')}
       if(soc!=null&&soc>=95&&!meas.demo)m+=`<div class="pnx-small" style="color:var(--warn)">Batterie presque pleine : le régulateur bride sans doute la production.</div>`;
-    }else m+=`<div class="mut" style="margin:6px 0">Aucune mesure du régulateur solaire pour l’instant (Cerbo GX, Bluetooth Victron Energy ou Signal K). Le calcul reste disponible.</div><div class="pnx-kv"><span>${tr('Attendu par ciel clair')}</span><b>${nf(exp)} W</b></div>`;
+    }else m+=`<div class="mut" style="margin:6px 0">Aucune mesure du régulateur solaire pour l’instant (Cerbo GX, Bluetooth Victron Energy ou Signal K). Le calcul reste disponible.</div><div class="pnx-kv"><span>${tr(attendu)}</span><b>${nf(exp)} W</b></div>`;
     const today=dayClear(enMid(NOW()),0,24).wh,vois=voisinsOn();
     m+=`<div class="pnx-kv"><span>${tr(vois&&hdgLive()!=null?'Aujourd’hui, ciel clair, au cap actuel, avec les voisins':'Aujourd’hui, ciel clair, tous caps confondus')}</span><b>${nf(today)} Wh</b></div>`;
+    /* prévision : aujourd'hui et les deux jours suivants, avec la météo et le rendement retenu */
+    const J=[0,1,2].map(i=>dayAdd(enMid(NOW()),i)).filter(metJour);
+    if(J.length){m+=`<div class="pnx-met"><div class="pnx-small"><b>${tr('Production prévue avec la météo')}</b></div>`+J.map(d=>`<div class="pnx-kv"><span>${d===enMid(NOW())?tr('Aujourd’hui'):new Date(d+43200e3).toLocaleDateString(I18N.lang,{weekday:'long',day:'numeric'})}</span><b>≈ ${nf(dayClear(d,0,24,null,false,null,true).wh*eff.v)} Wh</b></div>`).join('')
+      +`<div class="mut pnx-small">${TF('Open-Meteo, modèle {1}, chargé le {2}.',esc(tr(WXSRC.byId(MET.mod).lbl)),new Date(MET.at).toLocaleString(I18N.lang,{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}</div></div>`}
+    else if(!demo())m+=`<div class="mut pnx-small">${tr('Météo du soleil indisponible (hors ligne ?) : calcul par ciel clair.')}</div>`;
+    m+=`<div class="mut pnx-small">${TF(eff.src==='meteo'?'Rendement retenu : {1} %, mesuré sur ton installation avec la météo observée.':eff.src==='clear'||eff.src==='cloud'?'Rendement retenu : {1} %, mesuré sur ton installation.':eff.src==='demo'?'Rendement retenu : {1} % (démonstration).':'Rendement retenu : {1} %, valeur par défaut en attendant des mesures.',nf(eff.v*100))}</div>`;
     if(vois){const sans=dayClear(enMid(NOW()),0,24,null,true,hdgLive()==null?null:Math.round(hdgLive()/10)*10).wh;m+=`<div class="pnx-kv"><span>${tr('Ce que l’ombre des voisins retire aujourd’hui')}</span><b id="pnxVperte">≈ ${nf(Math.max(0,sans-today))} Wh</b></div>`}
     if(meas&&meas.y!=null)m+=`<div class="pnx-kv"><span>${tr(meas.demo?'Produit depuis minuit (simulé en démo)':'Produit depuis minuit (régulateur)')}</span><b>${nf(meas.y*1000)} Wh</b></div>`;
     if(hist&&hist.n){
       m+=`<hr><div class="pnx-kv"><span>${TF('Rendement sur {1} jours d’historique, nuages compris',hist.n)}</span><b>${nf(hist.all*100)} %</b></div>`;
       if(hist.clear!=null)m+=`<div class="pnx-kv"><span>${TF('Rendement des {1} jours clairs',hist.nClear)}</span><b>${nf(hist.clear*100)} %</b></div>`;
+      if(hist.wh!=null)m+=`<div class="pnx-kv"><span>${tr('Production mesurée par jour, en moyenne')}</span><b>${nf(hist.wh)} Wh</b></div>`;
       m+=spark(hist.days.slice(-30));
       m+=`<div class="mut pnx-small">${tr(hist.demo?'Historique de démonstration.':'Comparaison faite avec la position actuelle et les positions actuelles des panneaux.')}</div>`;
     }else m+=`<div class="mut pnx-small">L’historique se remplit tout seul : le rendement réel apparaîtra après quelques journées mesurées.</div>`;
@@ -15609,7 +15672,7 @@ const PNX=(()=>{
   async function refreshHist(force){
     const k=KEY()+JSON.stringify(data().boat)+JSON.stringify(data().panels.map(p=>[p.id,p.wc,tiltOf(p),p.kind,p.x,p.z,p.az,p.l,p.w]))+JSON.stringify(voisins());
     if(!force&&k===histKey&&Date.now()-histAt<5*60e3)return;histKey=k;histAt=Date.now();
-    try{hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
+    try{if(await metRefresh()){histAt=Date.now();upd()}hist=await history();plat=await plateau()}catch(e){logErr('panneaux : '+e.message)}
     upd();
   }
 
@@ -15972,7 +16035,7 @@ const PNX=(()=>{
   window.addEventListener('langchange',()=>{if(EN.sub==='pan'||EN.sub==='pas')if($('#v-energy').classList.contains('on'))setTimeout(renderEnergy,0)});
   window.addEventListener('resize',()=>{if(visible()&&UI.view==='3d')soon()});
 
-  return{get ecran(){return ecran},view,bind,data,boat,mapArr,exportBackup,importBackup,chocs,calc,panelW,geometry,cockpit,halfAt,bome,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay,sceneVoisins,ombresVoisins,mapTop};
+  return{get ecran(){return ecran},view,bind,data,boat,mapArr,exportBackup,importBackup,chocs,calc,panelW,geometry,cockpit,halfAt,bome,spot,newPanel,clearSky,cloudK,shadeOf,quad,quadTris,sunVec,metAt,metRefresh,totalW,hit,tri,position,hourly,dayClear,measured,history,effUse:async()=>{await refreshHist();return effUse()},advice,shadeAhead,bimShade,plateau,UI,nf,hm,tiltOf,setAngle,course,amin,DEMO_EFF,PR,stopPlay,sceneVoisins,ombresVoisins,mapTop};
 })();
 
 /* ====== MOUILLAGE SUR PLUSIEURS JOURS (Énergie › Passage) : charge des batteries sur 3 jours, verdict et conseil de recharge. Tout est estimation. ====== */
@@ -16017,7 +16080,7 @@ const MOU=(()=>{
     const first=new Date(now).getHours()>=18?dayAdd(enMid(now),1):enMid(now),days=[0,1,2].map(i=>dayAdd(first,i));
     const t0=Math.floor(now/3600e3)*3600e3,hours=Math.round((dayAdd(days[2],1)-t0)/3600e3);
     const panels=PNX.data().panels,pos=PNX.position(),usePan=panels.length&&pos;
-    let eff=null;if(usePan)eff=await PNX.effUse();
+    let eff=null;if(usePan){await PNX.metRefresh();eff=await PNX.effUse()}
     /* nébulosité par jour : saisie manuelle, sinon prévision déjà récupérée par l'appli, sinon valeur observée, sinon 50 % supposés */
     const clMan=m.cl||{},fc=!!(WXS.raw&&WXS.raw.ts);
     const obs=WX.src&&WX.cloud!=null&&!demo()?Math.round(WX.cloud*100):null;
@@ -16029,7 +16092,7 @@ const MOU=(()=>{
     const solarFor=raised=>{
       const sol=[];const posMap={};if(raised)panels.forEach(p=>{if(p.kind==='orient')posMap[p.id]=Math.max(0,PNX.amin(p))});
       for(let i=0;i<hours;i++){const t=t0+i*3600e3,h=new Date(t).getHours();
-        if(usePan)sol.push(PNX.hourly(enMid(t),raised?posMap:null)[h]*eff.v*PNX.cloudK(cloudAt(t)));
+        if(usePan){const mt=clMan[enDay(enMid(t))]==null&&PNX.metAt(t+1800e3);sol.push(mt?PNX.hourly(enMid(t),raised?posMap:null,false,null,true)[h]*eff.v:PNX.hourly(enMid(t),raised?posMap:null)[h]*eff.v*PNX.cloudK(cloudAt(t)))}
         else if(cfg.solWc&&pos){const s=sunPos(pos.lat,pos.lon,t+1800e3);sol.push(cfg.solWc*PNX.clearSky(s.el).ghi/1000*PNX.PR*PNX.cloudK(cloudAt(t)))}
         else sol.push(null)}
       return sol;
@@ -17560,7 +17623,7 @@ function uiInit(){
   $('#sWxModel2').onchange=e=>{cfg.wxModel2=e.target.value;sv()};
   $('#sWxDays').onchange=e=>{cfg.wxDays=+e.target.value;sv()};
 }
-return{MODELS,byId,prov,useOM,model,model2,days,urlAtm,urlSea,parseAtm,parseSea,cover,point,fetchPoint,toWx,loadTab,legacy,legacyPoint,gridOM,cost,loadGrid,zoneLoad,diag,ui,uiInit,stale,ageH,ago,qGet,qCheck,layerOf,
+return{MODELS,byId,prov,useOM,model,model2,days,urlAtm,urlSea,parseAtm,parseSea,cover,point,fetchPoint,toWx,loadTab,legacy,legacyPoint,gridOM,omGet,cost,loadGrid,zoneLoad,diag,ui,uiInit,stale,ageH,ago,qGet,qCheck,layerOf,
   state:{MEM,GC,BLOCK,INF},STALE_H,OLD_H,QDAY,QHOUR,QMIN,reset(){MEM.clear();GC.clear();INF.clear();LOADED=true;BLOCK.until=0;localStorage.removeItem(CK);localStorage.removeItem('wxsrcZone');localStorage.removeItem(QK)}};
 })();
 async function wxPoint(lat,lon,model,params){   // même interface que windyPoint : la source est choisie dans les réglages (GRIB importés prioritaires pour le vent)
