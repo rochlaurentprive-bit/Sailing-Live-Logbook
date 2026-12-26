@@ -10,6 +10,7 @@
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), APP = LOCAL ? location.origin : 'https://demo.norohe.com';
   var wipe = 0, wiper = 0;          /* reset in progress: 1 = to be asked, 2 = asked, waiting for the app to come back */
   var dev = 'phone', frame = null, ready = false, small = window.matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)');
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(navigator.userAgent);
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function lang() { var l = document.documentElement.lang; return /^(en|fr|nl|de|es)$/.test(l) ? l : 'en'; }
   function isFull() { return stage.classList.contains('full'); }
@@ -34,7 +35,7 @@
   function load() {
     if (frame) return;
     /* navigateur intégré d'une autre appli (Messenger, Instagram, WebView Android) : il refuse le cadre, on ouvre la démo en pleine page */
-    if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(navigator.userAgent)) { location.href = APP + '/app/?lang=' + lang() + (LOCAL ? '&sitedemo=1' : ''); return; }
+    if (inApp) { location.href = APP + '/app/?lang=' + lang() + (LOCAL ? '&sitedemo=1' : ''); return; }
     done.hidden = true;
     frame = document.createElement('iframe');
     frame.title = screen.getAttribute('data-frametitle');
@@ -80,6 +81,7 @@
   /* full screen: a fixed layer (works everywhere), plus the browser's own full screen where it exists */
   var opener = null;
   function open(from) {
+    if (inApp) { load(); return; }
     opener = from;
     stage.classList.add('full'); document.documentElement.classList.add('demo-full');
     load(); layout();
