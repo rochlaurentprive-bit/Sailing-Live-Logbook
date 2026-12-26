@@ -19,28 +19,17 @@ jobs:
             curl -sSfL --retry 3 -o $n.zip "https://downloads.emodnet-bathymetry.eu/high_resolution/2243_BELGIUM_${n}_COASTAL_DTM010218.emo.zip"
             unzip -o -q $n.zip -d $n; ls -l $n; for f in $n/*; do echo "== $f"; head -5 "$f"; wc -l "$f"; done
           done
-          cat > v.py <<'PY'
-          import glob, io, numpy as np, requests, tifffile
+          pip install -q netCDF4
+          python - <<'PY'
+          import netCDF4, numpy as np
           for n in ("MULTIBEAM", "LIDAR"):
-              pts = []
-              for f in glob.glob(n + "/*"):
-                  for i, l in enumerate(open(f, errors="replace")):
-                      if i % 97: continue
-                      pts.append(l.strip().split(";"))
-              print(n, "colonnes :", pts[1:4])
-          # référence : modèle EMODnet (LAT) sur trois petits carrés
-          for o, s in ((3.15, 51.36), (2.70, 51.20), (3.19, 51.34)):
-              r = requests.get("https://ows.emodnet-bathymetry.eu/wcs", params=[("service","WCS"),("version","2.0.1"),("request","GetCoverage"),
-                  ("coverageid","emodnet__mean"),("format","image/tiff"),("subset",f"Long({o},{o+0.02})"),("subset",f"Lat({s},{s+0.02})")], timeout=180)
-              ref = tifffile.imread(io.BytesIO(r.content)).astype(float)
-              for n in ("MULTIBEAM", "LIDAR"):
-                  v = []
-                  for f in glob.glob(n + "/*"):
-                      for l in open(f, errors="replace"):
-                          c = l.split(";")
-                          try: x, y, z = float(c[0]), float(c[1]), float(c[4])
-                          except (ValueError, IndexError): continue
-                          if o <= x < o + 0.02 and s <= y < s + 0.02: v.append(z)
-                  if v: print(n, (o, s), "fin médiane %.2f (%d pts)" % (np.median(v), len(v)), "| modèle %.2f" % np.median(ref))
+              d = netCDF4.Dataset(f"{n}/2243_BELGIUM_{n}_COASTAL_DTM010218.nc")
+              for k, v in d.variables.items():
+                  a = v[:]
+                  if a.dtype.kind in "fi":
+                      m = np.ma.masked_invalid(a)
+                      print("VAR", n, k, v.shape, "min %.3f max %.3f, %d valeurs" % (m.min(), m.max(), m.count()), getattr(v, "positive", ""), getattr(v, "units", ""))
+              v = d.variables.get("elevation", d.variables.get("depth"))
+              if v is not None:
+                  print("VAR", n, "percentiles", np.percentile(np.ma.masked_invalid(v[:]).compressed(), [1, 25, 50, 75, 99]))
           PY
-          python v.py
